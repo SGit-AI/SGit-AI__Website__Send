@@ -56,3 +56,10 @@ export function fileDrop(zone, input, onFiles) {
 export function qrBox(send, text, title) {
     return `<div class="qr" title="${esc(title || '')}">${send.qr.toSvg(text, { title: title || text })}</div>`
 }
+
+/** An element made with DOM calls: strings become text, never markup. */
+export function make(tag, props = {}, ...inside) {
+    const e = Object.assign(document.createElement(tag), props)
+    e.append(...inside)
+    return e
+}

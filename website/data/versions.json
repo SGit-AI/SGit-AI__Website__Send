@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.11",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "coming: send a file through your own Google Drive",
+      "notes": "A third place for a file on /send/: the sender's own Google Drive. The browser locks the file, saves it there, and lets anyone with the link fetch it; the key is in the link or travels apart. The other person needs no Google account. Send asks for one narrow permission, to the files that it makes, and keeps the sign-in in memory only. The upload carries on after a lost connection, and Take it back stops the sharing and puts the file in the bin. It takes one file of up to 100 MB, with no end date and no limit on downloads. It is switched off, and marked as coming, until this site is registered with Google (Issues__Send 72). Until then no page contacts Google. It was tested against a pretend Google only, and has not been reviewed for security. The page /google/ is where the sign-in window comes back to. The reality page has a new status word, coming."
+    },
+    {
       "version": "v0.1.8",
       "date": "2026-12-22",
       "kind": "feature",

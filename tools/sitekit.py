@@ -42,7 +42,7 @@ def parse_front_matter(text):
     return meta, text
 
 
-RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|proposed|absent)\]\])')
+RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|coming|proposed|absent)\]\])')
 RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
@@ -250,7 +250,7 @@ class Site:
         if not f.exists(): return '*No features file.*'
         data = json.loads(f.read_text(encoding='utf-8'))
         out = [f"Generated from `website/data/features.json` on every build; audited {data.get('audited', '')} against the code. "
-               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
+               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
             out.append(f"\n## {section['title']}\n")
             out.append('| Feature | Status | Since | Evidence |')
@@ -351,6 +351,7 @@ class Site:
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
         policy = self.policy() if page['meta'].get('strict') == 'yes' else ''
+        first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
@@ -359,7 +360,7 @@ class Site:
 <html lang="en-GB"{' class="product"' if product else ''}>
 <head>
 <meta charset="utf-8">
-{policy}<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">

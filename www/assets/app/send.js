@@ -5,6 +5,7 @@
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, esc, bytesLabel, saveAs, copy, status, errorText, fileDrop, qrBox } from './ui.js'
 import { isPicture, look, ask, OURS, TO_SECRET } from './picture.js'
+import { googleWay } from './send-google.js'
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -14,7 +15,8 @@ const el = {
 }
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
 let files = []
-let movedToVault = false   // true while several files, not the visitor, chose the vault
+let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
+const google = googleWay({ send, cfg, el, showResult })
 
 if (!cfg.token) el.token.classList.remove('hidden')
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
@@ -55,9 +57,10 @@ function list(picked) {
     el.picked.classList.remove('hidden')
     el.go.disabled = false
     const many = files.length > 1
-    if (many && transfer.checked) { vault.checked = true; movedToVault = true }
-    else if (!many && movedToVault) { transfer.checked = true; movedToVault = false }
+    if (many && !vault.checked) { movedFrom = google.radio.checked ? google.radio : transfer; vault.checked = true }
+    else if (!many && movedFrom) { movedFrom.checked = true; movedFrom = null }
     transfer.disabled = many
+    google.allow(!many)
     showWhereOptions()   // a browser sends no change event for a choice the code makes
     $('#many-note').classList.toggle('hidden', !many)
 }
@@ -65,8 +68,9 @@ function list(picked) {
 function showWhereOptions() {
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
+    google.show()
 }
-for (const r of [transfer, vault]) r.addEventListener('change', () => { movedToVault = false; showWhereOptions() })
+for (const r of [transfer, vault, google.radio]) r.addEventListener('change', () => { movedFrom = null; showWhereOptions() })
 
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
@@ -76,7 +80,8 @@ el.form.addEventListener('submit', async e => {
     const where = $('input[name=where]:checked').value
     const how = $('input[name=how]:checked').value
     try {
-        if (where === 'transfer') await sendTransfer(files[0], how)
+        if (where === 'google') await google.send(files[0], how)
+        else if (where === 'transfer') await sendTransfer(files[0], how)
         else await sendVault(files, how)
     } catch (err) {
         status(el.prog, errorText(err), 'error')

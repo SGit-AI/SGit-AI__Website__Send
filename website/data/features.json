@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
   "sections": [
     {
       "title": "Sending",
@@ -30,6 +30,13 @@
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js` sendVault",
           "id": "vaults"
+        },
+        {
+          "id": "google-drive-send",
+          "feature": "Send one file of up to 100 MB through your own Google Drive: locked here, saved there, a link with the key or with the key apart, and Take it back. We never have the file",
+          "status": "coming",
+          "since": "v0.1.11",
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. Switched off until this site is registered with Google (Issues__Send #72); never run against the real Google, and not reviewed for security yet"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -91,6 +98,13 @@
           "status": "proposed",
           "since": "",
           "evidence": "the formats are the same, held by the API's tests; no live run recorded"
+        },
+        {
+          "id": "google-drive-open",
+          "feature": "Open a link to a file in the sender's own Google Drive, with no Google account",
+          "status": "coming",
+          "since": "v0.1.11",
+          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; switched off with the row above it in Sending"
         },
         {
           "feature": "Preview of images, text or markdown in the page",

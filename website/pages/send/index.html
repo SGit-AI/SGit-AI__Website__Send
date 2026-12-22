@@ -23,6 +23,7 @@ description: Choose a file, and your browser locks it before it leaves. Then han
   <div class="choice">
     <label><input type="radio" name="where" value="transfer" checked> One transfer: uploaded once, handed over once, expires</label>
     <label><input type="radio" name="where" value="vault"> Into a vault: versioned, updatable, clonable with sgit</label>
+    <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
   </div>
 
   <div id="transfer-options" class="two">
@@ -34,6 +35,14 @@ description: Choose a file, and your browser locks it before it leaves. Then han
   <div id="vault-options" class="two hidden">
     <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
     <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
+  </div>
+  <div id="google-options" class="card hidden">
+    <p>Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.</p>
+    <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.</p>
+    <p>For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p>
+    <p><strong>Beta:</strong> this way has not been reviewed for security yet, so do not send anything confidential.</p>
+    <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
+    <p id="google-says" class="progress" role="status"></p>
   </div>
 
   <label>How to hand it over</label>

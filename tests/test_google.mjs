@@ -1,0 +1,227 @@
+/* test_google.mjs: a file through the sender's own Google Drive, from /send/ to /open/, in Chromium.
+ *
+ *   node --test tests/test_google.mjs
+ *
+ * The real pages, the pinned release of the API (SEND_API=<checkout>), and a pretend Google on another port: a sign-in
+ * page that cuts the tie to its opener as Google's may, uploads in pieces that can lose the connection, sharing, the
+ * public address, and the bin. Nothing here reaches the real Google. AXE=/path/to/axe-core adds the accessibility check,
+ * SHOTS=/some/folder keeps pictures. It prints SKIP when something is missing. CI treats a skip as a failure. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
+import path from 'node:path'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
+const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
+const SCOPE = 'https://www.googleapis.com/auth/drive.file', CLIENT = 'made-up.apps.googleusercontent.com', KEY = 'made-up-public-key', UNIT = 256 * 1024
+const axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+let server, origin, browser
+const cleanup = []
+
+// --- the pretend Google --------------------------------------------------------------------------------------------------
+
+async function pretendGoogle(o = {}) {
+    const g = { o, log: [], tokens: new Set(), revoked: [], files: new Map(), sessions: new Map(), dropped: 0 }
+    const s = http.createServer(async (q, r) => {
+        const chunks = []; let got = 0
+        const u = new URL(q.url, 'http://x'), entry = { method: q.method, url: q.url, headers: q.headers, body: Buffer.alloc(0) }; g.log.push(entry)
+        const cors = { 'access-control-allow-origin': origin, 'access-control-expose-headers': 'Location, Range' }
+        const answer = (status, body, headers = {}) => { r.writeHead(status, { ...cors, 'content-type': 'application/json', ...headers }); r.end(Buffer.isBuffer(body) ? body : JSON.stringify(body)) }
+        const no = (status, reason) => answer(status, { error: { code: status, message: reason, errors: [{ reason }] } })
+        if (q.method === 'OPTIONS') { r.writeHead(200, { ...cors, 'access-control-allow-methods': 'DELETE,GET,PATCH,POST,PUT', 'access-control-allow-headers': q.headers['access-control-request-headers'] || '' }); return r.end() }
+        const session = u.pathname === '/upload/files' && q.method === 'PUT' && g.sessions.get(u.searchParams.get('upload_id'))
+        try {
+            for await (const c of q) {
+                chunks.push(c); got += c.length
+                if (session && session.kept >= 8 * UNIT && g.dropped < (o.drops || 0) && got > UNIT + 1000) {        // part of a piece arrives, and the line goes dead
+                    const from = Number(/\d+/.exec(q.headers['content-range'])[0])
+                    g.dropped++; session.data.set(Buffer.concat(chunks).subarray(0, UNIT), from); session.kept = Math.max(session.kept, from + UNIT); entry.body = Buffer.concat(chunks); return q.socket.destroy()
+                }
+            }
+        } catch { return }
+        const body = entry.body = Buffer.concat(chunks), bearer = (q.headers.authorization || '').replace('Bearer ', '')
+        if (u.pathname === '/auth') {
+            const p = u.searchParams, back = answers => p.get('redirect_uri') + '#' + new URLSearchParams({ state: o.state ?? p.get('state'), ...answers })
+            const token = 'pretend-token-' + randomBytes(12).toString('hex'); g.tokens.add(token); g.ask = p; g.token = token
+            const yes = back({ access_token: token, token_type: 'Bearer', expires_in: '3599', scope: o.scope ?? SCOPE })
+            r.writeHead(200, { 'content-type': 'text/html', 'cross-origin-opener-policy': o.cut ? 'same-origin' : 'unsafe-none' })
+            return r.end(`<!doctype html><title>Pretend Google</title><a id="yes" href="${yes.replace(/&/g, '&amp;')}">Agree</a> <a id="no" href="${back({ error: 'access_denied' }).replace(/&/g, '&amp;')}">Cancel</a>`)
+        }
+        if (u.pathname === '/revoke') { const t = new URLSearchParams(String(body)).get('token'); g.tokens.delete(t); g.revoked.push(t); return answer(200, {}) }
+        if (session) {
+            const m = /^bytes (?:(\d+)-(\d+)|\*)\/(\d+)$/.exec(q.headers['content-range'] || ''); assert.ok(m && !bearer)
+            const total = Number(m[3]); assert.equal(total, session.size)
+            if (m[1]) { const from = Number(m[1]); assert.ok(from <= session.kept, 'no gap'); assert.ok(body.length % UNIT === 0 || Number(m[2]) + 1 === total); session.data.set(body, from); session.kept = Math.max(session.kept, from + body.length) }     // Chromium repeats a piece by itself once, so a piece can overlap
+            if (session.kept < total) { r.writeHead(308, { ...cors, ...(session.kept ? { range: `bytes=0-${session.kept - 1}` } : {}) }); return r.end() }
+            const id = '1' + randomBytes(24).toString('base64url'); g.files.set(id, { id, name: session.name, data: session.data, permissions: [{ id: 'owner1', type: 'user' }], trashed: false }); return answer(200, { id, sha256Checksum: o.damaged ? 'f'.repeat(64) : createHash('sha256').update(session.data).digest('hex') })
+        }
+        if (u.pathname === '/upload/files' && q.method === 'PUT') return no(404, 'notFound')
+        const [, id, sub] = /^\/drive\/files\/([^/]+)(\/permissions.*)?$/.exec(u.pathname) || [], f = g.files.get(id)
+        if (q.method === 'GET' && u.searchParams.get('alt') === 'media') {                                                       // the public address: a key, and no sign-in
+            assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer && !q.headers.cookie)
+            if (o.public) return no(...o.public)
+            return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, f.data, { 'content-type': 'application/octet-stream' }) : no(404, 'notFound')     // also from the bin, as Google does
+        }
+        if (!g.tokens.has(bearer)) return no(401, 'authError')
+        if (u.pathname === '/upload/files' && q.method === 'POST') {
+            if (o.full) return no(403, 'storageQuotaExceeded')
+            const sid = randomBytes(8).toString('hex'); g.sessions.set(sid, { name: JSON.parse(body).name, size: o.size, data: Buffer.alloc(o.size), kept: 0 }); return answer(200, {}, { location: `${g.base}/upload/files?uploadType=resumable&upload_id=${sid}` })
+        }
+        if (!f) return no(404, 'notFound')
+        if (sub && q.method === 'POST') { if (o.noSharing) return no(403, 'publishOutNotPermitted'); const p = JSON.parse(body); assert.deepEqual(p, { type: 'anyone', role: 'reader', allowFileDiscovery: false }); f.permissions.push({ id: 'anyoneWithLink', type: 'anyone' }); return answer(200, { id: 'anyoneWithLink' }) }
+        if (sub && q.method === 'GET') return answer(200, { permissions: f.permissions })
+        if (sub && q.method === 'DELETE') { f.permissions = f.permissions.filter(p => p.id !== sub.split('/')[2]); r.writeHead(204, cors); return r.end() }
+        if (q.method === 'PATCH') { assert.deepEqual(JSON.parse(body), { trashed: true }); f.trashed = true; return answer(200, { id }) }
+        no(400, 'notInThisTest')
+    })
+    await new Promise(ok => s.listen(0, '127.0.0.1', ok)); g.base = `http://127.0.0.1:${s.address().port}`
+    cleanup.push(() => { s.closeAllConnections(); s.close() })
+    g.settings = { clientId: CLIENT, apiKey: KEY, signIn: g.base + '/auth', revoke: g.base + '/revoke', drive: g.base + '/drive', upload: g.base + '/upload' }
+    return g
+}
+
+// --- a person with a browser of their own ------------------------------------------------------------------------------------
+
+async function visitor(g, options = {}) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...options }), v = { context, sent: [], faults: [] }
+    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())}`))
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) }) })
+    await context.route(`${pin.host}/**`, async route => {
+        const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
+        return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
+    })
+    if (g) await context.addInitScript(s => { try { localStorage.setItem('send.sgit.ai.google-test', s) } catch { /* the pretend Google's own page */ } }, JSON.stringify(g.settings))
+    v.page = await context.newPage()
+    return v
+}
+const elsewhere = v => v.sent.map(s => new URL(s.split(' ')[1]).origin).filter(o => o !== origin && o !== pin.host)
+/** /send/ with Google chosen and one file picked. */
+async function ready(v, file) {
+    const { page } = v; await page.goto(origin + '/send/'); await page.waitForSelector('input[value=google]:enabled'); await page.check('input[name=where][value=google]')
+    if (file) { await page.setInputFiles('#file', file); await page.waitForSelector('#go:enabled') }
+}
+async function popup(v, press = '#google-sign-in') { const [p] = await Promise.all([v.page.waitForEvent('popup'), v.page.click(press)]); await p.waitForSelector('#yes'); return p }
+async function signIn(v) { const p = await popup(v); await p.click('#yes'); await v.page.waitForSelector('#google-sign-out:not(.hidden)') }
+const says = (page, at, words) => page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.textContent), [at, words.source], { timeout: 15000 })
+const send = async v => { await v.page.click('#go'); await v.page.waitForSelector('#result:not(.hidden) .link a') ; return v.page.$eval('#result .link a', a => a.href) }
+const fileOf = size => ({ name: 'quarterly-tulips.bin', mimeType: 'application/octet-stream', buffer: Buffer.concat([Buffer.from('plain-words-inside '), randomBytes(size)]) })
+const lockedSize = f => f.buffer.length + 7 + 4 + JSON.stringify({ filename: f.name }).length + 28
+/** Every place where a page can keep something, in every page of this browser. */
+const kept = async v => (await Promise.all(v.context.pages().filter(p => p.url().startsWith(origin)).map(p => p.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, await indexedDB.databases(), await caches.keys()]))))).join('\n')
+const look = async (page, name) => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+    if (!axe) return
+    await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
+    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+}
+
+before(async () => {
+    server = http.createServer(async (q, r) => {
+        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
+        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
+    })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+})
+after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); for (const f of cleanup) f() })
+
+describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: !!process.env.PART && process.env.PART !== 'google' }, () => {
+    test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {
+        const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), drops: 2, cut: true }), a = await visitor(g)
+        await ready(a, file); assert.deepEqual(elsewhere(a), [], 'nothing goes to Google before the person asks')
+        assert.match(await a.page.innerText('#google-options'), /only the files that Send made[\s\S]*no end date and no limit on downloads[\s\S]*not been reviewed for security/); assert.ok(await a.page.isHidden('#token-notice')); assert.ok(await a.page.isDisabled('input[value=friendly]'))
+        await signIn(a); assert.deepEqual([g.ask.get('scope'), g.ask.get('response_type'), g.ask.get('client_id'), g.ask.get('redirect_uri')], [SCOPE, 'token', CLIENT, origin + '/google/'])
+        const link = await send(a), [, id, key] = /\/open\/#g\.([\w-]{20,80})\/([\w-]{43})$/.exec(link), stored = g.files.get(id)
+        assert.equal(g.dropped, 2); assert.equal(g.sessions.size, 1, 'one upload, never started again'); const ranges = g.log.map(r => r.headers['content-range']).filter(Boolean); assert.ok(ranges.includes(`bytes */${stored.data.length}`), 'it asked how much Google has'); assert.ok(ranges.some(r => Number(/^bytes (\d+)/.exec(r)?.[1]) % (8 * UNIT)), 'and it carried on from there'); assert.match(stored.name, /^Send, locked file, \d{4}-\d\d-\d\d$/)
+        assert.ok((await kept(a)).includes(key) && !(await kept(a)).includes(g.token), 'the key is in the keyring, and the token is kept nowhere'); assert.ok(!(a.page.url() + await a.page.content()).includes(g.token))
+
+        const b = await visitor(g), { page } = b; await page.goto(link); await page.waitForSelector('#get'); assert.deepEqual(elsewhere(b), [])
+        const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
+        assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); assert.deepEqual(Object.keys(JSON.parse(await kept(b))[0]), ['send.sgit.ai.google-test'], 'the other browser keeps nothing')
+
+        for (const secret of [key, file.name, 'quarterly', 'plain-words-inside']) { for (const s of [...a.sent, ...b.sent]) assert.ok(!s.includes(secret), secret + ' in ' + s.slice(0, 90)); for (const r of g.log) assert.ok(!r.url.includes(secret) && !JSON.stringify(r.headers).includes(secret) && !r.body.includes(secret), secret) }
+        assert.ok(!a.sent.some(s => s.split(' ')[1].includes(g.token)), 'the token is in no address of a request')
+
+        await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h2'); assert.match(await a.page.innerText('#keys'), /quarterly-tulips\.bin \(in your Google Drive\)/); assert.equal(await a.page.locator('[data-revoke]').count(), 0); assert.deepEqual([...a.faults, ...b.faults], [])
+    })
+    test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
+        const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
+        await ready(a, file); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); assert.match(link, /#g\.[\w-]+$/); const key = await a.page.innerText('#result .mono >> nth=0'); assert.match(key, /^[\w-]{43}$/)
+        await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.click('#get'); await says(b.page, '#progress', /paste the key first/)
+        await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /the key does not open this file/)
+        await b.page.fill('#key', key); const [d] = await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); assert.ok((await readFile(await d.path())).equals(file.buffer))
+        await a.page.click('#take-back'); await says(a.page, '#result', /does not open any more. The locked file is in the bin/); const [f] = g.files.values(); assert.ok(f.trashed && !f.permissions.some(p => p.type === 'anyone'))
+        const order = g.log.filter(r => ['DELETE', 'PATCH'].includes(r.method)).map(r => r.method); assert.deepEqual(order, ['DELETE', 'PATCH'], 'the sharing stops first')
+        await b.page.click('#get'); await says(b.page, '#progress', /not shared any more[\s\S]*taken it back/)
+        await a.page.click('#google-sign-out'); await says(a.page, '#google-says', /ended at Google too/); assert.deepEqual(g.revoked, [g.token]); await a.page.click('#go'); await says(a.page, '#progress', /Sign in with Google first/)
+        await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h2'); assert.match(await a.page.innerText('#keys'), /taken back/); assert.deepEqual([...a.faults, ...b.faults], [])
+    })
+    test('sign-in that goes wrong: denied, an answer nobody asked for, more access than asked, less than asked, a window that is blocked', async () => {
+        const g = await pretendGoogle({ size: 1 }), v = await visitor(g), { page } = v; await ready(v)
+        const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isVisible('#google-sign-in')); assert.ok(!(await kept(v)).includes(g.token)) }
+        let p = await popup(v); await p.click('#no'); await out(/You did not agree/)
+        g.o.state = 'f'.repeat(32); p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
+        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); await page.waitForTimeout(200); assert.deepEqual(g.revoked, [g.token])
+        g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
+        await page.evaluate(() => { window.open = () => null }); await page.click('#google-sign-in'); await out(/blocked the Google window/)
+        assert.ok(!g.log.some(r => r.headers.authorization), 'no token was ever used'); assert.deepEqual(v.faults, [])
+    })
+    test('a closed window: the page says so, a new try works, and with no answer it gives up', async () => {
+        const g = await pretendGoogle({ size: 1 }), v = await visitor(g), { page } = v; await page.clock.install(); await ready(v)
+        await (await popup(v)).close(); await says(page, '#google-says', /looks closed. If you closed it, sign in again/); await page.clock.fastForward('10:01'); await says(page, '#google-says', /did not answer in time/)
+        await (await popup(v)).close(); await says(page, '#google-says', /looks closed/); await signIn(v); await page.clock.fastForward('59:50'); await page.check('input[value=vault]'); await page.check('input[value=google]'); await page.waitForSelector('#google-sign-in:not(.hidden)', { timeout: 5000 }); assert.deepEqual(v.faults, [])
+    })
+    test('a full Drive, a damaged upload, sharing that is not allowed, and a send that is stopped: a clear message, and the file stays chosen', async () => {
+        const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), full: true }), v = await visitor(g), { page } = v; await ready(v, file); await signIn(v)
+        await page.click('#go'); await says(page, '#progress', /Your Google Drive is full/); assert.ok(await page.isEnabled('#go')); g.o.full = false
+        g.o.damaged = true; await page.click('#go'); await says(page, '#progress', /damaged on its way/); assert.ok([...g.files.values()].every(f => f.trashed && f.permissions.length === 1)); g.o.damaged = false
+        g.o.noSharing = true; await page.click('#go'); await says(page, '#progress', /did not let this file be shared by link[\s\S]*in the bin/); assert.ok([...g.files.values()].every(f => f.trashed)); g.o.noSharing = false
+        g.o.drops = 1000; await page.click('#go'); await says(page, '#progress', /The connection was lost. Carrying on/); await page.click('#google-stop'); await says(page, '#progress', /Stopped. Nothing was saved/); assert.equal(g.files.size, 2); assert.ok(await page.isHidden('#result')); assert.deepEqual(v.faults, [])
+    })
+    test('opening goes wrong: a removed file, a busy Google, a marked file, our own key refused, a damaged link', async () => {
+        const g = await pretendGoogle(), { page, faults } = await visitor(g), id = '1' + 'a'.repeat(32), go = async hash => { await page.goto('about:blank'); await page.goto(`${origin}/open/#${hash}`) }
+        await go(`g.${id}/${'k'.repeat(43)}`); await page.waitForSelector('#get')
+        for (const [answer, words] of [[undefined, /not shared any more/], [[403, 'downloadQuotaExceeded'], /Too many people fetched this file/], [[403, 'userRateLimitExceeded'], /too many requests/], [[403, 'cannotDownloadAbusiveFile'], /marked this file as harmful/], [[403, 'ipRefererBlocked'], /our mistake, not yours/], [[418, 'other'], /Google refused this \(418, other\)/]]) { g.o.public = answer; await page.click('#get'); await says(page, '#progress', words); await page.waitForSelector('#get:enabled') }
+        const n = g.log.length
+        for (const bad of ['g.', 'g./key', 'g.short/key', `g.${id}%2F..%2Fx/key`.replace(id, id + '.'), `g.${id}?x=1/key`]) { await go(bad); await says(page, '#open-box', /A piece of this link is missing/) }
+        assert.equal(g.log.length, n); assert.deepEqual(faults, [])
+    })
+    test('before Google knows the site: the choice is there, marked as coming, cannot be taken, and nothing contacts Google', async () => {
+        const v = await visitor(null), { page } = v; await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)
+        assert.ok(await page.isDisabled('input[value=google]')); assert.match(await page.locator('label', { hasText: 'In your own Google Drive' }).innerText(), /we never have it\s+coming/)
+        await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isChecked('input[value=transfer]')); assert.ok(await page.isVisible('#token-notice'))
+        await page.goto(`${origin}/open/#g.${'a'.repeat(33)}/${'k'.repeat(43)}`); await says(page, '#open-box', /this way is coming/); assert.equal(await page.locator('#get').count(), 0)
+        await page.goto(origin + '/google/'); await says(page, '#google-status', /nothing to do on this page/); assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); assert.deepEqual(elsewhere(v), []); assert.deepEqual(v.faults, [])
+    })
+    test('a stored address that is not on this machine is refused as a whole: no token can go to a stranger', async () => {
+        const good = (await pretendGoogle()).settings, far = 'https://stranger.example'
+        for (const wrong of [{ signIn: far }, { revoke: far }, { drive: far }, { upload: far }, { upload: undefined }, { drive: 'http://127.0.0.1.stranger.example' }, { drive: 'http://127.0.0.1@stranger.example/' }, { upload: '//stranger.example' }, { signIn: 'javascript:alert(1)' }]) {
+            const v = await visitor({ settings: { ...good, ...wrong } }); await v.page.goto(origin + '/send/'); const { GOOGLE } = await v.page.evaluate(async () => ({ ...(await import('/assets/app/google-config.js')) }))
+            assert.deepEqual([GOOGLE.clientId, GOOGLE.apiKey, GOOGLE.signIn, GOOGLE.revoke, GOOGLE.drive, GOOGLE.upload], ['', '', 'https://accounts.google.com/o/oauth2/v2/auth', 'https://oauth2.googleapis.com/revoke', 'https://www.googleapis.com/drive/v3', 'https://www.googleapis.com/upload/drive/v3'], JSON.stringify(wrong)); assert.deepEqual(elsewhere(v), []); await v.context.close()
+        }
+        const v = await visitor({ settings: good }); await v.context.route('https://send.sgit.ai/**', async r => { const f = path.join(WWW, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); return r.fulfill({ contentType: TYPES[path.extname(f)], body: await readFile(f) }) })
+        await v.page.goto('https://send.sgit.ai/send/'); assert.equal(await v.page.evaluate(async () => (await import('/assets/app/google-config.js')).GOOGLE.drive), 'https://www.googleapis.com/drive/v3', 'on the live address the override does nothing')
+    })
+    test('several files go to a vault, and one file again goes back to Google, never to our server', async () => {
+        const v = await visitor(await pretendGoogle()), { page } = v; await ready(v); await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); assert.ok(await page.isChecked('input[value=vault]')); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isHidden('#google-options'))
+        await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isChecked('input[value=google]')); assert.ok(await page.isVisible('#google-options')); assert.ok(await page.isHidden('#token-notice')); await page.check('input[value=transfer]'); assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isEnabled('input[value=friendly]'))
+    })
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`the pages, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
+        const file = fileOf(3000), at = `${width}-${colorScheme}`, options = { colorScheme, viewport: { width, height: 844 } }, g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, options), b = await visitor(g, options), c = await visitor(null, options)
+        await c.page.goto(origin + '/send/'); await look(c.page, `coming-${at}`); await c.page.goto(origin + '/google/'); await look(c.page, `back-${at}`)
+        await ready(a, file); await look(a.page, `send-${at}`); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); await look(a.page, `sent-${at}`); const key = await a.page.innerText('#result .mono >> nth=0')
+        await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.fill('#key', key); await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); await b.page.waitForSelector('#save-again'); await look(b.page, `opened-${at}`)
+        await a.page.click('#take-back'); await says(a.page, '#result', /Taken back/); await look(a.page, `taken-back-${at}`)
+    })
+})

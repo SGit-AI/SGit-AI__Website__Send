@@ -94,6 +94,7 @@ main { min-width: 0; }
 .sg-status { border-radius: var(--sg-radius-pill); font-size: var(--sg-fs-xs); font-weight: 700; padding: 1px var(--sg-sp-2); text-decoration: none; white-space: nowrap; }
 .sg-status-shipped { background: var(--sg-status-shipped); color: var(--sg-on-status); }
 .sg-status-trial { border: 1px solid var(--sg-status-proposed); color: var(--sg-text); }
+.sg-status-coming { border: 1px dashed var(--sg-status-proposed); color: var(--sg-text); }
 .sg-status-proposed { background: var(--sg-status-proposed); color: var(--sg-on-status); }
 .sg-status-absent { background: var(--sg-status-absent); color: var(--sg-on-status); }
 .cards { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); margin: var(--sg-sp-5) 0; }

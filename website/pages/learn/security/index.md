@@ -23,6 +23,19 @@ The server is a capability-checked ciphertext store: every access decision it ma
 
 This site is static files on GitHub Pages: it has no way to receive a request body. The code the pages run comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.2/manifest.json) and checked by this repository's gate. No script, style or font is loaded from any other origin. Nothing is stored except what you can see on [Keys](/keys/) and the theme you picked. [Share a secret](/secret/), a trial, stores nothing at all, and its security has not been reviewed yet.
 
+## A file in your own Google Drive (coming) {#google-drive}
+
+This way is built, and switched off until this site is registered with Google. It has not been reviewed for security yet.
+
+| Who | Gets |
+|---|---|
+| We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
+| Google | The locked file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
+| Send, in your browser | One permission, to the files that Send made. With it, Send cannot see the rest of your Drive. It could ask Google for your name and email address, and it does not |
+| Anyone with the link | The locked file. Only the key opens it |
+
+The sign-in is kept in the memory of the page, never in storage, and it ends within the hour. Signing out ends it at once. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
+
 ## Two secrets that must not be confused
 
 The **access token** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).

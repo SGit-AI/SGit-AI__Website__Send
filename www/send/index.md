@@ -2,7 +2,7 @@
 
 > Choose a file, and your browser locks it before it leaves. Then hand it over with a link, a QR code or words you can say. A beta: sending needs an access token.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -25,6 +25,8 @@ Where it lives
 
  Into a vault: versioned, updatable, clonable with sgit
 
+ In your own Google Drive: we never have it coming
+
 Expires
 
       in 1 dayin 7 daysin 30 daysnever
@@ -36,6 +38,16 @@ Downloads
 Which vault
 
 Name for the new vault
+
+Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.
+
+For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+
+**Beta:** this way has not been reviewed for security yet, so do not send anything confidential.
+
+Sign in with Google Sign out Stop
 
 How to hand it over
 

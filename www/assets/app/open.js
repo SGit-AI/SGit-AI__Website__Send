@@ -1,7 +1,9 @@
 /* open.js: open whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
- * a read key (every file of a vault, read only) or a vault key. Nothing is uploaded; opening needs no token. */
+ * a file in the sender's own Google Drive (open-google.js), a read key (every file of a vault, read only) or a vault key. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, $$, esc, bytesLabel, saveAs, copy, status, errorText, qrBox } from './ui.js'
+import { parseGoogleLink } from './google.js'
+import { openGoogle } from './open-google.js'
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -12,9 +14,10 @@ window.addEventListener('hashchange', run)
 run()
 
 async function run() {
-    const parsed = send.link.parseFragment(location.hash)
+    const parsed = send.link.parseFragment(location.hash), google = parseGoogleLink(location.hash)
     el.box.innerHTML = ''
     status(el.prog, '')
+    if (google) return openGoogle({ send, el, link: google })   // the pinned API does not know this kind
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') { el.box.innerHTML = `<p class="sg-danger">That is not a link this page knows: ${esc(parsed.raw.slice(0, 40))}. A transfer link looks like <code>#id/key</code>, a friendly token like <code>river-cloud-3847</code>, a read key like <code>sgit_public_read_…:vaultid</code>.</p>`; return }
     if (parsed.kind === 'secret') { el.box.innerHTML = `<p class="sg-note">This is a sealed secret. It opens on a page of its own: <a href="/secret/#${esc(parsed.sealed)}">open it there</a>.</p>`; return }

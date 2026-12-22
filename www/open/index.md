@@ -2,7 +2,7 @@
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -21,6 +21,8 @@ Looks likeIt isWhat happens
 `#abc123def456/`43 charactersa transfer with its keydownloaded, decrypted here, saved with the name that was inside the ciphertext
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
+
+`#g.`file id`/`keya file in the sender's own Google Drive (coming)fetched from Google with no account, unlocked here; with no key in the link, this page asks for it
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 
