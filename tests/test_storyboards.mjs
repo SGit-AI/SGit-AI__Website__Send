@@ -82,7 +82,8 @@ try {
     for (const f of boards) {
         const sb = JSON.parse(fs.readFileSync(path.join(ROOT, 'website/storyboards', f), 'utf8'))
         await page.goto(`${origin}/storyboards/${sb.slug}/?view=grid`)
-        await page.waitForFunction(n => document.querySelectorAll('.sb-grid svg').length >= n, sb.scenes.length, { timeout: 30000 })
+        // wait for the drawings, not only for their empty frames; if one never comes, the check below says how many did
+        await page.waitForFunction(n => [...document.querySelectorAll('.sb-grid svg')].filter(s => s.querySelector('path, text')).length >= n, sb.scenes.length, { timeout: 30000 }).catch(() => {})
         const drawn = await page.$$eval('.sb-grid svg', els => els.filter(s => s.querySelector('path, text')).length)
         check(drawn === sb.scenes.length, `${sb.slug}: ${drawn} of ${sb.scenes.length} panels drawn`)
         const bundle = JSON.parse(fs.readFileSync(path.join(WWW, 'storyboards', sb.slug, 'bundle.json'), 'utf8'))
