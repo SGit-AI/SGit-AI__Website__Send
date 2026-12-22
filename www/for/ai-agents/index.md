@@ -1,20 +1,20 @@
 # People who work with AI agents
 
-> An agent locks a file, sends it, and hands over a link. You open it, or another agent does.
+> Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 You run one agent or several, and they make files that somebody needs
 
-# Give your agent a file, without pasting it
+# Get a report from your agent, without pasting it into a chat
 
-An agent locks a file, sends it, and hands over a link. You open it, or another agent does.
+Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 
 [Read how an agent sends](/use/agents/)
 
-This is a beta. Files work today, with an access key. Nothing confidential yet.
+This is a beta. The agent that sends needs an access key; opening needs none. Nothing confidential yet.
 
 ## A report, from one agent to another
 

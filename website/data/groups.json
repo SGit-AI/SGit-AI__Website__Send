@@ -3,7 +3,8 @@
  "contact": {
   "talk": null,
   "note": "Dinis chooses the address for 'Talk to us'. Until then the button leads to a note on the page.",
-  "page_note": "How you reach us is still being chosen. Until it is, follow [issue 229](https://github.com/SovereignWebsite/Issues__Send/issues/229), where the address will appear. Please put nothing private there: it is public."
+  "page_note": "How you reach us is still being chosen. Until it is, follow [issue 229](https://github.com/SovereignWebsite/Issues__Send/issues/229), where the address will appear. Please put nothing private there: it is public.",
+  "preview_note": "You cannot send us a message yet. See what we will ask."
  },
  "groups": [
   {
@@ -79,7 +80,12 @@
     "title": "Tell us what your customers ask you for",
     "lead": "One conversation is enough to see if this fits."
    },
-   "live": false
+   "live": false,
+   "talk_questions": [
+    "How many companies do you look after?",
+    "What do they send today, and how?",
+    "Would you run it yourself, or would you like us to?"
+   ]
   },
   {
    "id": "logins",
@@ -162,9 +168,9 @@
    "address": "/for/ai-agents/",
    "name": "People who work with AI agents",
    "who": "You run one agent or several, and they make files that somebody needs",
-   "title": "Give your agent a file, without pasting it",
-   "lead": "An agent locks a file, sends it, and hands over a link. You open it, or another agent does.",
-   "note": "This is a beta. Files work today, with an access key. Nothing confidential yet.",
+   "title": "Get a report from your agent, without pasting it into a chat",
+   "lead": "Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.",
+   "note": "This is a beta. The agent that sends needs an access key; opening needs none. Nothing confidential yet.",
    "button": {
     "text": "Read how an agent sends",
     "to": "https://send.sgit.ai/use/agents/"
@@ -344,7 +350,12 @@
     "title": "Tell us what should be yours",
     "lead": "The name is a start. The rest we work out with you."
    },
-   "live": false
+   "live": false,
+   "talk_questions": [
+    "What name and address should it carry?",
+    "Who sends files, and who opens them?",
+    "Would you run the server, or should we?"
+   ]
   },
   {
    "id": "professionals",
@@ -404,7 +415,13 @@
     "title": "Tell us about one client",
     "lead": "How did the papers reach you last time, and what went wrong?"
    },
-   "live": false
+   "live": false,
+   "talk_questions": [
+    "How do the papers reach you today?",
+    "What goes wrong most often?",
+    "Who else has to open them?"
+   ],
+   "talk_after": "Please leave out your clients' names and their papers."
   }
  ],
  "features": {

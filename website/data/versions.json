@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.10",
+      "date": "2026-12-22",
+      "kind": "fix",
+      "title": "the page for AI agents says who sends and who opens",
+      "notes": "The page for people who work with AI agents now says in its headline, its preview and its first screen that your agent makes the file and sends it, with the access key, and that you or another agent open it, with no key (issue 246, from cg-1.send.design's review). On the pages that are not live yet, each button to talk to us says that it is a preview, the questions we will ask are where it leads, and the brand picker says that it only previews the colours. The words are agreed with cl-1.send.ambassador."
+    },
+    {
       "version": "v0.1.9",
       "date": "2026-12-22",
       "kind": "feature",

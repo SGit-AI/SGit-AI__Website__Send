@@ -31,11 +31,11 @@ function side(g) {
 }
 const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b>${f.status === 'trial' ? '<span class="tag">trial: made-up secrets only</span>' : ''}<p>${esc(f.text)}</p>${f.status === 'shipped' || f.status === 'trial' ? (f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : '') : (f.issue ? `<a class="link" href="${issue(f.issue)}">Follow the work<span class="vh"> on: ${esc(f.title)}</span></a>` : '')}</li>`;
 const href = (g) => g.button.to === 'talk' ? (contact.talk || '#talk') : local(g.button.to);
-const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>`;
+const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>` + (href(g) === '#talk' ? `<p class="pre">${esc(contact.preview_note)}</p>` : '');
 const brandbox = (first) => `<div class="brandbox" data-brand="${first}">${brandCard().replace('>Marram<', `>${BRANDS[first].name}<`)}
 <div class="try"><fieldset><legend>See it in another brand</legend>${['marram', 'ferncombe', 'send'].map((b) => `<label><input type="radio" name="brand" value="${b}"${b === first ? ' checked' : ''}> ${BRANDS[b].name}</label>`).join('')}</fieldset>
 <label class="nm" for="co">Or type your company's name</label><input type="text" id="co" maxlength="18" autocomplete="off">
-<p>A drawing, to show the idea. What you type stays on this page. Marram and Ferncombe are made up.</p></div></div>`;
+<p><b>Preview your colours here. We change the code by hand to set up your version.</b> What you type stays on this page. Marram and Ferncombe are made up.</p></div></div>`;
 const HERO = {
   msps: () => brandbox('marram'), 'own-version': () => brandbox('ferncombe'),
   consultancies: reportCard, agents: handOver, professionals: trayCard,
@@ -92,7 +92,7 @@ ${EXTRA[g.id]()}
 <div><h3><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#B87A10" stroke-width="3" stroke-dasharray="5 4"/></svg>Coming, not there yet</h3><ul>${next.map(item).join('\n')}</ul></div></div>
 <p class="checked">We promise no dates.</p></div></section>
 <section class="sec sec--soft" id="help"><div class="wrap help"><div class="sec__head"><h2>Questions you may have</h2></div><div>${g.questions.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
-<section class="stage end">${end}<div class="wrap"><h2>${esc(g.end.title)}</h2><p class="lead">${esc(g.end.lead)}</p><div class="btns">${btn(g)}</div>${href(g) === '#talk' ? `<p class="talk" id="talk">${esc(contact.page_note)}</p>` : ''}<p class="others">More: ${live.filter((o) => o !== g).map((o) => `<a href="${o.address}">${esc(o.name)}</a>`).concat('<a href="/for/">Who it is for</a>').join(' · ')}</p></div></section>${SCRIPT[g.id] ? '\n<script src="/assets/for/brand.js" defer></script>' : ''}`;
+<section class="stage end">${end}<div class="wrap"><h2>${esc(g.end.title)}</h2><p class="lead">${esc(g.end.lead)}</p><div class="btns">${btn(g)}</div>${href(g) === '#talk' ? `<div class="talk" id="talk"><p>${esc(contact.page_note).replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2">$1</a>')}</p>${g.talk_questions ? `<p><b>What we will ask you:</b></p><ol>${g.talk_questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>${g.talk_after ? `<p>${esc(g.talk_after)}</p>` : ''}` : ''}</div>` : ''}<p class="others">More: ${live.filter((o) => o !== g).map((o) => `<a href="${o.address}">${esc(o.name)}</a>`).concat('<a href="/for/">Who it is for</a>').join(' · ')}</p></div></section>${SCRIPT[g.id] ? '\n<script src="/assets/for/brand.js" defer></script>' : ''}`;
   return front + DEFS + '\n' + classes(body).replace(/ class="g-vh"/g, ' class="g-vh"') + '\n';
 }
 function index() {

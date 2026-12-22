@@ -73,7 +73,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .sub, nav.site .ni-theme .sub { background: none; border: 0; box-shadow: none; padding: 0 0 12px 8px; position: static; }
     nav.site .sub .sl { font-size: 1rem; padding: 10px var(--sg-sp-3); }
 }
-@media (max-width: 359.9px) { nav.site .brand { font-size: 1.1rem; } nav.site .row { gap: var(--sg-sp-2); } }
+@media (max-width: 359.9px) { nav.site .brand { font-size: 1.1rem; } nav.site .row { gap: var(--sg-sp-2); } .sg-badge { padding: 2px 6px; } }
 
 /* page */
 .sg-crumbs { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); margin: 0 auto; max-width: var(--sg-max-width); padding: var(--sg-sp-3) var(--sg-sp-4) 0; }
