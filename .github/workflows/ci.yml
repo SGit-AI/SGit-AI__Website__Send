@@ -1,12 +1,13 @@
 # Every commit: the gate (the build is what is committed, links, twins, origins, the API pin, the tripwire, prose, the
 # version), then the app in Chromium against a checkout of the API repository at the ref tests/api.json names and the
-# SG/Send API in memory.
+# SG/Send API in memory. A push to dev runs these same checks from deploy-pages.yml, which publishes only if they pass.
 name: ci
 on:
   push:
-    branches: ['**']
+    branches: ['**', '!dev']
   pull_request:
   workflow_dispatch:
+  workflow_call:
 permissions:
   contents: read
 jobs:
@@ -26,7 +27,8 @@ jobs:
       - name: The gate, exactly as it runs locally
         run: python3 tools/check.py
       - name: The version is above dev's
-        if: github.ref != 'refs/heads/dev'
+        # Not for a release: a pull request from dev to main, and the push to main after it, carry dev's own version.
+        if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' && (github.head_ref != 'dev' || github.base_ref != 'main')
         run: |
           set -euo pipefail
           git fetch --quiet origin dev || exit 0

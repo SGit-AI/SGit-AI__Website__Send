@@ -1,6 +1,7 @@
-# dev is the release branch: gate, tag the version, publish send.sgit.ai (www/), then poll the
-# live site until it serves the version. Pages for this repository deploys from GitHub Actions (configure-pages enables
-# it). Green does not mean live: the last job fails the run if the site does not serve the version.
+# dev is the release branch: every check of ci.yml, the browser tests with them, then tag the version, publish
+# send.sgit.ai (www/), then poll the live site until it serves the version. Pages for this repository deploys from
+# GitHub Actions (configure-pages enables it). Green does not mean live: the last job fails the run if the site does not
+# serve the version.
 name: deploy-pages
 on:
   push:
@@ -15,17 +16,9 @@ concurrency:
   cancel-in-progress: false
 jobs:
   gate:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
-        with:
-          node-version: 22
-      - uses: actions/setup-python@v5
-        with:
-          python-version: '3.12'
-      - run: python3 tools/check.py
+    uses: ./.github/workflows/ci.yml
+    permissions:
+      contents: read
   tag:
     needs: gate
     runs-on: ubuntu-latest

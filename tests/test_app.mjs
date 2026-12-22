@@ -83,6 +83,24 @@ try {
     const original = Buffer.alloc(3000); for (let i = 0; i < original.length; i++) original[i] = (i * 7) % 251
     await page.goto(`${origin}/`)
     await page.waitForSelector('#drop')
+
+    // several files go into a vault: the box for its name appears at once, and goes away again with one file
+    const small = name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
+    const shown = () => page.evaluate(() => ({ where: document.querySelector('input[name=where]:checked').value, name: document.querySelector('#vault-name').offsetParent !== null, expires: document.querySelector('#expires').offsetParent !== null }))
+    await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)   // the page's script has run
+    await page.setInputFiles('#file', [small('one.txt'), small('two.txt')])
+    let now = await shown()
+    check(now.where === 'vault' && now.name && !now.expires, 'with several files the box for the name of the vault appears at once')
+    await page.setInputFiles('#file', small('one.txt'))
+    now = await shown()
+    check(now.where === 'transfer' && !now.name && now.expires, 'with one file again the box goes away')
+    await page.check('input[name=where][value=vault]')
+    await page.setInputFiles('#file', small('two.txt'))
+    now = await shown()
+    check(now.where === 'vault' && now.name, 'a vault the visitor chose stays chosen with one file')
+    await page.check('input[name=where][value=transfer]')
+
+    // the file to send
     await page.setInputFiles('#file', { name: 'report.bin', mimeType: 'application/octet-stream', buffer: original })
     await page.click('#go')
     await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 60000 })

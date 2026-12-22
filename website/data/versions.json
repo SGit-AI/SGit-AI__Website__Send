@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.5",
+      "date": "2026-12-22",
+      "kind": "fix",
+      "title": "the box for the vault's name appears with several files, and the site goes live only when the browser tests pass",
+      "notes": "Choosing several files on the send page selected a vault but left the box for its name hidden; it now appears at once and goes away again with one file, and the browser test covers both. The deploy now runs every check of ci, the browser tests with them, before it tags and publishes. A pull request from dev to main, and the push to main after it, no longer fail the check that asks for a version above dev's."
+    },
+    {
       "version": "v0.1.4",
       "date": "2026-10-20",
       "kind": "feature",

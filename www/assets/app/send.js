@@ -10,7 +10,9 @@ const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'),
     result: $('#result'), token: $('#token-notice'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
+const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
 let files = []
+let movedToVault = false   // true while several files, not the visitor, chose the vault
 
 if (!cfg.token) el.token.classList.remove('hidden')
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
@@ -26,14 +28,18 @@ fileDrop(el.zone, el.input, picked => {
     el.picked.classList.remove('hidden')
     el.go.disabled = false
     const many = files.length > 1
-    $$('input[name=where]').forEach(r => { if (r.value === 'transfer') { r.disabled = many; if (many) $('input[name=where][value=vault]').checked = true } })
+    if (many && transfer.checked) { vault.checked = true; movedToVault = true }
+    else if (!many && movedToVault) { transfer.checked = true; movedToVault = false }
+    transfer.disabled = many
+    showWhereOptions()   // a browser sends no change event for a choice the code makes
     $('#many-note').classList.toggle('hidden', !many)
 })
 
-$$('input[name=where]').forEach(r => r.addEventListener('change', () => {
-    $('#transfer-options').classList.toggle('hidden', r.value !== 'transfer' || !r.checked)
-    $('#vault-options').classList.toggle('hidden', r.value !== 'vault' || !r.checked)
-}))
+function showWhereOptions() {
+    $('#transfer-options').classList.toggle('hidden', !transfer.checked)
+    $('#vault-options').classList.toggle('hidden', !vault.checked)
+}
+for (const r of [transfer, vault]) r.addEventListener('change', () => { movedToVault = false; showWhereOptions() })
 
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
