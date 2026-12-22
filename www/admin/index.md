@@ -1,0 +1,59 @@
+# Admin
+
+> The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
+
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Admin
+
+Everything we use to run this site, on one page. It is public on purpose: there is nothing to log in to, and nothing here is secret.
+
+## For Dinis
+
+What to look at, and what waits for you.
+
+- [**Decisions** What waits for a yes or a no from you, with what to look at.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/)
+
+- [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
+
+## The work
+
+- [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
+
+- [**Issues on GitHub** The same work on GitHub, to comment on.](https://github.com/SovereignWebsite/Issues__Send/issues)
+
+## Designs
+
+Mock-ups to look at. They are not live pages, and some show things that are not built.
+
+- [**The home page** The mock-up that the new home page was built from.](https://sovereignwebsite.github.io/Issues__Send/issues/send-221/work/home.html)
+
+- [**The blocks** The parts that pages are put together from.](https://sovereignwebsite.github.io/Issues__Send/issues/send-215/work/pages/home.html)
+
+- [**For MSPs** Take the code, and put your name on it.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/msps.html)
+
+- [**For security consultancies** How do you send a pen test report?](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/security-consultancies.html)
+
+- [**Handing over logins** Stop leaving passwords in chats.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/handing-over-logins.html)
+
+- [**For people with AI agents** Give your agent a file, without pasting it.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/ai-agents.html)
+
+- [**Your own version** Your name on it, your look.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/your-own-version.html)
+
+- [**Papers from clients** Your clients' papers, and not in an email.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/client-documents.html)
+
+## The site
+
+- [**Versions** What changed in each version, and why.](/versions/)
+
+- [**What works, and what does not** The full list: shipped, on trial, proposed or absent.](/about/reality/)
+
+- [**The storyboards** Send, told in drawings.](/storyboards/)
+
+- [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
+
+## The cell
+
+- [**The admin page of the cell** How the cell and its own site were made.](https://sovereignwebsite.github.io/AgileCell__App__SGit-Send/admin/)

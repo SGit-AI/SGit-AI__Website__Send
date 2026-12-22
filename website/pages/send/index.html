@@ -1,0 +1,66 @@
+---
+title: Send a file, locked in your browser
+description: Choose a file, and your browser locks it before it leaves. Then hand it over with a link, a QR code or words you can say. A beta: sending needs an access token.
+---
+<h1>Send a file. Keep the key.</h1>
+<p class="sg-lead">Your browser locks the file, and its name, before it leaves. You get a link, a QR code, or words you can say. Whoever has it can open the file, so give it only to the right person.</p>
+
+<p><strong><a href="/secret/#share">Share a secret</a></strong>, such as one password, as a picture: a trial, so do not use a real secret yet. Did you get such a picture? Drop it in the box below, paste it, or choose it. We look at it in this browser, and send it nowhere.</p>
+
+<div id="token-notice" class="sg-warn hidden"><strong>Beta:</strong> uploading needs an access token. <a href="/settings/">Set one in Settings</a>, or <a href="/use/pricing/">read how to get one</a>. Opening a link needs nothing.</div>
+
+<form id="send-form" class="sg-form">
+  <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
+    <input id="file" type="file" multiple>
+    <span class="big">Drop a file here, or click to choose</span>
+    <span class="hint">Encrypted in this browser before upload · under 4 MB for a one-off transfer · any size into a vault</span>
+  </div>
+  <div id="picture" role="status"></div>
+  <ul id="picked" class="list hidden"></ul>
+  <p id="many-note" class="muted hidden">Several files go into a vault, as one commit.</p>
+
+  <label>Where it lives</label>
+  <div class="choice">
+    <label><input type="radio" name="where" value="transfer" checked> One transfer: uploaded once, handed over once, expires</label>
+    <label><input type="radio" name="where" value="vault"> Into a vault: versioned, updatable, clonable with sgit</label>
+  </div>
+
+  <div id="transfer-options" class="two">
+    <div><label for="expires">Expires</label>
+      <select id="expires"><option value="1">in 1 day</option><option value="7" selected>in 7 days</option><option value="30">in 30 days</option><option value="0">never</option></select></div>
+    <div><label for="downloads">Downloads</label>
+      <select id="downloads"><option value="0" selected>unlimited</option><option value="1">once</option><option value="5">five times</option></select></div>
+  </div>
+  <div id="vault-options" class="two hidden">
+    <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
+    <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
+  </div>
+
+  <label>How to hand it over</label>
+  <div class="choice">
+    <label><input type="radio" name="how" value="link" checked> A link with the key in it (and a QR code)</label>
+    <label><input type="radio" name="how" value="friendly"> A friendly token you can say aloud, river-cloud-3847</label>
+    <label><input type="radio" name="how" value="link-only"> A link, with the key sent separately</label>
+  </div>
+  <p class="muted">For a vault the link carries the read key; the vault key stays on this device.</p>
+
+  <p class="row-actions"><button id="go" class="btn" type="submit" disabled>Encrypt and send</button> <span class="muted">to <span id="endpoint-label">the server</span> set in <a href="/settings/">Settings</a></span></p>
+  <p id="progress" class="progress"></p>
+</form>
+
+<div id="result" class="result hidden"></div>
+
+<div class="sg-note"><strong>Prefer pictures?</strong> <a href="/storyboards/">Send, as storyboards</a>: eight boards drawn in your browser, four for everyone and four for the engineer, from <a href="/storyboards/send-a-file/">Send a file. Keep the key.</a> to <a href="/storyboards/what-can-go-wrong/">What can go wrong</a>.</div>
+<h2>What happens, in one table</h2>
+<table>
+<thead><tr><th>Step</th><th>Where</th><th>What the server gets</th></tr></thead>
+<tbody>
+<tr><td>The name goes inside an envelope in front of the file</td><td>this browser</td><td>nothing</td></tr>
+<tr><td>The whole thing is encrypted with AES-256-GCM under a fresh key</td><td>this browser</td><td>nothing</td></tr>
+<tr><td>The ciphertext is uploaded as one transfer, or committed into a vault</td><td>the server you chose</td><td>ciphertext, its size, a hashed sender IP, a content type hint you choose</td></tr>
+<tr><td>The link is built with the key after the <code>#</code></td><td>this browser</td><td>nothing: browsers never send the fragment</td></tr>
+<tr><td>The link is drawn as a QR code</td><td>this browser</td><td>nothing</td></tr>
+</tbody>
+</table>
+<p><a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code this page runs is <a href="https://api.send.sgit.ai/v0.1.2/README.md">api.send.sgit.ai v0.1.2</a>, pinned.</p>
+<script type="module" src="/assets/app/send.js"></script>

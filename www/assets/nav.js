@@ -1,29 +1,36 @@
-// nav.js: the family nav, as sgit.ai and secrets.sgit.ai run it. Hover and :focus-within open a dropdown in CSS
-// alone; this handles the phone menu button and the fact that a finger has no hover. If this file never loads the
-// nav still works, because every group label is a link to that section's own page.
+// nav.js: the menu. On a wide screen a group opens in CSS alone, with the mouse or the keyboard. This file does the rest:
+// the menu button of a small screen, the groups in that menu, and a finger, which has no hover. Without this file every
+// group is still a link to its own page.
 (function () {
     'use strict'
     var nav = document.querySelector('nav.site')
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
-    if (toggle) toggle.addEventListener('click', function () {
-        var open = nav.classList.toggle('open')
+    var small = window.matchMedia('(max-width: 999.9px)'), finger = window.matchMedia('(hover: none)')
+    var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
+    function set(group, open) {
+        group.classList.toggle('open', open)
+        group.querySelector('.nl').setAttribute('aria-expanded', open ? 'true' : 'false')
+    }
+    function menu(open) {
+        nav.classList.toggle('open', open)
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
-    })
+    }
+    function mark() { groups.forEach(function (g) { if (small.matches) set(g, false); else { g.classList.remove('open'); g.querySelector('.nl').removeAttribute('aria-expanded') } }) }
+    mark(); small.addEventListener('change', mark)
+    toggle.addEventListener('click', function () { menu(!nav.classList.contains('open')) })
     document.addEventListener('click', function (event) {
-        var link = event.target.closest && event.target.closest('nav.site .ni-has > .nl')
-        var open = nav.querySelector('.ni-has.open')
-        if (open && (!link || link.parentNode !== open)) open.classList.remove('open')
-        if (!link || !window.matchMedia || !window.matchMedia('(hover: none)').matches) return
-        var item = link.parentNode, sub = item.querySelector('.sub')
-        if (sub && window.getComputedStyle(sub).position === 'absolute' && !item.classList.contains('open')) {
-            event.preventDefault(); item.classList.add('open')
-        }
+        var link = event.target.closest('nav.site .ni-has > .nl'), group = link && link.parentNode
+        groups.forEach(function (g) { if (g !== group && g.classList.contains('open')) set(g, false) })
+        if (group && small.matches) { event.preventDefault(); set(group, !group.classList.contains('open')) }
+        else if (group && finger.matches && !group.classList.contains('open')) { event.preventDefault(); group.classList.add('open') }
+        else if (!event.target.closest('nav.site') || event.target.closest('nav.site a[href*="#"]')) menu(false)
     })
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return
-        var open = nav.querySelector('.ni-has.open')
-        if (open) open.classList.remove('open')
-        if (nav.classList.contains('open')) { nav.classList.remove('open'); if (toggle) toggle.setAttribute('aria-expanded', 'false') }
+        var inside = nav.contains(document.activeElement), was = nav.classList.contains('open')
+        groups.forEach(function (g) { if (g.classList.contains('open')) set(g, false) })
+        menu(false)
+        if (was && inside) toggle.focus()
     })
 }())

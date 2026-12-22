@@ -1,10 +1,10 @@
-/* send.js: the send box on the home page. Pick a file, choose how to hand it over and where it lives, encrypt it
+/* send.js: the send box, on /send/. Pick a file, choose how to hand it over and where it lives, encrypt it
  * here, upload it, and get a link and a QR code. Every byte that leaves this page is ciphertext; the name goes
  * inside it; the key goes in the link's fragment or nowhere. Needs an access token (Settings) to upload.
  * One picture is looked at first, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, esc, bytesLabel, saveAs, copy, status, errorText, fileDrop, qrBox } from './ui.js'
-import { isPicture, look, ask } from './picture.js'
+import { isPicture, look, ask, OURS, TO_SECRET } from './picture.js'
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -45,8 +45,7 @@ async function take(picked) {
     if (mine !== latest) return
     const asFile = ['Send it as a file', () => { ask(el.picture, '', []); list(picked) }]
     const another = ['Open another picture', () => el.input.click()]
-    if (found.ours) ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.',
-        [['Go to the page that opens it', () => { location.href = '/secret/#again' }], asFile])
+    if (found.ours) ask(el.picture, OURS, [TO_SECRET, asFile])
     else ask(el.picture, `${found.text} What do you want to do?`, [asFile, another])
 }
 

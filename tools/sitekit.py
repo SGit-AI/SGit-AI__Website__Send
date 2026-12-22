@@ -42,7 +42,7 @@ def parse_front_matter(text):
     return meta, text
 
 
-RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)')
+RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|proposed|absent)\]\])')
 RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
@@ -60,6 +60,7 @@ def inline(text):
         elif m.group(8): out.append('<strong>' + inline(m.group(9)) + '</strong>')
         elif m.group(10): out.append('<em>' + inline(m.group(11)) + '</em>')
         elif m.group(12): out.append(f'<a href="{html.escape(m.group(13))}">{html.escape(m.group(13))}</a>')
+        elif m.group(14): out.append(f'<span class="sg-status sg-status-{m.group(15)}">{m.group(15)}</span>')
         pos = m.end()
     out.append(html.escape(text[pos:], quote=False))
     return ''.join(out)
@@ -157,6 +158,7 @@ def html_to_md(fragment):
     s = fragment
     s = re.sub(r'<script\b.*?</script>', '', s, flags=re.S)
     s = re.sub(r'<style\b.*?</style>', '', s, flags=re.S)
+    s = re.sub(r'<svg\b.*?</svg>', '', s, flags=re.S)
     s = re.sub(r'<!--.*?-->', '', s, flags=re.S)
     for k in range(6, 0, -1):
         s = re.sub(rf'<h{k}[^>]*>(.*?)</h{k}>', lambda m: '\n' + '#' * k + ' ' + m.group(1).strip() + '\n', s, flags=re.S)
@@ -213,7 +215,7 @@ class Site:
 
     def render_body(self, page):
         if page['kind'] == 'html':
-            return page['body'], []
+            return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith('/articles/') and page['meta'].get('date'):
@@ -226,6 +228,15 @@ class Site:
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
         return body
+
+    def admin_html(self):
+        """The cards of /admin/, from website/data/admin.json. A link to our own site starts with a slash."""
+        e, out = html.escape, []
+        for sec in json.loads((self.root / 'website' / 'data' / 'admin.json').read_text(encoding='utf-8'))['sections']:
+            links = ''.join(f'<li><a class="{"h-in" if l["href"].startswith("/") else "h-out"}" href="{e(l["href"])}"><b>{e(l["title"])}</b> <span>{e(l["note"])}</span></a></li>\n' for l in sec['links'])
+            note = f'<p>{e(sec["note"])}</p>' if sec.get('note') else ''
+            out.append(f'<section class="{"h-first" if sec.get("first") else "h-more"}"><h2 id="{slug(sec["title"])}">{e(sec["title"])}</h2>{note}\n<ul class="h-links">\n{links}</ul></section>')
+        return '\n'.join(out)
 
     def versions_md(self):
         data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
@@ -245,7 +256,7 @@ class Site:
             out.append('| Feature | Status | Since | Evidence |')
             out.append('|---|---|---|---|')
             for ft in section['features']:
-                out.append(f"| {ft['feature']} | <span class=\"sg-status sg-status-{ft['status']}\">{ft['status']}</span> | {ft.get('since', '')} | {ft.get('evidence', '')} |")
+                out.append(f"| {ft['feature']} | [[{ft['status']}]] | {ft.get('since', '')} | {ft.get('evidence', '')} |")
         counts = {}
         for section in data['sections']:
             for ft in section['features']: counts[ft['status']] = counts.get(ft['status'], 0) + 1
@@ -279,20 +290,34 @@ class Site:
                 f' · <span class="status">{html.escape(m.get("status", "draft"))}</span></p><p class="tags">{tags}</p>{summary}')
 
     def nav_html(self, page):
-        items = []
+        items, url = [], page['url']
+        def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
+            hrefs = [s['href'] for s in group.get('items', [])] + [group['href']]
+            return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
+        best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
-            here = ' here' if page['url'].startswith(group['href']) and group['href'] != '/' else ''
+            here = ' here' if group is best and fits(group) else ''
             subs = ''.join(f'<a class="sl{" here" if page["url"] == s["href"] else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
                 items.append(f'<div class="ni"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}</a></div>')
-        theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button" aria-haspopup="true">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
+        theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
                  f'<small class="sub-note">Kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>; nothing else is stored.</small></div></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
         return ''.join(items) + theme
+
+    def foot_html(self):
+        return ''.join(f'<div><h2>{html.escape(col["title"])}</h2><ul>' + ''.join(f'<li><a href="{html.escape(i["href"])}">{html.escape(i["title"])}</a></li>' for i in col['items']) + '</ul></div>\n' for col in self.cfg['foot'])
+
+    def preview_tags(self, title, desc):
+        """What a chat or a post shows for a link: one picture for the whole site, drawn by tools/preview.mjs."""
+        c, p = self.cfg, self.cfg['preview']
+        tags = [('property', 'og:image', c['host'] + p['image']), ('property', 'og:image:type', 'image/jpeg'), ('property', 'og:image:width', p['width']), ('property', 'og:image:height', p['height']), ('property', 'og:image:alt', p['alt']),
+                ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title), ('name', 'twitter:description', desc), ('name', 'twitter:image', c['host'] + p['image']), ('name', 'twitter:image:alt', p['alt'])]
+        return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
     def policy(self):
         """The strict policy, for a page with `strict: yes` in its front matter. First in the head, before any script. Scripts
@@ -308,7 +333,8 @@ class Site:
         title = page['title'] if page['url'] == '/' else f'{page["title"]}, {c["name"]}'
         desc  = page['description'] or c['description']
         crumbs = ''
-        if page['url'] != '/':
+        product = page['meta'].get('look') == 'product'           # the wide look of assets/product.css
+        if page['url'] != '/' and not product:
             parts = [x for x in page['url'].split('/') if x]
             trail, acc = ['<a href="/">Home</a>'], ''
             for i, part in enumerate(parts):
@@ -325,15 +351,18 @@ class Site:
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
         policy = self.policy() if page['meta'].get('strict') == 'yes' else ''
-        ver_badge = f'<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])}</a>'
+        robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
+        look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
+        main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
+                f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         return f'''<!doctype html>
-<html lang="en-GB">
+<html lang="en-GB"{' class="product"' if product else ''}>
 <head>
 <meta charset="utf-8">
 {policy}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
-<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">
+{robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">
 <link rel="alternate" type="text/markdown" href="{twin}">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
@@ -342,37 +371,32 @@ class Site:
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
+{self.preview_tags(title, desc)}
 <script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="/assets/themes.css">
 <link rel="stylesheet" href="/assets/site.css">
-<script src="/assets/nav.js" defer></script>
+{look}<script src="/assets/nav.js" defer></script>
 {page['meta'].get('head', '')}
 </head>
 <body data-page="{html.escape(page['url'])}">
+<a class="sg-skip" href="#main">Skip to the page</a>
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
 <a class="brand" href="/">{html.escape(c['brand'][0])}<span>{html.escape(c['brand'][1])}</span></a>
-<a class="parent" href="{html.escape(c['parent']['href'])}" title="{html.escape(c['parent']['title'])}">&#8599; part of <b>{html.escape(c['parent']['name'])}</b></a>
-<span class="stage-pill">{html.escape(c['stage'])}</span>
-{ver_badge}
-<button class="nav-toggle" type="button" aria-expanded="false" aria-label="Menu">Menu</button>
+<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
 </div>
 </nav>
 </header>
-{crumbs}
-<div class="sg-page{' with-toc' if toc else ''}">
-<main id="main">
-{body_html}
-</main>
-{toc}
-</div>
-<footer class="sg-footer">
-<p>{html.escape(c['name'])} · {ver_badge} · released {html.escape(v['date'])} · <a href="/versions/">releases</a> · <a href="{twin}">markdown twin of this page</a> · <a href="/llms.txt">llms.txt</a> · <a href="{html.escape(c['source'])}">source</a> · <a href="{html.escape(c['parent']['href'])}">part of {html.escape(c['parent']['name'])}</a> · <a href="/about/participant/">who publishes this</a></p>
+{main}
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+{self.foot_html()}</div>
 <p>{c['footer']}</p>
-<p class="network">{c['network']}</p>
-</footer>
+<p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
+</div></footer>
 </body>
 </html>
 '''
@@ -386,7 +410,7 @@ class Site:
                 + f"*Source: <{c['host']}{page['url']}> · {c['name']} {v['version']} · this file is generated from the same content as the page, "
                   f"so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*\n\n---\n\n")
         if page['kind'] == 'md':
-            body = self.expand(page['body'])
+            body = re.sub(r'\[\[(\w+)\]\]', r'\1', self.expand(page['body']))
             if page['meta'].get('date'):
                 m = page['meta']
                 body = f"By {m.get('author', '')} · {m.get('date', '')} · {m.get('status', '')}\n\n" + (f"**Summary:** {m['summary']}\n\n" if m.get('summary') else '') + body
@@ -396,7 +420,19 @@ class Site:
 
     # --- build
 
+    def preview_problem(self):
+        """Why the preview picture cannot be used, or ''. Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
+        p = self.cfg['preview']; f = self.root / 'website' / p['image'].lstrip('/')
+        if not f.exists(): return f'{p["image"]} is missing: node tools/preview.mjs'
+        b, at = f.read_bytes(), 2
+        if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'
+        if len(b) > 300_000: return f'{p["image"]} is over 300 KB'
+        while b[at + 1] not in (0xc0, 0xc1, 0xc2): at += 2 + int.from_bytes(b[at + 2:at + 4], 'big')
+        size = int.from_bytes(b[at + 7:at + 9], 'big'), int.from_bytes(b[at + 5:at + 7], 'big')
+        return '' if size == (p['width'], p['height']) else f'{p["image"]} is {size[0]} by {size[1]}'
+
     def build(self, out=WWW):
+        if self.preview_problem(): raise SystemExit('the preview picture: ' + self.preview_problem())
         self.collect()
         try:
             from storyboards import Storyboards
@@ -446,7 +482,7 @@ class Site:
 
     def sitemap(self):
         today = self.version['date']
-        urls = ''.join(f"<url><loc>{html.escape(self.cfg['host'] + p['url'])}</loc><lastmod>{today}</lastmod></url>" for p in self.pages)
+        urls = ''.join(f"<url><loc>{html.escape(self.cfg['host'] + p['url'])}</loc><lastmod>{today}</lastmod></url>" for p in self.pages if p['meta'].get('index') != 'no')
         return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
 
 

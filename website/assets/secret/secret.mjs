@@ -90,7 +90,21 @@ KINDS.forEach((k, i) => {
     label.append(input, ` ${k.name}`)
     $('kinds').append(label)
 })
-const drawKind = () => say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
+// Load the drawings only for a sender. The lake of art.mjs stays when the optional module cannot be fetched.
+let artwork, loadingArt
+function drawKind() {
+    const wide = kindNow().shape === 'wide'
+    say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
+    show($('art-picker'), wide && !!artwork)
+    if (!wide || artwork || loadingArt) return
+    loadingArt = import('./artwork.mjs').then(({ mountPicker }) => {
+        artwork = mountPicker($('art-picker'))
+        show($('art-picker'), kindNow().shape === 'wide')
+    }).catch(() => {
+        $('art-picker').replaceChildren()
+        loadingArt = null
+    })
+}
 function drawTemplate() {
     say('secret-label', template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
 }
@@ -151,7 +165,7 @@ async function make(event) {
 async function drawPicture(sealed, locked) {
     const { endsAt } = inspect(sealed), kind = kindNow(), canvas = $('card')
     const until = `Open it before ${utc(endsAt)}`
-    await drawCard(canvas, { title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
+    await drawCard(canvas, { artwork: kind.shape === 'wide' && artwork?.(), title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
     const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
     let same = false
     try { const p = await loadPicture(blob), back = await readPicture(p); p.close(); same = back.length === sealed.length && back.every((b, i) => b === sealed[i]) } catch { /* not the same */ }
@@ -373,14 +387,14 @@ on('copy-secret', () => { if (!held.shown) reveal(true); copy(held.text, 'read-s
 on('hide', () => reveal(!held.shown))
 
 // ---------- arriving and leaving ----------
-/** The home page only looks. It gives us nothing, so the person gives the picture once more, and we say so. */
-const AGAIN = 'That is one of our pictures. Please give it to this page once more: the home page did not keep it, and did not pass it on.'
+/** The home page and /send/ only look. They give us nothing, so the person gives the picture once more, and we say so. */
+const AGAIN = 'That is one of our pictures. Please give it to this page once more: the page before this one did not keep it, and did not pass it on.'
 /** Reads the part after #, and takes it out of the address bar before anything else happens. */
 function arrive(options) {
     const hash = location.hash
     if (hash) history.replaceState(null, '', location.pathname + location.search)
     if (hash === '#share') { if (!busySending()) start() }                 // the link on the home page
-    else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // the home page found one of our pictures
+    else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // another page found one of our pictures
     else if (hash.length > 1) receive(hash); else if (options) openStart(options)
 }
 say('limit', `Up to ${LIMIT} letters, so that the picture stays easy to read. An accent counts as 2, an emoji as 4 or more.`)

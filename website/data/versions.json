@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.7",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "a new home page, the send box at its own address, and an admin page",
+      "notes": "The home page now says in plain words what Send does, with one menu and one foot for every page. The send box moved to /send/ and works as before. The home page still recognises one of our pictures that is dropped, pasted or chosen, and for any other file it says where to give it. /admin/ holds the links that we use to run the site, and search engines are asked not to list it. A picture with a secret can have one of six drawings. Every page has a preview picture for chats, and the build fails without it. The reality page no longer shows code around its status words. The top shows one version, and fits on a phone in one row."
+    },
+    {
       "version": "v0.1.6",
       "date": "2026-12-22",
       "kind": "feature",

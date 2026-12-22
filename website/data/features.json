@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server",
   "sections": [
     {
       "title": "Sending",
@@ -99,13 +99,19 @@
           "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`"
         },
         {
-          "feature": "The home page looks at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more",
+          "feature": "The home page and `/send/` look at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more",
           "status": "trial",
           "since": "v0.1.6",
-          "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`"
+          "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Pictures drawn by a designer, more templates, sealing for one person",
+          "feature": "Six drawings to choose from for a picture with a colour strip, in three sets of colours; loaded for the sender only, and the drawing of a lake stays when they do not load",
+          "status": "trial",
+          "since": "v0.1.7",
+          "evidence": "`assets/secret/artwork.mjs`, `tests/test_secret.mjs`"
+        },
+        {
+          "feature": "More templates, sealing for one person",
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send 167, 171"
@@ -266,6 +272,24 @@
     {
       "title": "The site and the pipeline",
       "features": [
+        {
+          "feature": "A home page that says what Send does, with the send box at `/send/`; a file dropped on the home page is not kept, and the page says where to give it",
+          "status": "shipped",
+          "since": "v0.1.7",
+          "evidence": "`website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs`"
+        },
+        {
+          "feature": "An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it",
+          "status": "shipped",
+          "since": "v0.1.7",
+          "evidence": "`/admin/`, `website/data/admin.json`"
+        },
+        {
+          "feature": "One preview picture for links in chats and posts, on every page; the build fails without it",
+          "status": "shipped",
+          "since": "v0.1.7",
+          "evidence": "`assets/preview.jpg`, `tools/preview.mjs`, `tools/check.py`"
+        },
         {
           "feature": "Every page with a markdown twin, llms.txt, llms-full.txt, sitemap; chrome injected at build; two themes",
           "status": "shipped",

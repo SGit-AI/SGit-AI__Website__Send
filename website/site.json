@@ -6,8 +6,8 @@
   ],
   "host": "https://send.sgit.ai",
   "cname": "send.sgit.ai",
-  "description": "Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code, or keep the files in a vault you can open again, update, and clone with sgit.",
-  "stage": "v0.1.1, beta",
+  "description": "Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code or as words, or keep the files in a vault you can open again, update, and clone with sgit.",
+  "stage": "beta",
   "source": "https://github.com/SGit-AI/SGit-AI__Website__Send",
   "parent": {
     "name": "sgit.ai",
@@ -15,9 +15,9 @@
     "title": "sgit.ai: the parent project, git for encrypted vaults"
   },
   "theme_key": "sgit.send.ui.theme",
-  "footer": "Everything in the repository is public; nothing in it is secret, and a leak tripwire in the gate checks that on every push. The code this site runs is <a href=\"https://api.send.sgit.ai\">api.send.sgit.ai</a> v0.1.2, pinned. Content <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>, code Apache-2.0. What is shipped, proposed or absent is in <a href=\"/about/reality/\">the reality file</a>; if it is not listed there, it does not exist. This is a beta service: do not upload confidential or illegal content.",
+  "footer": "This is a beta: do not send confidential or illegal content. Everything in the repository is public. The code this site runs is <a href=\"https://api.send.sgit.ai\">api.send.sgit.ai</a> v0.1.2, pinned. Content <a href=\"https://creativecommons.org/licenses/by/4.0/\">CC BY 4.0</a>, code Apache-2.0.",
   "network": "Part of the sgit.ai network: <a href=\"https://sgit.ai\">sgit.ai</a> · <a href=\"https://api.send.sgit.ai\">api.send.sgit.ai</a> (the code this site runs) · <a href=\"https://send.sgraph.ai\">send.sgraph.ai</a> (the service this one grew from) · <a href=\"https://secrets.sgit.ai\">secrets.sgit.ai</a> · <a href=\"https://newsroom.sgit.ai\">newsroom.sgit.ai</a> · <a href=\"https://sgit.ai/network/\">the full network</a>",
-  "llms_intro": "send.sgit.ai is the product site: the app (send, open, vaults, keys), the explanations, the examples and the commercial model. The code it runs is api.send.sgit.ai v0.1.2, pinned in tools/api.json. Source: https://github.com/SGit-AI/SGit-AI__Website__Send",
+  "llms_intro": "send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys), the explanations, the examples and the commercial model. The code it runs is api.send.sgit.ai v0.1.2, pinned in tools/api.json. Source: https://github.com/SGit-AI/SGit-AI__Website__Send",
   "llms_extra": [
     "[The API this site runs, for agents](https://api.send.sgit.ai/agents/index.md)",
     "[The pinned release's README](https://api.send.sgit.ai/v0.1.2/README.md)",
@@ -26,11 +26,11 @@
   "nav": [
     {
       "title": "Send",
-      "href": "/",
+      "href": "/send/",
       "items": [
         {
           "title": "Send a file",
-          "href": "/"
+          "href": "/send/"
         },
         {
           "title": "Open a link",
@@ -55,7 +55,7 @@
       ]
     },
     {
-      "title": "Learn",
+      "title": "How it works",
       "href": "/learn/",
       "items": [
         {
@@ -63,8 +63,8 @@
           "href": "/learn/"
         },
         {
-          "title": "Security: what the server sees",
-          "href": "/learn/security/"
+          "title": "Questions people ask first",
+          "href": "/#help"
         },
         {
           "title": "Vaults and keys",
@@ -77,15 +77,9 @@
         {
           "title": "From send.sgraph.ai to here",
           "href": "/learn/from-sgraph/"
-        }
-      ]
-    },
-    {
-      "title": "Storyboards",
-      "href": "/storyboards/",
-      "items": [
+        },
         {
-          "title": "The shelf: eight boards, two shelves",
+          "title": "The storyboards",
           "href": "/storyboards/"
         },
         {
@@ -103,7 +97,15 @@
       ]
     },
     {
-      "title": "Use it",
+      "title": "Security",
+      "href": "/learn/security/"
+    },
+    {
+      "title": "Prices",
+      "href": "/use/pricing/"
+    },
+    {
+      "title": "Build with it",
       "href": "/use/",
       "items": [
         {
@@ -117,16 +119,8 @@
         {
           "title": "For agents",
           "href": "/use/agents/"
-        },
-        {
-          "title": "The commercial model",
-          "href": "/use/pricing/"
         }
       ]
-    },
-    {
-      "title": "Articles",
-      "href": "/articles/"
     },
     {
       "title": "About",
@@ -135,6 +129,10 @@
         {
           "title": "About this site",
           "href": "/about/"
+        },
+        {
+          "title": "Articles",
+          "href": "/articles/"
         },
         {
           "title": "The brief, in full",
@@ -163,6 +161,118 @@
         {
           "title": "Participant disclosure",
           "href": "/about/participant/"
+        }
+      ]
+    },
+    {
+      "title": "Admin",
+      "href": "/admin/"
+    }
+  ],
+  "preview": {
+    "image": "/assets/preview.jpg",
+    "width": 1200,
+    "height": 630,
+    "alt": "Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan."
+  },
+  "foot": [
+    {
+      "title": "Use it",
+      "items": [
+        {
+          "title": "Send a file",
+          "href": "/send/"
+        },
+        {
+          "title": "Share a secret (trial)",
+          "href": "/secret/"
+        },
+        {
+          "title": "Open a link",
+          "href": "/open/"
+        },
+        {
+          "title": "Vaults",
+          "href": "/vaults/"
+        },
+        {
+          "title": "Keys",
+          "href": "/keys/"
+        }
+      ]
+    },
+    {
+      "title": "Understand it",
+      "items": [
+        {
+          "title": "How it works",
+          "href": "/learn/"
+        },
+        {
+          "title": "What the server sees",
+          "href": "/learn/security/"
+        },
+        {
+          "title": "What works today",
+          "href": "/about/reality/"
+        },
+        {
+          "title": "Prices",
+          "href": "/use/pricing/"
+        },
+        {
+          "title": "As drawings",
+          "href": "/storyboards/"
+        }
+      ]
+    },
+    {
+      "title": "Build with it",
+      "items": [
+        {
+          "title": "Examples",
+          "href": "/use/"
+        },
+        {
+          "title": "In your own site",
+          "href": "/use/embed/"
+        },
+        {
+          "title": "For agents",
+          "href": "/use/agents/"
+        },
+        {
+          "title": "For MSPs",
+          "href": "/#msp"
+        },
+        {
+          "title": "The code",
+          "href": "https://github.com/SGit-AI/SGit-AI__Website__Send"
+        }
+      ]
+    },
+    {
+      "title": "About",
+      "items": [
+        {
+          "title": "This site",
+          "href": "/about/"
+        },
+        {
+          "title": "Articles",
+          "href": "/articles/"
+        },
+        {
+          "title": "Versions",
+          "href": "/versions/"
+        },
+        {
+          "title": "Who publishes this",
+          "href": "/about/participant/"
+        },
+        {
+          "title": "Admin",
+          "href": "/admin/"
         }
       ]
     }

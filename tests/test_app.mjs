@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* test_app.mjs: the five app pages, in Chromium, end to end.
+/* test_app.mjs: the app pages, in Chromium, end to end.
  *
  * Serves www/ on a local port; starts the SG/Send API in memory from the API repository's pinned release
  * (SEND_API=<checkout>, or ../SGit-AI__Website__Send__API); routes every request for https://api.send.sgit.ai/<release>/
@@ -81,7 +81,7 @@ try {
 
     // send a file
     const original = Buffer.alloc(3000); for (let i = 0; i < original.length; i++) original[i] = (i * 7) % 251
-    await page.goto(`${origin}/`)
+    await page.goto(`${origin}/send/`)
     await page.waitForSelector('#drop')
 
     // several files go into a vault: the box for its name appears at once, and goes away again with one file

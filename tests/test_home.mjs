@@ -1,0 +1,161 @@
+/* test_home.mjs: the home page, /send/, /admin/, the menu, every link and every preview, in Chromium.
+ *
+ *   node --test tests/test_home.mjs
+ *
+ * Serves www/ and the pinned release of the API, as test_secret.mjs does (SEND_API=<checkout>).
+ * PART=home or look runs one part. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures.
+ * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFile, readdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import path from 'node:path'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
+const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
+const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json')
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
+const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const skip = part => !!process.env.PART && process.env.PART !== part
+let server, origin, browser, patient, ours
+
+async function visitor(options = {}) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
+    const v = { context, sent: [], faults: [] }
+    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`))
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
+    await context.route(`${pin.host}/**`, async route => {
+        const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
+        return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
+    })
+    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))   // the reader stops after 2 seconds, and a busy machine is slower
+    v.page = await context.newPage()
+    return v
+}
+/** The home page, when its code runs. */
+async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
+const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
+const drop = (page, at, ...files) => page.evaluate(([at, files]) => {
+    const data = new DataTransfer(); for (const f of files) data.items.add(new File([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], f.name, { type: f.type }))
+    const fire = type => document.querySelector(at).dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+    if (fire('dragover') || fire('drop')) throw Error('the browser would open the file in place of the page')
+}, [at, files.map(f => ({ name: f.name, type: f.mimeType, b64: f.buffer.toString('base64') }))])
+const paste = (page, f) => page.evaluate(([name, type, b64]) => {
+    const data = new DataTransfer(); data.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name, { type }))
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+}, [f.name, f.mimeType, f.buffer.toString('base64')])
+const text = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up note') }
+/** Nothing left the browser but requests for our own files, and nothing is kept. */
+async function quiet(v, ...files) {
+    for (const s of v.sent) { assert.match(s, /^GET /); assert.ok([origin, pin.host].includes(new URL(s.split(' ')[1]).origin), s); for (const f of files) assert.ok(!s.includes(f.name)) }
+    assert.deepEqual(await v.page.evaluate(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length]), [0, 0, '', 0]); assert.deepEqual(v.faults, [])
+}
+
+before(async () => {
+    server = http.createServer(async (q, r) => {
+        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
+        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
+    })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
+    const strip = await readFile(path.join(WWW, 'assets/secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    const { page, context } = await visitor(); await page.goto(origin + '/secret/#share'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button')
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
+})
+after(async () => { await browser?.close(); server?.close() })
+
+describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
+    for (const [way, give] of Object.entries({ 'dropped on the box': p => drop(p, '#got', ours), 'dropped anywhere': p => drop(p, 'h1', ours), pasted: p => paste(p, ours), chosen: async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) } }))
+        test(`a picture of ours, ${way}, is recognised, and the person goes on to the page that opens it`, async () => {
+            const v = await open(), { page } = v; await give(page); await answered(page)
+            assert.match(await page.innerText('#picture'), /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/); assert.ok(await page.locator('#picture').isVisible())
+            await page.getByRole('button', { name: 'Go to the page that opens it' }).click(); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.match(await page.innerText('#notice'), /Please give it to this page once more/); await quiet(v, ours)
+        })
+    test('a file that is not a picture, or several files: the page says that it kept nothing, and where to send them', async () => {
+        const v = await open(), { page } = v
+        for (const [files, want] of [[[text], /send this file\? This page only looks at pictures, so it did not keep it, and nothing was sent/], [[text, ours], /send these files\?[\s\S]*did not keep them/]]) { await drop(page, 'main', ...files); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('#picture').textContent), want.source) }
+        await paste(page, text); await answered(page); assert.ok(await page.evaluate(() => { const r = document.querySelector('#picture').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
+        await page.getByRole('button', { name: 'Go to the page that sends files' }).click(); await page.waitForSelector('#drop'); assert.equal(page.url(), origin + '/send/')
+    })
+    test('a picture that is not ours: it says so, and both ways on are there', async () => {
+        const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
+        await drop(page, 'footer', f); await answered(page); assert.match(await page.innerText('#picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
+    })
+    test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
+        const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
+        const same = await page.evaluate(async () => { const { paintArtwork } = await import('/assets/secret/artwork.mjs'); return [...document.querySelectorAll('[data-art]')].map((c, i) => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; paintArtwork(d.getContext('2d'), { x: 0, y: 0, width: d.width, height: d.height }, i); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
+        const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, 'main', shot); await answered(page); assert.doesNotMatch(await page.innerText('#picture'), /one of our pictures, with/); await quiet(v)
+    })
+    test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
+        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
+        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+    })
+    test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
+        const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
+        const html = async f => { if (!ids.has(f)) { const t = await readFile(path.join(WWW, f), 'utf8'); ids.set(f, { t, id: new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])) }) } return ids.get(f) }
+        for (const f of pages) for (const [, href, words] of (await html(f)).t.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)) {
+            const u = new URL(href.replace(/&amp;/g, '&'), 'https://send.sgit.ai/' + f); if (u.origin !== 'https://send.sgit.ai') continue
+            const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
+            if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
+            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
+            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, '')) && !/^send<span>/.test(words)) bad.push(`${f}: "${words}" goes to the home page`)
+        }
+        assert.deepEqual(bad, [])
+    })
+    test('/admin/: every link of the data file is on the page, it is not in the site map, and search engines are asked not to list it', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/admin/'); const links = admin.sections.flatMap(s => s.links); assert.ok(links.length >= 16)
+        assert.deepEqual(await page.locator('main .h-links a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('b').textContent])), links.map(l => [l.href, l.title]))
+        assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); const map = await readFile(path.join(WWW, 'sitemap.xml'), 'utf8'); assert.ok(!map.includes('/admin/')); assert.ok(map.includes('https://send.sgit.ai/send/'))
+        await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
+    })
+    test('every page has its preview for a chat, and one version with the word beta at the top; the picture is what the tags say', async () => {
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html'))) {
+            const t = await readFile(path.join(WWW, f), 'utf8'); for (const n of ['property="og:image"', 'property="og:image:alt"', 'property="og:image:width"', 'property="og:image:height"', 'name="twitter:card"', 'name="twitter:image"', 'name="twitter:title"']) assert.equal(t.split(`<meta ${n} content="`).length, 2, `${f}: ${n}`)
+            if (f !== '404.html') assert.deepEqual(t.slice(t.indexOf('<header'), t.indexOf('</header>')).match(/v\d+\.\d+\.\d+/g).filter((x, i, all) => all.indexOf(x) === i), [version], f)
+        }
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('.sg-badge'), `${version} beta`); assert.equal(await page.title(), 'Send an encrypted file, locked in your browser | Send')
+        assert.deepEqual(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, site.preview.image), [1200, 630])
+    })
+    test('/about/reality/ shows its status words as words, not as code', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/about/reality/'); assert.ok(!(await page.innerText('main')).includes('<span')); assert.ok(await page.locator('td .sg-status-shipped').count() > 20); assert.ok(!(await readFile(path.join(WWW, 'about/reality/index.md'), 'utf8')).includes('[['))
+    })
+})
+
+describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
+    const check = async (page, name) => {
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+        if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+        if (!axe) return
+        await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
+        assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+    }
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
+        const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
+        await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
+        await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
+        for (const p of ['admin', 'send', 'learn/security']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+    })
+    test('the top is one row at every size, also on the narrowest phone', async () => {
+        const { page } = await visitor(); for (const p of ['/', '/secret/']) for (const width of [320, 360, 390, 820, 999, 1000, 1024, 1180, 1280]) {
+            await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`)
+            assert.equal(await page.isVisible('.nav-toggle'), width < 1000); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1000)
+        }
+    })
+    test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
+        const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }), box = await link.boundingBox(); assert.ok(box.y + box.height < 844)
+        const group = page.locator('.nl', { hasText: 'Send' }); assert.ok(await page.isHidden('.sub a[href="/vaults/"]')); await group.tap(); assert.equal(await group.getAttribute('aria-expanded'), 'true'); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); await check(page, 'menu-390'); await group.tap(); assert.ok(await page.isHidden('.sub a[href="/vaults/"]'))
+        await page.keyboard.press('Escape'); assert.ok(await link.isHidden()); await page.tap('.nav-toggle'); await link.tap(); await page.waitForURL('**/admin/')
+    })
+    test('the menu of a tablet on its side: the first touch opens a group, the second goes to its page; and with the keyboard', async () => {
+        const { page } = await visitor({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/'); const group = page.locator('.nl', { hasText: 'Send' }); await group.tap(); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); assert.equal(page.url(), origin + '/'); await group.tap(); await page.waitForURL('**/send/')
+        const b = await visitor(); await b.page.goto(origin + '/'); await b.page.keyboard.press('Tab'); assert.equal(await b.page.evaluate(() => document.activeElement.textContent), 'Skip to the page'); for (let i = 0; i < 3; i++) await b.page.keyboard.press('Tab'); assert.ok(await b.page.isVisible('.sub a[href="/vaults/"]')); await check(b.page, 'menu-1280')
+    })
+})

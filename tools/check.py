@@ -12,8 +12,10 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   6. the leak tripwire: sgit private credential shapes, private key markers, cloud and provider key prefixes, in every tracked file
   7. no em-dash in prose; unsupported absolutes are an advisory
   8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
-  9. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+  9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
+ 10. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
+import html
 import json
 import re
 import subprocess
@@ -177,6 +179,20 @@ class Gate:
             try: json.loads(f.read_text(encoding='utf-8'))
             except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
 
+    def previews(self):
+        print('== the preview of a link, and code shown as text')
+        c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8')); p = c['preview']
+        want = {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:title': '', 'og:description': '',
+                'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        for page in WWW.rglob('*.html'):
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW)
+            got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
+            for name, value in want.items():
+                if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')
+            words = re.sub(r'<(code|pre|script|textarea)\b.*?</\1>', '', text, flags=re.S)
+            m = re.search(r'&lt;/?(span|div|a|p|b|strong|em|code|br)\b.{0,40}', words)
+            if m: self.fail(f'{rel}: shows code as text: {m.group(0)}')
+
     def versions(self):
         print('== the version, in one place')
         v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
@@ -193,7 +209,7 @@ class Gate:
 
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

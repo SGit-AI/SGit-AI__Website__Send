@@ -65,3 +65,57 @@ html[data-theme="day"] {
     --sg-qr-dark:                 #0F1424;
     --sg-qr-light:                #FFFFFF;
 }
+
+/* The product look, for a page with `look: product` in its front matter: the home page and the admin page. The evening
+   scene and the cream of the cards are the same in both themes, the rest has a value for each. */
+html.product {
+    --sg-max-width:               1160px;
+    --sg-stage:                   #0A1F33;
+    --sg-stage-line:              #A9C2CF;
+    --sg-on-stage:                #FFFFFF;
+    --sg-on-stage-muted:          #D3E0E7;
+    --sg-glow:                    #5CD6C4;
+    --sg-glow-hover:              #86E3D5;
+    --sg-glow-link:               #8FEBDC;
+    --sg-on-glow:                 #0A1F33;
+    --sg-cream:                   #F6F1E8;
+    --sg-amber:                   #F6A623;
+    --sg-amber-hover:             #FFC25C;
+}
+html.product,
+html.product[data-theme="night"] {
+    --sg-bg:                      #0B1826;
+    --sg-bg-secondary:            #112336;
+    --sg-bg-header:               rgba(11, 24, 38, 0.94);
+    --sg-panel:                   #162B40;
+    --sg-border:                  #2C465C;
+    --sg-control-border:          #8AA0B3;
+    --sg-text:                    #DCE5EB;
+    --sg-text-muted:              #B0C0CC;
+    --sg-accent:                  #5CD6C4;
+    --sg-accent-hover:            #86E3D5;
+    --sg-on-accent:               #0A1F33;
+    --sg-tint:                    #143844;
+    --sg-warn:                    #F2CF7D;
+    --sg-warn-bg:                 #352F22;
+    --sg-ico:                     #1D4B55;
+    --sg-lift:                    0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 16px 36px -16px #000000;
+}
+html.product[data-theme="day"] {
+    --sg-bg:                      #FFFFFF;
+    --sg-bg-secondary:            #F1F5F7;
+    --sg-bg-header:               rgba(255, 255, 255, 0.94);
+    --sg-panel:                   #FFFFFF;
+    --sg-border:                  #D6DCE8;
+    --sg-control-border:          #6F7B90;
+    --sg-text:                    #23283A;
+    --sg-text-muted:              #525B6D;
+    --sg-accent:                  #0B7570;
+    --sg-accent-hover:            #085E5A;
+    --sg-on-accent:               #FFFFFF;
+    --sg-tint:                    #E3F2F0;
+    --sg-warn:                    #6B5005;
+    --sg-warn-bg:                 #FBF2DC;
+    --sg-ico:                     #CFEAE6;
+    --sg-lift:                    0 1px 2px rgba(15, 20, 36, 0.07), 0 12px 32px -12px rgba(15, 20, 36, 0.2);
+}

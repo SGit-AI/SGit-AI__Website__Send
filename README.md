@@ -3,9 +3,11 @@
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file to anyone, encrypted in the browser before it
 leaves, the server never seeing the file, its name or the key; hand over the link as a QR code or a friendly token; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.6.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.7.
 
-- **The app** is five pages, `/`, `/open/`, `/vaults/`, `/keys/`, `/settings/`, as small ES modules in
+- **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
+  a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
+- **The app** is five pages, `/send/`, `/open/`, `/vaults/`, `/keys/`, `/settings/`, as small ES modules in
   `website/assets/app/` with no framework. They run one pinned release of
   [api.send.sgit.ai](https://api.send.sgit.ai), named in [`tools/api.json`](tools/api.json) with its manifest copied
   beside it; the gate refuses any other reference.
@@ -25,7 +27,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 python3 tools/build.py                 # write www/ from website/
 python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
-node --test tests/test_secret.mjs      # /secret/ and pictures on the home page; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
+node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
+node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE
+node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
 python3 -m http.server -d www 8000     # serve the built site; in Settings choose "a server on this machine" for the API
 ```
 

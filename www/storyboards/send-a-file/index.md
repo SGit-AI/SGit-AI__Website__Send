@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Send a file. Keep the key.
 
@@ -6,7 +6,7 @@
 
 *Send, as storyboards · For everyone · board 01 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
-- [Send a file](/)
+- [Send a file](/send/)
 - [Open a link](/open/)
 
 ## 1. Send a file. Keep the key. (cover)

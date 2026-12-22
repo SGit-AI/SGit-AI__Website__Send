@@ -1,8 +1,8 @@
-/* picture.js: one picture on the home page is looked at before it is a file to send (issue 209).
+/* picture.js: one picture that is given to the home page or to /send/ is looked at first (issues 209 and 222).
  *
  * Nothing is uploaded and nothing is kept here: the picture is read in this browser. When it is one of ours the person
- * goes on to /secret/, and gives the picture once more there. This page has no strict policy and keeps keys in the browser,
- * so it opens no secret, and it hands nothing over: whether the picture is ours is all that it takes from the reader. */
+ * goes on to /secret/, and gives the picture once more there. These pages have no strict policy, and /send/ keeps keys in the
+ * browser, so they open no secret, and hand nothing over: whether the picture is ours is all that it takes from the reader. */
 const IMAGE = /\.(png|jpe?g|webp|gif|heic|heif|avif|svg|tiff?|bmp)$/i
 export const isPicture = file => file.type ? file.type.startsWith('image/') : IMAGE.test(file.name || '')
 
@@ -29,6 +29,9 @@ export async function look(file) {
         return { ours: false, text: UNSURE[e.code] || (/^E/.test(e.code || '') ? 'This is not one of our pictures: we found no secret in it.' : 'We could not look for a secret in this picture.') }
     }
 }
+
+export const OURS = 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.'
+export const TO_SECRET = ['Go to the page that opens it', () => { location.href = '/secret/#again' }]
 
 /** Asks in `box` what to do with a picture. actions: [label, what to do]. The first is the main button. */
 export function ask(box, text, actions) {

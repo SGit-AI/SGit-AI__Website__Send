@@ -8,7 +8,7 @@
  "try_it": [
   [
    "Send with a friendly token",
-   "/"
+   "/send/"
   ]
  ],
  "rule": "Every line a character says is the storyboard's, not a quote, and is marked not_a_quote; evidence panels quote this site's pages word for word, which the build checks.",

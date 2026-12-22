@@ -8,7 +8,7 @@
  "try_it": [
   [
    "Send a file",
-   "/"
+   "/send/"
   ],
   [
    "Open a link",

@@ -1,0 +1,118 @@
+{
+  "note": "The links on /admin/. The build makes the page from this file, and nothing else holds the list. A link to our own site starts with a slash.",
+  "sections": [
+    {
+      "title": "For Dinis",
+      "first": true,
+      "note": "What to look at, and what waits for you.",
+      "links": [
+        {
+          "title": "Decisions",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
+          "note": "What waits for a yes or a no from you, with what to look at."
+        },
+        {
+          "title": "The numbers",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/",
+          "note": "Is Send working? Seven numbers."
+        }
+      ]
+    },
+    {
+      "title": "The work",
+      "links": [
+        {
+          "title": "All issues",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/",
+          "note": "Every issue, as pages that are easy to read."
+        },
+        {
+          "title": "Issues on GitHub",
+          "href": "https://github.com/SovereignWebsite/Issues__Send/issues",
+          "note": "The same work on GitHub, to comment on."
+        }
+      ]
+    },
+    {
+      "title": "Designs",
+      "note": "Mock-ups to look at. They are not live pages, and some show things that are not built.",
+      "links": [
+        {
+          "title": "The home page",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-221/work/home.html",
+          "note": "The mock-up that the new home page was built from."
+        },
+        {
+          "title": "The blocks",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-215/work/pages/home.html",
+          "note": "The parts that pages are put together from."
+        },
+        {
+          "title": "For MSPs",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/msps.html",
+          "note": "Take the code, and put your name on it."
+        },
+        {
+          "title": "For security consultancies",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/security-consultancies.html",
+          "note": "How do you send a pen test report?"
+        },
+        {
+          "title": "Handing over logins",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/handing-over-logins.html",
+          "note": "Stop leaving passwords in chats."
+        },
+        {
+          "title": "For people with AI agents",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/ai-agents.html",
+          "note": "Give your agent a file, without pasting it."
+        },
+        {
+          "title": "Your own version",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/your-own-version.html",
+          "note": "Your name on it, your look."
+        },
+        {
+          "title": "Papers from clients",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/client-documents.html",
+          "note": "Your clients' papers, and not in an email."
+        }
+      ]
+    },
+    {
+      "title": "The site",
+      "links": [
+        {
+          "title": "Versions",
+          "href": "/versions/",
+          "note": "What changed in each version, and why."
+        },
+        {
+          "title": "What works, and what does not",
+          "href": "/about/reality/",
+          "note": "The full list: shipped, on trial, proposed or absent."
+        },
+        {
+          "title": "The storyboards",
+          "href": "/storyboards/",
+          "note": "Send, told in drawings."
+        },
+        {
+          "title": "The code",
+          "href": "https://github.com/SGit-AI/SGit-AI__Website__Send",
+          "note": "The repository of this site."
+        }
+      ]
+    },
+    {
+      "title": "The cell",
+      "links": [
+        {
+          "title": "The admin page of the cell",
+          "href": "https://sovereignwebsite.github.io/AgileCell__App__SGit-Send/admin/",
+          "note": "How the cell and its own site were made."
+        }
+      ]
+    }
+  ]
+}

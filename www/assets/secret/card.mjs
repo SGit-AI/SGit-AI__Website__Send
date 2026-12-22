@@ -5,6 +5,7 @@
  *   address    the plain address of the page that opens it
  *   until      a line of text
  *   locked     does it need a passphrase?
+ *   artwork    a drawing from artwork.mjs, or nothing: then it is the lake of art.mjs
  *   bytes      the sealed secret, and kind: a module from kinds/ that draws it
  */
 import { drawArt, NIGHT, CREAM } from './art.mjs'
@@ -20,7 +21,7 @@ const LAYOUTS = {
     square: { art: 128, title: 226, sealed: 276, at: 346, address: 396, lines: 520, code: { x: PAD, y: 646, width: WIDE, height: 640 } },
 }
 
-export async function drawCard(canvas, { title, address, until, locked, bytes, kind }) {
+export async function drawCard(canvas, { title, address, until, locked, bytes, kind, artwork }) {
     canvas.width = WIDTH; canvas.height = HEIGHT
     const ctx = canvas.getContext('2d'), place = LAYOUTS[kind.shape] ?? LAYOUTS.square, { code } = place
     const type = (size, weight = 400) => { ctx.font = `${weight} ${size}px ${FONT}` }
@@ -31,7 +32,10 @@ export async function drawCard(canvas, { title, address, until, locked, bytes, k
     ctx.textBaseline = 'alphabetic'
 
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, WIDTH, HEIGHT)
-    if (kind.shape === 'wide') drawArt(ctx, { x: 0, y: 0, width: WIDTH, height: place.art })
+    if (kind.shape === 'wide' && artwork) {
+        ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, WIDTH, place.art)          // the header, the address, the date and the code keep their places
+        artwork.paintArtwork(ctx, { x: PAD, y: 108, width: WIDE, height: place.art - 108 }, artwork.design, artwork.mood, bytes)
+    } else if (kind.shape === 'wide') drawArt(ctx, { x: 0, y: 0, width: WIDTH, height: place.art })
     else { ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, WIDTH, place.art) }
 
     write('send', 80, '#fff', (type(38, 700), PAD)); write('.sgit.ai', 80, '#5fd6ca', PAD + ctx.measureText('send').width)

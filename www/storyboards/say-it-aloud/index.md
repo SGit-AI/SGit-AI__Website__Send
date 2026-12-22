@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # A token you can say aloud
 
@@ -6,7 +6,7 @@
 
 *Send, as storyboards · For everyone · board 02 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
-- [Send with a friendly token](/)
+- [Send with a friendly token](/send/)
 
 ## 1. A token you can say aloud (cover)
 *Two words and four digits. Then let it expire.*

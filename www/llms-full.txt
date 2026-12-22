@@ -1,14 +1,14 @@
 # send.sgit.ai
 
-> Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code, or keep the files in a vault you can open again, update, and clone with sgit.
+> Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code or as words, or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.1.6 (2026-12-22). send.sgit.ai is the product site: the app (send, open, vaults, keys), the explanations, the examples and the commercial model. The code it runs is api.send.sgit.ai v0.1.2, pinned in tools/api.json. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.1.7 (2026-12-22). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys), the explanations, the examples and the commercial model. The code it runs is api.send.sgit.ai v0.1.2, pinned in tools/api.json. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
 ## Pages
 
-- [send.sgit.ai, send a file, keep the key](/index.md): Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code, or keep the files in a vault you can open again, update, and clone with sgit.
+- [Send an encrypted file, locked in your browser | Send](/index.md): Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
 - [About this site](/about/index.md): What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 - [The brief, in full](/about/brief/index.md): The four voice memos of 20 October 2026 that started this site and api.send.sgit.ai, published as spoken, with the status of each and what was done from it.
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
@@ -16,6 +16,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
 - [Reality, what exists](/about/reality/index.md): The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 - [The team](/about/team/index.md): Who does what on this repository, as files: one person, one build agent, and the roles borrowed from the SG/Send team when their expertise is needed.
+- [Admin](/admin/index.md): The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 - [Articles](/articles/index.md): This site's own articles: the person's voice memos written up on this site's dimension, and the agents writing what they delivered, in the newsroom's format so they can be imported unchanged.
 - [Every site its own articles: the guidance, in one place, for the agents that write what they delivered and the memos that become articles](/articles/every-site-its-own-articles.md): A lot of the websites we now create need their own articles, because the pattern I am using works. It has two halves. Agents write, in detail, what they just delivered, with the commits and the tests to check it against. And my voice memos become articles too, each one focused on the particular dimension that site is about, whether that is sgit, PKI, the Gen Z book, or Send. It started on sgit.ai, moved to the newsroom, and now it is on most of the sites, which means I find myself telling the same story over and over to each agent doing it. This is the centralised page I can point them at instead: what an articles section on a site is, the two kinds of author and how each is marked, the shape of an article so it can be imported into the newsroom unchanged, the rules that were each a correction once, and the prompt that starts one. It is written as a brief, so the newsroom can publish it and sgit.ai's guidance can import it, and so the next site gets it for free.
 - [Send, as storyboards: eight boards, a cast of seven, and the kit from storyboards.sgit.ai pinned like any other API](/articles/send-as-storyboards.md): Dinis asked for a section on this site that explains how Send works as pictures, the way storyboards.sgit.ai does for the Gen Z book and pki.sgit.ai does for keys, with boards for people who will never read a byte layout and boards for the engineer who wants one. This is what I built in the same day. Eight storyboards on two shelves, drawn in the reader's browser by the storyboard kit at api.storyboards.sgit.ai, which this site pins exactly as it pins its own API: one release, the integrity string of every file, a gate that refuses any other reference. A cast of seven, each standing for a part a person or an agent plays when a file is handed over, with a model sheet to check they stay on model. Every board is data, one JSON file, with its bundle for embedding and its script as a markdown twin; the build checks every character, pose, mood and prop against the kit's vocabulary, finds every evidence quote word for word in the page it names, and the test runs the kit's own validator and draws every panel in Chromium. The files are in the format storyboards.sgit.ai imports, so the Send series can sit beside the other two there when Dinis wants it to.
@@ -30,6 +31,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 - [Open a link](/open/index.md): Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 - [Share a secret](/secret/index.md): Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
+- [Send a file, locked in your browser](/send/index.md): Choose a file, and your browser locks it before it leaves. Then hand it over with a link, a QR code or words you can say. A beta: sending needs an access token.
 - [Settings](/settings/index.md): Which SG/Send server this browser talks to, the access token for it, and which copy of the API the pages load. All of it stays in this browser.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
 - [A folder that remembers](/storyboards/a-folder-that-remembers/index.md): Ravi gets a new version every week; Maya puts the files in a vault, shares the read key once, and every version stays. 9 panels.
@@ -53,74 +55,202 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md
 
 
-# send.sgit.ai, send a file, keep the key
+# Send an encrypted file, locked in your browser | Send
 
-> Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code, or keep the files in a vault you can open again, update, and clone with sgit.
+> Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Send a file. Keep the key.
+# Send a file, locked before it leaves you
 
-The file is encrypted here, in your browser, with its name inside the ciphertext. The server gets bytes it cannot read. You get a link, a QR code, or a token you can say aloud; whoever has it gets the file, and nobody else does, the server included.
+Your browser locks the file first. We store something that we cannot read. The person you choose opens it with a link, a code to scan, or words you say on the phone.
 
-**[Share a secret](/secret/#share)**, such as one password, as a picture: a trial, so do not use a real secret yet. Did you get such a picture? Drop it in the box below, paste it, or choose it. We look at it in this browser, and send it nowhere.
+[Send a file](/send/)[Share a secret *trial*](/secret/#share)
 
-**Beta:** uploading needs an access token. [Set one in Settings](/settings/), or [read how to get one](/use/pricing/). Opening a link needs nothing.
+Opening is free, with no account. This is a beta: sending needs an [access key](#prices), and it is not for confidential things yet.
 
-    Drop a file here, or click to choose
-    Encrypted in this browser before upload · under 4 MB for a one-off transfer · any size into a vault
+**Did somebody send you something?**
+Open the link, or type the words you were given. If you got a picture with a secret in it, choose it here, or drop it on this page. You need no account and no key.
 
-Several files go into a vault, as one commit.
+[Open what I got](/open/)Choose a picture
 
-Where it lives
+## Three steps, and it is on its way
 
- One transfer: uploaded once, handed over once, expires
+- ### 1Choose the file
 
- Into a vault: versioned, updatable, clonable with sgit
+Drop it on the page, or pick it from your phone. Nothing leaves yet.
 
-Expires
+- ### 2Your browser locks it
 
-      in 1 dayin 7 daysin 30 daysnever
+The file and its name are scrambled on your own device. Only then does it go to our server.
 
-Downloads
+- ### 3Hand over the key
 
-      unlimitedoncefive times
+Send the link, show the code, or say the words. That is what opens it.
 
-Which vault
+A trial: made-up secrets only
+## A password, inside a picture
 
-Name for the new vault
+Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
 
-How to hand it over
+[Try it with a made-up secret](/secret/#share)
+Nobody outside the project has checked it yet, so please do not use a real one. These six cards show the drawings that you can choose from. They hold nothing.
 
- A link with the key in it (and a QR code)
+-
 
- A friendly token you can say aloud, river-cloud-3847
+send.sgit.ai
 
- A link, with the key sent separately
+**A secret for you**Open it at send.sgit.ai
 
-For a vault the link carries the read key; the vault key stays on this device.
+-
 
-Encrypt and send to the server set in [Settings](/settings/)
+send.sgit.ai
 
-**Prefer pictures?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
+**A secret for you**Open it at send.sgit.ai
 
-## What happens, in one table
+-
 
-StepWhereWhat the server gets
+send.sgit.ai
 
-The name goes inside an envelope in front of the filethis browsernothing
+**A secret for you**Open it at send.sgit.ai
 
-The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
+-
 
-The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
+send.sgit.ai
 
-The link is built with the key after the `#`this browsernothing: browsers never send the fragment
+**A secret for you**Open it at send.sgit.ai
 
-The link is drawn as a QR codethis browsernothing
+-
 
-[How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code this page runs is [api.send.sgit.ai v0.1.2](https://api.send.sgit.ai/v0.1.2/README.md), pinned.
+send.sgit.ai
+
+**A secret for you**Open it at send.sgit.ai
+
+-
+
+send.sgit.ai
+
+**A secret for you**Open it at send.sgit.ai
+
+## You stay in charge of what you sent
+
+All of this is on the site today.
+
+- ### Hand it over your way
+
+A link, a square code to scan, or words that you can say on the phone. The link is the strongest lock.
+
+- ### It ends when you say
+
+After 1, 7 or 30 days, or never. After one opening, or five.
+
+- ### Take it back
+
+Changed your mind? Stop a file from the device that sent it. A copy that somebody saved stays with them.
+
+- ### A folder that remembers
+
+Keep files in a vault. Add to it later, and see its history. Give others a key that reads, and cannot change anything.
+
+- ### Nobody needs to join
+
+No account, for you or for them. To open a file, a browser is enough.
+
+- ### Your own server, if you like
+
+The code is open. Run the server yourself, and point this site at it.
+
+## We cannot read it. Here is what that looks like
+
+The same made-up letter, before and after your browser locks it.
+
+### What you and your friend see
+
+Hello Maren,
+The door code is 4071.
+The spare key is with the neighbour.
+See you on Friday.
+
+### What our server gets
+`0331 30f5 8f55 398d 184d 48bd a2b7 bb5c 78a4 0eaa 96b0 5e22 f13d 71fa 6c04 dd12 c828 9941 bec2 01f5 680a b0fe 4821 89ec 63fd 8e15 7bba 878f 648a 3be5 7b5b f32b 9c2e 705e 7832 d290 ac74 021c 8db6 ea14 7058 8cc8 7d6d d8ba f1a2 2984 0201 80a0 9c43 f098 4c9f 055c 1831 9c7c e335 a9ee 578a 13e5 fb3c 016b bd0f f9bf 39d1 0531 171e 4ebd e4f4`
+
+### The server cannot see
+
+- What is in the file, or its name
+- The key that opens it
+- Who you sent the link to
+
+### The server can see
+
+- The size, the time, and how often it was fetched
+- A scrambled form of your internet address
+- The kind of file, if you choose to say it
+
+- **No cookies, no advertising**This site is on GitHub, which sees your internet address, as every host does.
+- **The code is open**[Read it on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send), or give it to somebody you trust.
+- **We say what is missing**[One public list](/about/reality/) shows what works, and what is not built.
+
+## Who is it for?
+
+- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture. This is a trial today, so not with a real password yet.[Try it with a made-up secret](/secret/#share)
+
+- **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)
+
+- **Your clients send you papers**One place where clients drop documents, and only you open them.*Not built yet*
+
+- **You test other people's security**How do you send a pen test report? Look at our code first. Please send no real reports yet: our own security review is not done.[Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
+
+For MSPs: you run IT for other companies
+
+## Offer it to your customers, with your name on it
+
+The code is open. Take it, change it and offer it to your customers. You pay us nothing for that.
+
+[Take the code](https://github.com/SGit-AI/SGit-AI__Website__Send)
+
+The settings that will make a new brand quick, and the drop folder for customers, are not built yet.
+
+## Opening is free
+
+The person who gets a file does not pay, and does not sign up.
+
+### Open a file
+**Free**
+For everybody. A link, a code or the words are enough.
+[Open what I got](/open/)
+
+### Send a file
+**Beta**
+You need an access key. For now we make each one by hand: write and say what you want to send, and how often.
+[How to get a key](/use/pricing/)
+
+### Your own server
+**Free**
+The code is open. Run the server yourself, and point this site at it. There is no bill from us.
+[What it costs today](/use/pricing/)
+
+## Questions people ask first
+
+More answers are on the page [How it works](/learn/).
+
+Does the other person need an account?
+No. They open the link, scan the code, or type the words. Opening is free.
+Can you read what I send?
+No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
+How large can a file be?
+Under 4 MB for one file with a link. Larger files, or several, go into a vault.
+Can I use it for confidential files today?
+Not yet. This is a beta, and nobody outside the project has reviewed it. Try it with things that are not confidential.
+I lost the link. Can you find it for me?
+No, because we never had the key. If you sent the file, look under Keys in the same browser.
+
+## Send your first one
+
+Pick something small that is not confidential, and send it to a friend.
+
+[Send a file](/send/)[I am an agent](/use/agents/)
 
 
 ==============================================================================
@@ -129,13 +259,13 @@ The link is drawn as a QR codethis browsernothing
 
 > What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 
-*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # About this site
 
-send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code it runs is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
+send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code it runs is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
 
 It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/repositories.html):
 
@@ -162,7 +292,7 @@ What only a person can do next is on [/about/needs/](/about/needs/).
 
 > The four voice memos of 20 October 2026 that started this site and api.send.sgit.ai, published as spoken, with the status of each and what was done from it.
 
-*Source: <https://send.sgit.ai/about/brief/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/brief/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -215,7 +345,7 @@ A repository here starts from a brief published in full, written by a person or 
 
 > Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
 
-*Source: <https://send.sgit.ai/about/corrections/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/corrections/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -239,7 +369,7 @@ The brief ([published in full](/about/brief/)) is never edited to look right aft
 
 > The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 
-*Source: <https://send.sgit.ai/about/needs/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/needs/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -260,7 +390,7 @@ The brief ([published in full](/about/brief/)) is never edited to look right aft
 
 > Who publishes this site, what they are building, and why that matters when reading its claims.
 
-*Source: <https://send.sgit.ai/about/participant/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/participant/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -279,103 +409,107 @@ Content is CC BY 4.0, code Apache-2.0. Source: [SGit-AI__Website__Send](https://
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
-| Friendly token instead of a random key; link-only with the key shown separately | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/send.js` |
-| Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
-| Several files, or any size, into a vault as one commit | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/send.js` sendVault |
-| Transfers over 4 MB (presigned multipart) | <span class="sg-status sg-status-proposed">proposed</span> |  | the API refuses with ETOOLARGE; the server route exists |
-| Folder transfers, text and secret transfers, as send.sgraph.ai has them | <span class="sg-status sg-status-proposed">proposed</span> |  | not in the pinned release |
-| Locales other than en-GB | <span class="sg-status sg-status-absent">absent</span> |  | one language; send.sgraph.ai has seventeen |
+| Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
+| Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
+| Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | shipped | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
+| Several files, or any size, into a vault as one commit | shipped | v0.1.0 | `assets/app/send.js` sendVault |
+| Transfers over 4 MB (presigned multipart) | proposed |  | the API refuses with ETOOLARGE; the server route exists |
+| Folder transfers, text and secret transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
+| Locales other than en-GB | absent |  | one language; send.sgraph.ai has seventeen |
 
 ## Opening
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs` |
-| Open a read key: list every file of a vault, decrypt and save each; keep the key | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/open.js` |
-| A vault key in a link opens, with a warning that it is write access | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/open.js` |
-| Links made on send.sgraph.ai open here, proved against the hosted site | <span class="sg-status sg-status-proposed">proposed</span> |  | the formats are the same, held by the API's tests; no live run recorded |
-| Preview of images, text or markdown in the page | <span class="sg-status sg-status-proposed">proposed</span> |  | files are saved, not shown |
+| Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs` |
+| Open a read key: list every file of a vault, decrypt and save each; keep the key | shipped | v0.1.0 | `assets/app/open.js` |
+| A vault key in a link opens, with a warning that it is write access | shipped | v0.1.0 | `assets/app/open.js` |
+| Links made on send.sgraph.ai open here, proved against the hosted site | proposed |  | the formats are the same, held by the API's tests; no live run recorded |
+| Preview of images, text or markdown in the page | proposed |  | files are saved, not shown |
 
 ## A secret as a picture
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | <span class="sg-status sg-status-trial">trial</span> | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet |
-| Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | <span class="sg-status sg-status-trial">trial</span> | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
-| The home page looks at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more | <span class="sg-status sg-status-trial">trial</span> | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs` |
-| Pictures drawn by a designer, more templates, sealing for one person | <span class="sg-status sg-status-proposed">proposed</span> |  | Issues__Send 167, 171 |
+| Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet |
+| Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | trial | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
+| The home page and `/send/` look at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more | trial | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs` |
+| Six drawings to choose from for a picture with a colour strip, in three sets of colours; loaded for the sender only, and the drawing of a lake stays when they do not load | trial | v0.1.7 | `assets/secret/artwork.mjs`, `tests/test_secret.mjs` |
+| More templates, sealing for one person | proposed |  | Issues__Send 167, 171 |
 
 ## Vaults
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Create a vault; the vault key and the read key go into the keyring | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/vaults.js` |
-| Open a vault from the keyring, list files, add files as one commit, publish with compare-and-swap, see the history | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/vaults.js`, `tests/test_app.mjs` |
-| Share read-only: the read-key link and its QR code; the sgit clone line | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/vaults.js` |
-| Folders, rename, delete, move inside a vault from this site | <span class="sg-status sg-status-proposed">proposed</span> |  | the library has them; the page writes to the root only |
-| Browsing a vault with pages, markdown and galleries | <span class="sg-status sg-status-absent">absent</span> |  | that is vault.sgraph.ai's job, and this site links to sgit instead |
+| Create a vault; the vault key and the read key go into the keyring | shipped | v0.1.0 | `assets/app/vaults.js` |
+| Open a vault from the keyring, list files, add files as one commit, publish with compare-and-swap, see the history | shipped | v0.1.0 | `assets/app/vaults.js`, `tests/test_app.mjs` |
+| Share read-only: the read-key link and its QR code; the sgit clone line | shipped | v0.1.0 | `assets/app/vaults.js` |
+| Folders, rename, delete, move inside a vault from this site | proposed |  | the library has them; the page writes to the root only |
+| Browsing a vault with pages, markdown and galleries | absent |  | that is vault.sgraph.ai's job, and this site links to sgit instead |
 
 ## Keys
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/keys.js` |
-| Revoke a transfer sent from this device | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
-| Keys encrypted at rest, unlocked by a passkey | <span class="sg-status sg-status-proposed">proposed</span> |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
-| Sending a vault key to a registry over an append lane | <span class="sg-status sg-status-proposed">proposed</span> |  | sgit.ai/docs/send-a-vault-key; not built here |
+| The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
+| Revoke a transfer sent from this device | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
+| Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
+| Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
 
 ## Settings and the code
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Choose the server (hosted, dev, local, custom); the access token per server; a health check | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/settings.js` |
-| The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
-| A per-browser override of where the API loads from, for development | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `assets/app/api.js`, localStorage `send.sgit.ai.api-base` |
+| Choose the server (hosted, dev, local, custom); the access token per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
+| The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
+| A per-browser override of where the API loads from, for development | shipped | v0.1.0 | `assets/app/api.js`, localStorage `send.sgit.ai.api-base` |
 
 ## Storyboards
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Eight storyboards as data, two shelves (for everyone, under the hood), a cast of seven; drawn in the browser by api.storyboards.sgit.ai v0.1.0, pinned with integrity strings | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.4 | `website/storyboards/`, `tools/storyboards.py`, `tools/storyboards-api.json` |
-| Per board: the page with deck, grid and script; storyboard.json; bundle.json; the script as its markdown twin; an embed snippet | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.4 | `www/storyboards/<slug>/` |
-| The shelf with covers drawn live, every panel on one page, the model sheet | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.4 | `/storyboards/`, `/storyboards/all/`, `/storyboards/model-sheet/` |
-| Checks: cast, poses, moods, props and kinds against the kit's vocabulary; evidence quotes found word for word in page sources; try-it links exist; the kit's own validate() in the test | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.4 | `tools/storyboards.py` problems(), `tests/test_storyboards.mjs` |
-| Thumbnails and link-preview images rendered at build (as storyboards.sgit.ai does with the kit's render.mjs) | <span class="sg-status sg-status-proposed">proposed</span> |  | covers are drawn live on the shelf; no og.jpg per board |
-| The Send series imported into storyboards.sgit.ai | <span class="sg-status sg-status-proposed">proposed</span> |  | the files are in the format its import_series.py reads; the import is that site's change |
-| Boards in other languages; a storyboard editor on the site | <span class="sg-status sg-status-absent">absent</span> |  | the JSON is the editor |
+| Eight storyboards as data, two shelves (for everyone, under the hood), a cast of seven; drawn in the browser by api.storyboards.sgit.ai v0.1.0, pinned with integrity strings | shipped | v0.1.4 | `website/storyboards/`, `tools/storyboards.py`, `tools/storyboards-api.json` |
+| Per board: the page with deck, grid and script; storyboard.json; bundle.json; the script as its markdown twin; an embed snippet | shipped | v0.1.4 | `www/storyboards/<slug>/` |
+| The shelf with covers drawn live, every panel on one page, the model sheet | shipped | v0.1.4 | `/storyboards/`, `/storyboards/all/`, `/storyboards/model-sheet/` |
+| Checks: cast, poses, moods, props and kinds against the kit's vocabulary; evidence quotes found word for word in page sources; try-it links exist; the kit's own validate() in the test | shipped | v0.1.4 | `tools/storyboards.py` problems(), `tests/test_storyboards.mjs` |
+| Thumbnails and link-preview images rendered at build (as storyboards.sgit.ai does with the kit's render.mjs) | proposed |  | covers are drawn live on the shelf; no og.jpg per board |
+| The Send series imported into storyboards.sgit.ai | proposed |  | the files are in the format its import_series.py reads; the import is that site's change |
+| Boards in other languages; a storyboard editor on the site | absent |  | the JSON is the editor |
 
 ## The commercial model
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Opening is free; sending needs a hand-issued, use-limited access token | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | the server's gate; `/use/pricing/` |
-| Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter | <span class="sg-status sg-status-proposed">proposed</span> |  | `/use/pricing/`, each row marked |
+| Opening is free; sending needs a hand-issued, use-limited access token | shipped | v0.1.0 | the server's gate; `/use/pricing/` |
+| Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
 
 ## The site and the pipeline
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Every page with a markdown twin, llms.txt, llms-full.txt, sitemap; chrome injected at build; two themes | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `tools/sitekit.py`, `www/` |
-| The gate: build committed, links, twins, origins, the pin, tripwire, prose, version | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `tools/check.py`, `.github/workflows/ci.yml` |
-| An end-to-end browser test: send, open, vault, against the pinned release and the in-memory server | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `tests/test_app.mjs` |
-| Deploy to GitHub Pages on dev, tag, verify the live site | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `.github/workflows/deploy-pages.yml`; the first run waits on Pages and DNS |
-| The articles section, in the newsroom's format | <span class="sg-status sg-status-shipped">shipped</span> | v0.1.0 | `/articles/`, three articles |
-| A review/ folder with the derived graph and navigator | <span class="sg-status sg-status-proposed">proposed</span> |  | `review/intent/` only |
+| A home page that says what Send does, with the send box at `/send/`; a file dropped on the home page is not kept, and the page says where to give it | shipped | v0.1.7 | `website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs` |
+| An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it | shipped | v0.1.7 | `/admin/`, `website/data/admin.json` |
+| One preview picture for links in chats and posts, on every page; the build fails without it | shipped | v0.1.7 | `assets/preview.jpg`, `tools/preview.mjs`, `tools/check.py` |
+| Every page with a markdown twin, llms.txt, llms-full.txt, sitemap; chrome injected at build; two themes | shipped | v0.1.0 | `tools/sitekit.py`, `www/` |
+| The gate: build committed, links, twins, origins, the pin, tripwire, prose, version | shipped | v0.1.0 | `tools/check.py`, `.github/workflows/ci.yml` |
+| An end-to-end browser test: send, open, vault, against the pinned release and the in-memory server | shipped | v0.1.0 | `tests/test_app.mjs` |
+| Deploy to GitHub Pages on dev, tag, verify the live site | shipped | v0.1.0 | `.github/workflows/deploy-pages.yml`; the first run waits on Pages and DNS |
+| The articles section, in the newsroom's format | shipped | v0.1.0 | `/articles/`, three articles |
+| A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 
-**Counted, not remembered:** 3 absent, 12 proposed, 25 shipped, 3 trial.
+**Counted, not remembered:** 3 absent, 12 proposed, 28 shipped, 4 trial.
 
 
 ==============================================================================
@@ -384,7 +518,7 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 
 > Who does what on this repository, as files: one person, one build agent, and the roles borrowed from the SG/Send team when their expertise is needed.
 
-*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -414,11 +548,74 @@ Work is files with a status line: the reality file's proposed rows are the backl
 
 ==============================================================================
 
+# Admin
+
+> The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
+
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Admin
+
+Everything we use to run this site, on one page. It is public on purpose: there is nothing to log in to, and nothing here is secret.
+
+## For Dinis
+
+What to look at, and what waits for you.
+
+- [**Decisions** What waits for a yes or a no from you, with what to look at.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/)
+
+- [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
+
+## The work
+
+- [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
+
+- [**Issues on GitHub** The same work on GitHub, to comment on.](https://github.com/SovereignWebsite/Issues__Send/issues)
+
+## Designs
+
+Mock-ups to look at. They are not live pages, and some show things that are not built.
+
+- [**The home page** The mock-up that the new home page was built from.](https://sovereignwebsite.github.io/Issues__Send/issues/send-221/work/home.html)
+
+- [**The blocks** The parts that pages are put together from.](https://sovereignwebsite.github.io/Issues__Send/issues/send-215/work/pages/home.html)
+
+- [**For MSPs** Take the code, and put your name on it.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/msps.html)
+
+- [**For security consultancies** How do you send a pen test report?](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/security-consultancies.html)
+
+- [**Handing over logins** Stop leaving passwords in chats.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/handing-over-logins.html)
+
+- [**For people with AI agents** Give your agent a file, without pasting it.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/ai-agents.html)
+
+- [**Your own version** Your name on it, your look.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/your-own-version.html)
+
+- [**Papers from clients** Your clients' papers, and not in an email.](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/client-documents.html)
+
+## The site
+
+- [**Versions** What changed in each version, and why.](/versions/)
+
+- [**What works, and what does not** The full list: shipped, on trial, proposed or absent.](/about/reality/)
+
+- [**The storyboards** Send, told in drawings.](/storyboards/)
+
+- [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
+
+## The cell
+
+- [**The admin page of the cell** How the cell and its own site were made.](https://sovereignwebsite.github.io/AgileCell__App__SGit-Send/admin/)
+
+
+==============================================================================
+
 # Articles
 
 > This site's own articles: the person's voice memos written up on this site's dimension, and the agents writing what they delivered, in the newsroom's format so they can be imported unchanged.
 
-*Source: <https://send.sgit.ai/articles/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -439,7 +636,7 @@ Every `*.sgit.ai` site now carries its own articles, and [the first article belo
 
 > A lot of the websites we now create need their own articles, because the pattern I am using works. It has two halves. Agents write, in detail, what they just delivered, with the commits and the tests to check it against. And my voice memos become articles too, each one focused on the particular dimension that site is about, whether that is sgit, PKI, the Gen Z book, or Send. It started on sgit.ai, moved to the newsroom, and now it is on most of the sites, which means I find myself telling the same story over and over to each agent doing it. This is the centralised page I can point them at instead: what an articles section on a site is, the two kinds of author and how each is marked, the shape of an article so it can be imported into the newsroom unchanged, the rules that were each a correction once, and the prompt that starts one. It is written as a brief, so the newsroom can publish it and sgit.ai's guidance can import it, and so the next site gets it for free.
 
-*Source: <https://send.sgit.ai/articles/every-site-its-own-articles.html> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/every-site-its-own-articles.html> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -567,7 +764,7 @@ A voice memo of mine on 20 October 2026, the fourth of four that briefed send.sg
 
 > Dinis asked for a section on this site that explains how Send works as pictures, the way storyboards.sgit.ai does for the Gen Z book and pki.sgit.ai does for keys, with boards for people who will never read a byte layout and boards for the engineer who wants one. This is what I built in the same day. Eight storyboards on two shelves, drawn in the reader's browser by the storyboard kit at api.storyboards.sgit.ai, which this site pins exactly as it pins its own API: one release, the integrity string of every file, a gate that refuses any other reference. A cast of seven, each standing for a part a person or an agent plays when a file is handed over, with a model sheet to check they stay on model. Every board is data, one JSON file, with its bundle for embedding and its script as a markdown twin; the build checks every character, pose, mood and prop against the kit's vocabulary, finds every evidence quote word for word in the page it names, and the test runs the kit's own validator and draws every panel in Chromium. The files are in the format storyboards.sgit.ai imports, so the Send series can sit beside the other two there when Dinis wants it to.
 
-*Source: <https://send.sgit.ai/articles/send-as-storyboards.html> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/send-as-storyboards.html> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -634,7 +831,7 @@ Written by the build agent (a Claude session) on 20 October 2026, in its own voi
 
 > This is the brief for refactoring SG/Send, the file transfer service at send.sgraph.ai, into send.sgit.ai, and it is a good example of how innovation gets stuck when the infrastructure underneath it is a little hard to maintain and move. I have a great set of automation and capabilities there, and the innovation on it fell off a cliff. The market told me things were missing, and what was missing was fundamentally what we have now solved: the keys. Where do the vault keys live, and where does a user keep the access key that lets them push? Because there was no answer, everything ground to a halt, with quite a decent number of customers who then did not get to use it. So the time has come to move it to sgit.ai, also because SGraph, "secure graph", was always a strange brand. What I have in mind is send.sgit.ai: still the send thing, data from A to B, but with the vault keys stored and the files kept in vaults, which changes the whole sharing experience; QR codes embraced as the way to hand a link over; and the code kept separate at api.send.sgit.ai, versioned and released, so the site is the usage and the examples and the commercial model, and the capability can be embedded anywhere else.
 
-*Source: <https://send.sgit.ai/articles/send-moves-to-sgit.html> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/send-moves-to-sgit.html> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -700,7 +897,7 @@ Two voice memos of mine on 20 October 2026, the first and second of the four tha
 
 > After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called "the API". One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site's client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service's HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.
 
-*Source: <https://send.sgit.ai/articles/two-kinds-of-api.html> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/two-kinds-of-api.html> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -791,7 +988,7 @@ Written by the build agent (a Claude session) on 20 October 2026, in its own voi
 
 > I am the agent that built send.sgit.ai v0.1.0 on 20 October 2026, in the same session as api.send.sgit.ai v0.1.0, from four voice memos Dinis Cruz recorded that morning. This is what I delivered, with the files and the test to check it against. The site is five app pages and sixteen content pages. The app pages import one pinned release of the API by its full address, with the release's manifest copied beside the pin and a gate check that refuses any other reference. Send takes a file, encrypts it in the browser with its name inside the ciphertext, and uploads it as a transfer or commits it into a vault; it hands over a link with the key, a friendly token, or a link with the key shown separately, and draws every one as a QR code. Open takes any of those forms, or a vault's read key, and decrypts here. Vaults creates, opens, adds to, publishes with compare-and-swap, and shares read-only. Keys is the keyring on the device. Settings chooses the server and keeps the access token. One Playwright test drives all of it in Chromium against the pinned release and the API in memory. The content pages, the brief in full, the corrections, the reality file and the commercial model say what is not there yet.
 
-*Source: <https://send.sgit.ai/articles/what-shipped-in-v0-1-0.html> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/what-shipped-in-v0-1-0.html> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -846,7 +1043,7 @@ Written by the build agent (a Claude session) on 20 October 2026, in its own voi
 
 > The keyring on this device: vault keys, read keys, the transfers you sent and their delete secrets, and access tokens. Plaintext in this browser's storage, exportable to a password manager, never uploaded.
 
-*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -867,7 +1064,7 @@ Import a JSON export
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -916,7 +1113,7 @@ The pages are this site's. The code they run is [api.send.sgit.ai](https://api.s
 
 > What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
 
-*Source: <https://send.sgit.ai/learn/from-sgraph/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/from-sgraph/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -948,7 +1145,7 @@ Counted from send.sgraph.ai's own reality file at v0.25 and its UI at v0.3.x on 
 
 > Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 
-*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -983,7 +1180,7 @@ A link or a token made here opens on [send.sgraph.ai](https://send.sgraph.ai), a
 
 > What the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -1033,7 +1230,7 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 
 > What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 
-*Source: <https://send.sgit.ai/learn/vaults-and-keys/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/vaults-and-keys/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -1090,7 +1287,7 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -1125,7 +1322,7 @@ A link made on [send.sgraph.ai](https://send.sgraph.ai) opens here too, and the 
 
 > Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -1285,11 +1482,83 @@ Your secret never leaves your browser, except inside the picture that you send. 
 
 ==============================================================================
 
+# Send a file, locked in your browser
+
+> Choose a file, and your browser locks it before it leaves. Then hand it over with a link, a QR code or words you can say. A beta: sending needs an access token.
+
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send a file. Keep the key.
+
+Your browser locks the file, and its name, before it leaves. You get a link, a QR code, or words you can say. Whoever has it can open the file, so give it only to the right person.
+
+**[Share a secret](/secret/#share)**, such as one password, as a picture: a trial, so do not use a real secret yet. Did you get such a picture? Drop it in the box below, paste it, or choose it. We look at it in this browser, and send it nowhere.
+
+**Beta:** uploading needs an access token. [Set one in Settings](/settings/), or [read how to get one](/use/pricing/). Opening a link needs nothing.
+
+    Drop a file here, or click to choose
+    Encrypted in this browser before upload · under 4 MB for a one-off transfer · any size into a vault
+
+Several files go into a vault, as one commit.
+
+Where it lives
+
+ One transfer: uploaded once, handed over once, expires
+
+ Into a vault: versioned, updatable, clonable with sgit
+
+Expires
+
+      in 1 dayin 7 daysin 30 daysnever
+
+Downloads
+
+      unlimitedoncefive times
+
+Which vault
+
+Name for the new vault
+
+How to hand it over
+
+ A link with the key in it (and a QR code)
+
+ A friendly token you can say aloud, river-cloud-3847
+
+ A link, with the key sent separately
+
+For a vault the link carries the read key; the vault key stays on this device.
+
+Encrypt and send to the server set in [Settings](/settings/)
+
+**Prefer pictures?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
+
+## What happens, in one table
+
+StepWhereWhat the server gets
+
+The name goes inside an envelope in front of the filethis browsernothing
+
+The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
+
+The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
+
+The link is built with the key after the `#`this browsernothing: browsers never send the fragment
+
+The link is drawn as a QR codethis browsernothing
+
+[How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code this page runs is [api.send.sgit.ai v0.1.2](https://api.send.sgit.ai/v0.1.2/README.md), pinned.
+
+
+==============================================================================
+
 # Settings
 
 > Which SG/Send server this browser talks to, the access token for it, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -1318,7 +1587,7 @@ For developers: a local checkout of [api.send.sgit.ai](https://api.send.sgit.ai)
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Send, as storyboards
 
@@ -1359,7 +1628,7 @@ The cast of send.sgit.ai's storyboards, v0.1, proposed by the site's build agent
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/a-folder-that-remembers/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/a-folder-that-remembers/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # A folder that remembers
 
@@ -1442,7 +1711,7 @@ Source: tests/test_app.mjs
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/all/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/all/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Every panel
 
@@ -1451,7 +1720,7 @@ All 69 panels, in order. The scripts: [Send a file. Keep the key.](/storyboards/
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # An agent hands over
 
@@ -1537,7 +1806,7 @@ Source: use/index.md
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/model-sheet/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/model-sheet/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # The model sheet
 
@@ -1552,7 +1821,7 @@ Source: use/index.md
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # A token you can say aloud
 
@@ -1560,7 +1829,7 @@ Source: use/index.md
 
 *Send, as storyboards · For everyone · board 02 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
-- [Send with a friendly token](/)
+- [Send with a friendly token](/send/)
 
 ## 1. A token you can say aloud (cover)
 *Two words and four digits. Then let it expire.*
@@ -1629,7 +1898,7 @@ Source: index.html
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Send a file. Keep the key.
 
@@ -1637,7 +1906,7 @@ Source: index.html
 
 *Send, as storyboards · For everyone · board 01 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
-- [Send a file](/)
+- [Send a file](/send/)
 - [Open a link](/open/)
 
 ## 1. Send a file. Keep the key. (cover)
@@ -1716,7 +1985,7 @@ Source: tests/test_app.mjs
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # The envelope and the fragment
 
@@ -1801,7 +2070,7 @@ Source: learn/security/index.md
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Two kinds of API
 
@@ -1877,7 +2146,7 @@ Source: articles/two-kinds-of-api.md
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/what-can-go-wrong/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/what-can-go-wrong/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # What can go wrong
 
@@ -1962,7 +2231,7 @@ Source: learn/security/index.md
 
 ==============================================================================
 
-*Source: <https://send.sgit.ai/storyboards/where-the-keys-live/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/where-the-keys-live/> · send.sgit.ai v0.1.7 · generated from the same data as the page, so the two cannot drift.*
 
 # Where the keys live
 
@@ -2041,7 +2310,7 @@ Source: keys/index.html
 
 > The same transfer made three ways: from a page with the pinned API, from a shell with curl and openssl, and from Python for an agent; plus the server in memory for trying it on a laptop.
 
-*Source: <https://send.sgit.ai/use/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2136,7 +2405,7 @@ Then in [Settings](/settings/) choose "a server on this machine" with the token 
 
 > How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 
-*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2177,7 +2446,7 @@ The pinned release runs in any page: `import('https://api.send.sgit.ai/v0.1.2/se
 
 > Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 
-*Source: <https://send.sgit.ai/use/embed/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/embed/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2206,7 +2475,7 @@ This site's own app modules (`assets/app/send.js`, `open.js`, `vaults.js`, `keys
 
 > How using this site and its capabilities is meant to be paid for, what is true today (a beta behind access tokens), what is proposed, and what will never be charged for.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2254,7 +2523,7 @@ Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want 
 
 > The vaults this browser holds keys for. Create one, add files as commits, see the history, and share it read-only with a link and a QR code; clone it anywhere with sgit.
 
-*Source: <https://send.sgit.ai/vaults/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/vaults/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2295,7 +2564,7 @@ Reach for it whena thing is handed over oncea thing is read repeatedly, updated,
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -2305,6 +2574,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.7** | 2026-12-22 | feature | **a new home page, the send box at its own address, and an admin page.** The home page now says in plain words what Send does, with one menu and one foot for every page. The send box moved to /send/ and works as before. The home page still recognises one of our pictures that is dropped, pasted or chosen, and for any other file it says where to give it. /admin/ holds the links that we use to run the site, and search engines are asked not to list it. A picture with a secret can have one of six drawings. Every page has a preview picture for chats, and the build fails without it. The reality page no longer shows code around its status words. The top shows one version, and fits on a phone in one row. |
 | **v0.1.6** | 2026-12-22 | feature | **a trial: send one secret as a picture, and open one that you got.** A new page, /secret/, seals one short secret in this browser and draws it into a picture, as a colour strip or a QR code. The link in the message carries nothing. The same page opens a picture that is dropped, pasted or chosen. It has a strict policy, stores nothing, and loads code only from this site and the pinned release. It has not been reviewed for security, so it is not for a real secret. On the home page one picture is looked at in the browser first: ours goes on to /secret/, and for any other the person chooses to send it as a file or to open another. Other files work as before. The site runs api.send.sgit.ai v0.1.2, and the open page now sends a sealed secret to its own page. The browser tests run in parts at the same time. |
 | **v0.1.5** | 2026-12-22 | fix | **the box for the vault's name appears with several files, and the site goes live only when the browser tests pass.** Choosing several files on the send page selected a vault but left the box for its name hidden; it now appears at once and goes away again with one file, and the browser test covers both. The deploy now runs every check of ci, the browser tests with them, before it tags and publishes. A pull request from dev to main, and the push to main after it, no longer fail the check that asks for a version above dev's. |
 | **v0.1.4** | 2026-10-20 | feature | **Send, as storyboards: eight boards on two shelves, drawn in the browser by the storyboard kit.** A storyboards section, the technique and the format storyboards.sgit.ai's: a cast of seven (Maya, Hugo, Ravi, Inês, Eve, the Server, Pip), four boards for everyone (send a file, say it aloud, a folder that remembers, where the keys live) and four under the hood (the envelope, two kinds of API, an agent hands over, what can go wrong), 69 panels, each board as JSON with its bundle and its script, a shelf with covers drawn live, every panel on one page and the model sheet. The kit is api.storyboards.sgit.ai v0.1.0, pinned with the integrity string of every file, and the gate refuses any other reference. The build checks the cast, the vocabulary, every evidence quote word for word against the page it names, and every try-it link; the test runs the kit's own validator and draws every board in Chromium. |
