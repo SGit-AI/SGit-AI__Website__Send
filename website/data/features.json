@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0, by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server",
   "sections": [
     {
       "title": "Sending",
@@ -84,6 +84,35 @@
       ]
     },
     {
+      "title": "A secret as a picture",
+      "features": [
+        {
+          "feature": "Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
+          "status": "trial",
+          "since": "v0.1.6",
+          "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet"
+        },
+        {
+          "feature": "Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page",
+          "status": "trial",
+          "since": "v0.1.6",
+          "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`"
+        },
+        {
+          "feature": "The home page looks at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more",
+          "status": "trial",
+          "since": "v0.1.6",
+          "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`"
+        },
+        {
+          "feature": "Pictures drawn by a designer, more templates, sealing for one person",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send 167, 171"
+        }
+      ]
+    },
+    {
       "title": "Vaults",
       "features": [
         {
@@ -157,7 +186,7 @@
           "evidence": "`assets/app/settings.js`"
         },
         {
-          "feature": "The API pinned to api.send.sgit.ai v0.1.0 with its manifest copied; the gate refuses an unpinned reference",
+          "feature": "The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`tools/api.json`, `tools/api-manifest.json`, `tools/check.py`"

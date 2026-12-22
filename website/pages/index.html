@@ -5,6 +5,8 @@ description: Send a file to anyone, encrypted in your browser before it leaves. 
 <h1>Send a file. Keep the key.</h1>
 <p class="sg-lead">The file is encrypted here, in your browser, with its name inside the ciphertext. The server gets bytes it cannot read. You get a link, a QR code, or a token you can say aloud; whoever has it gets the file, and nobody else does, the server included.</p>
 
+<p><strong><a href="/secret/#share">Share a secret</a></strong>, such as one password, as a picture: a trial, so do not use a real secret yet. Did you get such a picture? Drop it in the box below, paste it, or choose it. We look at it in this browser, and send it nowhere.</p>
+
 <div id="token-notice" class="sg-warn hidden"><strong>Beta:</strong> uploading needs an access token. <a href="/settings/">Set one in Settings</a>, or <a href="/use/pricing/">read how to get one</a>. Opening a link needs nothing.</div>
 
 <form id="send-form" class="sg-form">
@@ -13,6 +15,7 @@ description: Send a file to anyone, encrypted in your browser before it leaves. 
     <span class="big">Drop a file here, or click to choose</span>
     <span class="hint">Encrypted in this browser before upload · under 4 MB for a one-off transfer · any size into a vault</span>
   </div>
+  <div id="picture" role="status"></div>
   <ul id="picked" class="list hidden"></ul>
   <p id="many-note" class="muted hidden">Several files go into a vault, as one commit.</p>
 
@@ -59,5 +62,5 @@ description: Send a file to anyone, encrypted in your browser before it leaves. 
 <tr><td>The link is drawn as a QR code</td><td>this browser</td><td>nothing</td></tr>
 </tbody>
 </table>
-<p><a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code this page runs is <a href="https://api.send.sgit.ai/v0.1.1/README.md">api.send.sgit.ai v0.1.1</a>, pinned.</p>
+<p><a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code this page runs is <a href="https://api.send.sgit.ai/v0.1.2/README.md">api.send.sgit.ai v0.1.2</a>, pinned.</p>
 <script type="module" src="/assets/app/send.js"></script>

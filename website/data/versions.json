@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.6",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "a trial: send one secret as a picture, and open one that you got",
+      "notes": "A new page, /secret/, seals one short secret in this browser and draws it into a picture, as a colour strip or a QR code. The link in the message carries nothing. The same page opens a picture that is dropped, pasted or chosen. It has a strict policy, stores nothing, and loads code only from this site and the pinned release. It has not been reviewed for security, so it is not for a real secret. On the home page one picture is looked at in the browser first: ours goes on to /secret/, and for any other the person chooses to send it as a file or to open another. Other files work as before. The site runs api.send.sgit.ai v0.1.2, and the open page now sends a sealed secret to its own page. The browser tests run in parts at the same time."
+    },
+    {
       "version": "v0.1.5",
       "date": "2026-12-22",
       "kind": "fix",

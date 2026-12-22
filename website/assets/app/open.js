@@ -17,6 +17,7 @@ async function run() {
     status(el.prog, '')
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') { el.box.innerHTML = `<p class="sg-danger">That is not a link this page knows: ${esc(parsed.raw.slice(0, 40))}. A transfer link looks like <code>#id/key</code>, a friendly token like <code>river-cloud-3847</code>, a read key like <code>sgit_public_read_…:vaultid</code>.</p>`; return }
+    if (parsed.kind === 'secret') { el.box.innerHTML = `<p class="sg-note">This is a sealed secret. It opens on a page of its own: <a href="/secret/#${esc(parsed.sealed)}">open it there</a>.</p>`; return }
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed)
         else await vault(parsed)

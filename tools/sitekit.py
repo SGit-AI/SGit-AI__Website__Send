@@ -239,7 +239,7 @@ class Site:
         if not f.exists(): return '*No features file.*'
         data = json.loads(f.read_text(encoding='utf-8'))
         out = [f"Generated from `website/data/features.json` on every build; audited {data.get('audited', '')} against the code. "
-               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
+               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
             out.append(f"\n## {section['title']}\n")
             out.append('| Feature | Status | Since | Evidence |')
@@ -291,7 +291,17 @@ class Site:
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
                  f'<small class="sub-note">Kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>; nothing else is stored.</small></div></div>')
+        if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
         return ''.join(items) + theme
+
+    def policy(self):
+        """The strict policy, for a page with `strict: yes` in its front matter. First in the head, before any script. Scripts
+        come from this site and from the pinned release of the API, and from nowhere else; the page can make no request with
+        fetch, and no string can become markup."""
+        pin = json.loads((self.root / 'tools' / 'api.json').read_text(encoding='utf-8'))
+        rules = ["default-src 'none'", f"script-src 'self' {pin['host']}/{pin['release']}/", "style-src 'self'", "img-src 'self'",
+                 "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"]
+        return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n<meta name="referrer" content="no-referrer">\n'
 
     def chrome(self, page, body_html, headings):
         c, v = self.cfg, self.version
@@ -314,12 +324,13 @@ class Site:
         if len(hs) >= 3 and page['url'] != '/':
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
+        policy = self.policy() if page['meta'].get('strict') == 'yes' else ''
         ver_badge = f'<a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])}</a>'
         return f'''<!doctype html>
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 <link rel="canonical" href="{html.escape(c['host'] + page['url'])}">

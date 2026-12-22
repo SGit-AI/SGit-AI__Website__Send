@@ -3,12 +3,14 @@
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file to anyone, encrypted in the browser before it
 leaves, the server never seeing the file, its name or the key; hand over the link as a QR code or a friendly token; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.1.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.6.
 
 - **The app** is five pages, `/`, `/open/`, `/vaults/`, `/keys/`, `/settings/`, as small ES modules in
   `website/assets/app/` with no framework. They run one pinned release of
   [api.send.sgit.ai](https://api.send.sgit.ai), named in [`tools/api.json`](tools/api.json) with its manifest copied
   beside it; the gate refuses any other reference.
+- **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
+  page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
   is committed; every page has a markdown twin and a place in `/llms.txt`.
 - **What is real:** [`website/data/features.json`](website/data/features.json), rendered at `/about/reality/`. If it
@@ -23,6 +25,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 python3 tools/build.py                 # write www/ from website/
 python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
+node --test tests/test_secret.mjs      # /secret/ and pictures on the home page; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
 python3 -m http.server -d www 8000     # serve the built site; in Settings choose "a server on this machine" for the API
 ```
 

@@ -11,7 +11,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   5. no page loads a script, stylesheet or font from another origin
   6. the leak tripwire: sgit private credential shapes, private key markers, cloud and provider key prefixes, in every tracked file
   7. no em-dash in prose; unsupported absolutes are an advisory
-  8. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+  8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
+  9. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import json
 import re
@@ -150,6 +151,15 @@ class Gate:
             if f.suffix in ('.js', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
                 for hit in re.findall(r'https://api\.send\.sgit\.ai/v\d+\.\d+\.\d+/send/[\w./-]+\.js', f.read_text(encoding='utf-8')):
                     if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
+                    elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
+        for page in WWW.rglob('*.html'):                              # `strict: yes` in the front matter: tools/sitekit.py policy()
+            text = page.read_text(encoding='utf-8')
+            if 'http-equiv="Content-Security-Policy"' not in text: continue
+            rel = page.relative_to(WWW)
+            if f"script-src 'self' {prefix};" not in text: self.fail(f'{rel}: the policy does not name the pinned release')
+            if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
+            if re.search(r'<script(?![^>]*\bsrc=)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
+        if 'http-equiv="Content-Security-Policy"' not in (WWW / 'secret' / 'index.html').read_text(encoding='utf-8'): self.fail('secret/index.html: no policy')
 
     def storyboards_pin(self):
         print('== the storyboard kit pin: tools/storyboards-api.json')

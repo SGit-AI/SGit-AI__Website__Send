@@ -1,0 +1,665 @@
+/* test_secret.mjs: /secret/, a secret as a picture, and pictures on the home page, in Chromium. Every secret here is made up.
+ *
+ *   node --test tests/test_secret.mjs
+ *
+ * Serves www/ on a local port. Requests for https://api.send.sgit.ai/<release>/ are answered from the pinned release in
+ * SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs.
+ * PART=reading, refusing, pictures, pages, screens or home runs one part, so that they can run at the same time.
+ * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
+ * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure.
+ *
+ * No test here measures time, because a busy machine is slower. The reader of the strip stops after 2 seconds, so the
+ * tests give it more, see `patient`. How much work a large picture is, is counted in pixels. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFile, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import path from 'node:path'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
+const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'secret/index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { seal, fromText, toText, checksum } = await import(path.join(RELEASE, 'send/send-secret.js'))
+const { WORDS } = await import(path.join(RELEASE, 'send/send-words.js'))
+const { modules } = await import(path.join(RELEASE, 'send/send-qr.js'))
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
+const WAIT = 60000                                       // a limit for a test that hangs, not a measure
+const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
+const PAGE = 'https://send.sgit.ai/secret/'               // what the card and the message say
+let server, base, home, browser, patient
+
+/** Everything a person's browser sent, and everything it tried to keep. */
+async function visitor(options = {}) {
+    const { at, ...rest } = options
+    const id = 'v' + Math.random().toString(36).slice(2)
+    const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'], userAgent: `test-${id}`, ...rest })
+    const v = { context, sent: [], hosts: new Set(), faults: [], kept: [] }
+    seen.set(`test-${id}`, v.sent)
+    await context.exposeFunction('reportKept', what => { v.kept.push(what) })
+    await context.addInitScript(() => {                         // notes a write even when it is removed again
+        const watch = (o, name, label) => { const f = o[name]; o[name] = function (...a) { window.reportKept(label); return f.apply(this, a) } }
+        watch(Storage.prototype, 'setItem', 'storage'); watch(IDBFactory.prototype, 'open', 'indexedDB')
+        if (window.CacheStorage) watch(CacheStorage.prototype, 'open', 'cache')
+        const c = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie')
+        Object.defineProperty(Document.prototype, 'cookie', { ...c, set(x) { window.reportKept('cookie'); c.set.call(this, x) } })
+        document.addEventListener('securitypolicyviolation', e => console.error('policy: ' + e.violatedDirective))
+    })
+    context.on('request', r => { v.hosts.add(new URL(r.url()).origin); v.sent.push(r.url().split('#')[0] + (r.postData() ?? '')) })
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
+    await context.route(`${pin.host}/**`, async route => {
+        const q = route.request(), file = path.join(RELEASE, new URL(q.url()).pathname.replace(`/${pin.release}/`, ''))
+        if (!q.url().startsWith(API) || q.method() !== 'GET' || !file.startsWith(RELEASE) || !existsSync(file)) return route.fulfill({ status: 404 })
+        return route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) })
+    })
+    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
+    v.page = await context.newPage()
+    v.page.on('filechooser', () => {})                     // from the start, so that a slow browser is ready when a test waits for one
+    const goto = v.page.goto.bind(v.page)
+    v.page.goto = async (...a) => { const r = await goto(...a); await ready(v.page); return r }
+    if (at) await v.page.clock.setFixedTime(at)
+    return v
+}
+const seen = new Map()
+const on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
+const sender = async page => { await page.goto(base); await on(page, 'open'); await page.click('#to-make'); await on(page, 'make') }
+/** What a sender does on the page. Gives the picture as it is saved. */
+async function makePicture(page, { text = 'tulip-ladder-42', gmail, off, days, qr } = {}) {
+    await sender(page)
+    if (qr) { await page.click('.kind summary'); await page.getByLabel('QR code').check() }
+    if (gmail) await page.getByLabel('Gmail').check()
+    await page.fill('#secret', text)
+    const words = await page.inputValue('#words')
+    if (off) await page.uncheck('#lock')
+    if (days) await page.getByLabel(days, { exact: true }).check()
+    await page.click('#make-button'); await on(page, 'send')
+    return { png: await save(page), words }
+}
+async function save(page) {
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-picture')])
+    assert.equal(d.suggestedFilename(), 'send-picture.png')
+    return readFile(await d.path())
+}
+/** An old link. The page makes none any more, so it is made here. */
+async function makeLink(page, { text = 'tulip-ladder-42', off, gmail, days = 7, now = Date.now() } = {}) {
+    const b = await seal({ text, template: gmail ? 'gmail' : '', opens: off ? 'open' : 'passphrase', passphrase: off ? undefined : PHRASE, endsAt: new Date(now + days * DAY), now })
+    return { link: base + '#' + toText(b), words: PHRASE }
+}
+/** The page's code has run: a screen is shown. On other pages there is nothing to wait for. */
+const ready = page => page.waitForFunction(() => !document.querySelector('.sealed') || document.querySelector('.sealed section:not([hidden])'), null, { timeout: WAIT })
+const choose = async (page, buffer, name = 'picture.png', mimeType = 'image/png') => { await page.setInputFiles('#file', { name, mimeType, buffer }) }
+/** Drops files on the page the way a browser does: an event with the files in it. */
+const dropAt = async (page, at, ...files) => { await page.evaluate(([at, files]) => {
+    const data = new DataTransfer()
+    for (const f of files) data.items.add(new File([f.zeros ? new Uint8Array(f.zeros) : Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], f.name, { type: f.type }))
+    const fire = type => document.querySelector(at).dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+    if (fire('dragover')) throw Error('the page did not take the drag'); fire('drop')
+}, [at, files.map(f => ({ name: 'picture.png', type: 'image/png', ...f, b64: f.data?.toString('base64') }))]) }
+const drop = (page, ...files) => dropAt(page, 'header', ...files)
+const putOnClipboard = (page, png) => page.evaluate(b64 => navigator.clipboard.write([new ClipboardItem({ 'image/png': new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/png' }) })]), png.toString('base64'))
+/** The clipboard is one for all tests in this browser, so only one test at a time may use it. */
+let queue = Promise.resolve()
+const alone = f => { const r = queue.then(f); queue = r.catch(() => {}); return r }
+/** What a chat or a screenshot does to a picture. f draws on a canvas, in the browser. */
+async function change(page, png, { width, height, x = 0, y = 0, w, h, type = 'image/png', q, ground = '#fff', also = '' }) {
+    const b64 = await page.evaluate(async o => {
+        const b = await createImageBitmap(new Blob([Uint8Array.from(atob(o.b64), c => c.charCodeAt(0))])), c = document.createElement('canvas'), k = c.getContext('2d')
+        const w = o.w ?? b.width, h = o.h ?? Math.round(w * b.height / b.width)
+        c.width = o.width ?? w; c.height = o.height ?? h; k.fillStyle = o.ground; k.fillRect(0, 0, c.width, c.height); k.imageSmoothingQuality = 'high'
+        if (o.also === 'chat') { k.fillStyle = '#25d366'; k.fillRect(10, 10, c.width / 2, 60); k.fillStyle = '#111'; k.font = '28px sans-serif'; for (let i = 0; i < 40; i++) k.fillText('Hello, here it is, the words come by phone. 12:0' + i % 10, 20, 50 + i * 60) }
+        k.drawImage(b, o.x, o.y, w, h)
+        if (o.also === 'hole') { k.fillStyle = '#fff'; k.fillRect(w * .3, h * .62, w * .4, h * .35) }
+        return c.toDataURL(o.type, o.q).split(',')[1]
+    }, { b64: png.toString('base64'), width, height, x, y, w, h, type, q, ground, also })
+    return Buffer.from(b64, 'base64')
+}
+async function unlock(page, words, text) {
+    await on(page, 'ask'); if (words) await page.fill('#phrase', words)
+    await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), text)
+}
+async function openLink(page, link, words) {
+    await page.goto(link); await on(page, 'ask')
+    if (words) await page.fill('#phrase', words)
+    await page.click('#ask-button')
+}
+/** No part of any of these was sent, nothing was kept, no host was asked but ours and the API's, and the page had no errors. */
+async function clean(v, ...hidden) {
+    for (const s of v.sent) for (const h of hidden) assert.ok(!leaks(s, h), 'a request carries it: ' + h.slice(0, 20))
+    assert.deepEqual([...v.hosts].sort(), [new URL(base).origin, pin.host])
+    assert.deepEqual(v.faults, [])
+    assert.deepEqual(v.kept, [])
+    const left = await v.page.evaluate(async () => ({ l: localStorage.length, s: sessionStorage.length, c: document.cookie, i: (await indexedDB.databases()).length, k: (await caches.keys()).length, w: (await navigator.serviceWorker.getRegistrations()).length }))
+    assert.deepEqual(left, { l: 0, s: 0, c: '', i: 0, k: 0, w: 0 })
+    assert.deepEqual(await v.context.cookies(), [])
+}
+const leaks = (s, h) => [h, encodeURIComponent(h), h.replace(/ /g, '+'), Buffer.from(h).toString('base64').replace(/=+$/, ''), Buffer.from(h).toString('base64url')].some(x => s.includes(x))
+/** An attacker's change: the checksum is made right again, so only the encryption can notice. */
+const forge = (link, change) => { const b = fromText(link); change(b); b.set(checksum(b.subarray(0, -2)), b.length - 2); return base + '#' + toText(b) }
+const body = page => page.evaluate(() => document.body.innerText + [...document.querySelectorAll('input,textarea')].map(x => x.value).join('\n'))
+
+before(async () => {
+    server = http.createServer(async (q, r) => {
+        let data = ''; for await (const c of q) data += c
+        seen.get(q.headers['user-agent'])?.push([q.method, q.url, ...q.rawHeaders, data].join('\n'))
+        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
+        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
+    })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok))
+    base = `http://127.0.0.1:${server.address().port}/secret/`
+    home = new URL('/', base).href
+    const strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
+    assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+})
+after(async () => { await browser?.close(); server?.close() })
+
+const skip = part => !!process.env.PART && process.env.PART !== part
+const KINDS = { strip: {}, 'QR code': { qr: true } }
+const TEXTS = { short: {}, longest: { text: 'y'.repeat(LIMIT), gmail: true }, 'longest, no passphrase': { text: 'é🙂'.repeat(40), gmail: true, off: true } }
+const jpeg = (q, more) => ({ type: 'image/jpeg', q, ...more }), chat = { width: 1170, height: 2532, x: 200, y: 700, w: 800, also: 'chat', ground: '#efe7dd' }, desk = { width: 1920, height: 1080, x: 700, y: 60, w: 760, also: 'chat', ground: '#101418' }
+const WAYS = {
+    PNG: {}, 'JPEG 80': jpeg(.8), 'JPEG 60': jpeg(.6), 'JPEG 50': jpeg(.5), 'WebP 60': { type: 'image/webp', q: .6 },
+    '800 wide': { w: 800 }, '800 wide, JPEG 60': jpeg(.6, { w: 800 }), '800 wide, JPEG 50': jpeg(.5, { w: 800 }), '800 high, JPEG 60': jpeg(.6, { w: 640 }), '480 wide': { w: 480 }, '480 wide, JPEG 50': jpeg(.5, { w: 480 }),
+    'a screenshot of a phone': chat, 'the same, JPEG 60': { ...chat, ...jpeg(.6) }, 'a dark screenshot of a computer': desk, 'the same, JPEG 80': { ...desk, ...jpeg(.8) }, 'all black around it, JPEG 50': jpeg(.5, { width: 1400, height: 1700, x: 160, y: 170, w: 1080, ground: '#000' }),
+}
+describe('reading: what chats do to a picture', { concurrency: 6, skip: skip('reading') }, () => {
+    for (const [kind, k] of Object.entries(KINDS)) for (const [who, what] of Object.entries(TEXTS)) test(`${kind}, ${who}: ${Object.keys(WAYS).join('; ')}`, async () => {
+        const a = await visitor(), b = await visitor(), { png, words } = await makePicture(a.page, { ...what, ...k }), bad = []
+        await b.page.goto(base)
+        for (const [way, how] of Object.entries(WAYS)) {
+            await choose(b.page, await change(b.page, png, how), 'x'); await b.page.waitForFunction(() => !document.getElementById('ask').hidden || document.getElementById('open-error').textContent, null, { timeout: WAIT })
+            if (!await b.page.isVisible('#ask')) bad.push(`${way}: ${await b.page.innerText('#open-error')}`)
+            await b.page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await on(b.page, 'open')
+        }
+        assert.deepEqual(bad, [])
+        await choose(b.page, await change(b.page, png, WAYS['480 wide, JPEG 50'])); await unlock(b.page, what.off ? null : words, what.text ?? 'tulip-ladder-42')
+    })
+})
+describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('pictures') }, () => {
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: a picture made in one browser opens in another, dropped, pasted and chosen; nothing sent, nothing kept`, async () => {
+        const a = await visitor(), b = await visitor(), text = 'tulip-ladder-42 é 🙂\n  second line '
+        const { png, words } = await makePicture(a.page, { text, ...k })
+        assert.ok(words.split(' ').length === 6 && words.split(' ').every(w => WORDS.includes(w)))
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
+        await b.page.goto(base); await drop(b.page, { data: png }); await unlock(b.page, words, text)
+        await b.page.goto(base); await choose(b.page, png); await unlock(b.page, words, text)
+        await alone(async () => { await b.page.goto(base); await on(b.page, 'open'); await putOnClipboard(b.page, png); await b.page.keyboard.press('Control+V'); await on(b.page, 'ask') }); await unlock(b.page, words, text)
+        await alone(async () => { await b.page.goto(base); await on(b.page, 'open'); await putOnClipboard(b.page, png); await b.page.click('#paste-button'); await on(b.page, 'ask') }); await unlock(b.page, words, text)
+        await a.page.click('#to-say'); assert.equal(await a.page.textContent('#say-words'), words)
+        for (const v of [a, b]) {
+            assert.ok(v.sent.length > 5); await clean(v, text, 'tulip-ladder-42', words, png.toString('base64').slice(200, 240), '\x89PNG', 's.E')
+            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
+        }
+    })
+    test('the picture is asked for by a phone: choosing is the big button, and it opens the file chooser', async () => {
+        const a = await visitor(), { png, words } = await makePicture(a.page), { page } = await visitor({ isMobile: true, hasTouch: true })
+        await page.goto(base); assert.match(await page.innerText('#open'), /Save it to your phone first/); assert.doesNotMatch(await page.innerText('#open'), /Ctrl/)
+        const b = await page.locator('#choose').boundingBox(); assert.ok(b.height >= 60 && b.width > 280 && b.y + b.height < 480, JSON.stringify(b))
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.tap('#choose')]); assert.ok(!chooser.isMultiple())
+        await chooser.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await unlock(page, words, 'tulip-ladder-42')
+    })
+    test('another kind of code needs one module: every kind is tried', async () => {
+        const v = await visitor(), { page } = v, index = await readFile(path.join(ASSETS, 'kinds/index.mjs'), 'utf8')
+        // a pretend kind: one square for every four bits
+        await v.context.route('**/kinds/dots.mjs', r => r.fulfill({ contentType: 'text/javascript', body: `const N = 40, S = 20
+            export default { id: 'dots', name: 'Dots', shape: 'square', draw(ctx, bytes, box) { [bytes.length, ...bytes].flatMap(b => [b >> 4, b & 15]).forEach((n, i) => { ctx.fillStyle = 'rgb(' + [n * 16, 90, 200] + ')'; ctx.fillRect(box.x + i % N * S, box.y + Math.floor(i / N) * S, S, S) }) },
+            read(p) { const d = p.pixels(Infinity), at = i => { const x = 72 + i % N * S + 10, y = 646 + Math.floor(i / N) * S + 10, k = (y * d.width + x) * 4; return d.data[k + 2] === 200 ? d.data[k] >> 4 : -1 }, b = i => at(2 * i) << 4 | at(2 * i + 1); if (d.width !== 1080 || at(0) < 0) return []; return [Uint8Array.from({ length: b(0) }, (_, i) => b(i + 1))] } }` }))
+        await v.context.route('**/kinds/index.mjs', r => r.fulfill({ contentType: 'text/javascript', body: index.replace("import qr from './qr.mjs'", "import qr from './qr.mjs'; import dots from './dots.mjs'").replace('KINDS = [strip, qr]', 'KINDS = [dots, strip, qr]') }))
+        const { png, words } = await makePicture(page), old = await visitor(), was = await makePicture(old.page)
+        await old.page.goto('about:blank'); await old.page.goto(base); await choose(old.page, png); await old.page.waitForSelector('#open-error p')        // it is neither of ours
+        await page.click('#to-say'); await page.click('#told'); await page.goto(base); await choose(page, png); await unlock(page, words, 'tulip-ladder-42')
+        await page.goto(base); await choose(page, was.png); await unlock(page, was.words, 'tulip-ladder-42')
+    })
+    test('a browser that changes pictures makes nothing', async () => {
+        const v = await visitor(); await v.context.addInitScript(() => { const f = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...a) { this.getContext('2d').fillRect(300, 700, 400, 600); return f.apply(this, a) } })
+        await sender(v.page); await v.page.fill('#secret', 'x'); await v.page.click('#make-button'); await v.page.waitForSelector('#make-error:not([hidden])')
+        assert.match(await v.page.innerText('#make-error'), /changes pictures[\s\S]*Nothing was made/); assert.ok(await v.page.isHidden('#send'))
+    })
+    test('the sender chooses the kind: the strip at the start, quietly, and again after each secret', async () => {
+        const { page } = await visitor(); await sender(page); assert.equal(await page.innerText('.kind summary'), 'Kind of code: colour strip'); assert.ok(await page.isHidden('#kinds'))
+        await page.click('.kind summary'); assert.deepEqual(await page.locator('#kinds label').allInnerTexts(), ['Colour strip', 'QR code']); await page.getByLabel('QR code').check(); assert.equal(await page.innerText('.kind summary'), 'Kind of code: QR code')
+        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a QR code at the bottom/)
+        await page.click('#to-say'); await page.click('#told'); await page.click('#again'); assert.equal(await page.innerText('.kind summary'), 'Kind of code: colour strip')
+        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a colour strip at the bottom/)
+    })
+    test('the end date on the card is in UTC and the same in every browser, whatever it calls its time zone', async () => {
+        const cards = []
+        for (const [timezoneId, locale] of [['Europe/London', 'en-GB'], ['Asia/Kolkata', 'hi-IN'], ['America/Los_Angeles', 'en-US']]) for (const at of [Date.UTC(2026, 11, 22, 18, 15), Date.UTC(2026, 6, 24, 23, 45)]) {
+            const { context, page } = await visitor({ at, timezoneId, locale })
+            await context.addInitScript(() => {                    // a browser with other names for all of it, on the card only
+                const D = Intl.DateTimeFormat; Intl.DateTimeFormat = function (...a) { const f = new D(...a); return { format: d => f.format(d) + ' GMT+0' } }
+                const t = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (x, ...a) { window.said.push(x); return t.call(this, x, ...a) }
+            })
+            await makePicture(page); assert.match(await page.innerText('#send-until'), /GMT\+0/, 'the other names are in use'); cards.push((await page.evaluate(() => window.said)).filter(x => x.startsWith('Open it before')).join())
+        }
+        assert.deepEqual(cards, Array(3).fill(['Open it before 29 December 2026 at 18:15 UTC', 'Open it before 31 July 2026 at 23:45 UTC']).flat())
+    })
+    test('the strip is drawn at its final size, on whole pixels, inside its place', async () => {
+        const { page } = await visitor(); await page.goto(base)
+        const r = await page.evaluate(async () => {
+            const { drawCard } = await import('/assets/secret/card.mjs'), { drawStrip } = await import('/assets/secret/strip.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), { loadPicture } = await import('/assets/secret/picture.mjs'), bad = [], cells = []
+            for (let n = 50; n <= 320; n += 3) {                       // every size that a secret can have
+                const bytes = crypto.getRandomValues(new Uint8Array(n)), c = document.createElement('canvas'); let box
+                await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes, kind: { ...KINDS[0], draw: (ctx, b, at) => { box = at; return KINDS[0].draw(ctx, b, at) } } })
+                const s = drawStrip(bytes, { width: box.width }), k = c.getContext('2d'), x = box.x + Math.round((box.width - s.width) / 2), y = Math.round(box.y + (box.height - s.height) / 2), got = k.getImageData(x, y, s.width, s.height).data
+                if (s.height > box.height || x < 0 || y + s.height > 1350 || !got.every((v, i) => v === s.data[i])) bad.push(n)
+                cells.push(s.cell)
+            }
+            return { bad, least: Math.min(...cells) }
+        })
+        assert.deepEqual(r.bad, []); assert.ok(r.least >= 9, 'pixels in a cell: ' + r.least)
+    })
+    test('strip.mjs is the copy that kinds/strip.mjs names', async () => {
+        const sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'strip.mjs'))).digest('hex'); assert.ok((await readFile(path.join(ASSETS, 'kinds/strip.mjs'), 'utf8')).includes(sum))
+    })
+    test('the copy of jsQR is the one that its README names', async () => {
+        const dir = path.join(ASSETS, 'vendor/jsqr/1.4.0'), sum = createHash('sha256').update(await readFile(path.join(dir, 'jsQR.js'))).digest('hex')
+        assert.ok((await readFile(path.join(dir, 'README.md'), 'utf8')).includes(sum)); assert.match(await readFile(path.join(dir, 'LICENSE'), 'utf8'), /Apache License/)
+    })
+    test('a secret that is not finished is not lost by a drop', async () => {
+        const { page } = await visitor(), { png, words } = await makePicture(page)
+        await drop(page, { data: png }); assert.match(await page.innerText('#notice'), /still sharing a secret/); assert.ok(await page.isVisible('#send'))
+        await page.click('#to-say'); assert.ok(await page.isHidden('#notice')); await drop(page, { data: png }); assert.equal(await page.textContent('#say-words'), words)
+        await page.click('#told'); await page.click('#again'); await page.fill('#secret', 'half'); await drop(page, { data: png }); assert.equal(await page.inputValue('#secret'), 'half')
+        await page.fill('#secret', ''); await drop(page, { data: png }); await on(page, 'ask')
+    })
+    test('on a phone the main button shares the picture, with the plain message', async () => {
+        const v = await visitor({ isMobile: true, hasTouch: true }), { page } = v
+        await v.context.addInitScript(() => { navigator.canShare = d => d.files?.every(f => f.type === 'image/png'); navigator.share = async d => { if (window.stop1) throw new DOMException('x', 'AbortError'); window.shared = { text: d.text, url: d.url, title: d.title, n: d.files.length, name: d.files[0].name, b64: btoa(Array.from(new Uint8Array(await d.files[0].arrayBuffer()), c => String.fromCharCode(c)).join('')) } } })
+        const { png, words } = await makePicture(page)
+        assert.ok(await page.locator('#share-picture').evaluate(b => !b.classList.contains('second'))); assert.ok(await page.locator('#copy-picture').evaluate(b => b.classList.contains('second')))
+        await page.evaluate(() => { window.stop1 = true }); await page.tap('#share-picture'); await page.getByText('Nothing was shared.').waitFor(); await page.evaluate(() => { window.stop1 = false })
+        await page.tap('#share-picture'); await page.getByText('Picture shared. They also need the passphrase.').waitFor()
+        const got = await page.evaluate(() => window.shared); assert.deepEqual([got.n, got.name, got.url, got.title], [1, 'send-picture.png', undefined, undefined]); assert.ok(got.b64 === png.toString('base64'))
+        assert.ok(got.text.includes(PAGE) && !/#|tulip|s\.E/.test(got.text) && !got.text.includes(words)); await clean(v, 'tulip-ladder-42', words)
+    })
+    test('the check for leaks does notice one', async () => {
+        const v = await visitor(); await v.page.goto(base)
+        await fetch(base + '?x=' + encodeURIComponent(PHRASE), { headers: { 'user-agent': await v.page.evaluate(() => navigator.userAgent) } })
+        assert.ok(v.sent.some(s => leaks(s, PHRASE)))
+        const r = await v.page.evaluate(() => Promise.all([fetch('/x?secret').then(() => 'sent', () => 'refused'), new Promise(ok => { try { document.body.innerHTML = 'x'; ok('changed') } catch { ok('refused') } })]))
+        assert.deepEqual(r, ['refused', 'refused'], 'the policy of the page refuses requests and innerHTML')
+    })
+    test('the picture is copied, the message is plain, and the passphrase is never on the same screen', async () => {
+        const v = await visitor(), { page } = v, { png, words } = await makePicture(page)
+        assert.ok(!(await body(page)).includes(words)); assert.ok(await page.isHidden('#share-picture'))
+        await alone(async () => {
+            await page.click('#copy-picture'); await page.getByText('Picture copied. Paste it in the chat. They also need the passphrase.').waitFor()
+            const got = Buffer.from(await page.evaluate(async () => { const i = await navigator.clipboard.read(); if (i.length !== 1 || i[0].types.join() !== 'image/png') return ''; return btoa(Array.from(new Uint8Array(await (await i[0].getType('image/png')).arrayBuffer()), c => String.fromCharCode(c)).join('')) }), 'base64')
+            const o = await visitor(); await o.page.goto(base); await choose(o.page, got); await unlock(o.page, words, 'tulip-ladder-42')
+            await page.click('#copy-message'); await page.getByText('Message copied.').waitFor()
+            const text = await page.evaluate(() => navigator.clipboard.readText())
+            assert.ok(text.includes(PAGE)); assert.doesNotMatch(text, /#|s\.E|tulip/); assert.ok(!text.includes(words))
+        })
+        const all = await page.evaluate(() => document.documentElement.outerHTML) + await body(page); assert.doesNotMatch(all, /s\.E[\w-]{10}|#s\./, 'no link or text with the secret anywhere')
+        await page.click('#to-say'); assert.ok(await page.isHidden('#card')); await page.click('#told')
+        assert.ok(!(await body(page)).includes(words)); assert.equal(await page.evaluate(() => document.getElementById('card').width), 0); assert.ok(png.length > 1000)
+    })
+    test('the code holds the text form and no link, and the card says only what the template says', async () => {
+        const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
+        for (const gmail of [false, true]) {
+            const { png, words } = await makePicture(page, { gmail, qr: true }), said = (await page.evaluate(() => window.said)).join(' ')
+            const code = await page.evaluate(async b64 => { const p = await (await import('/assets/secret/picture.mjs')).loadPicture(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), i = p.pixels(1600); return self.jsQR(i.data, i.width, i.height).data }, png.toString('base64'))
+            assert.match(code, /^s\.[\w-]+$/); assert.ok(said.includes(`Open it at ${PAGE}`)); assert.match(said, /Open it at .*secret\/ .*Open it before \d+ \w+ \d{4}/); assert.match(said, /Trial version/); assert.equal(/Gmail/.test(said), gmail); assert.ok(!said.includes('tulip') && !said.includes(words.split(' ').slice(0, 3).join(' ')))
+        }
+    })
+})
+describe('refusing: what is wrong with a picture, and what to do next', { concurrency: 6, skip: skip('refusing') }, () => {
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: every problem with a picture says what it is and what to do next`, async () => {
+        const v = await visitor(), { page } = v, { png } = await makePicture(page, k)
+        await page.goto('about:blank'); await page.goto(base)
+        const blank = await change(page, png, { width: 600, height: 600, x: 700, w: 10, also: 'chat' }), hole = await change(page, png, { also: 'hole' }), small = await change(page, png, { w: 80 })
+        const other = Buffer.from(await page.evaluate(async ({ n, d }) => { const c = document.createElement('canvas'); c.width = c.height = n * 8 + 64; const k = c.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, 999, 999); k.fillStyle = '#000'; for (const [r, q] of d) k.fillRect(32 + q * 8, 32 + r * 8, 8, 8); return c.toDataURL().split(',')[1] }, (() => { const m = modules('https://example.com/#menu'), d = []; for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.dark(r, c)) d.push([r, c]); return { n: m.size, d } })()), 'base64')
+        const huge = Buffer.from(png); huge.writeUInt32BE(20000, 16); huge.writeUInt32BE(20000, 20)
+        const cases = [
+            [[{ data: blank }], /no secret in this picture that we can find[\s\S]*ask the sender to send it again/], [[{ data: hole }], /could not read it[\s\S]*Open the picture large in your chat/], [[{ data: small }], /very small[\s\S]*Open it large in your chat/],
+            [[{ data: other }], /not one of ours/], [[{ data: Buffer.from('%PDF-1.7 hello'), name: 'a.pdf', type: 'application/pdf' }], /not a picture[\s\S]*Choose the picture that you got/], [[{ data: Buffer.alloc(0), name: 'folder', type: '' }], /not a picture/],
+            [[{ data: Buffer.from('hello, not a png') }], /cannot read this kind[\s\S]*Take a screenshot/], [[{ data: png.subarray(0, 900) }], /not complete[\s\S]*Save it from the chat again/], [[{ data: png.subarray(0, 18) }], /not complete/],
+            [[{ data: huge }], /too large[\s\S]*Take a screenshot/], [[{ zeros: 41 * 1024 * 1024 }], /too large/], [[{ data: png }, { data: png }], /more than one[\s\S]*one at a time/], [[], /no picture in that/],
+        ]
+        for (const [files, want] of cases) {
+            await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await drop(page, ...files); await page.waitForSelector('#open-error p')
+            const text = await page.innerText('#open-error'); assert.match(text, want); assert.match(text, /Nothing was opened/)
+            const b = await page.locator('#choose').boundingBox(); assert.ok(b.y > 0 && b.y + b.height < 844, 'the next step is in view')
+        }
+        await drop(page, { data: png }); await on(page, 'ask')                       // and after a problem, a good one opens
+        assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
+    })
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: a large photo-sized picture is read, and made smaller first`, async () => {
+        const { page } = await visitor(), { png } = await makePicture(page, { text: 'y'.repeat(LIMIT), ...k }); await page.goto('about:blank'); await page.goto(base)
+        const big = await change(page, png, { width: 6000, height: 8000, x: 900, y: 1200, w: 4200, type: 'image/jpeg', q: .8, ground: '#777' })
+        // how much work it is: the pixels that the readers get. All 48 million at once would make a phone stand still
+        await page.evaluate(() => { window.looked = []; const f = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const i = f.apply(this, a); window.looked.push([i.width, i.height]); return i } })
+        await choose(page, big, 'photo.jpg', 'image/jpeg'); await on(page, 'ask')
+        const looked = await page.evaluate(() => window.looked), million = looked.reduce((n, [w, h]) => n + w * h, 0) / 1e6
+        assert.ok(looked.length); assert.deepEqual(looked[0], [1200, 1600], 'the first look is at a small copy')
+        assert.ok(looked.every(([w, h]) => Math.max(w, h) <= 4096)); assert.ok(million < 32, `${million} million pixels in ${looked.length} looks`)
+    })
+    test('a picture that ended, was changed or needs something else is refused like a link', async () => {
+        const at = Date.UTC(2026, 11, 22, 14, 0), a = await visitor({ at }), { png, words } = await makePicture(a.page), late = await visitor({ at: at + 7 * DAY })
+        await late.page.goto(base); await choose(late.page, png); await on(late.page, 'ended'); assert.match(await late.page.innerText('#ended'), /Tuesday 29 December, 14:00/)
+        const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), draw = async change => {
+            const c = b.slice(); change(c); c.set(checksum(c.subarray(0, -2)), c.length - 2)
+            return Buffer.from(await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind: KINDS[0] }); return c.toDataURL().split(',')[1] }, [...c]), 'base64')
+        }
+        await page.goto(base)
+        for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[0] = 0x13 }, 'unknown', /one person's key/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
+        await choose(page, await draw(b => { b[30] ^= 1 })); await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); assert.match(await page.innerText('#ask-error'), /did not open[\s\S]*ask for a new picture/)
+        assert.ok(words)
+    })
+    test('two different secrets in one picture: it says so, and opens neither. The same one twice opens', async () => {
+        const { page } = await visitor(), one = await makePicture(page), two = await makePicture(page, { qr: true, text: 'another' }), three = await makePicture(page, { text: 'a third' }), four = await makePicture(page, { qr: true, text: 'a fourth' })
+        await page.click('#to-say'); await page.click('#told'); await page.goto(base)
+        const pair = async (a, b, way) => Buffer.from(await page.evaluate(async ([a, b, way]) => { const c = document.createElement('canvas'), k = c.getContext('2d'), at = async x => createImageBitmap(new Blob([Uint8Array.from(atob(x), c => c.charCodeAt(0))])), [p, q] = [await at(a), await at(b)]; c.width = way === 'beside' ? 2200 : 1100; c.height = way === 'beside' ? 1370 : 2740; k.fillStyle = '#ddd'; k.fillRect(0, 0, 2200, 2740); k.drawImage(p, 10, 10); k.drawImage(q, way === 'beside' ? 1110 : 10, way === 'beside' ? 10 : 1380); return c.toDataURL().split(',')[1] }, [a.toString('base64'), b.toString('base64'), way]), 'base64')
+        for (const way of ['beside', 'below']) for (const [name, a, b] of [['strip and QR', one, two], ['QR and strip', two, one], ['two strips', one, three], ['two QR codes', two, four]]) {
+            await choose(page, await pair(a.png, b.png, way)); await page.waitForSelector('#open-error p')
+            assert.match(await page.innerText('#open-error'), /(two different secrets|more than one code) in this picture\. Nothing was opened\.[\s\S]*Choose the one picture that was sent to you/, name + ' ' + way); assert.ok(await page.isHidden('#ask'))
+            await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
+        }
+        await choose(page, await pair(one.png, one.png, 'below')); await unlock(page, one.words, 'tulip-ladder-42')
+        const both = await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), out = []; for (const kind of KINDS) { const c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind }); out.push(c.toDataURL().split(',')[1]) } return out }, [...await seal({ text: 'both kinds', passphrase: PHRASE, endsAt: null })])
+        await page.goto(base); await choose(page, await pair(...both.map(x => Buffer.from(x, 'base64')), 'beside')); await unlock(page, PHRASE, 'both kinds')
+    })
+    test('a strip that is newer, or that takes too long, gets its own message', async () => {
+        const { page, context } = await visitor(), { png } = await makePicture(page), strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
+        assert.ok(strip.includes('export const VERSION = 1;')); const later = await visitor(); await later.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('export const VERSION = 1;', 'export const VERSION = 2;').replace('milliseconds: 2000', 'milliseconds: 600000') }))
+        const made = await makePicture(later.page); await page.click('#to-say'); await page.click('#told'); await page.goto(base); await choose(page, made.png); await page.waitForSelector('#open-error p'); assert.match(await page.innerText('#open-error'), /newer version of our page[\s\S]*Load this page again/)
+        const slow = await visitor(); await slow.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('milliseconds: 2000', 'milliseconds: -1') }))
+        await slow.page.goto(base); await choose(slow.page, png); await slow.page.waitForSelector('#open-error p'); assert.match(await slow.page.innerText('#open-error'), /took too long[\s\S]*screenshot of only the card/)
+        assert.ok(context)
+    })
+})
+describe('the page: what it says, refuses and forgets, and old links', { concurrency: 6, skip: skip('pages') }, () => {
+    test('an old block of text and an old link open: typed, or pasted anywhere on the page', async () => {
+        const v = await visitor(), { page } = v, { link, words } = await makeLink(page), block = `A sealed secret for you.\n1. Go to ${base}\n\n${link.split('#')[1]}`
+        for (const text of [block + ' .\n', link]) {
+            await page.goto('about:blank'); await page.goto(base); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await unlock(page, words, 'tulip-ladder-42')
+            await alone(async () => { await page.goto(base); await on(page, 'open'); await page.evaluate(t => navigator.clipboard.writeText(t), text); await page.keyboard.press('Control+V'); await on(page, 'ask') }); await unlock(page, words, 'tulip-ladder-42')
+        }
+        await alone(async () => { await page.goto(base); await on(page, 'open'); await page.evaluate(() => navigator.clipboard.writeText('This is just some text. Nothing else.')); await page.keyboard.press('Control+V'); await page.getByText('There was no picture in that.').waitFor() })
+        await clean(v, words, link.split('#')[1])
+    })
+    test('a changed type, date or byte does not open', async () => {
+        const { page } = await visitor(), { link, words } = await makeLink(page, { text: 'x'.repeat(50) }), n = fromText(link).length
+        const changes = { date: b => { b[2] += 1 }, salt: b => { b[6] ^= 1 }, iv: b => { b[25] ^= 1 }, text: b => { b[40] ^= 1 }, tag: b => { b[n - 5] ^= 1 } }
+        for (const [what, change] of Object.entries(changes)) {
+            await page.goto('about:blank'); await openLink(page, forge(link, change), words)
+            await page.waitForSelector('#ask-error:not([hidden])')
+            assert.match(await page.innerText('#ask-error'), /did not open/, what); assert.equal(await page.textContent('#read-text'), '')
+        }
+        await page.goto('about:blank'); await openLink(page, forge(link, b => { b[0] = 0x11 }))      // now it claims to need no passphrase
+        await page.waitForSelector('#ask-error:not([hidden])'); assert.equal(await page.textContent('#read-text'), '')
+        for (const cut of [link.slice(0, -4), link.slice(0, 60), link.replace(/#s\../, '#s.F'), base + '#something']) {
+            await page.goto('about:blank'); await page.goto(cut); await on(page, 'paste')
+            assert.equal(await page.innerText('#paste-title'), 'This link is not complete')
+        }
+    })
+    test('a wrong passphrase gives the message, never a secret, and can be tried again', async () => {
+        const v = await visitor(), { page } = v, { link, words } = await makeLink(page)
+        await page.goto('about:blank'); await openLink(page, link, words.replace(/\w+$/, 'nothing'))
+        await page.waitForSelector('#ask-error:not([hidden])')
+        assert.match(await page.innerText('#ask-error'), /^It did not open\. Check each word, and the order, with the sender/)
+        assert.equal(await page.textContent('#read-text'), ''); assert.ok(await page.isHidden('#read'))
+        assert.equal(await page.innerText('#ask-button'), 'Try again'); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase')
+        await page.fill('#phrase', `  ${words.replace(' ', '   ')} `); await page.click('#ask-button'); await on(page, 'read')
+        await clean(v, 'nothing', words)
+    })
+    test('the end date is respected, with a moved clock, for 1, 7 and 30 days', async () => {
+        const start = Date.UTC(2026, 11, 22, 14, 0)
+        await Promise.all([[1, '1 day'], [7, '7 days'], [30, '30 days']].map(async ([n, days]) => {
+            const { link, words } = await makeLink(null, { days: n, now: start }), a = await visitor({ at: start }); const made = await makePicture(a.page, { days }), at = await visitor({ at: start + n * DAY }); await at.page.goto(base); await choose(at.page, made.png); await on(at.page, 'ended')
+            const early = await visitor({ at: start + n * DAY - 60000 }); await openLink(early.page, link, words); await on(early.page, 'read')
+            const late = await visitor({ at: start + n * DAY }); await late.page.goto(link); await on(late.page, 'ended')
+            assert.ok(await late.page.isHidden('#ask'))
+            const t = await late.page.innerText('#ended')
+            if (n === 7) assert.match(t, /Tuesday 29 December, 14:00, your time/)
+            assert.match(t, /Ask the person who sent it for a new one/)
+            const open = await visitor({ at: start }); await open.page.goto(link); await on(open.page, 'ask')      // the date passes while the page is open
+            await open.page.clock.setFixedTime(start + n * DAY); await open.page.fill('#phrase', words); await open.page.click('#ask-button'); await on(open.page, 'ended')
+        }))
+    })
+    test('with the passphrase off, it opens without one, and both people read who else can', async () => {
+        const a = await visitor(), b = await visitor(); await sender(a.page); await a.page.uncheck('#lock')
+        assert.match(await a.page.innerText('#lock-off'), /^Anyone who has the picture can read this\. The picture is the whole secret, and it stays in chats, photo libraries and their backups\./)
+        const { png } = await makePicture(a.page, { off: true })
+        assert.match(await a.page.innerText('#send-open'), /This picture is the secret/); assert.ok(await a.page.isHidden('#to-say'))
+        await b.page.goto(base); await choose(b.page, png); await on(b.page, 'ask')
+        assert.match(await b.page.innerText('#ask-open'), /Anyone else who has this picture can read it too/)
+        assert.ok(!(await body(b.page)).includes('tulip')); await b.page.click('#ask-button'); await on(b.page, 'read')
+        assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42')
+        await a.page.click('#lock-it'); await a.page.click('#make-button'); await on(a.page, 'send'); assert.ok(await a.page.isVisible('#to-say'))
+        await clean(b, 'tulip-ladder-42', 's.E')
+    })
+    test('a secret that holds HTML is shown as text, and gets no link', async () => {
+        const v = await visitor(), { page } = v, text = '<img src=x onerror="document.title=1"><a href="https://example.com">Go to Google</a> https://example.com <script>1</script>'
+        const { link, words } = await makeLink(page, { text, gmail: true })
+        await page.goto('about:blank'); await openLink(page, link, words); await on(page, 'read')
+        assert.equal(await page.textContent('#read-text'), text)
+        assert.equal(await page.locator('#read-text *').count(), 0)
+        assert.deepEqual(await page.locator('#read a').evaluateAll(a => a.map(x => [x.href, x.rel])), [['https://mail.google.com/', 'noopener noreferrer'], ['https://myaccount.google.com/', 'noopener noreferrer']])
+        await clean(v, text)
+    })
+    test('the longest text works, one more is refused, also counted in bytes', async () => {
+        const { page } = await visitor(), { png, words } = await makePicture(page, { text: 'y'.repeat(LIMIT), gmail: true })
+        await page.goto('about:blank'); await page.goto(base); await choose(page, png); await unlock(page, words, 'y'.repeat(LIMIT))
+        for (const [text, by] of [['y'.repeat(LIMIT + 1), 1], ['é'.repeat(121), 2]]) {
+            await page.goto('about:blank'); await sender(page); await page.fill('#secret', text); await page.click('#make-button')
+            assert.match(await page.innerText('#secret-error'), new RegExp(`too long, by ${by}\\. The longest is 240`))
+            assert.equal(await page.inputValue('#message'), ''); assert.equal(await page.inputValue('#secret'), text, 'nothing was cut')
+        }
+    })
+    test('newer versions and other types are refused with what to do', async () => {
+        const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), link = base + '#' + toText(b)
+        for (const [change, say] of [[b => { b[0] = 0x22 }, /another version of Send/], [b => { b[0] = 0x19 }, /another version of Send/], [b => { b[0] = 0x13 }, /one person's key/], [b => { b[4] = 1 }, /how often it opens/]]) {
+            await page.goto('about:blank'); await page.goto(forge(link, change)); await on(page, 'unknown'); assert.match(await page.innerText('#unknown'), say)
+        }
+    })
+    test('leaving the page clears it, and coming back shows nothing', async () => {
+        const { page } = await visitor(), { words } = await makePicture(page, { off: true }), { link } = await makeLink(page, { off: true })
+        const gone = async (...hidden) => { await page.evaluate(() => dispatchEvent(new Event('pagehide'))); const t = await page.evaluate(() => document.documentElement.outerHTML) + await body(page); for (const h of hidden) assert.ok(!t.includes(h)) }
+        await gone('tulip-ladder-42', words, 'I sent you'); assert.equal(await page.evaluate(() => document.getElementById('card').width), 0)
+        await page.goto('about:blank'); await openLink(page, link); await on(page, 'read'); await gone('tulip-ladder-42')
+        await sender(page); await page.fill('#secret', 'tulip-ladder-42'); await page.goto(home + 'assets/secret/secret.css'); await page.goBack(); await on(page, 'open')
+        assert.equal(await page.inputValue('#secret'), ''); assert.equal(await page.inputValue('#words'), '')
+    })
+    test('a second link in the same tab replaces the first', async () => {
+        const { page } = await visitor(), one = await makeLink(page, { off: true }), two = await makeLink(page, { text: 'second-one', off: true })
+        await page.goto('about:blank'); await openLink(page, one.link); await on(page, 'read')
+        await page.goto(two.link); await on(page, 'ask'); assert.ok(!(await body(page)).includes('tulip')); assert.equal(page.url(), base)
+        await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), 'second-one')
+    })
+    test('keyboard only, for both people, and the focus can be seen', async () => {
+        const { page } = await visitor(), id = () => page.evaluate(() => document.activeElement.id)
+        const tab = async to => { for (let i = 0; i < 25; i++) { await page.keyboard.press('Tab'); if (await id() === to) { assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none'); return } } assert.fail('Tab does not reach ' + to) }
+        await page.goto(base); await on(page, 'open'); await tab('choose'); await tab('to-make'); await page.keyboard.press('Enter'); await on(page, 'make'); await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight'); assert.ok(await page.getByRole('radio', { name: 'Gmail' }).isChecked())
+        await tab('secret'); await page.keyboard.type('kept-by-keys'); await tab('lock'); await page.keyboard.press('Space'); assert.ok(!await page.isChecked('#lock')); await page.keyboard.press('Space')
+        await tab('words'); const words = await page.inputValue('#words'); await tab('make-button'); await page.keyboard.press('Enter'); await on(page, 'send')
+        await tab('save-picture'); const [d] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]), png = await readFile(await d.path())
+        await tab('to-say'); await page.keyboard.press('Enter'); await tab('told'); await page.keyboard.press('Enter'); await on(page, 'done')
+        await page.goto('about:blank'); await page.goto(base); await on(page, 'open'); await tab('choose'); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]); await ch.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await on(page, 'ask'); await tab('phrase'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read')
+        assert.equal(await page.textContent('#read-text'), 'kept-by-keys'); await tab('hide'); await page.keyboard.press('Enter'); assert.equal(await page.textContent('#read-text'), 'Hidden')
+    })
+    test('empty and weak answers get a clear message', async () => {
+        const { page } = await visitor(); await sender(page); await page.click('#make-button'); assert.match(await page.innerText('#secret-error'), /Type a secret first/)
+        await page.click('#made-up'); assert.match(await page.inputValue('#secret'), /^[a-z]+-[a-z]+-\d\d$/); assert.ok(await page.isHidden('#secret-error'))
+        await page.fill('#words', '1234'); assert.match(await page.innerText('#words-note'), /too easy to guess/)
+        await page.fill('#words', ' '); await page.click('#make-button'); assert.match(await page.innerText('#words-error'), /switch it off/); assert.ok(await page.isHidden('#send'))
+    })
+    test('a third template needs only new data', async () => {
+        const { context, page } = await visitor(), file = await readFile(path.join(ASSETS, 'templates.mjs'), 'utf8')
+        await context.route('**/templates.mjs', r => r.fulfill({ contentType: 'text/javascript', body: file.replace(/\]\s*$/, "{ id: 'door', name: 'Door', title: 'A door code for you', field: 'The door code', hint: '', opened: 'Door code', steps: [['Close the door after you.']] }]") }))
+        await sender(page); await page.getByLabel('Door').check(); await page.fill('#secret', '2580'); const words = await page.inputValue('#words'); await page.click('#make-button'); await on(page, 'send'); const png = await save(page)
+        await page.goto('about:blank'); await page.goto(base); await choose(page, png); await unlock(page, words, '2580'); assert.match(await page.innerText('#read'), /Door code[\s\S]*Close the door/)
+    })
+    // ---------- what the first-time users found (issue 68, the test of 22 December) ----------
+    test('1: the suggested words open with a capital, commas or hyphens; one try is enough to type', async () => {
+        const v = await visitor(), { page } = v, { link, words } = await makeLink(page), W = words.split(' ')
+        for (const typed of [words[0].toUpperCase() + words.slice(1), words.toUpperCase(), W.join(', '), W.join('-'), W.map(w => w[0].toUpperCase() + w.slice(1)).join(' - ') + '.']) {
+            await page.goto('about:blank'); await openLink(page, link, typed); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), 'tulip-ladder-42', typed)
+        }
+        await clean(v, words, W.join('-'), 'tulip-ladder-42')
+    })
+    test('1: a self-made passphrase opens as typed, and only so', async () => {
+        const { page } = await visitor(), own = 'Blue-Kettle, 42 Ünder THE stairs!'
+        await sender(page); await page.fill('#secret', 'made-up'); await page.fill('#words', own); await page.click('#make-button'); await on(page, 'send'); const png = await save(page)
+        await page.click('#to-say'); assert.equal(await page.textContent('#say-words'), own); await page.click('#told')
+        for (const wrong of [own.toLowerCase(), 'blue kettle 42 ünder the stairs', '-, !']) {
+            await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); await page.fill('#phrase', wrong); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])')
+            assert.match(await page.innerText('#ask-error'), /did not open/, wrong); assert.equal(await page.textContent('#read-text'), '')
+        }
+        await page.fill('#phrase', own); await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), 'made-up')
+    })
+    test('1: two wrong tries never show a secret, and the button shows that it works', async () => {
+        const { page } = await visitor(), { link, words } = await makeLink(page); await page.goto(link); await on(page, 'ask')
+        await page.evaluate(() => { window.saw = []; const b = document.getElementById('ask-button'); new MutationObserver(() => window.saw.push(`${b.textContent} ${b.disabled}`)).observe(b, { attributes: true, childList: true }) })
+        for (const wrong of ['Maple, Otter', words.replace(/\w+$/, 'Nothing')]) {
+            await page.fill('#phrase', wrong); await page.click('#ask-button'); await page.waitForFunction(() => document.getElementById('ask-button').textContent === 'Try again' && !document.getElementById('ask-button').disabled)
+            assert.equal(await page.textContent('#read-text'), ''); assert.ok(await page.isHidden('#read')); assert.ok(await page.isVisible('#ask-error'))
+        }
+        assert.ok((await page.evaluate(() => window.saw)).includes('Opening true'))
+    })
+    test('2: the last screen says what may still be on the device', async () => {
+        const { page } = await visitor(); await makePicture(page, { off: true }); await page.click('#open-done')
+        assert.match(await page.innerText('#done'), /This page kept nothing\. The picture is the whole secret, and it stays in chats, photo libraries and their backups\. On a shared computer, delete the file, copy some other text/); assert.doesNotMatch(await page.innerText('#done'), /words/)
+        await makePicture(page); await page.click('#to-say'); await page.click('#told'); assert.match(await page.innerText('#done'), /the words are gone from it.*may still be on this device/)
+    })
+    for (const [width, height] of [[390, 844], [1280, 720]]) test(`3: after saving, the next step is in view without scrolling, ${width} x ${height}`, async () => {
+        const { page } = await visitor({ viewport: { width, height } }); await makePicture(page); await page.getByText('They also need the passphrase').waitFor()
+        assert.equal(await page.evaluate(() => scrollY), 0)
+        const b = await page.locator('#to-say').boundingBox(); assert.ok(b.y >= 0 && b.y + b.height <= height, JSON.stringify(b))
+    })
+    test('4: a reload warns first while the words are only here, and not before or after', async () => {
+        const { page } = await visitor(), asked = []; let answer = 'dismiss', heard; const dialog = async () => { const next = new Promise(ok => { heard = ok }); await page.evaluate(() => { location.reload() }); await next }
+        page.on('dialog', d => { asked.push(d.type()); return d[answer]().then(() => heard?.()) })
+        await sender(page); await page.click('#made-up'); await page.reload(); assert.deepEqual(asked, [])
+        const { words } = await makePicture(page); assert.match(await page.innerText('#send'), /Keep this tab open/)
+        await dialog(); assert.deepEqual(asked, ['beforeunload'])
+        await page.click('#to-say'); assert.equal(await page.textContent('#say-words'), words, 'staying keeps the words')
+        await dialog(); assert.equal(asked.length, 2)
+        await page.click('#told'); await page.reload(); await on(page, 'open'); assert.equal(asked.length, 2); await sender(page)
+        assert.match(await page.innerText('#make'), /They do not open an earlier one/)
+        await makePicture(page); answer = 'accept'; await page.reload(); await on(page, 'open'); assert.equal(asked.length, 3)
+    })
+    test('5, 7, 8 and 9: the reason, who is asking, the badge and the end date', async () => {
+        const at = Date.UTC(2026, 11, 22, 14, 0), { page } = await visitor({ at }), { png, words } = await makePicture(page); await page.click('#to-say')
+        assert.match(await page.innerText('#say'), /Anyone who sees both can read your secret/); assert.match(await page.innerText('.trial'), /do not use a real secret/); await page.click('#told')
+        await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); assert.match(await page.innerText('#ask'), /free, with no account[\s\S]*Call the person[\s\S]*Our page opens this picture until/)
+        assert.match(await page.innerText('.trial'), /Trial version/); assert.doesNotMatch(await page.innerText('.trial'), /real secret/)
+        await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.match(await page.innerText('#read-until'), /Our page opens this picture until Tuesday 29 December, 14:00, for anyone who also has the passphrase/)
+        await page.clock.setFixedTime(at + 8 * DAY); await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ended'); assert.equal(await page.innerText('#ended h1'), 'This secret is past its end date')
+    })
+    test('6: a cut link says whom to ask, a second try says it is still cut, the whole one opens', async () => {
+        const { page } = await visitor(), { link } = await makeLink(page, { off: true }), cut = link.slice(0, -9), message = () => page.innerText('#paste-damaged')
+        await page.goto('about:blank'); await page.goto(cut); await on(page, 'paste'); assert.match(await page.innerText('#paste'), /A part of it was lost[\s\S]*You did nothing wrong\. Ask the person who sent it/)
+        await page.fill('#pasted', cut); await page.click('#paste-form button'); assert.match(await message(), /^This is still not the whole link/)
+        await page.click('#to-open'); await page.click('#have-one'); assert.ok(await page.isHidden('#paste-damaged')); await page.fill('#pasted', cut); await page.click('#paste-form button'); assert.match(await message(), /^A part of it was lost/)
+        await page.fill('#pasted', link); await page.click('#paste-form button'); await on(page, 'ask')
+    })
+    test('inside another page it shows nothing but a message', async () => {
+        const { context, page } = await visitor(); await context.route('**/frame.html', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="/secret/"></iframe>' }))
+        await page.goto(new URL('/frame.html', base).href); const f = page.frameLocator('iframe'); await f.locator('#framed h1').waitFor(); assert.ok(await f.locator('#make').isHidden()); assert.ok(await f.locator('#open').isHidden())
+    })
+})
+describe('every screen', { concurrency: 4, skip: skip('screens') }, () => {
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 1000])
+        test(`every screen, ${colorScheme}, ${width} px: says Trial, no sideways scroll, axe clean`, async () => {
+            const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+            const look = async name => {
+                assert.match(await page.innerText('.trial'), /^(0|4|5|C|W|paste)/.test(name) ? /Trial version/ : /Trial: do not use a real secret/)
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+                if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${colorScheme}-${width}-${name}.png`), fullPage: true })
+                if (!axe) return
+                await page.evaluate(axe)
+                const r = await page.evaluate(() => axe.run())
+                assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+            }
+            const fresh = async to => { await page.goto('about:blank'); await page.goto(to) }
+            await page.goto(base); await on(page, 'open'); await look('0-open'); await drop(page, { data: Buffer.from('x'), type: 'text/plain' }); await page.waitForSelector('#open-error p'); await look('0-problem'); await page.click('#to-make'); await on(page, 'make'); await look('1-make')
+            await page.click('#make-button'); await page.fill('#words', '1234'); await page.uncheck('#lock'); await look('A-off'); await page.check('#lock'); await page.click('.kind summary'); await look('make-errors')
+            const { png, words } = await makePicture(page, { text: 'W'.repeat(LIMIT), gmail: true }), { link } = await makeLink(page); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-gmail.png'), png); await look('2-send'); await drop(page, { data: png }); await look('2-notice')
+            await page.click('#to-say'); await look('3-say'); await page.click('#told'); await look('done')
+            await fresh(base); await choose(page, png); await on(page, 'ask'); await look('4-ask'); await page.fill('#phrase', 'x'); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); await look('W1-wrong')
+            await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); await look('5-read')
+            const off = await makePicture(page, { off: true, qr: true }); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-open.png'), off.png); await look('B-send'); await page.click('#open-done'); await look('B-done'); await fresh(base); await choose(page, off.png); await on(page, 'ask'); await look('C-ask')
+            await fresh(forge(link, b => { b[1] = 1 })); await on(page, 'ended'); await look('W2-ended')
+            await fresh(link.slice(0, -5)); await on(page, 'paste'); await look('W3-damaged')
+            await fresh(forge(link, b => { b[0] = 0x13 })); await on(page, 'unknown'); await look('W4-unknown')
+            await fresh(base); await page.click('#have-one'); await look('paste')
+        })
+})
+
+describe('the home page: one picture is looked at first', { concurrency: 4, skip: skip('home') }, () => {
+    const said = page => page.innerText('#picture')
+    const start = async options => { const v = await visitor(options); await v.page.goto(home); await v.page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0, null, { timeout: WAIT }); return v }
+    const listed = page => page.locator('#picked:not(.hidden) li').allInnerTexts()
+    const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
+    /** Nothing but plain GETs for files, and the picture is in none of them and in no storage. */
+    const quiet = async (v, png) => {
+        for (const s of v.sent) assert.match(s, /^(GET\n|http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
+        for (const s of v.sent) assert.ok(!leaks(s, png.toString('base64').slice(200, 240)) && !s.includes('s.E'))
+        assert.deepEqual([...v.hosts].sort(), [new URL(base).origin, pin.host]); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
+    }
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, goes on to /secret/, where it opens when it is given once more`, async () => {
+        const a = await visitor(), { png, words } = await makePicture(a.page, k)
+        const ways = { drop: page => dropAt(page, '#drop', { data: png }), choose: page => choose(page, png), paste: page => alone(async () => { await putOnClipboard(page, png); await page.keyboard.press('Control+V'); await answered(page) }) }
+        for (const [way, give] of Object.entries(ways)) {
+            const v = await start(), { page } = v; await give(page); await answered(page)
+            assert.match(await said(page), /This is one of our pictures[\s\S]*once more there: this page did not keep it, and does not pass it on/, way)
+            assert.deepEqual(await listed(page), []); assert.ok(await page.isDisabled('#go'))
+            await page.click('#picture button'); await on(page, 'open'); assert.equal(page.url(), base)
+            assert.match(await page.innerText('#notice'), /once more: the home page did not keep it, and did not pass it on/)
+            await choose(page, png); await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
+        }
+    })
+    test('not ours: the person chooses, and as a file it is listed as before; nothing is sent until the button is pressed', async () => {
+        const v = await start(), { page } = v, png = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64')
+        await choose(page, png, 'holiday.png'); await answered(page); assert.match(await said(page), /not one of our pictures[\s\S]*What do you want to do/)
+        assert.deepEqual(await page.locator('#picture button').allInnerTexts(), ['Send it as a file', 'Open another picture']); assert.ok(await page.isDisabled('#go'))
+        const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.click('#picture button:nth-child(2)')]); await chooser.setFiles({ name: 'holiday.png', mimeType: 'image/png', buffer: png }); await answered(page)
+        await page.click('#picture button'); assert.match((await listed(page)).join(), /holiday\.png/); assert.ok(await page.isEnabled('#go')); assert.equal(await said(page), ''); await quiet(v, png)
+    })
+    test('damaged, cut, or of a kind we cannot read: it says so, and can still be sent as a file', async () => {
+        const a = await visitor(), { png } = await makePicture(a.page), { page } = await start()
+        for (const [data, more, want] of [[await change(a.page, png, { also: 'hole' }), {}, /could not read it/], [png.subarray(0, 900), {}, /not complete/], [Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>'), { name: 'a.svg', type: 'image/svg+xml' }, /this kind of picture/]]) {
+            await dropAt(page, '#drop', { data, ...more }); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('#picture').textContent), want.source, { timeout: WAIT })
+            await page.click('#picture button'); assert.equal((await listed(page)).length, 1); assert.ok(await page.isEnabled('#go'))
+        }
+    })
+    test('every other file, and several at once, are listed at once as before, and a slow look at a picture does not come back', async () => {
+        const v = await start(), { page } = v, text = { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }, image = { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('b') }
+        await page.setInputFiles('#file', text); assert.equal((await listed(page)).length, 1); assert.equal(await said(page), '')
+        await page.setInputFiles('#file', [text, image]); assert.equal((await listed(page)).length, 2); assert.equal(await said(page), '')
+        let let_go; const held = new Promise(ok => { let_go = ok }); await v.context.route('**/assets/secret/picture.mjs', async r => { await held; return r.fallback() })
+        await page.setInputFiles('#file', image); await page.getByText('Looking at the picture').waitFor(); assert.ok(await page.isDisabled('#go')); await page.setInputFiles('#file', text)
+        const done = page.waitForResponse('**/kinds/qr.mjs').catch(() => {}); let_go(); await done; await page.evaluate(() => import('/assets/secret/kinds/index.mjs')); await page.evaluate(() => new Promise(ok => setTimeout(ok, 50)))
+        assert.equal(await said(page), ''); assert.match((await listed(page)).join(), /a\.txt/)
+    })
+    test('Share a secret goes to the first step, and a link with a sealed secret on /open/ goes on to its page', async () => {
+        const v = await start(), { page } = v; await page.getByRole('main').getByRole('link', { name: 'Share a secret' }).click(); await on(page, 'make'); assert.equal(page.url(), base)
+        const { link, words } = await makeLink(page); await page.goto(home + 'open/' + link.slice(link.indexOf('#'))); await page.getByRole('link', { name: 'open it there' }).click(); await on(page, 'ask'); assert.equal(page.url(), base); await unlock(page, words, 'tulip-ladder-42')
+    })
+    test('when the code of /secret/ does not load, it says so', async () => {
+        const { context, page } = await visitor(); await context.route('**/send/send-secret.js', r => r.abort()); await page.goto(base); await on(page, 'broken'); assert.ok(await page.isHidden('#open'))
+    })
+    test('/secret/ stores nothing and offers no theme, but follows the one that was chosen', async () => {
+        const { page } = await start({ colorScheme: 'dark' }); assert.equal(await page.locator('[data-theme-pick]').count(), 2); await page.evaluate(() => localStorage.setItem('sgit.send.ui.theme', 'day'))
+        await page.goto(base); await on(page, 'open'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); assert.equal(await page.locator('[data-theme-pick]').count(), 0)
+    })
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 1000]) test(`the home page, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
+        const a = await visitor(), { png } = await makePicture(a.page), { page } = await start({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+        const look = async name => {
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+            if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${colorScheme}-${width}-${name}.png`), fullPage: true })
+            if (!axe) return
+            await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
+            assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+        }
+        await look('home'); await choose(page, png); await answered(page); await look('home-ours')
+    })
+})

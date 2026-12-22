@@ -19,6 +19,8 @@ html[data-theme="night"] {
     --sg-accent-hover:            #3DB8B0;
     --sg-accent-subtle:           rgba(78, 205, 196, 0.12);
     --sg-on-accent:               #1A1A2E;
+    --sg-control-border:          #7483A6;
+    --sg-text-note:               #A3ACB9;
     --sg-selected:                rgba(78, 205, 196, 0.22);
     --sg-danger:                  #E94560;
     --sg-danger-subtle:           rgba(233, 69, 96, 0.14);
@@ -44,10 +46,12 @@ html[data-theme="day"] {
     --sg-text:                    #23283A;
     --sg-text-heading:            #0F1424;
     --sg-text-muted:              #5C6577;
-    --sg-accent:                  #0F8E86;
-    --sg-accent-hover:            #0B7570;
+    --sg-accent:                  #0B7570;
+    --sg-accent-hover:            #095E5A;
     --sg-accent-subtle:           rgba(15, 142, 134, 0.10);
     --sg-on-accent:               #FFFFFF;
+    --sg-control-border:          #7A8599;
+    --sg-text-note:               #5C6577;
     --sg-selected:                rgba(15, 142, 134, 0.18);
     --sg-danger:                  #C3263F;
     --sg-danger-subtle:           rgba(195, 38, 63, 0.10);

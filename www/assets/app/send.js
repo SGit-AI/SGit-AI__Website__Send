@@ -1,13 +1,15 @@
 /* send.js: the send box on the home page. Pick a file, choose how to hand it over and where it lives, encrypt it
  * here, upload it, and get a link and a QR code. Every byte that leaves this page is ciphertext; the name goes
- * inside it; the key goes in the link's fragment or nowhere. Needs an access token (Settings) to upload. */
+ * inside it; the key goes in the link's fragment or nowhere. Needs an access token (Settings) to upload.
+ * One picture is looked at first, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, esc, bytesLabel, saveAs, copy, status, errorText, fileDrop, qrBox } from './ui.js'
+import { isPicture, look, ask } from './picture.js'
 
 const send = await loadApi()
 const cfg = settings(send)
 const el = {
-    zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'),
+    zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
@@ -22,7 +24,33 @@ const vaults = cfg.ring.list({ kind: send.KEYRING_KINDS.VAULT_KEY })
 el.vaultPick.innerHTML = '<option value="new">a new vault</option>' + vaults.map(v => `<option value="${esc(v.id)}">${esc(v.label || v.vaultId || v.id)}</option>`).join('')
 el.vaultPick.addEventListener('change', () => el.vaultName.classList.toggle('hidden', el.vaultPick.value !== 'new'))
 
-fileDrop(el.zone, el.input, picked => {
+fileDrop(el.zone, el.input, take)
+document.addEventListener('paste', e => {                 // one picture only; a paste into a box is left to the browser
+    const got = [...(e.clipboardData ? e.clipboardData.files : [])]
+    if (got.length !== 1 || !isPicture(got[0]) || (e.target.closest && e.target.closest('input[type=text], textarea'))) return
+    e.preventDefault()
+    take(got)
+})
+
+let latest = 0   // a slow look at an earlier picture says nothing once something else was chosen
+async function take(picked) {
+    const mine = ++latest
+    ask(el.picture, '', [])
+    if (picked.length !== 1 || !isPicture(picked[0])) return list(picked)
+    files = []; el.go.disabled = true; el.input.value = ''
+    el.picked.classList.add('hidden'); $('#many-note').classList.add('hidden')
+    ask(el.picture, 'Looking at the picture, in this browser…', [])
+    await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
+    const found = await look(picked[0])
+    if (mine !== latest) return
+    const asFile = ['Send it as a file', () => { ask(el.picture, '', []); list(picked) }]
+    const another = ['Open another picture', () => el.input.click()]
+    if (found.ours) ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.',
+        [['Go to the page that opens it', () => { location.href = '/secret/#again' }], asFile])
+    else ask(el.picture, `${found.text} What do you want to do?`, [asFile, another])
+}
+
+function list(picked) {
     files = picked
     el.picked.innerHTML = files.map(f => `<li><span class="mono">${esc(f.name)}</span> <span class="muted">${bytesLabel(f.size)}</span></li>`).join('')
     el.picked.classList.remove('hidden')
@@ -33,7 +61,7 @@ fileDrop(el.zone, el.input, picked => {
     transfer.disabled = many
     showWhereOptions()   // a browser sends no change event for a choice the code makes
     $('#many-note').classList.toggle('hidden', !many)
-})
+}
 
 function showWhereOptions() {
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)

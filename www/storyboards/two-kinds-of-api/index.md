@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.5 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.6 · generated from the same data as the page, so the two cannot drift.*
 
 # Two kinds of API
 
@@ -20,7 +20,7 @@ Source: articles/two-kinds-of-api.md
 ## 2. Which release?
 - **Inês** (think, thinking): "Which release is this page running?"
 - prop: laptop
-- prop: board, import * as send from / 'https://api.send.sgit.ai/ /   v0.1.1/send/send-api.js'
+- prop: board, import * as send from / 'https://api.send.sgit.ai/ /   v0.1.2/send/send-api.js'
 
 Note: A page names one release by its full address and copies its manifest.
 Source: use/embed/index.md

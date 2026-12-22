@@ -1,0 +1,413 @@
+/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209). A trial: do not use a real secret.
+ *
+ * It sends nothing and stores nothing. What it holds is in `held`, and goes when the page is left.
+ * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
+ */
+import { seal, open, inspect, tidy, fromText, randomWords, findSecret } from './api.mjs'
+import { TEMPLATES } from './templates.mjs'
+import { KINDS, readPicture } from './kinds/index.mjs'
+import { loadPicture } from './picture.mjs'
+import { drawCard } from './card.mjs'
+
+const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
+const WORD_COUNT = 6, DAY = 86400000
+const PAGE = 'https://send.sgit.ai/secret/'         // the address on the card and in the message. Always the real one, also in a test
+const SENDER = ['make', 'send', 'say', 'done'], SCREENS = ['open', ...SENDER, 'ask', 'read', 'ended', 'unknown', 'paste']
+const $ = id => document.getElementById(id)
+const show = (el, on) => { el.hidden = !on }
+const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
+
+let held = {}                                           // sender: suggested, words, file. recipient: sealed, noun, opens, endsAt, text
+let round = 0                                           // goes up when the page is cleared, so a slow answer from before is dropped
+
+// ---------- small helpers ----------
+function randomBelow(n) {                               // rejection sampling: every value is equally likely
+    const top = Math.floor(65536 / n) * n, two = new Uint16Array(1)
+    do crypto.getRandomValues(two); while (two[0] >= top)
+    return two[0] % n
+}
+const size = text => new TextEncoder().encode(text).length
+function when(date) {
+    const f = o => new Intl.DateTimeFormat('en-GB', o).format(date)
+    const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }
+    return `${f({ weekday: 'long' })} ${f({ day: 'numeric', month: 'long', ...year })}, ${f({ hour: '2-digit', minute: '2-digit' })}`
+}
+/** For the card: always UTC, in our own words. Browsers name times and time zones differently, and the card has to be the same. */
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+const utc = d => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} at ${[d.getUTCHours(), d.getUTCMinutes()].map(n => String(n).padStart(2, '0')).join(':')} UTC`
+/** The sealed bytes out of a link, or out of a block with our words around it. */
+const find = input => fromText(findSecret(input))
+/** The words the way we suggest them: small letters, one space between. For a phone that adds a capital, or typed commas. */
+const plain = typed => tidy(typed.normalize('NFC').toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' '))
+/** The browser asks before it leaves, as long as the only copy of the words is here. */
+const warn = e => { e.preventDefault(); e.returnValue = '' }
+async function copy(text, status, done, field) {
+    try { await navigator.clipboard.writeText(text); say(status, done) }
+    catch { getSelection().selectAllChildren(field); if (field.select) { field.focus(); field.select() } say(status, 'Your browser did not let us copy. It is selected now, so you can copy it yourself.') }
+}
+
+// ---------- screens ----------
+function go(name, { focus = true } = {}) {
+    for (const s of SCREENS) show($(s), s === name)
+    say('notice', ''); say('open-status', '')
+    say('trial', SENDER.includes(name) ? 'Trial: do not use a real secret' : 'Trial version')
+    document.title = `${$(name).querySelector('h1').textContent}, send.sgit.ai`
+    if (focus) { scrollTo(0, 0); $(name).querySelector('h1').focus() }
+}
+/** Empties everything that could hold a secret, a passphrase or a picture. */
+function clear() {
+    held = {}; round++; removeEventListener('beforeunload', warn)
+    for (const id of ['secret', 'words', 'message', 'file', 'phrase', 'pasted']) $(id).value = ''
+    for (const id of ['open-error', 'ask-open', 'say-words', 'read-text', 'read-label', 'steps', 'send-status', 'message-status', 'read-status', 'done-kept', 'paste-damaged']) $(id).replaceChildren()
+    for (const id of ['secret-error', 'words-error', 'words-note', 'make-error', 'ask-error', 'paste-error']) say(id, '')
+    for (const id of ['secret', 'words', 'phrase', 'pasted']) $(id).removeAttribute('aria-invalid')
+    $('card').width = $('card').height = 0
+    for (const id of ['read-steps', 'paste-damaged']) show($(id), false)
+    busy($('make-button'), false); busy($('ask-button'), false)
+}
+function wrong(field, message, text) { say(message, text); $(field).setAttribute('aria-invalid', 'true'); $(field).focus() }
+function right(field, message) { say(message, ''); $(field).removeAttribute('aria-invalid') }
+function busy(button, on, text) {
+    if (on) { button.dataset.was = button.textContent; button.textContent = text }
+    else if (button.dataset.was) { button.textContent = button.dataset.was; delete button.dataset.was }
+    button.disabled = on
+}
+
+// ---------- the sender ----------
+const template = () => TEMPLATES[Number(document.querySelector('input[name=template]:checked').value)]
+
+TEMPLATES.forEach((t, i) => {
+    const label = document.createElement('label'), input = document.createElement('input')
+    Object.assign(input, { type: 'radio', name: 'template', value: String(i), checked: i === 0, autocomplete: 'off' })
+    label.append(input, ` ${t.name}`)
+    $('templates').append(label)
+})
+/** The first kind in the list is chosen, and the sender can take another one. */
+const kindNow = () => KINDS.find(k => k.id === document.querySelector('input[name=kind]:checked').value)
+KINDS.forEach((k, i) => {
+    const label = document.createElement('label'), input = document.createElement('input')
+    Object.assign(input, { type: 'radio', name: 'kind', value: k.id, checked: i === 0, autocomplete: 'off' })
+    label.append(input, ` ${k.name}`)
+    $('kinds').append(label)
+})
+const drawKind = () => say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
+function drawTemplate() {
+    say('secret-label', template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
+}
+function drawCount() {
+    const n = size($('secret').value)
+    say('count', `${n} of ${LIMIT}`)
+    if (n <= LIMIT) right('secret', 'secret-error')
+}
+const WHOLE = 'The picture is the whole secret, and it stays in chats, photo libraries and their backups.'
+function drawLock() {
+    const on = $('lock').checked
+    say('lock-state', on ? 'ON' : 'OFF'); show($('lock-on'), on)
+    $('lock-off').replaceChildren(); show($('lock-off'), !on)
+    if (!on) { const b = document.createElement('strong'); b.textContent = 'Anyone who has the picture can read this.'; $('lock-off').append(b, ` ${WHOLE}`) }
+}
+function drawWords() {
+    const own = tidy($('words').value), different = new Set(own.toLowerCase().split(' ')).size
+    right('words', 'words-error')
+    say('words-label', own === held.suggested ? 'Suggested passphrase' : 'Your own passphrase')
+    say('words-note', !own || own === held.suggested ? ''
+        : different >= 5 || (own.length >= 16 && new Set(own).size >= 10) ? 'Words that a person chooses are easier to guess than random ones.'
+        : 'This is too easy to guess. Someone with the picture can let a program try millions. Use the suggested words.')
+}
+function suggest() {
+    held.suggested = randomWords(WORD_COUNT).join(' ')
+    $('words').value = held.suggested; drawWords()
+}
+function start(options) {
+    clear()
+    for (const input of document.querySelectorAll('input[name=template]')) input.checked = input.value === '0'
+    for (const input of document.querySelectorAll('input[name=days]')) input.checked = input.value === '7'
+    for (const input of document.querySelectorAll('input[name=kind]')) input.checked = input.value === KINDS[0].id
+    document.querySelector('.kind').open = false; $('lock').checked = true
+    drawKind(); drawTemplate(); drawCount(); drawLock(); suggest(); go('make', options)
+}
+
+async function make(event) {
+    event.preventDefault()
+    if ($('make-button').disabled) return
+    const text = $('secret').value, locked = $('lock').checked, words = tidy($('words').value), over = size(text) - LIMIT
+    if (!text.trim()) return wrong('secret', 'secret-error', 'Type a secret first, or use a made-up one.')
+    if (over > 0) return wrong('secret', 'secret-error', `This is too long, by ${over}. The longest is ${LIMIT}. Make it shorter, or share it in parts. Nothing was made.`)
+    if (locked && !words) return wrong('words', 'words-error', 'Type a passphrase, or switch it off.')
+    const mine = round, days = Number(document.querySelector('input[name=days]:checked').value)
+    say('make-error', ''); busy($('make-button'), true, 'Making the picture')
+    try {
+        const sealed = await seal({ text, template: template().id, opens: locked ? 'passphrase' : 'open', passphrase: locked ? words : undefined, endsAt: new Date(Date.now() + days * DAY) })
+        if (mine !== round) return
+        const file = await drawPicture(sealed, locked)
+        if (mine !== round) return $('card').width = $('card').height = 0
+        held.file = file
+        if (locked) { held.words = words; addEventListener('beforeunload', warn); $('secret').value = ''; $('words').value = '' }      // not needed any more
+        go('send')
+    } catch (e) { if (mine === round) say('make-error', e.code === 'ECHECK' ? 'Your browser changes pictures, so this one would not open. Nothing was made. Try another browser, or switch off its protection against fingerprinting for this page.' : e.code ? e.message : 'It did not work in this browser. Nothing was made.') }
+    finally { if (mine === round) busy($('make-button'), false) }
+}
+/** The picture as a file. It is read back first, the way the recipient will, so that we never give a picture that does not open. */
+async function drawPicture(sealed, locked) {
+    const { endsAt } = inspect(sealed), kind = kindNow(), canvas = $('card')
+    const until = `Open it before ${utc(endsAt)}`
+    await drawCard(canvas, { title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
+    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
+    let same = false
+    try { const p = await loadPicture(blob), back = await readPicture(p); p.close(); same = back.length === sealed.length && back.every((b, i) => b === sealed[i]) } catch { /* not the same */ }
+    if (!same) throw { code: 'ECHECK' }
+
+    canvas.setAttribute('aria-label', `The picture to send: ${template().title}. ${until}. It says where to open it, and has a ${kind.id === 'qr' ? 'QR code' : kind.name.toLowerCase()} at the bottom.`)
+    $('message').value = locked
+        ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
+        : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`
+    say('send-until', `Our page opens this picture until ${when(endsAt)}, your time.`)
+    say('send-status', ''); say('message-status', '')
+    show($('send-step'), locked); show($('next'), locked); show($('send-open'), !locked); show($('open-more'), !locked)
+    const file = new File([blob], 'send-picture.png', { type: 'image/png' })
+    drawWays(file)
+    return file
+}
+/** On a phone: share. On a computer: copy. Saving is always there. The first one that works is the main button. */
+function drawWays(file) {
+    const share = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [file] })
+    const can = navigator.clipboard?.write && window.ClipboardItem
+    show($('share-picture'), share); show($('copy-picture'), !!can)
+    $('copy-picture').classList.toggle('second', share)
+    $('save-picture').classList.toggle('second', share || !!can)
+}
+const AFTER = () => held.words ? ' They also need the passphrase.' : ''
+async function sharePicture() {
+    const { file } = held, text = $('message').value, both = { files: [file], text }
+    try { await navigator.share(navigator.canShare(both) ? both : { files: [file] }); say('send-status', `Picture shared.${AFTER()}`) }
+    catch (e) { say('send-status', e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.') }
+}
+async function copyPicture() {
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': held.file })]); say('send-status', `Picture copied. Paste it in the chat.${AFTER()}`) }
+    catch { say('send-status', 'Your browser did not let us copy. Save the picture, and send it from your chat.') }
+}
+function savePicture() {
+    const url = URL.createObjectURL(held.file), a = document.createElement('a')
+    a.href = url; a.download = held.file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000)
+    say('send-status', `Picture saved. Send it in any chat.${AFTER()}`)
+}
+
+// ---------- the recipient ----------
+const UNKNOWN = {
+    ENOTYET: 'It was made for one person\'s key. Nothing was opened.',
+    ESERVER: 'It has a limit on how often it opens, and this page cannot count. Nothing was opened.',
+    ECONTENT: 'It holds something that this page cannot show.',
+}
+/** What went wrong with a picture, and what to do next. */
+const PROBLEMS = {
+    ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "Open it at", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
+    ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
+    EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "Open it at", and choose that one.'],
+    EDAMAGED: ['There is a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
+    ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
+    ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
+    EMORE: ['There is more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
+    ESLOW: ['It took too long to look for a secret in this picture.', 'Take a screenshot of only the card that says "Open it at", and choose the screenshot.'],
+    EBROKEN: ['This picture is not complete.', 'Save it from the chat again. If that does not help, ask the sender to send it again.'],
+    EKIND: ['Our page cannot read this kind of picture.', 'Take a screenshot of it, and choose the screenshot. A PNG or a JPEG works.'],
+    ENOTPICTURE: ['This file is not a picture.', 'Choose the picture that you got. It says "Open it at".'],
+    ELARGE: ['This picture is too large for our page.', 'Take a screenshot of it, and choose the screenshot.'],
+    EMANY: ['That was more than one picture.', 'We open one at a time. Choose the first one, and then come back for the next.'],
+    EEMPTY: ['There was no picture in that.', 'Copy the picture itself, or save it and choose it here.'],
+    EDENIED: ['Your browser did not let us paste.', 'Save the picture, and choose it here.'],
+}
+function problem(code) {
+    clear(); go('open')
+    const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
+    a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next
+    $('open-error').replaceChildren(a, b); show($('open-who'), false)
+}
+function openStart(options) { clear(); show($('open-who'), true); go('open', options) }
+
+/** A secret that is typed or not yet told would be lost. Then we say so, and do not open anything. */
+const unfinished = () => !!held.words || (!$('make').hidden && !!$('secret').value)
+function busySending() {
+    if (!unfinished()) return false
+    say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); scrollTo(0, 0)
+    return true
+}
+/** Files that were dropped, pasted or chosen: one way in for all three. */
+async function take(files) {
+    if (busySending()) return
+    if (!files.length) return problem('EEMPTY')
+    if (files.length > 1) return problem('EMANY')
+    openStart({ focus: false }); say('open-status', 'Reading the picture')
+    const mine = round
+    await new Promise(ok => setTimeout(ok, 30))                 // so that the line above is on the screen
+    let bytes, code, picture
+    try { picture = await loadPicture(files[0]); bytes = await readPicture(picture) } catch (e) { code = e.code ?? 'EBROKEN' }
+    if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
+    picture?.close()
+    if (mine !== round) return
+    if (code) return problem(code)
+    receive(bytes)
+}
+/** Text that was pasted or dropped outside a box: an old link or block of text, or nothing of ours. */
+function takeText(text) {
+    if (busySending()) return
+    if (/(^|[\s#])s\.[\w-]{20}/.test(text)) receive(text); else problem('EEMPTY')
+}
+async function pasteButton() {
+    let files = [], text = ''
+    try {
+        for (const item of await navigator.clipboard.read()) {
+            const type = item.types.find(t => t.startsWith('image/'))
+            if (type) files.push(await item.getType(type)); else if (item.types.includes('text/plain')) text += await (await item.getType('text/plain')).text()
+        }
+    } catch { return problem('EDENIED') }
+    if (files.length || !text) take(files); else takeText(text)
+}
+
+function drawPaste(damaged, again) {
+    say('paste-title', damaged ? 'This link is not complete' : 'Open a secret'); 
+    say('paste-damaged', !damaged ? '' : again ? 'This is still not the whole link. Nothing was opened.' : 'A part of it was lost on the way. Nothing was opened.')
+    say('paste-help', damaged ? 'You did nothing wrong. Ask the person who sent it to send the whole link again. Then paste it here.' : 'Paste the link or the block of text that you got. It stays in your browser.')
+    go('paste')
+}
+function refuse(e, noun) {
+    const again = !$('paste').hidden && !$('paste-damaged').hidden
+    clear()
+    if (e.code === 'EENDED') { say('ended-on', when(e.endsAt)); return go('ended') }
+    if (noun === 'picture' && e.code === 'EDAMAGED') return problem('EDAMAGED')
+    if (e.code === 'EDAMAGED' || e.code === 'EMARK') return drawPaste(true, again)
+    say('unknown-why', UNKNOWN[e.code] ?? 'It was made with another version of Send. Nothing was opened.')
+    go('unknown')
+}
+/** Reads the label and asks for what it needs. Nothing is opened here. input: the bytes from a picture, or an old link or text. */
+function receive(input) {
+    const noun = typeof input === 'string' ? 'link' : 'picture'
+    let sealed, label
+    try {
+        sealed = noun === 'link' ? find(input) : input; label = inspect(sealed)
+        if (label.ended) throw { code: 'EENDED', endsAt: label.endsAt }
+        if (label.opens === 'person') throw { code: 'ENOTYET' }
+    } catch (e) { return refuse(e, noun) }
+    clear()
+    held = { sealed, noun, opens: label.opens, endsAt: label.endsAt }
+    const locked = label.opens === 'passphrase'
+    say('ask-until', label.endsAt ? `Our page opens this ${noun} until ${when(label.endsAt)}, your time.` : '')
+    show($('ask-words'), locked); say('ask-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
+    say('ask-button', locked ? 'Open' : 'Show the secret')
+    go('ask')
+}
+async function openIt(event) {
+    event.preventDefault()
+    if ($('ask-button').disabled) return
+    const locked = held.opens === 'passphrase', mine = round
+    if (locked && !tidy($('phrase').value)) return wrong('phrase', 'ask-error', 'Type the passphrase. The sender has it.')
+    right('phrase', 'ask-error'); busy($('ask-button'), true, 'Opening')
+    // Exactly as typed first, so that a passphrase the sender made up keeps its full strength. We never say which one worked.
+    const { sealed, noun } = held, typed = $('phrase').value, tries = locked ? [...new Set([tidy(typed), plain(typed)])].filter(Boolean) : [undefined]
+    let got, error
+    for (const passphrase of tries) {
+        error = undefined
+        try { got = await open(sealed, { passphrase }) } catch (e) { error = e }
+        if (mine !== round) return
+        if (error?.code !== 'EOPEN') break
+    }
+    busy($('ask-button'), false)
+    if (error?.code === 'EOPEN') {
+        if (!locked) return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`)
+        say('ask-button', 'Try again')
+        return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
+    }
+    if (error) return refuse(error, noun)
+    $('phrase').value = ''
+    held = { text: got.text }
+    drawSecret(got, locked, noun)
+}
+function drawSecret({ template: id, endsAt }, locked, noun) {
+    const t = TEMPLATES.find(x => x.id === id) ?? TEMPLATES[0]
+    say('read-label', t.opened); reveal(true); say('read-status', '')
+    $('steps').replaceChildren(...t.steps.map(parts => {
+        const li = document.createElement('li')
+        li.append(...parts.map(p => { if (typeof p === 'string') return p; const a = document.createElement('a'); Object.assign(a, { href: p.href, textContent: p.text, target: '_blank', rel: 'noopener noreferrer' }); return a }))
+        return li
+    }))
+    show($('read-steps'), t.steps.length > 0)
+    say('read-until', `Save it where you keep passwords. Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
+    go('read')
+}
+function reveal(on) { say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
+
+// ---------- what the buttons do ----------
+$('make-form').addEventListener('submit', make)
+$('ask-form').addEventListener('submit', openIt)
+$('paste-form').addEventListener('submit', e => {
+    e.preventDefault()
+    if (!$('pasted').value.trim()) return wrong('pasted', 'paste-error', 'Paste the link or the block of text first.')
+    receive($('pasted').value)
+})
+$('templates').addEventListener('change', drawTemplate)
+$('kinds').addEventListener('change', drawKind)
+$('secret').addEventListener('input', drawCount)
+$('words').addEventListener('input', drawWords)
+$('lock').addEventListener('change', drawLock)
+const on = (id, f) => $(id).addEventListener('click', f)
+on('made-up', () => { $('secret').value = `${randomWords(2).join('-')}-${10 + randomBelow(90)}`; drawCount() })
+on('other-words', suggest)
+on('have-one', () => { clear(); drawPaste(false) })
+on('have-picture', () => openStart())
+on('to-open', () => openStart())
+on('choose', () => $('file').click())
+$('file').addEventListener('change', () => { const files = [...$('file').files]; if (files.length) take(files) })
+on('paste-button', pasteButton)
+on('share-picture', sharePicture)
+on('copy-picture', copyPicture)
+on('save-picture', savePicture)
+on('copy-message', () => copy($('message').value, 'message-status', 'Message copied.', $('message')))
+on('to-say', () => { say('say-words', held.words); go('say') })
+on('back-link', () => { say('say-words', ''); go('send') })
+on('lock-it', () => { $('message').value = ''; held.file = null; $('card').width = $('card').height = 0; $('lock').checked = true; drawLock(); go('make') })
+for (const [id, kept] of [
+    ['told', 'This page kept nothing, and the words are gone from it. If you copied or saved the picture, it may still be on this device. Without the words it does not open.'],
+    ['open-done', `This page kept nothing. ${WHOLE} On a shared computer, delete the file, copy some other text now, and sign out of your chat.`],
+]) on(id, () => { clear(); say('done-kept', kept); go('done') })
+for (const id of ['again', 'to-make']) on(id, () => start())
+on('copy-secret', () => { if (!held.shown) reveal(true); copy(held.text, 'read-status', 'Copied. It stays on your clipboard until you copy something else.', $('read-text')) })
+on('hide', () => reveal(!held.shown))
+
+// ---------- arriving and leaving ----------
+/** The home page only looks. It gives us nothing, so the person gives the picture once more, and we say so. */
+const AGAIN = 'That is one of our pictures. Please give it to this page once more: the home page did not keep it, and did not pass it on.'
+/** Reads the part after #, and takes it out of the address bar before anything else happens. */
+function arrive(options) {
+    const hash = location.hash
+    if (hash) history.replaceState(null, '', location.pathname + location.search)
+    if (hash === '#share') { if (!busySending()) start() }                 // the link on the home page
+    else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // the home page found one of our pictures
+    else if (hash.length > 1) receive(hash); else if (options) openStart(options)
+}
+say('limit', `Up to ${LIMIT} letters, so that the picture stays easy to read. An accent counts as 2, an emoji as 4 or more.`)
+if (window.top !== window.self) show($('framed'), true)
+else {
+    arrive({ focus: false })
+    show($('paste-button'), !!navigator.clipboard?.read)
+    const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
+    /** A file may be dropped anywhere. Text in a box is left to the browser. */
+    const ours = e => e.dataTransfer?.types.includes('Files') || !field(e)
+    const lit = on => document.body.classList.toggle('dropping', on)
+    addEventListener('dragover', e => { if (ours(e)) { e.preventDefault(); lit(true) } })
+    addEventListener('dragleave', e => { if (!e.relatedTarget) lit(false) })
+    addEventListener('drop', e => {
+        lit(false)
+        if (!ours(e)) return
+        e.preventDefault()
+        const got = files(e.dataTransfer), text = e.dataTransfer?.getData('text/plain')
+        if (got.length || !text) take(got); else takeText(text)
+    })
+    addEventListener('paste', e => {
+        const got = files(e.clipboardData), text = e.clipboardData?.getData('text/plain') ?? ''
+        if (field(e) && (text || !got.length)) return
+        e.preventDefault()
+        if (got.length || !text) take(got); else takeText(text)
+    })
+    addEventListener('hashchange', () => arrive())      // a second link, opened in the same tab
+    addEventListener('pagehide', clear)
+    addEventListener('pageshow', e => { if (e.persisted) openStart({ focus: false }) })
+}
