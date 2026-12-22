@@ -2,13 +2,13 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -21,6 +21,8 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Transfers over 4 MB (presigned multipart) | proposed |  | the API refuses with ETOOLARGE; the server route exists |
 | Folder transfers, text and secret transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
 | Locales other than en-GB | absent |  | one language; send.sgraph.ai has seventeen |
+| A drop folder with a brand: clients drop files and only the company opens them, with no account for the client | proposed |  | Issues__Send #119 |
+| An example of one agent giving a key to another, without pasting it | proposed |  | Issues__Send #121 |
 
 ## Opening
 
@@ -41,6 +43,7 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | The home page and `/send/` look at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more | trial | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs` |
 | Six drawings to choose from for a picture with a colour strip, in three sets of colours; loaded for the sender only, and the drawing of a lake stays when they do not load | trial | v0.1.7 | `assets/secret/artwork.mjs`, `tests/test_secret.mjs` |
 | More templates, sealing for one person | proposed |  | Issues__Send 167, 171 |
+| Real and confidential secrets, after our own security review | proposed |  | Issues__Send #173 |
 
 ## Vaults
 
@@ -68,6 +71,10 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Choose the server (hosted, dev, local, custom); the access token per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
 | The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
 | A per-browser override of where the API loads from, for development | shipped | v0.1.0 | `assets/app/api.js`, localStorage `send.sgit.ai.api-base` |
+| The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee | shipped | v0.1.0 | `LICENSE`, `/use/pricing/` |
+| A page written for agents: send with an access token in a header, open with no token, an example in Python | shipped | v0.1.0 | `/use/agents/` |
+| A brand in one settings file: name, logo, colours and address | proposed |  | Issues__Send #139 |
+| Examples to click: made-up companies, each with its own version | proposed |  | Issues__Send #117 |
 
 ## Storyboards
 
@@ -87,6 +94,7 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 |---|---|---|---|
 | Opening is free; sending needs a hand-issued, use-limited access token | shipped | v0.1.0 | the server's gate; `/use/pricing/` |
 | Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
+| A version kept up to date by us; what is included is not written down yet | proposed |  | Issues__Send #149 |
 
 ## The site and the pipeline
 
@@ -101,5 +109,6 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Deploy to GitHub Pages on dev, tag, verify the live site | shipped | v0.1.0 | `.github/workflows/deploy-pages.yml`; the first run waits on Pages and DNS |
 | The articles section, in the newsroom's format | shipped | v0.1.0 | `/articles/`, three articles |
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
+| One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 3 absent, 12 proposed, 28 shipped, 4 trial.
+**Counted, not remembered:** 3 absent, 18 proposed, 31 shipped, 4 trial.

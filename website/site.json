@@ -93,6 +93,18 @@
         {
           "title": "The cast and the model sheet",
           "href": "/storyboards/model-sheet/"
+        },
+        {
+          "title": "Who it is for",
+          "href": "/for/"
+        },
+        {
+          "title": "Freelancers, small web agencies, and the person who does IT for everybody else",
+          "href": "/for/handing-over-logins/"
+        },
+        {
+          "title": "You run one agent or several, and they make files that somebody needs",
+          "href": "/for/ai-agents/"
         }
       ]
     },

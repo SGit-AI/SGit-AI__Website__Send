@@ -207,9 +207,33 @@ class Gate:
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         if v['version'] not in readme: self.advisories.append(f'README.md does not mention {v["version"]}')
 
+    def groups(self):
+        print('== who it is for: each live page is what the data says, and shows each feature with its status in features.json')
+        G = json.loads((ROOT / 'website' / 'data' / 'groups.json').read_text(encoding='utf-8'))
+        F = json.loads((ROOT / 'website' / 'data' / 'features.json').read_text(encoding='utf-8'))
+        status = {f['id']: f['status'] for s in F['sections'] for f in s['features'] if f.get('id')}
+        for fid, f in G['features'].items():
+            if f['entry'] not in status: self.fail(f"website/data/groups.json: {fid} names {f['entry']}, which is not an id in features.json")
+        for g in G['groups']:
+            for fid in g['today'] + g['coming']:
+                if fid not in G['features']: self.fail(f"website/data/groups.json: {g['id']} names {fid}, which it does not describe")
+            if not g.get('live'): continue
+            page = WWW / g['address'].strip('/') / 'index.html'
+            if not page.exists(): self.fail(f"{g['address']}: no page"); continue
+            text = page.read_text(encoding='utf-8')
+            shown = dict(re.findall(r'data-feature="([^"]+)" data-state="([^"]+)"', text))
+            for fid in g['today'] + g['coming']:
+                if G['features'][fid]['entry'] not in shown: self.fail(f"{g['address']}: does not show {fid}")
+            for e, st in shown.items():
+                if status.get(e) != st: self.fail(f"{g['address']}: {e} shows {st}, features.json says {status.get(e)}")
+            if len(set(re.findall(r'<a class="h-btn" href="([^"]+)">', text))) != 1: self.fail(f"{g['address']}: not exactly one button")
+            if 'data-' in page.with_suffix('.md').read_text(encoding='utf-8'): self.fail(f"{g['address']}: data- attributes in the .md twin")
+            if page.stat().st_size > 300 * 1024: self.fail(f"{g['address']}: over 300 KB")
+        self.run_step('node tools/groups/pages.mjs --check', ['node', 'tools/groups/pages.mjs', '--check'])
+
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.groups(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

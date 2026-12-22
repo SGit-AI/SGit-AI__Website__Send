@@ -208,3 +208,16 @@ textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-
 .sbx-hero, .sbx-hero p, .sbx-hero .sg-lead, .sbx-hero .muted, .sbx-names { color: #23262b; }
 .sbx-hero a { color: #0f766e; }
 .sbx-start h2, .sbx-shelf h2, .sbx-cast h2 { border-bottom: 0; }
+
+/* The pages of "Who it is for" (issue 229): the drawn steps, the group's own drawing, the state list and the one button. */
+.g-who{font-weight:600;letter-spacing:.02em;margin-bottom:0}
+.g-act{margin:1.2rem 0}
+.g-btn{display:inline-block;padding:.7rem 1.2rem;border-radius:999px;background:#F6A623;color:#0A1F33;font-weight:700;text-decoration:none}
+.g-btn:hover,.g-btn:focus-visible{background:#FFD98C}
+.g-steps{list-style:none;padding:0;margin:1rem 0;display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(15rem,1fr))}
+.g-steps li{margin:0}
+.g-steps img,.g-extra img{width:100%;height:auto;border-radius:14px;display:block}
+.g-steps h3{margin:.6rem 0 .2rem}
+.g-extra{max-width:22rem;margin:1.5rem auto}
+.g-state{padding-left:1.2rem}
+.g-state li{margin:.4rem 0}

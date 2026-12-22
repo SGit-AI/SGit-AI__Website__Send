@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis",
   "sections": [
     {
       "title": "Sending",
@@ -8,7 +8,8 @@
           "feature": "Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/send.js`, `tests/test_app.mjs`"
+          "evidence": "`assets/app/send.js`, `tests/test_app.mjs`",
+          "id": "send-file"
         },
         {
           "feature": "Friendly token instead of a random key; link-only with the key shown separately",
@@ -20,13 +21,15 @@
           "feature": "Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/send.js`, `assets/app/keys.js`"
+          "evidence": "`assets/app/send.js`, `assets/app/keys.js`",
+          "id": "end-and-stop"
         },
         {
           "feature": "Several files, or any size, into a vault as one commit",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/send.js` sendVault"
+          "evidence": "`assets/app/send.js` sendVault",
+          "id": "vaults"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -45,6 +48,20 @@
           "status": "absent",
           "since": "",
           "evidence": "one language; send.sgraph.ai has seventeen"
+        },
+        {
+          "id": "drop-folder",
+          "feature": "A drop folder with a brand: clients drop files and only the company opens them, with no account for the client",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #119"
+        },
+        {
+          "id": "agent-secrets",
+          "feature": "An example of one agent giving a key to another, without pasting it",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #121"
         }
       ]
     },
@@ -90,7 +107,8 @@
           "feature": "Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",
-          "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet"
+          "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet",
+          "id": "secret"
         },
         {
           "feature": "Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page",
@@ -108,13 +126,21 @@
           "feature": "Six drawings to choose from for a picture with a colour strip, in three sets of colours; loaded for the sender only, and the drawing of a lake stays when they do not load",
           "status": "trial",
           "since": "v0.1.7",
-          "evidence": "`assets/secret/artwork.mjs`, `tests/test_secret.mjs`"
+          "evidence": "`assets/secret/artwork.mjs`, `tests/test_secret.mjs`",
+          "id": "secret-art"
         },
         {
           "feature": "More templates, sealing for one person",
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send 167, 171"
+        },
+        {
+          "id": "real-secrets",
+          "feature": "Real and confidential secrets, after our own security review",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #173"
         }
       ]
     },
@@ -189,7 +215,8 @@
           "feature": "Choose the server (hosted, dev, local, custom); the access token per server; a health check",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/settings.js`"
+          "evidence": "`assets/app/settings.js`",
+          "id": "own-server"
         },
         {
           "feature": "The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference",
@@ -202,6 +229,34 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/api.js`, localStorage `send.sgit.ai.api-base`"
+        },
+        {
+          "id": "open-code",
+          "feature": "The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee",
+          "status": "shipped",
+          "since": "v0.1.0",
+          "evidence": "`LICENSE`, `/use/pricing/`"
+        },
+        {
+          "id": "agent-files",
+          "feature": "A page written for agents: send with an access token in a header, open with no token, an example in Python",
+          "status": "shipped",
+          "since": "v0.1.0",
+          "evidence": "`/use/agents/`"
+        },
+        {
+          "id": "brand-settings",
+          "feature": "A brand in one settings file: name, logo, colours and address",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #139"
+        },
+        {
+          "id": "brand-examples",
+          "feature": "Examples to click: made-up companies, each with its own version",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #117"
         }
       ]
     },
@@ -259,13 +314,21 @@
           "feature": "Opening is free; sending needs a hand-issued, use-limited access token",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "the server's gate; `/use/pricing/`"
+          "evidence": "the server's gate; `/use/pricing/`",
+          "id": "open-free"
         },
         {
           "feature": "Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter",
           "status": "proposed",
           "since": "",
           "evidence": "`/use/pricing/`, each row marked"
+        },
+        {
+          "id": "kept-up-to-date",
+          "feature": "A version kept up to date by us; what is included is not written down yet",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #149"
         }
       ]
     },
@@ -325,6 +388,13 @@
           "status": "proposed",
           "since": "",
           "evidence": "`review/intent/` only"
+        },
+        {
+          "id": "public-list",
+          "feature": "One public list of what works, what is on trial, what is planned and what is missing, made from this file",
+          "status": "shipped",
+          "since": "v0.1.0",
+          "evidence": "`/about/reality/`, `tools/sitekit.py`"
         }
       ]
     }

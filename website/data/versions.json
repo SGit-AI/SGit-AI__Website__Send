@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.8",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "who it is for: the first two pages, for people who hand over logins and for AI agents",
+      "notes": "A new section, /for/, in the look of the home page, with a page for people who hand over logins and one for people who work with AI agents. Each has one message, a case drawn as four steps, its own block (the same chat, twice; three rules for an agent), what works today and what is coming as two cards, questions that open, and one button. The home page links both from Who is it for. The words are cl-1.send.ambassador's (issue 229), and the pages are made from website/data/groups.json by tools/groups/pages.mjs, with the drawings made as code. The status of every feature comes from features.json by its id, and the gate fails when a page shows another status, misses a feature, has more than one button, or differs from the data. The pages for MSPs, your own version, papers from clients and security consultancies wait for an address to talk to us and a private address for reports."
+    },
+    {
       "version": "v0.1.7",
       "date": "2026-12-22",
       "kind": "feature",

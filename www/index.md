@@ -2,7 +2,7 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -137,9 +137,9 @@ See you on Friday.
 
 ## Who is it for?
 
-- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture. This is a trial today, so not with a real password yet.[Try it with a made-up secret](/secret/#share)
+- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture. This is a trial today, so not with a real password yet.[Try it with a made-up secret](/secret/#share)[More for people who hand over logins](/for/handing-over-logins/)
 
-- **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)
+- **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)[More for people who work with agents](/for/ai-agents/)
 
 - **Your clients send you papers**One place where clients drop documents, and only you open them.*Not built yet*
 

@@ -1,0 +1,526 @@
+{
+ "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today and what is coming, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138).",
+ "contact": {
+  "talk": null,
+  "note": "Dinis chooses the address for 'Talk to us'. Until then the button leads to a note on the page.",
+  "page_note": "How you reach us is still being chosen. Until it is, follow [issue 229](https://github.com/SovereignWebsite/Issues__Send/issues/229), where the address will appear. Please put nothing private there: it is public."
+ },
+ "groups": [
+  {
+   "id": "msps",
+   "order": 1,
+   "address": "/for/msps/",
+   "name": "MSPs",
+   "who": "You run IT for other companies",
+   "title": "Offer it to your customers, with your name on it",
+   "lead": "Files that are locked before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
+   "note": "This is a beta. It is not for confidential files until our own security review is done.",
+   "button": {
+    "text": "Talk to us",
+    "to": "talk"
+   },
+   "case_title": "From a customer's question to your own service",
+   "case_lead": "Marram is a made-up MSP. Ferncombe is a made-up builder, and one of its customers.",
+   "case": [
+    {
+     "title": "A customer asks",
+     "text": "Ferncombe wants to send plans to its clients, and not as an email attachment.",
+     "picture": "A question in a speech bubble, over the hills"
+    },
+    {
+     "title": "You take the code",
+     "text": "It is all public. Nobody has to give you permission, and there is nothing to pay us.",
+     "picture": "An open box, with coloured squares coming out of it"
+    },
+    {
+     "title": "You put your name on it",
+     "text": "Your name, your colours, your address. Today this is work in the code.",
+     "picture": "One card, half in our colours and half in Marram's"
+    },
+    {
+     "title": "Your customers use it",
+     "text": "They see your name. You stay the company that they call.",
+     "picture": "Marram's card in the middle, with customers around it"
+    }
+   ],
+   "today": [
+    "open-code",
+    "own-server",
+    "send-file",
+    "end-and-stop",
+    "open-free"
+   ],
+   "coming": [
+    "brand-settings",
+    "drop-folder",
+    "brand-examples",
+    "kept-up-to-date",
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "What does it cost?",
+     "The code costs nothing, and using it costs you nothing from us. If you want us to do work for you, talk to us. We have no price list for that."
+    ],
+    [
+     "May we offer it to our customers under our own name?",
+     "Yes. The Apache-2.0 licence allows it, also when you charge for it. It asks you to keep the licence and its notices with the code."
+    ],
+    [
+     "Can you see our customers' files?",
+     "With your own server, the files go to it and not to us. They are locked in the browser before they leave, so your server stores something it cannot read. Whoever runs the pages decides which code they load, so your customers trust you for that."
+    ],
+    [
+     "Can our customers send confidential files with it today?",
+     "Not yet. It is a beta, and nobody outside the project has reviewed it. We say so on every page until that changes."
+    ]
+   ],
+   "end": {
+    "title": "Tell us what your customers ask you for",
+    "lead": "One conversation is enough to see if this fits."
+   },
+   "live": false
+  },
+  {
+   "id": "logins",
+   "order": 2,
+   "address": "/for/handing-over-logins/",
+   "name": "People who hand over logins",
+   "who": "Freelancers, small web agencies, and the person who does IT for everybody else",
+   "title": "Stop leaving passwords in chats",
+   "lead": "Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.",
+   "note": "This is a trial. Please use a made-up secret: our own security review is not done.",
+   "button": {
+    "text": "Try it with a made-up secret",
+    "to": "https://send.sgit.ai/secret/"
+   },
+   "case_title": "Handing over a website, step by step",
+   "case_lead": "You built a site for a client. Now they need the login.",
+   "case": [
+    {
+     "title": "Type the login",
+     "text": "It is locked in your browser. Nothing is sent to us.",
+     "picture": "A field with a password in dots, and a lock"
+    },
+    {
+     "title": "Get a picture",
+     "text": "The locked login is in the coloured strip under the landscape.",
+     "picture": "The card, with its strip of coloured squares"
+    },
+    {
+     "title": "Send one, say the other",
+     "text": "The picture goes in the chat. The words go by phone.",
+     "picture": "Two roads: the card in a chat, and six words on a phone"
+    },
+    {
+     "title": "They open it",
+     "text": "Your client drops the picture on the page, types the words, and reads the login. No account.",
+     "picture": "The card on the page, and the login readable next to it"
+    }
+   ],
+   "today": [
+    "secret-picture",
+    "secret-words",
+    "secret-end",
+    "open-free",
+    "secret-art"
+   ],
+   "coming": [
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "Does my client need an account?",
+     "No. They need a browser, the picture and the words."
+    ],
+    [
+     "What if somebody else gets the picture?",
+     "They still need the words. That is why the words never go in the same chat. If you switch the words off, anyone with the picture can read it."
+    ],
+    [
+     "What if we lose the words?",
+     "Nobody can bring them back, and neither can we. Make a new picture."
+    ],
+    [
+     "Do chat apps spoil the picture?",
+     "We tested copies that were made smaller and squeezed, the way chats do it, and they opened when the card was at least 320 pixels wide. We have not tested every chat app."
+    ],
+    [
+     "Can I use it for a real password today?",
+     "Not yet. Our own security review comes first. Try it with a made-up one, and tell your client what is coming."
+    ]
+   ],
+   "end": {
+    "title": "Send your first one",
+    "lead": "Make one up, and send it to somebody you work with."
+   },
+   "live": true
+  },
+  {
+   "id": "agents",
+   "order": 3,
+   "address": "/for/ai-agents/",
+   "name": "People who work with AI agents",
+   "who": "You run one agent or several, and they make files that somebody needs",
+   "title": "Give your agent a file, without pasting it",
+   "lead": "An agent locks a file, sends it, and hands over a link. You open it, or another agent does.",
+   "note": "This is a beta. Files work today, with an access key. Nothing confidential yet.",
+   "button": {
+    "text": "Read how an agent sends",
+    "to": "https://send.sgit.ai/use/agents/"
+   },
+   "case_title": "A report, from one agent to another",
+   "case_lead": "One agent finishes a job at night. Another one needs the result in the morning.",
+   "case": [
+    {
+     "title": "The job is done",
+     "text": "The first agent has a report, too long for a message.",
+     "picture": "A small robot with a page, under the night sky"
+    },
+    {
+     "title": "It locks the file",
+     "text": "On its own machine, before anything leaves it.",
+     "picture": "The page turns into coloured squares"
+    },
+    {
+     "title": "It hands over a link",
+     "text": "With an end date, so that it does not stay for ever.",
+     "picture": "A link travels between two robots, with a small clock"
+    },
+    {
+     "title": "The other one opens it",
+     "text": "No access key is needed for opening. A person can open the same link.",
+     "picture": "A second robot and a person read the same page"
+    }
+   ],
+   "today": [
+    "agent-files",
+    "send-file",
+    "end-and-stop",
+    "vaults",
+    "open-free"
+   ],
+   "coming": [
+    "agent-secrets",
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "Does the agent need a key from us?",
+     "To send on our server, yes: an access key, made by hand in the beta. To open, no."
+    ],
+    [
+     "Can it pass a password or an API key?",
+     "Not yet. We are preparing an example, and our security review comes first."
+    ]
+   ],
+   "end": {
+    "title": "Show it to your agent",
+    "lead": "Give it the address of that page. It is written for agents."
+   },
+   "live": true
+  },
+  {
+   "id": "consultancies",
+   "order": 4,
+   "address": "/for/security-consultancies/",
+   "name": "Security consultancies",
+   "who": "You write reports that nobody else may read",
+   "title": "How do you send a pen test report?",
+   "lead": "We are building a way to do it where the server never holds the key. Look at our code first, and tell us what is wrong with it.",
+   "note": "Not for real reports yet. Our own security review is not done.",
+   "button": {
+    "text": "Check our code",
+    "to": "https://github.com/SGit-AI/SGit-AI__Website__Send"
+   },
+   "case_title": "A report, from your desk to the client",
+   "case_lead": "How it is meant to work, with a made-up report.",
+   "case": [
+    {
+     "title": "The report is ready",
+     "text": "It lists what is weak at your client. A copy in an email can stay there for years.",
+     "picture": "A thick page with a red mark, and copies fading behind it"
+    },
+    {
+     "title": "Your browser locks it",
+     "text": "Before it leaves your machine. The server stores something it cannot read.",
+     "picture": "The page turns into coloured squares"
+    },
+    {
+     "title": "The key goes another way",
+     "text": "The link in one place, the key in another.",
+     "picture": "Two roads over the hills, one with the card and one with a key"
+    },
+    {
+     "title": "It ends",
+     "text": "After the date you chose, the server no longer gives the file.",
+     "picture": "The card fades at sunset"
+    }
+   ],
+   "today": [
+    "open-code",
+    "public-list",
+    "secret-picture",
+    "send-file",
+    "end-and-stop"
+   ],
+   "coming": [
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "Can we send a real report with it?",
+     "No, not yet. First our own review, and then we say who did it and what they found."
+    ],
+    [
+     "Where do we report a weakness?",
+     "Not in public. The page needs a private address for this before it goes live."
+    ]
+   ],
+   "end": {
+    "title": "Take it apart",
+    "lead": "Read it the way you would read a client's code."
+   },
+   "live": false
+  },
+  {
+   "id": "own-version",
+   "order": 5,
+   "address": "/your-own-version/",
+   "name": "Companies that want it under their own name",
+   "who": "Your clients should see your name, and not ours",
+   "title": "Your name on it, your look",
+   "lead": "A version of Send for your company: your name, your colours, your address. Tell us what you need.",
+   "note": "Each version is made by hand today. This is a beta, and not for confidential files yet.",
+   "button": {
+    "text": "Ask for your own version",
+    "to": "talk"
+   },
+   "case_title": "One product, in your colours",
+   "case_lead": "Ferncombe is a made-up company.",
+   "case": [
+    {
+     "title": "You see ours",
+     "text": "Try Send as it is. What you see is what we start from.",
+     "picture": "Our card in teal"
+    },
+    {
+     "title": "You say what changes",
+     "text": "The name, the look, the words, and which parts you want at all.",
+     "picture": "Swatches, a name plate and switches on a table"
+    },
+    {
+     "title": "It becomes yours",
+     "text": "At your address, and on your server if you like.",
+     "picture": "The same card, in Ferncombe's green"
+    },
+    {
+     "title": "Your clients open it",
+     "text": "They see your name from the first moment to the last.",
+     "picture": "A person opens a card in Ferncombe's green"
+    }
+   ],
+   "today": [
+    "open-code",
+    "own-server"
+   ],
+   "coming": [
+    "brand-settings",
+    "brand-examples",
+    "kept-up-to-date",
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "What does it cost?",
+     "We have no price list for this. Tell us what you need."
+    ],
+    [
+     "What if we stop working with you?",
+     "The code is open, so you can keep running it and change it without us."
+    ]
+   ],
+   "end": {
+    "title": "Tell us what should be yours",
+    "lead": "The name is a start. The rest we work out with you."
+   },
+   "live": false
+  },
+  {
+   "id": "professionals",
+   "order": 6,
+   "address": "/for/client-documents/",
+   "name": "Professionals with papers from clients",
+   "who": "Accountants, brokers and advisers",
+   "title": "Your clients' papers, and not in an email",
+   "lead": "We are planning one place where your clients drop documents and only you open them. Before we build it, we want to know how you do it today.",
+   "note": "There is nothing to use yet. Please send no real papers.",
+   "button": {
+    "text": "Tell us how you do it today",
+    "to": "talk"
+   },
+   "case_title": "The papers for one client's year",
+   "case_lead": "How it is meant to work. This is a plan, and not something to use yet.",
+   "case": [
+    {
+     "title": "You send one link",
+     "text": "The same address for every client, with your name on it.",
+     "picture": "One link goes out to three houses in the hills"
+    },
+    {
+     "title": "They drop their papers",
+     "text": "From a phone or a computer, with no account.",
+     "picture": "Pages fall into a tray that has a brand"
+    },
+    {
+     "title": "They are locked at once",
+     "text": "In the client's browser, for you alone.",
+     "picture": "The pages turn into coloured squares in the tray"
+    },
+    {
+     "title": "Only you open them",
+     "text": "In one place, and not spread over your emails.",
+     "picture": "One desk, one tidy pile, one key"
+    }
+   ],
+   "today": [
+    "public-list"
+   ],
+   "coming": [
+    "drop-folder",
+    "real-secrets"
+   ],
+   "questions": [
+    [
+     "When will it be ready?",
+     "We do not promise a date. The public list of what works says when it is there."
+    ],
+    [
+     "Can I use the file page for this now?",
+     "Not for real papers. The site says not to send confidential things, and that includes your clients' papers."
+    ]
+   ],
+   "end": {
+    "title": "Tell us about one client",
+    "lead": "How did the papers reach you last time, and what went wrong?"
+   },
+   "live": false
+  }
+ ],
+ "features": {
+  "open-code": {
+   "title": "The code is open",
+   "text": "Take it, change it and offer it to others, under the Apache-2.0 licence. You pay us nothing for that.",
+   "see": "https://github.com/SGit-AI/SGit-AI__Website__Send",
+   "entry": "open-code"
+  },
+  "own-server": {
+   "title": "Your own server",
+   "text": "Run the server yourself, and point the pages at it.",
+   "see": "https://send.sgit.ai/use/pricing/",
+   "entry": "own-server"
+  },
+  "send-file": {
+   "title": "Send a file, locked first",
+   "text": "Under 4 MB with a link, a code to scan, or words to say. On our site, sending needs an access key, which we make by hand in the beta.",
+   "see": "https://send.sgit.ai/send/",
+   "entry": "send-file"
+  },
+  "open-free": {
+   "title": "Nobody has to join",
+   "text": "The person who gets a file needs no account and pays nothing.",
+   "see": "https://send.sgit.ai/open/",
+   "entry": "open-free"
+  },
+  "end-and-stop": {
+   "title": "Files with an end",
+   "text": "Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the device that sent it.",
+   "see": "https://send.sgit.ai/keys/",
+   "entry": "end-and-stop"
+  },
+  "vaults": {
+   "title": "A folder that is locked",
+   "text": "Larger files, or several, go into a vault. Give others a key that only reads.",
+   "see": "https://send.sgit.ai/vaults/",
+   "entry": "vaults"
+  },
+  "agent-files": {
+   "title": "An agent sends and opens files",
+   "text": "There is a page written for agents, and an example in Python. Sending needs an access key, opening does not.",
+   "see": "https://send.sgit.ai/use/agents/",
+   "entry": "agent-files"
+  },
+  "public-list": {
+   "title": "A list of what is missing",
+   "text": "One public page says what works and what is not built.",
+   "see": "https://send.sgit.ai/about/reality/",
+   "entry": "public-list"
+  },
+  "secret-picture": {
+   "title": "A secret inside a picture",
+   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it, and nothing is sent to us.",
+   "see": "https://send.sgit.ai/secret/",
+   "entry": "secret"
+  },
+  "secret-words": {
+   "title": "Words that open it",
+   "text": "The page suggests a passphrase. You say it on a call, and never in the same chat.",
+   "see": "https://send.sgit.ai/secret/",
+   "entry": "secret"
+  },
+  "secret-end": {
+   "title": "An end date for a picture",
+   "text": "After 1, 7 or 30 days our page refuses to open it. This is a help and not a lock, so change the password too.",
+   "see": "https://send.sgit.ai/secret/",
+   "entry": "secret"
+  },
+  "real-secrets": {
+   "title": "Real and confidential things",
+   "text": "Our own security review comes first. Until then, use made-up secrets and nothing confidential.",
+   "see": null,
+   "entry": "real-secrets",
+   "issue": 173
+  },
+  "brand-settings": {
+   "title": "Your brand in one file",
+   "text": "Name, logo, colours and address in one settings file. Today they are changed by hand in the code.",
+   "see": null,
+   "entry": "brand-settings",
+   "issue": 139
+  },
+  "drop-folder": {
+   "title": "A drop folder with a brand",
+   "text": "A page where clients drop files, and only the company opens them. No account for the client.",
+   "see": null,
+   "entry": "drop-folder",
+   "issue": 119
+  },
+  "brand-examples": {
+   "title": "Examples to click",
+   "text": "Made-up companies, each with its own version, to try before you ask.",
+   "see": null,
+   "entry": "brand-examples",
+   "issue": 117
+  },
+  "kept-up-to-date": {
+   "title": "We keep it up to date",
+   "text": "You can talk to us about it now. What is included is not written down yet.",
+   "see": null,
+   "entry": "kept-up-to-date",
+   "issue": 149
+  },
+  "agent-secrets": {
+   "title": "Two agents pass a secret",
+   "text": "An example of one agent giving a key to another, without pasting it.",
+   "see": null,
+   "entry": "agent-secrets",
+   "issue": 121
+  },
+  "secret-art": {
+   "title": "Choose the drawing",
+   "text": "Six drawings to choose from, in three sets of colours.",
+   "see": "https://send.sgit.ai/secret/",
+   "entry": "secret-art"
+  }
+ }
+}
