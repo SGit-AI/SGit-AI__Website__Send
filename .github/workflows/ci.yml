@@ -90,7 +90,7 @@ jobs:
       fail-fast: false
       matrix:
         file: [secret]
-        part: [reading, refusing, pictures, pages, screens, send]
+        part: [reading, refusing, pictures, drawings, pages, screens-light, screens-dark, send]
         include:
           - { file: home, part: home }
           - { file: home, part: look }

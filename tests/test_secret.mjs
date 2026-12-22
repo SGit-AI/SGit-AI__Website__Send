@@ -4,7 +4,7 @@
  *
  * Serves www/ on a local port. Requests for https://api.send.sgit.ai/<release>/ are answered from the pinned release in
  * SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs.
- * PART=reading, refusing, pictures, pages, screens or send runs one part, so that they can run at the same time.
+ * PART=reading, refusing, pictures, drawings, pages, screens-light, screens-dark or send runs one part, so that they can run at the same time.
  * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
  * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure.
  *
@@ -255,29 +255,6 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         })
         assert.deepEqual(r.bad, []); assert.ok(r.least >= 9, 'pixels in a cell: ' + r.least)
     })
-    test('six drawings: only a sender loads them, each makes a picture of its own that opens, and a QR code has none', async () => {
-        const v = await visitor(), { page } = v, asked = () => v.sent.filter(s => /^http.*artwork\.mjs/.test(s)).length
-        await page.goto(base); await on(page, 'open'); assert.equal(asked(), 0); await page.click('#to-make'); await on(page, 'art-picker'); assert.equal(asked(), 1)
-        const names = (await page.locator('.art-grid label').allInnerTexts()).map(s => s.trim()); assert.deepEqual(names, ['Saturn', 'Blossom', 'Monarch', 'Alpine', 'Double helix', 'Liftoff'])
-        await page.click('.kind summary'); await page.getByLabel('QR code').check(); assert.ok(await page.isHidden('#art-picker')); await page.getByLabel('Colour strip').check(); assert.ok(await page.isVisible('#art-picker'))
-        const made = new Set()
-        for (const [i, name] of names.entries()) {
-            await page.getByLabel(name, { exact: true }).check(); await page.getByLabel(['Original', 'Daylight', 'Night'][i % 3], { exact: true }).check()
-            await page.fill('#secret', `tulip-${i}`); await page.uncheck('#lock'); await page.click('#make-button'); await on(page, 'send')
-            const png = await save(page), a = await visitor(); made.add(await page.evaluate(() => { const c = document.getElementById('card'); return btoa(String.fromCharCode(...c.getContext('2d').getImageData(400, 300, 60, 60).data)) }))
-            await a.page.goto(base); await choose(a.page, png); await unlock(a.page, '', `tulip-${i}`); assert.ok(!a.sent.some(s => s.includes('artwork.mjs'))); await a.context.close()
-            await page.click('#open-done'); await page.click('#again'); await on(page, 'make')
-        }
-        assert.equal(made.size, 6); await clean(v)
-    })
-    test('when the drawings do not load, there is the lake and no choice, and the picture opens', async () => {
-        const { context, page } = await visitor(); await context.route('**/artwork.mjs', r => r.abort()); const { png, words } = await makePicture(page); assert.ok(await page.isHidden('#art-picker'))
-        assert.ok(await page.evaluate(async () => {
-            const { drawArt } = await import('/assets/secret/art.mjs'), c = document.createElement('canvas'), at = [400, 300, 60, 60]; c.width = 1080; c.height = 540; drawArt(c.getContext('2d'), { x: 0, y: 0, width: 1080, height: 540 })
-            const a = c.getContext('2d').getImageData(...at).data, b = document.getElementById('card').getContext('2d').getImageData(...at).data; return a.every((x, i) => Math.abs(x - b[i]) < 3)
-        }))
-        const a = await visitor(); await a.page.goto(base); await choose(a.page, png); await unlock(a.page, words, 'tulip-ladder-42')
-    })
     test('strip.mjs is the copy that kinds/strip.mjs names', async () => {
         const sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'strip.mjs'))).digest('hex'); assert.ok((await readFile(path.join(ASSETS, 'kinds/strip.mjs'), 'utf8')).includes(sum))
     })
@@ -333,6 +310,32 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         }
     })
 })
+describe('drawings: the six, and the lake when they do not load', { concurrency: 2, skip: skip('drawings') }, () => {
+    test('six drawings: only a sender loads them, each makes a picture of its own that opens, and a QR code has none', async () => {
+        const v = await visitor(), { page } = v, asked = () => v.sent.filter(s => /^http.*artwork\.mjs/.test(s)).length
+        await page.goto(base); await on(page, 'open'); assert.equal(asked(), 0); await page.click('#to-make'); await on(page, 'art-picker'); assert.equal(asked(), 1)
+        const names = (await page.locator('.art-grid label').allInnerTexts()).map(s => s.trim()); assert.deepEqual(names, ['Saturn', 'Blossom', 'Monarch', 'Alpine', 'Double helix', 'Liftoff'])
+        await page.click('.kind summary'); await page.getByLabel('QR code').check(); assert.ok(await page.isHidden('#art-picker')); await page.getByLabel('Colour strip').check(); assert.ok(await page.isVisible('#art-picker'))
+        const made = new Set()
+        for (const [i, name] of names.entries()) {
+            await page.getByLabel(name, { exact: true }).check(); await page.getByLabel(['Original', 'Daylight', 'Night'][i % 3], { exact: true }).check()
+            await page.fill('#secret', `tulip-${i}`); await page.uncheck('#lock'); await page.click('#make-button'); await on(page, 'send')
+            const png = await save(page), a = await visitor(); made.add(await page.evaluate(() => { const c = document.getElementById('card'); return btoa(String.fromCharCode(...c.getContext('2d').getImageData(400, 300, 60, 60).data)) }))
+            await a.page.goto(base); await choose(a.page, png); await unlock(a.page, '', `tulip-${i}`); assert.ok(!a.sent.some(s => s.includes('artwork.mjs'))); await a.context.close()
+            await page.click('#open-done'); await page.click('#again'); await on(page, 'make')
+        }
+        assert.equal(made.size, 6); await clean(v)
+    })
+    test('when the drawings do not load, there is the lake and no choice, and the picture opens', async () => {
+        const { context, page } = await visitor(); await context.route('**/artwork.mjs', r => r.abort()); const { png, words } = await makePicture(page); assert.ok(await page.isHidden('#art-picker'))
+        assert.ok(await page.evaluate(async () => {
+            const { drawArt } = await import('/assets/secret/art.mjs'), c = document.createElement('canvas'), at = [400, 300, 60, 60]; c.width = 1080; c.height = 540; drawArt(c.getContext('2d'), { x: 0, y: 0, width: 1080, height: 540 })
+            const a = c.getContext('2d').getImageData(...at).data, b = document.getElementById('card').getContext('2d').getImageData(...at).data; return a.every((x, i) => Math.abs(x - b[i]) < 3)
+        }))
+        const a = await visitor(); await a.page.goto(base); await choose(a.page, png); await unlock(a.page, words, 'tulip-ladder-42')
+    })
+})
+
 describe('refusing: what is wrong with a picture, and what to do next', { concurrency: 6, skip: skip('refusing') }, () => {
     for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: every problem with a picture says what it is and what to do next`, async () => {
         const v = await visitor(), { page } = v, { png } = await makePicture(page, k)
@@ -589,8 +592,8 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto(new URL('/frame.html', base).href); const f = page.frameLocator('iframe'); await f.locator('#framed h1').waitFor(); assert.ok(await f.locator('#make').isHidden()); assert.ok(await f.locator('#open').isHidden())
     })
 })
-describe('every screen', { concurrency: 4, skip: skip('screens') }, () => {
-    for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280])
+for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorScheme}`, { concurrency: 3, skip: skip('screens-' + colorScheme) }, () => {
+    for (const width of [390, 820, 1280])
         test(`every screen, ${colorScheme}, ${width} px: says Trial, no sideways scroll, axe clean`, async () => {
             const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
             const look = async name => {
