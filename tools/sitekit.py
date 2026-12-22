@@ -215,6 +215,7 @@ class Site:
 
     def render_body(self, page):
         if page['kind'] == 'html':
+            if page['meta'].get('prompt'): return self.prompt_page(page), []
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
@@ -237,6 +238,14 @@ class Site:
             note = f'<p>{e(sec["note"])}</p>' if sec.get('note') else ''
             out.append(f'<section class="{"h-first" if sec.get("first") else "h-more"}"><h2 id="{slug(sec["title"])}">{e(sec["title"])}</h2>{note}\n<ul class="h-links">\n{links}</ul></section>')
         return '\n'.join(out)
+
+    def prompt_page(self, page):
+        """A page with a prompt from website/data/prompts/: to read, to copy, and as prompt.md beside it, which is the file as it is."""
+        raw = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8')
+        page['files'] = {page['out'].replace('index.html', 'prompt.md'): raw}
+        page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{raw}"
+        read = re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
+        return page['body'].replace('<!-- prompt -->', read).replace('<!-- prompt raw -->', html.escape(raw))
 
     def versions_md(self):
         data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))

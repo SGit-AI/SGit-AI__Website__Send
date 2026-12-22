@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.9",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "the prompt that brings another account into the team, on a page of the admin section",
+      "notes": "/admin/join/ shows the prompt for a conductor on any AI account: to read, to copy with one button, and as raw markdown at /admin/join/prompt.md. The text comes from issue 175 of Issues__Send."
+    },
+    {
       "version": "v0.1.8",
       "date": "2026-12-22",
       "kind": "feature",

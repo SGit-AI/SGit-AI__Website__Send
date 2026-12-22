@@ -109,7 +109,7 @@ class Gate:
             if rel != 'index.html' and rel not in linked and rel != '404.html':
                 self.fail(f'{rel}: no page links to it (an orphan is unpublished)')
         for p in WWW.rglob('*.md'):
-            if not p.with_suffix('.html').exists() and p.name != 'README.md': self.fail(f'{p.relative_to(WWW)}: a twin without a page')
+            if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md'): self.fail(f'{p.relative_to(WWW)}: a twin without a page')
 
     def tripwire(self):
         print('== the leak tripwire')

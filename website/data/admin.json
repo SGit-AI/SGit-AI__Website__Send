@@ -22,6 +22,11 @@
       "title": "The work",
       "links": [
         {
+          "title": "Bring in another account",
+          "href": "/admin/join/",
+          "note": "The prompt for a new session on any AI account, to copy."
+        },
+        {
           "title": "All issues",
           "href": "https://sovereignwebsite.github.io/Issues__Send/",
           "note": "Every issue, as pages that are easy to read."

@@ -115,6 +115,13 @@ describe('home: what you give to the home page, and where it sends you', { concu
         assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); const map = await readFile(path.join(WWW, 'sitemap.xml'), 'utf8'); assert.ok(!map.includes('/admin/')); assert.ok(map.includes('https://send.sgit.ai/send/'))
         await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
     })
+    test('/admin/join/: the prompt is readable, the button copies the raw markdown exactly, and the raw file is the same', async () => {
+        const raw = await readFile(path.join(WWW, 'admin/join/prompt.md'), 'utf8'), { page } = await visitor(); await page.goto(origin + '/admin/join/')
+        await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.copied = t } })
+        await page.getByRole('button', { name: 'Copy the prompt' }).click(); await page.getByText('Copied.').waitFor(); assert.equal(await page.evaluate(() => window.copied), raw)
+        assert.ok(await page.locator('.h-prompt ol > li').count() >= 6); assert.ok(!(await page.locator('.h-prompt').innerText()).includes('**'))
+        await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('no') } }); await page.getByRole('button', { name: 'Copy the prompt' }).click(); await page.getByText('did not let us copy').waitFor(); assert.ok((await page.evaluate(() => getSelection().toString())).startsWith('You are invited'))
+    })
     test('every page has its preview for a chat, and one version with the word beta at the top; the picture is what the tags say', async () => {
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html'))) {
             const t = await readFile(path.join(WWW, f), 'utf8'); for (const n of ['property="og:image"', 'property="og:image:alt"', 'property="og:image:width"', 'property="og:image:height"', 'name="twitter:card"', 'name="twitter:image"', 'name="twitter:title"']) assert.equal(t.split(`<meta ${n} content="`).length, 2, `${f}: ${n}`)
@@ -140,7 +147,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
         await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
         await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
-        for (const p of ['admin', 'send', 'learn/security']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+        for (const p of ['admin', 'admin/join', 'send', 'learn/security']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
         const { page } = await visitor(); for (const p of ['/', '/secret/']) for (const width of [320, 360, 390, 820, 999, 1000, 1024, 1180, 1280]) {
