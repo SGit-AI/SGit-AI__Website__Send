@@ -12,7 +12,7 @@ permissions:
   contents: read
 jobs:
   gate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04   # the newest that Playwright 1.56.1 supports
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
