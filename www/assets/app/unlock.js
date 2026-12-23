@@ -6,10 +6,12 @@
  * For the bare 43 characters it answers at once. For a locked key it shows in `box`, an empty element, what it needs, asks for
  * the passphrase or looks for the private key on this device, and answers when the key is open. A wrong passphrase is asked
  * for again, in the box. asked is true when the person has just pressed "Open", so the page can go on by itself. It throws,
- * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers. */
+ * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers.
+ * as: the fingerprint of the test agent whose public private key opened it, for a demo (as-agent.js), and nothing in every other case. */
 import { h, errorText, helpLink } from './ui.js'
 import { myKeys } from './keystore.js'
 import { testAgent } from './people.js'
+import { asAgent, bothSides, onlyLocked, lockedFile } from './as-agent.js'
 
 const DAMAGED = 'The key in this link is damaged or incomplete, so nothing was opened. Copy the whole link again, or ask the sender for it.'
 const damaged = () => Object.assign(new Error(DAMAGED), { code: 'EDAMAGED' })
@@ -19,8 +21,8 @@ export async function unlockKeyPart({ send, box, keyPart }) {
     if (!part) throw damaged()
     if (part.key) return { keyString: part.key, asked: false }
     try {
-        const { got, asked } = await unlock({ send, box, sealed: part.sealedKey, noun: 'file', open: how => send.secret.openKey(part.sealedKey, how) })
-        return { keyString: got, asked }
+        const { got, asked, as } = await unlock({ send, box, sealed: part.sealedKey, noun: 'file', open: how => send.secret.openKey(part.sealedKey, how) })
+        return { keyString: got, asked, as }
     } catch (e) { throw e.code === 'EDAMAGED' ? damaged() : e }
 }
 
@@ -32,7 +34,7 @@ export function unlockSecret({ send, box, sealed, noun = 'secret' }) {
 async function unlock({ send, box, sealed, noun, open }) {
     const label = send.secret.inspect(send.secret.fromText(sealed))
     if (label.ended || label.opens === 'open') return { got: await open({}), asked: false }        // when it has ended, this says so
-    return label.opens === 'passphrase' ? withPassphrase({ send, box, noun, open }) : withKey({ send, box, noun, open, to: label.to })
+    return label.opens === 'passphrase' ? withPassphrase({ send, box, noun, open }) : withKey({ send, box, sealed, noun, open, to: label.to })
 }
 
 const says = id => h('p', { id, class: 'field-says', role: 'alert' })
@@ -68,22 +70,21 @@ function withPassphrase({ send, box, noun, open }) {
     })
 }
 
-async function withKey({ send, box, noun, open, to }) {
+async function withKey({ send, box, sealed, noun, open, to }) {
     const entry = await myKeys.get(to)
     if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
     return new Promise((ok, no) => {
-        const place = h('div', { class: 'restore' })
+        const place = h('div', { class: 'restore' }), agent = testAgent(to)          // a test agent has no backup to bring back
         box.replaceChildren(
             h('div', { class: 'sg-warn', id: 'no-key' },
                 h('p', {}, h('strong', {}, `This ${noun} is locked for one person, and their key is not in this browser.`)),
-                h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.'),
-                testAgent(to) && h('p', {}, `That is the key of ${testAgent(to)}, a test agent. Its private key is public on purpose: `, h('a', { href: '/test-agents/' }, 'give it to an AI with our prompt'), ', and it opens this for you.'),
-                h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open it there.'),
+                h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.', agent && ` That is the key of ${agent}, a test agent.`),
+                !agent && [h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open it there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),
                     h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`)),
-                h('p', {}, helpLink('other-key'))),
-            place)
-        restoreForm({ send, box: place, wanted: to, done: async back => {
+                h('p', {}, helpLink('other-key'))]),
+            agent ? bothSides(to, asAgent(send, to, async privateKey => { const got = await open({ privateKey }); box.replaceChildren(); ok({ got, asked: true, as: to }) }), noun === 'file' ? lockedFile() : onlyLocked(sealed), noun) : place)
+        if (!agent) restoreForm({ send, box: place, wanted: to, done: async back => {
             try { const got = await open({ privateKey: back.privateKey }); box.replaceChildren(); ok({ got, asked: true }) } catch (e) { no(e) }
         } })
     })

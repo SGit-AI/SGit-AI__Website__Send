@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,7 +18,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Ask somebody for a password, so that only you can read it**You send them a link. What they type there is locked for you, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
-- [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/#share)
+- [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/share/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 

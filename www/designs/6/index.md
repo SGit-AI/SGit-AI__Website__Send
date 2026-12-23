@@ -2,7 +2,7 @@
 
 > You dive along the body of one long whale, made of small marks. Your browser locks a password or a file before it leaves you. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Your browser locks a password or a file before it leaves you. On the way, nobody can read it without the key.
 
-[Share a secret](/secret/#share)[Send a file](/send/)
+[Share a secret](/secret/share/)[Send a file](/send/)
 
 A secret is free, with no account. To send a file you need an access key: [ask us by email](/use/pricing/#get-a-key).
 
@@ -48,7 +48,7 @@ The butterfly
 
 These are the two drawings that you can choose from. The pictures on this page are examples, and hold nothing.
 
-[Put a password in a picture](/secret/#share)
+[Put a password in a picture](/secret/share/)
 
 ## You stay in charge of what you sent
 
@@ -114,7 +114,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 - ### You hand over logins
 
 Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
-[Put a login in a picture](/secret/#share)[More about logins](/for/handing-over-logins/)
+[Put a login in a picture](/secret/share/)[More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
 

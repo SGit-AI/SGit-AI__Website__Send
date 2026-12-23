@@ -2,7 +2,7 @@
 
 > Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 
-*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@
 
 Send a file, or a secret such as a password. It is locked on your own device, before it leaves. Type below, and look.
 
-- [**Share a secret**Free, no access keyS](/secret/#share)
+- [**Share a secret**Free, no access keyS](/secret/share/)
 
 - [**Open what I got**Free, no accountO](/open/)
 

@@ -17,6 +17,7 @@ import { testAgent } from './people.js'
 import { makePicture, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
+import { demoSecret, demoFile } from './as-agent.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
@@ -237,6 +238,8 @@ async function makeSecret(how) {
     message.value = `I sent you a secret as a ${made.wrong ? 'block of locked text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' })
+    const sides = name && demoSecret(send, print, sealed, made)              // for a test agent only
+    if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The locked text'), text, row(copyButton(sealed, 'Copy the locked text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture')           // the picture first, and then the words
     el.result.replaceChildren(heading, words ? '' : line,
@@ -248,6 +251,7 @@ async function makeSecret(how) {
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
                 h('p', { class: 'muted' }, endsAt ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of their device.` : 'It has no end date.', ' Nobody can take it back. This page kept no copy.'))),
         words ? line : '',
+        sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())
     showIt(heading)
@@ -272,7 +276,7 @@ async function sendTransfer(file, how, hand) {
     else link = send.link.transferLink({ openUrl: base, transferId: r.transferId, key: locked.keyPart })
     // The keyring is plain text. For a locked key it holds what the link holds, and never the bare key.
     cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
-    showResult({ link, keyLine, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
+    showResult({ link, keyLine, how, sides: how.to && testAgent(how.to.fingerprint) && demoFile(send, how.to.fingerprint, locked), title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
 }
 
 async function sendVault(picked) {
@@ -307,7 +311,7 @@ async function sendVault(picked) {
 }
 
 /** A file or a vault, with its link. how: who can open it. Without it, for a vault for example, `note` has to say that. */
-function showResult({ link, keyLine, title, note, extra, how }) {
+function showResult({ link, keyLine, title, note, extra, how, sides }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
     el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
@@ -318,6 +322,7 @@ function showResult({ link, keyLine, title, note, extra, how }) {
             keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))],
             extra),
         h('div', {}, h('p', {}, strong('Scan to open')), qrOf(send, link), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'))),
+        sides || '',
         againRow())
     showIt(heading)
 }

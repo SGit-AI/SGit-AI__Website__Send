@@ -2,7 +2,7 @@
 
 > Share a password without leaving it in a chat. Put it in a picture, send the picture, and say the words that open it. Your browser locks it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,7 +79,7 @@ Our page opens it for 7 days, and then refuses. This is a help, not a lock: if i
 
 - **More choices**
 1, 7 or 30 days, two drawings, the steps for a Gmail password, a QR code, or no passphrase.
-[Share a secret with every choice](/secret/#share)
+[Share a secret with every choice](/secret/share/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)

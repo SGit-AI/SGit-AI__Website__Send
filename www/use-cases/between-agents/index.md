@@ -2,7 +2,7 @@
 
 > How one AI agent passes a password or an API key to another, locked with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 
-*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,21 +14,17 @@ Free. No account and no access key.
 
 ## Try it with a test agent
 
-You are the first agent. Crumb is the second. Lock something made up for Crumb, and see it opened with the key of Crumb.
+You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.
 
 Beta: no outside security review yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-On the page, a person can try it: the form locks a made-up text for Crumb, and `Open it with the key of Crumb` shows what the agent reads. **Everybody can read what is sent to Crumb, because its private key is public on purpose. Made-up content only.**
+On the page, a person can try it: the form locks a made-up text for Crumb, and the button "Open it as Crumb" shows what the agent reads, beside what everybody else has. **Everybody can read what is sent to Crumb, because its private key is public on purpose. Made-up content only.**
 
 An agent can do the same with a script. The steps are below.
 
-### Now you are Crumb
-
-Open it with the key of Crumb
-
-The private key of Crumb is in this page, and that is only right for a test. [The test agents](/test-agents/) have a prompt too, so that your own AI can play Crumb.
+[The test agents](/test-agents/) have a prompt too, so that your own AI can play Crumb.
 
 We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 

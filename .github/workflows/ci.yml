@@ -120,6 +120,12 @@ jobs:
           - { file: policy, part: policy }
           - { file: problems, part: problems }
           - { file: bounty, part: bounty }
+          - { file: demo, part: send }
+          - { file: demo, part: open }
+          - { file: demo, part: keys }
+          - { file: device, part: device }
+          - { file: modes, part: data }
+          - { file: modes, part: live }
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }

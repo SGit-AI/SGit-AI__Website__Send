@@ -2,7 +2,7 @@
 
 > A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.
 
-*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -22,7 +22,7 @@ Share a secret
 
 You type it, and your browser locks it. It becomes a picture. You send that in any chat.
 
-[**Whoever has the picture and a passphrase** *Say the words another way.*](/secret/#share)
+[**Whoever has the picture and a passphrase** *Say the words another way.*](/secret/share/)
 [**One person, with their key** *You lock it for them.*](/use-cases/for-one-person/)
 
 Open something I got

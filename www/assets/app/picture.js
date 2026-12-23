@@ -5,6 +5,7 @@
  * that opens it, and gives the picture once more there. /open/, and the pages that take a key, read the bytes with inPicture. The
  * one exception is a public key, which is not secret. A private key in a picture is dropped here, and nobody gets it. */
 import { h, button, row } from './ui.js'
+import { leaveNote, AGAIN } from '../secret/pass-on.mjs'
 
 const IMAGE = /\.(png|jpe?g|webp|gif|heic|heif|avif|svg|tiff?|bmp)$/i
 export const isPicture = file => file.type ? file.type.startsWith('image/') : IMAGE.test(file.name || '')
@@ -55,7 +56,7 @@ const PRIVATE = 'This is the picture of a PRIVATE key. We did not keep it. If it
 const ACCESS = 'This is an access key for sending files, locked in a picture. Settings opens it, and asks before it keeps anything. Give it the picture once more there: this page did not keep it.', TO_SETTINGS = ['Go to Settings', () => { location.href = '/settings/' }]
 const TO_CONTACTS = ['Go to your contacts', () => { location.href = '/contacts/' }], TO_AGENTS = ['Go to the test agents', () => { location.href = '/test-agents/' }], TO_OPEN = ['Go to the page that opens it', () => { location.href = '/open/' }]
 const OURS = 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.'
-const TO_SECRET = ['Go to the page that opens it', () => { location.href = '/secret/#again' }]
+const TO_SECRET = ['Go to the page that opens it', () => { leaveNote('', AGAIN); location.href = '/secret/' }]
 
 /** Asks in `box` what to do with a picture. actions: [label, what to do]. The first is the main button. */
 export const ask = (box, text, actions) => box.replaceChildren(h('p', {}, text), ...(actions.length ? [row(...actions.map(([label, act], i) => button(label, act, i ? 'secondary' : '')))] : []))

@@ -2,7 +2,7 @@
 
 > A password, locked in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -21,7 +21,7 @@ Monarch 3 of 6
 
 Send locks a secret or a file in your browser, before it leaves you. A secret travels inside a picture. A file waits with us, and **we cannot read it**.
 
-[Share a secret Free, with no access key](/secret/#share)[I got a picture](#got)
+[Share a secret Free, with no access key](/secret/share/)[I got a picture](#got)
 
 ## Make one
 
@@ -31,7 +31,7 @@ send.sgit.ai
 
 Type a password. Choose a drawing. Send the picture in any chat, and say the passphrase another way.
 
-[Share a secret](/secret/#share)
+[Share a secret](/secret/share/)
 
 The pictures on this wall are examples. They hold nothing.
 

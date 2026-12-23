@@ -2,7 +2,7 @@
 
 > Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 
-*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -35,3 +35,7 @@ What this browser keeps for them
 The name of each badge and the day you earned it. To count to five secrets, also how many you locked, and the time of the first one, until you lock one more than a minute later. If you switch badges off, that too. Never what was in a secret, who it was for, a key, the name of a file or an address.
 
 Some pages promise to keep nothing: [Share a secret as a picture](/secret/), [the tools](/tools/), and [Open](/open/) when it shows you a secret. So nothing that you do there earns a badge. The pages of [the use cases](/use-cases/) give none either.
+
+## This device
+
+Did you use a computer that is not yours, or that you do not trust any more? One button takes out everything that Send keeps in this browser: your key, the keyring with your access key, your contacts, your badges, the design that you chose for the home page and the other settings. It asks first.

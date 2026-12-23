@@ -2,7 +2,7 @@
 
 > Got a password to pass on? Your browser locks it before it leaves you. Put it in a picture, and send that in any chat. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/7/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/7/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Your browser locks it before it leaves you. Put it in a picture, send that in any chat, and say the passphrase another way.
 
-[Share a secret](/secret/#share)[Send a file](/send/)
+[Share a secret](/secret/share/)[Send a file](/send/)
 
 A secret is free, with no account. To send a file you need an access key: [ask us by email](/use/pricing/#get-a-key).
 
@@ -42,7 +42,7 @@ The drawing itself holds the locked secret: each small mark is a piece of it. We
 
 You choose one of these two drawings. The pictures on this page are examples, and hold nothing.
 
-[Put a password in a picture](/secret/#share)
+[Put a password in a picture](/secret/share/)
 
 Saturn
 
@@ -110,7 +110,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 - ### You hand over logins
 
 Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
-[Put a login in a picture](/secret/#share) [More about logins](/for/handing-over-logins/)
+[Put a login in a picture](/secret/share/) [More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
 

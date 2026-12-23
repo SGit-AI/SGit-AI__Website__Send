@@ -1,8 +1,8 @@
-# Share a secret
+# Open a picture you got
 
-> Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the address you send with it carries nothing.
+> Open a picture with a secret in it, or send one. It is opened and sealed in your browser, and the address of the page carries nothing.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 
 ## Make the picture
 
-1. Open [the page](/secret/#share). At [the address alone](/secret/) it starts with opening a picture, and `Share a secret` goes on to this form.
+1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
@@ -43,7 +43,7 @@ One step.
 ## Open a picture that you got
 
 1. Save the picture from the chat, in full size.
-2. Open [the page](/secret/), press `Choose a picture`, and choose the saved one.
+2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
 3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** press `Show the secret`.
 4. The text is on the page. `Hide` takes it off the screen.
 

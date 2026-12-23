@@ -18,7 +18,7 @@ import { mountPicker } from './drawn/pick.mjs'
 import { toPng } from './drawn/png.mjs'
 import { whatIs, untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
-import { takeNote, leaveNote } from './pass-on.mjs'
+import { takeNote, leaveNote, FROM, AGAIN } from './pass-on.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -26,6 +26,7 @@ const PAGE = 'https://send.sgit.ai/secret/'         // the address on the card a
 const SCREENS = ['open', 'make', 'send', 'say', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
 const job = document.querySelector('.sealed').dataset
+const doors = $('doors'), HOME = '/secret/', SHARE = '/secret/share/'       // the two doors are on /secret/ and /secret/share/, and not on a page for one job
 const show = (el, on) => { el.hidden = !on }
 const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
 
@@ -56,9 +57,16 @@ async function copy(text, status, done, field) {
 }
 
 // ---------- screens ----------
+/** Both addresses have the same page, so a door opens here, also with no internet. The address says which one it is. */
+function door(to) {
+    if (!doors) return
+    if (location.pathname !== to) history.replaceState(null, '', to)
+    for (const a of doors.children) if (a.pathname === to) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current')
+}
 function go(name, { focus = true } = {}) {
     for (const s of SCREENS) show($(s), s === name)
     say('notice', ''); say('open-status', '')
+    if (doors) show(doors, ['open', 'make', 'paste'].includes(name))
     const title = $(name).querySelector('h1, h2')
     if (focus || !job.first) document.title = `${title.textContent}, send.sgit.ai`
     if (focus) { toTop(); title.focus({ preventScroll: true }) }
@@ -72,7 +80,7 @@ function clear() {
     for (const id of ['open-error', 'ask-open', 'say-words', 'read-text', 'read-label', 'steps', 'send-status', 'message-status', 'block-status', 'read-status', 'done-kept', 'paste-damaged']) $(id).replaceChildren()
     for (const id of ['secret-error', 'words-error', 'words-note', 'make-error', 'ask-error', 'paste-error']) say(id, '')
     for (const id of ['secret', 'words', 'phrase', 'pasted']) $(id).removeAttribute('aria-invalid')
-    $('card').width = $('card').height = 0; $('person-link').href = '/open/'; $('block-box').open = false
+    $('card').width = $('card').height = 0; $('block-box').open = false
     for (const id of ['read-steps', 'paste-damaged']) show($(id), false)
     busy($('make-button'), false); busy($('ask-button'), false)
 }
@@ -135,7 +143,7 @@ function suggest() {
     $('words').value = held.suggested; drawWords()
 }
 function start(options) {
-    clear()
+    clear(); door(SHARE)
     for (const input of document.querySelectorAll('input[name=template]')) input.checked = input.value === '0'
     for (const input of document.querySelectorAll('input[name=days]')) input.checked = input.value === '7'
     for (const input of document.querySelectorAll('input[name=kind]')) input.checked = input.value === KINDS[0].id
@@ -243,8 +251,8 @@ function problem(code) {
     b.append(Object.assign(document.createElement('a'), { href: '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
-const begin = options => job.first === 'make' ? start(options) : openStart(options)
-function openStart(options) { clear(); show($('open-who'), true); go('open', options) }
+const begin = options => job.first === 'make' || location.pathname === SHARE ? start(options) : openStart(options)
+function openStart(options) { clear(); door(HOME); show($('open-who'), true); go('open', options) }
 
 /** A secret that is typed or not yet told would be lost. Then we say so, and do not open anything. */
 const unfinished = () => !!held.words || (!$('make').hidden && !!$('secret').value)
@@ -310,10 +318,10 @@ function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./
         sealed = typeof input !== 'string' ? input : find(input); label = inspect(sealed)
         if (label.ended) throw { code: 'EENDED', endsAt: label.endsAt }
     } catch (e) { return refuse(e, noun) }
-    clear()
-    if (label.opens === 'person') {                          // it needs a key, and this page keeps none. Only an old link goes along: we make no new one
-        if (noun === 'link') $('person-link').href = `/open/#${toText(sealed)}`
-        say('person-next', { link: 'Nothing was opened here. The secret goes along in your link, still locked.', picture: 'Nothing was opened here. Choose the picture once more there: this page did not keep it.', text: 'Nothing was opened here. Paste the text once more there: this page did not keep it.' }[noun])
+    clear(); door(HOME)
+    if (label.opens === 'person') {                          // it needs a key, and this page keeps none. Only an old link goes along, as a note and never in an address
+        if (noun === 'link') held = { pass: toText(sealed) }
+        say('person-next', { link: 'Nothing was opened here. The secret goes along, still locked, inside your browser.', picture: 'Nothing was opened here. Choose the picture once more there: this page did not keep it.', text: 'Nothing was opened here. Paste the text once more there: this page did not keep it.' }[noun])
         return go('person')
     }
     held = { sealed, noun, opens: label.opens, endsAt: label.endsAt }
@@ -379,6 +387,9 @@ $('words').addEventListener('input', drawWords)
 $('phrase').addEventListener('input', () => right('phrase', 'ask-error'))
 $('lock').addEventListener('change', drawLock)
 const on = (id, f) => $(id).addEventListener('click', f)
+const newTab = e => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
+doors?.addEventListener('click', e => { const to = e.target.closest('a')?.pathname; if (!to || newTab(e)) return; e.preventDefault(); if (to === SHARE) start(); else openStart() })
+on('person-link', e => { if (!newTab(e) && held.pass && !leaveNote(held.pass, 'person')) { e.preventDefault(); held = {}; say('person-next', 'Your browser keeps no notes for us. Go there, and paste your link once more.') } })
 on('made-up', () => { $('secret').value = `${randomWords(2).join('-')}-${10 + randomBelow(90)}`; drawCount() })
 on('other-words', suggest)
 on('have-one', () => { clear(); drawPaste(false) })
@@ -407,21 +418,22 @@ on('copy-secret', () => { if (!held.shown) reveal(true); copy(held.text, 'read-s
 on('hide', () => reveal(!held.shown))
 
 // ---------- arriving and leaving ----------
-/** The home page and /send/ only look. They give us nothing, so the person gives the picture once more, and we say so. */
-const AGAIN = 'That is one of our pictures. Please give it to this page once more: the page before this one did not keep it, and did not pass it on.'
+/** The home page and /send/ only look. They give us nothing but a note that they found one, so the person gives the picture once more, and we say so. */
+const ONCE_MORE = 'That is one of our pictures. Please give it to this page once more: the page before this one did not keep it, and did not pass it on.'
 /** Reads the part after #, and takes it out of the address bar before anything else happens. */
 function arrive(options) {
     const hash = location.hash
     if (hash) history.replaceState(null, '', location.pathname + location.search)
-    if (hash === '#share') { if (!busySending()) start() }                 // the link on the home page
-    else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // another page found one of our pictures
+    if (hash === '#share') { if (!busySending()) start() }                 // a link from before v0.1.33, and it goes on to /secret/share/
     else if (hash.length > 1) receive(hash); else if (options) begin(options)
 }
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
-const note = takeNote()                                 // from /open/, and gone from the storage now, whatever happens next
+const note = takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
 if (window.top !== window.self) show($('framed'), true)
 else {
-    if (note && location.hash.length < 2) receive(note.sealed, note.noun); else arrive({ focus: false })
+    if (!note || location.hash.length > 1) arrive({ focus: false })
+    else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
+    else receive(note.sealed, note.noun)
     show($('paste-button'), !!navigator.clipboard?.read)
     const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */

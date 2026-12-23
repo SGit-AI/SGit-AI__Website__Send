@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.32.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.33.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -38,7 +38,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `secret/pass-on.mjs`. `secret/access-card.mjs` has the words on it and what is locked in it, and `drawn/access.mjs` the drawing, for this and nothing else. It is never made without a lock, and never taken for another server than the one of this browser.
 - **The pictures of the home page** are real ones: `node tools/home-pictures.mjs` draws them into `website/assets/home/`, and then `node tools/preview.mjs` the picture for a chat.
 - **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
-  shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. `forgetEverything()` is for issue 71.
+  shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. "This device" on the same page (`device.js`, issue 71) takes everything out of the browser, whatever its name, so a new entry needs nothing there but words.
+- **For a demo** (issue 331), `app/as-agent.js` opens what is locked for one of the three test agents, and shows both sides. No other private key can come in there.
+- **No #** (issue 299): `tools/hashes.json` lists every # in an address that is left and what takes its place, and `tools/hashes.py --check` fails for a new one. A page hands something to another one of ours with `secret/pass-on.mjs`.
 - **Tools** are `/tools/` and one page for each tool, with their modules in `website/assets/tools/`. Each page has `strict: yes`, stores nothing, and works with the
   internet off. `chance.mjs` makes the random numbers and counts the strength, and `read.mjs` reads keys. To add a tool: a page with `data-tool="<name>"` and `assets/tools/<name>.mjs`.
 - **The use cases** are `/use-cases/`, one page for each job with the product on it. A product that stands on more than one page is one file in
@@ -68,6 +70,8 @@ node --test tests/test_free.mjs        # a small file with the free access key o
 node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
 node --test tests/test_drawn.mjs       # each drawing in each colour set, read back after a chat made it smaller; the old pictures; and pictures from strangers. PART (chat, old, strangers, pages)
 node --test tests/test_access.mjs      # an access key as a picture: made, taken on each page, refused from strangers, and the key in no address; PART=make, take, strangers or looks, and AXE
+node --test tests/test_demo.mjs        # both sides for a demo, and no way in for any other private key; PART=send, open or keys, and AXE
+node --test tests/test_device.mjs      # everything is removed from the browser, looked at from outside; AXE
 node --test tests/test_modes.mjs       # the way that is live does in a browser what website/data/modes.json says, and what the check of that file refuses; PART=data or live
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE

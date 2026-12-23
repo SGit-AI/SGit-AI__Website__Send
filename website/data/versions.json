@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.33",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "both sides of Send in one browser, one button that removes everything, and /secret/share/ in place of an address with a #",
+      "notes": "For Dinis's demos (issue 331): when you lock something for a test agent, you see both sides beside each other, in one browser. One press on Open it as Crumb shows what Crumb has, and beside it is what everybody else has: the picture, or a locked file with no name. It works on Send, on the pages of the use cases and on Open, for a secret and for a file. Only the keys of the three test agents can do that. They are public on purpose, they load after the press, and they are not kept. At the end of Keys there is This device (issue 71): one button that removes everything of Send from this browser. It says what will be gone, offers a copy, looks again afterwards, and says what it cannot remove. Dinis: \"We should not be using hashes for anything\" (issue 299). This is the first step: Share a secret has an address of its own, /secret/share/, and all our links go there. The old address goes on to it. Two doors, Send a secret and Open a picture you got, stand at the top of both pages. An old link for one person that you paste on /secret/ goes on to Open inside your browser, and not in an address. The gate knows every # that is left, so that no new one comes in. Links to a heading stay until that is decided. The four ways to use Send are written down as data, website/data/modes.json (issue 63), and a test tries the one that is live. These pieces come from cl-2.send.conductor."
+    },
+    {
       "version": "v0.1.32",
       "date": "2026-12-23",
       "kind": "feature",
