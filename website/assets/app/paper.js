@@ -1,18 +1,19 @@
 /* paper.js: a key or a secret as a picture, made in this browser: the person's own PUBLIC key on /keys/, and a secret on /send/.
- * The picture of a key is in ../secret/papers.mjs, and the card of a secret, with its drawings, in ../secret/message-card.mjs. Each loads when it is drawn, and not before. The picture is read back before it is offered, so nobody gets one that does not open,
+ * In both the drawing itself holds the locked data (issue 336): ../secret/papers.mjs has the picture of a key, ../secret/message-card.mjs the card of a secret, and ../secret/drawn/ the drawings.
+ * They load when the picture is made, and not before. The picture is read back before it is offered, so nobody gets one that does not open,
  * and nothing is sent. There is no way here to a picture of a private key. */
 import { h, button, row, status, saveAs } from './ui.js'
 import { dragOut } from '../secret/drag.mjs'
 
 const CHANGES = 'Your browser changes pictures, so this one would not open. A protection against fingerprinting can be the reason.'
 
-/** what: { which: 'drawPublic' | 'drawMessage', bytes, text, ...what the drawing needs, alt, filename }, where text is a key and bytes are a sealed
- *  secret. The card of a secret writes its own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
-export async function makePicture({ which, text, alt, filename, ...what }) {
-    const [papers, { toBytes }, { inPicture }] = await Promise.all([which === 'drawMessage' ? import('../secret/message-card.mjs') : import('../secret/papers.mjs'), import('../secret/carry.mjs'), import('./picture.js')])
-    const canvas = h('canvas', { role: 'img', 'aria-label': alt ?? papers.cardAlt(what) }), bytes = what.bytes ?? toBytes(text)
+/** what: { which: 'drawPublic' | 'drawMessage', bytes, text, ...what the drawing needs, filename }, where text is a key and bytes are a sealed
+ *  secret. They write their own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
+export async function makePicture({ which, text, filename, ...what }) {
+    const [papers, { toBytes }, { toPng }, { inPicture }] = await Promise.all([which === 'drawMessage' ? import('../secret/message-card.mjs') : import('../secret/papers.mjs'), import('../secret/carry.mjs'), import('../secret/drawn/png.mjs'), import('./picture.js')])
+    const canvas = h('canvas', { role: 'img', 'aria-label': papers.cardAlt(what) }), bytes = what.bytes ?? toBytes(text)
     papers[which](canvas, { ...what, bytes })
-    const file = new File([await new Promise(ok => canvas.toBlob(ok, 'image/png'))], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
+    const file = new File([await toPng(canvas)], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
     if (!back || back.bytes.length !== bytes.length || back.bytes.some((b, i) => b !== bytes[i])) throw Object.assign(new Error(CHANGES), { code: 'EPICTURE' })
     return { canvas, file }
 }
@@ -41,7 +42,7 @@ export function otherDrawings(made, what, says, buttons) {
     box.addEventListener('toggle', async () => {
         if (!box.open || chosen) return
         chosen = () => ({})
-        try { chosen = (await import('../secret/artwork.mjs')).mountPicker(place) } catch { chosen = null; box.open = false; status(says, 'The drawings did not load. The picture is good as it is.', 'error') }
+        try { chosen = (await import('../secret/drawn/pick.mjs')).mountPicker(place) } catch { chosen = null; box.open = false; status(says, 'The drawings did not load. The picture is good as it is.', 'error') }
     })
     place.addEventListener('change', async () => {
         const mine = ++latest, wait = on => { for (const b of buttons.querySelectorAll('button')) b.disabled = on }

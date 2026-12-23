@@ -43,7 +43,7 @@ const EXTRA = {
 </div></div></section>`,
 };
 /** picture: 'card' for the one of /secret/, 'message' for the one of /send/, and answer: { picture, message } from the other person. */
-const PIC = { card: [picture, 'A drawing: the picture, with evening hills, the words A secret for you, and coloured squares.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn, the words An encrypted message for one person, and coloured squares.'] };
+const PIC = { card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/\n/g, '<br>');

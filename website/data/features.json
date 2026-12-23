@@ -40,10 +40,10 @@
         },
         {
           "id": "secret-picture",
-          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key, and nothing goes to a server. It is never in a link: no page here makes a link with a secret in it. It is a card with one of six drawings, and the sender can take another one. We measured each of them down to 600 pixels on the longest side, at JPEG quality 50",
+          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key, and nothing goes to a server. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn, or the wings of a butterfly. The sender can take the other one. We measured both down to 640 pixels on the longest side, at JPEG quality 70",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
+          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
         },
         {
           "id": "locked-text",
@@ -209,7 +209,7 @@
       "title": "A secret as a picture",
       "features": [
         {
-          "feature": "Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
+          "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",
           "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet",
@@ -234,10 +234,10 @@
           "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Six drawings to choose from for a picture with a colour strip, in three sets of colours; shown to the sender only, and the drawing of a lake stays when they do not load",
+          "feature": "Two drawings to choose from, in three sets of colours; each of them carries the locked secret itself. Four more are planned (issue 336)",
           "status": "trial",
           "since": "v0.1.7",
-          "evidence": "`assets/secret/artwork.mjs`, `tests/test_secret.mjs`",
+          "evidence": "`assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs`",
           "id": "secret-art"
         },
         {

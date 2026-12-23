@@ -13,6 +13,9 @@ import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
+import { drawMessage, cardAlt } from './message-card.mjs'
+import { mountPicker } from './drawn/pick.mjs'
+import { toPng } from './drawn/png.mjs'
 import { whatIs, untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
 import { takeNote } from './pass-on.mjs'
@@ -98,23 +101,11 @@ KINDS.forEach((k, i) => {
     label.append(input, ` ${k.name}`)
     $('kinds').append(label)
 })
-// The drawings load with the page, so that they are here when somebody turns off the internet to check us. The lake of art.mjs stays when they cannot be fetched.
-let artwork, loadingArt
+const NAMES = { drawn: 'a drawing', strip: 'plain colour code', qr: 'QR code' }
+/** Which drawing, and its colours. All of them came with the page, so they are here when somebody turns off the internet to check us. */
+const artwork = mountPicker($('art-picker'))
 function drawKind() {
-    const wide = kindNow().shape === 'wide'
-    say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
-    show($('art-picker'), wide && !!artwork)
-    if (wide) loadArt()
-}
-function loadArt() {
-    if (artwork || loadingArt) return
-    loadingArt = import('./artwork.mjs').then(({ mountPicker }) => {
-        artwork = mountPicker($('art-picker'))
-        show($('art-picker'), kindNow().shape === 'wide')
-    }).catch(() => {
-        $('art-picker').replaceChildren()
-        loadingArt = null
-    })
+    say('kind-now', NAMES[kindNow().id] ?? kindNow().name); show($('art-picker'), kindNow().shape === 'drawn')
 }
 function drawTemplate() {
     say('secret-label', !template().id && job.field || template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
@@ -176,13 +167,14 @@ async function make(event) {
 async function drawPicture(sealed, locked) {
     const { endsAt } = inspect(sealed), kind = kindNow(), canvas = $('card')
     const until = untilLine(endsAt)
-    await drawCard(canvas, { artwork: kind.shape === 'wide' && artwork?.(), title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
-    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
+    const drawn = kind.shape === 'drawn' && { bytes: sealed, opens: locked ? 'passphrase' : 'open', title: template().title, until, artwork: artwork() }
+    if (drawn) drawMessage(canvas, drawn); else await drawCard(canvas, { title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
+    const blob = await toPng(canvas)
     let same = false
     try { const p = await loadPicture(blob), back = await readPicture(p); p.close(); same = back.length === sealed.length && back.every((b, i) => b === sealed[i]) } catch { /* not the same */ }
     if (!same) throw { code: 'ECHECK' }
 
-    canvas.setAttribute('aria-label', `The picture to send: ${template().title}. ${until}. It says how to open it, and has a ${kind.id === 'qr' ? 'QR code' : kind.name.toLowerCase()} at the bottom.`)
+    canvas.setAttribute('aria-label', drawn ? cardAlt(drawn) : `The picture to send: ${template().title}. ${until}. It says how to open it, and has a ${NAMES[kind.id] ?? kind.name} and no drawing.`)
     $('message').value = locked
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`
@@ -425,7 +417,6 @@ const note = takeNote()                                 // from /open/, and gone
 if (window.top !== window.self) show($('framed'), true)
 else {
     if (note && location.hash.length < 2) receive(note.sealed, note.noun); else arrive({ focus: false })
-    loadArt()
     show($('paste-button'), !!navigator.clipboard?.read)
     const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */

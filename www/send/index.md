@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -112,7 +112,7 @@ The Send server is set. You can change it in [Settings](/settings/).
 
 Lock and send
 
-**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. Every picture has a drawing, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/#share).
+**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/#share).
 
 **Prefer drawings?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
 

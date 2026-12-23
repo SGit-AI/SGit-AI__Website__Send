@@ -42,7 +42,7 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 
 ## Sending a secret
 
-A secret is short, so it needs no server. Your browser locks it, and puts the locked secret in a picture: the coloured squares are the secret. You send the picture in any chat, with the plain address of the page that opens it. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste.
+A secret is short, so it needs no server. Your browser locks it, and draws a picture from the locked secret: the small coloured marks in the ring of Saturn, or in the wings of the butterfly, are the secret. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste.
 
 A picture from the send page has room for 1,500 bytes, about 1,500 plain letters. For more than that, send a file. Links with a secret in them that were made before 23 December 2026 still open, until their end date.
 

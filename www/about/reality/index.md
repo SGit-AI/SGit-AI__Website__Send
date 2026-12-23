@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,7 +19,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
 | A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet |
 | A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet |
-| A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key, and nothing goes to a server. It is never in a link: no page here makes a link with a secret in it. It is a card with one of six drawings, and the sender can take another one. We measured each of them down to 600 pixels on the longest side, at JPEG quality 50 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet |
+| A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key, and nothing goes to a server. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn, or the wings of a butterfly. The sender can take the other one. We measured both down to 640 pixels on the longest side, at JPEG quality 70 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet |
 | The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser | trial | v0.1.22 | `assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs`; no security review yet |
 | A link with a secret in it that was made before v0.1.22 still opens, until its end date | trial | v0.1.11 | `assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_pictures.mjs` |
 | An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock | trial | v0.1.11 | `send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet |
@@ -54,11 +54,11 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Send one secret, up to 240 bytes, as a picture with a colour strip or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet |
+| Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet |
 | Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | trial | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
 | With `/secret/` open and the internet off, it still makes, saves and opens a picture | trial | v0.1.13 | `tests/test_secret.mjs`, in Chromium only; no other page promises this |
 | The home page looks at one picture in the browser first; `/send/` lists it at once, looks beside that, and asks only when it read one of ours. One of ours goes on to `/secret/`, where the person gives it once more | trial | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs` |
-| Six drawings to choose from for a picture with a colour strip, in three sets of colours; shown to the sender only, and the drawing of a lake stays when they do not load | trial | v0.1.7 | `assets/secret/artwork.mjs`, `tests/test_secret.mjs` |
+| Two drawings to choose from, in three sets of colours; each of them carries the locked secret itself. Four more are planned (issue 336) | trial | v0.1.7 | `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs` |
 | More templates | proposed |  | Issues__Send 167, 171 |
 | Real and confidential secrets, after our own security review | proposed |  | Issues__Send #173 |
 

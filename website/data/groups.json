@@ -115,8 +115,8 @@
     },
     {
      "title": "Get a picture",
-     "text": "The locked login is in the coloured strip under the landscape.",
-     "picture": "The card, with its strip of coloured squares"
+     "text": "The locked login is in the drawing: the coloured marks in the ring of Saturn are the login.",
+     "picture": "The card, with a planet whose ring is made of coloured marks"
     },
     {
      "title": "Send one, say the other",
@@ -544,7 +544,7 @@
   },
   "secret-art": {
    "title": "Choose the drawing",
-   "text": "Six drawings to choose from, in three sets of colours.",
+   "text": "Two drawings to choose from, in three sets of colours.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret-art"
   }

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.29",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "the drawing is the message: no block of code below it any more",
+      "notes": "Dinis: \"the point of the image is to contain the encrypted data\" (issue 336). Until now a picture had a drawing, and below it a block with the locked data. Now the drawing is the data: the ring of Saturn, or the wings of a butterfly, is made of small marks in four colours, and each mark is two bits of the locked secret. The picture itself says which colour means what, where to start and which way to go. That is so on /send/, on /secret/ and for the picture of a public key, where the body of an open lock is the key. There are two drawings to choose from, each in three sets of colours. The other four drawings carry no data yet, so they are not offered for now. Whoever wants a code with no drawing still finds a plain colour code and a QR code on /secret/. The file is smaller than before: under 300 KB with the longest text. We made copies as a chat does, down to 640 pixels and with JPEG quality 70, and all of them were read, in Chromium only. No real chat was tried. Every picture from before still opens. The two programs for test agents read the new pictures too. The drawing of Saturn is from ChatGPT, the ring that is a message is from Claude on account B (issue 300), and the butterfly is after the one of ChatGPT."
+    },
+    {
       "version": "v0.1.28",
       "date": "2026-12-23",
       "kind": "feature",

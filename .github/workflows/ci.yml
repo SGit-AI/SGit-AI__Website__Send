@@ -122,6 +122,10 @@ jobs:
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }
+          - { file: drawn, part: chat }
+          - { file: drawn, part: old }
+          - { file: drawn, part: strangers }
+          - { file: drawn, part: pages }
           - { file: pictures, part: ways }
           - { file: pictures, part: cards }
           - { file: pictures, part: pass }

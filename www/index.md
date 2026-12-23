@@ -2,7 +2,7 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -35,44 +35,32 @@ Send the link, or show the code. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
+Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the locked secret: each small mark in the ring or in the wings is a piece of it. So there is no copy on any server of ours.
 
 [Put a password in a picture](/secret/#share)
-These six cards show the drawings that you can choose from. They hold nothing.
+These cards show the two drawings that you can choose from, in their colours. They hold nothing.
 
 -
-
-send.sgit.ai
 
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
+**A secret for you**Open it at send.sgit.ai
+
+-
 
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
-
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
-
 **A secret for you**Open it at send.sgit.ai
 
 -
-
-send.sgit.ai
-
-**A secret for you**Open it at send.sgit.ai
-
--
-
-send.sgit.ai
 
 **A secret for you**Open it at send.sgit.ai
 

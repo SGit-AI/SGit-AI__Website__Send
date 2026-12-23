@@ -1,0 +1,20 @@
+/* png.mjs: a drawn card as a PNG with a table of at most 256 colours. A card has few colours, because engine.mjs makes them flat, so this file is about a third of what
+ * canvas.toBlob gives, and a chat has less reason to squeeze it. A browser with no CompressionStream gets the larger file. */
+const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n })
+function chunk(name, data) {
+    const out = new Uint8Array(data.length + 12), v = new DataView(out.buffer); v.setUint32(0, data.length); out.set([...name].map(c => c.charCodeAt(0)), 4); out.set(data, 8)
+    let c = -1; for (let i = 4; i < out.length - 4; i++) c = CRC[(c ^ out[i]) & 255] ^ c >>> 8
+    v.setUint32(out.length - 4, ~c >>> 0); return out
+}
+export async function toPng(canvas) {
+    if (!globalThis.CompressionStream) return new Promise(ok => canvas.toBlob(ok, 'image/png'))
+    const { width, height } = canvas, { data } = canvas.getContext('2d').getImageData(0, 0, width, height), count = new Map(), colour = i => data[i] << 16 | data[i + 1] << 8 | data[i + 2]
+    for (let i = 0; i < data.length; i += 4) { const c = colour(i); count.set(c, (count.get(c) ?? 0) + 1) }
+    const table = [...count.keys()].sort((a, b) => count.get(b) - count.get(a)).slice(0, 256), rgb = table.map(c => [c >> 16, c >> 8 & 255, c & 255]), place = new Map(table.map((c, i) => [c, i]))
+    /** A colour that few pixels have, and that did not get a place, becomes the nearest one. */
+    const at = c => { if (!place.has(c)) { const [r, g, b] = [c >> 16, c >> 8 & 255, c & 255], far = p => (p[0] - r) ** 2 + (p[1] - g) ** 2 + (p[2] - b) ** 2; place.set(c, rgb.reduce((best, p, i) => far(p) < far(rgb[best]) ? i : best, 0)) } return place.get(c) }
+    const rows = new Uint8Array((width + 1) * height); for (let y = 0, i = 0, k = 0; y < height; y++) { k++; for (let x = 0; x < width; x++, i += 4) rows[k++] = at(colour(i)) }
+    const packed = new Uint8Array(await new Response(new Blob([rows]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer()), head = new Uint8Array(13), v = new DataView(head.buffer)
+    v.setUint32(0, width); v.setUint32(4, height); head.set([8, 3], 8)                          // 8 bits a pixel, with a table
+    return new Blob([Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', head), chunk('PLTE', Uint8Array.from(rgb.flat())), chunk('IDAT', packed), chunk('IEND', new Uint8Array(0))], { type: 'image/png' })
+}

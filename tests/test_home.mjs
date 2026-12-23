@@ -90,7 +90,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
         const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
-        const same = await page.evaluate(async () => { const { paintArtwork } = await import('/assets/secret/artwork.mjs'); return [...document.querySelectorAll('[data-art]')].map((c, i) => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; paintArtwork(d.getContext('2d'), { x: 0, y: 0, width: d.width, height: d.height }, i); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
+        const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
         const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, 'main', shot); await answered(page); assert.doesNotMatch(await page.innerText('#picture'), /one of our pictures, with/); await quiet(v)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {

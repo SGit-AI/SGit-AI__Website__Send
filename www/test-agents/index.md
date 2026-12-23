@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.28 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.29 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -140,13 +140,15 @@ Both open what this site makes, and this site opens what they make. Our tests ru
 
 ## What a picture can take
 
-- The strip in a picture is the key or the message itself. It is not hidden: whoever has the picture has what is in it.
+- In the picture of a message the drawing itself is the message: the ring of Saturn, or the wings of the butterfly. In the picture of a public key it is the lock. In the yellow picture it is the strip. Nothing is hidden: whoever has the picture has what is in it.
+
+- A picture says itself how it is read: what each colour means, where to start and which way to go. Both programs read it. To find the drawing, they need the whole picture, upright and with its four round corner marks. The older pictures, with a drawing above a strip, still open too.
 
 - A chat may make a picture smaller and save it as JPEG. We tested the pictures down to 600 pixels on the longest side, at JPEG quality 50.
 
 - A message as a picture has room for 1,500 bytes, about 1,500 plain letters.
 
-- Some chats show the AI a picture and do not give it the file. Then the AI cannot read the strip. Use the text beside the picture.
+- Some chats show the AI a picture and do not give it the file. Then the AI cannot read the marks. Use the text beside the picture.
 
 ## Real people
 

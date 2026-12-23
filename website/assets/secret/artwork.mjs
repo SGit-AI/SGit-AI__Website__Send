@@ -1,5 +1,6 @@
 // Six drawings adapted from SGit Send Studio, 21 December 2026.
-// The preview uses invented bytes. Only the final drawing receives the sealed bytes.
+// Until v0.1.27 a card had one of these above a strip with the data. Now only a drawing that carries the data itself is offered: see drawn/index.mjs (issue 336).
+// These stay as they came, for whoever gives the next one its marks, and for /designs/5/. The bytes here are invented.
 const tau = 2 * Math.PI
 export const designs = [
     { name: 'Saturn', paint: saturn, night: true, palettes: [["#11152F","#8062BD","#FFB563","#FFF3D6"],["#0B1D34","#286885","#F56537","#FFF4CF"],["#120D3A","#824EDE","#2DEED1","#FFF0FE"]] },
@@ -653,42 +654,3 @@ function liftoff({ctx,colours:c,unit:u,symbol,rect,dot,curve,path,bg,fg,mix}){
   polygon([[-61,0],[75,-13],[142,0],[75,13]],red);
 }
 
-
-// Native radio groups support arrow keys and the user's system colour scheme.
-export function mountPicker(root) {
-    function group(title, name, choices, thumbnails) {
-        const field = document.createElement('fieldset')
-        const legend = document.createElement('legend')
-        legend.textContent = title
-        const row = document.createElement('div')
-        row.className = thumbnails ? 'art-grid' : 'pick'
-        field.append(legend, row)
-        const inputs = choices.map((choice, index) => {
-            const input = document.createElement('input')
-            Object.assign(input, { type: 'radio', name, value: String(index), checked: index === 0, autocomplete: 'off' })
-            const label = document.createElement('label')
-            if (thumbnails) {
-                const canvas = document.createElement('canvas')
-                canvas.width = 360
-                canvas.height = 166
-                canvas.setAttribute('aria-hidden', 'true')
-                label.append(canvas)
-            }
-            label.append(input, ' ' + choice)
-            row.append(label)
-            return input
-        })
-        root.append(field)
-        return () => inputs.findIndex(input => input.checked)
-    }
-    const design = group('Artwork', 'artwork', designs.map(item => item.name), true)
-    const mood = group('Colours', 'mood', moods, false)
-    function preview() {
-        root.querySelectorAll('canvas').forEach((canvas, i) => {
-            paintArtwork(canvas.getContext('2d'), {x: 0, y: 0, width: canvas.width, height: canvas.height}, i, mood())
-        })
-    }
-    root.addEventListener('change', e => { if (e.target.name === 'mood') preview() })
-    preview()
-    return () => ({ design: design(), mood: mood(), paintArtwork })
-}

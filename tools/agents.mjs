@@ -31,7 +31,7 @@ if (process.argv.includes('--keys')) {
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')))
 const browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }))
 const page = await browser.newPage()
-await page.route('**/*', async r => { const f = new URL(r.request().url()).pathname; return f === '/' ? r.fulfill({ contentType: 'text/html', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: await readFile(path.join(ROOT, 'website/assets/secret', path.basename(f))) }) })
+await page.route('**/*', async r => { const f = path.normalize(new URL(r.request().url()).pathname); return f === '/' ? r.fulfill({ contentType: 'text/html', body: '' }) : r.fulfill({ contentType: 'text/javascript', body: await readFile(path.join(ROOT, 'website/assets/secret', f)) }) })
 await page.goto('http://drawing.example/')
 for (const a of data.agents) for (const which of ['public', 'private']) {
     const url = await page.evaluate(async ([a, which]) => {

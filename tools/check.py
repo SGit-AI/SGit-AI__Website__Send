@@ -54,10 +54,10 @@ PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f3205
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
-            '177d085fab0eac57ca00c512b8ae2a5129e5b395df5ccde6ccfbe50f7a9b6592',
-            '3b1cb24dc36c82d3b5810b3382fee67042a757024cc381d0bf3ef3ee49d14d6b',
+            '0a8246200ca57050aaeb840a20e3ca3ab9c52ed3a5e749845561658e26f4481a',
+            '2b3483e3a2494abb565f471e01b7e3c84d4eaf6d66d8e7bc133435e308c11121',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'e6402fbe6fa0b3538b634b4a3f9ab14b048af4a826aed80a8580d920d9a1fbcc'}
+            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed
@@ -301,6 +301,7 @@ class Gate:
             if 'data-' in page.with_suffix('.md').read_text(encoding='utf-8'): self.fail(f"{g['address']}: data- attributes in the .md twin")
             if page.stat().st_size > 300 * 1024: self.fail(f"{g['address']}: over 300 KB")
         self.run_step('node tools/groups/pages.mjs --check', ['node', 'tools/groups/pages.mjs', '--check'])
+        self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
         self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
 
     def run(self):

@@ -60,7 +60,7 @@ We cannot find the missing part for you. We do not have it.
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."
 
-**Why:** the secret is in the coloured code in the picture. Many chats show a small preview first. If you save the preview, the code is too small to read. It is the same when a part of the code is cut off.
+**Why:** the secret is in the small coloured marks of the drawing, or in the code. Many chats show a small preview first. If you save the preview, the marks are too small to read. It is the same when a part of the picture is cut off.
 
 **What to do:**
 
@@ -181,7 +181,7 @@ A long film does not fit, and there is no way around it here today.
 
 **You see:** "This is too long for a picture. Make it shorter, or send it as a file."
 
-**Why:** a chat makes a picture smaller. Then small squares cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
+**Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
 
 **What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file.{{free:|| For that you need an access key.}}
 
