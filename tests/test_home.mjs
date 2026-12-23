@@ -197,7 +197,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
         await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
         await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
-        for (const p of ['admin', 'admin/join', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+        for (const p of ['admin', 'admin/join', 'admin/requests', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
         const { page } = await visitor(); for (const p of ['/', '/secret/', '/use/agents/', '/use/agents/picture/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {

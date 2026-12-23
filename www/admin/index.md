@@ -22,6 +22,8 @@ What to look at, and what waits for you.
 
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
 
+- [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
+
 - [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
 
 - [**Issues on GitHub** The same work on GitHub, to comment on.](https://github.com/SovereignWebsite/Issues__Send/issues)

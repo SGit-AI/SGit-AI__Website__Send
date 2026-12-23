@@ -27,6 +27,11 @@
           "note": "The prompt for a new session on any AI account, to copy."
         },
         {
+          "title": "Requests for the Send team",
+          "href": "/admin/requests/",
+          "note": "What we need from the service behind Send, for the team that runs it. To copy."
+        },
+        {
           "title": "All issues",
           "href": "https://sovereignwebsite.github.io/Issues__Send/",
           "note": "Every issue, as pages that are easy to read."

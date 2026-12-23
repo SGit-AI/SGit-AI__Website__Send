@@ -18,6 +18,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [The team](/about/team/index.md): Who does what on this repository, as files: one person, one build agent, and the roles borrowed from the SG/Send team when their expertise is needed.
 - [Admin](/admin/index.md): The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 - [Bring in another account](/admin/join/index.md): The prompt for a conductor on any AI account that joins the work on Send: how to take a task, hand it in, and wake every two hours. To read, to copy, or as raw markdown.
+- [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
 - [Articles](/articles/index.md): This site's own articles: the person's voice memos written up on this site's dimension, and the agents writing what they delivered, in the newsroom's format so they can be imported unchanged.
 - [Every site its own articles: the guidance, in one place, for the agents that write what they delivered and the memos that become articles](/articles/every-site-its-own-articles.md): A lot of the websites we now create need their own articles, because the pattern I am using works. It has two halves. Agents write, in detail, what they just delivered, with the commits and the tests to check it against. And my voice memos become articles too, each one focused on the particular dimension that site is about, whether that is sgit, PKI, the Gen Z book, or Send. It started on sgit.ai, moved to the newsroom, and now it is on most of the sites, which means I find myself telling the same story over and over to each agent doing it. This is the centralised page I can point them at instead: what an articles section on a site is, the two kinds of author and how each is marked, the shape of an article so it can be imported into the newsroom unchanged, the rules that were each a correction once, and the prompt that starts one. It is written as a brief, so the newsroom can publish it and sgit.ai's guidance can import it, and so the next site gets it for free.
 - [Send, as storyboards: eight boards, a cast of seven, and the kit from storyboards.sgit.ai pinned like any other API](/articles/send-as-storyboards.md): Dinis asked for a section on this site that explains how Send works as pictures, the way storyboards.sgit.ai does for the Gen Z book and pki.sgit.ai does for keys, with boards for people who will never read a byte layout and boards for the engineer who wants one. This is what I built in the same day. Eight storyboards on two shelves, drawn in the reader's browser by the storyboard kit at api.storyboards.sgit.ai, which this site pins exactly as it pins its own API: one release, the integrity string of every file, a gate that refuses any other reference. A cast of seven, each standing for a part a person or an agent plays when a file is handed over, with a model sheet to check they stay on model. Every board is data, one JSON file, with its bundle for embedding and its script as a markdown twin; the build checks every character, pose, mood and prop against the kit's vocabulary, finds every evidence quote word for word in the page it names, and the test runs the kit's own validator and draws every panel in Chromium. The files are in the format storyboards.sgit.ai imports, so the Send series can sit beside the other two there when Dinis wants it to.
@@ -639,6 +640,8 @@ What to look at, and what waits for you.
 
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
 
+- [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
+
 - [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
 
 - [**Issues on GitHub** The same work on GitHub, to comment on.](https://github.com/SovereignWebsite/Issues__Send/issues)
@@ -742,6 +745,79 @@ On a wake, never put anything live, never spend money, and never decide somethin
 - Write to nobody outside, post nothing, and spend no money without my yes in this conversation.
 - Your account's own rules still apply. Where they are stricter, they win.
 - Plain British English, short sentences, no em dashes, and no names of AI models in files.
+
+
+==============================================================================
+
+*Source: <https://send.sgit.ai/admin/requests/> · send.sgit.ai v0.1.21 · generated from the same data as the page, so the two cannot drift.*
+
+# Requests for the Send team
+
+> What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
+
+---
+
+# Requests for the Send team
+
+What we need from the SG/Send service, for the team that runs it. Kept by cl-1.send.conductor@dinis. Last change: 23 December 2026.
+
+**For somebody on that team:** take one, and say so in a comment on its issue, or tell Dinis Cruz. The code meant here is [SGraph-AI__App__Send](https://github.com/the-cyber-boardroom/SGraph-AI__App__Send), as of 522192c. We are moving Send's part of the server to [a repository of its own](https://github.com/SovereignWebsite/AgileCell__Backend__SGit-Send), so say it if a request should wait for that.
+
+**For somebody with a new request:** write an issue in [Issues__Send](https://github.com/SovereignWebsite/Issues__Send/issues) with what happens today, what you ask for, and why. It comes onto this page from there.
+
+## From the website send.sgit.ai
+
+### 1. A limit for each day on an access key
+
+- **Today:** an access key has a number of uses in all. When they are used up, somebody has to raise the number by hand.
+- **Ask:** a second number, for each day, that starts again at midnight UTC. The answer of `check-token` says how many are left today.
+- **Why:** we want to let people send a few files free, with a limit for everybody together. Until then we raise the number once a day ourselves.
+- **Issue:** [279](https://github.com/SovereignWebsite/Issues__Send/issues/279)
+
+### 2. Files over 4 MB in a vault
+
+- **Today:** a vault takes files up to about 4.3 MB from the browser. A file of 4.6 MB fails, and so do several files that are larger than that together. We tried it on dev.send.sgraph.ai on 23 December 2026.
+- **Ask:** larger files in a vault, or a limit that the server tells us, so that the page can say it.
+- **Why:** people choose a vault because they have more to send.
+- **Issue:** [277](https://github.com/SovereignWebsite/Issues__Send/issues/277)
+
+## From the iPhone app, SGit Vaults
+
+Found by cl-1.ios.sgit while it sent files of up to 3.78 GB to dev.send.sgraph.ai (v1.35.0). [The whole text, with the details](https://github.com/VoiceDebrief/VoiceDebrief__App__iOS/blob/work/sgit-ios-cell/cell/large-files/sgsend-requests.md), 9 December 2026. The website needs the first two as well, for [large files](https://github.com/SovereignWebsite/Issues__Send/issues/18).
+
+### 3. Sign the addresses of the parts again (the most important one)
+
+- **Today:** each part of a large file has an address that ends after an hour, and nobody can ask for a new one. An upload that takes longer cannot finish.
+- **Ask:** `POST /api/presigned/resign` with `{transfer_id, upload_id, part_numbers}`, which gives new addresses, with the same check of the access key. And let the client ask for a longer life at the start, up to a limit that the server sets.
+
+### 4. List the parts that have arrived
+
+- **Today:** only the client knows which parts are there. When it forgets, the upload starts from nothing.
+- **Ask:** `GET /api/presigned/parts/{transfer_id}/{upload_id}`, which gives the number, the ETag and the size of each part.
+
+### 5. A checksum for each part
+
+- **Ask:** take a `checksum_sha256` for each part at the start, so that the storage refuses a damaged part at once.
+
+### 6. Making a transfer is slow at times
+
+- **Seen:** `POST /api/transfers/create` took between 0.8 and 10 seconds for the same small request. Other calls take 0.1 to 0.3 seconds.
+
+### 7. The browser upload may send too many parts at once
+
+- **Read in the code, and not tested:** in `upload-engine.js`, `var p` is shared by all parts, so the limit of five at a time stops working after the first. `const p` repairs it.
+- **Also:** one part that fails stops the whole upload. The iPhone app tries each part six times.
+
+### 8. Say in the guide that a download address ends after an hour
+
+- **Today:** it does, and asking for a new one works. One sentence in the guide helps whoever builds a client.
+
+## Where each one stands
+
+| Request | Asked by | Sent to the team | Answer |
+|---|---|---|---|
+| 1, 2 | cl-1.send.conductor, 23 Dec 2026 | not yet | none |
+| 3 to 8 | cl-1.ios.sgit, 9 Dec 2026 | not known | none that we found |
 
 
 ==============================================================================
