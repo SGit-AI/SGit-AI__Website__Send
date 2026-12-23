@@ -8,9 +8,12 @@ import { inPicture, unread } from './picture.js'
 import { compareLine } from './who.js'
 import { PEOPLE, TESTS } from './people-to-add.js'
 import { allContacts, asRecipient, keepContact, renameContact, removeContact, markCompared, changedKey, keepBoth, lookAlikes, alikeWarning, exportContacts, importContacts, testAgent, testWarning, NOT_COMPARED } from './people.js'
+import { earn } from './badge-keep.js'
+import { quietLine } from './badge-shelf.js'
 
 const send = await loadApi()
 const el = { text: $('#key-text'), says: $('#add-says'), fresh: $('#new-one'), people: $('#people'), count: $('#count'), list: $('#list-says'), file: $('#file-says') }
+const newBadges = quietLine(el.list)
 const day = iso => String(iso).slice(0, 10)
 const field = (out, kind, ...what) => { out.replaceChildren(...what.flat().filter(Boolean)); out.className = 'field-says ' + kind }
 const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the public key, for their link, or for the picture with the open lock.'
@@ -69,6 +72,7 @@ function offer(r, from) {
             const c = await keepContact(send, r, { name: name.value, from, compared: compared.checked ? new Date().toISOString() : null, instead, both })
             el.text.value = ''; clear()
             await draw(); status(el.list, `${c.name} is in your contacts now.`, 'ok')
+            newBadges(c.compared ? earn('contact') : [])
         } catch (e) {
             if (e.code !== 'ENAME') return field(says, 'error', errorText(e.code === 'ENONAME' || e.code === 'EKNOWN' ? { code: 'ENOKEY', message: e.message } : e))
             field(says, 'error', conflict(e, r, name.value, 'We changed nothing. Do you want both? It is clearer when this one has another name. You can also keep both as they are.', keep, { id: 'replace' }))
@@ -141,7 +145,7 @@ async function person(c, all) {
             h('dt', {}, 'From'), h('dd', {}, `${c.from}, ${day(c.created)}`), h('dt', {}, 'Compared'), h('dd', { class: c.compared || test ? '' : 'not-compared' }, c.compared ? `Yes, on ${day(c.compared)}` : test ? 'No need: everybody has this key' : NOT_COMPARED)),
         says, row(go, !c.compared && !test && button('We compared it', async () => {
             if (!confirm(`Did ${c.name} read this to you, or see the same, on a call or in person?\n\n${compare}`)) return
-            await markCompared(c); await draw(); status(el.list, 'Noted, with the date of today.', 'ok')
+            await markCompared(c); await draw(); status(el.list, 'Noted, with the date of today.', 'ok'); newBadges(earn('contact'))
         }, 'secondary', { 'aria-label': `We compared the key of ${c.name}` }), rename, remove(c)))
 }
 const remove = c => button('Remove', async () => {

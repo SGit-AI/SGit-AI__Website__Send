@@ -8,10 +8,15 @@ import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
+import { earn } from './badge-keep.js'
+import { quietLine } from './badge-shelf.js'
 
 const send = await loadApi()
 const cfg = settings(send)
 const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form: $('#manual-form') }
+const newBadges = quietLine(el.box)
+/** A badge for a file that somebody sent. What this browser sent itself does not count. Never for a secret: there this page says that it keeps nothing. */
+const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(own)) newBadges(earn('opened-one')) }
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 
 const missing = text => { $('#manual-says').textContent = text; if (text) { el.manual.setAttribute('aria-invalid', 'true'); el.manual.focus() } else el.manual.removeAttribute('aria-invalid') }
@@ -52,7 +57,7 @@ if (chosen.files.length) fromInput()                      // chosen before this 
 async function picture(files) {
     const mine = ++round, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
     missing('')
-    el.box.replaceChildren(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
+    el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and locked text.')
     status(el.prog, 'Reading the picture, in this browser…')
@@ -70,10 +75,10 @@ async function run(from = location.hash) {
     const mine = ++round, current = () => mine === round
     const parsed = send.link.parseFragment(from)
     missing('')
-    el.box.replaceChildren()
+    el.box.replaceChildren(); newBadges()
     status(el.prog, '')
     const google = parseGoogleLink(from)          // the API does not know this kind
-    if (google) return openGoogle({ send, el, link: google, current }).catch(err => { if (current()) failed(el.prog, err) })
+    if (google) return openGoogle({ send, el, link: google, current, unlocked: () => openedFile(e => e.fileId === google.fileId, current) }).catch(err => { if (current()) failed(el.prog, err) })
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is somebody\'s link to receive. With it you can ', h('a', { href: `/send/#${parsed.to}` }, 'send them something'), ' that only they can open.'))
@@ -84,7 +89,7 @@ async function run(from = location.hash) {
     if (parsed.kind === 'secret') return secret(parsed.sealed, current).catch(err => { if (current()) { el.box.replaceChildren(); failed(el.prog, err) } })
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, current)
-        else await vault(parsed)
+        else await vault(parsed, current)
     } catch (err) { if (current()) failed(el.prog, err) }
 }
 
@@ -134,6 +139,7 @@ async function transfer(parsed, current) {
             status(el.prog, `Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
             save()
             done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
+            openedFile(e => e.transferId === id, current)
         } catch (err) { failed(el.prog, err); get.disabled = false }
     }
     if (locked) {
@@ -148,7 +154,7 @@ async function transfer(parsed, current) {
     function p(step) { status(el.prog, step === 'download' ? 'Downloading ciphertext…' : 'Decrypting in this browser…') }
 }
 
-async function vault(parsed) {
+async function vault(parsed, current) {
     status(el.prog, 'Loading the vault library and deriving keys (about a second)…')
     await send.vault.ready()
     const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
@@ -164,7 +170,7 @@ async function vault(parsed) {
     }, 'secondary', { id: 'keep' })
     const take = f => { const b = button('Decrypt and save', async () => {
         b.disabled = true
-        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { failed(el.prog, err) }
+        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name); openedFile(e => e.vaultId === v.vaultId, current) } catch (err) { failed(el.prog, err) }
         b.disabled = false
     }); return b }
     el.box.replaceChildren(

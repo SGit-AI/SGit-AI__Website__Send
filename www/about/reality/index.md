@@ -2,13 +2,13 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.23 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -82,6 +82,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A picture of your own public key, to give to people or to an AI. There is none of your private key | trial | v0.1.12 | `assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`; no security review yet |
 | Opening here with a private key that sgit made | absent |  | its public key works as the recipient; the page takes only the backups that it made |
 | The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
+| Badges: six small marks for what you did on `/send/`, `/open/`, `/keys/` and `/contacts/`, on a shelf under Keys, with a quiet line when you earn one. In this browser only: the name of the badge, the day, and a count to five. A switch turns them off, and a button removes them. A page that says it keeps nothing gives none, so opening a secret earns none | trial | v0.1.24 | `assets/app/badges.js`, `assets/app/badge-keep.js`, `assets/app/badge-shelf.js`, `tests/test_badges.mjs`, which reads the whole storage; no security review yet |
+| A badge for sending to a test agent and opening its answer | absent |  | a message does not say who made it, and the page that opens a secret keeps nothing, so no page can honestly know it |
 | Revoke a transfer sent from this device | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
 | Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
@@ -157,4 +159,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 7 absent, 2 coming, 21 proposed, 37 shipped, 25 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 21 proposed, 37 shipped, 26 trial.

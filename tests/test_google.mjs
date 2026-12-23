@@ -154,7 +154,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
 
         const b = await visitor(g), { page } = b; await page.goto(link); await page.waitForSelector('#get'); assert.deepEqual(elsewhere(b), [])
         const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
-        assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); assert.deepEqual(Object.keys(JSON.parse(await kept(b))[0]), ['send.sgit.ai.google-test'], 'the other browser keeps nothing')
+        assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); await says(page, '.badge-line', /Opened one/)
+        const { 'send.sgit.ai.badges': badge, ...others } = JSON.parse(await kept(b))[0]; assert.match(badge, /^\{"earned":\{"opened-one":"20\d\d-\d\d-\d\d"\}\}$/); assert.deepEqual(Object.keys(others), ['send.sgit.ai.google-test'], 'beside the badge, the other browser keeps nothing')
 
         for (const secret of [key, file.name, 'quarterly', 'plain-words-inside']) { for (const s of [...a.sent, ...b.sent]) assert.ok(!s.includes(secret), secret + ' in ' + s.slice(0, 90)); for (const r of g.log) assert.ok(!r.url.includes(secret) && !JSON.stringify(r.headers).includes(secret) && !r.body.includes(secret), secret) }
         assert.ok(!a.sent.some(s => s.split(' ')[1].includes(g.token)), 'the token is in no address of a request')

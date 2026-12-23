@@ -17,6 +17,9 @@ import { testAgent, testWarning, NOT_COMPARED } from './people.js'
 import { makePicture, handOut } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
+import { myKeys } from './keystore.js'
+import { earn, lockedSecret } from './badge-keep.js'
+import { quietLine } from './badge-shelf.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
@@ -31,6 +34,7 @@ let busy = false
 /** The page that opens it: for the picture, the message and the screen. The strict page opens what needs no key. A person's key is kept by the
  *  other pages of this site, so that one opens there. Always the real address, also in a test, and never with anything after it. */
 const PAGE = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
+const newBadges = quietLine(el.result)
 const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
 const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult }), more = $('#more')
@@ -129,7 +133,7 @@ el.secret.addEventListener('input', count)
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
     if (busy || el.go.disabled || !secretFits()) return
-    busy = true; draw()
+    busy = true; draw(); newBadges()
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
@@ -143,15 +147,23 @@ el.form.addEventListener('submit', async e => {
         const how = await who.read()                                                        // who can open it, for lock.js
         const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link or link-only
         const where = $('input[name=where]:checked').value
-        if (what() === 'secret') await makeSecret(how)
+        const secret = what() === 'secret'
+        if (secret) await makeSecret(how)
         else if (where === 'google') await google.send(files[0], how, hand)
         else if (where === 'transfer') await sendTransfer(files[0], how, hand)
         else await sendVault(files)
         who.clear()
+        if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
         if (!err.shown) failed(el.prog, err)
     } finally { busy = false; draw() }
 })
+
+/** The badges (badge-keep.js), when the work is done. Nothing about the secret, the file or the person goes there. Your own key is not somebody else's. */
+async function noteIt(secret, how) {
+    const forOne = how.opens === 'person' && !await myKeys.get(how.to.fingerprint).catch(() => null) ? ['for-one-person'] : []
+    newBadges(secret ? lockedSecret(...forOne) : earn(...forOne))
+}
 
 function secretFits() {
     if (what() !== 'secret') return true
@@ -278,7 +290,7 @@ function showResult({ link, keyLine, title, note, extra, how }) {
     showIt(heading)
 }
 function againRow() {
-    const again = () => { files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
+    const again = () => { newBadges(); files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
     return h('p', {}, button('Send another', again, 'secondary', { id: 'again' }))
 }
 function showIt(heading) { el.result.classList.remove('hidden'); heading.focus() }

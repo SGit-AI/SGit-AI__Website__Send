@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.24",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "Badges for what you do on Send, in your browser only",
+      "notes": "New on /keys/: a small shelf with six badges (issue 316). First secret, Opened one, Five secrets, Key holder, For one person, and Contact. Each one is earned by really doing it, and one quiet line says so, below what you made. This browser keeps the name of the badge and the day, and a count to five. It never keeps what was in a secret, who it was for, a key, the name of a file or an address, and nothing is sent. A switch turns the badges off, and a button removes them. The pages that say they keep nothing still keep nothing: a secret that you make on /secret/ or that you open earns no badge. There is no badge for a round trip with a test agent, because a message does not say who made it. No address can give a badge."
+    },
+    {
       "version": "v0.1.23",
       "date": "2026-12-23",
       "kind": "feature",

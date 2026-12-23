@@ -180,7 +180,8 @@ describe('who can open it', { concurrency: 4 }, () => {
         for (const how of ['open', 'passphrase']) {
             const a = await visitor({ token: true }), before = await a.page.goto(origin + '/404.html').then(() => stored(a.page)), { link, words } = await make(a, 'secret', how)
             assert.match(link, /^s\.[\w-]+$/); assert.ok(a.sent.every(s => s.startsWith('GET ')))
-            assert.equal(await stored(a.page), before, 'the page that made it keeps nothing')
+            await a.page.waitForFunction(() => localStorage.getItem('send.sgit.ai.badges')); const badge = await a.page.evaluate(k => { const b = localStorage.getItem(k); localStorage.removeItem(k); return b }, 'send.sgit.ai.badges')
+            assert.match(badge, /^\{"earned":\{"first-secret":"20\d\d-\d\d-\d\d"\},"secrets":\{"count":1,"first":\d{13}\}\}$/); assert.equal(await stored(a.page), before, 'beside the badge, the page that made it keeps nothing')
             await quiet(a, link, TEXT, 'tulip-ladder-42', ...(words ? [words] : [])); assert.ok(!(await a.page.content()).includes('tulip-ladder'))
             const b = await visitor(), { page } = b
             await paste(page, link, '/secret/'); await has(page, 'ask'); if (words) await page.fill('#phrase', words); await page.click('#ask-button'); await has(page, 'read'); assert.equal(await page.innerText('#read-text'), TEXT)

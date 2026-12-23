@@ -345,3 +345,26 @@ details.under { display: block; }
 /* website/parts/send.html on a page for one job: data-decided on the box .job says which choices it has made already, see send.js */
 [data-decided~=what] :is(#what-box, #a-file), [data-decided~=who] #who-box > :is(legend, .tiles), [data-decided~=to] #who-person > :not(#their-key-says) { display: none !important; }
 [data-decided~=who] #who-box > .under { border: 0; margin: 0; padding: 0; }
+
+/* the badges: the quiet line where one was earned, and the shelf on /keys/. One that is not there yet differs in its line and its words, and not only in the colour */
+.badge-art { flex: none; fill: none; height: 52px; stroke: var(--sg-accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 52px; }
+.badge-rim { fill: var(--sg-accent-subtle); }
+.badge-dot { fill: var(--sg-accent); stroke: none; }
+.badge-line { align-items: center; display: flex; gap: var(--sg-sp-3); margin: var(--sg-sp-4) 0; }
+.badge-line:empty { margin: 0; }
+.badge-line .badge-art { height: 36px; width: 36px; }
+.badges { display: grid; gap: var(--sg-sp-3); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); list-style: none; padding: 0; }
+.badges li { align-items: flex-start; border: 1px solid var(--sg-border); border-radius: var(--sg-radius); display: flex; gap: var(--sg-sp-3); margin: 0; padding: var(--sg-sp-3); }
+.badges li > div { min-width: 0; }
+.badges h4, .badges p { margin: 0; }
+.badges h4 { margin-bottom: var(--sg-sp-1); }
+.badge { background: var(--sg-bg-surface); }
+.badges .badge--next { background: none; border-style: dashed; }
+.badge--next .badge-art { stroke: var(--sg-text-muted); }
+.badge--next .badge-rim { fill: none; stroke-dasharray: 3 5; }
+.badge--next .badge-dot { fill: var(--sg-text-muted); }
+.badge-control { align-items: center; display: flex; flex-wrap: wrap; gap: var(--sg-sp-3) var(--sg-sp-5); justify-content: space-between; margin: var(--sg-sp-4) 0; }
+.badge-control > * { margin: 0; }
+#badge-part .under p + p { margin-top: var(--sg-sp-3); }
+.badge-control label { align-items: center; display: flex; gap: var(--sg-sp-2); min-height: 44px; }
+.badge-control input { height: 1.2em; width: 1.2em; }

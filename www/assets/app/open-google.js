@@ -5,8 +5,8 @@ import { h, bytesLabel, saveAs, button, row, status, failed } from './ui.js'
 import { unlockKeyPart } from './unlock.js'
 import * as google from './google.js'
 
-/** link: { fileId, key }, where key is what came after the slash. current: is the page still on this link? */
-export async function openGoogle({ send, el, link: { fileId, key }, current }) {
+/** link: { fileId, key }, where key is what came after the slash. current: is the page still on this link? unlocked: called when the file was unlocked and saved. */
+export async function openGoogle({ send, el, link: { fileId, key }, current, unlocked = () => {} }) {
     const only = (kind, words) => el.box.replaceChildren(h('p', { class: kind }, words))
     if (!fileId || (key && !send.link.parseKeyPart(key))) return only('sg-danger', 'A piece of this link is missing. Copy the whole link again, or ask the sender for it.')
     if (!google.configured()) return only('sg-note', 'This link leads to a file in the sender\'s own Google Drive. Send cannot open those yet.')
@@ -34,6 +34,7 @@ export async function openGoogle({ send, el, link: { fileId, key }, current }) {
             status(el.prog, `Unlocked ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name inside'}.`, 'ok')
             save()
             done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The name was inside the locked file, so Google never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
+            unlocked()
         } catch (e) { if (current()) failed(el.prog, e) }
         get.disabled = false
     }

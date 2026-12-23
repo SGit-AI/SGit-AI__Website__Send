@@ -14,8 +14,9 @@ const AGAIN = 'If this browser ever loses the key, the backup brings it back. We
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
-/** job: for a page about one job (issue 303), { link, message }: the page that the link to receive opens, and the words that go with the link. */
-export async function myKey({ send, box, counted = () => {}, job = {} }) {
+/** saved: called when a key is in this browser and its backup was saved, or was used to bring it back.
+ *  job: for a page about one job (issue 303), { link, message }: the page that the link to receive opens, and the words that go with the link. */
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {} }) {
     const receiveLink = text => `${location.origin}${job.link ?? '/send/'}#${text}`
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -23,7 +24,7 @@ export async function myKey({ send, box, counted = () => {}, job = {} }) {
 
     function restore(title) {
         const place = h('div')
-        restoreForm({ send, box: place, done: draw })
+        restoreForm({ send, box: place, done: async () => { await draw(); saved() } })
         return h('details', { class: 'under' }, h('summary', {}, title), place)
     }
 
@@ -110,6 +111,7 @@ export async function myKey({ send, box, counted = () => {}, job = {} }) {
         await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: true })
         making = null
         await draw()
+        saved()
     }
     addEventListener('pagehide', () => { making = null })
     await draw()
