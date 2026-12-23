@@ -109,7 +109,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
 
 describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }, () => {
     test('the pages that say they keep nothing keep nothing: /secret/, a password from its use case, and a secret on /open/', async () => {
-        for (const to of ['/secret/#share', '/use-cases/send-a-password/']) {
+        for (const to of ['/secret/share/', '/use-cases/send-a-password/']) {
             const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); const before = await storage(page), words = await page.inputValue('#words')
             await page.fill('#secret', SECRET); await page.click('#make-button'); await on('send'); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await page.click('#to-say'); assert.match(await page.innerText('#say'), /This page keeps nothing/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
             assert.deepEqual(await storage(page), before, to); await go(page, '/secret/'); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); assert.deepEqual(await storage(page), before)

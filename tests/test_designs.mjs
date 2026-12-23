@@ -45,7 +45,7 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
     })
     test('a design there is for looking: a link, a file box, a dropped file and a key for a page take nobody anywhere', async () => {
         const v = await visitor(), { page } = v; await go(page, '/learn/'); await all(page); await large(page, 4); let f = await inside(page); const at = f.url()
-        await f.locator('a[href="/secret/#share"]').first().click(); await dialog(page).getByText('only for looking').waitFor(); await f.locator('h1').click(); await page.keyboard.press('s'); await f.locator('#choose').click()
+        await f.locator('a[href="/secret/share/"]').first().click(); await dialog(page).getByText('only for looking').waitFor(); await f.locator('h1').click(); await page.keyboard.press('s'); await f.locator('#choose').click()
         await f.evaluate(() => { const d = new DataTransfer(); d.items.add(new File(['x'], 'x.txt')); if (document.querySelector('main').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true }))) throw Error('the browser would open the file') })
         await page.waitForTimeout(300); assert.equal(f.url(), at); assert.equal(await f.locator('#picture').innerText(), ''); assert.equal(page.url(), origin + '/learn/')
         await f.evaluate(() => { location.href = '/send/' }); await page.waitForTimeout(800); f = await inside(page); assert.equal(f.url(), at, 'a page that goes away all the same is put back'); quiet(v)

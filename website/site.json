@@ -44,7 +44,7 @@
         },
         {
           "title": "A secret as a picture",
-          "href": "/secret/#share"
+          "href": "/secret/share/"
         },
         {
           "title": "Vaults",
@@ -225,7 +225,7 @@
         },
         {
           "title": "A secret as a picture",
-          "href": "/secret/#share"
+          "href": "/secret/share/"
         },
         {
           "title": "Open what you got",

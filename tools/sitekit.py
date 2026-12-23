@@ -395,14 +395,14 @@ class Site:
 
     def nav_html(self, page):
         items, url = [], page['url']
-        bare = lambda h: h.removesuffix('#share')                 # the menu goes straight to the part of /secret/ that shares
+        bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
             return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] == bare(s["href"]) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -469,7 +469,7 @@ class Site:
         crumbs = ''
         product = page['meta'].get('look') == 'product'           # the wide look of assets/product.css
         design = str(page['meta'].get('design') or '')            # one of the home pages of /designs/: its own top, main part and foot, and its own CSS file
-        if page['url'] != '/' and not product:
+        if page['url'] != '/' and not product and page['meta'].get('crumbs') != 'no':          # the doors of /secret/ change the address with no load
             parts = [x for x in page['url'].split('/') if x]
             trail, acc = ['<a href="/">Home</a>'], ''
             for i, part in enumerate(parts):

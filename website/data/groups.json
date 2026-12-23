@@ -103,7 +103,7 @@
    "note": "It is free. You need no account and no access key.",
    "button": {
     "text": "Put a login in a picture",
-    "to": "https://send.sgit.ai/secret/#share"
+    "to": "https://send.sgit.ai/secret/share/"
    },
    "case_title": "Handing over a website, step by step",
    "case_lead": "You built a site for a client. Now they need the login.",

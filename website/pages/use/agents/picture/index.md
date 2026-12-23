@@ -24,7 +24,7 @@ The names below, such as `#secret`, are the ids on the page. We keep them: a tes
 
 ## Send
 
-1. Open `https://send.sgit.ai/secret/#share`, and wait until `#make` is visible.
+1. Open `https://send.sgit.ai/secret/share/`, and wait until `#make` is visible.
 2. Fill `#secret` with the password, at most 240 bytes. Leave the switch `#lock` on.
 3. Read the value of `#words` into a variable now. These six words open the picture, and the page empties the field in the next step.
 4. Press `#make-button`, and wait until `#send` is visible. If it failed, `#secret-error` or `#make-error` says why.

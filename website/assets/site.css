@@ -254,11 +254,12 @@ details > summary + * { margin-top: var(--sg-sp-3); }
 .qr--large { max-width: 100%; }
 .qr--large svg { height: auto; max-width: 100%; width: 340px; }
 .result > .two { margin-top: var(--sg-sp-4); }
-.demo { margin: var(--sg-sp-5) 0; }
+.demo { margin: var(--sg-sp-5) 0; overflow-wrap: anywhere; }
 .sides { display: grid; gap: var(--sg-sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-bottom: var(--sg-sp-3); }
 .side { background: var(--sg-bg); border: 2px solid var(--sg-accent); border-radius: 14px; min-width: 0; padding: var(--sg-sp-4); }
 .side--locked { background: var(--sg-bg-secondary); border: 2px dashed var(--sg-control-border); }
 .side h3 { align-items: center; color: var(--sg-text-heading); display: flex; font-size: var(--sg-fs-lg); gap: var(--sg-sp-3); line-height: 1.2; margin: 0 0 var(--sg-sp-3); }
+.side h3 span { min-width: 0; overflow-wrap: anywhere; }
 .side h3 small { color: var(--sg-text); display: block; font-size: var(--sg-fs-small); font-weight: 400; margin-top: 2px; }
 .side h3 svg { background: var(--sg-accent); border-radius: 50%; fill: none; flex: none; height: 44px; padding: 10px; stroke: var(--sg-on-accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 44px; }
 .side--locked h3 svg { background: var(--sg-text-muted); stroke: var(--sg-bg); }

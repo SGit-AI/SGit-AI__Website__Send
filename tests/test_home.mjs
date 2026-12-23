@@ -66,7 +66,7 @@ before(async () => {
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     const strip = await readFile(path.join(WWW, 'assets/secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
-    const { page, context } = await visitor(); await page.goto(origin + '/secret/#share'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button')
+    const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
 })
 after(async () => { await browser?.close(); server?.close() })
@@ -100,7 +100,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
-        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/share/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
         const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)
@@ -218,7 +218,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         }
     })
     test('the menu and the foot lead straight to sharing a secret', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/#share"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/#share"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
+        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
     })
     test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
@@ -298,7 +298,7 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
 })
 
 describe('designs: the home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
-    const MUST = ['/secret/#share', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
+    const MUST = ['/secret/share/', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
     for (const n of [2, 3, 4, 5, 6, 7, 8]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
         const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
         for (const width of [320, 390, 768, 1280]) {

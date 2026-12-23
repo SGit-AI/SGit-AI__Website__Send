@@ -38,7 +38,7 @@
      ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."],
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a lock: if it matters, change the password too."]
     ],
-    "more": ["/secret/#share", "Share a secret with every choice", "1, 7 or 30 days, two drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, two drawings, the steps for a Gmail password, a QR code, or no passphrase."],
     "next": "for-one-person"
    }
   },
@@ -118,7 +118,7 @@
    }
   },
   {
-   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/#share",
+   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/share/",
    "name": "Give a guest the Wi-Fi password",
    "text": "Type it, choose how many days it opens, and send the picture. They copy the password from the page."
   },

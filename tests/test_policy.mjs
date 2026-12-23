@@ -7,9 +7,10 @@
  * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
+import { execSync, spawnSync } from 'node:child_process'
 import http from 'node:http'
 import path from 'node:path'
 import { TYPES, page as localPage } from '../tools/serve.mjs'
@@ -22,7 +23,7 @@ if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned releas
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'admin/requests', 'secret', 'google', 'contacts', 'test-agents', ...['send-a-password', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c), 'learn/security/bounty', 'learn/security/found'], CORS = { 'access-control-allow-origin': '*' }
+const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', ...['send-a-password', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c), 'learn/security/bounty', 'learn/security/found'], CORS = { 'access-control-allow-origin': '*' }
 let api, local, here, browser
 
 /** change: a file of the API by its path, and what to do with its text. html: what to do with a page. */
@@ -84,6 +85,13 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         for (const [p, what] of [['/', 'iframe'], ['/designs/4/', 'iframe'], ['/designs/7/', 'iframe'], ['/send/', '.view img'], ['/keys/', '.view img']]) { await page.goto(SITE + p); await page.locator('[data-designs]').click(); await page.locator('dialog li button').nth(2).click(); await page.locator('dialog ' + what).waitFor(); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => window.violations), undefined, p) }
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy|frame/i.test(f)), [])
     })
+})
+
+test('tools/hashes.py finds a # in an address that is not in its list, in the code and on a page (issue 299)', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'hashes-')); try {
+        for (const [f, text] of [['website/assets/new.js', "location.hash = 'x'"], ['website/assets/colour.js', "const c = '#' + [1].join()"], ['www/index.html', '<h2 id="here"></h2><a href="#here">x</a><a href="/secret/#share">x</a>'], ['www/secret/index.html', '']]) { await mkdir(path.dirname(path.join(dir, f)), { recursive: true }); await writeFile(path.join(dir, f), text) }
+        const r = spawnSync('python3', [path.join(ROOT, 'tools/hashes.py'), dir, '--check'], { encoding: 'utf8' }); assert.equal(r.status, 1, r.stderr); assert.deepEqual(r.stdout.trim().split('\n').map(l => l.split(':')[0]), ['website/assets/new.js', '/']); assert.match(r.stdout, /links to \/secret\/#share/)
+    } finally { await rm(dir, { recursive: true }) }
 })
 
 describe('where the code comes from', { concurrency: 3 }, () => {

@@ -6,7 +6,7 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 
 ## Make the picture
 
-1. Open [the page](/secret/#share). At [the address alone](/secret/) it starts with opening a picture, and `Share a secret` goes on to this form.
+1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
@@ -35,7 +35,7 @@ One step.
 ## Open a picture that you got
 
 1. Save the picture from the chat, in full size.
-2. Open [the page](/secret/), press `Choose a picture`, and choose the saved one.
+2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
 3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** press `Show the secret`.
 4. The text is on the page. `Hide` takes it off the screen.
 

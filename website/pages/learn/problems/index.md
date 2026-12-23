@@ -181,7 +181,7 @@ A long film does not fit, and there is no way around it here today.
 
 **You see:** "This is too long for a picture. Make it shorter, or send it as a file."
 
-**Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
+**Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/share/). A plain letter takes 1. A letter like é, or an emoji, takes more.
 
 **What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file.{{free:|| For that you need an access key.}}
 

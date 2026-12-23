@@ -39,9 +39,11 @@ el.form.addEventListener('submit', e => {
     if (location.hash === before) run()                    // the same link again. Any other one is a hashchange, and that runs it
 })
 window.addEventListener('hashchange', () => run())
-window.addEventListener('pageshow', e => { if (e.persisted) takeNote() })
-takeNote()                                                 // one that /secret/ never came to read
-run()
+/** An old link for one person that was pasted on /secret/ comes as a note. One that /secret/ never came to read is only removed. */
+const passed = () => takeNote(['person'])?.sealed
+window.addEventListener('pageshow', e => { const sealed = e.persisted && passed(); if (sealed) run(sealed, 'link') })
+const sealedNote = passed()
+if (sealedNote && location.hash.length < 2) run(sealedNote, 'link'); else run()
 
 /** The locked text of a secret, with other words around it or not, or null. The locked key of a file looks like it, and is a link. */
 function lockedText(text) {
