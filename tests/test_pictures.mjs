@@ -61,7 +61,7 @@ async function pressAll(page, box, text, name) {
     const labels = (await page.locator(`${box} button:visible`).allInnerTexts()).filter(t => !/Send another|Next|Done|Switch|told/.test(t)); assert.ok(labels.length >= 4, `${name}: ${labels}`)
     assert.ok(labels.some(l => /Copy the picture/.test(l)) && labels.some(l => /Save the picture/.test(l)) && labels.some(l => /Copy the locked text/.test(l)), `${name}: ${labels}`)
     for (const l of await page.locator(`${box} :is(button, a):visible`).allInnerTexts()) assert.doesNotMatch(l, /\blink\b|new tab|QR/i, `${name}: ${l}`)
-    assert.equal(await page.locator(`${box} .qr, ${box} svg`).count(), 0, name + ': no QR code')
+    assert.equal(await page.locator(`${box} .qr, ${box} svg:not(.side h3 svg)`).count(), 0, name + ': no QR code')
     for (const l of labels) { await page.locator(box).getByRole('button', { name: l, exact: true }).click(); await page.waitForTimeout(60); await noLink(page, text, `${name}, after "${l}"`) }
 }
 /** Nothing but requests for files, and nothing that was locked in one, in storage or in the console. */

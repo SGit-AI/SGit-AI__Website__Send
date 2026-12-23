@@ -24,16 +24,10 @@ const PRODUCTS = {
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
   person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
   ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-link="/use-cases/for-one-person/" data-message="Send me the password here. Only I can open it.">\n<h2>Your link to ask with</h2>\n${BETA}\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
-  agents: { front: FREE, script: '/assets/app/send.js', also: '/assets/app/crumb.js', html: () => `<h2>Try it with a test agent</h2>
-<p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and see it opened with the key of Crumb.</p>
+  agents: { front: FREE, script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
+<p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
-<section class="u-second" id="crumb" data-key="${crumb.privateKey}">
-<h3>Now you are Crumb</h3>
-<p class="row-actions"><button type="button" class="btn" id="crumb-open" disabled>Open it with the key of Crumb</button></p>
-<p id="crumb-says" class="progress" role="status"></p>
-<pre id="crumb-text" class="opened" translate="no" tabindex="0" role="region" aria-label="What Crumb reads" hidden></pre>
-<p class="muted">The private key of Crumb is in this page, and that is only right for a test. <a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>
-</section>` },
+<p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a link, and you put that link in the form.</p></div></div></section>`,
@@ -72,7 +66,7 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 <section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>What next?</h2></div>
 <a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
 <ul class="g-claims u-ways"><li><b>More choices</b><p>${esc(text)}</p><a class="g-link" href="${href}">${esc(title)}</a></li><li><b>All use cases</b><p>What people do with Send, one page for each job.</p><a class="g-link" href="/use-cases/">See them all</a></li><li><b>What we can see</b><p>Who can open it, what a server gets, and what has been reviewed.</p><a class="g-link" href="/learn/security/">Read about security</a></li></ul></div></section>
-<script type="module" src="${product.script}"></script>${product.also ? `\n<script type="module" src="${product.also}"></script>` : ''}
+<script type="module" src="${product.script}"></script>
 `.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
 function index() {

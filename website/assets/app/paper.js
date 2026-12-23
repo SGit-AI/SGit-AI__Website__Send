@@ -37,7 +37,7 @@ export function handOut(made, says, ids = {}) {
 
 /** Another drawing for a card that is ready. Nobody has to choose: the card has one, and this is closed. made: what makePicture gave, and what: what it got. The same
  *  locked bytes are drawn and read back once more, and only then the old picture goes. buttons: the row of handOut, which waits.
- *  drawings: one alone, when only its colours can be chosen. */
+ *  drawings: one alone, when only its colours can be chosen. what.redrawn: called when there is another one. */
 export function otherDrawings(made, what, says, buttons, drawings) {
     const place = h('div', { class: 'art-picker' }), box = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, drawings ? 'Choose other colours' : 'Choose another drawing'), place)
     let chosen, latest = 0
@@ -52,7 +52,7 @@ export function otherDrawings(made, what, says, buttons, drawings) {
         try {
             const next = await makePicture({ ...what, artwork: chosen() })
             if (mine !== latest) return
-            next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); Object.assign(made, next); dragOut(made.canvas, () => made.file)
+            next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); Object.assign(made, next); what.redrawn?.(); dragOut(made.canvas, () => made.file)
             status(says, drawings ? 'The picture has the other colours now. It holds the same key.' : 'The picture has the other drawing now. It holds the same secret.', 'ok')
         } catch { if (mine === latest) status(says, 'That one could not be drawn. You still have the picture from before.', 'error') }
         if (mine === latest) wait(false)

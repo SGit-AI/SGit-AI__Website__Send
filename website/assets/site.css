@@ -254,6 +254,22 @@ details > summary + * { margin-top: var(--sg-sp-3); }
 .qr--large { max-width: 100%; }
 .qr--large svg { height: auto; max-width: 100%; width: 340px; }
 .result > .two { margin-top: var(--sg-sp-4); }
+.demo { margin: var(--sg-sp-5) 0; }
+.sides { display: grid; gap: var(--sg-sp-3); grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin-bottom: var(--sg-sp-3); }
+.side { background: var(--sg-bg); border: 2px solid var(--sg-accent); border-radius: 14px; min-width: 0; padding: var(--sg-sp-4); }
+.side--locked { background: var(--sg-bg-secondary); border: 2px dashed var(--sg-control-border); }
+.side h3 { align-items: center; color: var(--sg-text-heading); display: flex; font-size: var(--sg-fs-lg); gap: var(--sg-sp-3); line-height: 1.2; margin: 0 0 var(--sg-sp-3); }
+.side h3 small { color: var(--sg-text); display: block; font-size: var(--sg-fs-small); font-weight: 400; margin-top: 2px; }
+.side h3 svg { background: var(--sg-accent); border-radius: 50%; fill: none; flex: none; height: 44px; padding: 10px; stroke: var(--sg-on-accent); stroke-linecap: round; stroke-linejoin: round; stroke-width: 2; width: 44px; }
+.side--locked h3 svg { background: var(--sg-text-muted); stroke: var(--sg-bg); }
+.side p, .side pre { margin: 0 0 var(--sg-sp-3); overflow-wrap: anywhere; }
+.side :last-child { margin-bottom: 0; }
+.side .opened { font-size: 1.25rem; font-weight: 600; line-height: 1.4; }
+.side .scrambled { color: var(--sg-text-muted); font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); }
+.side canvas { border: 1px solid var(--sg-border); border-radius: var(--sg-radius); display: block; height: auto; margin: 0 0 var(--sg-sp-3); max-width: 100%; }
+.side .small-picture { width: 130px; }
+#agent-file:focus { outline: none; }
+#no-key > :last-child { margin-bottom: 0; }
 @media (pointer: coarse) { .on-computer { display: none; } }
 .give-picture { background: var(--sg-bg-surface); border: 2px dashed var(--sg-control-border); border-radius: var(--sg-radius); display: grid; gap: var(--sg-sp-3); padding: var(--sg-sp-4); }
 .give-picture p { margin: 0; }

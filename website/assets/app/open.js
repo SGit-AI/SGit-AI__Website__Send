@@ -6,6 +6,8 @@
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
+import { bothSides, onlyLocked, lockedFile, agentFile } from './as-agent.js'
+import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
@@ -112,7 +114,7 @@ async function secret(sealed, noun, current) {
         location.href = '/secret/'; return
     }
     if (!ended) el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, person ? 'It is locked for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
-    const { got } = await unlockSecret({ send, box: place, sealed })
+    const { got, as } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     let text = got.text
@@ -120,9 +122,10 @@ async function secret(sealed, noun, current) {
     let open = false
     const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
-    show(false)
-    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.'), shown,
-        row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' })),
+    show(!!as)                                              // what a test agent gets is no secret, and somebody is showing how it works
+    const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
+    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.']),
+        ...as ? [bothSides(as, [shown, ways], onlyLocked(sealed))] : [shown, ways],
         h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
 }
 
@@ -142,7 +145,7 @@ async function transfer(parsed, current) {
     if (!current()) return
     status(el.prog, '')
     const locked = !!parsed.sealedKey, needsKey = parsed.kind === 'transfer' && !parsed.key && !locked
-    let key = parsed.key
+    let key = parsed.key, agent = null                     // the test agent whose key opened it, for a demo
     const field = h('input', { id: 'key', type: 'text', class: 'mono', placeholder: '43 characters', autocomplete: 'off' }), place = h('div', { id: 'unlock' }), done = h('div', { id: 'got' })
     const get = button('Download and decrypt', fetchIt, '', { id: 'get' }), fact = (name, value, more) => [h('dt', {}, name), h('dd', more, value)]
     const getRow = h('p', { class: 'row-actions' + (locked ? ' hidden' : ''), id: 'get-row' }, get, ' ', h('span', { class: 'muted' }, 'Counts as one download. Decryption happens here; the server never sees the key.'))
@@ -163,18 +166,20 @@ async function transfer(parsed, current) {
             const name = got.filename || `${id}.bin`, save = () => saveAs(got.bytes, name)
             say(`Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
             save()
-            done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
+            if (agent) done.replaceChildren(bothSides(agent, agentFile(name, got.bytes, h('p', {}, 'It is open, and it is saved.'), true), lockedFile(info.encrypted_size), 'file'))
+            else done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
             openedFile(e => e.transferId === id, current)
         } catch (err) { fail(err); get.disabled = false }
     }
     if (locked) {
         // The key is opened before the file is asked for, so that a wrong passphrase does not use up a download.
-        const { keyString, asked } = await unlockKeyPart({ send, box: place, keyPart: parsed.sealedKey })
+        const { keyString, asked, as } = await unlockKeyPart({ send, box: place, keyPart: parsed.sealedKey })
         if (!current()) return
-        key = keyString
+        key = keyString; agent = as
         getRow.classList.remove('hidden')
         if (asked) await fetchIt()
-        else place.replaceChildren(h('p', { class: 'sg-note' }, 'This file is locked for one person, and the key is in this browser.'))
+        if (agent && done.children.length) { getRow.classList.add('hidden'); done.scrollIntoView({ block: 'nearest' }) }
+        else if (!asked) place.replaceChildren(h('p', { class: 'sg-note' }, 'This file is locked for one person, and the key is in this browser.'))
     }
 }
 

@@ -330,6 +330,8 @@ class Site:
             cards.append(re.sub(r'\{(\w+)\}', lambda m: e(a[m.group(1)]), card.group(1)))
         files['assets/app/test-agents.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The test agents by the fingerprint of their key: everybody can open what is sent to them. */\n'
             f"export const TEST_AGENTS = {json.dumps({a['fingerprint']: a['name'] for a in agents})}\n")
+        files['assets/app/test-private-keys.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The PRIVATE keys of the test agents, public on purpose. Only as-agent.js loads this, after a press. */\n'
+            'export const TEST_PRIVATE_KEYS = {}\n' + ''.join(f"TEST_PRIVATE_KEYS[{json.dumps(a['fingerprint'])}] = {json.dumps(a['privateKey'])}\n" for a in agents))          # one on a line, so that tools/keyscan.py reads each and knows it
         prompt = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8').replace('<!-- agents -->',
             '| Agent | Fingerprint of the key | Who you are |\n|---|---|---|\n' + '\n'.join(f"| {a['name']} | `{a['fingerprint']}` | {a['character']} |" for a in agents))
         raw = prompt.replace('<!-- agent.py -->', (self.root / 'website' / 'static' / folder / 'agent.py').read_text(encoding='utf-8').rstrip())
