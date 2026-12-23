@@ -2,7 +2,7 @@
 
 > What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 
-*Source: <https://send.sgit.ai/learn/vaults-and-keys/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/vaults-and-keys/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -33,9 +33,13 @@ The read key is derived from the vault key one way, so a read key can never be t
 | Transfer keys | Keys, with the delete secret | the same; they expire with the transfer |
 | Access tokens | Keys, per server | a password manager |
 
+## Your own key, to receive
+
+The other keys on this page open one vault or one file. [Your own key](/keys/#yours) is different: other people lock things for it, and only you open them. Your browser keeps it apart from the keyring, in a form that no page can copy out, so it is not in the export. Its only copy is the backup that you save at the moment you make it. [Who can open it](/learn/#who) explains how it is used.
+
 ## When a key is lost
 
-There is no reset. A vault whose vault key is lost cannot be written to again; if a read key survives it can still be read and cloned, and its contents copied into a new vault. A transfer whose key is lost is gone. This is the price of the server never holding a key, and it is why the keyring exists: a key that is written down somewhere is a key that is not lost.
+There is no reset. A vault whose vault key is lost cannot be written to again; if a read key survives it can still be read and cloned, and its contents copied into a new vault. A transfer whose key is lost is gone. Your own key comes back only from its backup and the words that open it. This is the price of the server never holding a key, and it is why the keyring exists: a key that is written down somewhere is a key that is not lost.
 
 ## When a key leaks
 

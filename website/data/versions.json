@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.11",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "who can open it, your own key, a strict policy on the app pages, and Google Drive coming",
+      "notes": "On /send/ you say what you send, a file or a secret, and who can open it: whoever has the link, whoever also has a passphrase, or one person with their key. The usual choice is made already, and everything else is under More choices. Without an access key the page says so first, and offers what works without one. With a passphrase or for one person, the key of a file travels locked in the link. A secret is in the link itself and goes to no server. On /keys/ you make your own key, save a locked backup, and get a link to receive; a longer text, Compare this, is there for two people to compare. Public keys that sgit made work too (issue 238). A file can live in the sender's own Google Drive, for all three; that is coming, and switched off until this site is registered with Google (issue 182). The app pages have a strict content policy, the browser checks the files of the API against the hashes of the release, and the setting for developers accepts only our own releases (issue 247). An unknown link is not shown on /open/. The menu leads straight to sharing a secret, and its button stays on the screen with large text. The site runs api.send.sgit.ai v0.1.3. None of this has been reviewed for security, so it is not for a real secret."
+    },
+    {
       "version": "v0.1.10",
       "date": "2026-12-22",
       "kind": "fix",

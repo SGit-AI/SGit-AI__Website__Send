@@ -2,7 +2,9 @@
  * share it with its read key as a link and a QR code. The vault key never leaves the keyring; the read key is the
  * one that may be shared. Publishing uses compare-and-swap, so two devices never overwrite each other. */
 import { loadApi, settings, openUrl } from './api.js'
-import { $, $$, esc, bytesLabel, saveAs, copy, status, errorText, qrBox } from './ui.js'
+import { $, h, bytesLabel, saveAs, button, copyButton, row, status, errorText, qrOf } from './ui.js'
+
+const muted = (...text) => h('span', { class: 'muted' }, ...text)
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -15,9 +17,8 @@ function entries() { return cfg.ring.list().filter(e => e.kind === send.KEYRING_
 
 function render() {
     const es = entries()
-    el.list.innerHTML = es.length ? es.map(e => `<li><strong>${esc(e.label)}</strong> <span class="muted">${e.kind === send.KEYRING_KINDS.VAULT_KEY ? 'vault key' : 'read key'} · ${esc(e.vaultId || '')}</span> <button class="btn secondary" data-open="${esc(e.id)}">Open</button></li>`).join('')
-                                 : '<li class="muted">No vaults on this device yet. Create one below, or <a href="/open/">open a read key</a> and keep it.</li>'
-    $$('[data-open]', el.list).forEach(b => b.addEventListener('click', () => open(cfg.ring.get(b.getAttribute('data-open')))))
+    el.list.replaceChildren(...(es.length ? es.map(e => h('li', {}, h('strong', {}, e.label), ' ', muted(`${e.kind === send.KEYRING_KINDS.VAULT_KEY ? 'vault key' : 'read key'} · ${e.vaultId || ''}`), ' ', button('Open', () => open(e))))
+        : [h('li', { class: 'muted' }, 'No vaults on this device yet. Create one below, or ', h('a', { href: '/open/' }, 'open a read key'), ' and keep it.')]))
 }
 
 el.create.addEventListener('submit', async e => {
@@ -48,29 +49,21 @@ async function open(entry, keep = '') {
         const log = v.writable ? await send.vault.history(v, { limit: 20 }) : []
         status(el.prog, keep, keep ? 'ok' : '')
         const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
-        el.box.innerHTML = `
-          <h2>${esc(v.name || entry.label)} <span class="sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}">${v.writable ? 'read and write' : 'read only'}</span></h2>
-          <div class="two">
-            <div>
-              <h3>Files</h3>
-              <ul class="list" id="files">${files.map((f, i) => `<li><span class="mono">${esc(f.path)}</span> <span class="muted">${bytesLabel(f.size || 0)}</span> <button class="btn secondary" data-i="${i}">Save</button></li>`).join('') || '<li class="muted">No files yet.</li>'}</ul>
-              ${v.writable ? `<p class="row-actions"><input id="add-files" type="file" multiple> <button id="add" class="btn">Encrypt, commit and publish</button></p>` : ''}
-              ${log.length ? `<h3>History</h3><ul class="list">${log.map(c => `<li><span class="mono">${esc(String(c.id).slice(0, 24))}</span> <span class="muted">${new Date(c.timestamp_ms).toISOString().slice(0, 16).replace('T', ' ')}</span> ${esc(c.message || '')}</li>`).join('')}</ul>` : ''}
-            </div>
-            <div>
-              <h3>Share, read only</h3>
-              <p class="link"><a href="${esc(link)}" target="_blank" rel="noopener">${esc(link)}</a></p>
-              <p class="row-actions"><button class="btn" data-copy="${esc(link)}">Copy link</button> <button class="btn secondary" data-copy="${esc(readKey)}">Copy read key</button></p>
-              ${qrBox(send, link, link)}
-              <p class="muted">The read key opens every file and every version, and can change nothing. <code class="mono">sgit clone ${esc(readKey)}</code> on a laptop gets the same.</p>
-              ${v.writable ? `<p class="muted">The vault key is in <a href="/keys/">your keys</a> and in no link on this page.</p>` : ''}
-            </div>
-          </div>`
-        $$('[data-copy]', el.box).forEach(b => b.addEventListener('click', () => copy(b.getAttribute('data-copy'), b)))
-        $$('[data-i]', el.box).forEach(b => b.addEventListener('click', async () => { const f = files[Number(b.getAttribute('data-i'))]; saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) }))
-        const add = $('#add')
-        if (add) add.addEventListener('click', async () => {
-            const picked = [...$('#add-files').files]
+        const picker = h('input', { id: 'add-files', type: 'file', multiple: true, 'aria-label': 'Files to add' }), add = button('Encrypt, commit and publish', put, '', { id: 'add' })
+        const save = f => button('Save', async () => { try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { status(el.prog, errorText(err), 'error') } })
+        el.box.replaceChildren(h('h2', {}, v.name || entry.label, ' ', h('span', { class: `sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}` }, v.writable ? 'read and write' : 'read only')),
+            h('div', { class: 'two' },
+                h('div', {}, h('h3', {}, 'Files'),
+                    h('ul', { class: 'list', id: 'files' }, files.length ? files.map(f => h('li', {}, h('span', { class: 'mono' }, f.path), ' ', muted(bytesLabel(f.size || 0)), ' ', save(f))) : h('li', { class: 'muted' }, 'No files yet.')),
+                    v.writable && row(picker, add),
+                    log.length > 0 && [h('h3', {}, 'History'), h('ul', { class: 'list' }, log.map(c => h('li', {}, h('span', { class: 'mono' }, String(c.id).slice(0, 24)), ' ', muted(new Date(c.timestamp_ms).toISOString().slice(0, 16).replace('T', ' ')), ' ', c.message || '')))]),
+                h('div', {}, h('h3', {}, 'Share, read only'),
+                    h('p', { class: 'link' }, h('a', { href: link, target: '_blank', rel: 'noopener' }, link)),
+                    row(copyButton(link, 'Copy link', ''), copyButton(readKey, 'Copy read key')), qrOf(send, link),
+                    h('p', { class: 'muted' }, 'The read key opens every file and every version, and can change nothing. ', h('code', { class: 'mono' }, `sgit clone ${readKey}`), ' on a laptop gets the same.'),
+                    v.writable && h('p', { class: 'muted' }, 'The vault key is in ', h('a', { href: '/keys/' }, 'your keys'), ' and in no link on this page.'))))
+        async function put() {
+            const picked = [...picker.files]
             if (!picked.length) return
             try {
                 add.disabled = true
@@ -82,6 +75,6 @@ async function open(entry, keep = '') {
                 const p = await send.vault.publish(v)
                 open(entry, `Committed ${w.added} new and ${w.updated} updated file(s)${p.merged ? ', merged with another device\'s commits' : ''}.`)
             } catch (err) { status(el.prog, errorText(err), 'error'); add.disabled = false }
-        })
+        }
     } catch (err) { status(el.prog, errorText(err), 'error') }
 }

@@ -2,13 +2,13 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build; audited 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11 against the code. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -16,10 +16,17 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 |---|---|---|---|
 | Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
 | Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
+| A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet |
+| A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet |
+| A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access token, and nothing goes to a server | trial | v0.1.11 | `assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet |
+| An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock | trial | v0.1.11 | `send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet |
+| A passphrase or one person for a vault, or for several files at once | absent |  | the page says so, and offers one file or the link |
+| Several people as the recipients of one thing; proof of who sent it | absent |  | send it once for each; there is no signature |
 | Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | shipped | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
 | Several files, or any size, into a vault as one commit | shipped | v0.1.0 | `assets/app/send.js` sendVault |
+| Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file | coming | v0.1.11 | `assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. Switched off until this site is registered with Google (Issues__Send #72); never run against the real Google, and not reviewed for security yet |
 | Transfers over 4 MB (presigned multipart) | proposed |  | the API refuses with ETOOLARGE; the server route exists |
-| Folder transfers, text and secret transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
+| Folder transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
 | Locales other than en-GB | absent |  | one language; send.sgraph.ai has seventeen |
 | A drop folder with a brand: clients drop files and only the company opens them, with no account for the client | proposed |  | Issues__Send #119 |
 | An example of one agent giving a key to another, without pasting it | proposed |  | Issues__Send #121 |
@@ -29,9 +36,11 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs` |
+| Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`; no security review yet |
 | Open a read key: list every file of a vault, decrypt and save each; keep the key | shipped | v0.1.0 | `assets/app/open.js` |
 | A vault key in a link opens, with a warning that it is write access | shipped | v0.1.0 | `assets/app/open.js` |
 | Links made on send.sgraph.ai open here, proved against the hosted site | proposed |  | the formats are the same, held by the API's tests; no live run recorded |
+| Open a link to a file in the sender's own Google Drive, with no Google account | coming | v0.1.11 | `assets/app/open-google.js`, `tests/test_google.mjs`; switched off with the row above it in Sending |
 | Preview of images, text or markdown in the page | proposed |  | files are saved, not shown |
 
 ## A secret as a picture
@@ -42,7 +51,7 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | trial | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
 | The home page and `/send/` look at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more | trial | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs` |
 | Six drawings to choose from for a picture with a colour strip, in three sets of colours; loaded for the sender only, and the drawing of a lake stays when they do not load | trial | v0.1.7 | `assets/secret/artwork.mjs`, `tests/test_secret.mjs` |
-| More templates, sealing for one person | proposed |  | Issues__Send 167, 171 |
+| More templates, a picture for one person | proposed |  | Issues__Send 167, 171 |
 | Real and confidential secrets, after our own security review | proposed |  | Issues__Send #173 |
 
 ## Vaults
@@ -59,6 +68,9 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| Your own key, made in this browser: a link to receive, the fingerprint, a backup that is locked with six words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet |
+| A list of the people you send to, with their keys | proposed |  | Issues__Send 241 |
+| Opening here with a private key that sgit made | absent |  | its public key works as the recipient; the page takes only the backups that it made |
 | The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
 | Revoke a transfer sent from this device | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
 | Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
@@ -69,8 +81,10 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Choose the server (hosted, dev, local, custom); the access token per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
-| The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
-| A per-browser override of where the API loads from, for development | shipped | v0.1.0 | `assets/app/api.js`, localStorage `send.sgit.ai.api-base` |
+| The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
+| A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/` and `/google/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
+| The browser checks each file of the API against the hash of the release. For the modules it needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs them without the check. The files of the vault library are checked in every browser that we support | shipped | v0.1.11 | the import map in the pages, `send-vault.js` in the API, `tests/test_policy.mjs`, in Chromium only |
+| For developers: one browser can load the API from another release on our own host. A copy on this machine works only on a page that this machine serves too. Every other address is refused, and a banner shows while it is on | shipped | v0.1.0 | `assets/policy.js`, `assets/app/api.js`, `tests/test_policy.mjs` |
 | The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee | shipped | v0.1.0 | `LICENSE`, `/use/pricing/` |
 | A page written for agents: send with an access token in a header, open with no token, an example in Python | shipped | v0.1.0 | `/use/agents/` |
 | A brand in one settings file: name, logo, colours and address | proposed |  | Issues__Send #139 |
@@ -111,4 +125,4 @@ Generated from `website/data/features.json` on every build; audited 2026-10-20, 
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 3 absent, 18 proposed, 31 shipped, 4 trial.
+**Counted, not remembered:** 6 absent, 2 coming, 19 proposed, 33 shipped, 10 trial.

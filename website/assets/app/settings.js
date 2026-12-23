@@ -1,13 +1,16 @@
-/* settings.js: which SG/Send server this browser talks to, the access token for it, and which copy of the API the
+/* settings.js: which SG/Send server this browser talks to, the access key for it, and which copy of the API the
  * pages load. All of it stays in this browser. */
 import { loadApi, settings, setEndpoint, setToken, ENDPOINTS, PINNED, API_BASE_KEY } from './api.js'
-import { $, esc, status } from './ui.js'
+import { $, h, status } from './ui.js'
+
+const HERE = ['127.0.0.1', 'localhost'], local = address => { try { return HERE.includes(new URL(address).hostname) } catch (e) { return false } }
 
 const send = await loadApi()
-let cfg = settings(send)
+const cfg = settings(send)
 const el = { sel: $('#endpoint'), custom: $('#custom'), token: $('#token'), prog: $('#progress'), form: $('#settings-form'), apiBase: $('#api-base') }
-el.sel.innerHTML = ENDPOINTS.map(e => `<option value="${esc(e.endpoint)}">${esc(e.label)}</option>`).join('') + '<option value="custom">another host</option>'
-const known = ENDPOINTS.some(e => e.endpoint === cfg.endpoint)
+const offered = ENDPOINTS.filter(e => local(location.href) || !local(e.endpoint))         // the live pages may not talk to a server on this machine
+el.sel.replaceChildren(...offered.map(e => h('option', { value: e.endpoint }, e.label)), h('option', { value: 'custom' }, 'another host'))
+const known = offered.some(e => e.endpoint === cfg.endpoint)
 el.sel.value = known ? cfg.endpoint : 'custom'
 el.custom.value = known ? '' : cfg.endpoint
 el.custom.parentElement.classList.toggle('hidden', known)
@@ -17,17 +20,25 @@ $('#loaded').textContent = send.VERSION
 try { el.apiBase.value = localStorage.getItem(API_BASE_KEY) || '' } catch (e) { /* none */ }
 el.sel.addEventListener('change', () => { el.custom.parentElement.classList.toggle('hidden', el.sel.value !== 'custom'); el.token.value = (new send.Keyring().list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN }).find(t => t.endpoint === el.sel.value) || {}).value || '' })
 
-el.form.addEventListener('submit', async e => {
+const code = globalThis.SEND_CODE
+el.form.addEventListener('submit', e => {
     e.preventDefault()
-    const endpoint = (el.sel.value === 'custom' ? el.custom.value.trim() : el.sel.value).replace(/\/+$/, '')
-    try { new URL(endpoint) } catch (err) { status(el.prog, 'That is not a URL.', 'error'); return }
+    const endpoint = (el.sel.value === 'custom' ? el.custom.value.trim() : el.sel.value).replace(/\/+$/, ''), wanted = el.apiBase.value.trim()
+    let address
+    try { address = new URL(endpoint) } catch (err) { status(el.prog, 'That is not a URL.', 'error'); return }
+    if (address.protocol !== 'https:' && !(address.protocol === 'http:' && local(endpoint) && local(location.href))) { status(el.prog, 'The address of a server has to start with https://. Nothing was saved.', 'error'); return }
+    if (wanted && !code?.accept(wanted)) { status(el.prog, 'The live site runs only the released code. A copy on your own machine works when that machine serves this page too. Nothing was saved.', 'error'); el.apiBase.focus(); return }
     setEndpoint(endpoint)
     setToken(send, endpoint, el.token.value.trim())
-    try { if (el.apiBase.value.trim()) localStorage.setItem(API_BASE_KEY, el.apiBase.value.trim()); else localStorage.removeItem(API_BASE_KEY) } catch (err) { /* none */ }
-    cfg = settings(send)
+    try { if (wanted) localStorage.setItem(API_BASE_KEY, wanted); else localStorage.removeItem(API_BASE_KEY) } catch (err) { /* none */ }
+    location.hash = 'check'; location.reload()        // the page starts again, because its policy names the one server that it may talk to
+})
+if (location.hash === '#check') { history.replaceState(null, '', location.pathname); check(cfg.endpoint) }
+
+async function check(endpoint) {
     status(el.prog, 'Checking the server…')
     try {
-        const h = await new send.SendTransfers({ endpoint }).health()
-        status(el.prog, `Saved. ${new URL(endpoint).host} answers: ${esc(h.status || 'ok')}${h.version ? ', version ' + esc(h.version) : ''}. ${el.token.value.trim() ? 'The token is kept in your keys and sent only to this host, in a header.' : 'No token: you can open links but not send.'}`, 'ok')
+        const health = await new send.SendTransfers({ endpoint }).health()
+        status(el.prog, `Saved. ${new URL(endpoint).host} answers: ${health.status || 'ok'}${health.version ? ', version ' + health.version : ''}. ${cfg.token ? 'The access key is kept in your keys and sent only to this host, in a header.' : 'No access key: you can open links but not send files.'}`, 'ok')
     } catch (err) { status(el.prog, `Saved, but ${new URL(endpoint).host} did not answer /api/health: ${err.message}`, 'error') }
-})
+}

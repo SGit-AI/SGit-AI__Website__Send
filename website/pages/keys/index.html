@@ -1,11 +1,18 @@
 ---
 title: Keys
-description: The keyring on this device: vault keys, read keys, the transfers you sent and their delete secrets, and access tokens. Plaintext in this browser's storage, exportable to a password manager, never uploaded.
+description: Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
+policy: [server, keyring]
 ---
 <h1>Keys</h1>
-<p class="sg-lead">Every key this site made or was given, on this device, in this browser. This is what was missing before: a vault key that is not written down is a vault that is lost, and a key pasted into a chat is a key that is kept by someone else.</p>
-<div class="sg-warn"><strong>What this keyring is, and is not.</strong> It is one JSON document in this browser's storage, in plaintext: anyone with this device and this profile can read it, and clearing site data deletes it. It is not synced and not uploaded. For keys that matter, export the document to a password manager, or to <a href="https://secrets.sgit.ai">secrets.sgit.ai</a>'s passkey-unlocked keyring once it ships. <a href="/learn/vaults-and-keys/">Vaults and keys</a> says where each kind of key should live.</div>
-<p class="row-actions"><button id="export" class="btn secondary">Export as JSON</button> <label class="btn secondary" for="import">Import a JSON export</label><input id="import" type="file" accept="application/json" class="hidden"> <button id="clear" class="btn danger">Forget everything</button></p>
-<p id="progress" class="progress"></p>
+<p class="sg-lead">Your own key, so that people can send you something that only you can open. Below it, every other key that this browser keeps for you.</p>
+<p class="sg-warn"><strong>Beta:</strong> this has not been reviewed for security yet. Do not use it for a real secret.</p>
+<h2 id="yours">Your key</h2>
+<div id="my-key"></div>
+
+<h2 id="keyring">The keyring on this device</h2>
+<p>Every other key this site made or was given, in this browser. A vault key that is not written down is a vault that is lost, and a key pasted into a chat is a key that is kept by someone else.</p>
+<div class="sg-warn"><strong>What this keyring is, and is not.</strong> Your own key above is not in it. The keyring is one JSON document in this browser's storage, in plaintext: anyone with this device and this profile can read it, and clearing site data deletes it. It is not synced and not uploaded. For keys that matter, export the document to a password manager, or to <a href="https://secrets.sgit.ai">secrets.sgit.ai</a>'s passkey-unlocked keyring once it ships. <a href="/learn/vaults-and-keys/">Vaults and keys</a> says where each kind of key should live.</div>
 <div id="keys"></div>
+<p class="row-actions"><button id="export" class="btn secondary">Export as JSON</button> <label class="btn secondary" for="import">Import a JSON export</label><input id="import" type="file" accept="application/json" class="hidden"> <button id="clear" class="btn danger">Forget the keyring</button></p>
+<p id="progress" class="progress" role="status"></p>
 <script type="module" src="/assets/app/keys.js"></script>

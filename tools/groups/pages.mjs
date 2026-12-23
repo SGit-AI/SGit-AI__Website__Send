@@ -60,7 +60,7 @@ const EXTRA = {
     ['The link opens the file', 'The key to the file is in the link. Treat the whole link as a secret, and do not keep it in a log.'],
     ['Set an end date, not one download', 'An agent may have to try twice. A limit of one download can shut out the right reader.'],
   ].map(([a, b]) => `<li><b>${a}</b><p>${b}</p></li>`).join('')}</ol>
-<pre class="code" tabindex="0" aria-label="Example code for a page"><code>${esc(`import * as send from 'https://api.send.sgit.ai/v0.1.2/send/send-api.js'
+<pre class="code" tabindex="0" aria-label="Example code for a page"><code>${esc(`import * as send from 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
 
 const api = new send.SendTransfers({ endpoint: 'https://send.sgraph.ai', accessToken })
 const r = await api.send({ bytes, filename: 'report.pdf',

@@ -155,6 +155,15 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
             assert.equal(await page.isVisible('.nav-toggle'), width < 1000); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1000)
         }
     })
+    test('with text at 150 and 200 percent on a phone, the menu button is on the screen, and the menu opens', async () => {
+        const { page } = await visitor({ viewport: { width: 360, height: 780 } }); for (const p of ['/', '/send/', '/keys/']) for (const size of [150, 200]) {
+            await page.goto(origin + p); await page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size); const b = await page.locator('.nav-toggle').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0, `${p} ${size}`)
+            await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
+        }
+    })
+    test('the menu and the foot lead straight to sharing a secret', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/#share"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/#share"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
+    })
     test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
         const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }), box = await link.boundingBox(); assert.ok(box.y + box.height < 844)

@@ -26,8 +26,8 @@ function read(picture) {
         let got
         while (found.length < MOST && (got = readStrip(image)).status === 'ok') { found.push(got.bytes); cover(image, got.box) }
         if (found.length) return found
-        if (got.status !== 'none' || !status) status = got.status
-        if (status === 'newer') break
+        if (got.status === 'newer') { status = 'newer'; break }
+        if (!status || (status !== 'refused' && got.status !== 'none')) status = got.status      // out of time at one size stays so
     }
     if (status !== 'none') fail(CODES[status])
     return found

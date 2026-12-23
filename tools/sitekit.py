@@ -6,7 +6,9 @@ page per source with the family chrome (header, nav, footer) injected so it cann
 page, llms.txt and llms-full.txt, sitemap.xml and robots.txt. website/site.json holds the site's name, host, nav and
 footer; tools/version.json the version every page shows. Nothing is fetched at build time.
 """
+import base64
 import datetime
+import hashlib
 import html
 import sys
 import json
@@ -42,7 +44,7 @@ def parse_front_matter(text):
     return meta, text
 
 
-RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|proposed|absent)\]\])')
+RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|coming|proposed|absent)\]\])')
 RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
@@ -259,7 +261,7 @@ class Site:
         if not f.exists(): return '*No features file.*'
         data = json.loads(f.read_text(encoding='utf-8'))
         out = [f"Generated from `website/data/features.json` on every build; audited {data.get('audited', '')} against the code. "
-               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
+               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
             out.append(f"\n## {section['title']}\n")
             out.append('| Feature | Status | Since | Evidence |')
@@ -300,13 +302,14 @@ class Site:
 
     def nav_html(self, page):
         items, url = [], page['url']
+        bare = lambda h: h.removesuffix('#share')                 # the menu goes straight to the part of /secret/ that shares
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
-            hrefs = [s['href'] for s in group.get('items', [])] + [group['href']]
+            hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
             return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] == s["href"] else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] == bare(s["href"]) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -328,14 +331,38 @@ class Site:
                 ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title), ('name', 'twitter:description', desc), ('name', 'twitter:image', c['host'] + p['image']), ('name', 'twitter:image:alt', p['alt'])]
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
-    def policy(self):
-        """The strict policy, for a page with `strict: yes` in its front matter. First in the head, before any script. Scripts
-        come from this site and from the pinned release of the API, and from nowhere else; the page can make no request with
-        fetch, and no string can become markup."""
-        pin = json.loads((self.root / 'tools' / 'api.json').read_text(encoding='utf-8'))
-        rules = ["default-src 'none'", f"script-src 'self' {pin['host']}/{pin['release']}/", "style-src 'self'", "img-src 'self'",
-                 "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"]
-        return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n<meta name="referrer" content="no-referrer">\n'
+    # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
+    HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
+             'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
+             'vault-files':   'https://*.amazonaws.com'}          # a Send server hands out addresses there for the large files of a vault
+
+    def policy(self, page):
+        """The policy of a page, first in the head, before any script. No inline script or style, and no string can become markup.
+
+        `strict: yes`     scripts from this site and from the pinned release; the page can make no request with fetch.
+        `policy: [...]`   an app page. With `server` in the list it loads the API and talks to the Send server that is chosen
+                          in Settings. That can be any https address, so this policy has to allow all of them, and
+                          assets/policy.js adds a second one that names the server of this browser and the release it runs."""
+        strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
+        if not strict and hosts is None: return ''
+        read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
+        pin, server = read('api.json'), 'server' in (hosts or [])
+        release = f"{pin['host']}/{pin['release']}/"
+        scripts, extra = ["'self'"], ''
+        if strict or server or page['meta'].get('api') == 'yes': scripts.append(release)
+        if server or page['meta'].get('api') == 'yes':            # the browser checks every module of the API against its hash, static or dynamic
+            hashes = {release + f: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for f, e in read('api-manifest.json')['entries'].items() if f.endswith(('.js', '.mjs')) and not f.startswith('tests/')}
+            table = json.dumps({'integrity': hashes}, separators=(',', ':'))
+            scripts.append("'sha256-" + base64.b64encode(hashlib.sha256(table.encode()).digest()).decode() + "'")
+            extra = f'<script type="importmap">{table}</script>\n'
+        if server:
+            default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
+            keyring = ' data-keyring' if 'keyring' in hosts else ''
+            extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else []) + [
+                 "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
+        referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
+        return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 
     def chrome(self, page, body_html, headings):
         c, v = self.cfg, self.version
@@ -359,7 +386,8 @@ class Site:
         if len(hs) >= 3 and page['url'] != '/':
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
-        policy = self.policy() if page['meta'].get('strict') == 'yes' else ''
+        policy = self.policy(page)
+        first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
@@ -368,7 +396,7 @@ class Site:
 <html lang="en-GB"{' class="product"' if product else ''}>
 <head>
 <meta charset="utf-8">
-{policy}<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">

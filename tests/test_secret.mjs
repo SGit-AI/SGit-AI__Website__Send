@@ -32,6 +32,8 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const WAIT = 60000                                       // a limit for a test that hangs, not a measure
 const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
+/** The shape of a secret for one person, with invented bytes: whole, and nobody has a key for it. */
+const FOR_ONE = (() => { const b = Uint8Array.from({ length: 580 }, (_, i) => i * 37 + 11 & 255); b.set([0x13, 0, 0, 0, 0]); b.set(checksum(b.subarray(0, -2)), 578); return toText(b) })()
 const PAGE = 'https://send.sgit.ai/secret/'               // what the card and the message say
 let server, base, home, browser, patient
 
@@ -375,7 +377,7 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
             return Buffer.from(await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind: KINDS[0] }); return c.toDataURL().split(',')[1] }, [...c]), 'base64')
         }
         await page.goto(base)
-        for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[0] = 0x13 }, 'unknown', /one person's key/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
+        for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
         await choose(page, await draw(b => { b[30] ^= 1 })); await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); assert.match(await page.innerText('#ask-error'), /did not open[\s\S]*ask for a new picture/)
         assert.ok(words)
     })
@@ -399,6 +401,41 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
         const slow = await visitor(); await slow.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('milliseconds: 2000', 'milliseconds: -1') }))
         await slow.page.goto(base); await choose(slow.page, png); await slow.page.waitForSelector('#open-error p'); assert.match(await slow.page.innerText('#open-error'), /took too long[\s\S]*screenshot of only the card/)
         assert.ok(context)
+    })
+    test('out of time is what it says, also when the QR reader sees corners or a QR code, or another size is damaged', async () => {
+        // The drawing on a card follows the random bytes of the secret, and about 1 in 6 has marks that look like two corners
+        // of a QR code. Here the corners are drawn on purpose, so the picture is the same at every run and on every machine.
+        const m = modules('https://example.com/#menu'), foreign = []; for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.dark(r, c)) foreign.push([r, c])
+        const { page } = await visitor(), slow = await visitor(), strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
+        await slow.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('milliseconds: 2000', 'milliseconds: -1') }))
+        await page.goto(base); await slow.page.goto(base)
+        /** A card with a hole in its strip, and on a white band: so many corners, or a QR code that is not ours. */
+        const card = async ({ corners = 0, dots = [], size = 1 }) => Buffer.from(await page.evaluate(async ({ corners, dots, size }) => {
+            const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'), k = c.getContext('2d')
+            await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from({ length: 150 }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), kind: KINDS[0] })
+            k.fillStyle = '#fff'; k.fillRect(0, 100, 1080, 440); k.fillRect(1080 * .3, 1350 * .62, 1080 * .4, 1350 * .35)
+            for (let i = 0; i < corners; i++) for (const [colour, inset] of [['#000', 0], ['#fff', 10], ['#000', 20]]) { k.fillStyle = colour; k.fillRect(60 + i * 200 + inset, 200 + inset, 70 - 2 * inset, 70 - 2 * inset) }
+            k.fillStyle = '#000'; for (const [r, q] of dots) k.fillRect(300 + q * 8, 150 + r * 8, 8, 8)
+            const out = document.createElement('canvas'); out.width = 1080 * size; out.height = 1350 * size; out.getContext('2d').drawImage(c, 0, 0, out.width, out.height); return out.toDataURL().split(',')[1]
+        }, { corners, dots, size }), 'base64')
+        for (const [name, what, patiently] of [['two corners', { corners: 2 }, /could not read it/], ['five corners', { corners: 5 }, /more than one code/], ['a QR code that is not ours', { dots: foreign }, /could not read it/]]) {
+            const png = await card(what)
+            for (const [p, want] of [[page, patiently], [slow.page, /took too long[\s\S]*screenshot of only the card/]]) {
+                await p.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); await choose(p, png); await p.waitForSelector('#open-error p'); assert.match(await p.innerText('#open-error'), want, name)
+            }
+        }
+        // The strip is looked for at two sizes. Which of the two runs out of time makes no difference.
+        const large = (await card({ size: 2 })).toString('base64'), codes = await page.evaluate(async b64 => {
+            const { default: kind } = await import('/assets/secret/kinds/strip.mjs'), { LIMITS } = await import('/assets/secret/strip.mjs'), { loadPicture } = await import('/assets/secret/picture.mjs')
+            const picture = await loadPicture(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), out = []
+            for (const turns of [[600000, 600000], [-1, 600000], [600000, -1]]) {
+                Object.defineProperty(LIMITS, 'milliseconds', { configurable: true, get: () => turns.shift() })
+                try { out.push((await kind.read(picture)).length) } catch (e) { out.push(e.code) }
+                out.push(turns.length)
+            }
+            return out
+        }, large)
+        assert.deepEqual(codes, ['EDAMAGED', 0, 'ESLOW', 0, 'ESLOW', 0])
     })
 })
 describe('the page: what it says, refuses and forgets, and old links', { concurrency: 6, skip: skip('pages') }, () => {
@@ -482,9 +519,20 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     })
     test('newer versions and other types are refused with what to do', async () => {
         const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), link = base + '#' + toText(b)
-        for (const [change, say] of [[b => { b[0] = 0x22 }, /another version of Send/], [b => { b[0] = 0x19 }, /another version of Send/], [b => { b[0] = 0x13 }, /one person's key/], [b => { b[4] = 1 }, /how often it opens/]]) {
+        for (const [change, say] of [[b => { b[0] = 0x22 }, /another version of Send/], [b => { b[0] = 0x19 }, /another version of Send/], [b => { b[4] = 1 }, /how often it opens/]]) {
             await page.goto('about:blank'); await page.goto(forge(link, change)); await on(page, 'unknown'); assert.match(await page.innerText('#unknown'), say)
         }
+    })
+    test('a secret for one person is not opened here: the page says so, and sends it on to /open/, still locked', async () => {
+        const v = await visitor(), { page } = v
+        for (const way of ['link', 'pasted']) {
+            await page.goto('about:blank'); await page.goto(way === 'link' ? base + '#' + FOR_ONE : base)
+            if (way === 'pasted') { await page.click('#have-one'); await page.fill('#pasted', `For you: ${FOR_ONE}`); await page.click('#paste-form button') }
+            await on(page, 'person'); assert.match(await page.innerText('#person'), /only with that person's key[\s\S]*Nothing was opened/)
+            assert.equal(await page.getAttribute('#person-link', 'href'), '/open/#' + FOR_ONE); assert.ok(!page.url().includes('#'))
+        }
+        assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
+        await page.click('#person-link'); await page.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(page.url(), home + 'open/#' + FOR_ONE)
     })
     test('leaving the page clears it, and coming back shows nothing', async () => {
         const { page } = await visitor(), { words } = await makePicture(page, { off: true }), { link } = await makeLink(page, { off: true })
@@ -615,7 +663,7 @@ for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorSche
             const off = await makePicture(page, { off: true, qr: true }); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-open.png'), off.png); await look('B-send'); await page.click('#open-done'); await look('B-done'); await fresh(base); await choose(page, off.png); await on(page, 'ask'); await look('C-ask')
             await fresh(forge(link, b => { b[1] = 1 })); await on(page, 'ended'); await look('W2-ended')
             await fresh(link.slice(0, -5)); await on(page, 'paste'); await look('W3-damaged')
-            await fresh(forge(link, b => { b[0] = 0x13 })); await on(page, 'unknown'); await look('W4-unknown')
+            await fresh(forge(link, b => { b[0] = 0x22 })); await on(page, 'unknown'); await look('W4-unknown'); await fresh(base + '#' + FOR_ONE); await on(page, 'person'); await look('W5-person')
             await fresh(base); await page.click('#have-one'); await look('paste')
         })
 })

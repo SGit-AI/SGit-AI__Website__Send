@@ -15,6 +15,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
  10. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
+import base64
+import hashlib
 import html
 import json
 import re
@@ -158,10 +160,24 @@ class Gate:
             text = page.read_text(encoding='utf-8')
             if 'http-equiv="Content-Security-Policy"' not in text: continue
             rel = page.relative_to(WWW)
-            if f"script-src 'self' {prefix};" not in text: self.fail(f'{rel}: the policy does not name the pinned release')
+            policy = html.unescape(re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text).group(1))
+            rule = {r.split()[0]: r.split()[1:] for r in policy.split('; ')}
+            allowed = {"'self'", prefix, pin['host'] + '/'}
+            table = re.search(r'<script type="importmap">(.*?)</script>', text)
+            if table:
+                allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'")
+                want = {prefix + p: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for p, e in manifest['entries'].items() if p.endswith(('.js', '.mjs')) and not p.startswith('tests/')}
+                if json.loads(table.group(1)) != {'integrity': want}: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
+                if text.index('type="importmap"') > text.index('src='): self.fail(f'{rel}: a script loads before the hashes of the API')
+            elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
+            if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
+            if rule['default-src'] != ["'none'"] or rule.get('connect-src', ['https:']) != ['https:'] or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
-            if re.search(r'<script(?![^>]*\bsrc=)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        if 'http-equiv="Content-Security-Policy"' not in (WWW / 'secret' / 'index.html').read_text(encoding='utf-8'): self.fail('secret/index.html: no policy')
+            if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
+        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google'):
+            if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):
         print('== the storyboard kit pin: tools/storyboards-api.json')
