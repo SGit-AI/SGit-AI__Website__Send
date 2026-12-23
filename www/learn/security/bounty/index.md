@@ -64,9 +64,7 @@ Three made-up agents to try things on. Their private keys are public on purpose,
 
 Never send us a real password, a private key or somebody's file.
 
-**Better: lock the details, with Send.** On [Contacts](/contacts/#ready), add **The Send security agent** and press "Send something". Write the details as a secret, and choose "no end date" under "More choices". Then put the locked text or the picture in your email. We give it to that agent, and only its key opens it.
-
-There is room for 1,500 bytes, about 250 words. The key ends when the agent's session ends. If it is gone by then, we ask you to lock the details again. And if what you broke is the lock itself, write only that, and we ask you for the rest.
+Should the details not travel in an email? Then write only that you found something, and we agree with you on another way.
 
 The same address takes reports of bad content that somebody sent through Send.
 

@@ -1,5 +1,5 @@
 /* test_bounty.mjs: the bug bounty page, who found what, and /.well-known/security.txt (issue 318). The list is what the data says,
- * the way to lock the details for the security agent works as the page tells it, and the gate stops a security.txt that is wrong or
+ * the page promises no way that nobody reads, and the gate stops a security.txt that is wrong or
  * near its end. Nothing here is sent to anybody.
  *
  *   node --test tests/test_bounty.mjs
@@ -11,7 +11,7 @@ import { execFileSync, spawnSync } from 'node:child_process'
 import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, visitor, says, look, go, lockSecret, send, origin } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, visitor, says, look, go, origin } from './browser.mjs'
 
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8')), BOUNTY = '/learn/security/bounty/', FOUND = '/learn/security/found/', TXT = '/.well-known/security.txt'
 const data = await json('website/data/findings.json'), who = Object.fromEntries(data.finders.map(f => [f.id, f])), skip = !!process.env.PART && process.env.PART !== 'bounty'
@@ -43,7 +43,7 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
     })
     test('the page with the invitation: where to look, one address, no money, and no promise that nobody made', async () => {
         const v = await visitor(), { page } = v; await go(page, BOUNTY); const text = (await page.innerText('main')).replace(/\s+/g, ' '), links = await page.$$eval('main a', a => a.map(x => x.getAttribute('href')))
-        for (const to of ['https://github.com/SGit-AI/SGit-AI__Website__Send', 'https://github.com/SGit-AI/SGit-AI__Website__Send__API', 'https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md', '/test-agents/', '/contacts/#ready', FOUND, TXT]) assert.ok(links.includes(to), to)
+        for (const to of ['https://github.com/SGit-AI/SGit-AI__Website__Send', 'https://github.com/SGit-AI/SGit-AI__Website__Send__API', 'https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md', '/test-agents/', FOUND, TXT]) assert.ok(links.includes(to), to)
         const mail = links.filter(l => l.startsWith('mailto:')); assert.ok(mail.length); for (const m of mail) assert.equal(decodeURIComponent(m), 'mailto:agent@riskmandate.ai?subject=Security of send.sgit.ai')
         for (const a of await page.locator('main a[href^="mailto:"]').allInnerTexts()) assert.equal(a, 'Contact us')
         assert.match(text, /There is no money in it today\./); assert.match(text, /The same address takes reports of bad content that somebody sent through Send\./); assert.match(text, /Beta: no outside security review yet\./)
@@ -60,14 +60,8 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
         const { page } = await visitor(); for (const [from, at] of [['/learn/security/', 'main'], ['/', 'footer'], ['/admin/', 'main']]) { await go(page, from); await page.locator(`${at} a[href="${BOUNTY}"]`).first().click(); await page.waitForURL('**' + BOUNTY) }
         await page.locator('main a[href="' + FOUND + '"]').first().click(); await page.waitForURL('**' + FOUND); await page.locator('.b-empty a').click(); await page.waitForURL('**' + BOUNTY)
     })
-    test('the details can be locked for our security agent, just as the page says', async () => {
-        const v = await visitor(), { page } = v; await go(page, BOUNTY); const words = await page.innerText('#lock'), agent = (await json('website/data/people.json')).people.find(p => p.id === 'send-security')
-        for (const w of [agent.name, 'Send something', 'no end date', 'More choices', 'locked text', '1,500 bytes']) assert.ok(words.includes(w), w)
-        await page.click('#lock a'); await page.waitForURL('**/contacts/#ready'); const card = page.locator(`[data-ready="${agent.fingerprint}"]`); await card.getByRole('button', { name: 'Add to my contacts' }).click({ timeout: WAIT }); await card.getByRole('button', { name: 'Send something' }).click({ timeout: WAIT })
-        await page.waitForURL('**/send/'); await says(page, '#their-key-says', /The Send security agent/); await page.locator('summary', { hasText: 'More choices' }).click(); await page.check('input[name=what][value=secret]'); await page.selectOption('#secret-days', { label: 'no end date' })
-        const locked = await lockSecret(page, 'A made-up weakness: the teapot is purple.'), secret = send.secret.fromText(locked); assert.match(locked, /^s\./)
-        await assert.rejects(async () => send.secret.open(secret, { privateKey: (await crypto.subtle.generateKey({ name: 'RSA-OAEP', modulusLength: 4096, publicExponent: new Uint8Array([1, 0, 1]), hash: 'SHA-256' }, false, ['decrypt'])).privateKey }))
-        const other = await visitor(); await go(other.page, '/open/#' + locked); await other.page.waitForSelector('#no-key', { timeout: WAIT }); assert.match(await other.page.innerText('#no-key'), new RegExp(agent.fingerprint)); assert.ok(!v.sent.some(r => r.includes('teapot')))
+    test('the page does not promise that an agent opens what is locked for it: none has shown that it can', async () => {
+        const { page } = await visitor(); await go(page, BOUNTY); assert.doesNotMatch(await page.innerText('main'), /security agent[^.]*open|locked? the details|give it to that agent/i); assert.match(await page.innerText('main'), /agree with you on another way/)
     })
     test('security.txt is served as it is written, and the gate takes it', async () => {
         const { page } = await visitor(), r = await page.goto(origin + TXT); assert.equal(r.status(), 200); assert.match(r.headers()['content-type'], /^text\/plain/); const text = await r.text(); assert.equal(text, await readFile(path.join(ROOT, 'website/static', TXT), 'utf8'))
