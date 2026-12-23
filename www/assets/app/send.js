@@ -7,8 +7,8 @@
  *   data-what="secret"  data-who="person"  data-to="to.…"  data-text="..."     what is chosen, for whom, and what stands in the box
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
-import { loadApi, settings, openUrl } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, helpLink, fileDrop, qrOf } from './ui.js'
+import { loadApi, settings, openUrl, canBeKey } from './api.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
@@ -31,6 +31,7 @@ const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=w
 let files = []
 let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
 let busy = false
+let begun = false          // did the server take something of this sending already?
 /** The page that opens it: for the picture, the message and the screen. The strict page opens what needs no key. A person's key is kept by the
  *  other pages of this site, so that one opens there. Always the real address, also in a test, and never with anything after it. */
 const PAGE = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
@@ -104,13 +105,15 @@ function draw() {
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     for (const x of $$('[data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
     el.go.textContent = secret ? 'Lock it and make the picture' : 'Lock and send'
-    el.go.disabled = busy || (!secret && (!files.length || wrong))
+    const noKey = secret || drive ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
+    el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!cfg.token)
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : 'Under 4 MB for each file. Several files go into a vault.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = secret ? `It goes to no server. Our page opens it ${ends}.` : drive ? 'It goes to your own Google Drive, until you remove it.' : vault.checked ? 'It goes into a vault, until you delete that.' : `The link works ${ends}.`
+    $('#goes').textContent = secret ? `It goes to no server. Our page opens it ${ends}.` : drive ? 'It goes to your own Google Drive, until you remove it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}.`
+    if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; draw() }))
 $('#try-secret').addEventListener('click', () => { $('input[name=what][value=secret]').checked = true; draw(); el.secret.focus() })
@@ -133,7 +136,7 @@ el.secret.addEventListener('input', count)
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
     if (busy || el.go.disabled || !secretFits()) return
-    busy = true; draw(); newBadges()
+    busy = true; begun = false; draw(); newBadges()
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
@@ -155,7 +158,8 @@ el.form.addEventListener('submit', async e => {
         who.clear()
         if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
-        if (!err.shown) failed(el.prog, err)
+        const ours = what() === 'file' && !google.radio.checked        // Google has words of its own
+        if (!err.shown) failed(el.prog, err, ours && noAnswer(err) ? `No connection to the server. ${begun ? 'The sending was not finished, so there is no link.' : 'Nothing was sent.'} Try again.` : undefined)
     } finally { busy = false; draw() }
 })
 
@@ -215,7 +219,7 @@ async function sendTransfer(file, how, hand) {
     const api = new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: cfg.token })
     const days = Number($('#expires').value)
     const labels = { encrypt: 'Locking the file and its name in this browser', key: 'Locking the key', create: 'Asking the server for a transfer id', upload: 'Uploading ciphertext', complete: 'Finishing' }
-    const onProgress = step => status(el.prog, labels[step] + '…')
+    const onProgress = step => { begun ||= step === 'upload'; status(el.prog, labels[step] + '…') }
     const locked = await lockFile(send, file, how, { onProgress })
     const r = await api.store({
         payload: locked.payload, fileSizeBytes: locked.size,
@@ -240,6 +244,7 @@ async function sendVault(picked) {
         label = $('#vault-name').value.trim() || `Vault ${new Date().toISOString().slice(0, 10)}`
         status(el.prog, 'Creating the vault: deriving keys (about a second) and writing the first commit…')
         ;({ vault, vaultKey, readKey } = await send.vault.createVault(sg, { name: label }))
+        begun = true
         cfg.ring.add({ kind: send.KEYRING_KINDS.VAULT_KEY, label, value: vaultKey, vaultId: vault.vaultId, endpoint: cfg.endpoint })
         cfg.ring.add({ kind: send.KEYRING_KINDS.READ_KEY, label: `${label} (read)`, value: readKey, vaultId: vault.vaultId, endpoint: cfg.endpoint })
     } else {
@@ -249,6 +254,7 @@ async function sendVault(picked) {
         vault = await send.vault.openVault(sg, entry.value)
         vaultKey = entry.value
         readKey = await send.vault.readKeyOf(vault)
+        begun = true
     }
     status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)
     const w = await writeAll(send, vault, picked)
@@ -313,6 +319,9 @@ async function arrive() {
     tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s link to receive. What you send now can be opened only by them.' : 'This link to receive is damaged or incomplete. Ask the person to send the whole link again.')
 }
 addEventListener('hashchange', arrive)
+/** The access key can come while this page is open: in another tab, or in Settings and back again. */
+const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; draw() } }
+addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
 addEventListener('pagehide', () => { el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren() })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
 if (job.what) $(`input[name=what][value=${job.what}]`).checked = true

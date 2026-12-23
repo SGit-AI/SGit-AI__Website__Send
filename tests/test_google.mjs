@@ -166,7 +166,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); assert.match(link, /#g\.[\w-]+$/); const key = await a.page.innerText('#key-apart'); assert.match(key, /^[\w-]{43}$/)
         await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.click('#get'); await says(b.page, '#progress', /paste the key first/)
-        await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /the key does not open this file/)
+        await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /This key does not open the file/)
         await b.page.fill('#key', key); const [d] = await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); assert.ok((await readFile(await d.path())).equals(file.buffer))
         await a.page.click('#take-back'); await says(a.page, '#result', /does not open any more. The locked file is in the bin/); const [f] = g.files.values(); assert.ok(f.trashed && !f.permissions.some(p => p.type === 'anyone'))
         const order = g.log.filter(r => ['DELETE', 'PATCH'].includes(r.method)).map(r => r.method); assert.deepEqual(order, ['DELETE', 'PATCH'], 'the sharing stops first')

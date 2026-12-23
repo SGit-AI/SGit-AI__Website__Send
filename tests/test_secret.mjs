@@ -749,7 +749,9 @@ for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorSche
 
 describe('/send/: a file is there at once, and one picture is looked at beside that', { concurrency: 4, skip: skip('send') }, () => {
     const said = page => page.innerText('#picture')
-    const start = async options => { const v = await visitor(options); await v.page.goto(home + 'send/'); await v.page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0, null, { timeout: WAIT }); return v }
+    /** With an access key, made up: without one the button stays off, whatever file is there (issue 293). */
+    const withKey = () => ({ cookies: [], origins: [{ origin: new URL(base).origin, localStorage: [{ name: 'send.sgit.ai.keyring.v1', value: JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: 'made-up', endpoint: 'https://send.sgraph.ai' }] }) }] }] })
+    const start = async options => { const v = await visitor({ storageState: withKey(), ...options }); await v.page.goto(home + 'send/'); await v.page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0, null, { timeout: WAIT }); return v }
     const listed = page => page.locator('#picked:not(.hidden) li').allInnerTexts()
     const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
     /** Nothing but plain GETs for files, and the picture is in none of them and in no storage. */

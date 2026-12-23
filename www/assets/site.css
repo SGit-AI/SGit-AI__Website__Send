@@ -255,6 +255,7 @@ details > summary + * { margin-top: var(--sg-sp-3); }
 .give-picture { background: var(--sg-bg-surface); border: 2px dashed var(--sg-control-border); border-radius: var(--sg-radius); display: grid; gap: var(--sg-sp-3); padding: var(--sg-sp-4); }
 .give-picture p { margin: 0; }
 .counted { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-3); justify-content: space-between; }
+.error .code { font-family: var(--sg-font-mono); font-size: var(--sg-fs-xs); font-weight: 400; }
 .counted .error { background: none; border: 0; color: var(--sg-danger); padding: 0; }
 .hand-out > div > * { margin: 0 0 var(--sg-sp-3); }
 .hand-out .as-picture canvas { max-width: min(100%, 300px); width: 100%; }

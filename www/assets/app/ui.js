@@ -47,26 +47,45 @@ export function status(el, text, kind = '') {
 /** Errors about a secret or a person's key say what to do in plain words already, so they are shown as they are. */
 const WORDED = new Set(['EDAMAGED', 'EVERSION', 'ETYPE', 'ESERVER', 'EENDED', 'EPERSON', 'EPASSPHRASE', 'EOPEN', 'ECONTENT', 'EMARK', 'EDATE', 'ERECIPIENT', 'ENOKEY', 'EPRIVATE', 'EKEYTYPE', 'EFINGERPRINT', 'ESTORE'])
 
-export function errorText(e) {
-    if (e && WORDED.has(e.code)) return e.message
-    const code = e && e.code ? `${e.code}: ` : ''
-    const hints = { EAUTH: 'the access key is missing or wrong; set one in Settings', EGONE: 'this transfer has expired or its downloads are spent', ENOTFOUND: 'no such transfer; it may have been deleted',
-                    EDECRYPT: 'the key does not open this file', EKEY: 'this link carries no key; paste the key that travelled separately', ENETWORK: 'the server could not be reached; check the endpoint in Settings',
-                    ETOOLARGE: 'this release sends files under 4 MB', ENOCRYPTO: 'this page needs https or localhost', EEDGE: 'the edge answered with an HTML page; try again or check the endpoint' }
-    return code + (hints[e && e.code] || (e && e.message) || String(e))
+/** All other errors: a sentence for the person. The code stands after it, small, because /learn/problems/ and agents look for it. */
+const SENTENCE = {
+    EAUTH: 'The access key is missing or wrong. Put the right one in Settings.',
+    EGONE: 'This link has ended, or it was downloaded as often as it may be.',
+    ENOTFOUND: 'The server does not have this file. The link has a mistake in it, or somebody stopped it.',
+    EDECRYPT: 'This key does not open the file.',
+    EKEY: 'This link has no key in it. Paste the key that you got apart from it.',
+    ENETWORK: 'The server could not be reached. Look if your internet works, and try again.',
+    ETOOLARGE: 'A file has to be under 4 MB.',
+    ENOCRYPTO: 'This page works only when its address starts with https://.',
+    EEDGE: 'We got no answer from the server, but from something in front of it. Try again in a minute.',
+    EFORBIDDEN: 'The server did not allow this.',
+    EHTTP: 'The server could not do this. Try again in a minute.',
 }
+/** No answer has another wording in each of three browsers, and the vault library passes it on as it is. */
+const NO_ANSWER = /failed to fetch|networkerror|load failed/i
+/** The code of an error. A key that no header can carry never leaves the browser, so that is about the key and not about the connection. */
+const codeOf = e => e?.code === 'ENETWORK' && e.detail?.code === 'EAUTH' ? 'EAUTH' : e?.code || (NO_ANSWER.test(e?.message) ? 'ENETWORK' : / failed \(401\)/.test(e?.message) ? 'EAUTH' : '')
+const sentenceOf = e => SENTENCE[codeOf(e)] || e?.message || String(e)
+const codeAfter = e => WORDED.has(e?.code) || !codeOf(e) ? '' : codeOf(e) + (codeOf(e) === 'EHTTP' && e.status ? ` ${e.status}` : '')
+
+/** The sentence, and its code after it, as one text. */
+export const errorText = e => WORDED.has(e?.code) ? e.message : [sentenceOf(e), codeAfter(e)].filter(Boolean).join(' ')
 
 /** Where /learn/problems/ says more. The words on that page are the ones that people see here: change both together. */
 const HELP = { EAUTH: 'access-key', EGONE: 'ended', ENOTFOUND: 'ended', EENDED: 'ended', EDECRYPT: 'key', EKEY: 'key', EDAMAGED: 'full-link', ENETWORK: 'connection', ETOOLARGE: 'too-large' }
 /** A link to one problem on that page, in a new tab, because what stands on this page would be lost. */
 export const helpLink = where => h('a', { class: 'help', href: `/learn/problems/#${where}`, target: '_blank', rel: 'noopener' }, 'What you can do')
 
-/** An error on the page, with the link when there is something to read about it. */
-export function failed(el, e) {
-    status(el, errorText(e), 'error')
-    const where = HELP[e?.code] || (/failed to fetch|networkerror|load failed/i.test(e?.message) && 'connection')      // three browsers, three wordings
-    if (el && where) el.append(' ', helpLink(where))
+/** An error on the page, with the link when there is something to read about it. text: a sentence that fits better here. The code stays. */
+export function failed(el, e, text = WORDED.has(e?.code) ? e.message : sentenceOf(e)) {
+    status(el, text, 'error')
+    if (!el) return
+    const code = codeAfter(e), where = HELP[codeOf(e)]
+    if (code) el.append(' ', h('small', { class: 'code' }, code))
+    if (where) el.append(' ', helpLink(where))
 }
+/** Did the server give no answer at all? */
+export const noAnswer = e => codeOf(e) === 'ENETWORK'
 
 export function fileDrop(zone, input, onFiles) {
     zone.addEventListener('click', () => input.click())

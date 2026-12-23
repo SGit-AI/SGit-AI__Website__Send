@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26",
   "sections": [
     {
       "title": "Sending",
@@ -148,10 +148,10 @@
       "title": "Opening",
       "features": [
         {
-          "feature": "Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope",
+          "feature": "Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/open.js`, `tests/test_app.mjs`"
+          "evidence": "`assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs`"
         },
         {
           "feature": "Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
@@ -344,7 +344,7 @@
           "evidence": "a message does not say who made it, and the page that opens a secret keeps nothing, so no page can honestly know it"
         },
         {
-          "feature": "Revoke a transfer sent from this device",
+          "feature": "Revoke a transfer sent from this device; it is marked as stopped in the list",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/keys.js`, the delete secret kept with the entry"
@@ -446,10 +446,10 @@
       "title": "Settings and the code",
       "features": [
         {
-          "feature": "Choose the server (hosted, dev, local, custom); the access key per server; a health check",
+          "feature": "Choose the server (hosted, dev, local, custom); the access key per server; after a press, a health check, and whether the server accepts the access key, which does not count a use",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/settings.js`",
+          "evidence": "`assets/app/settings.js`, `tests/test_problems.mjs` against the server in memory; on dev.send.sgraph.ai the answer to a key that works was tried on 23 December 2026, and the answer to a wrong one was not",
           "id": "own-server"
         },
         {

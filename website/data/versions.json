@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.26",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "when something goes wrong, the pages say the right thing, and one link does not disturb the next",
+      "notes": "Two pieces of work on what goes wrong. First, cl-2.send.conductor (account B) read the part of the code that opens links, for our daily look at quality (issue 314), and repaired it. A link that you paste on /open/ is asked for once, and not twice. A vault or a file that is slow says nothing any more about the link that you open after it. A secret that is open leaves the memory of the page when you open the next link, and when you leave. And four things were tidied, with nothing to see. We fitted that work to the pages of today. Second, nine small faults that we found while we wrote the page When something goes wrong (issue 293). A link to a file that ended, was used up or was stopped says so at once, and has no button. Without an access key you cannot press \"Lock and send\", and the reason stands beside the button. Settings asks the server about your access key when you press \"Save and check\", and says if it works, if it does not, or if the server could not be asked. That does not use up the key. A key with a letter that cannot be right is not saved. Without a connection the page says so in words, and whether something was sent. In your keys you copy the link of a file, and a link that you stopped is marked. For a vault the page says what is true: it has no end date, and our pages cannot delete one yet. And each error is a sentence first. Its code, such as EGONE, stands after it, small. The help page has the new words."
+    },
+    {
       "version": "v0.1.25",
       "date": "2026-12-23",
       "kind": "feature",

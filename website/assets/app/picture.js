@@ -1,9 +1,11 @@
-/* picture.js: one picture that is given to the home page or to /send/ is looked at first (issues 209 and 222).
+/* picture.js: what is in a picture that somebody gives to one of our pages (issues 209 and 222).
  *
- * Nothing is uploaded and nothing is kept here: the picture is read in this browser. When it is one of ours the person
- * goes on to /secret/, and gives the picture once more there. /send/ keeps keys in the browser, and talks to servers,
- * so these pages open no secret, and hand nothing over: what kind of picture it is, is all that they take from the reader. The
+ * Nothing is uploaded and nothing is kept here: the picture is read in this browser. The home page and /send/ only want to know
+ * what kind of picture it is, with look and glance. They open no secret and hand nothing over: the person goes on to the page
+ * that opens it, and gives the picture once more there. /open/, and the pages that take a key, read the bytes with inPicture. The
  * one exception is a public key, which is not secret. A private key in a picture is dropped here, and nobody gets it. */
+import { h, button, row } from './ui.js'
+
 const IMAGE = /\.(png|jpe?g|webp|gif|heic|heif|avif|svg|tiff?|bmp)$/i
 export const isPicture = file => file.type ? file.type.startsWith('image/') : IMAGE.test(file.name || '')
 
@@ -23,8 +25,7 @@ const UNSURE = {
  *  or { ours: false, text } with a sentence for the person. It never throws. */
 export async function look(file) {
     try {
-        const { kind, text, bytes } = await inPicture(file)
-        return kind === 'public-key' ? { ours: true, kind, key: text } : { ours: true, kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
+        return { ours: true, ...kindOf(await inPicture(file)) }
     } catch (e) {
         return { ours: false, text: unread(e) }
     }
@@ -32,10 +33,11 @@ export async function look(file) {
 /** The same for a photo that somebody only wants to send: a short look at a small copy, and null unless one of ours was really read. */
 export async function glance(file) {
     try {
-        const { kind, text, bytes } = await inPicture(file, { brief: true })
-        return kind === 'public-key' ? { kind, key: text } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
+        return kindOf(await inPicture(file, { brief: true }))
     } catch { return null }
 }
+/** All that these two take from the reader. The low half of the first byte of a secret says how it opens, and 3 is for one person. */
+const kindOf = ({ kind, text, bytes }) => kind === 'public-key' ? { kind, key: text } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
 /** Why nothing was read, for the person. nothing: what we looked for. */
 export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 
@@ -55,15 +57,4 @@ const OURS = 'This is one of our pictures, with a secret in it. It opens on a pa
 const TO_SECRET = ['Go to the page that opens it', () => { location.href = '/secret/#again' }]
 
 /** Asks in `box` what to do with a picture. actions: [label, what to do]. The first is the main button. */
-export function ask(box, text, actions) {
-    const p = document.createElement('p'), row = document.createElement('p')
-    p.textContent = text
-    row.className = 'row-actions'
-    actions.forEach(([label, act], i) => {
-        const b = document.createElement('button')
-        b.type = 'button'; b.className = i ? 'btn secondary' : 'btn'; b.textContent = label
-        b.addEventListener('click', act)
-        row.append(b)
-    })
-    box.replaceChildren(p, ...(actions.length ? [row] : []))
-}
+export const ask = (box, text, actions) => box.replaceChildren(h('p', {}, text), ...(actions.length ? [row(...actions.map(([label, act], i) => button(label, act, i ? 'secondary' : '')))] : []))
