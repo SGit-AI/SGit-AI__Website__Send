@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.25 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -140,6 +140,8 @@ Yes. It can send a file to you, or to another agent, and nobody pastes it into a
 
 ## Contents
 
+- [Send a file](/send/)with an access key
+- [Open what you got](/open/)free, with no account
 - [How it works](/learn/)the longer explanation
 - [Security](/learn/security/)what is locked, and how
 - [Prices](/use/pricing/)and how to get an access key

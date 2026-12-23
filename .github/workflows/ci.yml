@@ -121,6 +121,8 @@ jobs:
           - { file: tools, part: keys }
           - { file: tools, part: look }
           - { file: pictures, part: ways }
+          - { file: pictures, part: cards }
+          - { file: pictures, part: pass }
           - { file: pictures, part: looks }
           - { file: cases, part: jobs }
           - { file: cases, part: looks }

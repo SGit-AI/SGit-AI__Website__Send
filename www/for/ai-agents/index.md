@@ -2,7 +2,7 @@
 
 > Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.25 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

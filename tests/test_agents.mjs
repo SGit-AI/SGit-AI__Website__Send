@@ -45,10 +45,10 @@ after(async () => { await end(); await rm(folder, { recursive: true, force: true
 
 /** Draws in the browser what the site draws, changes it the way a chat does, and says what the reader of the site finds. */
 const torture = (page, cases) => page.evaluate(async cases => {
-    const [papers, { toBytes }, { inPicture }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs'), import('/assets/app/picture.js')]), out = []
+    const [papers, { toBytes }, { inPicture }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs'), import('/assets/app/picture.js')]), card = await import('/assets/secret/message-card.mjs'), out = []
     for (const c of cases) {
         const from = document.createElement('canvas'), bytes = c.key ? toBytes(c.key) : Uint8Array.from(c.bytes)
-        papers[c.which](from, { bytes, name: 'Crumb', print: 'sha256:0123456789abcdef', test: true, until: 'Our page opens it until 2026-12-30 12:00 UTC' })
+        const draw = { ...papers, ...card }; draw[c.which](from, { bytes, name: 'Crumb', print: 'sha256:0123456789abcdef', test: true, artwork: { design: c.design ?? 0, mood: 0 }, until: 'Our page opens it until 2026-12-30 12:00 UTC' })
         const k = c.longest / 1350, to = document.createElement('canvas'); to.width = Math.round(from.width * k); to.height = Math.round(from.height * k)
         const ctx = to.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(from, 0, 0, to.width, to.height)
         const blob = await new Promise(ok => to.toBlob(ok, c.quality ? 'image/jpeg' : 'image/png', c.quality)), got = await inPicture(new File([blob], 'x', { type: blob.type })).catch(e => e.code)
@@ -72,7 +72,7 @@ describe('test agents', { concurrency: 3 }, () => {
     })
     test('a key, and a message as long as they get, survive a smaller picture and JPEG, for the site and for the program', async () => {
         const v = await visitor(), { page } = v, message = [...await secret.seal({ text: 'w'.repeat(1500), opens: 'person', to: await publicOf(crumb), endsAt: new Date(Date.now() + 864e5) })], cases = []; await page.goto(origin + '/404.html')
-        for (const [longest, quality] of [[1350, .5], [1000, .6], [800, .5], [600, 0], [600, .8], [600, .5]]) cases.push({ which: 'drawPublic', key: crumb.publicKey, longest, quality }, { which: 'drawPrivate', key: crumb.privateKey, longest, quality }, { which: 'drawMessage', bytes: message, longest, quality })
+        for (const [longest, quality] of [[1350, .5], [1000, .6], [800, .5], [600, 0], [600, .8], [600, .5]]) cases.push({ which: 'drawPublic', key: crumb.publicKey, longest, quality }, { which: 'drawPrivate', key: crumb.privateKey, longest, quality }, { which: 'drawMessage', bytes: message, longest, quality, design: cases.length / 3 % 6 })
         const got = await torture(page, cases)
         cases.forEach((c, i) => assert.ok(got[i].ok, `${c.which} at ${c.longest}, JPEG ${c.quality}`)); assert.deepEqual(got.slice(0, 3).map(g => g.kind), ['public-key', 'private-key', 'secret'])
         const f = await Promise.all(got.map((g, i) => file(Buffer.from(g.file, 'base64'), cases[i].quality ? 'x.jpg' : 'x.png')))

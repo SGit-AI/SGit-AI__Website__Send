@@ -1,5 +1,5 @@
 /* paper.js: a key or a secret as a picture, made in this browser: the person's own PUBLIC key on /keys/, and a secret on /send/.
- * The drawing is in ../secret/papers.mjs. The picture is read back before it is offered, so nobody gets one that does not open,
+ * The picture of a key is in ../secret/papers.mjs, and the card of a secret, with its drawings, in ../secret/message-card.mjs. Each loads when it is drawn, and not before. The picture is read back before it is offered, so nobody gets one that does not open,
  * and nothing is sent. There is no way here to a picture of a private key. */
 import { h, button, row, status, saveAs } from './ui.js'
 import { dragOut } from '../secret/drag.mjs'
@@ -7,29 +7,54 @@ import { dragOut } from '../secret/drag.mjs'
 const CHANGES = 'Your browser changes pictures, so this one would not open. A protection against fingerprinting can be the reason.'
 
 /** what: { which: 'drawPublic' | 'drawMessage', bytes, text, ...what the drawing needs, alt, filename }, where text is a key and bytes are a sealed
- *  secret. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
+ *  secret. The card of a secret writes its own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
 export async function makePicture({ which, text, alt, filename, ...what }) {
-    const [papers, { toBytes }, { inPicture }] = await Promise.all([import('../secret/papers.mjs'), import('../secret/carry.mjs'), import('./picture.js')])
-    const canvas = h('canvas', { role: 'img', 'aria-label': alt }), bytes = what.bytes ?? toBytes(text)
+    const [papers, { toBytes }, { inPicture }] = await Promise.all([which === 'drawMessage' ? import('../secret/message-card.mjs') : import('../secret/papers.mjs'), import('../secret/carry.mjs'), import('./picture.js')])
+    const canvas = h('canvas', { role: 'img', 'aria-label': alt ?? papers.cardAlt(what) }), bytes = what.bytes ?? toBytes(text)
     papers[which](canvas, { ...what, bytes })
     const file = new File([await new Promise(ok => canvas.toBlob(ok, 'image/png'))], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
     if (!back || back.bytes.length !== bytes.length || back.bytes.some((b, i) => b !== bytes[i])) throw Object.assign(new Error(CHANGES), { code: 'EPICTURE' })
     return { canvas, file }
 }
 
-/** The ways out for a picture: share it on a phone, copy it, save it, or drag it. says: the place for what happened. */
-export function handOut({ canvas, file }, says, ids = {}) {
-    const touch = matchMedia('(pointer: coarse)').matches, share = touch && !!navigator.canShare?.({ files: [file] }), can = !!(navigator.clipboard?.write && window.ClipboardItem)
-    dragOut(canvas, () => file)
+/** The ways out for a picture: share it on a phone, copy it, save it, or drag it. says: the place for what happened. It is always made.file that goes out: a
+ *  picture can get another drawing. */
+export function handOut(made, says, ids = {}) {
+    const touch = matchMedia('(pointer: coarse)').matches, share = touch && !!navigator.canShare?.({ files: [made.file] }), can = !!(navigator.clipboard?.write && window.ClipboardItem)
+    dragOut(made.canvas, () => made.file)
     return [row(
         share && button('Share the picture', async () => {
-            try { await navigator.share({ files: [file] }); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
+            try { await navigator.share({ files: [made.file] }); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
         }, '', { id: ids.share }),
         can && button('Copy the picture', async () => {
-            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
+            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
         }, share ? 'secondary' : '', { id: ids.copy }),
-        button('Save the picture', () => { saveAs(file, file.name, 'image/png'); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
+        button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
         !touch && h('p', { class: 'muted' }, 'Or drag the picture into the chat.')]
+}
+
+/** Another drawing for a card that is ready. Nobody has to choose: the card has one, and this is closed. made: what makePicture gave, and what: what it got. The same
+ *  locked bytes are drawn and read back once more, and only then the old picture goes. buttons: the row of handOut, which waits. */
+export function otherDrawings(made, what, says, buttons) {
+    const place = h('div', { class: 'art-picker' }), box = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, 'Choose another drawing'), place)
+    let chosen, latest = 0
+    box.addEventListener('toggle', async () => {
+        if (!box.open || chosen) return
+        chosen = () => ({})
+        try { chosen = (await import('../secret/artwork.mjs')).mountPicker(place) } catch { chosen = null; box.open = false; status(says, 'The drawings did not load. The picture is good as it is.', 'error') }
+    })
+    place.addEventListener('change', async () => {
+        const mine = ++latest, wait = on => { for (const b of buttons.querySelectorAll('button')) b.disabled = on }
+        wait(true); status(says, 'Drawing it once more…')
+        try {
+            const next = await makePicture({ ...what, artwork: chosen() })
+            if (mine !== latest) return
+            next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); Object.assign(made, next); dragOut(made.canvas, () => made.file)
+            status(says, 'The picture has the other drawing now. It holds the same secret.', 'ok')
+        } catch { if (mine === latest) status(says, 'That one could not be drawn. You still have the picture from before.', 'error') }
+        if (mine === latest) wait(false)
+    })
+    return box
 }
 
 /** A button that makes the picture of a public key. label: the words on it. make: () => what makePicture takes. */

@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.24.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.25.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -16,8 +16,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
   `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
 - **A secret is never in a link** (issue 299). `/send/` and `/secret/` make a picture, and the same as a block of text (`s.…`) with no address in front of it. `paper.js`
-  draws and hands out the picture of `/send/`, `secret/papers.mjs` has the drawing, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
-  and the links that were made before. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
+  draws and hands out the picture of `/send/`, `secret/message-card.mjs` is the card with its drawing, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
+  and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
@@ -52,7 +52,7 @@ python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
 node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
-node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, looks) and AXE
+node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE

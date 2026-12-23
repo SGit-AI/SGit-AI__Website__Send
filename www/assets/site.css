@@ -316,6 +316,18 @@ details.under { display: block; }
 .as-picture { margin: var(--sg-sp-4) 0; }
 .as-picture canvas[draggable=true] { cursor: grab; }
 .as-picture canvas { border: 1px solid var(--sg-border); border-radius: var(--sg-radius); display: block; height: auto; margin-bottom: var(--sg-sp-3); max-width: min(100%, 340px); }
+.drawings > summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 32px; }
+.art-picker fieldset { border: 0; margin: 0 0 var(--sg-sp-3); min-width: 0; padding: 0; }
+.art-picker legend { color: var(--sg-text-heading); font-size: var(--sg-fs-small); font-weight: 600; margin-bottom: var(--sg-sp-2); padding: 0; }
+.art-picker { max-width: 23rem; }
+.art-picker .art-grid { display: grid; gap: var(--sg-sp-2); grid-template-columns: repeat(auto-fill, minmax(min(100%, 6.5rem), 1fr)); }
+.art-picker label { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); cursor: pointer; font-size: var(--sg-fs-small); min-width: 0; overflow-wrap: anywhere; padding: 4px 4px 6px; }
+.art-picker .pick { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); }
+.art-picker .pick label { align-items: center; display: flex; gap: 4px; min-height: 40px; padding: 4px 10px; }
+.art-picker label:has(:checked) { background: var(--sg-accent-subtle); border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); }
+.art-picker label:focus-within { outline: 2px solid var(--sg-accent); outline-offset: 1px; }
+.art-picker input { accent-color: var(--sg-accent); margin: 0 3px; vertical-align: middle; }
+.as-picture .art-picker canvas { border: 0; border-radius: 4px; margin-bottom: 6px; max-width: none; width: 100%; }
 #keep-them, #keep-them .field-says { margin-top: var(--sg-sp-2); }
 .agent { margin-bottom: var(--sg-sp-5); }
 .agent-key { border-radius: var(--sg-radius); display: flex; flex-direction: column; gap: var(--sg-sp-3); margin: 0; min-width: 0; padding: var(--sg-sp-4); }

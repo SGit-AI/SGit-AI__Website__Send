@@ -848,9 +848,9 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         const done = page.waitForResponse('**/kinds/qr.mjs').catch(() => {}); let_go(); await done; await page.evaluate(() => import('/assets/secret/kinds/index.mjs')); await page.evaluate(() => new Promise(ok => setTimeout(ok, 50)))
         assert.equal(await said(page), ''); assert.match((await listed(page)).join(), /a\.txt/)
     })
-    test('Share a secret goes to the first step, and a link from before with a passphrase opens on /open/ itself', async () => {
+    test('Share a secret goes to the first step, and a link from before with a passphrase that is opened on /open/ goes on to /secret/, and opens there', async () => {
         const v = await start(), { page } = v; await page.getByRole('main').getByRole('link', { name: 'Share a secret' }).click(); await on(page, 'make'); assert.equal(page.url(), base)
-        const { link, words } = await makeLink(page); await page.goto(home + 'open/' + link.slice(link.indexOf('#'))); await page.fill('#unlock-phrase', words, { timeout: WAIT }); await page.click('#unlock button'); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.textContent('#secret-text'), 'tulip-ladder-42')
+        const { link, words } = await makeLink(page); await page.goto(home + 'open/' + link.slice(link.indexOf('#'))); await page.waitForURL('**/secret/'); await on(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), 'tulip-ladder-42')
     })
     test('when the code of /secret/ does not load, it says so', async () => {
         const { context, page } = await visitor(); await context.route('**/send/send-secret.js', r => r.abort()); await page.goto(base); await on(page, 'broken'); assert.ok(await page.isHidden('#open'))

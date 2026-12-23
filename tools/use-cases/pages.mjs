@@ -6,7 +6,7 @@
 // set it up for the job; secret.mjs, send.js and ask.js say which there are.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STEPS, SMALL, picture, message as envelope } from './draw.mjs';
+import { STEPS, SMALL, picture, message } from './draw.mjs';
 const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
@@ -43,7 +43,7 @@ const EXTRA = {
 </div></div></section>`,
 };
 /** picture: 'card' for the one of /secret/, 'message' for the one of /send/, and answer: { picture, message } from the other person. */
-const PIC = { card: [picture, 'A drawing: the picture, with evening hills, the words A secret for you, and coloured squares.'], message: [envelope, 'A drawing: the picture, a dark card with a closed envelope, the words A message for one person, and coloured squares.'] };
+const PIC = { card: [picture, 'A drawing: the picture, with evening hills, the words A secret for you, and coloured squares.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn, the words An encrypted message for one person, and coloured squares.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/\n/g, '<br>');

@@ -51,7 +51,8 @@ export const earn = (...ids) => note(ids)
 /** One secret was locked. Five of them are a badge, when they were not all locked within one minute. */
 export const lockedSecret = (...more) => note(['first-secret', ...more], now => {
     if (now.earned['five-secrets']) return []
-    const s = now.secrets ?? { count: 0, first: Date.now() }
+    // the end of the minute, and not the moment: enough to tell one minute from the next, and less exact
+    const s = now.secrets ?? { count: 0, first: Math.ceil(Date.now() / MINUTE) * MINUTE }
     s.count = Math.min(s.count + 1, FIVE)
     if ('first' in s && Math.abs(Date.now() - s.first) > MINUTE) delete s.first       // from here on they are not all in one minute
     now.secrets = s

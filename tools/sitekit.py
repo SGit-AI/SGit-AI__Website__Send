@@ -379,7 +379,7 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
-                 f'<small class="sub-note">Kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>; nothing else is stored.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div>')
+                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
         return ''.join(items) + theme
 

@@ -15,6 +15,7 @@ import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
 import { whatIs, untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
+import { takeNote } from './pass-on.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -305,12 +306,12 @@ function refuse(e, noun) {
     say('unknown-why', UNKNOWN[e.code] ?? 'It was made with another version of Send. Nothing was opened.')
     go('unknown')
 }
-/** Reads the label and asks for what it needs. Nothing is opened here. input: the bytes from a picture, or a block of text, or an old link: nobody can make a new one (issue 299). */
-function receive(input) {
-    const noun = typeof input !== 'string' ? 'picture' : /#\s*s\./.test(input) ? 'link' : 'text'
+/** Reads the label and asks for what it needs. Nothing is opened here. input: the bytes from a picture, or a block of text, or an old link: nobody can make a new one (issue 299).
+ *  noun: what it came from, when /open/ passed it on as text. */
+function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./.test(input) ? 'link' : 'text') {
     let sealed, label
     try {
-        sealed = noun === 'picture' ? input : find(input); label = inspect(sealed)
+        sealed = typeof input !== 'string' ? input : find(input); label = inspect(sealed)
         if (label.ended) throw { code: 'EENDED', endsAt: label.endsAt }
     } catch (e) { return refuse(e, noun) }
     clear()
@@ -420,9 +421,11 @@ function arrive(options) {
     else if (hash.length > 1) receive(hash); else if (options) begin(options)
 }
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
+const note = takeNote()                                 // from /open/, and gone from the storage now, whatever happens next
 if (window.top !== window.self) show($('framed'), true)
 else {
-    arrive({ focus: false }); loadArt()
+    if (note && location.hash.length < 2) receive(note.sealed, note.noun); else arrive({ focus: false })
+    loadArt()
     show($('paste-button'), !!navigator.clipboard?.read)
     const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */

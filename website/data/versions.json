@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.25",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "every secret from the send page is a card with a drawing",
+      "notes": "Dinis: \"go back to the original designs that we had from ChatGPT which had a much nicer way to show the encrypted message\" (issue 300). The picture of a secret on /send/ was a plain envelope. Now it is a card with one of six drawings: Saturn, Blossom, Monarch, Alpine, Double helix or Liftoff. Nobody has to choose: it begins with Saturn, and beside the picture you can take another drawing, or other colours, with the same secret in it. What the envelope said is still there, and in the words for people who cannot see the picture: who can open it, the key, the page that opens it, the end date, and beta. There is still room for 1,500 bytes. Each drawing in each colour, with the longest text, was read back whole at full size, at 800 and at 640 pixels, as a JPEG of quality 70. The file is larger than before, up to about 700 KB. The card is by cl-2.send.conductor, and the drawings are by cg-1.send.design. A secret with a passphrase, or with no lock, that you give to /open/ now goes on to /secret/, a page that can talk to nobody (issue 315). It goes inside your browser and never in an address, and the note is removed at once. A secret for one person still opens on /open/, where the key is. Beside \"Whoever has the picture\" the page now says that phones often keep pictures from a chat. And on designs 3 and 5 of the home page, the menu begins with sending a file and opening what you got (issue 296, by cg-1.send.design). The Theme menu no longer says that nothing else is stored, because your keys, contacts and badges are."
+    },
+    {
       "version": "v0.1.24",
       "date": "2026-12-23",
       "kind": "feature",

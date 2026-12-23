@@ -60,7 +60,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         assert.match(await shelf(page, 'first-secret'), /First secret\s+You locked a secret\.\s+Earned on \d+ \w+ 20\d\d/); assert.match(await page.locator('[data-badge="five-secrets"]').innerText(), /You have two so far/)
     })
     test('five secrets: not five in one minute; one more a little later is enough, and then the count and its time are gone', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await page.clock.setFixedTime(Date.now()); await lockSecret(page, SECRET); const { first } = (await badges(page)).secrets
+        const v = await visitor(), { page } = v; await toSend(page); await page.clock.setFixedTime(Date.now()); await lockSecret(page, SECRET); const { first } = (await badges(page)).secrets; assert.equal(first % 60000, 0, 'a minute, and not a moment')
         for (let i = 2; i <= 6; i++) { await later(page, 9000); await again(page, `${SECRET} ${i}`) }
         assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret'), secrets: { count: 5, first } }, 'six in 45 seconds'); await go(page, '/keys/'); await says(page, '[data-badge="five-secrets"]', /all in one minute. Lock one more a little later/)
         await toSend(page); await page.clock.setFixedTime(first + 61000); await lockSecret(page, SECRET); await says(page, LINE, /New badge: Five secrets/); assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret', 'five-secrets') })
@@ -68,7 +68,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     })
     test('five secrets, slowly: the time of the first goes with the second, and four are not enough', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await page.clock.setFixedTime(Date.now()); await lockSecret(page, SECRET)
-        for (let i = 2; i <= 4; i++) { await later(page, 61000); await again(page, SECRET); await page.waitForTimeout(100); assert.deepEqual((await badges(page)).secrets, { count: i }) }
+        for (let i = 2; i <= 4; i++) { await later(page, 121000); await again(page, SECRET); await page.waitForTimeout(100); assert.deepEqual((await badges(page)).secrets, { count: i }) }
         await again(page, SECRET); await says(page, LINE, /Five secrets/); only(v)
     })
     test('for one person: a secret and a file for the key of somebody, and not for your own key', async () => {
@@ -113,7 +113,8 @@ describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }
             const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); const before = await storage(page), words = await page.inputValue('#words')
             await page.fill('#secret', SECRET); await page.click('#make-button'); await on('send'); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await page.click('#to-say'); assert.match(await page.innerText('#say'), /This page keeps nothing/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
             assert.deepEqual(await storage(page), before, to); await go(page, '/secret/'); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); assert.deepEqual(await storage(page), before)
-            await openText(page, text); await page.fill('#unlock-phrase', words, { timeout: WAIT }); await page.click('#unlock button'); await page.click('#reveal', { timeout: WAIT }); assert.match(await page.innerText('#open-box'), /This page keeps nothing/); await page.click('#close-secret'); await page.waitForTimeout(200); assert.deepEqual(await storage(page), before); assert.equal(await page.innerText(LINE), ''); only(v)
+            await openText(page, text); await page.waitForURL('**/secret/'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); await page.waitForTimeout(200); assert.deepEqual(await storage(page), before, 'given to /open/, opened by /secret/, and the note is gone')
+            assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage).filter(k => /pass-on|badge/.test(k))), []); only(v)
         }
     })
     test('the other use cases give none, and the code of the badges is not on a page that keeps nothing', async () => {

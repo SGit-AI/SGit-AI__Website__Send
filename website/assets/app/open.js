@@ -1,7 +1,8 @@
 /* open.js: open whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
  * a file in the sender's own Google Drive (open-google.js), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
- * passphrase or with the private key of this person. A secret opens here too: from a picture, from a block of text, or from an old link, which nobody
- * can make any more (issue 299). It is not put in the address. Nothing is uploaded; opening needs no token. */
+ * passphrase or with the private key of this person. A secret is taken here too: from a picture, from a block of text, or from an old link, which nobody
+ * can make any more (issue 299). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
+ * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
@@ -10,6 +11,7 @@ import { openGoogle } from './open-google.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
+import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -30,6 +32,8 @@ el.form.addEventListener('submit', e => {
     location.hash = '#' + part; run()
 })
 window.addEventListener('hashchange', () => run())
+window.addEventListener('pageshow', e => { if (e.persisted) takeNote() })
+takeNote()                                                 // one that /secret/ never came to read
 run()
 
 /** The locked text of a secret, with other words around it or not, or null. The locked key of a file looks like it, and is a link. */
@@ -67,11 +71,11 @@ async function picture(files) {
     if (mine !== round) return
     status(el.prog, '')
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
-    run(send.secret.toText(found.bytes))
+    run(send.secret.toText(found.bytes), 'picture')
 }
 
-/** from: what is after the # in the address, or the locked text of a secret. */
-async function run(from = location.hash) {
+/** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. */
+async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text') {
     const mine = ++round, current = () => mine === round
     const parsed = send.link.parseFragment(from)
     missing('')
@@ -86,16 +90,21 @@ async function run(from = location.hash) {
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
     }
-    if (parsed.kind === 'secret') return secret(parsed.sealed, current).catch(err => { if (current()) { el.box.replaceChildren(); failed(el.prog, err) } })
+    if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) { el.box.replaceChildren(); failed(el.prog, err) } })
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, current)
         else await vault(parsed, current)
     } catch (err) { if (current()) failed(el.prog, err) }
 }
 
-/** A secret: hidden until it is asked for, and nothing of it is kept. */
-async function secret(sealed, current) {
+/** A secret: hidden until it is asked for, and nothing of it is kept. One that needs no key goes on to the page that can talk to nobody. */
+async function secret(sealed, noun, current) {
     const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
+    if (!person && !ended && leaveNote(sealed, noun)) {
+        history.replaceState(null, '', location.pathname)       // an old link is not in the history either
+        status(el.prog, 'It opens on our page for secrets, which can talk to nobody. Going there…')
+        location.href = '/secret/'; return
+    }
     if (!ended) el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, person ? 'It is locked for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
     const { got } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return

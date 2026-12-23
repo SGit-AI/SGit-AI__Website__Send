@@ -14,7 +14,7 @@ import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, compareLine } from './who.js'
 import { testAgent, testWarning, NOT_COMPARED } from './people.js'
-import { makePicture, handOut } from './paper.js'
+import { makePicture, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 import { myKeys } from './keystore.js'
@@ -185,8 +185,8 @@ async function makeSecret(how) {
     const days = Number($('#secret-days').value), endsAt = days ? new Date(Date.now() + days * 86400e3) : null, { opens } = how
     status(el.prog, 'Locking it in this browser…')
     const sealed = await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE(opens)
-    const alt = `The picture to send: a dark card with a closed envelope. It says: ${opens === 'person' ? `a message for ${name || 'one person'}, for the key ${print}` : opens === 'passphrase' ? 'a secret with a passphrase' : 'a secret for you. Whoever has this can read it'}.`
-    const made = await makePicture({ which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png', alt }).catch(e => ({ wrong: e }))
+    const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png' }
+    const made = await makePicture(card).catch(e => ({ wrong: e }))
     el.secret.value = ''; count()
     status(el.prog, 'Locked in this browser. Nothing was sent to a server.', 'ok')
 
@@ -194,13 +194,14 @@ async function makeSecret(how) {
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
     message.value = `I sent you a secret as a ${made.wrong ? 'block of locked text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
+    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' })
     const asText = [h('label', { for: 'locked-text' }, 'The locked text'), text, row(copyButton(sealed, 'Copy the locked text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture')           // the picture first, and then the words
     el.result.replaceChildren(heading, words ? '' : line,
         made.wrong ? h('div', { class: 'as-text' }, h('p', { class: 'sg-warn', id: 'no-picture' }, made.wrong.code === 'EPICTURE' ? made.wrong.message : 'The picture could not be made in this browser.', ' Send this text, or try another browser.'), asText) : '',
-        h('div', { class: 'two hand-out' }, made.canvas && h('div', { class: 'as-picture' }, made.canvas),
+        h('div', { class: 'two hand-out' }, made.canvas && h('div', { class: 'as-picture' }, made.canvas, otherDrawings(made, card, says, ways[0])),
             h('div', { id: 'result-main' },
-                made.canvas && [...handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }), says],
+                made.canvas && [...ways, says],
                 h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)),
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
                 h('p', { class: 'muted' }, endsAt ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of their device.` : 'It has no end date.', ' Nobody can take it back. This page kept no copy.'))),
