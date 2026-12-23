@@ -68,7 +68,7 @@ async function onlySender(v, link, how, opener) {
 const result = async page => { await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); return page.getAttribute('#result .link a', 'href') }
 const ready = page => page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT })
 const toSend = async (page, hash = '') => { await page.goto('about:blank'); await page.goto(`${origin}/send/${hash}`); await ready(page) }
-const says = (page, id) => page.waitForFunction(i => document.querySelector(i).textContent, id, { timeout: WAIT }).then(() => page.innerText(id))
+const says = (page, id) => page.waitForFunction(i => { const t = document.querySelector(i).textContent; return t && t !== 'Opening the backup' }, id, { timeout: WAIT }).then(() => page.innerText(id))
 
 /** Sends TEXT or the file, the way a person does. how: 'open', 'passphrase', or a key for one person. Gives { link, words }. */
 async function make(v, what, how, { days, own } = {}) {
