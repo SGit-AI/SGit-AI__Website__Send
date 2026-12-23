@@ -148,15 +148,18 @@ function drawTeam(all) {
     el.team.replaceChildren(h('ul', { class: 'team-list' }, team.map(p => teamRow(p, isHere(p)))),
         row(!team.every(isHere) && button('Add those that I ticked', addTeam, '', { id: 'team-add' }), button('Close this list', () => { team = null; drawTeam([]); field(el.teamSays, ''); $('#team-choose').focus() }, 'secondary', { id: 'team-close' })))
 }
+/** Somebody whom this page offers, with a name like this one and another key. */
+const onPage = p => lookAlikes([...TESTS, ...PEOPLE], p)[0]
 function teamRow(p, here) {
-    const who = [h('strong', {}, p.name), h('span', { class: 'mono' }, p.fingerprint)], [known] = lookAlikes([...TESTS, ...PEOPLE], p)
+    const who = [h('strong', {}, p.name), h('span', { class: 'mono' }, p.fingerprint)], known = onPage(p)
     return h('li', { 'data-in-file': p.fingerprint }, here ? [...who, h('p', { class: 'is-here' }, here.name === p.name ? 'In your contacts' : `In your contacts, as ${here.name}`)]
         : h('label', {}, h('input', { type: 'checkbox', autocomplete: 'off', checked: p.ticked, onchange: e => { p.ticked = e.target.checked } }), h('span', {}, who)),
     testWarning(p.fingerprint), !here && known && h('p', { class: 'sg-warn' }, h('strong', {}, `This name looks like ${known.name}, who is on this page with another key.`), ' Theirs is ', h('span', { class: 'mono' }, known.fingerprint), '.'),
-    !here && p.error && h('div', { class: 'field-says error' }, changedKey(p.error, p.fingerprint), h('p', {}, 'We did not add this one. Two people can also have such names.'), keepBoth(p.name, () => addTeam([p], true))))
+    !here && p.error && h('div', { class: 'field-says error' }, p.error.code !== 'EPAGE' && changedKey(p.error, p.fingerprint), h('p', {}, 'We did not add this one. Two people can also have such names.'), keepBoth(p.name, () => addTeam([p], p.error.code === 'EPAGE' ? 'page' : 'all'))))
 }
-/** Adds those who are ticked, or the one that the person keeps beside another with such a name. One that is stopped says why in its row. */
-async function addTeam(event, both = false) {
+/** Adds those who are ticked, or the one that the person keeps beside another with such a name. One that is stopped says why in its row.
+ * both: 'page' after the press for a name of this page, and the names of the contacts are still looked at; 'all' after the press for those. */
+async function addTeam(event, both = '') {
     const list = both ? event : team.filter(p => p.ticked)
     if (adding) return
     if (!list.length) return field(el.teamSays, 'error', 'Tick somebody first.')
@@ -164,10 +167,11 @@ async function addTeam(event, both = false) {
     let added = 0, stopped = 0, broken = null
     for (const p of list) try {
         p.error = null
-        await keepContact(send, p, { name: p.name, from: 'the file of a team', both })
+        if (!both && onPage(p)) throw Object.assign(new Error('A name of this page'), { code: 'EPAGE' })
+        await keepContact(send, p, { name: p.name, from: 'the file of a team', both: both === 'all' })
         added++; p.ticked = false
     } catch (e) {
-        if (e.code === 'ENAME') { p.error = e; stopped++ } else if (e.code !== 'EKNOWN') { broken = e; break }                 // known: added in another tab, so it is here as they wanted
+        if (['ENAME', 'EPAGE'].includes(e.code)) { p.error = e; stopped++ } else if (e.code !== 'EKNOWN') { broken = e; break }                 // known: added in another tab, so it is here as they wanted
     }
     adding = false
     await draw(); ($('#team-add') ?? $('#team-close'))?.focus()
