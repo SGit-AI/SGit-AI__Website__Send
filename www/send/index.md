@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. A beta, and sending a file needs an access key.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -104,8 +104,6 @@ Sign in with Google Sign out Stop
         How you hand it over
 
  A link, and a QR code of it
-
- Words that you can say, such as river-cloud-3847
 
  A link, and its key apart from it
 

@@ -7,7 +7,7 @@ description: Who can open what you send, what the server can see, what it cannot
 
 ## Who can open my file?
 
-**Anyone with the complete link.** Check who you are sending it to. The words that you can say in place of a link open it too. If you chose a passphrase or one person, the link alone is not enough.
+**Anyone with the complete link.** Check who you are sending it to. If you chose a passphrase or one person, the link alone is not enough.
 
 ## The server
 
@@ -60,7 +60,7 @@ Your [contacts](/contacts/) are in this browser only, as names and public keys t
 
 ## What a friendly token costs
 
-A friendly token is two words from a list of 320 and four digits: 1,024,000,000 possibilities. Anyone holding the ciphertext can try them offline, at 600,000 PBKDF2 rounds each. That is a real cost, and it is not the cost of a random 256-bit key. A friendly token is for a link that expires and a file that is not worth that effort; a random key is for the rest. The send page says which you chose.
+A friendly token, such as `river-cloud-3847`, is two words from a list of 320 and four digits: 1,024,000,000 possibilities. **That is too few, and a program can try them all.** So the Send page makes no new ones since 23 December 2026. Those made before still open, and send.sgraph.ai still makes them. Do not use one for a file that others must not read. A link has a random 256-bit key, which nobody can try.
 
 ## The keyring
 

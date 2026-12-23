@@ -1,14 +1,14 @@
 {
  "slug": "say-it-aloud",
  "title": "A token you can say aloud",
- "subtitle": "river-cloud-3847 is the whole key: Maya says it on a call, Hugo types it, Eve hears it a week too late. 8 panels.",
+ "subtitle": "river-cloud-3847 was the whole key: easy to say on a call, and too easy to guess. Why the Send page makes no new ones. 8 panels.",
  "status": "built",
- "by": "send.build, 20 October 2026",
+ "by": "send.build, 20 October 2026, changed 23 December 2026",
  "shelf": "For everyone",
  "try_it": [
   [
-   "Send with a friendly token",
-   "/send/"
+   "Open one that you got",
+   "/open/"
   ]
  ],
  "rule": "Every line a character says is the storyboard's, not a quote, and is marked not_a_quote; evidence panels quote this site's pages word for word, which the build checks.",
@@ -16,7 +16,7 @@
   {
    "kind": "cover",
    "title": "A token you can say aloud",
-   "subtitle": "Two words and four digits. Then let it expire.",
+   "subtitle": "Two words and four digits. Easy to say, and too easy to guess.",
    "cast": [
     {
      "who": "maya",
@@ -66,7 +66,7 @@
      "scale": 1.8
     }
    ],
-   "note": "The moment a friendly token is for: two people, one call, no screen to scan.",
+   "note": "The moment a friendly token was for: two people, one call, no screen to scan.",
    "source": "learn/qr-codes/index.md",
    "not_a_quote": true
   },
@@ -167,42 +167,40 @@
   {
    "kind": "scene",
    "setting": "none",
-   "caption": "Eve was listening",
+   "caption": "Eve has a program",
    "cast": [
     {
      "who": "eve",
      "pose": "shrug",
      "mood": "thinking",
      "x": 0.22,
-     "says": "I heard it. A week later.",
+     "says": "I try them all. Then it opens.",
      "max": 14
     }
    ],
    "props": [
     {
-     "kind": "calendar",
-     "x": 0.56,
-     "y": 820,
-     "label": "expired"
-    },
-    {
-     "kind": "mark",
-     "x": 0.82,
-     "y": 860,
-     "ok": false,
-     "label": "410: gone"
+     "kind": "board",
+     "x": 0.62,
+     "y": 900,
+     "scale": 1.0,
+     "lines": [
+      "1,024,000,000 tokens",
+      "",
+      "a program can try them all"
+     ]
     }
    ],
-   "note": "A token can be guessed offline by anyone holding the ciphertext, so it suits a link that expires. This one did.",
+   "note": "A token can be guessed by anyone with a program that tries them all.",
    "source": "learn/security/index.md",
    "not_a_quote": true
   },
   {
    "kind": "evidence",
    "setting": "none",
-   "caption": "What a friendly token is for",
+   "caption": "What we did",
    "evidence": {
-    "quote": "a friendly token is for a link that expires, a file that is not worth that effort, and a moment when speaking it is the point; a random key is for everything else.",
+    "quote": "We took it off the Send page on 23 December 2026, because there are too few of them, and a program can try them all.",
     "source": "learn/qr-codes/index.md"
    },
    "cast": [
@@ -219,7 +217,7 @@
   {
    "kind": "punchline",
    "setting": "none",
-   "punchline": "Say it, type it, scan it. Then let it expire.",
+   "punchline": "Easy to say. Too easy to guess.",
    "cast": [
     {
      "who": "maya",
@@ -241,8 +239,8 @@
      "flip": true
     }
    ],
-   "note": "The trade, stated on the send page where the choice is made.",
-   "source": "index.html"
+   "note": "The Send page gives a link with a random key. Something you can say may come back, stronger.",
+   "source": "learn/qr-codes/index.md"
   }
  ]
 }

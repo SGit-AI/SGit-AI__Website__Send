@@ -1,14 +1,14 @@
 # send.sgit.ai
 
-> Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link as a QR code or as words, or keep the files in a vault you can open again, update, and clone with sgit.
+> Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it, or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.1.15 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.1.16 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
 ## Pages
 
-- [Send an encrypted file, locked in your browser | Send](/index.md): Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
+- [Send an encrypted file, locked in your browser | Send](/index.md): Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 - [About this site](/about/index.md): What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 - [The brief, in full](/about/brief/index.md): The four voice memos of 20 October 2026 that started this site and api.send.sgit.ai, published as spoken, with the status of each and what was done from it.
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
@@ -49,7 +49,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Every panel](/storyboards/all/index.md): All 69 panels of the 8 storyboards on one page.
 - [An agent hands over](/storyboards/an-agent-hands-over/index.md): Pip finishes a job, sends the result once with an expiry, keeps the work in a vault, and never logs a key. 9 panels.
 - [The model sheet](/storyboards/model-sheet/index.md): Every character of Send, as storyboards in every mood and pose.
-- [A token you can say aloud](/storyboards/say-it-aloud/index.md): river-cloud-3847 is the whole key: Maya says it on a call, Hugo types it, Eve hears it a week too late. 8 panels.
+- [A token you can say aloud](/storyboards/say-it-aloud/index.md): river-cloud-3847 was the whole key: easy to say on a call, and too easy to guess. Why the Send page makes no new ones. 8 panels.
 - [Send a file. Keep the key.](/storyboards/send-a-file/index.md): Maya sends forty photos to Hugo, who has no account; the server keeps bytes it cannot read; Hugo scans a code on his phone. 9 panels.
 - [The envelope and the fragment](/storyboards/the-envelope/index.md): What the bytes look like, which of them the server sees, and where each of the two secrets goes. 9 panels.
 - [Two kinds of API](/storyboards/two-kinds-of-api/index.md): The code a page runs is a release that never changes; the server it talks to is a deployment. Inês pins one and runs the other. 8 panels.

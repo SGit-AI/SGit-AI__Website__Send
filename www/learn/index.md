@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -56,7 +56,7 @@ Steps 1 to 3 are the same, per file. Instead of one transfer, the files are comm
 | Form | Carries | Good for |
 |---|---|---|
 | A link with the key | `#id/key`, a 43-character random key | a link in a message; a QR code on a screen |
-| A friendly token | `river-cloud-3847`: the id and the key both derive from it | saying it aloud, typing it on a phone, a smaller QR code; links that expire |
+| A friendly token | `river-cloud-3847`: the id and the key both derive from it | opening what was sent before 23 December 2026. The Send page makes no new ones |
 | A link with a locked key | `#id/s.…`: the key, locked with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
 | A link and a key, separately | `#id` by one channel, the key by another | when one channel alone should not be enough |
 

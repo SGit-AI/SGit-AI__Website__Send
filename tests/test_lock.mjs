@@ -137,6 +137,13 @@ describe('who can open it', { concurrency: 4 }, () => {
         await go(b.page, link); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
         for (const v of [a, b]) { for (const h of [NAME, link.slice(-43)]) assert.ok(!v.sent.join().includes(h)); assert.deepEqual(v.faults, []) }
     })
+    test('no new links in the form word-word-1234, and one that was made before still opens: with its link, and typed in (issue 281)', async () => {
+        const a = await visitor({ token: true }), { page } = a; await toSend(page); assert.deepEqual(await page.$$eval('input[name=how]', all => all.map(x => x.value)), ['link', 'link-only'])
+        const old = 'river-cloud-3847', b = await visitor(); { const { payload } = await send.lockFile({ bytes: new Uint8Array(BYTES), filename: NAME, friendlyToken: old }); await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: BYTES.length, friendlyToken: old, maxDownloads: 0 }) }
+        await go(b.page, `${origin}/open/#${old}`); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
+        await go(b.page, `${origin}/open/`); await b.page.fill('#manual', old); await b.page.click('#manual-form [type=submit]'); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
+        for (const p of ['/', '/send/', '/for/ai-agents/']) { await page.goto(origin + p); assert.doesNotMatch(await page.evaluate(() => document.body.textContent + document.querySelector('meta[name=description]').content), /river-cloud|on the phone|words (that )?you can say|words to say/, p) }
+    })
     test('a file, with a passphrase: opens in another browser, a wrong one is asked for again and uses up no download', async () => {
         const a = await visitor({ token: true }), { link, words } = await make(a, 'file', 'passphrase'), b = await visitor(), { page } = b
         assert.match(link, /\/open\/#[a-z0-9]{12}\/s\.[\w-]+$/); assert.equal(words.split(' ').length, 6)

@@ -7,7 +7,7 @@ import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
 
 export function googleWay({ send, cfg, el, showResult }) {
-    const radio = $('input[name=where][value=google]'), friendly = $('input[name=how][value=friendly]')
+    const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), stop = $('#google-stop'), says = $('#google-says')
     let stopper = null
     if (google.configured()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') }
@@ -32,12 +32,10 @@ export function googleWay({ send, cfg, el, showResult }) {
     })
     stop.addEventListener('click', () => stopper && stopper.abort())
 
-    /** on: this place is chosen. one: there is one file, or none yet. The words to say aloud make a link on our server, so they are not for here. */
+    /** on: this place is chosen. one: there is one file, or none yet. */
     function show({ on, one }) {
         radio.disabled = !one || !google.configured()
         box.classList.toggle('hidden', !on)
-        if (on && friendly.checked) $('input[name=how][value=link]').checked = true
-        friendly.disabled = on
         if (on && !stopper) draw()
     }
 

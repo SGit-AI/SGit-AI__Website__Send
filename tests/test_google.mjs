@@ -144,7 +144,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
     test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {
         const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), drops: 2, cut: true }), a = await visitor(g)
         await ready(a, file); assert.deepEqual(elsewhere(a), [], 'nothing goes to Google before the person asks')
-        assert.match(await a.page.innerText('#google-options'), /only the files that Send made[\s\S]*no end date and no limit on downloads/); assert.ok(await a.page.isHidden('#token-notice')); assert.ok(await a.page.isDisabled('input[value=friendly]'))
+        assert.match(await a.page.innerText('#google-options'), /only the files that Send made[\s\S]*no end date and no limit on downloads/); assert.ok(await a.page.isHidden('#token-notice'))
         await signIn(a); assert.deepEqual([g.ask.get('scope'), g.ask.get('response_type'), g.ask.get('client_id'), g.ask.get('redirect_uri')], [SCOPE, 'token', CLIENT, origin + '/google/'])
         const link = await send(a), [, id, key] = /\/open\/#g\.([\w-]{20,80})\/([\w-]{43})$/.exec(link), stored = g.files.get(id)
         assert.equal(g.dropped, 2); assert.equal(g.sessions.size, 1, 'one upload, never started again'); const ranges = g.log.map(r => r.headers['content-range']).filter(Boolean); assert.ok(ranges.includes(`bytes */${stored.data.length}`), 'it asked how much Google has'); assert.ok(ranges.some(r => Number(/^bytes (\d+)/.exec(r)?.[1]) % (8 * UNIT)), 'and it carried on from there'); assert.match(stored.name, /^Send, locked file, \d{4}-\d\d-\d\d$/)
@@ -235,7 +235,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
     })
     test('several files go to a vault, and one file again goes back to Google, never to our server', async () => {
         const v = await visitor(await pretendGoogle()), { page } = v; await ready(v); await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); assert.ok(await page.isChecked('input[value=vault]')); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isHidden('#google-options'))
-        await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isChecked('input[value=google]')); assert.ok(await page.isVisible('#google-options')); assert.ok(await page.isHidden('#token-notice')); await page.check('input[value=transfer]'); assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isEnabled('input[value=friendly]'))
+        await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isChecked('input[value=google]')); assert.ok(await page.isVisible('#google-options')); assert.ok(await page.isHidden('#token-notice')); await page.check('input[value=transfer]'); assert.ok(await page.isVisible('#token-notice'))
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`the pages, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
         const file = fileOf(3000), at = `${width}-${colorScheme}`, options = { colorScheme, viewport: { width, height: 844 } }, g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, options), b = await visitor(g, options), c = await visitor(null, options)

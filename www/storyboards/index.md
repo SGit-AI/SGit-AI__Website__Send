@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.1.15 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.1.16 · generated from the same data as the page, so the two cannot drift.*
 
 # Send, as storyboards
 
@@ -11,7 +11,7 @@
 No cryptography required: what you do, what the other person sees, and what the server never sees.
 
 - [Send a file. Keep the key.](/storyboards/send-a-file/index.md): Maya sends forty photos to Hugo, who has no account; the server keeps bytes it cannot read; Hugo scans a code on his phone. 9 panels.
-- [A token you can say aloud](/storyboards/say-it-aloud/index.md): river-cloud-3847 is the whole key: Maya says it on a call, Hugo types it, Eve hears it a week too late. 8 panels.
+- [A token you can say aloud](/storyboards/say-it-aloud/index.md): river-cloud-3847 was the whole key: easy to say on a call, and too easy to guess. Why the Send page makes no new ones. 8 panels.
 - [A folder that remembers](/storyboards/a-folder-that-remembers/index.md): Ravi gets a new version every week; Maya puts the files in a vault, shares the read key once, and every version stays. 9 panels.
 - [Where the keys live](/storyboards/where-the-keys-live/index.md): The thing that was missing before: a keyring on the device, what it is, what it is not, and the one rule about which key may travel. 8 panels.
 

@@ -1,21 +1,21 @@
 # Send an encrypted file, locked in your browser | Send
 
-> Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
+> Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send a file, locked before it leaves you
 
-Your browser locks it first, so we store something that we cannot read. They open it with a link, a code to scan, or words you say on the phone.
+Your browser locks it first, so we store something that we cannot read. They open it with a link, or a code to scan.
 
 [Send a file by invitation for now](/send/)[Share a secret *trial*](/secret/#share)
 
 To send a file you need an access key: [how to get one](/use/pricing/#get-a-key). Opening is free, with no account. This is a beta: nothing confidential yet.
 
 **Did somebody send you something?**
-Open the link, or type the words you were given. A picture with a secret in it? Choose it here, or drop it on this page.
+Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Choose a picture
 
@@ -31,7 +31,7 @@ The file and its name are scrambled on your own device. Only then does it go to 
 
 - ### 3Hand over the key
 
-Send the link, show the code, or say the words. That is what opens it.
+Send the link, or show the code. That is what opens it.
 
 A trial: made-up secrets only
 ## A password, inside a picture
@@ -83,7 +83,7 @@ All of this is on the site today.
 
 - ### Hand it over your way
 
-A link, a square code to scan, or words that you can say on the phone. The link is the strongest lock.
+A link, or a square code to scan. Or the link and its key by two different ways.
 
 - ### It ends when you say
 
@@ -161,7 +161,7 @@ The person who gets a file does not pay, and does not sign up.
 
 ### Open a file
 **Free**
-For everybody. A link, a code or the words are enough.
+For everybody. A link or a code is enough.
 [Open what I got](/open/)
 
 ### Send a file
@@ -179,7 +179,7 @@ The code is open. Run the server yourself, and point this site at it. There is n
 More answers are on the page [How it works](/learn/).
 
 Does the other person need an account?
-No. They open the link, scan the code, or type the words. Opening is free.
+No. They open the link, or scan the code. Opening is free.
 Can you read what I send?
 No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
 How large can a file be?

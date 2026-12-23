@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.16",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "no new links in the form river-cloud-3847",
+      "notes": "The Send page offers a link, a QR code of it, or a link with its key apart. It no longer offers words that you can say, such as river-cloud-3847: there are too few of them, and a program can try them all (issue 281). The home page, the drawings, the pages on security and QR codes, and the storyboard say so. What was sent with such words still opens on /open/, and you can stop it under Keys. Something you can say may come back in a stronger form."
+    },
+    {
       "version": "v0.1.15",
       "date": "2026-12-23",
       "kind": "feature",

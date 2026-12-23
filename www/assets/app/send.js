@@ -119,7 +119,7 @@ el.form.addEventListener('submit', async e => {
         }
         if (what() === 'file') el.picture.replaceChildren()
         const how = await who.read()                                                        // who can open it, for lock.js
-        const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link, friendly or link-only
+        const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link or link-only
         const where = $('input[name=where]:checked').value
         if (what() === 'secret') await makeSecret(how)
         else if (where === 'google') await google.send(files[0], how, hand)
@@ -165,23 +165,21 @@ function asPicture(sealed, how, endsAt) {
 async function sendTransfer(file, how, hand) {
     const api = new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: cfg.token })
     const days = Number($('#expires').value)
-    const friendlyToken = hand === 'friendly' ? send.friendly.newFriendlyToken() : null
     const labels = { encrypt: 'Locking the file and its name in this browser', key: 'Locking the key', create: 'Asking the server for a transfer id', upload: 'Uploading ciphertext', complete: 'Finishing' }
     const onProgress = step => status(el.prog, labels[step] + '…')
-    const locked = await lockFile(send, file, how, { friendlyToken, onProgress })
+    const locked = await lockFile(send, file, how, { onProgress })
     const r = await api.store({
-        payload: locked.payload, fileSizeBytes: locked.size, friendlyToken,
+        payload: locked.payload, fileSizeBytes: locked.size,
         maxDownloads: Number($('#downloads').value), expiresAt: days ? Date.now() + days * 86400e3 : 0, revocable: true, onProgress,
     })
     status(el.prog, `Sent: ${bytesLabel(locked.payload.length)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     const base = openUrl()
     let link, keyLine = ''
-    if (friendlyToken) link = send.link.friendlyLink({ openUrl: base, token: friendlyToken })
-    else if (hand === 'link-only') { link = send.link.transferLink({ openUrl: base, transferId: r.transferId }); keyLine = locked.keyPart }
+    if (hand === 'link-only') { link = send.link.transferLink({ openUrl: base, transferId: r.transferId }); keyLine = locked.keyPart }
     else link = send.link.transferLink({ openUrl: base, transferId: r.transferId, key: locked.keyPart })
     // The keyring is plain text. For a locked key it holds what the link holds, and never the bare key.
-    cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: friendlyToken || `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
-    showResult({ link, keyLine, friendlyToken, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device. You can stop it there.') })
+    cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
+    showResult({ link, keyLine, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device. You can stop it there.') })
 }
 
 async function sendVault(picked) {
@@ -228,7 +226,7 @@ function whoLine(how) {
 }
 
 /** how: who can open it. Without it, for a vault for example, `note` has to say that. */
-function showResult({ link, keyLine, friendlyToken, title, note, extra, how }) {
+function showResult({ link, keyLine, title, note, extra, how }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
     const again = () => { files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; draw(); $('input[name=what]:checked').focus() }
@@ -237,8 +235,6 @@ function showResult({ link, keyLine, friendlyToken, title, note, extra, how }) {
             h('p', {}, strong('Link'), ' ', muted(note)),
             h('p', { class: 'link' }, opened()),
             row(copyButton(link, 'Copy link', ''), opened({ class: 'btn secondary' })),
-            friendlyToken && [h('p', {}, strong('Say it aloud:'), ' ', h('span', { class: 'mono say' }, friendlyToken), ' ', copyButton(friendlyToken, 'Copy the words')),
-                h('p', { class: 'muted' }, 'Whoever opens the link, or types the words on ', h('a', { href: '/open/' }, 'the open page'), ', gets the file. There are 1,024,000,000 of them; use them for a link that ends.')],
             keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))],
             extra),
         h('div', {}, h('p', {}, strong('Scan to open')), qrOf(send, link), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'))),

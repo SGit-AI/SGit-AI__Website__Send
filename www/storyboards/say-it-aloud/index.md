@@ -1,15 +1,15 @@
-*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.15 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.1.16 · generated from the same data as the page, so the two cannot drift.*
 
 # A token you can say aloud
 
-> river-cloud-3847 is the whole key: Maya says it on a call, Hugo types it, Eve hears it a week too late. 8 panels.
+> river-cloud-3847 was the whole key: easy to say on a call, and too easy to guess. Why the Send page makes no new ones. 8 panels.
 
-*Send, as storyboards · For everyone · board 02 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
+*Send, as storyboards · For everyone · board 02 · built · send.build, 20 October 2026, changed 23 December 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
-- [Send with a friendly token](/send/)
+- [Open one that you got](/open/)
 
 ## 1. A token you can say aloud (cover)
-*Two words and four digits. Then let it expire.*
+*Two words and four digits. Easy to say, and too easy to guess.*
 - Maya, wave, happy
 - Hugo, stand, happy
 - Eve, shrug, thinking
@@ -22,7 +22,7 @@ Source: learn/qr-codes/index.md
 - Hugo, stand, thinking
 - prop: phone
 
-Note: The moment a friendly token is for: two people, one call, no screen to scan.
+Note: The moment a friendly token was for: two people, one call, no screen to scan.
 Source: learn/qr-codes/index.md
 
 ## 3. Two words and four digits
@@ -47,27 +47,26 @@ Source: learn/qr-codes/index.md
 Note: The open page accepts a token typed in, or the link that carries it.
 Source: open/index.html
 
-## 6. Eve was listening
-- **Eve** (shrug, thinking): "I heard it. A week later."
-- prop: calendar, expired
-- prop: mark, 410: gone
+## 6. Eve has a program
+- **Eve** (shrug, thinking): "I try them all. Then it opens."
+- prop: board, 1,024,000,000 tokens /  / a program can try them all
 
-Note: A token can be guessed offline by anyone holding the ciphertext, so it suits a link that expires. This one did.
+Note: A token can be guessed by anyone with a program that tries them all.
 Source: learn/security/index.md
 
-## 7. What a friendly token is for (evidence)
-> a friendly token is for a link that expires, a file that is not worth that effort, and a moment when speaking it is the point; a random key is for everything else.
+## 7. What we did (evidence)
+> We took it off the Send page on 23 December 2026, because there are too few of them, and a program can try them all.
 > (learn/qr-codes/index.md)
 - Maya, point, happy
 
 Note: Quoted from the QR codes page, word for word.
 Source: learn/qr-codes/index.md
 
-## 8. Say it, type it, scan it. Then let it expire. (punchline)
-**Say it, type it, scan it. Then let it expire.**
+## 8. Easy to say. Too easy to guess. (punchline)
+**Easy to say. Too easy to guess.**
 - Maya, wave, happy
 - Hugo, arms-up, happy
 - Eve, shrug, worried
 
-Note: The trade, stated on the send page where the choice is made.
-Source: index.html
+Note: The Send page gives a link with a random key. Something you can say may come back, stronger.
+Source: learn/qr-codes/index.md
