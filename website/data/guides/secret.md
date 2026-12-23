@@ -11,6 +11,8 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
 
+Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it on the same page.
+
 `Send the picture itself.` The web address only opens our page, and holds nothing.
 
 ## Passphrase on (default)

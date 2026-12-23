@@ -2,7 +2,7 @@
 
 > A free password generator that runs in your browser. Choose the length and the characters, and see how strong the password is, as a number. Nothing is sent or kept, no ads, no account.
 
-*Source: <https://send.sgit.ai/tools/password/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/password/> · send.sgit.ai v0.1.26 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -35,7 +35,7 @@ Characters
 
 Do not put it in a chat as it is. Copy it, and then lock it in a picture. That page opens in a new tab. This page does not hand it over.
 
-[Send it to somebody](/secret/#share)
+[Send it to somebody](/use-cases/send-a-password/)
 
 ## How it is made
 

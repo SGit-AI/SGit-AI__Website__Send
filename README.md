@@ -1,10 +1,10 @@
 # SGit-AI__Website__Send
 
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
-it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has the link, whoever
-knows a passphrase, or one person with their key; hand over the link, or a QR code of it; or
+it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
+knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.21.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.26.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -15,6 +15,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **Who can open it** is in a few modules that know nothing about where a file lives: `who.js` asks, `lock.js` locks,
   `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
   `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
+- **A secret is never in a link** (issue 299). `/send/` and `/secret/` make a picture, and the same as a block of text (`s.…`) with no address in front of it. `paper.js`
+  draws and hands out the picture of `/send/`, `secret/message-card.mjs` is the card with its drawing, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
+  and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
@@ -23,9 +26,16 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
+- **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
+  shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. `forgetEverything()` is for issue 71.
 - **Tools** are `/tools/` and one page for each tool, with their modules in `website/assets/tools/`. Each page has `strict: yes`, stores nothing, and works with the
   internet off. `chance.mjs` makes the random numbers and counts the strength, and `read.mjs` reads keys. To add a tool: a page with `data-tool="<name>"` and `assets/tools/<name>.mjs`.
-- **When something goes wrong** is `/learn/problems/`. It quotes the messages of the pages word for word, and `ui.js` leads there from an error. Change both together: `tests/test_problems.mjs` fails when they differ.
+- **The use cases** are `/use-cases/`, one page for each job with the product on it. A product that stands on more than one page is one file in
+  `website/parts/`, and `<!-- part: name -->` puts it there at build time. The attributes of the box around it say what the job has decided already: see the top of
+  `secret.mjs`, `send.js` and `ask.js`. The words are in `website/data/use-cases.json`; `node tools/use-cases/pages.mjs` writes the pages, and the gate fails when they differ.
+- **When something goes wrong** is `/learn/problems/`. It quotes the messages of the pages word for word, and `ui.js` leads there from an error: the sentence comes first, and its code stands after it, small, because this page and agents look for it. Change both together: `tests/test_problems.mjs` fails when they differ.
+- **A weakness that somebody finds:** `/learn/security/bounty/` says how to tell us, and `/learn/security/found/` who found what, made from [`website/data/findings.json`](website/data/findings.json) by `tools/bounty.py`.
+  Only what is repaired is in that file. `/.well-known/security.txt` is `website/static/.well-known/security.txt`: the gate checks it by RFC 9116, and fails 30 days before its end. Then read it again and give `Expires` a new day.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
   is committed; every page has a markdown twin and a place in `/llms.txt`.
 - **What is real:** [`website/data/features.json`](website/data/features.json), rendered at `/about/reality/`. If it
@@ -42,11 +52,16 @@ python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
 node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
+node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
+node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE
+node --test tests/test_cases.mjs       # the use cases: each job from its page alone, and the steps for agents word for word; PART=jobs or looks, and the same AXE
+node --test tests/test_badges.mjs      # the badges: each one by really doing the thing, all that is stored for them, and what gives none; the same PART (earn, keep or looks) and AXE
 node --test tests/test_problems.mjs    # /learn/problems/: each problem made for real, and its words are on that page; the same AXE
 node --test tests/test_tools.mjs       # the tools: the spread of the random numbers, the internet off, keys against openssl, ssh-keygen and sgit; PART=make, keys or look runs one part; the same AXE
+node --test tests/test_bounty.mjs      # the bug bounty page, who found what, and security.txt, also as it will be a month before its end; the same AXE
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs

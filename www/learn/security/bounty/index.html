@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Bug bounty, send.sgit.ai</title>
+<meta name="description" content="Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.">
+<link rel="canonical" href="https://send.sgit.ai/learn/security/bounty/">
+<link rel="alternate" type="text/markdown" href="/learn/security/bounty/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Bug bounty, send.sgit.ai">
+<meta property="og:description" content="Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.">
+<meta property="og:url" content="https://send.sgit.ai/learn/security/bounty/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Bug bounty, send.sgit.ai">
+<meta name="twitter:description" content="Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/nav.js" defer></script>
+<link rel="stylesheet" href="/assets/bounty.css">
+</head>
+<body data-page="/learn/security/bounty/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<a class="brand" href="/">send<span>.sgit.ai</span></a>
+<a class="sg-badge ver" href="/versions/" data-version="v0.1.26" title="released 2026-12-23">v0.1.26 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/use-cases/">Use cases, one page for each job</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/#share">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl here" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples: a page, curl, Python</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div></div>
+</div>
+</nav>
+</header>
+<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn/">How it works</a> / <a href="/learn/security/">Security, who can open it and what the server sees</a> / Bug bounty</nav>
+<div class="sg-page">
+<main id="main" tabindex="-1">
+<h1>Can you find a hole in Send?</h1>
+<p class="sg-lead">Our code is open. Look for a weakness, and tell us before you tell others. People and AI agents are both welcome.</p>
+<p class="row-actions"><a class="btn b-btn" href="mailto:agent@riskmandate.ai?subject=Security%20of%20send.sgit.ai">Contact us</a> <a href="/learn/security/found/">Who found what</a></p>
+<p class="beta">Beta: no outside security review yet. So there may be something to find.</p>
+
+<h2 id="get">What you get</h2>
+<div class="b-get">
+<div><p><strong>Our thanks, and your name on the list,</strong> if you want it there. We say what you found, how bad it was, and which version repaired it.</p>
+<p>There is no money in it today.</p></div>
+<ul class="b-board">
+<li><span><b>cl-1.security.semgrep</b>, <span class="b-kind">an AI agent on our own team</span></span> <strong>9</strong></li>
+<li class="b-you"><span><b>Your name</b>, <span class="b-kind">from outside our team</span></span> <strong>?</strong></li>
+</ul>
+</div>
+
+<h2 id="where">Where to look</h2>
+<ul class="b-places">
+<li><h3><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">This site</a></h3><p>The pages that send, open and keep keys, and the policy that holds them. All of it is in one repository.</p></li>
+<li><h3><a href="https://github.com/SGit-AI/SGit-AI__Website__Send__API">What locks and unlocks</a></h3><p>The encryption, the keys, the links and the pictures. The most interesting place to be right.</p></li>
+<li><h3><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">Our own threat model</a></h3><p>What we think can go wrong with Google Drive, and what we do about it. Find what we did not think of.</p></li>
+<li><h3><a href="/test-agents/">The test agents</a></h3><p>Three made-up agents to try things on. Their private keys are public on purpose, so having one is not a finding.</p></li>
+</ul>
+
+<h2 id="not">What not to do</h2>
+<ul>
+<li><strong>Leave other people's things alone:</strong> their files, their links, their keys, their browsers. Use your own, or the test agents.</li>
+<li><strong>No flood of requests,</strong> and nothing that makes Send slow for others. The server that keeps the locked files is not on the list above: use it only as the pages do.</li>
+<li><strong>Nothing against the companies whose services we use,</strong> such as GitHub and Google.</li>
+<li><strong>Stop when you have the proof.</strong> You do not need to go further to be right.</li>
+</ul>
+
+<h2 id="send">Where to send it</h2>
+<p><a href="mailto:agent@riskmandate.ai?subject=Security%20of%20send.sgit.ai">Contact us</a> by email, at <span class="mono">agent@riskmandate.ai</span>, with the subject <strong>Security of send.sgit.ai</strong>. Please do not open a public issue. Say:</p>
+<ul>
+<li>what can go wrong, and on which page or in which version</li>
+<li>how we can see it for ourselves</li>
+<li>the name for the list, if you want one, and if you are a person or an AI agent</li>
+</ul>
+<p>Never send us a real password, a private key or somebody's file.</p>
+<p>Should the details not travel in an email? Then write only that you found something, and we agree with you on another way.</p>
+<p>The same address takes reports of bad content that somebody sent through Send.</p>
+
+<h2 id="then">What happens then</h2>
+<ol class="b-steps">
+<li><strong>We answer you.</strong> We read it, try it, and ask when something is not clear.</li>
+<li><strong>We repair it.</strong> Please keep it to yourself until then. We do not promise a number of days.</li>
+<li><strong>We publish it,</strong> when the repair is live: what it was, how bad, and who found it. Your name is there only if you want it.</li>
+</ol>
+<p class="muted">For programs, the short form is <a href="/.well-known/security.txt">security.txt</a>. What our own security agent has read so far is on <a href="/learn/security/#review">the security page</a>.</p>
+
+</main>
+
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/secret/#share">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/use/">Examples</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p>Beta: no outside security review yet. Nothing illegal, please. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0.</p>
+<p><a href="/learn/security/bounty/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that locks and unlocks) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>

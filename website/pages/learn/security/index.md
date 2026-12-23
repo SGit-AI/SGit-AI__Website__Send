@@ -9,6 +9,8 @@ description: Who can open what you send, what the server can see, what it cannot
 
 **Anyone with the complete link.** Check who you are sending it to. If you chose a passphrase or one person, the link alone is not enough.
 
+**You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
+
 ## The server
 
 *As storyboards: [The envelope and the fragment](/storyboards/the-envelope/) and [What can go wrong](/storyboards/what-can-go-wrong/).*
@@ -50,13 +52,13 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 | What | Where it is | Who could open it all the same |
 |---|---|---|
-| The passphrase | in your head, and on the page while you send or open | whoever has the link and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
+| The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
 | The private half of a person's key | in their browser's storage, in a form that no page can copy out, and in their backup, locked with eight words | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs, but not take it away |
 | The public half | in the link to receive | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 **To compare the fingerprint:** call the person on a number that you know. Compare the whole fingerprint together. If it differs, stop.
 
-The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
+The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link or a picture for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
 
 Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is locked for them is not secret at all.
 
@@ -72,7 +74,7 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 
 **Beta: no outside security review yet.** You decide what you send, and this is what you decide with.
 
-- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open.
+- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. [Who found what](/learn/security/found/) has the repaired ones in plain words.
 - **Not done: the larger review of our own.** Several kinds of agent read the same code, each on its own, and every finding gets an answer: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173). Until then [the public list of what exists](/about/reality/) counts these parts as *trial*.
 - **Not done: a review by anybody outside the project.** No person and no company outside has checked how this site uses the encryption.
 

@@ -1,38 +1,44 @@
-# Open a link
+# Open a link or a picture
 
-> Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
+> Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.26 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Open
 
-It opens in your browser. It is free, with no account.
+A picture, locked text or a link. It opens in your browser. It is free, with no account.
 
 Beta: no outside security review yet.
 
-Paste what the sender gave you
+**You got a picture?** Choose it here, drop it anywhere on this page, or paste it.
 
-Only got the home page? Ask for the full link. Something else? [When something goes wrong](/learn/problems/).
+Choose a picture
 
-Open Choose a picture
+Is it in a chat? Open the full picture there and save it. Choose the saved one here.
 
-Is the picture in a chat? Open the full picture there and save it. Choose the saved one here.
+You got a link or locked text? Paste it here
+
+Open
+
+You have only the address of a page? Look for a picture in the same chat, or ask for the full link. Something else? [When something goes wrong](/learn/problems/).
 
 ## What this page can open
 
-A link, a token, a key or a picture. Your browser never sends the part of a link after the `#` to any server.
+A picture, locked text, a link, a token or a key. Your browser never sends the part of a link after the `#` to any server.
 
 Looks likeIt isWhat happens
+
+a picture with coloured squaresa secret, inside the picturechoose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase or no lock, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
+
+`s.`…the same secret, as locked textpaste all of it, and then it is as with the picture
+
+`#s.`…a secret, inside a linkit opens until its end date. Our pages make no such links any more: a secret goes in a picture
 
 `#abc123def456/`43 charactersa transfer with its keydownloaded, decrypted here, saved with the name that was inside the ciphertext
 
 `#abc123def456/s.`…a transfer whose key is locked, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then downloads
-
-`#s.`…a secret, inside the linkfor one person it opens here, with your key; every other one opens on [its own page](/secret/)
-
-a picture with coloured squaresa secret, inside the picturechoose it, drop it on this page or paste it; then it is as with a link
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
 

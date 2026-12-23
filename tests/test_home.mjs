@@ -197,7 +197,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
         await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
         await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
-        for (const p of ['admin', 'admin/join', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+        for (const p of ['admin', 'admin/join', 'admin/requests', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
         const { page } = await visitor(); for (const p of ['/', '/secret/', '/use/agents/', '/use/agents/picture/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
@@ -259,7 +259,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
 
 // Issue 284. Large text is set in two ways: on the page, as in the inspector, and as the setting of the browser, which a page has to respect.
 describe('size: twice the text, and everything still fits', { concurrency: 3, skip: skip('size') }, () => {
-    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     const LETTERS = ['', '"DejaVu Sans"'], top = page => page.evaluate(() => document.querySelector('.sg-header').getBoundingClientRect().height)
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`no page is wider than the screen, normal and double text, ${colorScheme}, ${width} px`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: width === 390 ? 844 : 800 } }), bad = []

@@ -7,6 +7,11 @@
       "note": "What to look at, and what waits for you.",
       "links": [
         {
+          "title": "Where Send is today",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/",
+          "note": "What is live, who works on what, and which tasks are free."
+        },
+        {
           "title": "Decisions",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
           "note": "What waits for a yes or a no from you, with what to look at."
@@ -22,9 +27,19 @@
       "title": "The work",
       "links": [
         {
+          "title": "Debriefs",
+          "href": "/admin/debriefs/",
+          "note": "Articles about how we work: what we did, what went wrong, what we learned."
+        },
+        {
           "title": "Bring in another account",
           "href": "/admin/join/",
           "note": "The prompt for a new session on any AI account, to copy."
+        },
+        {
+          "title": "Requests for the Send team",
+          "href": "/admin/requests/",
+          "note": "What we need from the service behind Send, for the team that runs it. To copy."
         },
         {
           "title": "All issues",
@@ -96,6 +111,16 @@
           "title": "What works, and what does not",
           "href": "/about/reality/",
           "note": "The full list, with the status of each thing."
+        },
+        {
+          "title": "The bug bounty page",
+          "href": "/learn/security/bounty/",
+          "note": "How somebody from outside tells us about a weakness."
+        },
+        {
+          "title": "Who found what",
+          "href": "/learn/security/found/",
+          "note": "The weaknesses that are repaired, and who found them."
         },
         {
           "title": "The storyboards",

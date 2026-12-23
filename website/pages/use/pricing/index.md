@@ -6,7 +6,7 @@ description: Opening is free, and so is a secret as a picture. To send a file yo
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture](/secret/#share) or [a link](/send/). You need no access key.
+- **Sending a secret is free,** as [a picture with a drawing](/secret/#share), or [for one person](/use-cases/for-one-person/). You need no access key.
 - **Sending a file needs an access key.**
 
 ## How to get an access key {#get-a-key}

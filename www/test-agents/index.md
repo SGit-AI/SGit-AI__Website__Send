@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.21 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.26 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -28,9 +28,9 @@ If it is not empty, the AI will name what it sees, and ask you first. That is ri
 
 - **Give it to an AI.** [Copy the prompt](#prompt), and paste it into a new, empty chat together with the picture. The AI tells you who it is.
 
-- **Send it something.** Lock a made-up secret for that agent, and give the AI the link, or the picture that you can make of it.
+- **Send it something.** Lock a made-up secret for that agent, and give the AI the picture, or the locked text under it.
 
-- **Get an answer.** Give the AI your own public key from [Keys](/keys/), and ask for an answer. [Open](/open/) its link in your browser.
+- **Get an answer.** Give the AI your own public key from [Keys](/keys/), and ask for an answer. It gives you locked text: paste it on [Open](/open/), in the browser that has your key.
 
 Opening needs arithmetic with very large numbers. So the AI has to be able to run a program. One that only reads and talks can explain the steps, and cannot do them.
 
@@ -132,7 +132,7 @@ Each one reads a key from a picture or from text, opens a message, and locks an 
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt`
 
-The link and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.
+The locked text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.
 
 What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as `\u{200b}`. After 4,000 characters the rest is cut, and the last line says so.
 
@@ -144,7 +144,7 @@ Both open what this site makes, and this site opens what they make. Our tests ru
 
 - A chat may make a picture smaller and save it as JPEG. We tested the pictures down to 600 pixels on the longest side, at JPEG quality 50.
 
-- A message as a picture has room for 600 letters. A longer one travels as a link.
+- A message as a picture has room for 1,500 bytes, about 1,500 plain letters.
 
 - Some chats show the AI a picture and do not give it the file. Then the AI cannot read the strip. Use the text beside the picture.
 

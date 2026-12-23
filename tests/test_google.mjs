@@ -154,7 +154,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
 
         const b = await visitor(g), { page } = b; await page.goto(link); await page.waitForSelector('#get'); assert.deepEqual(elsewhere(b), [])
         const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
-        assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); assert.deepEqual(Object.keys(JSON.parse(await kept(b))[0]), ['send.sgit.ai.google-test'], 'the other browser keeps nothing')
+        assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); await says(page, '.badge-line', /Opened one/)
+        const { 'send.sgit.ai.badges': badge, ...others } = JSON.parse(await kept(b))[0]; assert.match(badge, /^\{"earned":\{"opened-one":"20\d\d-\d\d-\d\d"\}\}$/); assert.deepEqual(Object.keys(others), ['send.sgit.ai.google-test'], 'beside the badge, the other browser keeps nothing')
 
         for (const secret of [key, file.name, 'quarterly', 'plain-words-inside']) { for (const s of [...a.sent, ...b.sent]) assert.ok(!s.includes(secret), secret + ' in ' + s.slice(0, 90)); for (const r of g.log) assert.ok(!r.url.includes(secret) && !JSON.stringify(r.headers).includes(secret) && !r.body.includes(secret), secret) }
         assert.ok(!a.sent.some(s => s.split(' ')[1].includes(g.token)), 'the token is in no address of a request')
@@ -165,7 +166,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); assert.match(link, /#g\.[\w-]+$/); const key = await a.page.innerText('#key-apart'); assert.match(key, /^[\w-]{43}$/)
         await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.click('#get'); await says(b.page, '#progress', /paste the key first/)
-        await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /the key does not open this file/)
+        await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /This key does not open the file/)
         await b.page.fill('#key', key); const [d] = await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); assert.ok((await readFile(await d.path())).equals(file.buffer))
         await a.page.click('#take-back'); await says(a.page, '#result', /does not open any more. The locked file is in the bin/); const [f] = g.files.values(); assert.ok(f.trashed && !f.permissions.some(p => p.type === 'anyone'))
         const order = g.log.filter(r => ['DELETE', 'PATCH'].includes(r.method)).map(r => r.method); assert.deepEqual(order, ['DELETE', 'PATCH'], 'the sharing stops first')

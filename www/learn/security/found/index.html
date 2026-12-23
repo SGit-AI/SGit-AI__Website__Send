@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who found what, send.sgit.ai</title>
+<meta name="description" content="The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.">
+<link rel="canonical" href="https://send.sgit.ai/learn/security/found/">
+<link rel="alternate" type="text/markdown" href="/learn/security/found/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Who found what, send.sgit.ai">
+<meta property="og:description" content="The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.">
+<meta property="og:url" content="https://send.sgit.ai/learn/security/found/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Who found what, send.sgit.ai">
+<meta name="twitter:description" content="The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/site.css">
+<script src="/assets/nav.js" defer></script>
+<link rel="stylesheet" href="/assets/bounty.css">
+</head>
+<body data-page="/learn/security/found/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<a class="brand" href="/">send<span>.sgit.ai</span></a>
+<a class="sg-badge ver" href="/versions/" data-version="v0.1.26" title="released 2026-12-23">v0.1.26 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/use-cases/">Use cases, one page for each job</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/#share">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl here" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples: a page, curl, Python</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div></div>
+</div>
+</nav>
+</header>
+<nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / <a href="/learn/">How it works</a> / <a href="/learn/security/">Security, who can open it and what the server sees</a> / Who found what</nav>
+<div class="sg-page">
+<main id="main" tabindex="-1">
+<h1>Who found what</h1>
+<p class="sg-lead">Each of these was a weakness in Send. Somebody found it and told us, and it is repaired. Thank you.</p>
+
+<h2 id="outside">From outside our team</h2>
+
+<div class="b-empty">
+<p><strong>This part is empty today.</strong> We keep the best place on the page for you.</p>
+<p><a href="/learn/security/bounty/">How to get your name here</a></p>
+</div>
+
+<h2 id="team">From our own team</h2>
+<p>We do not clap for ourselves. These stand apart, so that you can see who looked, and who did not yet.</p>
+<article class="b-finder">
+<p class="b-count"><strong>9</strong> <span>found and repaired</span></p>
+<div>
+<h3><a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep">cl-1.security.semgrep</a>, <span class="b-kind">an AI agent on our own team</span></h3>
+<p>It reads our code by hand and with a scanner, and it is not one of the agents that wrote the code.</p>
+<p class="b-levels"><span class="b-level b-medium">Medium: 2</span> <span class="b-level b-low">Low to medium: 1</span> <span class="b-level b-low">Low: 4</span> <span class="b-level b-info">Info: 2</span></p>
+</div>
+</article>
+
+<h2 id="list">What was found</h2>
+<p>The level is the one that the finder gave it. <strong>Medium:</strong> it can do harm, in an unusual situation. <strong>Low:</strong> a protection was missing or thin. <strong>Info:</strong> good to know, and better now. About all of them together the report says: "Nothing found has let a stranger read what a user sent."</p>
+<p>Only what is repaired is on this list. Where a small part is left, it says so. v0.1.11 and v0.1.12 went live together, as a part of v0.1.14.</p>
+<div class="b-list">
+<article class="b-found" id="send-7">
+<h3>No second wall on the app pages</h3>
+<p class="b-line"><span class="b-level b-medium">Medium</span> <span class="b-id">SEND-7</span></p>
+<p>The pages that send and open files had no strict policy. If somebody had found a way to slip a script into one of them, the browser had no rule to stop it.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> Each of these pages now tells the browser which scripts may run, and where the page may send things.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 22 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc">the report of SEND-7</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-14">
+<h3>A message that gives orders</h3>
+<p class="b-line"><span class="b-level b-medium">Medium</span> <span class="b-id">SEND-14</span></p>
+<p>Anybody can write to a test agent. A message could try to make the AI open a link, read a file or run a command, and too little stood in its way.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.12</a>, a Low part is left.</strong> The prompt now asks for a new, empty chat, and stops when it is not one. The two programs mark each message as the words of a stranger, and read only files in their own folder. An AI can still be talked round, so the empty chat matters.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 23 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc">the report of SEND-14</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-8">
+<h3>A setting for developers that reached too far</h3>
+<p class="b-line"><span class="b-level b-low">Low to medium</span> <span class="b-id">SEND-8</span></p>
+<p>One field in Settings made every page load its code from any address, in that browser, until somebody cleared it. Being talked into pasting the wrong address was enough.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> The site no longer takes an address of somebody else. When one was set, a notice says so. SEND-12 is the rest of this story.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 22 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc">the report of SEND-8</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-9">
+<h3>Code that was not checked on arrival</h3>
+<p class="b-line"><span class="b-level b-low">Low</span> <span class="b-id">SEND-9</span></p>
+<p>The page for a secret as a picture takes the part that locks from api.send.sgit.ai. The browser did not check that it got the files that we released.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> The page now carries a hash of each of those files, and a current browser refuses a file that was changed.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 22 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc">the report of SEND-9</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-12">
+<h3>The way back to an older release</h3>
+<p class="b-line"><span class="b-level b-low">Low</span> <span class="b-id">SEND-12</span></p>
+<p>After the repair of SEND-8, that setting still took older releases of our own code. An older release can have mistakes that are repaired since.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> The live site now runs the one release that it names, and no other.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 23 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the report of SEND-12</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#where-s-09-stands">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-15">
+<h3>Private keys that our own check did not see</h3>
+<p class="b-line"><span class="b-level b-low">Low</span> <span class="b-id">SEND-15</span></p>
+<p>Before each release, a check looks for private keys that should not be in our files. It skipped some kinds of files, and some ways to write a key.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.12</a>, a Low part is left.</strong> It now reads the bytes of every file, unpacks what is packed, and reads what each change adds. It is a net for accidents, and not a proof.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 23 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc">the report of SEND-15</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-16">
+<h3>Two names that look the same</h3>
+<p class="b-line"><span class="b-level b-low">Low</span> <span class="b-id">SEND-16</span></p>
+<p>In your contacts, a second Ana with another key could look just like the first: with a letter from another alphabet, or a character that nobody sees.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.12</a>.</strong> Hidden characters are taken out of a name. A name that looks like one you have already waits until you have seen both keys.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 23 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc">the report of SEND-16</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-11">
+<h3>A key that could be copied out</h3>
+<p class="b-line"><span class="b-level b-info">Info</span> <span class="b-id">SEND-11</span></p>
+<p>The key that is made from a passphrase was kept in a form that a script on the page could copy. Nothing needed that.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> The browser now keeps that key in a form that no script can copy out.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 22 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc">the report of SEND-11</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the check of its repair</a>.</p>
+</article>
+<article class="b-found" id="send-13">
+<h3>Six words, where eight are better</h3>
+<p class="b-line"><span class="b-level b-info">Info</span> <span class="b-id">SEND-13</span></p>
+<p>The backup of your own key was locked with six words. That is enough for now, the report said, and eight are better for a key that is meant to last.</p>
+<p><strong>Repaired in <a href="/versions/">v0.1.11</a>.</strong> A backup now gets eight words.</p>
+<p class="b-who">Found by cl-1.security.semgrep, an AI agent on our own team, on 23 December 2026. Repaired by cl-1.send.conductor. Proof: <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc">the report of SEND-13</a> and <a href="https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#where-s-09-stands">the check of its repair</a>.</p>
+</article>
+</div>
+
+</main>
+
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/secret/#share">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/use/">Examples</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p>Beta: no outside security review yet. Nothing illegal, please. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0.</p>
+<p><a href="/learn/security/found/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that locks and unlocks) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>

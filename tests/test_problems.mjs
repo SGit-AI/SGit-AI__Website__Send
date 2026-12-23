@@ -28,17 +28,20 @@ async function told(page, at, words, id, link = true) {
     if (link) { const a = page.locator(`${at} a[href="/learn/problems/#${id}"]`); assert.equal(await a.count(), 1, `${id}: a link from the message`); assert.equal(await a.getAttribute('target'), '_blank') }
 }
 const offline = v => v.context.route(api.base + '/**', r => r.abort('internetdisconnected'))
-const setKey = async (page, key) => { await go(page, '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); await page.fill('#token', key); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /Saved/) }
+const setKey = async (page, key, want = /^Saved/) => { await go(page, '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); await page.fill('#token', key); await page.click('#settings-form [type=submit]'); return says(page, '#progress', want) }
+/** What was asked of the server since `from`. */
+const asked = (v, from = 0) => v.sent.slice(from).filter(r => r.split(' ')[1].startsWith(api.base) && !r.startsWith('OPTIONS'))
+const NO_FILE = 'The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND', GONE = 'This link has ended, or it was downloaded as often as it may be. EGONE', NET = 'The server could not be reached. Look if your internet works, and try again. ENETWORK'
 
 describe('when something goes wrong', { concurrency: 3 }, () => {
     test('Open with an empty box: the answer that is open stays, and the page says what to paste (issue 292)', async () => {
         const v = await visitor(), { page } = v, { link } = await store(), press = () => page.click('#manual-form [type=submit]')
         await go(page, link); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#save-again'); const answer = await page.innerText('#open-box'), at = page.url()
-        for (const [typed, want] of [['', 'Paste a link first.'], ['   ', 'Paste a link first.'], ['https://send.sgit.ai/open/#', 'This link has nothing after the #. Paste the whole link.'], ['https://send.sgit.ai/', 'This is only the address of a page, with no # in it. Ask the sender for the full link.'], ['send.sgit.ai', 'This is only the address of a page, with no # in it. Ask the sender for the full link.']]) {
+        for (const [typed, want] of [['', 'Paste a link or locked text first.'], ['   ', 'Paste a link or locked text first.'], ['https://send.sgit.ai/open/#', 'This link has nothing after the #. Paste the whole link.'], ['https://send.sgit.ai/', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.'], ['send.sgit.ai', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.']]) {
             await page.fill('#manual', typed); await press(); assert.equal(await page.innerText('#manual-says'), want); assert.equal(await page.getAttribute('#manual', 'aria-invalid'), 'true'); assert.equal(await page.evaluate(() => document.activeElement.id), 'manual')
             assert.equal(await page.innerText('#open-box'), answer, `"${typed}" keeps the answer`); assert.equal(page.url(), at); assert.match(await page.innerText('#progress'), /Decrypted/)
         }
-        await told(page, '#manual-says', 'This is only the address of a page, with no # in it. Ask the sender for the full link.', 'full-link', false)
+        await told(page, '#manual-says', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.', 'full-link', false)
         await page.fill('#manual', (await store()).link); assert.equal(await page.innerText('#manual-says'), '', 'typing takes the words away'); assert.equal(await page.getAttribute('#manual', 'aria-invalid'), null)
         await press(); await page.waitForFunction(old => document.querySelector('#get') && document.querySelector('#open-box').innerText !== old, answer, { timeout: WAIT }); assert.equal(await page.locator('#save-again').count(), 0); assert.deepEqual(v.faults, [])
     })
@@ -46,17 +49,23 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const { page } = await visitor(), a = await store()
         await go(page, a.link.slice(0, -8)); await told(page, '#open-box', 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it.', 'full-link')
         const sealed = await send.secret.sealKey({ keyString: a.key, opens: 'passphrase', passphrase: PHRASE }); await go(page, `${origin}/open/#${a.id}/${sealed.slice(0, -6)}`); await told(page, '#progress', 'The key in this link is damaged or incomplete, so nothing was opened.', 'full-link')
-        const secret = send.secret.toText(await send.secret.seal({ text: 'x', opens: 'passphrase', passphrase: PHRASE, endsAt: null })); await go(page, `/secret/#${secret.slice(0, -6)}`); await told(page, '#paste', 'This link is not complete', 'full-link', false)
+        const secret = send.secret.toText(await send.secret.seal({ text: 'x', opens: 'passphrase', passphrase: PHRASE, endsAt: null })); await go(page, `/secret/#${secret.slice(0, -6)}`); await told(page, '#paste', 'This is not complete', 'full-link', false)
+        await go(page, `/open/#${secret.slice(0, -6)}`); await told(page, '#progress', 'This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one.', 'full-link')
         await go(page, `/open/#${a.id}`); await told(page, '#open-box', 'The key, which travelled separately', 'key', false)
-        await page.click('#get'); await told(page, '#progress', 'EKEY: this link carries no key; paste the key that travelled separately', 'key')
-        await page.fill('#key', 'A'.repeat(43)); await page.click('#get'); await told(page, '#progress', 'EDECRYPT: the key does not open this file', 'key'); assert.equal(a.key.length, 43)
+        await page.click('#get'); await told(page, '#progress', 'This link has no key in it. Paste the key that you got apart from it. EKEY', 'key')
+        await page.fill('#key', 'A'.repeat(43)); await page.click('#get'); await told(page, '#progress', 'This key does not open the file. EDECRYPT', 'key'); assert.equal(a.key.length, 43)
     })
     test('a link that ended, was used up or was stopped, and a secret past its date', async () => {
-        const { page } = await visitor(), gone = 'EGONE: this transfer has expired or its downloads are spent', none = 'ENOTFOUND: no such transfer; it may have been deleted'
-        const ended = await store({ expiresAt: Date.now() - 1000 }), once = await store({ maxDownloads: 1 })
-        await go(page, ended.link); await page.click('#get', { timeout: WAIT }); await told(page, '#progress', gone, 'ended')
-        await go(page, once.link); await page.click('#get', { timeout: WAIT }); await says(page, '#progress', /Decrypted/); await go(page, once.link); await page.click('#get', { timeout: WAIT }); await told(page, '#progress', gone, 'ended')
-        await go(page, `/open/#aaaaaaaaaaaa/${once.key}`); await told(page, '#progress', none, 'ended')
+        const v = await visitor(), { page } = v, ended = await store({ expiresAt: Date.now() - 1000 }), once = await store({ maxDownloads: 1 }), nothing = async () => assert.equal(await page.locator('#get, #key, #unlock').count(), 0, 'nothing to press and nothing to type')
+        await go(page, ended.link); await told(page, '#progress', GONE, 'ended'); await nothing()                  // at once, with no press (issue 293)
+        await go(page, `/open/#${ended.id}/${await send.secret.sealKey({ keyString: ended.key, opens: 'passphrase', passphrase: PHRASE })}`); await told(page, '#progress', GONE, 'ended'); await nothing()
+        await go(page, once.link); await page.click('#get', { timeout: WAIT }); await says(page, '#progress', /Decrypted/); await go(page, once.link); await told(page, '#progress', GONE, 'ended'); await nothing(); assert.match(await page.innerText('#open-box'), /Downloads so far\s+1 of 1/)
+        assert.ok(!asked(v).slice(-1)[0].includes('/download/')); await go(page, `/open/#aaaaaaaaaaaa/${once.key}`); await told(page, '#progress', NO_FILE, 'ended')
+        // The real server says itself if a link ended, so a wrong clock here changes nothing. And it keeps the name of one that was stopped.
+        const good = await store({ expiresAt: Date.now() + 864e5 }); let more; await v.context.route(`${api.base}/api/transfers/info/**`, async r => { const a = await r.fetch(); return r.fulfill({ response: a, json: { ...await a.json(), ...more } }) })
+        more = { is_expired: false, expires_at: 1 }; await go(page, good.link); await page.waitForSelector('#get', { timeout: WAIT }); assert.equal(await page.innerText('#progress'), '')
+        more = { is_expired: true }; await go(page, good.link); await told(page, '#progress', GONE, 'ended'); await nothing(); more = { status: 'exhausted' }; await go(page, good.link); await told(page, '#progress', GONE, 'ended')
+        more = { status: 'deleted' }; await go(page, good.link); await told(page, '#progress', NO_FILE, 'ended'); await nothing()
         await go(page, '/secret/#' + send.secret.toText(await send.secret.seal({ text: 'x', opens: 'open', endsAt: new Date(1e12), now: 1e12 - 1 }))); await told(page, '#ended', 'This secret is past its end date', 'ended', false)
     })
     test('a wrong passphrase, on both pages; and capitals and commas do not matter for words that we made', async () => {
@@ -77,26 +86,37 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         for (const [f, want] of [[preview, 'This picture is very small, so we could not read it.'], [cut, 'There is no secret in this picture that we can find.']]) { await go(p, '/secret/'); await p.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await p.setInputFiles('#file', f); await told(p, '#open-error', await which('#open-error', want), 'picture') }
     })
     test('no connection: opening, downloading, sending one file and several, and the code itself', async () => {
-        const a = await visitor({ token: true }), { page } = a, { link } = await store(), net = 'ENETWORK: the server could not be reached; check the endpoint in Settings'
+        const a = await visitor({ token: true }), { page } = a, { link } = await store(), net = NET, lost = 'No connection to the server. Nothing was sent. Try again. ENETWORK', half = 'No connection to the server. The sending was not finished, so there is no link. Try again. ENETWORK'
         await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); await offline(a); await page.click('#get'); await told(page, '#progress', net, 'connection'); await go(page, link); await told(page, '#progress', net, 'connection')
-        await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', net, 'connection'); assert.ok(await page.isHidden('#result'))
-        await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await page.click('#go'); await told(page, '#progress', 'Failed to fetch', 'connection')
+        await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', lost, 'connection'); assert.ok(await page.isHidden('#result'))
+        await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await page.click('#go'); await told(page, '#progress', lost, 'connection'); assert.doesNotMatch(await page.innerText('main'), /failed to fetch/i)
+        // The connection goes when the server took something already: then the page does not say that nothing was sent.
+        const d = await visitor({ token: true }), p = d.page; await d.context.route(api.base + '/api/transfers/upload/**', r => r.abort('internetdisconnected')); await toSend(p); await p.setInputFiles('#file', small); await p.click('#go'); await told(p, '#progress', half, 'connection')
+        let batches = 0; await d.context.route(api.base + '/api/vault/batch/**', r => batches++ ? r.abort('internetdisconnected') : r.fallback()); await p.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await p.click('#go'); await told(p, '#progress', half, 'connection'); assert.ok(batches > 1)
         const b = await visitor(); await b.context.route('https://api.send.sgit.ai/**', r => r.abort()); await go(b.page, '/open/'); await told(b.page, 'main', 'The code that this page runs did not load from api.send.sgit.ai.', 'connection', false); await go(b.page, '/secret/'); await told(b.page, '#broken', 'This page did not load', 'connection', false)
-        const c = await visitor(); await setKey(c.page, 'made up é'); await toSend(c.page); await c.page.setInputFiles('#file', small); await c.page.click('#go'); await told(c.page, '#progress', net, 'connection')
     })
     test('an access key that is missing or wrong, and a file that is too large', async () => {
-        const { page } = await visitor(), wrong = 'EAUTH: the access key is missing or wrong; set one in Settings'
-        await toSend(page); await told(page, '#token-notice', 'To send a file through our server you need an access key', 'access-key', false); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
+        const v = await visitor(), { page } = v, wrong = 'The access key is missing or wrong. Put the right one in Settings. EAUTH', off = async words => { assert.ok(await page.isDisabled('#go')); await told(page, '#goes', words, 'access-key', false); assert.equal(await page.getAttribute('#goes a', 'href'), '/settings/'); assert.equal(await page.getAttribute('#go', 'aria-describedby'), 'goes') }
+        await toSend(page); await told(page, '#token-notice', 'To send a file through our server you need an access key', 'access-key', false); await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await off('To send a file you need an access key.')
+        await page.check('input[name=what][value=secret]'); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^It goes to no server/); await page.check('input[name=what][value=file]')
+        // The key is put in, in another tab: the file is still here, and the button works.
+        const other = await v.context.newPage(); await setKey(other, api.token); await other.close(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /plan\.txt/)
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
+        await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')                   // the vault library has words of its own for this
+        await page.evaluate(base => { const k = 'send.sgit.ai.keyring.v1', d = JSON.parse(localStorage.getItem(k)); d.entries.find(e => e.endpoint === base).value = 'made up é'; localStorage.setItem(k, JSON.stringify(d)) }, api.base); await toSend(page); await page.setInputFiles('#file', small); await off('Your access key has a letter or a sign that cannot be right. Paste the whole key again.')      // kept by an older version
         await page.setInputFiles('#file', { ...small, buffer: Buffer.alloc(5e6) }); await told(page, '#many-note', 'This file is 4.77 MB. A file has to be under 4 MB, also in a vault.', 'too-large'); assert.ok(await page.isDisabled('#go'))
+        await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
     })
     test('a lost link is in Keys and in Vaults; one that is stopped says so; without the access key it cannot be stopped', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
         await go(page, '/keys/'); await told(page, '#keys', 'Transfers sent', 'lost-link', false); const [tab] = await Promise.all([v.context.waitForEvent('page'), page.locator('#keys a', { hasText: 'Open' }).click()]); await tab.waitForSelector('#get', { timeout: WAIT }); assert.equal(tab.url(), link); await told(tab, '#open-box', 'Downloads so far', 'wrong-person', false)
-        await page.locator('#keys li', { hasText: 'plan.txt' }).getByRole('button', { name: 'Copy' }).click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), link.split('#')[1])
+        const kept = page.locator('#keys li', { hasText: 'plan.txt' }), clip = () => page.evaluate(() => navigator.clipboard.readText()); await kept.getByRole('button', { name: 'Copy link' }).click(); assert.equal(await clip(), link); assert.equal(await kept.getByRole('button', { name: 'Copy key' }).count(), 0)
         const b = await visitor(), file = await saved(page, () => page.click('#export')); await go(b.page, '/keys/'); await told(b.page, '#kept', 'This browser keeps no keys for you yet.', 'cleared', false); await b.page.setInputFiles('#import', { name: file.name, mimeType: 'application/json', buffer: file.body }); await says(b.page, '#keys', /plan\.txt/)
         await b.page.locator('#keys li', { hasText: 'test' }).locator('[data-remove]').click(); await b.page.click('[data-revoke]'); await told(b.page, '#progress', 'Revoking needs the access key', 'wrong-person', false)
-        await page.click('[data-revoke]'); await told(page, '#progress', 'the server deleted it', 'wrong-person', false); await go(tab, link); await told(tab, '#progress', 'ENOTFOUND: no such transfer; it may have been deleted', 'ended')
+        await page.click('[data-revoke]'); await told(page, '#progress', 'the server deleted it', 'wrong-person', false); await go(tab, link); await told(tab, '#progress', NO_FILE, 'ended')
+        const stopped = `stopped on ${new Date().toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'Europe/London' })}`; for (const again of [false, true]) { if (again) await go(page, '/keys/'); assert.match(await kept.innerText(), new RegExp(stopped)); assert.equal(await kept.locator('a, [data-revoke]').count(), 0); assert.equal(await kept.getByRole('button', { name: /Copy/ }).count(), 0) }
+        await look(page, 'problems-stopped'); await toSend(page); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=how][value=link-only]'); await page.setInputFiles('#file', { ...small, name: 'apart.txt' }); await page.click('#go'); await page.waitForSelector('#key-apart', { timeout: WAIT }); const key = await page.innerText('#key-apart'), bare = await page.getAttribute('#result .link a', 'href')
+        await go(page, '/keys/'); const two = page.locator('#keys li', { hasText: 'apart.txt' }); await two.getByRole('button', { name: 'Copy link' }).click(); assert.equal(await clip(), bare); assert.ok(!bare.includes(key)); await two.getByRole('button', { name: 'Copy key' }).click(); assert.equal(await clip(), key)
         await toSend(page); await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const shared = await page.getAttribute('#result .link a', 'href')
         await go(page, '/vaults/'); await page.locator('#vault-list li', { hasNotText: '(read)' }).getByRole('button', { name: 'Open' }).click(); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.locator('#vault-box').getByRole('button', { name: 'Copy link' }).click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), shared)
     })
@@ -112,10 +132,31 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await page.fill('#custom', api.base); await page.click('#server-part [type=submit]'); await says(page, '#progress', /^Saved/); assert.ok(await page.evaluate(() => { const r = document.querySelector('#progress').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
     })
     test('the page: a place for each problem, a list of them at the top, and the ways to it', async () => {
-        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', 'too-large', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
+        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', 'too-large', 'too-long', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
         assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.map(i => '#' + i))
         for (const p of ['/open/', '/learn/']) { await go(page, p); assert.equal(await page.locator('main a[href="/learn/problems/"]').count(), 1, p) }
         assert.equal(await page.locator('footer').getByRole('link', { name: 'When something goes wrong' }).getAttribute('href'), '/learn/problems/')
+    })
+    test('Settings asks the server about the access key, after a press and never before; and the key is in no address and in no message (issue 293)', async () => {
+        const v = await visitor(), { page } = v, checks = from => asked(v, from).filter(r => r.startsWith('POST ')), bad = 'not-the-right-one'
+        assert.match(await setKey(page, api.token), /answers, and this access key works\./); await told(page, '#progress', 'this access key works', 'access-key', false)
+        assert.equal(checks().length, 1); assert.ok(checks()[0].includes(api.token)); assert.ok(![...api.transfers.keys()].includes('access-key-check'), 'nothing was made')
+        let from = v.sent.length; await go(page, '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); await go(page, '/settings/#check'); await page.waitForSelector('#endpoint option', { state: 'attached' }); await page.waitForTimeout(300); assert.deepEqual(asked(v, from), [], 'a visit asks nothing, also with #check'); assert.equal(await page.innerText('#progress'), '')
+        await setKey(page, bad, /^Saved, but/); await told(page, '#progress', 'does not accept this access key. Copy the whole key again. If it is right, it can have ended. EAUTH', 'access-key')
+        const both = async () => assert.ok(!(await page.innerText('body')).includes(bad)); await both(); from = v.sent.length
+        for (const typed of ['made up é', 'two words', 'a/b']) { await go(page, '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); await page.fill('#token', typed); await page.click('#settings-form [type=submit]'); await told(page, '#progress', 'This access key has a letter, a space or a sign that cannot be right.', 'access-key', false); assert.match(await page.innerText('#progress'), /Nothing was saved/); assert.ok(!(await page.innerText('body')).includes(typed)) }
+        assert.deepEqual(asked(v, from), []); assert.ok((await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1'))).includes(bad), 'the key from before stays')
+        const unsure = 'so we do not know if it works. Try again later.'; await offline(v); await setKey(page, api.token); await told(page, '#progress', unsure, 'access-key', false); await v.context.unroute(api.base + '/**')
+        for (const [status, body] of [[503, '{"detail":"Token validation service unavailable"}'], [404, '{"detail":"Not Found"}'], [403, '<html>no</html>'], [200, '{}']]) { await v.context.route(api.base + '/api/transfers/complete/**', r => r.fulfill({ status, body, headers: { 'access-control-allow-origin': '*' } })); await setKey(page, api.token); await told(page, '#progress', unsure, 'access-key', false); await v.context.unroute(api.base + '/api/transfers/complete/**') }
+        assert.ok(v.sent.every(r => !r.split(' ')[1].includes(api.token) && !r.split(' ')[1].includes(bad)), 'in no address')
+        assert.match(await setKey(page, ''), /You have no access key: you can open links, but not send files/); await offline(v); assert.match(await setKey(page, ''), /^Saved, but .* did not answer/)
+    })
+    test('Send says of a vault what is true, no page says "endpoint", and the sentence comes before its code (issue 293)', async () => {
+        const { page } = await visitor({ token: true }); await toSend(page); await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); assert.equal(await page.innerText('#goes'), 'It goes into a vault. That has no end date, and our pages cannot delete one yet.')
+        await go(page, '/vaults/'); assert.match(await page.innerText('main'), /has no end date. Our pages cannot delete one yet/); assert.equal(await page.getByRole('button', { name: /delete/i }).count(), 0)
+        const all = await page.evaluate(async () => { const { failed, errorText } = await import('/assets/app/ui.js'), codes = ['EAUTH', 'EGONE', 'ENOTFOUND', 'EDECRYPT', 'EKEY', 'ENETWORK', 'ETOOLARGE', 'ENOCRYPTO', 'EEDGE', 'EFORBIDDEN', 'EHTTP', 'EOTHER']; return codes.map(code => { const p = document.createElement('p'), e = { code, message: 'A sentence.', status: 500 }; failed(p, e); return { code, text: p.textContent, small: p.querySelector('small').textContent, plain: errorText(e) } }) })
+        for (const { code, text, small: after, plain: line } of all) { assert.match(line, new RegExp(`^[A-Z][^.]*[a-z][^]*\\. ${code}( 500)?$`)); assert.ok(text.startsWith(line), text); assert.ok(after.startsWith(code)); assert.doesNotMatch(text, /endpoint/i) }
+        for (const p of ['send', 'open', 'keys', 'settings', 'vaults', 'learn/problems']) { await go(page, `/${p}/`); assert.doesNotMatch(await page.innerText('body'), /endpoint/i, p) }
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`the page, an error with its link and Settings, ${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), shot = n => look(page, `problems-${colorScheme}-${width}-${n}`)

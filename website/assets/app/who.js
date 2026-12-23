@@ -1,4 +1,4 @@
-/* who.js: "Who can open it?" on /send/. Whoever has the link, whoever also knows a passphrase, or one person with their key.
+/* who.js: "Who can open it?" on /send/. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
 import { $, $$, h, copy } from './ui.js'
 import { recipientFrom } from './lock.js'
@@ -6,7 +6,7 @@ import { inPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
 const ASK = page => `Please open ${page} and make your key there. Then send me the link that the page shows you. With it I can send you something that only you can open.`
-const EASY = 'This is too easy to guess. Somebody who has the link can let a program try millions. Use the words that we make.'
+const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
 export const compareLine = to => h('p', {}, 'Compare this: ', h('strong', { class: 'mono compare' }, to.compare))
@@ -122,6 +122,8 @@ export function whoCanOpen({ send, onChange }) {
 
     return {
         opens,
+        /** A page for one job has this answer chosen already. */
+        start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },
         /** What lock.js takes. When something is missing it says so at the field, and throws an error with shown: true. */
         async read() {
             if (opens() === 'open') return { opens: 'open' }

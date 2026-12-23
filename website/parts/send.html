@@ -1,0 +1,118 @@
+<div id="to-notice" class="sg-note hidden" role="status"></div>
+
+<form id="send-form" class="sg-form" autocomplete="off" novalidate>
+  <fieldset id="what-box">
+    <legend>What do you send?</legend>
+    <div class="tiles tiles--two">
+      <label><input type="radio" name="what" value="file" checked><span>A file</span></label>
+      <label><input type="radio" name="what" value="secret"><span>A secret <small>a password, a code, a short text</small></span></label>
+    </div>
+  </fieldset>
+
+  <div id="a-file">
+    <div id="token-notice" class="sg-warn hidden">
+      <p>To send a file through our server you need an access key: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>.</p>
+      <p class="row-actions">Without a key: <button type="button" class="btn secondary" id="try-secret">Send a secret</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button></p>
+    </div>
+    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
+      <input id="file" type="file" multiple>
+      <span class="big">Drop a file here, or click to choose</span>
+      <span class="hint" id="drop-hint">Under 4 MB for each file. Several files go into a vault.</span>
+    </div>
+    <ul id="picked" class="list hidden"></ul>
+    <p id="many-note" class="muted hidden" role="status"></p>
+    <div id="picture" role="status"></div>
+  </div>
+  <div id="a-secret" class="hidden">
+    <div class="counted"><label for="secret-text">Your secret</label> <span id="secret-count" class="muted">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <p id="secret-says" class="field-says error" role="alert"></p>
+    <p id="secret-note" class="muted">It becomes a picture, locked, and goes to no server. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+  </div>
+
+  <fieldset id="who-box">
+    <legend>Who can open it?</legend>
+    <div class="tiles">
+      <label><input type="radio" name="who" value="open" checked><span><span data-secret="Whoever has the picture">Whoever has the link</span> <small data-secret="the simplest way. Phones often keep pictures from a chat in the gallery and its backup">the simplest way</small></span></label>
+      <label><input type="radio" name="who" value="passphrase"><span><span data-secret="Whoever has the picture and a passphrase">Whoever has the link and a passphrase</span> <small>you tell them the words another way</small></span></label>
+      <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
+    </div>
+    <div id="who-open" class="hidden"></div>
+    <div id="who-passphrase" class="under hidden">
+      <label for="phrase">The passphrase</label>
+      <input id="phrase" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="phrase-note phrase-how">
+      <p id="phrase-note" class="field-says" role="status"></p>
+      <p class="row-actions"><button type="button" class="btn secondary" id="phrase-show">Hide</button> <button type="button" class="btn secondary" id="phrase-make">Make other words</button></p>
+      <p id="phrase-how">Tell it to them another way, on a call or in person. <strong data-secret="Not in the same chat as the picture.">Not in the same chat as the link.</strong></p>
+    </div>
+    <div id="who-person" class="under hidden">
+      <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
+        <select id="contact" aria-describedby="their-key-says"></select></div>
+      <label for="their-key" id="their-key-label">Their key, or their link to receive</label>
+      <textarea id="their-key" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
+      <p><button type="button" class="btn secondary" id="their-picture-button">Or a picture of their key</button><input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="A picture of their key" hidden></p>
+      <div id="their-key-says" class="field-says" role="status"></div>
+      <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
+        <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
+        <div id="keep-says" class="field-says" role="alert"></div></div>
+      <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
+      <details>
+        <summary>Ask them for their key</summary>
+        <p>They make it once, in their own browser, and the page gives them a link for you. Send them this:</p>
+        <textarea id="ask-text" rows="4" readonly aria-label="A message that asks for their key"></textarea>
+        <p class="row-actions"><button type="button" class="btn secondary" id="ask-copy">Copy this message</button></p>
+        <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>
+      </details>
+    </div>
+  </fieldset>
+
+  <details id="more" class="more">
+    <summary>More choices</summary>
+    <div id="secret-options" class="hidden">
+      <label for="secret-days">Our page opens it for</label>
+      <select id="secret-days" aria-describedby="secret-end"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">no end date</option></select>
+      <p id="secret-end" class="muted">It is checked with the clock of their device only, so it is a help and not a lock.</p>
+    </div>
+    <div id="where-box" class="sg-form">
+      <div id="transfer-options" class="two">
+        <div><label for="expires">The link works</label>
+          <select id="expires"><option value="1">for 1 day</option><option value="7" selected>for 7 days</option><option value="30">for 30 days</option><option value="0">with no end date</option></select></div>
+        <div><label for="downloads">It can be downloaded</label>
+          <select id="downloads"><option value="0" selected>as often as they like</option><option value="1">once</option><option value="5">five times</option></select></div>
+      </div>
+      <fieldset>
+        <legend>Where the locked file is kept</legend>
+        <div class="choice">
+          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until the link ends</label>
+          <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later</label>
+          <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
+        </div>
+        <p id="vault-why" class="muted hidden">A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.</p>
+      </fieldset>
+      <div id="vault-options" class="two hidden">
+        <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
+        <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
+      </div>
+      <div id="google-options" class="card hidden">
+        <p>Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.</p>
+        <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.</p>
+        <p>For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
+        <p id="google-says" class="progress" role="status"></p>
+      </div>
+      <fieldset id="hand-over">
+        <legend>How you hand it over</legend>
+        <div class="choice">
+          <label><input type="radio" name="how" value="link" checked> A link, and a QR code of it</label>
+          <label><input type="radio" name="how" value="link-only"> A link, and its key apart from it</label>
+        </div>
+      </fieldset>
+      <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
+    </div>
+  </details>
+
+  <p class="row-actions"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Lock and send</button> <span class="muted" id="goes"></span></p>
+  <p id="progress" class="progress" role="status"></p>
+</form>
+
+<div id="result" class="result hidden"></div>

@@ -2,7 +2,7 @@
 
 > Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.
 
-*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.26 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,6 +79,6 @@ Nothing is sent, and nothing is kept. Your browser asks before it leaves this pa
 
 ## Do you have something for somebody else?
 
-A private key is never for somebody else. A password is: [Send it to somebody](/secret/#share), locked in a picture.
+A private key is never for somebody else. A password is: [Send it to somebody](/use-cases/send-a-password/), locked in a picture.
 
 [All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Read a key](/tools/read-a-key/)

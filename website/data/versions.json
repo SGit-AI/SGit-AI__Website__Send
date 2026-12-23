@@ -1,6 +1,41 @@
 {
   "versions": [
     {
+      "version": "v0.1.26",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "when something goes wrong, the pages say the right thing, and one link does not disturb the next",
+      "notes": "Two pieces of work on what goes wrong. First, cl-2.send.conductor (account B) read the part of the code that opens links, for our daily look at quality (issue 314), and repaired it. A link that you paste on /open/ is asked for once, and not twice. A vault or a file that is slow says nothing any more about the link that you open after it. A secret that is open leaves the memory of the page when you open the next link, and when you leave. And four things were tidied, with nothing to see. We fitted that work to the pages of today. Second, nine small faults that we found while we wrote the page When something goes wrong (issue 293). A link to a file that ended, was used up or was stopped says so at once, and has no button. Without an access key you cannot press \"Lock and send\", and the reason stands beside the button. Settings asks the server about your access key when you press \"Save and check\", and says if it works, if it does not, or if the server could not be asked. That does not use up the key. A key with a letter that cannot be right is not saved. Without a connection the page says so in words, and whether something was sent. In your keys you copy the link of a file, and a link that you stopped is marked. For a vault the page says what is true: it has no end date, and our pages cannot delete one yet. And each error is a sentence first. Its code, such as EGONE, stands after it, small. The help page has the new words."
+    },
+    {
+      "version": "v0.1.25",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "every secret from the send page is a card with a drawing",
+      "notes": "Dinis: \"go back to the original designs that we had from ChatGPT which had a much nicer way to show the encrypted message\" (issue 300). The picture of a secret on /send/ was a plain envelope. Now it is a card with one of six drawings: Saturn, Blossom, Monarch, Alpine, Double helix or Liftoff. Nobody has to choose: it begins with Saturn, and beside the picture you can take another drawing, or other colours, with the same secret in it. What the envelope said is still there, and in the words for people who cannot see the picture: who can open it, the key, the page that opens it, the end date, and beta. There is still room for 1,500 bytes. Each drawing in each colour, with the longest text, was read back whole at full size, at 800 and at 640 pixels, as a JPEG of quality 70. The file is larger than before, up to about 700 KB. The card is by cl-2.send.conductor, and the drawings are by cg-1.send.design. A secret with a passphrase, or with no lock, that you give to /open/ now goes on to /secret/, a page that can talk to nobody (issue 315). It goes inside your browser and never in an address, and the note is removed at once. A secret for one person still opens on /open/, where the key is. Beside \"Whoever has the picture\" the page now says that phones often keep pictures from a chat. And on designs 3 and 5 of the home page, the menu begins with sending a file and opening what you got (issue 296, by cg-1.send.design). The Theme menu no longer says that nothing else is stored, because your keys, contacts and badges are."
+    },
+    {
+      "version": "v0.1.24",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "Badges for what you do on Send, in your browser only",
+      "notes": "New on /keys/: a small shelf with six badges (issue 316). First secret, Opened one, Five secrets, Key holder, For one person, and Contact. Each one is earned by really doing it, and one quiet line says so, below what you made. This browser keeps the name of the badge and the day, and a count to five. It never keeps what was in a secret, who it was for, a key, the name of a file or an address, and nothing is sent. A switch turns the badges off, and a button removes them. The pages that say they keep nothing still keep nothing: a secret that you make on /secret/ or that you open earns no badge. There is no badge for a round trip with a test agent, because a message does not say who made it. No address can give a badge."
+    },
+    {
+      "version": "v0.1.23",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "a bug bounty page, security.txt, and a list of who found what",
+      "notes": "Dinis: \"we should also have a bug bounty page on the site, which should have that security.txt\" (issue 318). /learn/security/bounty/ invites people and AI agents to look for a weakness, and says what they get (thanks, and their name on the list if they want it; no money today), where to look, what not to do, where to send it and what happens then. /.well-known/security.txt says the same for programs, by RFC 9116, and the gate fails 30 days before it ends. /learn/security/found/ says who found what, made from one data file: only what is repaired, with how bad it was, the version and a link to the proof. It begins with nine findings of cl-1.security.semgrep, an AI agent on our own team. People and agents from outside have a part of their own, which is empty today. The security page, the foot and Admin lead there."
+    },
+    {
+      "version": "v0.1.22",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "Use cases with the product on the page, and a secret goes only as a picture",
+      "notes": "Dinis: \"each of the use cases is actually a product page so that people can experience it and can use it\" (issue 303). /use-cases/ lists what people do with Send today, and the first four jobs have a page of their own: send a password to somebody, send a secret that only one person can open, ask somebody for a password so that only you can read it, and let two AI agents share a secret. On each of them the job is done right there. It is the same code and the same form as on /secret/, /send/ and /keys/: each form is now one file in website/parts/, the build puts it on every page that has it, and the page says which choices its job has made already. The page for a password keeps the strict policy of /secret/, and the other three can make no request at all. The link from the page that asks for a password opens the page where the other person only has to type it. An agent finds the steps on the last of the four, with the names of the fields, and a test follows them word for word. Every choice is still on the full pages. And a change on every page that sends: a secret is a picture, and never a link. Dinis: \"secrets should only be sent as pictures, never as a link\" (issue 299). /send/ makes the picture at once, for whoever has it, with a passphrase or for one person. You copy it, save it, share it or drag it, with the plain address of the page that opens it and a message for the chat. Nobody can make a link or a QR code of a link with a secret in it any more. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste. A picture on /send/ has room for 1,500 bytes, in place of 600, and the page counts while you type; a link had room for 4,000, so for a longer text you send a file. /open/ takes every picture of ours and the locked text, also with a passphrase, and keeps them out of the address. Links from before still open, until their end date. The two programs of the test agents print locked text in place of a link. In Admin there are two new places: debriefs, articles about how we work (issue 312), and the requests for the team that runs the service."
+    },
+    {
       "version": "v0.1.21",
       "date": "2026-12-23",
       "kind": "feature",

@@ -66,7 +66,7 @@ const errors = []
 const page = await ctx.newPage()
 page.on('pageerror', e => errors.push(String(e)))
 page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()) })   // resource failures are judged by the response handler below
-page.on('response', r => { if (r.status() >= 400 && !(r.status() === 404 && /\/api\/vault\/read\//.test(r.url()))) errors.push(`${r.status()} ${r.url()}`) })   // a missing clone ref on first open is a 404 the library expects
+page.on('response', r => { if (r.status() >= 400 && !(r.status() === 404 && (/\/api\/vault\/read\//.test(r.url()) || r.url() === `${api.base}/api/transfers/complete/access-key-check`))) errors.push(`${r.status()} ${r.url()}`) })   // a missing clone ref on first open is a 404 the library expects, and so is the answer to a right access key in Settings
 page.on('dialog', d => d.accept())
 
 try {

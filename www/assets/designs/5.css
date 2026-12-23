@@ -96,6 +96,7 @@ html:not([data-theme="night"]) .label { background: var(--dark); box-shadow: 10p
 
 .more { background: var(--ink); color: var(--paper); padding: 48px 18px 60px; }
 .more ul { column-gap: .5em; display: flex; flex-wrap: wrap; font-size: clamp(2.1rem, 7.6vw, 6.4rem); } .more nav a { display: inline-block; min-height: 48px; line-height: 1.12; text-decoration: none; } .more nav a:hover { text-decoration: underline; text-decoration-thickness: .08em; }
+.d5 .more small { display: block; font: 500 .9rem/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: 0; margin-bottom: 8px; }
 .d5 .more :is(a, button):focus-visible { box-shadow: none; outline-color: var(--paper); }
 .lights { display: none; } html[data-theme] .lights { display: flex; flex-wrap: wrap; margin-top: 36px; }
 .lights button { background: transparent; border: 3px solid var(--paper); color: var(--paper); cursor: pointer; font: 700 1rem/1.2 system-ui, sans-serif; min-height: 48px; padding: 8px 18px; } .lights button[aria-pressed="true"] { background: var(--paper); color: var(--ink); }

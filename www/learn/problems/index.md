@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.26 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 **You got something**
 
-- [I only got the home page, or a piece of a link](#full-link)
+- [I only got the home page, or a piece of a link or of locked text](#full-link)
 - [The picture does not open](#picture)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
@@ -23,31 +23,33 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 - [The access key is missing or wrong](#access-key)
 - [The file is too large](#too-large)
+- [The text is too long for a picture](#too-long)
 - [I lost the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
 
 **On both sides**
 
-- [No connection, or "Failed to fetch"](#connection)
+- [No connection](#connection)
 - [I cleared my browser](#cleared)
 
 ## You got something
 
-### I only got the home page, or a piece of a link {#full-link}
+### I only got the home page, or a piece of a link or of locked text {#full-link}
 
 **You see** the page with nothing to open, or one of these:
 
-- "This is only the address of a page, with no # in it. Ask the sender for the full link."
+- "This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link."
 - "This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it."
 - "The key in this link is damaged or incomplete, so nothing was opened."
-- "This link is not complete"
+- "This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one."
+- "This is not complete"
 
-**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Somebody copied only the beginning, or a chat cut the end off.
+**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Locked text is such a row too, and starts with `s.` Somebody copied only the beginning, or a chat cut the end off.
 
 **What to do:**
 
-1. Go back to the message, and copy the link again, from the first letter to the last.
-2. Is there no `#` in it? Ask the sender for the full link.
+1. Go back to the message, and copy the link or the text again, from the first letter to the last.
+2. Is there no `#` in the link? Then there may be a picture with it: [the picture is what opens](#picture). If there is none, ask the sender for the full link.
 
 We cannot find the missing part for you. We do not have it.
 
@@ -90,13 +92,13 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 
 **You see** one of these:
 
-- "EGONE: this transfer has expired or its downloads are spent"
-- "ENOTFOUND: no such transfer; it may have been deleted"
+- "This link has ended, or it was downloaded as often as it may be. EGONE"
+- "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND"
 - "This secret is past its end date"
 
-With a file, the page can look normal at first. It says "EGONE" only when you press "Download and decrypt".
+The page says it at once, and then there is no button to download. The word in capital letters at the end is for people who write programs.
 
-**Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And "ENOTFOUND" comes too when the first part of a link has a mistake in it.
+**Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.
 
 **What to do:** copy the link once more from the message. If you see the same again, ask the sender to send it again.
 
@@ -104,8 +106,8 @@ With a file, the page can look normal at first. It says "EGONE" only when you pr
 
 **You see** a box with "The key, which travelled separately", or one of these:
 
-- "EKEY: this link carries no key; paste the key that travelled separately"
-- "EDECRYPT: the key does not open this file"
+- "This link has no key in it. Paste the key that you got apart from it. EKEY"
+- "This key does not open the file. EDECRYPT"
 
 **Why:** the sender gave you the link in one place and the key in another. Or the end of the link was lost, and the key was in it.
 
@@ -121,7 +123,7 @@ Without the key nobody can open the file. We do not have it.
 
 **What to do:**
 
-1. Open the link in the browser where you made your key.
+1. Open it in the browser where you made your key.
 2. Or bring the key back here: choose the backup file, type its words, and press "Bring my key back".
 3. Did you never make a key? Then it was locked for somebody else, or for a wrong key. Tell the sender.
 
@@ -131,14 +133,25 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 ### The access key is missing or wrong {#access-key}
 
-**You see:** "To send a file through our server you need an access key", or "EAUTH: the access key is missing or wrong; set one in Settings".
+**You see** one of these on [Send](/send/):
 
-**Why:** you need an access key to send a file. This browser has none, or the one that it has is not right.
+- "To send a file through our server you need an access key"
+- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
+- "Your access key has a letter or a sign that cannot be right. Paste the whole key again."
+- "The access key is missing or wrong. Put the right one in Settings. EAUTH"
+
+**Or you see** one of these in [Settings](/settings/):
+
+- "This access key has a letter, a space or a sign that cannot be right."
+- "does not accept this access key. Copy the whole key again. If it is right, it can have ended. EAUTH"
+- "so we do not know if it works. Try again later."
+
+**Why:** you need an access key to send a file. This browser has none, or the one that it has is not right. An access key can also end. In the last case the server gave no answer, so nobody knows yet.
 
 **What to do:**
 
 1. Copy the whole access key again, and paste it in [Settings](/settings/). Look for a space or a missing letter.
-2. Then send your file. Settings says "Saved" for a wrong access key too: it only looks if the server answers.
+2. Press "Save and check". The page asks the server about the key, and that does not use it up. When all is well it says "this access key works".
 3. You have no access key? [Request one by email](/use/pricing/#get-a-key). We make each one by hand, so it is not there at once.
 
 To send a short text, such as a password, you need no access key. Choose "A secret" on [Send](/send/).
@@ -153,13 +166,21 @@ To send a short text, such as a password, you need no access key. Choose "A secr
 
 A long film does not fit, and there is no way around it here today.
 
+### The text is too long for a picture {#too-long}
+
+**You see:** "This is too long for a picture. Make it shorter, or send it as a file."
+
+**Why:** a chat makes a picture smaller. Then small squares cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
+
+**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
+
 ### I lost the link {#lost-link}
 
-**You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", press "Open" beside the file. The address of the page that opens is the link. "Copy" beside it gives only the part after the `#`.
+**You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", press "Open" beside the file. The address of the page that opens is the link. Or press "Copy link" beside it. Did you hand over the key apart from the link? Then there is "Copy key" too.
 
 **You sent several files, in a vault:** open [Vaults](/vaults/) in that browser. Press "Open", and then "Copy link".
 
-**You sent a secret or a picture:** our page kept no copy. If the link or the picture is not in your chat, make a new one.
+**You sent a secret:** our page kept no copy. If the picture is not in your chat, make a new one.
 
 **Somebody sent it to you:** ask them for it. We cannot look it up.
 
@@ -169,7 +190,7 @@ A long film does not fit, and there is no way around it here today.
 
 1. Open [Keys](/keys/) in the browser that you used.
 2. Do you want to know if somebody downloaded it? Press "Open" first, and look at "Downloads so far". Do not press the download button: it counts too.
-3. Press "Revoke transfer". The page then says: "the server deleted it". Whoever opens the link after that sees "ENOTFOUND: no such transfer; it may have been deleted".
+3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
 It needs your access key in the same browser. Without it you see "Revoking needs the access key".
 
@@ -177,18 +198,19 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 
 **Several files, in a vault:** our pages have no button that stops a link to a vault. Whoever has the link can read all files in it. Put nothing more into that vault.
 
-**A secret or a picture: nobody can take it back.** The secret is in the link or the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.
+**A secret: nobody can take it back.** It is in the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.
 
-**It was locked for one person, and you sent the link to another:** the other person cannot open it without that key.
+**It was locked for one person, and you sent it to another:** the other person cannot open it without that key.
 
 ## On both sides
 
-### No connection, or "Failed to fetch" {#connection}
+### No connection {#connection}
 
 **You see** one of these:
 
-- "ENETWORK: the server could not be reached; check the endpoint in Settings"
-- "Failed to fetch"
+- "The server could not be reached. Look if your internet works, and try again. ENETWORK"
+- "No connection to the server. Nothing was sent. Try again. ENETWORK"
+- "No connection to the server. The sending was not finished, so there is no link. Try again. ENETWORK"
 - "The code that this page runs did not load from api.send.sgit.ai."
 - "This page did not load"
 
@@ -200,7 +222,6 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 2. Load our page again, and try once more.
 3. Try another network, for example your phone in place of the network at work.
 4. Look in [Settings](/settings/), under "The server". For most people it is send.sgraph.ai.
-5. Does it happen only when you send? Paste your access key again in Settings. One with a strange letter in it gives the same message.
 
 If the page shows no link after you pressed "Lock and send", there is nothing to hand over yet. Send it again.
 

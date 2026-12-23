@@ -38,6 +38,9 @@ export function settings(send) {
     return { ring, endpoint, token: token ? token.value : '', tokenEntry: token }
 }
 
+/** An access key goes in a header, and the API takes only these letters. Any other one was copied wrongly. */
+export const canBeKey = value => /^[a-z0-9_-]+$/i.test(value)
+
 export function setEndpoint(endpoint) {
     try { localStorage.setItem('send.sgit.ai.endpoint', endpoint) } catch (e) { /* none */ }
 }

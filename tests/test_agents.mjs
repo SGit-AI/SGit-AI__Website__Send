@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs'
 import { homedir, tmpdir } from 'node:os'
 import { gzipSync, deflateSync } from 'node:zlib'
 import path from 'node:path'
-import { ROOT, WWW, start, end, stop, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, WAIT } from './browser.mjs'
+import { ROOT, WWW, start, end, stop, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, toOpen, openText, send, agents, origin, WAIT } from './browser.mjs'
 
 const PY = path.join(ROOT, 'website/static/test-agents/agent.py'), JS = path.join(ROOT, 'website/static/test-agents/agent.mjs'), [lamp, crumb, knot] = agents
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', { keys, secret } = send, run = promisify(execFile), clean = v => assert.deepEqual(v.faults, [])
@@ -45,10 +45,10 @@ after(async () => { await end(); await rm(folder, { recursive: true, force: true
 
 /** Draws in the browser what the site draws, changes it the way a chat does, and says what the reader of the site finds. */
 const torture = (page, cases) => page.evaluate(async cases => {
-    const [papers, { toBytes }, { inPicture }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs'), import('/assets/app/picture.js')]), out = []
+    const [papers, { toBytes }, { inPicture }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs'), import('/assets/app/picture.js')]), card = await import('/assets/secret/message-card.mjs'), out = []
     for (const c of cases) {
         const from = document.createElement('canvas'), bytes = c.key ? toBytes(c.key) : Uint8Array.from(c.bytes)
-        papers[c.which](from, { bytes, name: 'Crumb', print: 'sha256:0123456789abcdef', test: true, until: 'Our page opens it until 2026-12-30 12:00 UTC' })
+        const draw = { ...papers, ...card }; draw[c.which](from, { bytes, name: 'Crumb', print: 'sha256:0123456789abcdef', test: true, artwork: { design: c.design ?? 0, mood: 0 }, until: 'Our page opens it until 2026-12-30 12:00 UTC' })
         const k = c.longest / 1350, to = document.createElement('canvas'); to.width = Math.round(from.width * k); to.height = Math.round(from.height * k)
         const ctx = to.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(from, 0, 0, to.width, to.height)
         const blob = await new Promise(ok => to.toBlob(ok, c.quality ? 'image/jpeg' : 'image/png', c.quality)), got = await inPicture(new File([blob], 'x', { type: blob.type })).catch(e => e.code)
@@ -70,14 +70,14 @@ describe('test agents', { concurrency: 3 }, () => {
         }
         clean(v)
     })
-    test('a key and a message of 600 letters survive a smaller picture and JPEG, for the site and for the program', async () => {
-        const v = await visitor(), { page } = v, message = [...await secret.seal({ text: 'w'.repeat(600), opens: 'person', to: await publicOf(crumb), endsAt: new Date(Date.now() + 864e5) })], cases = []; await page.goto(origin + '/404.html')
-        for (const [longest, quality] of [[1350, .5], [1000, .6], [800, .5], [600, 0], [600, .8], [600, .5]]) cases.push({ which: 'drawPublic', key: crumb.publicKey, longest, quality }, { which: 'drawPrivate', key: crumb.privateKey, longest, quality }, { which: 'drawMessage', bytes: message, longest, quality })
+    test('a key, and a message as long as they get, survive a smaller picture and JPEG, for the site and for the program', async () => {
+        const v = await visitor(), { page } = v, message = [...await secret.seal({ text: 'w'.repeat(1500), opens: 'person', to: await publicOf(crumb), endsAt: new Date(Date.now() + 864e5) })], cases = []; await page.goto(origin + '/404.html')
+        for (const [longest, quality] of [[1350, .5], [1000, .6], [800, .5], [600, 0], [600, .8], [600, .5]]) cases.push({ which: 'drawPublic', key: crumb.publicKey, longest, quality }, { which: 'drawPrivate', key: crumb.privateKey, longest, quality }, { which: 'drawMessage', bytes: message, longest, quality, design: cases.length / 3 % 6 })
         const got = await torture(page, cases)
         cases.forEach((c, i) => assert.ok(got[i].ok, `${c.which} at ${c.longest}, JPEG ${c.quality}`)); assert.deepEqual(got.slice(0, 3).map(g => g.kind), ['public-key', 'private-key', 'secret'])
         const f = await Promise.all(got.map((g, i) => file(Buffer.from(g.file, 'base64'), cases[i].quality ? 'x.jpg' : 'x.png')))
         assert.deepEqual((await Promise.all(f.map(x => python('who', x)))).map(t => t.replace(/ key(,| ).*/, '')), cases.map(c => ({ drawPublic: 'A public', drawPrivate: 'A private', drawMessage: 'A message for the' }[c.which])))
-        const small = cases.findIndex(c => c.which === 'drawMessage' && c.longest === 600 && !c.quality); assert.equal(await opened(node, f[small], crumb.privateKey), 'w'.repeat(600)); clean(v)
+        const small = cases.findIndex(c => c.which === 'drawMessage' && c.longest === 600 && !c.quality); assert.equal(await opened(node, f[small], crumb.privateKey), 'w'.repeat(1500)); clean(v)
     })
     test('the programs open what the API locks: for a person, with a passphrase and open, from text, a link, a file and broken lines', async () => {
         const text = await sealed({ opens: 'person', to: await publicOf(lamp) }), words = await sealed({ opens: 'passphrase', passphrase: 'maple otter  lémon' }), bare = await sealed({ opens: 'open' })
@@ -95,7 +95,7 @@ describe('test agents', { concurrency: 3 }, () => {
     test('the API and the other program open what a program locks, and its bytes stand where the format says', async () => {
         const pem = await file(await keys.publicKeyPem(await publicOf(knot)))
         for (const [program, other] of [[python, node], [node, python]]) for (const to of [knot.publicKey, `https://send.sgit.ai/send/#${knot.publicKey}`, pem, keyPicture(knot, 'public')]) {
-            const link = await program('lock', to, await answer(TEXT)), bytes = secret.fromText(link), label = secret.inspect(bytes); assert.match(link, /^https:\/\/send\.sgit\.ai\/open\/#s\.[\w-]+$/)
+            const link = await program('lock', to, await answer(TEXT)), bytes = secret.fromText(link), label = secret.inspect(bytes); assert.match(link, /^s\.[\w-]+$/, 'text, and no link')
             assert.deepEqual([label.opens, label.to, label.endsAt], ['person', knot.fingerprint, null]); assert.equal(bytes.length, (await secret.seal({ text: TEXT, opens: 'person', to: await publicOf(knot), endsAt: null })).length)
             const got = await secret.open(bytes, { privateKey: await privateOf(knot) }); assert.deepEqual([got.text, got.template], [TEXT, '']); assert.equal(await opened(other, link, knot.privateKey), TEXT)
         }
@@ -126,7 +126,7 @@ describe('test agents', { concurrency: 3 }, () => {
         for (const how of [['python3', '-B', PY], ['node', JS]]) {
             const at = (...a) => run(how[0], [...how.slice(1), ...a], { cwd: room }).then(r => r.stdout.trim(), e => e.stderr)
             for (const bad of ['../outside.txt', out, 'inner.txt', 'up/outside.txt', 'sub/../../outside.txt', '/etc/passwd', '/etc/not-there']) for (const a of [['who', bad], ['open', bad, 'key.txt'], ['open', 'message.txt', bad], ['lock', bad, 'sub/answer.txt'], ['lock', 'to.txt', bad]]) assert.match(await at(...a), /^It did not work\. That is outside this folder/, `${how[0]} ${a}`)
-            assert.equal(inside(await at('open', 'message.txt', 'same.txt')), TEXT, 'a link inside is fine'); assert.equal(inside(await at('open', path.join(room, 'message.txt'), './sub/../key.txt')), TEXT); assert.match(await at('lock', 'to.txt', 'sub/answer.txt'), /#s\./)
+            assert.equal(inside(await at('open', 'message.txt', 'same.txt')), TEXT, 'a link inside is fine'); assert.equal(inside(await at('open', path.join(room, 'message.txt'), './sub/../key.txt')), TEXT); assert.match(await at('lock', 'to.txt', 'sub/answer.txt'), /^s\.[\w-]+$/)
         }
     })
     /** What the gate says about a folder with these files. */
@@ -195,23 +195,23 @@ describe('test agents', { concurrency: 3 }, () => {
         assert.equal(await agent('who', 'key.png'), `A private key, ${crumb.fingerprint}.`)
         await go(page, '/test-agents/'); await page.click('text=Send Crumb something made up'); await says(page, '#to-notice', /send something to Crumb, a test agent. Everybody can read it/); await says(page, '#their-key-says', /Everybody can read this. Made-up content only/)
         const link = await lockSecret(page, TEXT); assert.match(await page.innerText('#result'), /Everybody can read this. Made-up content only/); assert.ok(!/Only the owner|Nobody else can/.test(await page.innerText('#result')))
-        await page.click('#make-picture'); const png = await saved(page, () => page.click('[data-save="make-picture"]')); assert.equal(png.name, 'send-message.png'); await writeFile(path.join(room, 'message.png'), png.body)
-        await writeFile(path.join(room, 'message.txt'), link + '\n'); assert.equal(inside(await agent('open', 'message.txt', 'key.png')), TEXT, 'as a link'); assert.equal(inside(await agent('open', 'message.png', 'key.png')), TEXT, 'as a picture')
+        const png = await saved(page, () => page.click('#save-picture')); assert.equal(png.name, 'send-secret.png'); await writeFile(path.join(room, 'message.png'), png.body)
+        await writeFile(path.join(room, 'message.txt'), link + '\n'); assert.equal(inside(await agent('open', 'message.txt', 'key.png')), TEXT, 'as text'); assert.equal(inside(await agent('open', 'message.png', 'key.png')), TEXT, 'as a picture')
         // The person makes a key of their own, and gives the public half as a picture.
         await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#receive-link', { timeout: WAIT }); const mine = (await page.innerText('#receive-link')).split('#')[1]
-        await page.click('#public-picture'); const card = await saved(page, () => page.click('[data-save="public-picture"]')); assert.match(card.name, /^my-public-key-[0-9a-f]{16}\.png$/); await writeFile(path.join(room, 'theirs.png'), card.body)
+        await page.click('#public-picture'); const card = await saved(page, () => page.click('#save-public-picture')); assert.match(card.name, /^my-public-key-[0-9a-f]{16}\.png$/); await writeFile(path.join(room, 'theirs.png'), card.body)
         assert.equal(await agent('who', 'theirs.png'), `A public key, ${(await keys.readPublicKey(mine)).fingerprint}.`)
         await writeFile(path.join(room, 'answer.txt'), 'The bread says hello. é🙂\n'); const answer = await agent('lock', 'theirs.png', 'answer.txt'); await go(page, '/open/'); await page.fill('#manual', answer); await page.click('#manual-form [type=submit]'); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'The bread says hello. é🙂'); clean(v)
     })
     test('a message for a real person as a picture: /open/ opens it, chosen, dropped and after a chat made it smaller; /secret/ and the home page lead there', async () => {
-        const v = await visitor(), { page } = v; await toSend(page, '#' + stranger.text); await says(page, '#their-key-says', new RegExp(stranger.print)); await lockSecret(page, TEXT); await page.click('#make-picture'); const png = (await saved(page, () => page.click('[data-save="make-picture"]'))).body
-        await page.click('.as-picture button:text("Copy the picture")'); await says(page, '.as-picture [role=status]', /Picture copied/)
+        const v = await visitor(), { page } = v; await toSend(page, '#' + stranger.text); await says(page, '#their-key-says', new RegExp(stranger.print)); await lockSecret(page, TEXT); const png = (await saved(page, () => page.click('#save-picture'))).body
+        await page.click('#copy-picture'); await says(page, '#picture-says', /Picture copied/)
         const pem = stranger.pem, own = await visitor(); await go(own.page, '/keys/'); await own.page.waitForSelector('#make-key', { timeout: WAIT }); await own.page.evaluate(async ([pem, print, text]) => { const { myKeys } = await import('/assets/app/keystore.js'), der = Uint8Array.from(atob(pem.replace(/-----.*?-----|\s/g, '')), c => c.charCodeAt(0)); await myKeys.put({ fingerprint: print, publicText: text, created: new Date().toISOString(), backup: true, privateKey: await crypto.subtle.importKey('pkcs8', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']) }) }, [pem, stranger.print, stranger.text])
         const opened = async () => { await own.page.click('#reveal', { timeout: WAIT }); assert.equal(await own.page.innerText('#secret-text'), TEXT) }
         await go(own.page, '/open/'); await own.page.setInputFiles('#open-picture', picture(png)); await opened()
         const small = await own.page.evaluate(async b64 => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = 480; c.height = 600; c.getContext('2d').drawImage(i, 0, 0, 480, 600); return c.toDataURL('image/jpeg', .6).split(',')[1] }, png.toString('base64'))
         await go(own.page, '/open/'); await own.page.waitForLoadState('networkidle'); await own.page.evaluate(b64 => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.jpg', { type: 'image/jpeg' })); document.querySelector('h1').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, small); await opened()
-        await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', picture(png)); await page.click('#person-link'); await says(page, '#no-key', new RegExp(stranger.print))
+        await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', picture(png)); await page.click('#person-link'); await page.waitForURL('**/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', picture(png)); await says(page, '#no-key', new RegExp(stranger.print))
         await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#file', picture(png)); await page.click('text=Go to the page that opens it'); await page.waitForURL('**/open/'); clean(v); clean(own)
     })
     test('each page says what a picture of a key is, and never opens or keeps a private one', async () => {
@@ -224,17 +224,14 @@ describe('test agents', { concurrency: 3 }, () => {
         await go(page, `/open/#${await sealed({ opens: 'person', to: await publicOf(knot) })}`); await says(page, '#no-key', /That is the key of Knot, a test agent/)
         const all = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage)); for (const where of [all, v.sent.join(), v.said.join()]) assert.ok(!where.includes(knot.privateKey.slice(8, 60))); clean(v)
     })
-    test('a longer message gets no picture, and the page says how much fits', async () => {
-        const v = await visitor(), { page } = v; await toSend(page, '#' + lamp.publicKey); await says(page, '#their-key-says', /Everybody/)
-        await lockSecret(page, 'w'.repeat(601)); await says(page, '#no-picture', /room for 600 bytes, and this is longer. Send the link/); assert.equal(await page.locator('#make-picture').count(), 0)
-        await toSend(page, '#' + lamp.publicKey); await says(page, '#their-key-says', /Everybody/); await lockSecret(page, 'w'.repeat(600)); await page.click('#make-picture'); await says(page, '.as-picture [role=status]', /We read it back/)
-        await toSend(page); await lockSecret(page, 'x'); assert.equal(await page.locator('#make-picture').count(), 0, 'only for one person'); clean(v)
+    test('the programs give locked text and no address, and the largest answer comes back', async () => {
+        const v = await visitor(), { page } = v; for (const program of [python, node]) { const out = (await program('lock', crumb.publicKey, await answer('w'.repeat(1500)))).trim(); assert.match(out, /^s\.[\w-]+$/); assert.equal((await secret.open(secret.fromText(out), { privateKey: await privateOf(crumb) })).text.length, 1500); await openText(page, out); await says(page, '#no-key', /That is the key of Crumb, a test agent/) } clean(v)
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `agents-${colorScheme}-${width}-${n}`)
         await go(page, '/test-agents/'); await page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode() } }); await shot('1-page'); await page.click('.raw summary'); await shot('2-raw')
-        await toSend(page, '#' + stranger.text); await says(page, '#their-key-says', new RegExp(stranger.print)); const link = await lockSecret(page, TEXT); await page.click('#make-picture'); await page.waitForSelector('[data-save]', { timeout: WAIT }); await shot('3-as-picture')
-        await go(page, link); await page.waitForSelector('#no-key', { timeout: WAIT }); await shot('4-open'); await page.setInputFiles('#open-picture', picture(await agentFile('crumb/private-key.png'))); await says(page, '#open-box', /PRIVATE/); await shot('5-open-private')
-        await go(page, '/keys/'); await page.click('#my-key summary', { timeout: WAIT }); await page.setInputFiles('#backup-file', { name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from(await keys.backupKey({ privateKey: stranger.privateKey, passphrase: 'maple otter' })) }); await page.fill('#backup-phrase', 'maple otter'); await page.click('.ask button[type=submit]'); await page.click('#public-picture', { timeout: WAIT }); await page.waitForSelector('[data-save]', { timeout: WAIT }); await shot('6-keys'); clean(v)
+        await toSend(page, '#' + stranger.text); await says(page, '#their-key-says', new RegExp(stranger.print)); const link = await lockSecret(page, TEXT); await shot('3-as-picture')
+        await openText(page, link); await page.waitForSelector('#no-key', { timeout: WAIT }); await shot('4-open'); await page.setInputFiles('#open-picture', picture(await agentFile('crumb/private-key.png'))); await says(page, '#open-box', /PRIVATE/); await shot('5-open-private')
+        await go(page, '/keys/'); await page.click('#my-key summary', { timeout: WAIT }); await page.setInputFiles('#backup-file', { name: 'b.txt', mimeType: 'text/plain', buffer: Buffer.from(await keys.backupKey({ privateKey: stranger.privateKey, passphrase: 'maple otter' })) }); await page.fill('#backup-phrase', 'maple otter'); await page.click('.ask button[type=submit]'); await page.click('#public-picture', { timeout: WAIT }); await page.waitForSelector('#save-public-picture', { timeout: WAIT }); await shot('6-keys'); clean(v)
     })
 })
