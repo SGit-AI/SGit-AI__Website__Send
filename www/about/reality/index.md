@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -153,6 +153,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A home page that says what Send does, with the send box at `/send/`; a file dropped on the home page is not kept, and the page says where to give it | shipped | v0.1.7 | `website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs` |
 | An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it | shipped | v0.1.7 | `/admin/`, `website/data/admin.json` |
 | One preview picture for links in chats and posts, on every page; the build fails without it | shipped | v0.1.7 | `assets/preview.jpg`, `tools/preview.mjs`, `tools/check.py` |
+| Eight designs of the home page in a pop-up, live or as a picture; one can be picked, for this browser only. Three of them are new proposals | shipped | v0.1.32 | `website/data/designs.json`, `assets/designs.js`, `assets/designs/popup.js`, `tests/test_designs.mjs` |
 | Every page with a markdown twin, llms.txt, llms-full.txt, sitemap; chrome injected at build; two themes | shipped | v0.1.0 | `tools/sitekit.py`, `www/` |
 | The gate: build committed, links, twins, origins, the pin, tripwire, prose, version | shipped | v0.1.0 | `tools/check.py`, `.github/workflows/ci.yml` |
 | An end-to-end browser test: send, open, vault, against the pinned release and the in-memory server | shipped | v0.1.0 | `tests/test_app.mjs` |
@@ -162,4 +163,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 8 absent, 3 coming, 21 proposed, 37 shipped, 28 trial.
+**Counted, not remembered:** 8 absent, 3 coming, 21 proposed, 38 shipped, 28 trial.

@@ -623,6 +623,12 @@
           "evidence": "`assets/preview.jpg`, `tools/preview.mjs`, `tools/check.py`"
         },
         {
+          "feature": "Eight designs of the home page in a pop-up, live or as a picture; one can be picked, for this browser only. Three of them are new proposals",
+          "status": "shipped",
+          "since": "v0.1.32",
+          "evidence": "`website/data/designs.json`, `assets/designs.js`, `assets/designs/popup.js`, `tests/test_designs.mjs`"
+        },
+        {
           "feature": "Every page with a markdown twin, llms.txt, llms-full.txt, sitemap; chrome injected at build; two themes",
           "status": "shipped",
           "since": "v0.1.0",

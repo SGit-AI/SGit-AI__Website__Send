@@ -65,7 +65,8 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
 @container (min-width: 72.5rem) {
     nav.site .ni-has:not(.shut):hover > .sub, nav.site .ni-has:not(.shut):focus-within > .sub { display: flex; }
     nav.site .ni-has:not(.shut):hover .caret { transform: rotate(180deg); }
-    nav.site .nl { font-size: 0.875rem; } .nav-items { gap: 13px; }   /* eight entries on one row, with wide letters too */
+    nav.site .row { max-width: 72.5rem; padding: 0 20px; }            /* as wide on every page as on the wide ones */
+    nav.site .nl { font-size: 0.875rem; gap: 4px; } .nav-items { gap: 11px; }   /* ten entries on one row, with wide letters too */
 }
 @container (max-width: 72.49rem) {
     .nav-toggle { background: none; border: 1px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text-heading); cursor: pointer; display: inline-block; font: inherit; font-weight: 600; margin-left: auto; min-height: 44px; padding: 0 14px; }
@@ -367,6 +368,7 @@ details.under { display: block; }
 .designs img { border: 1px solid var(--sg-border); border-radius: 12px; display: block; height: auto; margin-bottom: var(--sg-sp-2); width: 100%; }
 .designs a:hover b { text-decoration: underline; }
 .designs p { margin: 4px 0 0; }
+.designs small { color: var(--sg-text-note); display: block; margin-top: 2px; }
 
 /* website/parts/send.html on a page for one job: data-decided on the box .job says which choices it has made already, see send.js */
 [data-decided~=what] :is(#what-box, #a-file), [data-decided~=who] #who-box > :is(legend, .tiles), [data-decided~=to] #who-person > :not(#their-key-says) { display: none !important; }
@@ -394,3 +396,4 @@ details.under { display: block; }
 #badge-part .under p + p { margin-top: var(--sg-sp-3); }
 .badge-control label { align-items: center; display: flex; gap: var(--sg-sp-2); min-height: 44px; }
 .badge-control input { height: 1.2em; width: 1.2em; }
+.d-shown .ni-designs { display: none; }   /* a design in the pop-up does not offer the pop-up */

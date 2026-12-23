@@ -110,6 +110,7 @@ jobs:
           - { file: home, part: home }
           - { file: home, part: look }
           - { file: home, part: size }
+          - { file: designs, part: designs }
           - { file: lock, part: lock }
           - { file: open, part: open }
           - { file: free, part: free }

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.32",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "the designs of the home page in a pop-up, to show and to pick, and three new ones",
+      "notes": "Dinis: \"instead you click to go to a page that shows the design should show as a pop-up kind of, and I should be able to pick them so that I can show them\" (issue 339). A button Designs stands beside Theme on every page that has that menu. It opens all eight designs over the page. A press shows one large, and the arrow keys go to the next, at the width of a computer or of a phone. Full screen leaves only the design, with its name in a corner, and Escape comes back. Use this one makes a design your home page, in this browser: our home page opens in it until you choose another one or go back to the usual one. Your browser keeps one short entry for that, sgit.send.ui.design, and nothing for the usual design. Who picked nothing sees the page as before, and so do search engines. Three designs are new, and each is a proposal by Claude (issue 347): in The whale you dive along one long whale made of marks, Psst says it in huge words that get quieter, and The jumper is one page of knitting. Their patterns hold nothing, but for one in each: the fish, the word Huh and the mitten are the made-up letter of the home page, locked. On the home page and on the pages of words the large design is the live page. On the pages for your files, secrets and keys it is a picture of the first screen, because we did not loosen the rule that no other page opens in them. Its own page is one press away. The addresses /designs/2/ to /designs/8/ stay, to send to somebody, and /designs/ works without JavaScript as before."
+    },
+    {
       "version": "v0.1.31",
       "date": "2026-12-23",
       "kind": "feature",

@@ -252,6 +252,7 @@ class Site:
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
+            if '<!-- designs -->' in page['body']: self.designs_page(page)
             return bounty.put(page['body']).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
@@ -294,6 +295,26 @@ class Site:
         tests = [{'name': a['name'], 'line': a['character'], 'fingerprint': a['fingerprint'], 'key': a['publicKey']} for a in read('agents.json')['agents']]
         page['files'] = {'assets/app/people-to-add.js': '/* Made by tools/sitekit.py from website/data/people.json and agents.json: who /contacts/ offers. Public keys only. */\n'
             f"export const PEOPLE = {json.dumps(people.shown(read('people.json')), indent=1, ensure_ascii=False)}\nexport const TESTS = {json.dumps(tests, indent=1, ensure_ascii=False)}\n"}
+
+    def designs(self):
+        """website/data/designs.json: the designs of the home page. One entry there is one design, everywhere."""
+        data = json.loads((self.root / 'website' / 'data' / 'designs.json').read_text(encoding='utf-8'))
+        for d in data['tabs'][0]['designs']: d['made'] = ', '.join(x for x in ('New, a proposal' if d.get('new') else '', f'by {d["by"]}' if d.get('by') else '') if x)
+        return data, data['tabs'][0]['designs']
+
+    def designs_page(self, page):
+        """The list on /designs/, which works without JavaScript, and the same list as a module for the pop-up (assets/designs/popup.js)."""
+        e, (data, all_of_them) = html.escape, self.designs()
+        made = lambda d: f'<small>{e(d["made"])}</small>' if d['made'] else ''
+        page['body'] = page['body'].replace('<!-- designs -->', '<ol class="designs">\n' + '\n'.join(
+            f'<li><a href="{e(d["href"])}" data-design="{d["n"]}" data-designs="{d["n"]}"><img src="/assets/designs/{d["n"]}.webp" width="800" height="500" alt="{e(d["alt"])}"><b>{d["n"]}. {e(d["name"])}</b></a>{made(d)}<p>{e(d["line"])}</p></li>' for d in all_of_them) + '\n</ol>')
+        page['files'] = {'assets/designs/list.js': '/* Made by tools/sitekit.py from website/data/designs.json: what the pop-up of the designs shows. */\n'
+            f"export const KEY = {json.dumps(data['key'])}\nexport const TABS = {json.dumps(data['tabs'], indent=1, ensure_ascii=False)}\n"}
+
+    def designs_script(self, page):
+        """assets/designs.js, in the head of every page that offers the designs. A strict page does not: it reads and stores no choice."""
+        data, all_of_them = self.designs()
+        return '' if page['meta'].get('strict') == 'yes' else f'<script src="/assets/designs.js" data-key="{html.escape(data["key"])}" data-others="{" ".join(str(d["n"]) for d in all_of_them if d["href"] != "/")}"></script>\n'
 
     def agents_page(self, page):
         """/test-agents/, all of it from website/data/agents.json: the cards, the prompt with the program in it, the keys as raw files,
@@ -387,8 +408,9 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
-                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div>')
-        if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
+                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div></div>')
+        theme = '<div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div>' + theme
+        if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
         return ''.join(items) + theme
 
     def foot_html(self):
@@ -412,7 +434,10 @@ class Site:
         `strict: yes`     scripts from this site and from the pinned release; the page can make no request with fetch.
         `policy: [...]`   an app page. With `server` in the list it loads the API and talks to the Send server that is chosen
                           in Settings. That can be any https address, so this policy has to allow all of them, and
-                          assets/policy.js adds a second one that names the server of this browser and the release it runs."""
+                          assets/policy.js adds a second one that names the server of this browser and the release it runs.
+        `fonts: yes`      letters from this site, for a design that has its own.
+        `frames: designs` the home page and the other designs of it: the pop-up shows a design live, in a frame, and only those
+                          pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
         if not strict and hosts is None: return ''
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
@@ -429,7 +454,8 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + [
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+                ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
@@ -482,7 +508,7 @@ class Site:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc)}
-<script src="/assets/theme.js"></script>
+{self.designs_script(page)}<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
@@ -518,9 +544,9 @@ class Site:
 
     def designs_bar(self, here):
         """The slim bar that leads from one design of the home page to the next."""
-        names = json.loads((self.root / 'website/data/designs.json').read_text(encoding='utf-8'))['designs']
-        links = ''.join(f'<a href="{html.escape(d["href"])}"{" aria-current=" + chr(34) + "page" + chr(34) if str(d["n"]) == here else ""} title="{html.escape(d["name"])}">{d["n"]}<span> {html.escape(d["name"])}</span></a>' for d in names)
-        return f'<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b>{links}<a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="{html.escape(self.version["version"])}">{html.escape(self.version["version"])}</a></nav>'
+        names = self.designs()[1]
+        links = ''.join(f'<a href="{html.escape(d["href"])}" data-design="{d["n"]}"{" aria-current=" + chr(34) + "page" + chr(34) if str(d["n"]) == here else ""} title="{html.escape(d["name"])}">{d["n"]}<span> {html.escape(d["name"])}</span></a>' for d in names)
+        return f'<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b>{links}<a href="/designs/" data-designs>See all</a><a class="ver" href="/versions/" data-version="{html.escape(self.version["version"])}">{html.escape(self.version["version"])}</a></nav>'
 
     def twin_text(self, page, body_html):
         c, v = self.cfg, self.version

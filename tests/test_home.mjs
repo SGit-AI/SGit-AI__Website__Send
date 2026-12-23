@@ -174,10 +174,10 @@ describe('home: what you give to the home page, and where it sends you', { concu
         // Complete and exact, or written on its day: these keep their words. Of the test agents the private keys are public, so their warning stays. "Write to nobody outside" is a rule for whoever works on the site, on /admin/join/.
         const own = /^(articles|versions|about|learn\/security|test-agents)\//, old = /\btrials?\b|made-up secrets only|nothing confidential|not (yet )?built|by invitation|(?<!write to )nobody outside/i, beta = 'Beta: no outside security review yet.'
         const plain = t => t.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), words = async f => { const t = await readFile(path.join(WWW, f), 'utf8'); return plain(t) + [...t.matchAll(/\s(?:content|alt|title|aria-label|placeholder)="([^"]*)"/g)].map(m => ' ' + m[1]).join('') }
-        // The one answer on the home page that says it in full, word for word, and nowhere else.
+        // The one answer on the home page that says it in full, word for word, and nowhere else but in the designs that tell all of the home page.
         const answer = /Can I use it for confidential files today\?\s*It is a beta, and nobody outside the project has reviewed its security yet\. You decide what you send\. How it works is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
-            let t = await words(f); if (/^index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            let t = await words(f); if (/^(designs\/[678]\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
@@ -297,23 +297,23 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
     })
 })
 
-describe('designs: five home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
+describe('designs: the home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
     const MUST = ['/secret/#share', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
-    for (const n of [2, 3, 4, 5]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
+    for (const n of [2, 3, 4, 5, 6, 7, 8]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
         const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
         for (const width of [320, 390, 768, 1280]) {
-            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector('#choose', { state: 'attached' })
+            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector(n < 6 ? '#choose' : 'canvas', { state: 'attached' })
             for (const css of ['', 'font-family: "DejaVu Sans"']) { await page.evaluate(c => { document.body.style.cssText = c }, css); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${width} ${css}`) }
             await page.evaluate(() => { document.body.style.cssText = '' }); if (width === 390 || width === 1280) await check(page, `design-${n}-${colorScheme}-${width}`)
         }
         const links = await page.$$eval('a', a => a.map(x => x.getAttribute('href'))); for (const m of MUST) assert.ok(links.includes(m), `${n}: ${m}`); assert.equal(await page.locator('h1').count(), 1)
         const said = await page.evaluate(() => document.body.textContent); assert.match(said, /Beta: no outside security review yet\./); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
-        await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); assert.ok(await page.isVisible('#picture'))
+        assert.equal(said.match(/Beta: no outside security review yet\./g).length, 1); if (n < 6) await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); if (n < 6) await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); if (n < 6) assert.ok(await page.isVisible('#picture'))
         assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
     })
     test('the page that compares them, and the way there from the menu', async () => {
-        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', '/designs/2/', '/designs/3/', '/designs/4/', '/designs/5/'])
-        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 640)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); await page.locator('.ni-theme').hover(); await page.click('.ni-theme a[href="/designs/"]'); await page.waitForURL('**/designs/')
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 3)
+        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })
 })
