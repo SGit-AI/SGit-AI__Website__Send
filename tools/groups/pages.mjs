@@ -29,7 +29,7 @@ function works(g) {
   return all.filter((f) => f.status === 'shipped' || f.status === 'trial');                 // what does not exist is not on the page
 }
 const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b><p>${esc(f.text)}</p>${f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : ''}</li>`;
-const href = (g) => g.button.to === 'talk' ? (contact.talk || '#talk') : local(g.button.to);
+const href = (g) => g.button.to === 'talk' ? (contact.talk ? `mailto:${contact.talk}?subject=${encodeURIComponent('Send: ' + g.name)}` : '#talk') : local(g.button.to);
 const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>` + (href(g) === '#talk' ? `<p class="pre">${esc(contact.preview_note)}</p>` : '');
 /** For a visitor who is on the wrong one of two pages that look alike. A page that is not live gets no link. */
 const instead = (g) => { const o = g.instead && live.find((x) => x.id === g.instead.group); return o ? `<p class="note">${esc(g.instead.question)} <a href="${o.address}">${esc(g.instead.text)}</a></p>` : ''; };
