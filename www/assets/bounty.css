@@ -1,0 +1,43 @@
+/* bounty.css: /learn/security/bounty/ and /learn/security/found/ (issue 318). Every colour is a token from themes.css. */
+.b-btn { display: inline-block; font-size: 1.05rem; margin-right: var(--sg-sp-3); min-height: 44px; padding: 10px 22px; text-decoration: none; }
+.b-btn:hover { color: var(--sg-on-accent); }
+.b-kind { color: var(--sg-text-note); font-weight: 500; }
+.sg-note { margin-bottom: var(--sg-sp-4); }
+.sg-note > :last-child { margin-bottom: 0; }
+/* the small count beside what you get */
+.b-get { display: grid; gap: var(--sg-sp-4) var(--sg-sp-6); grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); }
+.b-board { align-self: start; border: 1px solid var(--sg-border); border-radius: 14px; list-style: none; overflow: hidden; padding: 0; }
+.b-board li { align-items: center; display: flex; gap: var(--sg-sp-4); justify-content: space-between; padding: var(--sg-sp-3) var(--sg-sp-4); }
+.b-board li + li { border-top: 1px solid var(--sg-border); }
+.b-board li > span { min-width: 0; overflow-wrap: anywhere; }
+.b-board b { color: var(--sg-text-heading); }
+.b-board strong { color: var(--sg-accent); font-size: 1.7rem; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.b-you { background: var(--sg-accent-subtle); }
+/* where to look */
+.b-places { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); list-style: none; padding: 0; }
+.b-places li { background: var(--sg-bg-surface); border: 1px solid var(--sg-border); border-radius: 14px; padding: var(--sg-sp-4) var(--sg-sp-5); }
+.b-places h3 { margin: 0 0 var(--sg-sp-1); }
+.b-places p { margin: 0; }
+.b-steps li { margin-bottom: var(--sg-sp-3); }
+/* the list */
+.b-empty { border: 2px dashed var(--sg-accent); border-radius: 14px; padding: var(--sg-sp-5); }
+.b-empty p { font-size: var(--sg-fs-lg); margin-bottom: var(--sg-sp-2); }
+.b-empty p:last-child { font-size: 1rem; margin: 0; }
+.b-finder { align-items: center; background: var(--sg-bg-surface); border: 1px solid var(--sg-border); border-radius: 14px; display: flex; flex-wrap: wrap; gap: var(--sg-sp-3) var(--sg-sp-6); margin-bottom: var(--sg-sp-4); padding: var(--sg-sp-5); }
+.b-finder > div { flex: 1 1 18rem; min-width: 0; }
+.b-finder h3 { margin: 0 0 var(--sg-sp-2); overflow-wrap: anywhere; }
+.b-count { margin: 0; }
+.b-count strong { color: var(--sg-accent); display: block; font-size: 4rem; font-weight: 800; letter-spacing: -.04em; line-height: 1; }
+.b-count span { color: var(--sg-text-note); font-size: var(--sg-fs-small); }
+.b-levels { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); margin: 0; }
+.b-level { max-width: 100%; border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius-pill); color: var(--sg-text); font-size: var(--sg-fs-small); font-weight: 650; padding: 1px 10px; }
+.b-critical, .b-high { background: var(--sg-danger-subtle); border-color: var(--sg-danger); }
+.b-medium { background: var(--sg-status-proposed-subtle); border-color: var(--sg-status-proposed); }
+.b-list { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 25rem), 1fr)); }
+.b-found { border: 1px solid var(--sg-border); border-radius: 14px; display: flex; flex-direction: column; min-width: 0; padding: var(--sg-sp-4) var(--sg-sp-5); }
+.b-found:target { border-color: var(--sg-accent); }
+.b-found h3 { margin: 0 0 var(--sg-sp-2); order: 1; }
+.b-found p { margin-bottom: var(--sg-sp-3); order: 2; }
+.b-found .b-line { align-items: center; display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); justify-content: space-between; margin-bottom: var(--sg-sp-2); order: 0; }
+.b-id { color: var(--sg-text-note); font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); }
+.b-found .b-who { border-top: 1px solid var(--sg-border); color: var(--sg-text-note); font-size: var(--sg-fs-small); margin: auto 0 0; overflow-wrap: anywhere; padding-top: var(--sg-sp-3); }

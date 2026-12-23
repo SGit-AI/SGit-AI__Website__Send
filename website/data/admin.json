@@ -113,6 +113,16 @@
           "note": "The full list, with the status of each thing."
         },
         {
+          "title": "The bug bounty page",
+          "href": "/learn/security/bounty/",
+          "note": "How somebody from outside tells us about a weakness."
+        },
+        {
+          "title": "Who found what",
+          "href": "/learn/security/found/",
+          "note": "The weaknesses that are repaired, and who found them."
+        },
+        {
           "title": "The storyboards",
           "href": "/storyboards/",
           "note": "Send, told in drawings."

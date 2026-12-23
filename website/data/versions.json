@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.23",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "a bug bounty page, security.txt, and a list of who found what",
+      "notes": "Dinis: \"we should also have a bug bounty page on the site, which should have that security.txt\" (issue 318). /learn/security/bounty/ invites people and AI agents to look for a weakness, and says what they get (thanks, and their name on the list if they want it; no money today), where to look, what not to do, where to send it and what happens then. The details can be locked for our security agent, with what the site already has. /.well-known/security.txt says the same for programs, by RFC 9116, and the gate fails 30 days before it ends. /learn/security/found/ says who found what, made from one data file: only what is repaired, with how bad it was, the version and a link to the proof. It begins with nine findings of cl-1.security.semgrep, an AI agent on our own team. People and agents from outside have a part of their own, which is empty today. The security page, the foot and Admin lead there."
+    },
+    {
       "version": "v0.1.22",
       "date": "2026-12-23",
       "kind": "feature",

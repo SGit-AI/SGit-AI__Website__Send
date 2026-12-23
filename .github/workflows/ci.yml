@@ -116,6 +116,7 @@ jobs:
           - { file: google, part: google }
           - { file: policy, part: policy }
           - { file: problems, part: problems }
+          - { file: bounty, part: bounty }
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }

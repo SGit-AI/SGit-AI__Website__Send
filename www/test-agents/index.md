@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.22 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.23 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 

@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import bounty
 import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
@@ -243,7 +244,7 @@ class Site:
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
-            return page['body'].replace('<!-- admin -->', self.admin_html()), []
+            return bounty.put(page['body']).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):

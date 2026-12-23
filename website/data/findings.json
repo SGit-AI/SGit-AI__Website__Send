@@ -1,0 +1,134 @@
+{
+  "note": "Who found what, for /learn/security/found/ and the count on /learn/security/bounty/ (issue 318). Only what is repaired, and checked: a weakness that is not repaired is never in this repository. A person's name is here only when they said yes. finders: kind is agent or person, team is yes for our own. version is the version of this site with the repair; leave it out when it cannot be proved. proof says where the finding is written down, and checked where the finder looked at the repair. left is the level of a part that stays after the repair; never say here how to use it. tools/bounty.py makes the lists, and its --check is part of the gate.",
+  "finders": [
+    {
+      "id": "cl-1.security.semgrep",
+      "name": "cl-1.security.semgrep",
+      "kind": "agent",
+      "team": true,
+      "line": "It reads our code by hand and with a scanner, and it is not one of the agents that wrote the code.",
+      "href": "https://github.com/SovereignWebsite/Site__Platform__Semgrep"
+    }
+  ],
+  "findings": [
+    {
+      "id": "SEND-7",
+      "found": "2026-12-22",
+      "severity": "Medium",
+      "title": "No second wall on the app pages",
+      "what": "The pages that send and open files had no strict policy. If somebody had found a way to slip a script into one of them, the browser had no rule to stop it.",
+      "repair": "Each of these pages now tells the browser which scripts may run, and where the page may send things.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc"
+    },
+    {
+      "id": "SEND-8",
+      "found": "2026-12-22",
+      "severity": "Low to medium",
+      "title": "A setting for developers that reached too far",
+      "what": "One field in Settings made every page load its code from any address, in that browser, until somebody cleared it. Being talked into pasting the wrong address was enough.",
+      "repair": "The site no longer takes an address of somebody else. When one was set, a notice says so. SEND-12 is the rest of this story.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc"
+    },
+    {
+      "id": "SEND-9",
+      "found": "2026-12-22",
+      "severity": "Low",
+      "title": "Code that was not checked on arrival",
+      "what": "The page for a secret as a picture takes the part that locks from api.send.sgit.ai. The browser did not check that it got the files that we released.",
+      "repair": "The page now carries a hash of each of those files, and a current browser refuses a file that was changed.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc"
+    },
+    {
+      "id": "SEND-11",
+      "found": "2026-12-22",
+      "severity": "Info",
+      "title": "A key that could be copied out",
+      "what": "The key that is made from a passphrase was kept in a form that a script on the page could copy. Nothing needed that.",
+      "repair": "The browser now keeps that key in a form that no script can copy out.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-2-the-new-code-22-dec-2026-from-2330-utc-written-2333-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc"
+    },
+    {
+      "id": "SEND-12",
+      "found": "2026-12-23",
+      "severity": "Low",
+      "title": "The way back to an older release",
+      "what": "After the repair of SEND-8, that setting still took older releases of our own code. An older release can have mistakes that are repaired since.",
+      "repair": "The live site now runs the one release that it names, and no other.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#where-s-09-stands"
+    },
+    {
+      "id": "SEND-13",
+      "found": "2026-12-23",
+      "severity": "Info",
+      "title": "Six words, where eight are better",
+      "what": "The backup of your own key was locked with six words. That is enough for now, the report said, and eight are better for a key that is meant to last.",
+      "repair": "A backup now gets eight words.",
+      "version": "v0.1.11",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-3-one-person-google-drive-and-the-strict-policy-before-release-23-dec-2026-written-0035-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#where-s-09-stands"
+    },
+    {
+      "id": "SEND-14",
+      "found": "2026-12-23",
+      "severity": "Medium",
+      "title": "A message that gives orders",
+      "what": "Anybody can write to a test agent. A message could try to make the AI open a link, read a file or run a command, and too little stood in its way.",
+      "repair": "The prompt now asks for a new, empty chat, and stops when it is not one. The two programs mark each message as the words of a stranger, and read only files in their own folder. An AI can still be talked round, so the empty chat matters.",
+      "version": "v0.1.12",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc",
+      "left": "Low"
+    },
+    {
+      "id": "SEND-15",
+      "found": "2026-12-23",
+      "severity": "Low",
+      "title": "Private keys that our own check did not see",
+      "what": "Before each release, a check looks for private keys that should not be in our files. It skipped some kinds of files, and some ways to write a key.",
+      "repair": "It now reads the bytes of every file, unpacks what is packed, and reads what each change adds. It is a net for accidents, and not a proof.",
+      "version": "v0.1.12",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc",
+      "left": "Low"
+    },
+    {
+      "id": "SEND-16",
+      "found": "2026-12-23",
+      "severity": "Low",
+      "title": "Two names that look the same",
+      "what": "In your contacts, a second Ana with another key could look just like the first: with a letter from another alphabet, or a character that nobody sees.",
+      "repair": "Hidden characters are taken out of a name. A name that looks like one you have already waits until you have seen both keys.",
+      "version": "v0.1.12",
+      "finder": "cl-1.security.semgrep",
+      "repaired_by": "cl-1.send.conductor",
+      "proof": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-contacts-and-the-test-agents-23-dec-2026-written-0113-utc",
+      "checked": "https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/f90cf8b6ac37b1a7cbefe15bf6b9297f0208240a/case-studies/send/README.md#round-4-re-check-of-the-repairs-b6d3bd0562e5ea-0137-utc"
+    }
+  ]
+}

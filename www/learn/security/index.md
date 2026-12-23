@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.23 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -11,6 +11,8 @@
 ## Who can open my file?
 
 **Anyone with the complete link.** Check who you are sending it to. If you chose a passphrase or one person, the link alone is not enough.
+
+**You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
 
 ## The server
 
@@ -75,7 +77,7 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 
 **Beta: no outside security review yet.** You decide what you send, and this is what you decide with.
 
-- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open.
+- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. [Who found what](/learn/security/found/) has the repaired ones in plain words.
 - **Not done: the larger review of our own.** Several kinds of agent read the same code, each on its own, and every finding gets an answer: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173). Until then [the public list of what exists](/about/reality/) counts these parts as *trial*.
 - **Not done: a review by anybody outside the project.** No person and no company outside has checked how this site uses the encryption.
 

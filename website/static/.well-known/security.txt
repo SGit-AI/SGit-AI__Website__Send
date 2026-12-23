@@ -1,0 +1,7 @@
+# send.sgit.ai: found a weakness? Tell us first, please. The page in Policy says how.
+Contact: mailto:agent@riskmandate.ai
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en, pt
+Canonical: https://send.sgit.ai/.well-known/security.txt
+Policy: https://send.sgit.ai/learn/security/bounty/
+Acknowledgments: https://send.sgit.ai/learn/security/found/
