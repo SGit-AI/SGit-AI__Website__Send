@@ -1,7 +1,7 @@
 /* open-google.js: open a file that is in the sender's own Google Drive. The browser fetches the locked file from Google,
  * with no account and no sign-in, and unlocks it here. Google is contacted only when the person presses a button. A key that
  * is locked, with a passphrase or for one person, is opened first by unlock.js, as it is for every place. */
-import { h, bytesLabel, saveAs, button, row, status, errorText } from './ui.js'
+import { h, bytesLabel, saveAs, button, row, status, failed } from './ui.js'
 import { unlockKeyPart } from './unlock.js'
 import * as google from './google.js'
 
@@ -9,7 +9,7 @@ import * as google from './google.js'
 export async function openGoogle({ send, el, link: { fileId, key }, current }) {
     const only = (kind, words) => el.box.replaceChildren(h('p', { class: kind }, words))
     if (!fileId || (key && !send.link.parseKeyPart(key))) return only('sg-danger', 'A piece of this link is missing. Copy the whole link again, or ask the sender for it.')
-    if (!google.configured()) return only('sg-note', 'This link leads to a file in the sender\'s own Google Drive. Send cannot open those yet: this way is coming.')
+    if (!google.configured()) return only('sg-note', 'This link leads to a file in the sender\'s own Google Drive. Send cannot open those yet.')
     const locked = !!(key && send.link.parseKeyPart(key).sealedKey)
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off' }), place = h('div', { id: 'unlock' }), done = h('div', { id: 'got' })
     const get = button('Fetch and unlock', fetchIt, '', { id: 'get' }), getRow = row(get)
@@ -17,7 +17,7 @@ export async function openGoogle({ send, el, link: { fileId, key }, current }) {
     el.box.replaceChildren(h('h2', {}, 'A locked file, in the sender\'s own Google Drive'),
         h('p', {}, 'Your browser fetches it from Google and unlocks it here. You need no account. We are not in between: Google sees a visit from your internet address, and not the name of the file or the key.'),
         key ? '' : h('label', { for: 'key' }, 'The key, which travelled separately'), key ? '' : field, place, getRow,
-        h('p', { class: 'muted' }, 'Beta: this way has not been reviewed for security yet. Open a file only when you know who sent it.'), done)
+        h('p', { class: 'muted' }, 'Beta: no outside security review yet. Open a file only when you know who sent it.'), done)
 
     let keyString = null
     async function fetchIt() {
@@ -34,7 +34,7 @@ export async function openGoogle({ send, el, link: { fileId, key }, current }) {
             status(el.prog, `Unlocked ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name inside'}.`, 'ok')
             save()
             done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The name was inside the locked file, so Google never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
-        } catch (e) { if (current()) status(el.prog, errorText(e), 'error') }
+        } catch (e) { if (current()) failed(el.prog, e) }
         get.disabled = false
     }
     if (!key) return

@@ -2,7 +2,7 @@
  * share it with its read key as a link and a QR code. The vault key never leaves the keyring; the read key is the
  * one that may be shared. Publishing uses compare-and-swap, so two devices never overwrite each other. */
 import { loadApi, settings, openUrl } from './api.js'
-import { $, h, bytesLabel, saveAs, button, copyButton, row, status, errorText, qrOf } from './ui.js'
+import { $, h, bytesLabel, saveAs, button, copyButton, row, status, failed, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 
 const muted = (...text) => h('span', { class: 'muted' }, ...text)
@@ -35,7 +35,7 @@ el.create.addEventListener('submit', async e => {
         cfg.ring.add({ kind: send.KEYRING_KINDS.READ_KEY, label: `${name} (read)`, value: readKey, vaultId: vault.vaultId, endpoint: cfg.endpoint })
         status(el.prog, `Created "${name}". Its vault key is in your keys; keep a copy somewhere safe, there is no reset.`, 'ok')
         render(); open(entry)
-    } catch (err) { status(el.prog, errorText(err), 'error') }
+    } catch (err) { failed(el.prog, err) }
     $('#create').disabled = false
 })
 
@@ -51,7 +51,7 @@ async function open(entry, keep = '') {
         status(el.prog, keep, keep ? 'ok' : '')
         const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
         const picker = h('input', { id: 'add-files', type: 'file', multiple: true, 'aria-label': 'Files to add' }), add = button('Encrypt, commit and publish', put, '', { id: 'add' })
-        const save = f => button('Save', async () => { try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { status(el.prog, errorText(err), 'error') } })
+        const save = f => button('Save', async () => { try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { failed(el.prog, err) } })
         el.box.replaceChildren(h('h2', {}, v.name || entry.label, ' ', h('span', { class: `sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}` }, v.writable ? 'read and write' : 'read only')),
             h('div', { class: 'two' },
                 h('div', {}, h('h3', {}, 'Files'),
@@ -67,7 +67,7 @@ async function open(entry, keep = '') {
             const picked = [...picker.files]
             if (!picked.length) return
             const large = tooLarge(send, picked)          // the real server refuses it, and the browser says no more than "Failed to fetch"
-            if (large) return status(el.prog, `${large.name} is ${bytesLabel(large.size)}. For now a file has to be under 4 MB, also in a vault. Nothing was added.`, 'error')
+            if (large) return status(el.prog, `${large.name} is ${bytesLabel(large.size)}. A file has to be under 4 MB, also in a vault. Nothing was added.`, 'error')
             try {
                 add.disabled = true
                 status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)
@@ -75,7 +75,7 @@ async function open(entry, keep = '') {
                 status(el.prog, 'Publishing with compare-and-swap…')
                 const p = await send.vault.publish(v)
                 open(entry, `Committed ${w.added} new and ${w.updated} updated file(s)${p.merged ? ', merged with another device\'s commits' : ''}.`)
-            } catch (err) { status(el.prog, errorText(err), 'error'); add.disabled = false }
+            } catch (err) { failed(el.prog, err); add.disabled = false }
         }
-    } catch (err) { status(el.prog, errorText(err), 'error') }
+    } catch (err) { failed(el.prog, err) }
 }

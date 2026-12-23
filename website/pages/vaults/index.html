@@ -5,7 +5,8 @@ policy: [server, vault-files]
 ---
 <h1>Vaults</h1>
 <p class="sg-lead">A vault is a folder of files, encrypted here, versioned like git, that you can open again, add to, and share read-only. The vault key stays on this device; the read key is the one you hand out. Anyone with the read key can also <code>sgit clone</code> it on a laptop.</p>
-<div id="token-notice" class="sg-warn hidden"><strong>Beta:</strong> creating and writing to a vault needs an access key; <a href="/settings/">set one in Settings</a>. Opening a read key needs nothing.</div>
+<p class="beta">Beta: no outside security review yet.</p>
+<div id="token-notice" class="sg-note hidden">To create a vault, or to write to one, you need an access key: <a href="/settings/">set one in Settings</a>. Opening a read key needs nothing.</div>
 <h2>On this device</h2>
 <ul id="vault-list" class="list"></ul>
 <form id="create-form" class="sg-form">

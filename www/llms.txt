@@ -2,7 +2,7 @@
 
 > Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it, or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.1.16 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.1.18 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
@@ -30,20 +30,21 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 3, By post](/designs/3/index.md): The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.
 - [Design 4, Workbench](/designs/4/index.md): Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 - [Design 5, The picture](/designs/5/index.md): A password, locked in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of five designs for the home page of send.sgit.ai.
-- [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, what is coming, and one way to start.
+- [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 - [People who hand over logins](/for/handing-over-logins/index.md): Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 - [Back from Google](/google/index.md): Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 - [How it works](/learn/index.md): What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
+- [When something goes wrong](/learn/problems/index.md): What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 - [QR codes and friendly tokens](/learn/qr-codes/index.md): Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 - [Security, who can open it and what the server sees](/learn/security/index.md): Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 - [Open a link](/open/index.md): Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
-- [Share a secret](/secret/index.md): Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
-- [Send a file or a secret, locked in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. A beta, and sending a file needs an access key.
-- [Settings](/settings/index.md): Which SG/Send server this browser talks to, the access key for it, and which copy of the API the pages load. All of it stays in this browser.
+- [Share a secret](/secret/index.md): Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing.
+- [Send a file or a secret, locked in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. To send a file you need an access key.
+- [Settings](/settings/index.md): Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
 - [A folder that remembers](/storyboards/a-folder-that-remembers/index.md): Ravi gets a new version every week; Maya puts the files in a vault, shares the read key once, and every version stays. 9 panels.
 - [Every panel](/storyboards/all/index.md): All 69 panels of the 8 storyboards on one page.
@@ -58,7 +59,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Test agents](/test-agents/index.md): Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
 - [Examples, a page, curl, Python](/use/index.md): The same transfer made three ways: from a page with the pinned API, from a shell with curl and openssl, and from Python for an agent; plus the server in memory for trying it on a laptop.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
-- [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a made-up password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
+- [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
 - [Embed it in your site](/use/embed/index.md): Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 - [Prices](/use/pricing/index.md): Opening is free, and so is a secret as a picture. To send a file you need an access key, and this page says how to get one. What we plan is further down.
 - [Vaults](/vaults/index.md): The vaults this browser holds keys for. Create one, add files as commits, see the history, and share it read-only with a link and a QR code; clone it anywhere with sgit.

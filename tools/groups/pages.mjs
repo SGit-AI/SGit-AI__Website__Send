@@ -15,21 +15,20 @@ const { groups, features, contact } = JSON.parse(rd('website', 'data', 'groups.j
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
 const hills = readFileSync(join(here, 'hills.svg'), 'utf8').trim();
 const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-const issue = (n) => `https://github.com/SovereignWebsite/Issues__Send/issues/${n}`;
 const live = groups.filter((g) => g.live).sort((a, b) => a.order - b.order);
 const SHARED = new Set(['sec', 'sec--soft', 'sec__head', 'btns', 'btn', 'btn--two', 'lead', 'note', 'hero', 'hero__w', 'stage', 'scene', 'wrap', 'steps', 'end', 'help', 'tag']);
 const classes = (html) => html.replace(/ class="([^"]*)"/g, (m, c) => ` class="${c.split(/\s+/).filter(Boolean).map((k) => (SHARED.has(k) ? 'h-' : 'g-') + k).join(' ')}"`);
 const local = (u) => u.replace(/^https:\/\/send\.sgit\.ai\//, '/');
 
-function side(g) {
+function works(g) {
   const all = [...g.today, ...g.coming].map((id) => {
     const f = features[id]; if (!f) throw Error(`${g.id}: no feature "${id}" in groups.json`);
     const st = status[f.entry]; if (!st) throw Error(`${id}: no entry "${f.entry}" in features.json`);
     return { id, ...f, status: st };
   });
-  return { now: all.filter((f) => f.status === 'shipped' || f.status === 'trial'), next: all.filter((f) => f.status !== 'shipped' && f.status !== 'trial') };
+  return all.filter((f) => f.status === 'shipped' || f.status === 'trial');                 // what does not exist is not on the page
 }
-const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b>${f.status === 'trial' ? '<span class="tag">trial: made-up secrets only</span>' : ''}<p>${esc(f.text)}</p>${f.status === 'shipped' || f.status === 'trial' ? (f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : '') : (f.issue ? `<a class="link" href="${issue(f.issue)}">Follow the work<span class="vh"> on: ${esc(f.title)}</span></a>` : '')}</li>`;
+const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b><p>${esc(f.text)}</p>${f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : ''}</li>`;
 const href = (g) => g.button.to === 'talk' ? (contact.talk || '#talk') : local(g.button.to);
 const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>` + (href(g) === '#talk' ? `<p class="pre">${esc(contact.preview_note)}</p>` : '');
 /** For a visitor who is on the wrong one of two pages that look alike. A page that is not live gets no link. */
@@ -47,7 +46,7 @@ const section = (block, title, lead, body) => `<section class="sec sec--soft"><d
 const EXTRA = {
   msps: () => `<section class="sec sec--soft" data-block="send-pair"><div class="wrap pair">${tree()}<div class="pair__w"><h2>You look after the customers. This goes with it</h2><p class="lead">You put it in place once. Each customer uses it with its own clients, and everybody sees your name.</p>
 <h3>Who looks after it? You choose</h3><ul class="fork"><li><b>You do</b>You have the code, and you run it. You owe us nothing, not even a message.</li><li><b>We do it with you</b>We make the changes you ask for. We are still working out what "keeping it up to date" includes, so talk to us about what you need.</li></ul></div></div></section>`,
-  logins: () => `<section class="sec sec--soft" data-block="send-chats"><div class="wrap"><div class="sec__head"><h2>The same chat, twice</h2><p class="lead">A made-up client, a made-up login. This is how it works on send.sgit.ai, as a trial. Look at what is still there three months later.</p></div><div class="chats">
+  logins: () => `<section class="sec sec--soft" data-block="send-chats"><div class="wrap"><div class="sec__head"><h2>The same chat, twice</h2><p class="lead">A made-up client, a made-up login. This is how it works on send.sgit.ai. Look at what is still there three months later.</p></div><div class="chats">
 <div class="chat"><h3>The password in the chat</h3><time datetime="2026-09-21">Monday, 21 September</time><p class="msg msg--me msg--open">Your new site is ready! Here is the login: <code>maren</code><code>Harbour-Blue-42</code></p><p class="msg">Lovely, thank you</p><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>It is still there.</b> Anyone who opens this chat can read it: on a lost phone, on a shared computer, in a backup.</p></div>
 <div class="chat"><h3>The password in a picture</h3><time datetime="2026-09-21">Monday, 21 September</time><div class="msg msg--me">${secretCard('')}Your new site is ready! Open this picture at send.sgit.ai. I will call you with the words.</div><p class="call"><b>On the phone</b>"maple river candle orbit velvet stone"</p><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>A picture is still there.</b> Without the words, it does not show the login. After the end date, our page refuses to open it at all.</p></div>
 </div><p class="checked"><b>One habit to keep:</b> ask your client to change the password after the first login. Then the old one is worth nothing, wherever it is.</p></div></section>`,
@@ -79,28 +78,26 @@ const DEFS = '<svg width="0" height="0" class="h-defs" aria-hidden="true"><defs>
 const end = hills.replace(/id="hills"/, 'id="hills2"').replace(/(id="|url\(#|href="#)(?!hills2")([\w-]+)/g, '$1$2-e');
 
 function page(g) {
-  const { now, next } = side(g);
+  const now = works(g);
   const pics = STEPS[g.id](g.case.map((s) => `A drawing: ${esc(s.picture[0].toLowerCase() + s.picture.slice(1))}.`));
   const front = `---\ntitle: ${g.name}\ndescription: ${g.lead}\nlook: product\n---\n`;
   const body = `<section class="stage hero">${hills}<div class="wrap">
-<div class="hero__w"><p class="who-line">${esc(g.who)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p><div class="btns">${btn(g)}</div><p class="note beta">${esc(g.note)}</p>${instead(g)}</div>
+<div class="hero__w"><p class="who-line">${esc(g.who)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p><div class="btns">${btn(g)}</div><p class="note">${esc(g.note)}</p>${instead(g)}</div>
 ${HERO[g.id]()}
 </div></section>
 <section class="sec" id="how"><div class="wrap"><div class="sec__head"><h2>${esc(g.case_title)}</h2><p class="lead">${esc(g.case_lead)}</p></div>
 <ol class="steps">${g.case.map((s, i) => `<li>${pics[i]}<h3><span>${i + 1}</span>${esc(s.title)}</h3><p>${esc(s.text)}</p></li>`).join('\n')}</ol></div></section>
 ${EXTRA[g.id]()}
-<section class="sec" id="now"><div class="wrap"><div class="sec__head"><h2>What works today, and what is coming</h2><p class="lead">Every status here comes from <a href="/about/reality/">the list of what exists</a>.</p></div><div class="state">
-<div class="now"><h3><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="15" fill="#0B7570"/><path d="M8 15.5l5 5 9-10" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Works today</h3><ul>${now.map(item).join('\n')}</ul></div>
-<div><h3><svg viewBox="0 0 30 30" aria-hidden="true"><circle cx="15" cy="15" r="13" fill="none" stroke="#B87A10" stroke-width="3" stroke-dasharray="5 4"/></svg>Coming, not there yet</h3><ul>${next.map(item).join('\n')}</ul></div></div>
-<p class="checked">We promise no dates.</p></div></section>
+<section class="sec" id="now"><div class="wrap"><div class="sec__head"><h2>What works today</h2><p class="lead">Nothing stands here that is not on <a href="/about/reality/">the list of what exists</a>.</p></div>
+<div class="now"><ul>${now.map(item).join('\n')}</ul></div></div></section>
 <section class="sec sec--soft" id="help"><div class="wrap help"><div class="sec__head"><h2>Questions you may have</h2></div><div>${g.questions.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
 <section class="stage end">${end}<div class="wrap"><h2>${esc(g.end.title)}</h2><p class="lead">${esc(g.end.lead)}</p><div class="btns">${btn(g)}</div>${href(g) === '#talk' ? `<div class="talk" id="talk"><p>${esc(contact.page_note).replace(/\[([^\]]+)\]\((https:[^)]+)\)/g, '<a href="$2">$1</a>')}</p>${g.talk_questions ? `<p><b>What we will ask you:</b></p><ol>${g.talk_questions.map((q) => `<li>${esc(q)}</li>`).join('')}</ol>${g.talk_after ? `<p>${esc(g.talk_after)}</p>` : ''}` : ''}</div>` : ''}<p class="others">More: ${live.filter((o) => o !== g).map((o) => `<a href="${o.address}">${esc(o.name)}</a>`).concat('<a href="/for/">Who it is for</a>').join(' · ')}</p></div></section>${SCRIPT[g.id] ? '\n<script src="/assets/for/brand.js" defer></script>' : ''}`;
   return front + DEFS + '\n' + classes(body).replace(/ class="g-vh"/g, ' class="g-vh"') + '\n';
 }
 function index() {
-  const front = `---\ntitle: Who it is for\ndescription: One page for each group that Send is made for: what it does for them today, what is coming, and one way to start.\nlook: product\n---\n`;
+  const front = `---\ntitle: Who it is for\ndescription: One page for each group that Send is made for: what it does for them today, and one way to start.\nlook: product\n---\n`;
   const extra = { msps: tree, logins: () => secretCard('bigcard'), consultancies: reportCard, agents: handOver, 'own-version': brandCard, professionals: trayCard };
-  const body = `<section class="sec"><div class="wrap"><div class="sec__head"><h1>Who it is for</h1><p class="lead">One page for each group. Each says what works today and what is coming, from <a href="/about/reality/">the list of what exists</a>.</p></div>
+  const body = `<section class="sec"><div class="wrap"><div class="sec__head"><h1>Who it is for</h1><p class="lead">One page for each group. Each says what works today, from <a href="/about/reality/">the list of what exists</a>.</p></div>
 <ul class="cards">${live.map((g) => `<li><a href="${g.address}">${extra[g.id]()}<b>${esc(g.name)}</b><span>${esc(g.title)}</span></a></li>`).join('\n')}</ul></div></section>`;
   return front + DEFS + '\n' + classes(body) + '\n';
 }

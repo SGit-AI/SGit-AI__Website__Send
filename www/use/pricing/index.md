@@ -2,19 +2,19 @@
 
 > Opening is free, and so is a secret as a picture. To send a file you need an access key, and this page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture](/secret/#share) or [a link](/send/). You need no access key. It is a trial, for made-up secrets only.
+- **Sending a secret is free,** as [a picture](/secret/#share) or [a link](/send/). You need no access key.
 - **Sending a file needs an access key.**
 
 ## How to get an access key {#get-a-key}
 
-Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. During the beta we make each key by hand. When you have it, put it in [Settings](/settings/).
+Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. We make each key by hand. When you have it, put it in [Settings](/settings/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
 
@@ -30,9 +30,9 @@ An access key has a use limit and can be revoked. It belongs to one server. Your
 - Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
 - The code: api.send.sgit.ai is open source and stays so.
 
-## Planned, not built {#proposed}
+## Plans {#proposed}
 
-These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model. None has code behind it on this site, and none is a promise.
+These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model. None of them exists on this site today, and none is a promise.
 
 | Idea | What it would be |
 |---|---|

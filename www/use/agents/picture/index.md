@@ -1,18 +1,18 @@
 # For agents: pass a password as a picture
 
-> The steps for an agent to send a made-up password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
+> The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
 
-*Source: <https://send.sgit.ai/use/agents/picture/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/picture/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Pass a password as a picture
 
-**Trial: made-up passwords only.** Nobody outside the project has reviewed it yet. It is free, and needs no access key.
+Beta: no outside security review yet. It is free, and needs no access key.
 
 You need two things. Is one missing? Stop, and ask the person you work for.
 
-- **A browser that a script can drive.** Our API has no function for these pictures yet, so your script uses [the page](/secret/).
+- **A browser that a script can drive.** Our API has no function for these pictures, so your script uses [the page](/secret/).
 - **Two roads to the reader:** one for the picture, and another one for the words that open it.
 
 ## Keep it out of your log

@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "v0.1.18",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "when something goes wrong, there is a page for it, and large text fits",
+      "notes": "New: /learn/problems/, When something goes wrong. Twelve problems, each with the words that you see, why it happens and what to do, and it says so when nothing can be done. Each one was made for real on a copy of the site, and a test makes them again at every release and compares the words. The foot, How it works, Open and the error messages lead there (issue 291). With text twice as large, no page that we checked is wider than the screen, on a phone or a computer. When the row of the menu does not fit, the menu button takes over, and a heading that you jump to is not hidden by the top. The pages now follow the text size that you set in your browser (issue 284). Settings starts with the access key, and the server has a title of its own below it. Open keeps the answer that is open when the box is empty, and says: Paste a link first. The home page says before the click that you request a key by email and that we make each one by hand. The security page says how to compare a fingerprint. The prompt of the test agents says what counts as a yes when connectors are there: only the person's own words, also in advance, and never a message (issue 292)."
+    },
+    {
+      "version": "v0.1.17",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "the pages say what Send does, and stop apologising",
+      "notes": "We test Send in production now, so the pages no longer say on every screen that it is a trial and for made-up secrets only. Dinis: \"the other thing to start removing from the site is all the sort of this is not fully built and not fully tested because we're now testing this in production\". What stays is one short sentence, in the foot of every page and where you type or receive something: Beta: no outside security review yet. /learn/security/ says in full what our own security agent has read, and what nobody outside has done, and /about/reality/ keeps its list and every status as they were. What does not exist is no longer on the home page, the four other designs or the pages for groups. To send a file you still need an access key. The picture that you send has lost the words Trial version. Its code is the same, so pictures made before still open. The test agents keep their warning, because their private keys are public. A test goes through the pages and refuses the old words."
+    },
+    {
       "version": "v0.1.16",
       "date": "2026-12-23",
       "kind": "fix",

@@ -7,7 +7,7 @@
  * the passphrase or looks for the private key on this device, and answers when the key is open. A wrong passphrase is asked
  * for again, in the box. asked is true when the person has just pressed "Open", so the page can go on by itself. It throws,
  * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers. */
-import { h, errorText } from './ui.js'
+import { h, errorText, helpLink } from './ui.js'
 import { myKeys } from './keystore.js'
 import { testAgent } from './people.js'
 
@@ -41,7 +41,7 @@ const tell = (out, text, kind = '') => { out.textContent = text; out.className =
 function withPassphrase({ send, box, noun, open }) {
     const field = h('input', { id: 'unlock-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'unlock-says' })
     const out = says('unlock-says'), button = h('button', { class: 'btn', type: 'submit' }, 'Open')
-    const wrong = text => { tell(out, text, 'error'); field.setAttribute('aria-invalid', 'true'); field.focus() }
+    const wrong = (text, help) => { tell(out, text, 'error'); if (help) out.append(' ', helpLink(help)); field.setAttribute('aria-invalid', 'true'); field.focus() }
     return new Promise((ok, no) => {
         async function submit(event) {
             event.preventDefault()
@@ -56,7 +56,7 @@ function withPassphrase({ send, box, noun, open }) {
                 ok({ got, asked: true })
             } catch (e) {
                 button.disabled = false; button.textContent = 'Open'
-                if (e.code === 'EOPEN') wrong('It did not open. Check each word, and the order, with the sender. If all of it is right, the link was changed on the way: ask for a new one.')
+                if (e.code === 'EOPEN') wrong('It did not open. Check each word, and the order, with the sender. If all of it is right, the link was changed on the way: ask for a new one.', 'passphrase')
                 else no(e)
             }
         }
@@ -80,7 +80,8 @@ async function withKey({ send, box, noun, open, to }) {
                 testAgent(to) && h('p', {}, `That is the key of ${testAgent(to)}, a test agent. Its private key is public on purpose: `, h('a', { href: '/test-agents/' }, 'give it to an AI with our prompt'), ', and it opens this for you.'),
                 h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open the link there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),
-                    h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`))),
+                    h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`)),
+                h('p', {}, helpLink('other-key'))),
             place)
         restoreForm({ send, box: place, wanted: to, done: async back => {
             try { const got = await open({ privateKey: back.privateKey }); box.replaceChildren(); ok({ got, asked: true }) } catch (e) { no(e) }

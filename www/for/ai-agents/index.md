@@ -2,7 +2,7 @@
 
 > Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@ Your agent locks the file it made, sends it, and hands you a link. You open it, 
 
 [Read how an agent sends](/use/agents/)
 
-This is a beta. The agent that sends needs an access key; opening needs none. Nothing confidential yet.
+The agent that sends needs an access key. Opening needs none.
 
 ## A report, from one agent to another
 
@@ -57,18 +57,16 @@ const r = await api.send({ bytes, filename: 'report.pdf',
 
 From the [examples on the site](https://send.sgit.ai/use/), where there is one in Python too.
 
-## What works today, and what is coming
+## What works today
 
-Every status here comes from [the list of what exists](/about/reality/).
-
-### Works today
+Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **An agent sends and opens files**
 There is a page written for agents, and an example in Python. Sending needs an access key, opening does not.
 [See it: An agent sends and opens files](/use/agents/)
 
 - **Send a file, locked first**
-Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand in the beta.
+Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.
 [See it: Send a file, locked first](/send/)
 
 - **Files with an end**
@@ -76,31 +74,23 @@ Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the d
 [See it: Files with an end](/keys/)
 
 - **A folder that is locked**
-Larger files, or several, go into a vault. Give others a key that only reads.
+Several files go into a vault, each under 4 MB. Give others a key that only reads.
 [See it: A folder that is locked](/vaults/)
 
 - **Nobody has to join**
 The person who gets a file needs no account and pays nothing.
 [See it: Nobody has to join](/open/)
 
-- **An agent passes a password**trial: made-up secrets only
+- **An agent passes a password**
 As a picture, to a person or another agent, and without leaving it in its own log. No access key is needed.
 [See it: An agent passes a password](/use/agents/picture/)
-
-### Coming, not there yet
-
-- **Real and confidential things**
-Our own security review comes first. Until then, use made-up secrets and nothing confidential.
-[Follow the work on: Real and confidential things](https://github.com/SovereignWebsite/Issues__Send/issues/173)
-
-We promise no dates.
 
 ## Questions you may have
 
 Does the agent need a key from us?
-To send on our server, yes: an access key, made by hand in the beta. To open, no.
+To send on our server, yes: an access key, which we make by hand. To open, no.
 Can it pass a password or an API key?
-A made-up one, yes, as a trial: we have a page with the steps. A real one, not yet. Our security review comes first.
+Yes, inside a picture. We have a page with the steps, and they keep the password out of the agent's own log.
 
 ## Show it to your agent
 

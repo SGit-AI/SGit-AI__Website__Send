@@ -1,4 +1,4 @@
-/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209). A trial: do not use a real secret.
+/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209).
  *
  * It sends nothing and stores nothing. What it holds is in `held`, and goes when the page is left.
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
@@ -234,7 +234,8 @@ const PROBLEMS = {
 function problem(code) {
     clear(); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
-    a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next
+    a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
+    b.append(Object.assign(document.createElement('a'), { href: '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
 function openStart(options) { clear(); show($('open-who'), true); go('open', options) }

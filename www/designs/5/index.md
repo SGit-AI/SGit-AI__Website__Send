@@ -2,7 +2,7 @@
 
 > A password, locked in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of five designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -21,7 +21,7 @@ Monarch 3 of 6
 
 Send locks a secret or a file in your browser, before it leaves you. A secret travels inside a picture. A file waits with us, and **we cannot read it**.
 
-[Share a secret Free, a trial: made-up secrets only](/secret/#share)[I got a picture](#got)
+[Share a secret Free, with no access key](/secret/#share)[I got a picture](#got)
 
 ## Make one
 
@@ -29,7 +29,7 @@ send.sgit.ai
 
 **A secret for you***Open it at send.sgit.ai*
 
-Type a made-up password. Choose a drawing. Send the picture in any chat, and say the passphrase another way.
+Type a password. Choose a drawing. Send the picture in any chat, and say the passphrase another way.
 
 [Share a secret](/secret/#share)
 
@@ -66,7 +66,7 @@ Choose one for your secret. Press one, and the whole page wears it.
 
 - ### You type it
 
-Something made up, for now.
+A password, a code or a short text.
 
 - ### Your browser locks it
 
@@ -83,17 +83,15 @@ There is no copy on any server of ours. The passphrase goes another way.
 
 Too large for a picture? Your browser locks the file first, and we store something that we cannot read. They get a link, or a code to scan. Opening is free, with no account.
 
-**By invitation for now:** to send a file you need an access key. A file has to be under 4 MB.
+To send a file you need an access key. A file has to be under 4 MB.
 
 [Send a file](/send/)[How to get a key](/use/pricing/#get-a-key)
 
-## Please read the label
-
-**Send, a beta.** Nothing confidential yet, please. Nobody outside the project has reviewed it.
+## What we can see
 
 Of a file, our server sees the size, the time, and how often it was fetched. It does not see what is in it, its name, or the key.
 
-[What works, and what is not built](/about/reality/)
+[What works today, in one list](/about/reality/)
 
 - [How it works](/learn/)
 - [Security](/learn/security/)

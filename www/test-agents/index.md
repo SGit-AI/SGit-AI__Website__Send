@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.16 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.18 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -17,6 +17,8 @@ They were made for this page and are used for nothing else. Any other private ke
 **Use a new, empty chat: no connectors, no accounts, and no files of yours.**
 
 Anybody can write to a test agent, and the AI reads what they wrote. A message can try to give it orders, for example to open a link or to read your mail. An AI does not always resist that. In an empty chat there is nothing that it can reach.
+
+If it is not empty, the AI will name what it sees, and ask you first. That is right.
 
 **Beta:** not reviewed for security, no real secrets.
 

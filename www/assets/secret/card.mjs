@@ -39,7 +39,6 @@ export async function drawCard(canvas, { title, address, until, locked, bytes, k
     else { ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, WIDTH, place.art) }
 
     write('send', 80, '#fff', (type(38, 700), PAD)); write('.sgit.ai', 80, '#5fd6ca', PAD + ctx.measureText('send').width)
-    write('Trial version', 80, '#fff', WIDTH - PAD - wide('Trial version', 30))
 
     // Large enough to read in a chat, and in the order in which it is done. Who sent it, we cannot say.
     let y = place.text

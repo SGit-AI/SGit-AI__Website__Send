@@ -4,7 +4,7 @@
  * unless it goes to the person's own Google Drive (send-google.js). A secret is in the link itself, so it goes to no server and is kept nowhere.
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, errorText, fileDrop, qrOf } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
@@ -88,7 +88,8 @@ function draw() {
     const drive = google.radio.checked
     // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
     const over = large && !drive, tell = many || over, wrong = over || (many && !open)
-    el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. For now a file has to be under 4 MB, also in a vault.` : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
+    el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. A file has to be under 4 MB, also in a vault.` : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
+    if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = secret ? 'Lock it and make the link' : 'Lock and send'
     el.go.disabled = busy || (!secret && (!files.length || wrong))
@@ -127,7 +128,7 @@ el.form.addEventListener('submit', async e => {
         else await sendVault(files)
         who.clear()
     } catch (err) {
-        if (!err.shown) status(el.prog, errorText(err), 'error')
+        if (!err.shown) failed(el.prog, err)
     } finally { busy = false; draw() }
 })
 

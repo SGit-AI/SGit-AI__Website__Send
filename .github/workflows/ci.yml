@@ -109,11 +109,13 @@ jobs:
         include:
           - { file: home, part: home }
           - { file: home, part: look }
+          - { file: home, part: size }
           - { file: lock, part: lock }
           - { file: contacts, part: contacts }
           - { file: agents, part: agents }
           - { file: google, part: google }
           - { file: policy, part: policy }
+          - { file: problems, part: problems }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

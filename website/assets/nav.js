@@ -1,12 +1,13 @@
 // nav.js: the menu. On a wide screen a group opens in CSS alone, with the mouse or the keyboard. This file does the rest:
-// the menu button of a small screen, the groups in that menu, and a finger, which has no hover. It also closes what the
-// keyboard has left, because an open menu hides what has the focus. Without this file every group is still a link to its own page.
+// the menu button, the groups in that menu, and a finger, which has no hover. It also closes what the keyboard has left,
+// because an open menu hides what has the focus. Without this file every group is still a link to its own page.
+// site.css alone decides when the button is there: when the row does not fit, on a small screen or with large letters.
 (function () {
     'use strict'
     var nav = document.querySelector('nav.site')
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
-    var small = window.matchMedia('(max-width: 1159.9px)'), finger = window.matchMedia('(hover: none)')
+    var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -17,7 +18,14 @@
         toggle.setAttribute('aria-expanded', open ? 'true' : 'false')
     }
     function mark() { groups.forEach(function (g) { if (small.matches) set(g, false); else { g.classList.remove('open'); g.querySelector('.nl').removeAttribute('aria-expanded') } }) }
-    mark(); small.addEventListener('change', mark)
+    var was = small.matches, head = nav.closest('.sg-header')
+    // The height of the top, for a jump to a heading and for the menu under it; and the change between row and button.
+    function measure() {
+        document.documentElement.style.setProperty('--sg-head', head.offsetHeight + 'px')
+        if (small.matches !== was) { was = !was; menu(false); mark() }
+    }
+    mark(); measure()
+    if (window.ResizeObserver) { var watch = new ResizeObserver(measure); watch.observe(head); watch.observe(toggle) }
     toggle.addEventListener('click', function () { menu(!nav.classList.contains('open')) })
     document.addEventListener('click', function (event) {
         var link = event.target.closest('nav.site .ni-has > .nl'), group = link && link.parentNode

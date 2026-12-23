@@ -36,35 +36,26 @@
 </head>
 <body data-page="/designs/2/">
 <a class="d-skip" href="#main">Skip to the page</a>
-<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" aria-current="page" title="One thing">2<span> One thing</span></a><a href="/designs/3/" title="By post">3<span> By post</span></a><a href="/designs/4/" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" title="The picture">5<span> The picture</span></a><a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="v0.1.16">v0.1.16</a></nav>
+<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" aria-current="page" title="One thing">2<span> One thing</span></a><a href="/designs/3/" title="By post">3<span> By post</span></a><a href="/designs/4/" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" title="The picture">5<span> The picture</span></a><a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="v0.1.18">v0.1.18</a></nav>
 <svg class="defs" width="0" height="0" aria-hidden="true"><symbol id="go" viewBox="0 0 48 48"><path d="M4 24h38M26 7l17 17-17 17" fill="none" stroke="currentColor" stroke-width="6"/></symbol></svg>
-<header class="top"><a class="name" href="/designs/2/">Send</a><p><b>Beta: nothing confidential yet.</b> Nobody outside has reviewed it.</p></header>
+<header class="top"><a class="name" href="/designs/2/">Send</a></header>
 <main id="main" tabindex="-1">
 <section class="s" id="start" tabindex="-1" aria-labelledby="start-q">
 <div class="say"><h1 id="start-q">What do you want to do?</h1>
 <p class="lead">Your browser locks a file or a secret before it leaves you. What we store, we cannot read.</p></div>
 <div class="keys">
-<a class="key" href="#share"><span><b>Share a secret</b> <i>Free, no access key. A trial.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#share"><span><b>Share a secret</b> <i>Free, no access key.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 <a class="key" href="#got"><span><b>Open something I got</b> <i>Free, no account.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-<a class="key" href="#file-key"><span><b>Send a file</b> <i>With an access key, by invitation for now.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#file-key"><span><b>Send a file</b> <i>With an access key.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 </div>
 </section>
 <section class="s" id="share" tabindex="-1" aria-labelledby="share-q">
 <div class="say"><p class="step">Share a secret</p>
-<h2 id="share-q">Is the secret made up?</h2>
-<p class="lead">You type it. Your browser locks it inside a picture. You send the picture in any chat, and say the passphrase another way.</p></div>
+<h2 id="share-q">How do you want to send it?</h2>
+<p class="lead">You type it, and your browser locks it. You send the picture or the link in any chat, and say the passphrase another way.</p></div>
 <div class="keys">
-<a class="key" href="/secret/#share"><span><b>Yes, I made it up</b> <i>Start now</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-<a class="key" href="#real"><span><b>No, it is real</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-</div>
-</section>
-<section class="s" id="real" tabindex="-1" aria-labelledby="real-q">
-<div class="say"><p class="step">Share a secret</p>
-<h2 id="real-q">Then keep it to yourself for now.</h2>
-<p class="lead">This is a trial, for made-up secrets only. Try it with a password that you invent.</p></div>
-<div class="keys">
-<a class="key" href="/secret/#share"><span><b>Try a made-up one</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-<a class="key" href="#safe"><span><b>Is it safe?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/secret/#share"><span><b>As a picture</b> <i>Start now.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/send/"><span><b>As a link</b> <i>On that page, choose "A secret".</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 </div>
 </section>
 <section class="s" id="got" tabindex="-1" aria-labelledby="got-q">
@@ -84,13 +75,13 @@
 <p class="lead">You need one to send a file. A file has to be under 4&nbsp;MB.</p></div>
 <div class="keys">
 <a class="key" href="/send/"><span><b>Yes, I have a key</b> <i>Choose the file</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-<a class="key h-no-key" href="/use/pricing/#get-a-key"><span><b>No, not yet</b> <i>We make each one by hand. See how to ask.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key h-no-key" href="/use/pricing/#get-a-key"><span><b>No</b> <i>We make each one by hand. See how to ask.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 </div>
 </section>
 <section class="s" id="safe" tabindex="-1" aria-labelledby="safe-q">
 <div class="say"><p class="step">Is it safe?</p>
 <h2 id="safe-q">We cannot read what you send.</h2>
-<p class="lead">Your browser locks it first. The key to a file is in the link, after the # sign, and a browser does not send that part to any server. A secret stays inside its picture. It is early, so mind the line at the top.</p></div>
+<p class="lead">Your browser locks it first. The key to a file is in the link, after the # sign, and a browser does not send that part to any server. A secret stays inside its picture.</p></div>
 <div class="keys">
 <a class="key" href="#see"><span><b>What can you see?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 <a class="key" href="#who"><span><b>Who can open it?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
@@ -158,6 +149,6 @@
 <script type="module" src="/assets/app/home.js"></script>
 <script type="module" src="/assets/designs/2.js"></script>
 
-<aside class="d-legal" aria-label="About this site"><p>This is a beta: do not send confidential or illegal content. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. <a href="/designs/2/index.md">This page as markdown</a></p></aside>
+<aside class="d-legal" aria-label="About this site"><p>Beta: no outside security review yet. Nothing illegal, please. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. <a href="/designs/2/index.md">This page as markdown</a></p></aside>
 </body>
 </html>

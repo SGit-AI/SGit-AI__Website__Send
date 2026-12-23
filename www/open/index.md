@@ -2,7 +2,7 @@
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,9 +10,11 @@
 
 It opens in your browser. It is free, with no account.
 
+Beta: no outside security review yet.
+
 Paste what the sender gave you
 
-Only got the home page? Ask for the full link.
+Only got the home page? Ask for the full link. Something else? [When something goes wrong](/learn/problems/).
 
 Open Choose a picture
 
@@ -33,8 +35,6 @@ Looks likeIt isWhat happens
 a picture with coloured squaresa secret, inside the picturechoose it, drop it on this page or paste it; then it is as with a link
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
-
-`#g.`file id`/`keya file in the sender's own Google Drive (coming)fetched from Google with no account, unlocked here; the key can be locked too, as above, and with no key in the link this page asks for it
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 

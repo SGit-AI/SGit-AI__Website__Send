@@ -265,7 +265,7 @@ class Gate:
         if v['version'] not in readme: self.advisories.append(f'README.md does not mention {v["version"]}')
 
     def groups(self):
-        print('== who it is for: each live page is what the data says, and shows each feature with its status in features.json')
+        print('== who it is for: each live page is what the data says, and shows what works by features.json and nothing else')
         G = json.loads((ROOT / 'website' / 'data' / 'groups.json').read_text(encoding='utf-8'))
         F = json.loads((ROOT / 'website' / 'data' / 'features.json').read_text(encoding='utf-8'))
         status = {f['id']: f['status'] for s in F['sections'] for f in s['features'] if f.get('id')}
@@ -279,10 +279,12 @@ class Gate:
             if not page.exists(): self.fail(f"{g['address']}: no page"); continue
             text = page.read_text(encoding='utf-8')
             shown = dict(re.findall(r'data-feature="([^"]+)" data-state="([^"]+)"', text))
-            for fid in g['today'] + g['coming']:
+            for fid in g['today']:
+                if status.get(G['features'][fid]['entry']) not in ('shipped', 'trial'): self.fail(f"{g['address']}: says that {fid} works, features.json says {status.get(G['features'][fid]['entry'])}")
                 if G['features'][fid]['entry'] not in shown: self.fail(f"{g['address']}: does not show {fid}")
             for e, st in shown.items():
                 if status.get(e) != st: self.fail(f"{g['address']}: {e} shows {st}, features.json says {status.get(e)}")
+                if st not in ('shipped', 'trial'): self.fail(f"{g['address']}: shows {e}, which does not exist yet ({st})")
             if len(set(re.findall(r'<a class="h-btn" href="([^"]+)">', text))) != 1: self.fail(f"{g['address']}: not exactly one button")
             if 'data-' in page.with_suffix('.md').read_text(encoding='utf-8'): self.fail(f"{g['address']}: data- attributes in the .md twin")
             if page.stat().st_size > 300 * 1024: self.fail(f"{g['address']}: over 300 KB")

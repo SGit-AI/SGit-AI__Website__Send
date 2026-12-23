@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,7 +19,7 @@ Your browser locks a file or a secret before it leaves you. What we store is som
 
 [Share a secret](/secret/#share)[I got something](/open/)
 
-Sharing a secret is free, with no access key. It is a trial, for made-up secrets only.
+Sharing a secret is free, with no access key.
 
 Card left at your door
 
@@ -29,21 +29,17 @@ Open the link that you got. If it is a picture with a secret in it, choose it he
 
 Choose a picture
 
-## Declaration
-
-**This is a beta.** Put nothing confidential in it yet. Nobody outside the project has reviewed it.
-
 ## Three counters, *one post office*
 
 ### 1 Secrets
 
 Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
 
-[Share a secret](/secret/#share) Free. A trial, for made-up secrets.
+[Share a secret](/secret/#share) Free, with no access key.
 
 ### 2 Files
 
-A file goes as a sealed parcel, under 4 MB. You need an access key, by invitation for now.
+A file goes as a sealed parcel, under 4 MB. You need an access key.
 
 [Send a file](/send/) [How to get an access key](/use/pricing/#get-a-key)
 
@@ -134,7 +130,7 @@ No. Your friend opens the link, and that is all.
 
 ### How much fits in an envelope?
 
-Each file has to be under 4 MB, for now. Several files go into a vault.
+Each file has to be under 4 MB. Several files go into a vault.
 
 ### May my AI agent use the post too?
 
@@ -149,7 +145,7 @@ Yes. It can send a file to you, or to another agent, and nobody pastes it into a
 - [Prices](/use/pricing/)and how to get an access key
 - [Agents](/use/agents/)for software that sends
 - [Code](https://github.com/SGit-AI/SGit-AI__Website__Send)open, on GitHub
-- [What works today](/about/reality/)and what is not built
+- [What works today](/about/reality/)one public list, with the status of each thing
 
 No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does.
 

@@ -221,7 +221,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const v = await visitor(null), { page } = v; await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)
         assert.ok(await page.isDisabled('input[value=google]')); assert.match(await page.locator('label', { hasText: 'In your own Google Drive' }).textContent(), /we never have it\s+coming/); assert.ok(await page.isHidden('#try-google'))
         await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isChecked('input[value=transfer]')); assert.ok(await page.isVisible('#token-notice'))
-        await page.goto(`${origin}/open/#g.${'a'.repeat(33)}/${'k'.repeat(43)}`); await says(page, '#open-box', /this way is coming/); assert.equal(await page.locator('#get').count(), 0)
+        await page.goto(`${origin}/open/#g.${'a'.repeat(33)}/${'k'.repeat(43)}`); await says(page, '#open-box', /cannot open those yet\./); assert.equal(await page.locator('#get').count(), 0)
         await page.goto(origin + '/google/'); await says(page, '#google-status', /nothing to do on this page/); assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); assert.deepEqual(elsewhere(v), []); assert.deepEqual(v.faults, [])
     })
     test('a stored address that is not on this machine is refused as a whole: no token can go to a stranger', async () => {

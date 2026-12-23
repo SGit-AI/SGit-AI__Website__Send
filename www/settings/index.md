@@ -1,24 +1,26 @@
 # Settings
 
-> Which SG/Send server this browser talks to, the access key for it, and which copy of the API the pages load. All of it stays in this browser.
+> Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Settings
 
-The server
+Your access key
 
-The SG/Send API host that stores ciphertext. The hosted one is `send.sgraph.ai`; [you can run your own](https://sgit.ai/deploy/), or [one on this machine](/use/#local), with a copy of this site on the same machine.
-
-Host
-
-Access key for that server
-
-Sent as a request header to that host only, never in a URL, kept in [your keys](/keys/). This is the beta gate: [how to get one](/use/pricing/#get-a-key).
+You need one to send a file, and not to open one. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
 
 Save and check
+
+## The server
+
+The server that keeps the locked files
+
+Most people leave this as it is. The hosted one is `send.sgraph.ai`; [you can run your own](https://sgit.ai/deploy/), or [one on this machine](/use/#local), with a copy of this site on the same machine. Each server has its own access key.
+
+The address of your server
 
 ## The code these pages run
 
@@ -27,3 +29,5 @@ Save and check
 Load the API from another copy (this browser only)
 
 For developers. It takes a release on our own host, for example `https://api.send.sgit.ai/v0.1.3`, and nothing else. A copy of this site that your own machine serves also takes a copy of the API there, for example `http://localhost:8788/v0.1.3`. While it is on, every page says so. Other readers are not affected.
+
+Save the server and check

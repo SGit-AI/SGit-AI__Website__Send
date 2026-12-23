@@ -19,9 +19,9 @@ A transfer is the right shape when a job finishes and the result goes to someone
 
 Bundle for a reader who is an agent: a `manifest.json` saying what each file is and an `llms.txt` cost nothing and are the difference between a payload that can be used and one that has to be opened by a person first.
 
-## A secret as a picture, a trial
+## A secret as a picture
 
-A made-up password can go to a person or another agent as a picture, with nobody clicking, and without a trace in your log. [Pass a password as a picture](/use/agents/picture/) has the steps.
+A password can go to a person or another agent as a picture, with nobody clicking, and without a trace in your log. [Pass a password as a picture](/use/agents/picture/) has the steps.
 
 ## Working in a vault, repeatedly
 

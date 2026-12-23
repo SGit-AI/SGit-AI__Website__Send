@@ -2,7 +2,7 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,9 +10,9 @@
 
 Your browser locks it first, so we store something that we cannot read. They open it with a link, or a code to scan.
 
-[Send a file by invitation for now](/send/)[Share a secret *trial*](/secret/#share)
+[Send a file](/send/)[Share a secret](/secret/#share)
 
-To send a file you need an access key: [how to get one](/use/pricing/#get-a-key). Opening is free, with no account. This is a beta: nothing confidential yet.
+To send a file you need an access key. [Request a key by email](/use/pricing/#get-a-key). We make each one by hand. Opening is free, with no account.
 
 **Did somebody send you something?**
 Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.
@@ -33,13 +33,12 @@ The file and its name are scrambled on your own device. Only then does it go to 
 
 Send the link, or show the code. That is what opens it.
 
-A trial: made-up secrets only
 ## A password, inside a picture
 
 Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
 
-[Try it with a made-up secret](/secret/#share)
-Nobody outside the project has checked it yet, so please do not use a real one. These six cards show the drawings that you can choose from. They hold nothing.
+[Put a password in a picture](/secret/#share)
+These six cards show the drawings that you can choose from. They hold nothing.
 
 -
 
@@ -133,17 +132,15 @@ See you on Friday.
 
 - **No cookies, no advertising**This site is on GitHub, which sees your internet address, as every host does.
 - **The code is open**[Read it on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send), or give it to somebody you trust.
-- **We say what is missing**[One public list](/about/reality/) shows what works, and what is not built.
+- **We show what works**[One public list](/about/reality/) has every feature, with its status.
 
 ## Who is it for?
 
-- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture. This is a trial today, so not with a real password yet.[Try it with a made-up secret](/secret/#share)[More for people who hand over logins](/for/handing-over-logins/)
+- **You hand over logins**Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.[Put a login in a picture](/secret/#share)[More for people who hand over logins](/for/handing-over-logins/)
 
 - **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)[More for people who work with agents](/for/ai-agents/)
 
-- **Your clients send you papers**One place where clients drop documents, and only you open them.*Not built yet*
-
-- **You test other people's security**How do you send a pen test report? Look at our code first. Please send no real reports yet: our own security review is not done.[Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
+- **You test other people's security**How do you send a pen test report? Start with our code: it is open, so you can see how a file is locked.[Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 For MSPs: you run IT for other companies
 
@@ -152,8 +149,6 @@ For MSPs: you run IT for other companies
 The code is open. Take it, change it and offer it to your customers. You pay us nothing for that.
 
 [Take the code](https://github.com/SGit-AI/SGit-AI__Website__Send)
-
-The settings that will make a new brand quick, and the drop folder for customers, are not built yet.
 
 ## Opening is free
 
@@ -165,8 +160,8 @@ For everybody. A link or a code is enough.
 [Open what I got](/open/)
 
 ### Send a file
-**Beta**
-You need an access key. For now we make each one by hand: write and say what you want to send, and how often.
+**With a key**
+You need an access key. We make each one by hand: write and say what you want to send, and how often.
 [How to get a key](/use/pricing/#get-a-key)
 
 ### Your own server
@@ -183,14 +178,14 @@ No. They open the link, or scan the code. Opening is free.
 Can you read what I send?
 No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
 How large can a file be?
-Under 4 MB for each file, for now. Several files go into a vault.
+Under 4 MB for each file. Several files go into a vault.
 Can I use it for confidential files today?
-Not yet. This is a beta, and nobody outside the project has reviewed it. Try it with things that are not confidential.
+It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
 ## Send your first one
 
-Pick something small that is not confidential, and send it to a friend.
+Pick something small, and send it to a friend.
 
 [Send a file](/send/)[I am an agent](/use/agents/)

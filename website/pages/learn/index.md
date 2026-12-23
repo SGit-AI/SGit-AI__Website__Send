@@ -7,6 +7,8 @@ description: What happens to a file between the drop zone and the recipient, ste
 
 *As a storyboard: [Send a file. Keep the key.](/storyboards/send-a-file/), nine panels, no cryptography required.*
 
+**Does something not work?** [When something goes wrong](/learn/problems/) has the words that you see, and what to do.
+
 Four parties: **you**, in your browser; **the recipient**, in theirs; **the server**, which stores ciphertext; and **this site**, which serves pages and code and receives nothing. Here is what each holds at every step.
 
 ## Sending a file as a transfer
@@ -24,8 +26,6 @@ Four parties: **you**, in your browser; **the recipient**, in theirs; **the serv
 The server could not read the file at any step, and never learned its name. [Security: what the server sees](/learn/security/) is the full list.
 
 ## Who can open it {#who}
-
-*New, and not reviewed for security yet: do not use it for a real secret.*
 
 On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret.
 

@@ -56,6 +56,18 @@ export function errorText(e) {
     return code + (hints[e && e.code] || (e && e.message) || String(e))
 }
 
+/** Where /learn/problems/ says more. The words on that page are the ones that people see here: change both together. */
+const HELP = { EAUTH: 'access-key', EGONE: 'ended', ENOTFOUND: 'ended', EENDED: 'ended', EDECRYPT: 'key', EKEY: 'key', EDAMAGED: 'full-link', ENETWORK: 'connection', ETOOLARGE: 'too-large' }
+/** A link to one problem on that page, in a new tab, because what stands on this page would be lost. */
+export const helpLink = where => h('a', { class: 'help', href: `/learn/problems/#${where}`, target: '_blank', rel: 'noopener' }, 'What you can do')
+
+/** An error on the page, with the link when there is something to read about it. */
+export function failed(el, e) {
+    status(el, errorText(e), 'error')
+    const where = HELP[e?.code] || (/failed to fetch|networkerror|load failed/i.test(e?.message) && 'connection')      // three browsers, three wordings
+    if (el && where) el.append(' ', helpLink(where))
+}
+
 export function fileDrop(zone, input, onFiles) {
     zone.addEventListener('click', () => input.click())
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click() } })

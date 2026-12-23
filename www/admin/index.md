@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -28,7 +28,7 @@ What to look at, and what waits for you.
 
 ## Designs
 
-Mock-ups to look at. They are not live pages, and some show things that are not built.
+Mock-ups to look at. They are not live pages, and some show ideas only.
 
 - [**The home page** The mock-up that the new home page was built from.](https://sovereignwebsite.github.io/Issues__Send/issues/send-221/work/home.html)
 
@@ -50,7 +50,7 @@ Mock-ups to look at. They are not live pages, and some show things that are not 
 
 - [**Versions** What changed in each version, and why.](/versions/)
 
-- [**What works, and what does not** The full list: shipped, on trial, proposed or absent.](/about/reality/)
+- [**What works, and what does not** The full list, with the status of each thing.](/about/reality/)
 
 - [**The storyboards** Send, told in drawings.](/storyboards/)
 

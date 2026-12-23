@@ -2,7 +2,7 @@
  * a file in the sender's own Google Drive (open-google.js), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
  * passphrase or with the private key of this person. A secret for one person opens here too. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
-import { $, h, bytesLabel, saveAs, copy, button, row, status, errorText } from './ui.js'
+import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
@@ -13,7 +13,15 @@ const cfg = settings(send)
 const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form: $('#manual-form') }
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 
-el.form.addEventListener('submit', e => { e.preventDefault(); location.hash = '#' + el.manual.value.trim().replace(/^.*#/, ''); run() })
+const missing = text => { $('#manual-says').textContent = text; if (text) { el.manual.setAttribute('aria-invalid', 'true'); el.manual.focus() } else el.manual.removeAttribute('aria-invalid') }
+el.manual.addEventListener('input', () => missing(''))
+el.form.addEventListener('submit', e => {
+    e.preventDefault()
+    const typed = el.manual.value.trim(), part = typed.replace(/^.*#/, '')
+    if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link first.')       // and an answer that is open already stays
+    if (!typed.includes('#') && /^(https?:|send\.sg)/i.test(typed)) return missing('This is only the address of a page, with no # in it. Ask the sender for the full link.')
+    location.hash = '#' + part; run()
+})
 window.addEventListener('hashchange', run)
 run()
 
@@ -29,14 +37,15 @@ document.addEventListener('paste', e => { const files = [...e.clipboardData?.fil
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
 
 async function picture(files) {
-    const mine = ++round, tell = text => status(el.prog, text, 'error')
+    const mine = ++round, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
+    missing('')
     el.box.replaceChildren(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) return tell('That is not a picture. This page opens links and pictures.')
     status(el.prog, 'Reading the picture, in this browser…')
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     let found
-    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} If it is the right one, ask for it again, as a file or as a link.`) }
+    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as a link.`, 'picture') }
     if (mine !== round) return
     status(el.prog, '')
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
@@ -46,23 +55,24 @@ async function picture(files) {
 async function run() {
     const mine = ++round, current = () => mine === round
     const parsed = send.link.parseFragment(location.hash)
+    missing('')
     el.box.replaceChildren()
     status(el.prog, '')
     const google = parseGoogleLink(location.hash)          // the API does not know this kind
-    if (google) return openGoogle({ send, el, link: google, current }).catch(err => { if (current()) status(el.prog, errorText(err), 'error') })
+    if (google) return openGoogle({ send, el, link: google, current }).catch(err => { if (current()) failed(el.prog, err) })
     if (parsed.kind === 'empty') return
-    if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it.'))     // no part of it is shown: it can hold a key
+    if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is somebody\'s link to receive. With it you can ', h('a', { href: `/send/#${parsed.to}` }, 'send them something'), ' that only they can open.'))
     if (parsed.kind === 'private-key') {
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
     }
-    if (parsed.kind === 'secret' && forOnePerson(parsed.sealed)) return secret(parsed.sealed, current).catch(err => { if (current()) status(el.prog, errorText(err), 'error') })
+    if (parsed.kind === 'secret' && forOnePerson(parsed.sealed)) return secret(parsed.sealed, current).catch(err => { if (current()) failed(el.prog, err) })
     if (parsed.kind === 'secret') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is a sealed secret. It opens on a page of its own: ', h('a', { href: `/secret/#${parsed.sealed}` }, 'open it there'), '.'))
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, current)
         else await vault(parsed)
-    } catch (err) { if (current()) status(el.prog, errorText(err), 'error') }
+    } catch (err) { if (current()) failed(el.prog, err) }
 }
 
 function forOnePerson(sealed) {
@@ -115,7 +125,7 @@ async function transfer(parsed, current) {
             status(el.prog, `Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
             save()
             done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
-        } catch (err) { status(el.prog, errorText(err), 'error'); get.disabled = false }
+        } catch (err) { failed(el.prog, err); get.disabled = false }
     }
     if (locked) {
         // The key is opened before the file is asked for, so that a wrong passphrase does not use up a download.
@@ -145,7 +155,7 @@ async function vault(parsed) {
     }, 'secondary', { id: 'keep' })
     const take = f => { const b = button('Decrypt and save', async () => {
         b.disabled = true
-        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { status(el.prog, errorText(err), 'error') }
+        try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name) } catch (err) { failed(el.prog, err) }
         b.disabled = false
     }); return b }
     el.box.replaceChildren(
