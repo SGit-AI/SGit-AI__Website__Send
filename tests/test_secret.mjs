@@ -745,7 +745,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     }
     /** The page has looked: the same look, started later, is over too. */
     const looked = page => page.evaluate(async () => { const { glance } = await import('/assets/app/picture.js'); await glance(document.querySelector('#file').files[0] ?? new File([], 'x')); await new Promise(ok => setTimeout(ok, 100)) })
-    const LINE = 'Did somebody send you this picture? Open it', silent = async (page, name) => { assert.equal(await said(page), LINE, name); assert.equal(await page.locator('#picture button').count(), 0, name); assert.equal((await listed(page)).length, 1, name); assert.ok(await page.isEnabled('#go'), name) }
+    const LINE = 'Did somebody send you this picture? Open it', silent = async (page, name, bytes = 0) => { assert.equal(await said(page), LINE, name); assert.equal(await page.locator('#picture button').count(), 0, name); assert.equal((await listed(page)).length, 1, name); assert.equal(await page.isEnabled('#go'), bytes <= 4 * 1024 * 1024 - 4096, `${name}, ${bytes} bytes: only its size may stop it`) }
     for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, is recognised beside the file, goes on to /secret/, and opens when it is given once more`, async () => {
         const a = await visitor(), { png, words } = await makePicture(a.page, k)
         const ways = { drop: page => dropAt(page, '#drop', { data: png }), choose: page => choose(page, png), paste: page => alone(async () => { await putOnClipboard(page, png); await page.keyboard.press('Control+V'); await answered(page) }) }
@@ -785,7 +785,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         }, dots)
         assert.equal(new Set(made.map(m => m[0])).size, 13); made.push(['our own card, damaged', 'image/png', (await change(a.page, png, { also: 'hole' })).toString('base64')])
         for (const [name, type, b64] of made) {
-            await choose(page, Buffer.from(b64, 'base64'), 'holiday', type); await silent(page, name + ' at once'); await looked(page); await silent(page, `${name}, ${type}`); assert.match((await listed(page)).join(), /holiday [\d.]+ (KB|MB)/)
+            const bytes = Buffer.from(b64, 'base64'); await choose(page, bytes, 'holiday', type); await silent(page, name + ' at once', bytes.length); await looked(page); await silent(page, `${name}, ${type}`, bytes.length); assert.match((await listed(page)).join(), /holiday [\d.]+ (KB|MB)/)
         }
         await quiet(v, png)
     })
