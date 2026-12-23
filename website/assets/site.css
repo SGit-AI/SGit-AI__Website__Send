@@ -328,3 +328,7 @@ details.under { display: block; }
 .designs img { border: 1px solid var(--sg-border); border-radius: 12px; display: block; height: auto; margin-bottom: var(--sg-sp-2); width: 100%; }
 .designs a:hover b { text-decoration: underline; }
 .designs p { margin: 4px 0 0; }
+
+/* website/parts/send.html on a page for one job: data-decided on the box .job says which choices it has made already, see send.js */
+[data-decided~=what] :is(#what-box, #a-file), [data-decided~=who] #who-box > :is(legend, .tiles), [data-decided~=to] #who-person > :not(#their-key-says) { display: none !important; }
+[data-decided~=who] #who-box > .under { border: 0; margin: 0; padding: 0; }

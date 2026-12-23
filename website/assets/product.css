@@ -68,7 +68,7 @@
 .h-price strong{font-size:2.7rem;line-height:1;letter-spacing:-.04em;color:var(--sg-text-heading)}.h-price p{color:var(--sg-text-muted)}.h-price .h-btn{margin-top:auto}
 .h-price .h-best{border:2px solid var(--sg-accent);box-shadow:var(--sg-lift)}
 @media(min-width:760px){.h-price{grid-template-columns:repeat(3,1fr)}.h-price>div{grid-template-rows:auto auto 1fr auto}}
-.h-help{display:grid;gap:36px}.h-help details{border-top:1px solid var(--sg-border)}.h-help details:last-of-type{border-bottom:1px solid var(--sg-border)}
+.h-help{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}.h-help details{border-top:1px solid var(--sg-border)}.h-help details:last-of-type{border-bottom:1px solid var(--sg-border)}
 .h-help summary{cursor:pointer;font-weight:700;color:var(--sg-text-heading);font-size:1.12rem;padding:18px 36px 18px 0;list-style:none;position:relative}.h-help summary::-webkit-details-marker{display:none}
 .h-help summary::after{content:"+";position:absolute;right:6px;color:var(--sg-accent);font-size:1.5rem;line-height:1.1}.h-help details[open] summary::after{content:"\2212"}
 .h-help details p{padding:0 36px 20px 0;color:var(--sg-text-muted)}

@@ -34,6 +34,10 @@
           "href": "/send/"
         },
         {
+          "title": "Use cases, one page for each job",
+          "href": "/use-cases/"
+        },
+        {
           "title": "Open a link",
           "href": "/open/"
         },
@@ -213,6 +217,10 @@
         {
           "title": "Send a file or a secret",
           "href": "/send/"
+        },
+        {
+          "title": "Use cases",
+          "href": "/use-cases/"
         },
         {
           "title": "A secret as a picture",

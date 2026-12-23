@@ -1,0 +1,94 @@
+// Writes the pages of /use-cases/ (issue 303) into website/pages/, as HTML in the look of the home page.
+//   node tools/use-cases/pages.mjs           write them
+//   node tools/use-cases/pages.mjs --check   fail when a page differs from what the data says, or shows what does not work
+// The words are website/data/use-cases.json. The product on each page is not made here: a line such as <!-- part: secret -->
+// is where tools/sitekit.py puts website/parts/secret.html, the same file as on /secret/. The attributes of the box around it
+// set it up for the job; secret.mjs, send.js and ask.js say which there are.
+import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { STEPS, SMALL, picture } from './draw.mjs';
+const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
+const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
+const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
+const hills = rd('tools', 'groups', 'hills.svg').trim().replace('class="scene"', 'class="h-scene"');
+const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+const DEFS = '<svg width="0" height="0" class="h-defs" aria-hidden="true"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D2A40"/><stop offset=".6" stop-color="#2A6F75"/><stop offset="1" stop-color="#EDB267"/></linearGradient></defs></svg>';
+const LOOK = 'look: product\n', CSS = '<link rel="stylesheet" href="/assets/use-cases.css">', address = (c) => c.page ? `/use-cases/${c.id}/` : c.href;
+const small = (c) => SMALL[c.id]('').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');        // the words are beside it
+const BETA = '<p class="beta">Beta: no outside security review yet.</p>', NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>';
+
+/** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret goes to no server. */
+const FREE = 'policy: []\napi: yes\n';
+const PRODUCTS = {
+  secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
+    html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
+  person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
+  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-link="/use-cases/for-one-person/" data-message="Send me the password here. Only I can open it.">\n<h2>Your link to ask with</h2>\n${BETA}\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
+  agents: { front: FREE, script: '/assets/app/send.js', also: '/assets/app/crumb.js', html: () => `<h2>Try it with a test agent</h2>
+<p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and see it opened with the key of Crumb.</p>
+<div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
+<section class="u-second" id="crumb" data-key="${crumb.privateKey}">
+<h3>Now you are Crumb</h3>
+<p class="row-actions"><button type="button" class="btn" id="crumb-open" disabled>Open it with the key of Crumb</button></p>
+<p id="crumb-says" class="progress" role="status"></p>
+<pre id="crumb-text" class="opened" translate="no" tabindex="0" role="region" aria-label="What Crumb reads" hidden></pre>
+<p class="muted">The private key of Crumb is in this page, and that is only right for a test. <a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>
+</section>` },
+};
+const EXTRA = {
+  'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a link, and you put that link in the form.</p></div></div></section>`,
+  'agent-steps': () => `<section class="h-sec" id="steps"><div class="h-wrap"><div class="h-sec__head"><h2>The steps, for your agents</h2><p class="h-lead">Give both agents the address of this page. The <a href="/use-cases/between-agents/index.md">text version</a> has all that they need.</p></div>
+<div class="u-text">
+<!-- part: agent-steps -->
+</div></div></section>`,
+};
+const chat = ({ picture: pic, message, call, answer }) => {
+  const say = (t) => esc(t).replace(/\n/g, '<br>');
+  return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic ? `<svg viewBox="0 0 200 232" role="img" aria-label="A drawing: the picture, with evening hills, the words A secret for you, and coloured squares.">${picture()}</svg>` : ''}${say(message)}</div>${answer ? `<p class="g-msg u-link">${say(answer)}</p>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
+};
+
+function page(c) {
+  const g = c.page, product = PRODUCTS[g.product], next = cases.find((x) => x.id === g.next), pics = STEPS[c.id](g.steps.map((s) => esc(s[2])));
+  const [href, title, text] = g.more;
+  let n = 0;                                                    // every second part has the other ground
+  return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
+<section class="h-stage u-top">${hills}<div class="h-wrap">
+<div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p></div>
+<div class="u-side"><div class="u-panel" id="try">
+${product.html()}
+</div>
+<p class="u-more">${esc(g.note)}</p></div>
+</div></section>
+<section class="h-sec" id="how"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.steps_title)}</h2></div>
+<ol class="h-steps">${g.steps.map(([t, p], i) => `<li>${pics[i]}<h3><span>${i + 1}</span> ${esc(t)}</h3><p>${esc(p)}</p></li>`).join('\n')}</ol></div></section>
+${g.extra ? EXTRA[g.extra]() : ''}
+${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.other_title)}</h2><p class="h-lead">${esc(g.other_lead)}</p></div>
+<div class="u-other">${chat(g.chat)}
+<ol class="u-does">${g.does.map(([t, p], i) => `<li><span aria-hidden="true">${i + 1}</span><div><b>${esc(t)}</b><p>${esc(p)}</p></div></li>`).join('\n')}</ol></div></div></section>` : ''}
+<section class="h-sec" id="help"><div class="h-wrap h-help"><div class="h-sec__head"><h2>Questions</h2></div><div>${g.questions.map(([q, a], i) => `<details${i ? '' : ' open'}><summary>${esc(q)}</summary><p>${esc(a)}</p></details>`).join('')}</div></div></section>
+<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>What next?</h2></div>
+<a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
+<ul class="g-claims u-ways"><li><b>More choices</b><p>${esc(text)}</p><a class="g-link" href="${href}">${esc(title)}</a></li><li><b>All use cases</b><p>What people do with Send, one page for each job.</p><a class="g-link" href="/use-cases/">See them all</a></li><li><b>What we can see</b><p>Who can open it, what a server gets, and what has been reviewed.</p><a class="g-link" href="/learn/security/">Read about security</a></li></ul></div></section>
+<script type="module" src="${product.script}"></script>${product.also ? `\n<script type="module" src="${product.also}"></script>` : ''}
+`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
+}
+function index() {
+  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : 'With an access key'}</i></a></li>`;
+  return `---\ntitle: Use cases\ndescription: What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.\n${LOOK}head: ${CSS}\n---\n${DEFS}
+<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.</p></div>
+${groups.map((g) => `<div class="u-group"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
+}
+
+const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');
+for (const c of cases) {
+  for (const id of c.entry) if (!['shipped', 'trial'].includes(status[id])) wrong.push(`website/data/use-cases.json: ${c.id} needs ${id}, and features.json says ${status[id]}`);
+  if (c.page) want[`website/pages/use-cases/${c.id}/index.html`] = page(c);
+}
+for (const [f, s] of Object.entries(want)) {
+  const p = join(root, f);
+  if (!check) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, s); }
+  else if (!existsSync(p) || readFileSync(p, 'utf8') !== s) wrong.push(`not what the data says: ${f} (run node tools/use-cases/pages.mjs)`);
+}
+for (const d of readdirSync(join(root, 'website/pages/use-cases'), { withFileTypes: true })) if (d.isDirectory() && !want[`website/pages/use-cases/${d.name}/index.html`]) wrong.push(`website/pages/use-cases/${d.name}: no such case in the data`);
+for (const w of wrong) console.error(w);
+console.log(`${Object.keys(want).length} pages ${check ? 'checked' : 'written'}`); process.exit(wrong.length ? 1 : 0);

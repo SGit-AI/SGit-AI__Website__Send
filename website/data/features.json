@@ -121,6 +121,20 @@
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send #267; today a script drives `/secret/`"
+        },
+        {
+          "id": "use-cases",
+          "feature": "A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request",
+          "status": "trial",
+          "since": "v0.1.22",
+          "evidence": "`/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`; no security review yet"
+        },
+        {
+          "id": "agent-keys",
+          "feature": "The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log",
+          "status": "trial",
+          "since": "v0.1.22",
+          "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes; no security review yet"
         }
       ]
     },
@@ -426,7 +440,7 @@
           "evidence": "`tools/api.json`, `tools/api-manifest.json`, `tools/check.py`"
         },
         {
-          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/` and `/test-agents/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
+          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/` and the four pages under `/use-cases/` that have the product on them: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
           "status": "shipped",
           "since": "v0.1.11",
           "evidence": "`tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs`",

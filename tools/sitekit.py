@@ -217,8 +217,28 @@ class Site:
 
     # --- rendering
 
+    def parts(self, body, twin=False):
+        """A part is one piece of a page that stands on several pages: website/parts/<name>.html or .md, on a line of its own as
+        `<!-- part: name -->`. The product on a page is such a part, so there is one source of it. With level=2 its headings go one
+        level down, under the title of the page. With text=<guide> the markdown twin has website/data/guides/<guide>.md in its place,
+        because a product shows one screen at a time. A .md part is itself in the twin."""
+        def put(m):
+            more = dict(x.split('=') for x in m.group(2).split())
+            f = next(f for f in ((self.root / 'website' / 'parts' / (m.group(1) + end)) for end in ('.html', '.md')) if f.exists())
+            text = f.read_text(encoding='utf-8').strip('\n')
+            if twin and f.suffix == '.md': return hold(text)
+            if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
+            if f.suffix == '.md': text = md_to_html(text)[0]
+            for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)
+            return text
+        held = []
+        def hold(text): held.append(text.strip()); return f'<p>@@part {len(held) - 1}@@</p>'
+        body = re.sub(r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$', put, body, flags=re.M)
+        return re.sub(r'@@part (\d+)@@', lambda m: held[int(m.group(1))], html_to_md(body)) if twin else body
+
     def render_body(self, page):
         if page['kind'] == 'html':
+            page['source'], page['body'] = page['body'], self.parts(page['body'])
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
@@ -506,16 +526,16 @@ class Site:
                 body = f"By {m.get('author', '')} · {m.get('date', '')} · {m.get('status', '')}\n\n" + (f"**Summary:** {m['summary']}\n\n" if m.get('summary') else '') + body
             body = re.sub(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*\w+)?\s*$', lambda mm: f'![{mm.group(3)}]({mm.group(2)}{mm.group(1)})\n\n*{mm.group(3)}*', body, flags=re.M)
             return head + body.strip() + '\n'
-        if page['meta'].get('guide'): return head + self.guide(page, body_html)
-        return head + html_to_md(body_html)
+        if page['meta'].get('guide'): return head + self.guide(page['meta']['guide'], body_html)
+        return head + (self.parts(page['source'], twin=True) if '<!-- part: ' in page.get('source', '') else html_to_md(body_html))
 
-    def guide(self, page, body_html):
-        """The twin of a page that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin is
+    def guide(self, name, body_html):
+        """The text of a page, or of a product on it, that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin has
         website/data/guides/<name>.md, and the build stops when that quotes a button or a sentence, in `backticks`, that the page does not have."""
-        text = (self.root / 'website' / 'data' / 'guides' / f"{page['meta']['guide']}.md").read_text(encoding='utf-8')
-        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for f in (self.root / 'website' / 'assets' / page['meta']['guide']).glob('*.mjs'))
+        text = (self.root / 'website' / 'data' / 'guides' / f'{name}.md').read_text(encoding='utf-8')
+        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for folder in (('secret',) if name == 'secret' else ('secret', 'app')) for f in (self.root / 'website' / 'assets' / folder).glob('*.*js'))
         gone = [q for q in re.findall(r'`([^`]+)`', text) if q not in have]
-        if gone: raise SystemExit(f"website/data/guides/{page['meta']['guide']}.md quotes what the page does not say: {gone}")
+        if gone: raise SystemExit(f"website/data/guides/{name}.md quotes what the page does not say: {gone}")
         return text
 
     # --- build

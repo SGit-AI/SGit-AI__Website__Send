@@ -2,6 +2,9 @@
  * locked here (lock.js), and the person gets a link and a QR code. Every byte that leaves this page is ciphertext; the name
  * goes inside it; the key goes in the link's fragment or nowhere. A file needs an access key (Settings) to upload,
  * unless it goes to the person's own Google Drive (send-google.js). A secret is in the link itself, so it goes to no server and is kept nowhere.
+ * The form is website/parts/send.html. A page can set it up for one job (issue 303), in the attributes of the box around it, .job:
+ *   data-what="secret"  data-who="person"  data-to="to.…"  data-text="..."     what is chosen, for whom, and what stands in the box
+ *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, helpLink, fileDrop, qrOf } from './ui.js'
@@ -15,7 +18,7 @@ import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 
 const send = await loadApi()
-const cfg = settings(send)
+const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
 const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), secret: $('#secret-text'), secretSays: $('#secret-says'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
@@ -230,7 +233,7 @@ function whoLine(how) {
 function showResult({ link, keyLine, title, note, extra, how }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
-    const again = () => { files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; draw(); $('input[name=what]:checked').focus() }
+    const again = () => { files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
     el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
         h('div', { id: 'result-main' },
             h('p', {}, strong('Link'), ' ', muted(note)),
@@ -246,6 +249,7 @@ function showResult({ link, keyLine, title, note, extra, how }) {
 
 // ---------- arriving with somebody's link to receive: #to.… ----------
 async function arrive() {
+    if (job.to) return who.choose(job.to)
     let wanted = null
     try { wanted = sessionStorage.getItem('send.sgit.ai.contact'); sessionStorage.removeItem('send.sgit.ai.contact') } catch { /* no storage */ }     // from "Send to them" on /contacts/, and not in the address
     if (wanted) { if (await who.contact(wanted)) return $('#who-person').scrollIntoView({ block: 'center' }) }
@@ -261,6 +265,10 @@ async function arrive() {
 }
 addEventListener('hashchange', arrive)
 addEventListener('pagehide', () => { el.secret.value = '' })
+const fill = () => { if (job.text) el.secret.value = job.text }
+if (job.what) $(`input[name=what][value=${job.what}]`).checked = true
+fill()
+if (job.who) who.start(job.who)
 draw()
 arrive()
 if (el.input.files.length) take([...el.input.files])   // chosen before this code was here, on a slow connection

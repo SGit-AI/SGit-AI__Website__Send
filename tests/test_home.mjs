@@ -259,7 +259,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
 
 // Issue 284. Large text is set in two ways: on the page, as in the inspector, and as the setting of the browser, which a page has to respect.
 describe('size: twice the text, and everything still fits', { concurrency: 3, skip: skip('size') }, () => {
-    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     const LETTERS = ['', '"DejaVu Sans"'], top = page => page.evaluate(() => document.querySelector('.sg-header').getBoundingClientRect().height)
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`no page is wider than the screen, normal and double text, ${colorScheme}, ${width} px`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: width === 390 ? 844 : 800 } }), bad = []

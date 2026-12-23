@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.22",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "Use cases: one page for each job, and the product is on the page",
+      "notes": "Dinis: \"each of the use cases is actually a product page so that people can experience it and can use it\" (issue 303). /use-cases/ lists what people do with Send today, and the first four jobs have a page of their own: send a password to somebody, send a secret that only one person can open, ask somebody for a password so that only you can read it, and let two AI agents share a secret. On each of them the job is done right there. It is the same code and the same form as on /secret/, /send/ and /keys/: each form is now one file in website/parts/, the build puts it on every page that has it, and the page says which choices its job has made already. The page for a password keeps the strict policy of /secret/, and the other three can make no request at all. The link from the page that asks for a password opens the page where the other person only has to type it. An agent finds the steps on the last of the four, with the names of the fields, and a test follows them word for word. Every choice is still on the full pages."
+    },
+    {
       "version": "v0.1.21",
       "date": "2026-12-23",
       "kind": "feature",

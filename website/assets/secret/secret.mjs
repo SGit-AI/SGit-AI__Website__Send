@@ -1,4 +1,9 @@
-/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209).
+/* secret.mjs: one secret in a picture (issues 178 and 209), on /secret/ and on each page that has website/parts/secret.html in it.
+ *
+ * Such a page can set it up for one job (issue 303), in the attributes of the box around it:
+ *   data-first="make"      it starts with the form, and not with opening a picture
+ *   data-field="..."       the label of the box for the secret, with the plain template
+ *   data-decided="..."     which choices this job has made already: template, days, art, kind. secret.css hides them, and the usual answer stands
  *
  * It sends nothing and stores nothing. What it holds is in `held`, and goes when the page is left.
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
@@ -15,6 +20,7 @@ const WORD_COUNT = 6, DAY = 86400000
 const PAGE = 'https://send.sgit.ai/secret/'         // the address on the card and in the message. Always the real one, also in a test
 const SCREENS = ['open', 'make', 'send', 'say', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
+const job = document.querySelector('.sealed').dataset
 const show = (el, on) => { el.hidden = !on }
 const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
 
@@ -48,9 +54,12 @@ async function copy(text, status, done, field) {
 function go(name, { focus = true } = {}) {
     for (const s of SCREENS) show($(s), s === name)
     say('notice', ''); say('open-status', '')
-    document.title = `${$(name).querySelector('h1').textContent}, send.sgit.ai`
-    if (focus) { scrollTo(0, 0); $(name).querySelector('h1').focus() }
+    const title = $(name).querySelector('h1, h2')
+    if (focus || !job.first) document.title = `${title.textContent}, send.sgit.ai`
+    if (focus) { toTop(); title.focus({ preventScroll: true }) }
 }
+/** On a page for one job there is a title above us, so the top is ours and not the page's. */
+const toTop = () => job.first ? document.querySelector('.sealed').scrollIntoView() : scrollTo(0, 0)
 /** Empties everything that could hold a secret, a passphrase or a picture. */
 function clear() {
     held = {}; round++; removeEventListener('beforeunload', warn)
@@ -106,7 +115,7 @@ function loadArt() {
     })
 }
 function drawTemplate() {
-    say('secret-label', template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
+    say('secret-label', !template().id && job.field || template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
 }
 function drawCount() {
     const n = size($('secret').value)
@@ -238,13 +247,14 @@ function problem(code) {
     b.append(Object.assign(document.createElement('a'), { href: '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
+const begin = options => job.first === 'make' ? start(options) : openStart(options)
 function openStart(options) { clear(); show($('open-who'), true); go('open', options) }
 
 /** A secret that is typed or not yet told would be lost. Then we say so, and do not open anything. */
 const unfinished = () => !!held.words || (!$('make').hidden && !!$('secret').value)
 function busySending() {
     if (!unfinished()) return false
-    say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); scrollTo(0, 0)
+    say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); toTop()
     return true
 }
 /** Files that were dropped, pasted or chosen: one way in for all three. */
@@ -398,7 +408,7 @@ function arrive(options) {
     if (hash) history.replaceState(null, '', location.pathname + location.search)
     if (hash === '#share') { if (!busySending()) start() }                 // the link on the home page
     else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // another page found one of our pictures
-    else if (hash.length > 1) receive(hash); else if (options) openStart(options)
+    else if (hash.length > 1) receive(hash); else if (options) begin(options)
 }
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
 if (window.top !== window.self) show($('framed'), true)
@@ -426,5 +436,5 @@ else {
     })
     addEventListener('hashchange', () => arrive())      // a second link, opened in the same tab
     addEventListener('pagehide', clear)
-    addEventListener('pageshow', e => { if (e.persisted) openStart({ focus: false }) })
+    addEventListener('pageshow', e => { if (e.persisted) begin({ focus: false }) })
 }

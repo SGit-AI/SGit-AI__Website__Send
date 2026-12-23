@@ -22,7 +22,7 @@ if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned releas
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents'], CORS = { 'access-control-allow-origin': '*' }
+const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents', ...['send-a-password', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c)], CORS = { 'access-control-allow-origin': '*' }
 let api, local, here, browser
 
 /** change: a file of the API by its path, and what to do with its text. html: what to do with a page. */
@@ -73,7 +73,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
     test('each page talks only to the hosts it needs, and only to the server that this browser is set to', async () => {
         const drive = 'https://www.googleapis.com/x', out = 'https://oauth2.googleapis.com/x', files = 'https://made-up.s3.eu-west-2.amazonaws.com/x', other = 'https://my-server.example/x', machine = 'http://localhost:8787/x'
         const allowed = async (v, p) => { await v.page.goto(`${SITE}/${p}/`); return v.page.evaluate(async all => { const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, [SERVER + '/x', drive, out, files, other, machine]) }
-        const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
+        const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [], 'use-cases/send-a-password': [], 'use-cases/for-one-person': [], 'use-cases/ask-for-a-secret': [], 'use-cases/between-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
     })
 })

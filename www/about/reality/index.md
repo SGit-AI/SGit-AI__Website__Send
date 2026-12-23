@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,6 +32,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A drop folder with a brand: clients drop files and only the company opens them, with no account for the client | proposed |  | Issues__Send #119 |
 | The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log | trial | v0.1.15 | `/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes; no security review yet |
 | A function in the API that makes and opens such a picture without a page | proposed |  | Issues__Send #267; today a script drives `/secret/` |
+| A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request | trial | v0.1.22 | `/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`; no security review yet |
+| The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log | trial | v0.1.22 | `/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes; no security review yet |
 
 ## Opening
 
@@ -110,7 +112,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Choose the server (hosted, dev, local, custom); the access key per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
 | The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
-| A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/` and `/test-agents/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
+| A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/` and the four pages under `/use-cases/` that have the product on them: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
 | The browser checks each file of the API against the hash of the release. For the modules it needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs them without the check. The files of the vault library are checked in every browser that we support | shipped | v0.1.11 | the import map in the pages, `send-vault.js` in the API, `tests/test_policy.mjs`, in Chromium only |
 | For developers: one browser can load the API from another release on our own host. A copy on this machine works only on a page that this machine serves too. Every other address is refused, and a banner shows while it is on | shipped | v0.1.0 | `assets/policy.js`, `assets/app/api.js`, `tests/test_policy.mjs` |
 | The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee | shipped | v0.1.0 | `LICENSE`, `/use/pricing/` |
@@ -153,4 +155,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 7 absent, 2 coming, 21 proposed, 36 shipped, 22 trial.
+**Counted, not remembered:** 7 absent, 2 coming, 21 proposed, 36 shipped, 24 trial.

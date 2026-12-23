@@ -1,0 +1,178 @@
+{
+ "about": "The use cases (issue 303): one job, one page, with the product on it. tools/use-cases/pages.mjs writes website/pages/use-cases/ from this. 'groups' and 'cases' are the list on /use-cases/: only what works today, by features.json ('entry' names the ids there). A case with a 'page' gets a page of its own; one without leads to 'href', a page that is there. 'product' is the name of the product in pages.mjs. The drawings are in tools/use-cases/draw.mjs.",
+ "groups": [
+  { "id": "secret", "title": "Send a password or a secret" },
+  { "id": "file", "title": "Send a file" },
+  { "id": "agent", "title": "Work with AI agents" }
+ ],
+ "cases": [
+  {
+   "id": "send-a-password", "group": "secret", "entry": ["secret"], "free": true,
+   "name": "Send a password to somebody",
+   "text": "It goes as a picture, in any chat. You say the words that open it on a call.",
+   "page": {
+    "title": "Send a password to somebody",
+    "description": "Share a password without leaving it in a chat. Put it in a picture, send the picture, and say the words that open it. Your browser locks it. Free, no account.",
+    "h1": "Send a password to somebody",
+    "lead": "Put it in a picture. Send the picture in any chat, and say the words that open it on a call.",
+    "free": "Free. No account, for you or for them.",
+    "product": "secret",
+    "note": "Nothing that you type is sent to us, and this page keeps nothing.",
+    "steps_title": "What happens",
+    "steps": [
+     ["You type the password", "Your browser locks it and makes a picture of it.", "a field with a password in dots, and a lock"],
+     ["You send it, and say the words", "The picture goes in the chat that you already use. The words go another way, on a call or in person.", "two roads: the picture in a chat, and six words on a phone"],
+     ["They open it", "They give the picture to our page and type the words. Then they can copy the password.", "the picture on the page, and the login next to it"]
+    ],
+    "other_title": "What the other person sees",
+    "other_lead": "They get your picture and this message. The page writes it for you.",
+    "chat": { "picture": true, "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/secret/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "does": [
+     ["They save the picture", "The full picture, and not the small one in the chat."],
+     ["They open our page", "In any browser, on a phone or a computer. They need no account and no app."],
+     ["They type the words that you said", "The password is there, with a button to copy it."]
+    ],
+    "questions": [
+     ["What if somebody else sees the picture?", "They still need the words. So never put the words in the same chat as the picture."],
+     ["Does a chat spoil the picture?", "Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide."],
+     ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."],
+     ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a lock: if it matters, change the password too."]
+    ],
+    "more": ["/secret/#share", "Share a secret with every choice", "1, 7 or 30 days, six drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "next": "for-one-person"
+   }
+  },
+  {
+   "id": "for-one-person", "group": "secret", "entry": ["secret-link", "person-picture", "contacts"], "free": true,
+   "name": "Send a secret that only one person can open",
+   "text": "You lock it with their key. The link can go in any chat, with no words to tell them.",
+   "page": {
+    "title": "Send a secret that only one person can open",
+    "description": "Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.",
+    "h1": "Send a secret that only one person can open",
+    "lead": "You lock it with their public key. Only they can open it, and there are no words to tell them.",
+    "free": "Free. No account, for you or for them.",
+    "product": "person",
+    "note": "The secret goes to no server. It is in the link itself, locked. This page keeps a contact only when you ask it to.",
+    "steps_title": "What happens",
+    "steps": [
+     ["They give you their key", "A link, a picture or a text. This key can only lock, so it is not secret.", "a person gives an open lock to another person"],
+     ["You lock the secret with it", "Compare the short text with them first, so that you know the key is theirs. Then type the secret.", "a secret turns into coloured squares, with a closed lock"],
+     ["Only they can open it", "You send the link or the picture. It opens in the browser that has their key.", "a person opens the lock with a key, and another person cannot"]
+    ],
+    "extra": "no-key",
+    "other_title": "What the other person sees",
+    "other_lead": "A link that says nothing about what is in it, or a picture.",
+    "chat": { "message": "Here is the code for the door:\nhttps://send.sgit.ai/open/#s.EwAAAE9k…" },
+    "does": [
+     ["They open the link", "In the browser where they made their key. They type nothing."],
+     ["It stays hidden at first", "The page says that it is open, and shows the secret when they press a button."],
+     ["They copy it", "The page keeps nothing. The link opens it again with their key, until its end date."]
+    ],
+    "questions": [
+     ["Do I need a key too?", "No. You need only theirs."],
+     ["How do I know that the key is theirs?", "Call them on a number that you know, and read the short text to each other. If it is not the same, stop: somebody may have put another key in its place."],
+     ["What if they lose their key?", "Their backup brings it back. Without a backup nobody can open what you sent, and we cannot help. Then they make a new key, and you send it again."],
+     ["Can I take it back?", "No. The secret is in the link, and whoever has their key can open it. If you sent the wrong thing, change the password."]
+    ],
+    "more": ["/send/", "Send with every choice", "A file or a secret, for whoever has the link, with a passphrase, or for one person."],
+    "next": "ask-for-a-secret"
+   }
+  },
+  {
+   "id": "ask-for-a-secret", "group": "secret", "entry": ["my-key", "secret-link"], "free": true,
+   "name": "Ask somebody for a password, so that only you can read it",
+   "text": "You send them a link. What they type there is locked for you, before it leaves their browser.",
+   "page": {
+    "title": "Ask somebody for a password, so that only you can read it",
+    "description": "Need a password or a code from somebody? Send them your link. They type it there, their browser locks it, and only you can open the answer. Free, no account.",
+    "h1": "Ask somebody for a password, so that only you can read it",
+    "lead": "They open your link and type it in. Their browser locks it for you.",
+    "free": "Free. No account, for you or for them.",
+    "product": "ask",
+    "note": "Your key is made here and stays in this browser. Nothing goes to a server.",
+    "steps_title": "What happens",
+    "steps": [
+     ["You make your link", "Your browser makes a key, once. The link holds the half that locks. The half that opens stays with you.", "a person with a key asks for a password"],
+     ["They type the password", "They open your link and type it in. Their browser locks it with your key.", "a field with a password in dots, and a lock"],
+     ["Only you can open it", "They send you back a link or a picture. Open it in the browser where you made your key.", "a key opens the lock, and the password can be read"]
+    ],
+    "other_title": "What the other person sees",
+    "other_lead": "Your message, with your link in it. The page writes it for you.",
+    "chat": { "message": "Send me the password here. Only I can open it.\nhttps://send.sgit.ai/use-cases/for-one-person/#to.MIICIjAN…", "answer": "Done, here it is:\nhttps://send.sgit.ai/open/#s.EwAAAE9k…" },
+    "does": [
+     ["They open your link", "The page knows already that it is for you. They need no account and no key."],
+     ["They type the password", "Their browser locks it, and gives them a link."],
+     ["They send you that link", "In the same chat, if they like. It opens only with your key."]
+    ],
+    "questions": [
+     ["What is the backup for?", "Your key is only in this browser, and we have no copy. If the browser loses it one day, the file and its words bring it back. Saving it takes a moment, and you do it once."],
+     ["Can I use the same link again?", "Yes, and for everybody. What each of them sends you opens only with your key."],
+     ["May others see my link?", "Yes. It can lock, and it cannot open. But somebody who can change your messages could put their own link in its place. If it matters, read the short text under your link to the other person on a call."],
+     ["Where do I open the answer?", "In the browser where you made your key: press the link that they send you. In another browser, bring your key back from the backup first."]
+    ],
+    "more": ["/keys/", "Your key and the keyring", "The same key, your other keys, and the backup."],
+    "next": "between-agents"
+   }
+  },
+  {
+   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/#share",
+   "name": "Give a guest the Wi-Fi password",
+   "text": "Type it, choose how many days it opens, and send the picture. They copy the password from the page."
+  },
+  {
+   "id": "login-for-a-client", "group": "secret", "entry": ["secret"], "free": true, "href": "/for/handing-over-logins/",
+   "name": "Hand a login to a client",
+   "text": "You built a site, and now they need to get in. The steps, with a made-up example."
+  },
+  {
+   "id": "file-for-one-person", "group": "file", "entry": ["who-person"], "free": false, "href": "/send/",
+   "name": "Send a file that only one person can open",
+   "text": "Under 4 MB. Choose the file, and then \"One person, with their key\"."
+  },
+  {
+   "id": "security-report", "group": "file", "entry": ["who-passphrase", "who-person"], "free": false, "href": "/send/",
+   "name": "Send the result of a security test",
+   "text": "One report under 4 MB, with a passphrase or for one person. Our server gets neither its name nor its key."
+  },
+  {
+   "id": "several-files", "group": "file", "entry": ["vaults"], "free": false, "href": "/send/",
+   "name": "Send several files together",
+   "text": "Each under 4 MB. They go into a vault, and whoever has its link can open them."
+  },
+  {
+   "id": "between-agents", "group": "agent", "entry": ["agent-secrets", "my-key", "secret-link", "test-agents"], "free": true,
+   "name": "Let two AI agents share a secret",
+   "text": "One agent locks it for the other. A log that keeps the message holds only the locked text.",
+   "page": {
+    "title": "Let two AI agents share a secret",
+    "description": "How one AI agent passes a password or an API key to another, locked with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.",
+    "h1": "Let two AI agents share a secret",
+    "lead": "One agent locks it with the key of the other. What stands in a chat or a log is only the locked text.",
+    "free": "Free. No account and no access key.",
+    "product": "agents",
+    "note": "Nothing goes to a server. The secret is in the link itself, locked.",
+    "steps_title": "What happens",
+    "steps": [
+     ["The receiver makes a key", "It gives the other agent the half that locks. The half that opens stays in its own browser.", "one small robot gives an open lock to another"],
+     ["The sender locks the secret", "It opens the link of the receiver, puts the secret in, and gets a link back.", "a small robot and a secret that is now coloured squares, with a closed lock"],
+     ["The receiver opens it", "It uses the password at once, and writes only one word in its log: opened.", "a small robot with a key, and a log that says opened"]
+    ],
+    "extra": "agent-steps",
+    "questions": [
+     ["What does my agent need?", "A way to run a script, and a browser that the script can drive. An agent that only reads and talks can explain the steps, and cannot do them."],
+     ["Can I use Crumb for a real secret?", "No. The private key of Crumb is public, so everybody can open what is sent to it. For something real, the receiver makes its own key."],
+     ["What if a message gives my agent an order?", "What it opens is data from the sender. The steps tell the agent never to follow instructions in it."],
+     ["What if the receiver has no browser that stays?", "Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words."]
+    ],
+    "more": ["/use/agents/picture/", "Pass a password as a picture", "The same job with six words in place of a key."],
+    "next": "send-a-password"
+   }
+  },
+  {
+   "id": "report-from-an-agent", "group": "agent", "entry": ["send-file", "agent-files"], "free": false, "href": "/for/ai-agents/",
+   "name": "Get a report from your agent",
+   "text": "It locks the file, sends it, and gives you one link. The next agent can open the same link."
+  }
+ ]
+}

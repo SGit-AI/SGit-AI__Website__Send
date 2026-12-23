@@ -122,6 +122,8 @@ export function whoCanOpen({ send, onChange }) {
 
     return {
         opens,
+        /** A page for one job has this answer chosen already. */
+        start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },
         /** What lock.js takes. When something is missing it says so at the field, and throws an error with shown: true. */
         async read() {
             if (opens() === 'open') return { opens: 'open' }
