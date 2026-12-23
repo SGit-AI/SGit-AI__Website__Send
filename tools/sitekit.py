@@ -211,8 +211,9 @@ class Site:
         self.pages.sort(key=lambda p: p['url'])
         return self.pages
 
-    def articles(self):
-        arts = [p for p in self.pages if p['url'].startswith('/articles/') and p['url'] != '/articles/' and p['kind'] == 'md' and p['meta'].get('date')]
+    def articles(self, folder='/articles/'):
+        """The dated pages of a folder, newest first: /articles/ for everybody, /admin/debriefs/ about how we work."""
+        arts = [p for p in self.pages if p['url'].startswith(folder) and p['url'] != folder and p['kind'] == 'md' and p['meta'].get('date')]
         return sorted(arts, key=lambda p: (p['meta'].get('date', ''), p['meta'].get('time', '')), reverse=True)
 
     # --- rendering
@@ -225,12 +226,13 @@ class Site:
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
-        if page['url'].startswith('/articles/') and page['meta'].get('date'):
+        if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
             h = self.byline(page) + h
         return h, headings
 
     def expand(self, body):
         if '<!-- articles -->' in body: body = body.replace('<!-- articles -->', self.articles_index_md())
+        if '<!-- debriefs -->' in body: body = body.replace('<!-- debriefs -->', self.articles_index_md('/admin/debriefs/'))
         if '<!-- versions -->' in body: body = body.replace('<!-- versions -->', self.versions_md())
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
@@ -324,9 +326,9 @@ class Site:
             rows.append(f"| **{n}** | {m['date']} | {m['files']} | {m['bytes']:,} | [manifest.json](/{n}/manifest.json) | [README](/{n}/README.md) |")
         return '\n'.join(rows)
 
-    def articles_index_md(self):
+    def articles_index_md(self, folder='/articles/'):
         rows = []
-        for a in self.articles():
+        for a in self.articles(folder):
             m = a['meta']
             rows.append(f"- **[{m['title']}]({a['url']})**, {m.get('date', '')}, by {m.get('author', '')}. {m.get('summary', '')[:220].rsplit(' ', 1)[0]}…")
         return '\n'.join(rows) if rows else '*No articles yet.*'

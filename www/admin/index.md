@@ -20,6 +20,8 @@ What to look at, and what waits for you.
 
 ## The work
 
+- [**Debriefs** Articles about how we work: what we did, what went wrong, what we learned.](/admin/debriefs/)
+
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
 
 - [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)

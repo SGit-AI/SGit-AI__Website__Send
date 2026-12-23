@@ -22,6 +22,11 @@
       "title": "The work",
       "links": [
         {
+          "title": "Debriefs",
+          "href": "/admin/debriefs/",
+          "note": "Articles about how we work: what we did, what went wrong, what we learned."
+        },
+        {
           "title": "Bring in another account",
           "href": "/admin/join/",
           "note": "The prompt for a new session on any AI account, to copy."
