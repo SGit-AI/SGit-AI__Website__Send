@@ -289,7 +289,7 @@ class Site:
         f = self.root / 'website' / 'data' / 'features.json'
         if not f.exists(): return '*No features file.*'
         data = json.loads(f.read_text(encoding='utf-8'))
-        out = [f"Generated from `website/data/features.json` on every build; audited {data.get('audited', '')} against the code. "
+        out = [f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
                "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
             out.append(f"\n## {section['title']}\n")

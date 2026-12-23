@@ -13,7 +13,7 @@ import { whatIs } from './carry.mjs'
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
 const PAGE = 'https://send.sgit.ai/secret/'         // the address on the card and in the message. Always the real one, also in a test
-const SENDER = ['make', 'send', 'say', 'done'], SCREENS = ['open', ...SENDER, 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
+const SCREENS = ['open', 'make', 'send', 'say', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
 const show = (el, on) => { el.hidden = !on }
 const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
@@ -51,7 +51,6 @@ async function copy(text, status, done, field) {
 function go(name, { focus = true } = {}) {
     for (const s of SCREENS) show($(s), s === name)
     say('notice', ''); say('open-status', '')
-    say('trial', SENDER.includes(name) ? 'Trial: do not use a real secret' : 'Trial version')
     document.title = `${$(name).querySelector('h1').textContent}, send.sgit.ai`
     if (focus) { scrollTo(0, 0); $(name).querySelector('h1').focus() }
 }
@@ -91,13 +90,16 @@ KINDS.forEach((k, i) => {
     label.append(input, ` ${k.name}`)
     $('kinds').append(label)
 })
-// Load the drawings only for a sender. The lake of art.mjs stays when the optional module cannot be fetched.
+// The drawings load with the page, so that they are here when somebody turns off the internet to check us. The lake of art.mjs stays when they cannot be fetched.
 let artwork, loadingArt
 function drawKind() {
     const wide = kindNow().shape === 'wide'
     say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
     show($('art-picker'), wide && !!artwork)
-    if (!wide || artwork || loadingArt) return
+    if (wide) loadArt()
+}
+function loadArt() {
+    if (artwork || loadingArt) return
     loadingArt = import('./artwork.mjs').then(({ mountPicker }) => {
         artwork = mountPicker($('art-picker'))
         show($('art-picker'), kindNow().shape === 'wide')
@@ -402,7 +404,7 @@ function arrive(options) {
 say('limit', `Up to ${LIMIT} letters, so that the picture stays easy to read. An accent counts as 2, an emoji as 4 or more.`)
 if (window.top !== window.self) show($('framed'), true)
 else {
-    arrive({ focus: false })
+    arrive({ focus: false }); loadArt()
     show($('paste-button'), !!navigator.clipboard?.read)
     const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */

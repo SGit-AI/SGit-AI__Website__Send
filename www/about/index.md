@@ -2,13 +2,13 @@
 
 > What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 
-*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # About this site
 
-send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code it runs is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
+send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code that locks and unlocks is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
 
 It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/repositories.html):
 

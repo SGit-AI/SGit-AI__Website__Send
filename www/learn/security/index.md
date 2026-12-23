@@ -1,16 +1,20 @@
-# Security, what the server sees
+# Security, who can open it and what the server sees
 
-> What the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
+> Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Security: what the server sees, and what it cannot
+# Security
 
-*As storyboards: [The envelope and the fragment](/storyboards/the-envelope/) and [What can go wrong](/storyboards/what-can-go-wrong/).*
+## Who can open my file?
+
+**Anyone with the complete link.** Check who you are sending it to. The words that you can say in place of a link open it too. If you chose a passphrase or one person, the link alone is not enough.
 
 ## The server
+
+*As storyboards: [The envelope and the fragment](/storyboards/the-envelope/) and [What can go wrong](/storyboards/what-can-go-wrong/).*
 
 | It can see | It cannot see |
 |---|---|
@@ -24,7 +28,7 @@ The server is a capability-checked ciphertext store: every access decision it ma
 
 ## This site
 
-This site is static files on GitHub Pages: it has no way to receive a request body. The code the pages run comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. No script, style or font is loaded from any other origin. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/), a trial, stores nothing at all, and its security has not been reviewed yet.
+This site is static files on GitHub Pages: it has no way to receive a request body. The code that locks and unlocks, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/), a trial, stores nothing at all, and its security has not been reviewed yet.
 
 ## A file in your own Google Drive (coming) {#google-drive}
 

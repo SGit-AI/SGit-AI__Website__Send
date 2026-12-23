@@ -97,6 +97,17 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
         assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
+    test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
+        let [box, open, hand] = [await at('#got'), await at('#got a'), await at('.h-hand')]; assert.ok(open.y < 844 && box.y + box.height <= hand.y, JSON.stringify({ box, open, hand }))
+        await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
+        assert.match(await page.innerText('.h-hero .h-note'), /^To send a file you need an access key: how to get one\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
+    })
+    test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
+        const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
+        for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here, 'api.send.sgit.ai'].sort(), p); assert.deepEqual(await from('/learn/security/'), [here])
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what locks and unlocks is code from api\.send\.sgit\.ai v[\d.]+, pinned; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), f === 'secret/index.html', f) }
+    })
     test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
         const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
         const html = async f => { if (!ids.has(f)) { const t = await readFile(path.join(WWW, f), 'utf8'); ids.set(f, { t, id: new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])) }) } return ids.get(f) }

@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. A beta, and sending a file needs an access key.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,7 +18,7 @@ A file
 
 A secret a password, a code, a short text
 
-To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/).
+To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/#get-a-key).
 
 Without a key: Send a secret Use your own Google Drive
 
@@ -137,4 +137,4 @@ The link is drawn as a QR codethis browsernothing
 
 A secret has no upload at all: it is locked in the same way, and the locked bytes are the link.
 
-[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code this page runs is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.
+[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that locks it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

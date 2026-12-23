@@ -60,7 +60,7 @@ async function open(entry, keep = '') {
                 h('div', {}, h('h3', {}, 'Share, read only'),
                     h('p', { class: 'link' }, h('a', { href: link, target: '_blank', rel: 'noopener' }, link)),
                     row(copyButton(link, 'Copy link', ''), copyButton(readKey, 'Copy read key')), qrOf(send, link),
-                    h('p', { class: 'muted' }, 'The read key opens every file and every version, and can change nothing. ', h('code', { class: 'mono' }, `sgit clone ${readKey}`), ' on a laptop gets the same.'),
+                    h('p', { class: 'muted' }, 'Whoever has this can read everything in the vault, every version too, and can change nothing. ', h('code', { class: 'mono' }, `sgit clone ${readKey}`), ' on a laptop gets the same.'),
                     v.writable && h('p', { class: 'muted' }, 'The vault key is in ', h('a', { href: '/keys/' }, 'your keys'), ' and in no link on this page.'))))
         async function put() {
             const picked = [...picker.files]

@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
   "sections": [
     {
       "title": "Sending",
@@ -187,6 +187,12 @@
           "status": "trial",
           "since": "v0.1.6",
           "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`"
+        },
+        {
+          "feature": "With `/secret/` open and the internet off, it still makes, saves and opens a picture",
+          "status": "trial",
+          "since": "v0.1.13",
+          "evidence": "`tests/test_secret.mjs`, in Chromium only; no other page promises this"
         },
         {
           "feature": "The home page and `/send/` look at one picture in the browser first; one of ours goes on to `/secret/`, where the person gives it once more",

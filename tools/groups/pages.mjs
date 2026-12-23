@@ -32,6 +32,8 @@ function side(g) {
 const item = (f) => `<li data-feature="${f.entry}" data-state="${f.status}"><b>${esc(f.title)}</b>${f.status === 'trial' ? '<span class="tag">trial: made-up secrets only</span>' : ''}<p>${esc(f.text)}</p>${f.status === 'shipped' || f.status === 'trial' ? (f.see ? `<a class="link" href="${local(f.see)}">See it<span class="vh">: ${esc(f.title)}</span></a>` : '') : (f.issue ? `<a class="link" href="${issue(f.issue)}">Follow the work<span class="vh"> on: ${esc(f.title)}</span></a>` : '')}</li>`;
 const href = (g) => g.button.to === 'talk' ? (contact.talk || '#talk') : local(g.button.to);
 const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>` + (href(g) === '#talk' ? `<p class="pre">${esc(contact.preview_note)}</p>` : '');
+/** For a visitor who is on the wrong one of two pages that look alike. A page that is not live gets no link. */
+const instead = (g) => { const o = g.instead && live.find((x) => x.id === g.instead.group); return o ? `<p class="note">${esc(g.instead.question)} <a href="${o.address}">${esc(g.instead.text)}</a></p>` : ''; };
 const brandbox = (first) => `<div class="brandbox" data-brand="${first}">${brandCard().replace('>Marram<', `>${BRANDS[first].name}<`)}
 <div class="try"><fieldset><legend>See it in another brand</legend>${['marram', 'ferncombe', 'send'].map((b) => `<label><input type="radio" name="brand" value="${b}"${b === first ? ' checked' : ''}> ${BRANDS[b].name}</label>`).join('')}</fieldset>
 <label class="nm" for="co">Or type your company's name</label><input type="text" id="co" maxlength="18" autocomplete="off">
@@ -81,7 +83,7 @@ function page(g) {
   const pics = STEPS[g.id](g.case.map((s) => `A drawing: ${esc(s.picture[0].toLowerCase() + s.picture.slice(1))}.`));
   const front = `---\ntitle: ${g.name}\ndescription: ${g.lead}\nlook: product\n---\n`;
   const body = `<section class="stage hero">${hills}<div class="wrap">
-<div class="hero__w"><p class="who-line">${esc(g.who)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p><div class="btns">${btn(g)}</div><p class="note beta">${esc(g.note)}</p></div>
+<div class="hero__w"><p class="who-line">${esc(g.who)}</p><h1>${esc(g.title)}</h1><p class="lead">${esc(g.lead)}</p><div class="btns">${btn(g)}</div><p class="note beta">${esc(g.note)}</p>${instead(g)}</div>
 ${HERO[g.id]()}
 </div></section>
 <section class="sec" id="how"><div class="wrap"><div class="sec__head"><h2>${esc(g.case_title)}</h2><p class="lead">${esc(g.case_lead)}</p></div>

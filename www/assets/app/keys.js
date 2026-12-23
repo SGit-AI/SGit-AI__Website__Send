@@ -7,7 +7,7 @@ import { myKey } from './mykey.js'
 const send = await loadApi()
 const ring = new send.Keyring()
 const K = send.KEYRING_KINDS
-const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'read only; these may be shared'], [K.TRANSFER]: ['Transfers sent', 'the link, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
+const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'the link, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }
 render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)

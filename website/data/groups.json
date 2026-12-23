@@ -1,5 +1,5 @@
 {
- "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today and what is coming, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138).",
+ "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today and what is coming, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138). 'instead' points to the page of another group, and shows only while that one is live.",
  "contact": {
   "talk": null,
   "note": "Dinis chooses the address for 'Talk to us'. Until then the button leads to a note on the page.",
@@ -16,6 +16,11 @@
    "title": "Offer it to your customers, with your name on it",
    "lead": "Files that are locked before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
    "note": "This is a beta. It is not for confidential files until our own security review is done.",
+   "instead": {
+    "group": "own-version",
+    "question": "Only for your own company?",
+    "text": "Read the page for one company"
+   },
    "button": {
     "text": "Talk to us",
     "to": "talk"
@@ -98,7 +103,7 @@
    "note": "This is a trial. Please use a made-up secret: our own security review is not done.",
    "button": {
     "text": "Try it with a made-up secret",
-    "to": "https://send.sgit.ai/secret/"
+    "to": "https://send.sgit.ai/secret/#share"
    },
    "case_title": "Handing over a website, step by step",
    "case_lead": "You built a site for a client. Now they need the login.",
@@ -120,7 +125,7 @@
     },
     {
      "title": "They open it",
-     "text": "Your client drops the picture on the page, types the words, and reads the login. No account.",
+     "text": "Your client saves the picture from the chat, chooses it on the page, and types the words from the call. No account.",
      "picture": "The card on the page, and the login readable next to it"
     }
    ],
@@ -295,9 +300,14 @@
    "address": "/your-own-version/",
    "name": "Companies that want it under their own name",
    "who": "Your clients should see your name, and not ours",
-   "title": "Your name on it, your look",
-   "lead": "A version of Send for your company: your name, your colours, your address. Tell us what you need.",
+   "title": "One version for your company, with your name on it",
+   "lead": "Your name, your colours, your address. We make it for you, so tell us what you need.",
    "note": "Each version is made by hand today. This is a beta, and not for confidential files yet.",
+   "instead": {
+    "group": "msps",
+    "question": "Do you run it for several customers?",
+    "text": "Read the page for MSPs"
+   },
    "button": {
     "text": "Ask for your own version",
     "to": "talk"
@@ -363,7 +373,7 @@
    "address": "/for/client-documents/",
    "name": "Professionals with papers from clients",
    "who": "Accountants, brokers and advisers",
-   "title": "Your clients' papers, and not in an email",
+   "title": "Collect documents from clients. Help us plan it",
    "lead": "We are planning one place where your clients drop documents and only you open them. Before we build it, we want to know how you do it today.",
    "note": "There is nothing to use yet. Please send no real papers.",
    "button": {

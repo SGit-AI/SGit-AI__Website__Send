@@ -16,7 +16,7 @@ A vault is a folder of files, encrypted in your browser, versioned like git: eve
 | Key | What it carries | Looks like | May be shared |
 |---|---|---|---|
 | **The vault key** | read and write | `sgit_private_vault_<passphrase>:<vault id>` | **never**: not in a link, a page, a chat, a repository |
-| **The read key** | read only, every file, every version | `sgit_public_read_<64 hex>:<vault id>` | yes: this is what a share link carries |
+| **The read key** | read only: whoever has this can read everything in the vault, every version too | `sgit_public_read_<64 hex>:<vault id>` | yes, with people who may read all of it: this is what a share link carries |
 | **The write key** | what the server checks before accepting a push | never shown; derived from the passphrase, sent as a header, stored as a hash | no |
 
 The read key is derived from the vault key one way, so a read key can never be turned back into write access. The vault id after the colon is the address, and it is public. [sgit.ai's credentials page](https://sgit.ai/docs/credentials.html) has the prefixes and why the word in them matters.
@@ -26,7 +26,7 @@ The read key is derived from the vault key one way, so a read key can never be t
 | Key | Today, on this site | The better home |
 |---|---|---|
 | Vault keys | [Keys](/keys/), plaintext, per device; export to move | a password manager; [secrets.sgit.ai](https://secrets.sgit.ai)'s passkey-unlocked keyring when it ships; a registry vault fed over an append lane, as [sgit.ai's key management page](https://sgit.ai/docs/key-management.html) describes |
-| Read keys | Keys, and in the links you hand out | anywhere; they are publishable |
+| Read keys | Keys, and in the links you hand out | anywhere that everybody there may read the whole vault |
 | Transfer keys | Keys, with the delete secret | the same; they expire with the transfer |
 | Access tokens | Keys, per server | a password manager |
 

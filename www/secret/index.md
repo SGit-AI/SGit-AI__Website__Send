@@ -2,11 +2,11 @@
 
 > Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-Trial: do not use a real secret
+**Trial: not for a real secret.** Nobody outside the project has reviewed it yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -18,9 +18,9 @@ Did someone send you a picture with a secret in it? Open it here. It is free, wi
 
     Paste a picture
 
-Or drop it anywhere on this page, or paste it with Ctrl + V (Cmd + V on a Mac).
+Is it in a chat? Open the full picture there and save it. Choose the saved one here.
 
-Is it still in your chat? Save it to your phone first.
+Or drop it anywhere on this page, or paste it with Ctrl + V (Cmd + V on a Mac).
 
 The picture stays in your browser. We never see it.
 
@@ -70,6 +70,8 @@ Step 1 of 2
 
 # Send this picture
 
+Send the picture itself. The web address in the message only opens our page.
+
 **This picture is the secret.** It opens with no passphrase. Anyone who has it can read it.
 
     Share the picture
@@ -84,8 +86,6 @@ A message to go with it
 
 Copy the message
 
-The link in it is only the address of this page. The secret is in the picture alone.
-
 Switch the passphrase on
 
     Done
@@ -94,7 +94,7 @@ Step 2 of 2
 
 # Now say these words to them
 
-Say them on a call. **Do not put them in the chat where you sent the picture.** Anyone who sees both can read your secret.
+Call them on a number that you already had. **Do not put the words in the chat with the picture.** Anyone who sees both can read your secret.
 
   I have told them
 
@@ -114,7 +114,7 @@ Not sure who it is from? Call the person you think sent it, before you open it.
 
 Passphrase
 
-Ask the sender for it.
+Call the sender for the words.
 
     Open
 
@@ -165,4 +165,4 @@ A part of its code did not arrive. Nothing was opened, and nothing was sent. Loa
 
 This page is shown inside another page, so it does not work here. Open it in its own tab.
 
-Your secret never leaves your browser, except inside the picture that you send. This page keeps nothing and counts nothing. GitHub hosts this site and its code, and sees your internet address, as every host does.
+Your secret never leaves your browser, except inside the picture that you send. **Check it yourself:** when this page is open, turn off your internet. It still makes and opens pictures. This page keeps nothing and counts nothing. GitHub hosts this site and its code, and sees your internet address, as every host does.

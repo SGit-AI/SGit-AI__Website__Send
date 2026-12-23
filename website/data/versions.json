@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.13",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "words that help: how to check us, what to do when you got something, and whom to call",
+      "notes": "Invented visitors showed where people stop, and these are the words that were missing (issue 255). On /secret/ you can check the promise yourself: when the page is open, turn off your internet, and it still makes and opens pictures. A test does the same, and the drawings load with the page for it. The warning that it is a trial, and why, is the same for the sender and for whoever opens. It says to call on a number that you already had, to send the picture itself, and how to save a picture from a chat. Every page says which code comes from api.send.sgit.ai, the part that locks and unlocks, and that the pages themselves are from send.sgit.ai. The security page starts with who can open your file. The home page says how to get an access key before you press Send a file, and on a phone the box for who got something stands above the drawing. /open/ asks for what the sender gave you, and has the formats further down. A key that only reads says that whoever has it can read everything in the vault. The page for people who hand over logins says what the other person does. For the pages that are not live yet, the words are ready."
+    },
+    {
       "version": "v0.1.12",
       "date": "2026-12-23",
       "kind": "feature",

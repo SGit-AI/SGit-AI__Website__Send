@@ -2,19 +2,25 @@
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Open
 
-Everything that unlocks a file is after the `#` in the link, which your browser never sends to any server. Paste a link, a friendly token, or a read key, or choose a picture that you got; the file is decrypted here.
+It opens in your browser. It is free, with no account.
 
-A link, a token, or a key
+Paste what the sender gave you
 
-Open Choose a picture Nothing you give here is uploaded.
+Only got the home page? Ask for the full link.
+
+Open Choose a picture
+
+Is the picture in a chat? Open the full picture there and save it. Choose the saved one here.
 
 ## What this page can open
+
+A link, a token, a key or a picture. Your browser never sends the part of a link after the `#` to any server.
 
 Looks likeIt isWhat happens
 
@@ -32,7 +38,7 @@ a picture with coloured squaresa secret, inside the picturechoose it, drop it on
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 
-`#sgit_public_read_…:vaultid`a vault's read keyevery file and every version, read only, decrypted here; also `sgit clone`-able
+`#sgit_public_read_…:vaultid`a vault's read keyopens here. Whoever has this can read everything in the vault, every version too, and change nothing; also `sgit clone`-able
 
 `#sgit_private_vault_…:vaultid`a vault keyopens too, with a warning: it is write access and should not have travelled in a link
 
