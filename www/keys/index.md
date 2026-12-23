@@ -2,7 +2,7 @@
 
 > Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 
-*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,6 +13,8 @@ Your own key, so that people can send you something that only you can open. Belo
 **Beta:** this has not been reviewed for security yet. Do not use it for a real secret.
 
 ## Your key
+
+The keys of other people are in [your contacts](/contacts/). To try the whole way with nothing real, there are [test agents](/test-agents/).
 
 ## The keyring on this device
 

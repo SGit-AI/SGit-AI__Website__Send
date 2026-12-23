@@ -9,7 +9,11 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   3. every internal link and asset reference in www/ resolves to a file; a page nothing links to fails
   4. every page has its .md twin and appears in llms.txt
   5. no page loads a script, stylesheet or font from another origin
-  6. the leak tripwire: sgit private credential shapes, private key markers, cloud and provider key prefixes, in every tracked file
+  6. the leak tripwire, over the bytes of every tracked file: sgit private credential shapes, cloud and provider key prefixes; and
+     private keys in the forms that tools/keyscan.py knows, of which only the three of the test agents are accepted, by
+     fingerprint; and any PNG but their six, by hash. keyscan.py also says what it cannot find
+     (python3 tools/check.py --tripwire <folder> runs this one check on any folder, and
+     python3 tools/check.py --history <range> [<repository>] over all that some commits add, such as origin/dev..HEAD)
   7. no em-dash in prose; unsupported absolutes are an advisory
   8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
@@ -25,12 +29,13 @@ import sys
 
 from pathlib import Path
 
+import keyscan
+
 ROOT = Path(__file__).resolve().parents[1]
 WWW  = ROOT / 'www'
 TRIPWIRE = [
     (r'sgit_private_(vault|read)_[A-Za-z0-9]{8,}:[a-z0-9]{4,24}', 'an sgit private credential'),
     (r'sgit_vk1_[A-Za-z0-9]{8,}:[a-z0-9]{4,24}', 'a legacy sgit vault key'),
-    (r'-----BEGIN (RSA |EC |OPENSSH |DSA |PGP )?PRIVATE KEY', 'a private key block'),
     (r'\bAKIA[0-9A-Z]{16}\b', 'an AWS access key id'),
     (r'\bsk-or-v1-[0-9a-f]{32,}', 'an OpenRouter key'),
     (r'\bsk-ant-[A-Za-z0-9_-]{20,}', 'an Anthropic key'),
@@ -39,6 +44,16 @@ TRIPWIRE = [
     (r'\bxox[baprs]-[A-Za-z0-9-]{10,}', 'a Slack token'),
     (r'"token"\s*:\s*"[A-Za-z0-9_-]{24,}"', 'a token value in JSON'),
 ]
+# The private keys of the test agents of /test-agents/ (issue 244): the one exception, made for this only. It stands here and not in
+# the data file, so that nobody adds a key without changing the gate.
+PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f32052a8fbab5c7f'}
+# The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
+PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
+            '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
+            '177d085fab0eac57ca00c512b8ae2a5129e5b395df5ccde6ccfbe50f7a9b6592',
+            '3b1cb24dc36c82d3b5810b3382fee67042a757024cc381d0bf3ef3ee49d14d6b',
+            'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
+            'e6402fbe6fa0b3538b634b4a3f9ab14b048af4a826aed80a8580d920d9a1fbcc'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed
@@ -113,20 +128,46 @@ class Gate:
         for p in WWW.rglob('*.md'):
             if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md'): self.fail(f'{p.relative_to(WWW)}: a twin without a page')
 
-    def tripwire(self):
-        print('== the leak tripwire')
-        allow = set()
+    def leaks(self, name, data, allow):
+        """What is wrong with the bytes of one file, as a set of words. No file is skipped, for its ending or for what is in it."""
+        if hashlib.sha256(data).hexdigest() in PICTURES: return set()
+        out = {'a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES'} if name.lower().endswith('.png') else set()
+        for layer, why, changed in keyscan.layers(data, name):
+            if layer is None: out.add(f'{why}. It can carry a private key: put the files in as they are'); continue
+            if keyscan.PNG.search(layer): out.add('a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES')
+            out |= {f'a private key, {k}' for k in keyscan.private_keys(layer, PUBLISHED, changed)}
+            for pat, what in TRIPWIRE:
+                for m in re.finditer(pat.encode(), layer):
+                    if m.group(0).decode('latin-1') not in allow: out.add(f'looks like {what}: {m.group(0)[:12].decode("latin-1")}…')
+        return out
+
+    def scan(self, things):
+        """things: (name, bytes). The same bytes under two names, as in website/ and www/, are read once."""
+        allow, known = set(), {}
         allow_file = ROOT / 'tools' / 'tripwire-allow.txt'
         if allow_file.exists():
             allow = {l.split('#')[0].strip() for l in allow_file.read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()}
-        for f in tracked():
-            if f.suffix in ('.png', '.jpg', '.webp', '.woff2', '.ico', '.pdf') or f.name == 'tripwire-allow.txt': continue
-            try: text = f.read_text(encoding='utf-8')
-            except UnicodeDecodeError: continue
-            for pat, what in TRIPWIRE:
-                for m in re.finditer(pat, text):
-                    if m.group(0) in allow: continue
-                    self.fail(f'{f.relative_to(ROOT)}: looks like {what}: {m.group(0)[:24]}…')
+        for name, data in things:
+            mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
+            if mark not in known: known[mark] = self.leaks(name, data, allow)
+            for what in sorted(known[mark]): self.fail(f'{name}: {what}')
+
+    def tripwire(self, root=ROOT, files=None):
+        print('== the leak tripwire')
+        self.scan((str(f.relative_to(root)), f.read_bytes()) for f in (tracked() if files is None else files))
+
+    def history(self, commits, root=ROOT):
+        """The same scan over every file, and every message of a commit, that these commits add. What a later commit takes out is still there for everybody."""
+        print(f'== the leak tripwire, over the history {commits}')
+        git = lambda *a, **more: subprocess.run(['git', *a], cwd=root, capture_output=True, check=True, **more).stdout
+        names = dict((line.split(b' ', 1) + [b''])[:2] for line in git('rev-list', '--objects', commits, '--').splitlines())
+        def things():
+            out, at = git('cat-file', '--batch', input=b''.join(n + b'\n' for n in names)), 0
+            while at < len(out):
+                end = out.index(b'\n', at); name, kind, size = out[at:end].split(); at = end + 1; data = out[at:at + int(size)]; at += int(size) + 1
+                if kind != b'tree': yield f'{names[name].decode(errors="replace") or kind.decode()} in {name[:10].decode()}', data
+        self.scan(things())
+        print(f'   {len(names)} objects')
 
     def prose(self):
         print('== prose: no em-dash; absolutes as an advisory')
@@ -176,7 +217,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google'):
+        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):
@@ -257,4 +298,11 @@ class Gate:
 
 
 if __name__ == '__main__':
+    if sys.argv[1:2] == ['--tripwire']:
+        gate, folder = Gate(), Path(sys.argv[2])
+        gate.tripwire(folder, [f for f in folder.rglob('*') if f.is_file()])
+        sys.exit('\n'.join(gate.failures) or 0)
+    if sys.argv[1:2] == ['--history']:
+        gate = Gate(); gate.history(sys.argv[2], Path(sys.argv[3]) if sys.argv[3:] else ROOT)
+        sys.exit('\n'.join(gate.failures) or 0)
     sys.exit(Gate().run())

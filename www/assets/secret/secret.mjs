@@ -8,6 +8,7 @@ import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
+import { whatIs } from './carry.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -217,6 +218,8 @@ const PROBLEMS = {
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "Open it at", and choose that one.'],
     EDAMAGED: ['There is a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
+    EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can lock something for its owner. Give it to the page that sends, or keep it in your contacts.'],
+    EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
     EMORE: ['There is more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
@@ -253,7 +256,7 @@ async function take(files) {
     const mine = round
     await new Promise(ok => setTimeout(ok, 30))                 // so that the line above is on the screen
     let bytes, code, picture
-    try { picture = await loadPicture(files[0]); bytes = await readPicture(picture) } catch (e) { code = e.code ?? 'EBROKEN' }
+    try { picture = await loadPicture(files[0]); bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
     if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
     picture?.close()
     if (mine !== round) return

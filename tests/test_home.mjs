@@ -104,7 +104,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const u = new URL(href.replace(/&amp;/g, '&'), 'https://send.sgit.ai/' + f); if (u.origin !== 'https://send.sgit.ai') continue
             const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
             if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
-            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
+            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(to === 'send/index.html' && /^to\.[\w-]{736}$/.test(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
             if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, '')) && !/^send<span>/.test(words)) bad.push(`${f}: "${words}" goes to the home page`)
         }
         assert.deepEqual(bad, [])

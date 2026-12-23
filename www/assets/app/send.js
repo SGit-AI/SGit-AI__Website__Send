@@ -5,9 +5,12 @@
  * One picture is looked at first, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, errorText, fileDrop, qrOf } from './ui.js'
-import { isPicture, look, ask, OURS, TO_SECRET } from './picture.js'
+import { isPicture, look, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, compareLine } from './who.js'
+import { testAgent, testWarning, NOT_COMPARED } from './people.js'
+import { offerPicture } from './paper.js'
+import { ROOM } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 
 const send = await loadApi()
@@ -52,7 +55,8 @@ async function take(picked) {
     if (mine !== latest) return
     const asFile = ['Send it as a file', () => { ask(el.picture, '', []); list(picked) }]
     const another = ['Open another picture', () => el.input.click()]
-    if (found.ours) ask(el.picture, OURS, [TO_SECRET, asFile])
+    if (found.key) ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { ask(el.picture, '', []); who.choose(found.key) }], asFile])
+    else if (found.ours) { const [text, go] = about(found); ask(el.picture, text, found.kind === 'secret' ? [go, asFile] : [go, another]) }      // a private key is not offered as a file
     else ask(el.picture, `${found.text} What do you want to do?`, [asFile, another])
 }
 
@@ -128,7 +132,16 @@ async function makeSecret(how) {
     // The strict page opens what needs no key. A person's key is kept by the other pages of this site, so that one opens there.
     const link = `${location.origin}/${how.opens === 'person' ? 'open' : 'secret'}/#${sealed}`
     showResult({ link, how, title: 'Your secret is ready to hand over', note: endsAt ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of their device.` : 'It has no end date.',
-                 extra: h('p', { class: 'muted' }, 'The secret is in the link itself, so nobody can take it back. This page kept no copy of it.') })
+                 extra: [how.opens === 'person' && asPicture(sealed, how, endsAt), h('p', { class: 'muted' }, 'The secret is in the link itself, so nobody can take it back. This page kept no copy of it.')] })
+}
+
+/** The same locked secret as a picture, when it is short enough: a chat makes a picture smaller, and then small cells cannot be read. */
+function asPicture(sealed, how, endsAt) {
+    const bytes = send.secret.fromText(sealed), most = ROOM + send.secret.LABEL + send.secret.PERSON + send.secret.IV + 1 + send.secret.TAG + send.secret.CHECK
+    if (bytes.length > most) return h('p', { id: 'no-picture' }, h('strong', {}, 'No picture of this one.'), ` A picture has room for ${ROOM} letters, and this is longer. Send the link.`)
+    const name = testAgent(how.to.fingerprint), until = endsAt ? `Our page opens it until ${endsAt.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'It has no end date'
+    return offerPicture({ label: 'Make it a picture too', id: 'make-picture', after: 'They choose it on the page that opens links. It holds the same as the link.',
+        make: () => ({ which: 'drawMessage', bytes, print: how.to.fingerprint, name, until, filename: 'send-message.png', alt: `The picture to send: a dark card with a closed envelope. It says: a message for ${name || 'one person'}, for the key ${how.to.fingerprint}.` }) })
 }
 
 async function sendTransfer(file, how, hand) {
@@ -190,7 +203,9 @@ function whoLine(how) {
         h('p', {}, h('strong', {}, 'Now tell them the passphrase, another way.'), ' On a call or in person, and not in the same chat as the link. Whoever has both can open it.'),
         how.made ? h('p', { class: 'words', translate: 'no' }, how.passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
         h('p', {}, 'This page does not keep it.'))
+    if (how.opens === 'person' && testAgent(how.to.fingerprint)) return testWarning(how.to.fingerprint)
     if (how.opens === 'person') return h('div', { class: 'sg-note' },
+        how.to.known && !how.to.compared && h('p', { class: 'not-compared' }, NOT_COMPARED),
         h('p', {}, h('strong', {}, 'Only the owner of the key ', h('span', { class: 'mono' }, how.to.fingerprint), how.to.label ? ` (${how.to.label})` : '', ' can open it.'), ' Nobody else can, and we cannot. They open the link in the browser that has their key.'),
         compareLine(how.to))
     return h('p', {}, 'Whoever has this link can open it. Give it only to the right person.')
@@ -218,13 +233,18 @@ function showResult({ link, keyLine, friendlyToken, title, note, extra, how }) {
 
 // ---------- arriving with somebody's link to receive: #to.… ----------
 async function arrive() {
+    let wanted = null
+    try { wanted = sessionStorage.getItem('send.sgit.ai.contact'); sessionStorage.removeItem('send.sgit.ai.contact') } catch { /* no storage */ }     // from "Send to them" on /contacts/, and not in the address
+    if (wanted) { if (await who.contact(wanted)) return $('#who-person').scrollIntoView({ block: 'center' }) }
     const at = send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }
     if (at.kind === 'private-key') {
         history.replaceState(null, '', location.pathname)
         return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for their link to receive.')
     }
     if (at.kind !== 'recipient') return
-    tell(await who.choose(at.to) ? 'You came here with somebody\'s link to receive. What you send now can be opened only by them.' : 'This link to receive is damaged or incomplete. Ask the person to send the whole link again.')
+    const to = await who.choose(at.to)
+    if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
+    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s link to receive. What you send now can be opened only by them.' : 'This link to receive is damaged or incomplete. Ask the person to send the whole link again.')
 }
 addEventListener('hashchange', arrive)
 addEventListener('pagehide', () => { el.secret.value = '' })

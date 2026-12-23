@@ -4,11 +4,11 @@ description: Open a transfer link, a friendly token, or a vault's read key. Ever
 policy: [server, vault-files, drive]
 ---
 <h1>Open</h1>
-<p class="sg-lead">Everything that unlocks a file is after the <code>#</code> in the link, which your browser never sends to any server. Paste a link, a friendly token, or a read key; the file is decrypted here.</p>
+<p class="sg-lead">Everything that unlocks a file is after the <code>#</code> in the link, which your browser never sends to any server. Paste a link, a friendly token, or a read key, or choose a picture that you got; the file is decrypted here.</p>
 <form id="manual-form" class="sg-form">
   <label for="manual">A link, a token, or a key</label>
   <input id="manual" type="text" class="mono" placeholder="https://send.sgit.ai/open/#…   or   river-cloud-3847   or   sgit_public_read_…:vaultid" autocomplete="off">
-  <p class="row-actions"><button class="btn" type="submit">Open</button> <span class="muted">Nothing you paste here is uploaded.</span></p>
+  <p class="row-actions"><button class="btn" type="submit">Open</button> <button class="btn secondary" type="button" id="choose-picture">Choose a picture</button><input type="file" id="open-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Choose a picture" hidden> <span class="muted">Nothing you give here is uploaded.</span></p>
 </form>
 <p id="progress" class="progress"></p>
 <div id="open-box"></div>
@@ -19,6 +19,7 @@ policy: [server, vault-files, drive]
 <tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>downloaded, decrypted here, saved with the name that was inside the ciphertext</td></tr>
 <tr><td><code>#abc123def456/s.</code>…</td><td>a transfer whose key is locked, with a passphrase or for one person</td><td>this page asks for the passphrase, or uses your key from <a href="/keys/">Keys</a>, and only then downloads</td></tr>
 <tr><td><code>#s.</code>…</td><td>a secret, inside the link</td><td>for one person it opens here, with your key; every other one opens on <a href="/secret/">its own page</a></td></tr>
+<tr><td>a picture with coloured squares</td><td>a secret, inside the picture</td><td>choose it, drop it on this page or paste it; then it is as with a link</td></tr>
 <tr><td><code>#abc123def456</code></td><td>a transfer, link only</td><td>this page asks for the key that travelled separately</td></tr>
 <tr><td><code>#g.</code>file id<code>/</code>key</td><td>a file in the sender's own Google Drive (coming)</td><td>fetched from Google with no account, unlocked here; the key can be locked too, as above, and with no key in the link this page asks for it</td></tr>
 <tr><td><code>#river-cloud-3847</code></td><td>a friendly token</td><td>the transfer id and the key are both derived from the token, here</td></tr>

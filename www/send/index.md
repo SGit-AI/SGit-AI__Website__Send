@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. A beta, and sending a file needs an access key.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -43,7 +43,17 @@ Hide Make other words
 
 Tell it to them another way, on a call or in person. **Not in the same chat as the link.**
 
+Your contacts
+
 Their key, or their link to receive
+
+Or a picture of their key
+
+Keep them as a contact, with this name
+
+ Keep them
+
+You have no contacts yet. [Your contacts](/contacts/) stay in this browser. To try it with nothing real, there are [test agents](/test-agents/).
 
         Ask them for their key
 

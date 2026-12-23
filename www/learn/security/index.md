@@ -2,7 +2,7 @@
 
 > What the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -54,6 +54,8 @@ The **access token** says who may upload. It goes in a request header to the ser
 | The public half | in the link to receive | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
+
+Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is locked for them is not secret at all.
 
 ## What a friendly token costs
 

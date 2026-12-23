@@ -1,9 +1,11 @@
-/* keystore.js: where this browser keeps the keys that open what was locked for this person. One small place with four
- * functions, list, get, put and remove, so that something else (contacts, or another place to keep them) can stand beside it.
+/* keystore.js: where this browser keeps the keys that open what was locked for this person, and the contacts: the public keys
+ * of other people. Two small places with the same four functions, list, get, put and remove, so that another place to keep
+ * them, such as a locked copy in the person's own Google Drive (issue 242), can stand beside them.
  *
  * It is IndexedDB, because that can hold a CryptoKey that no page can take the bytes out of: this page can use the private
- * key to open something, and nothing can copy it. An entry is { fingerprint, privateKey, publicText, created, backup }. */
-const DB = 'send.sgit.ai.keys', VERSION = 1, STORES = { mine: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
+ * key to open something, and nothing can copy it. An entry is { fingerprint, privateKey, publicText, created, backup }.
+ * A contact is { fingerprint, publicText, name, from, created, compared }, see people.js. */
+const DB = 'send.sgit.ai.keys', VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
 
 const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(request.result); request.onerror = () => no(request.error) })
 
@@ -38,7 +40,22 @@ export const myKeys = {
     async put(entry) {
         if (entry.privateKey?.extractable !== false) throw new TypeError('a private key that can be taken out is not kept')
         await mine.put(entry)
-        navigator.storage?.persist?.().catch(() => {})              // so that the browser does not clear it to make room, where it can
+        stay()
+        return entry
+    },
+}
+/** So that the browser does not clear them to make room, where it can. */
+const stay = () => { navigator.storage?.persist?.().catch(() => {}) }
+
+/** The people that this person sends to, by fingerprint. Only the public half of a key is let in, and only the fields of a contact. */
+const others = place('contacts')
+export const contacts = {
+    ...others,
+    async put({ fingerprint, publicText, name, from, created, compared }) {
+        if (!/^to\.[\w-]+$/.test(publicText) || !name) throw new TypeError('a contact is a name and a public key')
+        const entry = { fingerprint, publicText, name, from, created, compared }
+        await others.put(entry)
+        stay()
         return entry
     },
 }

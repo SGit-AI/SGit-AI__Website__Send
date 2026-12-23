@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rsakey
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
 
@@ -217,6 +218,7 @@ class Site:
 
     def render_body(self, page):
         if page['kind'] == 'html':
+            if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
@@ -246,8 +248,35 @@ class Site:
         raw = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8')
         page['files'] = {page['out'].replace('index.html', 'prompt.md'): raw}
         page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{raw}"
-        read = re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
-        return page['body'].replace('<!-- prompt -->', read).replace('<!-- prompt raw -->', html.escape(raw))
+        return page['body'].replace('<!-- prompt -->', self.with_links(raw)).replace('<!-- prompt raw -->', html.escape(raw))
+
+    def with_links(self, raw):
+        """A prompt to read on a page: its markdown as HTML, with the bare addresses in it as links."""
+        return re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
+
+    def agents_page(self, page):
+        """/test-agents/, all of it from website/data/agents.json: the cards, the prompt with the program in it, the keys as raw files,
+        and the names and fingerprints for the pages that warn. The private keys are published on purpose, see tools/agents.mjs."""
+        data = (self.root / 'website' / 'data' / 'agents.json').read_text(encoding='utf-8')
+        agents, e, folder, files = json.loads(data)['agents'], html.escape, 'test-agents/', {'test-agents/agents.json': data}
+        card, cards = re.search(r'<!-- card -->\n(.*?)<!-- /card -->\n', page['body'], re.S), []
+        for a in agents:
+            p, q = rsakey.primes(a['privateKey'])
+            if rsakey.fingerprint(p * q) != a['fingerprint'] or rsakey.b64url(a['publicKey'][3:])[:-2] != rsakey.spki(p * q): raise SystemExit(f"website/data/agents.json: the keys of {a['id']} do not belong together")
+            for which in ('public', 'private'):
+                files[f'{folder}{a["id"]}/{which}-key.txt'] = a[f'{which}Key'] + '\n'
+            cards.append(re.sub(r'\{(\w+)\}', lambda m: e(a[m.group(1)]), card.group(1)))
+        files['assets/app/test-agents.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The test agents by the fingerprint of their key: everybody can open what is sent to them. */\n'
+            f"export const TEST_AGENTS = {json.dumps({a['fingerprint']: a['name'] for a in agents})}\n")
+        prompt = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8').replace('<!-- agents -->',
+            '| Agent | Fingerprint of the key | Who you are |\n|---|---|---|\n' + '\n'.join(f"| {a['name']} | `{a['fingerprint']}` | {a['character']} |" for a in agents))
+        raw = prompt.replace('<!-- agent.py -->', (self.root / 'website' / 'static' / folder / 'agent.py').read_text(encoding='utf-8').rstrip())
+        files[f'{folder}prompt.md'] = raw
+        read = self.with_links(re.sub(r'```python\n<!-- agent.py -->\n```', '[agent.py](/test-agents/agent.py) stands here, whole, in the text that the button copies.', prompt))
+        body = page['body'].replace(card.group(0), ''.join(cards)).replace('<!-- prompt -->', read)
+        page['files'] = files
+        page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{html_to_md(re.sub(r'<details class=.raw.>.*?</details>|<button.*?</button>', '', body, flags=re.S))}"
+        return body.replace('<!-- prompt raw -->', html.escape(raw))
 
     def versions_md(self):
         data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
@@ -485,7 +514,7 @@ class Site:
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         static = self.root / 'website' / 'static'
-        if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True)
+        if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
         full = []
         for page in self.pages:
             body, headings = self.render_body(page)

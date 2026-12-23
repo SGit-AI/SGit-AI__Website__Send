@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.12",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "contacts on this device, and three test agents to try the whole way with any AI",
+      "notes": "On /contacts/ you keep the public keys of the people you send to, each with a name that you choose: from their link, from a pasted key, or from a picture of their key. Each one says where it came from, when, and whether you compared it with them. A private key that is given here by mistake is refused and not kept, and another key for a name that you have already is a warning and never replaces the old one by itself. So is a name that only looks the same, for example with a Cyrillic letter in it: you see both keys, and you can keep both. Characters that nobody sees are taken out of a name. They stay in this browser, they go along as one file, after which you compare them again, and /send/ offers them first (issue 241). On /test-agents/ there are three made-up agents, with their private keys published on purpose, for testing and teaching only: everybody can open what is sent to them, and every page that knows one says so. Each has two pictures that hold the key, the text of the keys, a prompt that turns an AI into that agent, and two small programs, in Python and in JavaScript, that open a message and lock an answer. The page and the prompt ask for a new, empty chat, because a message can try to give an AI orders. The programs print a message as text from a stranger, between two lines that it cannot fake, with hidden characters shown as codes and at most 4,000 characters, and they read only files in their own folder. The gate looks for any other private key in the bytes of every file, and in what the commits of a branch add, and refuses it, and any PNG but those six; it cannot find every hidden key (issue 244). A secret for one person can travel as a picture too, up to 600 letters, and /open/ opens a picture. /keys/ makes a picture of your own public key. The menu has Keys and contacts as an entry of its own. None of this has been reviewed for security, so it is not for a real secret."
+    },
+    {
       "version": "v0.1.11",
       "date": "2026-12-23",
       "kind": "feature",

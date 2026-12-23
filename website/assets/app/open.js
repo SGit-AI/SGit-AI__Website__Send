@@ -6,6 +6,7 @@ import { $, h, bytesLabel, saveAs, copy, button, row, status, errorText } from '
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
+import { isPicture, inPicture, unread, ask, about } from './picture.js'
 
 const send = await loadApi()
 const cfg = settings(send)
@@ -15,6 +16,32 @@ let round = 0                                              // a slow answer for 
 el.form.addEventListener('submit', e => { e.preventDefault(); location.hash = '#' + el.manual.value.trim().replace(/^.*#/, ''); run() })
 window.addEventListener('hashchange', run)
 run()
+
+// ---------- a message as a picture: chosen, dropped anywhere, or pasted. It holds the same as a link ----------
+const chosen = $('#open-picture')
+$('#choose-picture').addEventListener('click', () => chosen.click())
+const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
+chosen.addEventListener('change', fromInput)
+document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) e.preventDefault() })
+document.addEventListener('drop', e => { if (e.dataTransfer?.files.length && !e.target.closest('input[type=file]')) { e.preventDefault(); picture([...e.dataTransfer.files]) } })
+document.addEventListener('paste', e => { const files = [...e.clipboardData?.files ?? []]; if (files.length) { e.preventDefault(); picture(files) } })
+
+if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
+
+async function picture(files) {
+    const mine = ++round, tell = text => status(el.prog, text, 'error')
+    el.box.replaceChildren(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
+    if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
+    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links and pictures.')
+    status(el.prog, 'Reading the picture, in this browser…')
+    await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
+    let found
+    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} If it is the right one, ask for it again, as a file or as a link.`) }
+    if (mine !== round) return
+    status(el.prog, '')
+    if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
+    location.hash = '#' + send.secret.toText(found.bytes)  // and hashchange opens it, as a link
+}
 
 async function run() {
     const mine = ++round, current = () => mine === round

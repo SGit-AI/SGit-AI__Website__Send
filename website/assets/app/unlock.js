@@ -9,6 +9,7 @@
  * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers. */
 import { h, errorText } from './ui.js'
 import { myKeys } from './keystore.js'
+import { testAgent } from './people.js'
 
 const DAMAGED = 'The key in this link is damaged or incomplete, so nothing was opened. Copy the whole link again, or ask the sender for it.'
 const damaged = () => Object.assign(new Error(DAMAGED), { code: 'EDAMAGED' })
@@ -76,6 +77,7 @@ async function withKey({ send, box, noun, open, to }) {
             h('div', { class: 'sg-warn', id: 'no-key' },
                 h('p', {}, h('strong', {}, `This ${noun} is locked for one person, and their key is not in this browser.`)),
                 h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.'),
+                testAgent(to) && h('p', {}, `That is the key of ${testAgent(to)}, a test agent. Its private key is public on purpose: `, h('a', { href: '/test-agents/' }, 'give it to an AI with our prompt'), ', and it opens this for you.'),
                 h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open the link there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),
                     h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`))),

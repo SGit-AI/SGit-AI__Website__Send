@@ -2,17 +2,17 @@
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Open
 
-Everything that unlocks a file is after the `#` in the link, which your browser never sends to any server. Paste a link, a friendly token, or a read key; the file is decrypted here.
+Everything that unlocks a file is after the `#` in the link, which your browser never sends to any server. Paste a link, a friendly token, or a read key, or choose a picture that you got; the file is decrypted here.
 
 A link, a token, or a key
 
-Open Nothing you paste here is uploaded.
+Open Choose a picture Nothing you give here is uploaded.
 
 ## What this page can open
 
@@ -23,6 +23,8 @@ Looks likeIt isWhat happens
 `#abc123def456/s.`…a transfer whose key is locked, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then downloads
 
 `#s.`…a secret, inside the linkfor one person it opens here, with your key; every other one opens on [its own page](/secret/)
+
+a picture with coloured squaresa secret, inside the picturechoose it, drop it on this page or paste it; then it is as with a link
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
 

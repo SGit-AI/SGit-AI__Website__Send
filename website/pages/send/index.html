@@ -54,9 +54,16 @@ policy: [server, vault-files, drive, drive-sign-out]
       <p id="phrase-how">Tell it to them another way, on a call or in person. <strong>Not in the same chat as the link.</strong></p>
     </div>
     <div id="who-person" class="under hidden">
-      <label for="their-key">Their key, or their link to receive</label>
+      <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
+        <select id="contact" aria-describedby="their-key-says"></select></div>
+      <label for="their-key" id="their-key-label">Their key, or their link to receive</label>
       <textarea id="their-key" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
+      <p><button type="button" class="btn secondary" id="their-picture-button">Or a picture of their key</button><input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="A picture of their key" hidden></p>
       <div id="their-key-says" class="field-says" role="status"></div>
+      <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
+        <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
+        <div id="keep-says" class="field-says" role="alert"></div></div>
+      <p id="no-contacts" class="muted">You have no contacts yet. <a href="/contacts/">Your contacts</a> stay in this browser. To try it with nothing real, there are <a href="/test-agents/">test agents</a>.</p>
       <details>
         <summary>Ask them for their key</summary>
         <p>They make it once, in their own browser, and the page gives them a link for you. Send them this:</p>
