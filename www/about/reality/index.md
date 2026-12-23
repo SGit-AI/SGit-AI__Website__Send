@@ -2,13 +2,13 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -18,7 +18,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
 | A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet |
 | A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet |
-| A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access token, and nothing goes to a server | trial | v0.1.11 | `assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet |
+| A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access key, and nothing goes to a server | trial | v0.1.11 | `assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet |
 | A secret for one person as a picture, up to 600 bytes of text; a longer one goes as a link only. We measured it down to 600 pixels on the longest side, at JPEG quality 50 | trial | v0.1.12 | `assets/app/send.js` asPicture, `assets/secret/papers.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet |
 | An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock | trial | v0.1.11 | `send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet |
 | A passphrase or one person for a vault, or for several files at once | absent |  | the page says so, and offers one file or the link |
@@ -26,11 +26,12 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | shipped | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
 | Several files, or any size, into a vault as one commit | shipped | v0.1.0 | `assets/app/send.js` sendVault |
 | Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file | coming | v0.1.11 | `assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. Switched off until this site is registered with Google (Issues__Send #72); never run against the real Google, and not reviewed for security yet |
-| Transfers over 4 MB (presigned multipart) | proposed |  | the API refuses with ETOOLARGE; the server route exists |
+| Transfers over 4 MB (presigned multipart) | proposed |  | the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277) |
 | Folder transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
 | Locales other than en-GB | absent |  | one language; send.sgraph.ai has seventeen |
 | A drop folder with a brand: clients drop files and only the company opens them, with no account for the client | proposed |  | Issues__Send #119 |
-| An example of one agent giving a key to another, without pasting it | proposed |  | Issues__Send #121 |
+| The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log | trial | v0.1.15 | `/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes; no security review yet |
+| A function in the API that makes and opens such a picture without a page | proposed |  | Issues__Send #267; today a script drives `/secret/` |
 
 ## Opening
 
@@ -76,7 +77,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Contacts in your own Google Drive, or on more than one device by themselves | proposed |  | Issues__Send #242; today, one file that you carry yourself |
 | A picture of your own public key, to give to people or to an AI. There is none of your private key | trial | v0.1.12 | `assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`; no security review yet |
 | Opening here with a private key that sgit made | absent |  | its public key works as the recipient; the page takes only the backups that it made |
-| The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
+| The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
 | Revoke a transfer sent from this device | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
 | Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
@@ -94,13 +95,13 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Choose the server (hosted, dev, local, custom); the access token per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
+| Choose the server (hosted, dev, local, custom); the access key per server; a health check | shipped | v0.1.0 | `assets/app/settings.js` |
 | The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
 | A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/` and `/test-agents/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
 | The browser checks each file of the API against the hash of the release. For the modules it needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs them without the check. The files of the vault library are checked in every browser that we support | shipped | v0.1.11 | the import map in the pages, `send-vault.js` in the API, `tests/test_policy.mjs`, in Chromium only |
 | For developers: one browser can load the API from another release on our own host. A copy on this machine works only on a page that this machine serves too. Every other address is refused, and a banner shows while it is on | shipped | v0.1.0 | `assets/policy.js`, `assets/app/api.js`, `tests/test_policy.mjs` |
 | The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee | shipped | v0.1.0 | `LICENSE`, `/use/pricing/` |
-| A page written for agents: send with an access token in a header, open with no token, an example in Python | shipped | v0.1.0 | `/use/agents/` |
+| A page written for agents: send with an access key in a header, open without one, an example in Python | shipped | v0.1.0 | `/use/agents/` |
 | A brand in one settings file: name, logo, colours and address | proposed |  | Issues__Send #139 |
 | Examples to click: made-up companies, each with its own version | proposed |  | Issues__Send #117 |
 
@@ -120,8 +121,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Opening is free; sending needs a hand-issued, use-limited access token | shipped | v0.1.0 | the server's gate; `/use/pricing/` |
-| Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
+| Opening is free; sending a file needs a hand-made, use-limited access key | shipped | v0.1.0 | the server's gate; `/use/pricing/` |
+| Self-service access keys, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
 | A version kept up to date by us; what is included is not written down yet | proposed |  | Issues__Send #149 |
 
 ## The site and the pipeline
@@ -139,4 +140,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 7 absent, 2 coming, 19 proposed, 33 shipped, 18 trial.
+**Counted, not remembered:** 7 absent, 2 coming, 19 proposed, 33 shipped, 19 trial.

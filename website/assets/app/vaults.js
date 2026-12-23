@@ -3,6 +3,7 @@
  * one that may be shared. Publishing uses compare-and-swap, so two devices never overwrite each other. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, h, bytesLabel, saveAs, button, copyButton, row, status, errorText, qrOf } from './ui.js'
+import { tooLarge, writeAll } from './size.js'
 
 const muted = (...text) => h('span', { class: 'muted' }, ...text)
 
@@ -65,12 +66,12 @@ async function open(entry, keep = '') {
         async function put() {
             const picked = [...picker.files]
             if (!picked.length) return
+            const large = tooLarge(send, picked)          // the real server refuses it, and the browser says no more than "Failed to fetch"
+            if (large) return status(el.prog, `${large.name} is ${bytesLabel(large.size)}. For now a file has to be under 4 MB, also in a vault. Nothing was added.`, 'error')
             try {
                 add.disabled = true
                 status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)
-                const list = []
-                for (const f of picked) list.push({ folder: '/', name: f.name, data: new Uint8Array(await f.arrayBuffer()) })
-                const w = await send.vault.writeFiles(v, list)
+                const w = await writeAll(send, v, picked)
                 status(el.prog, 'Publishing with compare-and-swap…')
                 const p = await send.vault.publish(v)
                 open(entry, `Committed ${w.added} new and ${w.updated} updated file(s)${p.merged ? ', merged with another device\'s commits' : ''}.`)

@@ -1,0 +1,34 @@
+{
+ "designs": [
+  {
+   "n": 1,
+   "name": "Dusk",
+   "href": "/",
+   "for": "Everybody. The page we have today."
+  },
+  {
+   "n": 2,
+   "name": "One thing",
+   "href": "/designs/2/",
+   "for": "Somebody on a phone, in a hurry"
+  },
+  {
+   "n": 3,
+   "name": "By post",
+   "href": "/designs/3/",
+   "for": "Somebody who does not like computers"
+  },
+  {
+   "n": 4,
+   "name": "Workbench",
+   "href": "/designs/4/",
+   "for": "Somebody technical, who wants to see it work"
+  },
+  {
+   "n": 5,
+   "name": "The picture",
+   "href": "/designs/5/",
+   "for": "Somebody who got here from a picture in a chat"
+  }
+ ]
+}

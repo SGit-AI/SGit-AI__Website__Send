@@ -346,7 +346,7 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
-                 f'<small class="sub-note">Kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>; nothing else is stored.</small></div></div>')
+                 f'<small class="sub-note">Kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>; nothing else is stored.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div>')
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
         return ''.join(items) + theme
 
@@ -399,6 +399,7 @@ class Site:
         desc  = page['description'] or c['description']
         crumbs = ''
         product = page['meta'].get('look') == 'product'           # the wide look of assets/product.css
+        design = str(page['meta'].get('design') or '')            # one of the home pages of /designs/: its own top, main part and foot, and its own CSS file
         if page['url'] != '/' and not product:
             parts = [x for x in page['url'].split('/') if x]
             trail, acc = ['<a href="/">Home</a>'], ''
@@ -421,8 +422,10 @@ class Site:
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
+        styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
+        whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p></aside>' if design else ''
         return f'''<!doctype html>
-<html lang="en-GB"{' class="product"' if product else ''}>
+<html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
 {policy}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -439,13 +442,21 @@ class Site:
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc)}
 <script src="/assets/theme.js"></script>
-<link rel="stylesheet" href="/assets/themes.css">
-<link rel="stylesheet" href="/assets/site.css">
-{look}<script src="/assets/nav.js" defer></script>
+<link rel="stylesheet" href="{styles[0]}">
+{'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
+{look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
 {page['meta'].get('head', '')}
 </head>
 <body data-page="{html.escape(page['url'])}">
-<a class="sg-skip" href="#main">Skip to the page</a>
+{whole or self.frame(page, main, twin)}
+</body>
+</html>
+'''
+
+    def frame(self, page, main, twin):
+        """The top, the main part and the foot of every page that is not a design of its own."""
+        c, v = self.cfg, self.version
+        return f'''<a class="sg-skip" href="#main">Skip to the page</a>
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
@@ -462,10 +473,13 @@ class Site:
 {self.foot_html()}</div>
 <p>{c['footer']}</p>
 <p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
-</div></footer>
-</body>
-</html>
-'''
+</div></footer>'''
+
+    def designs_bar(self, here):
+        """The slim bar that leads from one design of the home page to the next."""
+        names = json.loads((self.root / 'website/data/designs.json').read_text(encoding='utf-8'))['designs']
+        links = ''.join(f'<a href="{html.escape(d["href"])}"{" aria-current=" + chr(34) + "page" + chr(34) if str(d["n"]) == here else ""} title="{html.escape(d["name"])}">{d["n"]}<span> {html.escape(d["name"])}</span></a>' for d in names)
+        return f'<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b>{links}<a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="{html.escape(self.version["version"])}">{html.escape(self.version["version"])}</a></nav>'
 
     def twin_text(self, page, body_html):
         c, v = self.cfg, self.version

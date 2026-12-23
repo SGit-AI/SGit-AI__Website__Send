@@ -110,7 +110,7 @@ function drawTemplate() {
 }
 function drawCount() {
     const n = size($('secret').value)
-    say('count', `${n} of ${LIMIT}`)
+    say('count', `${n} of ${LIMIT} bytes${n > LIMIT ? `: ${n - LIMIT} too many` : ''}`)
     if (n <= LIMIT) right('secret', 'secret-error')
 }
 const WHOLE = 'The picture is the whole secret, and it stays in chats, photo libraries and their backups.'
@@ -146,7 +146,7 @@ async function make(event) {
     if ($('make-button').disabled) return
     const text = $('secret').value, locked = $('lock').checked, words = tidy($('words').value), over = size(text) - LIMIT
     if (!text.trim()) return wrong('secret', 'secret-error', 'Type a secret first, or use a made-up one.')
-    if (over > 0) return wrong('secret', 'secret-error', `This is too long, by ${over}. The longest is ${LIMIT}. Make it shorter, or share it in parts. Nothing was made.`)
+    if (over > 0) return wrong('secret', 'secret-error', `This is ${over} ${over === 1 ? 'byte' : 'bytes'} too long. Make it shorter until the count is ${LIMIT} or less, or share it in parts. Nothing was made.`)
     if (locked && !words) return wrong('words', 'words-error', 'Type a passphrase, or switch it off.')
     const mine = round, days = Number(document.querySelector('input[name=days]:checked').value)
     say('make-error', ''); busy($('make-button'), true, 'Making the picture')
@@ -399,7 +399,7 @@ function arrive(options) {
     else if (hash === '#again') { if (!busySending()) { openStart(options); say('notice', AGAIN) } }      // another page found one of our pictures
     else if (hash.length > 1) receive(hash); else if (options) openStart(options)
 }
-say('limit', `Up to ${LIMIT} letters, so that the picture stays easy to read. An accent counts as 2, an emoji as 4 or more.`)
+say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
 if (window.top !== window.self) show($('framed'), true)
 else {
     arrive({ focus: false }); loadArt()

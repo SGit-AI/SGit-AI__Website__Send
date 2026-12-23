@@ -68,7 +68,7 @@ async function onlySender(v, link, how, opener) {
 const result = async page => { await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); return page.getAttribute('#result .link a', 'href') }
 const ready = page => page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT })
 const toSend = async (page, hash = '') => { await page.goto('about:blank'); await page.goto(`${origin}/send/${hash}`); await ready(page) }
-const says = (page, id) => page.waitForFunction(i => document.querySelector(i).textContent, id, { timeout: WAIT }).then(() => page.innerText(id))
+const says = (page, id) => page.waitForFunction(i => { const t = document.querySelector(i).textContent; return t && t !== 'Opening the backup' }, id, { timeout: WAIT }).then(() => page.innerText(id))
 
 /** Sends TEXT or the file, the way a person does. how: 'open', 'passphrase', or a key for one person. Gives { link, words }. */
 async function make(v, what, how, { days, own } = {}) {
@@ -278,6 +278,14 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         await page.reload(); await page.waitForSelector('#receive-link', { timeout: WAIT })
         page.removeAllListeners('dialog'); page.on('dialog', d => d.accept()); await page.click('[data-delete]'); await page.waitForSelector('#make-key', { timeout: WAIT })
         await page.reload(); await page.waitForSelector('#make-key', { timeout: WAIT }); await quiet(v, null, mine.words)
+    })
+    test('with nothing kept, the page says so first, and offers nothing to forget or to save; with something kept it does', async () => {
+        const empty = await visitor(), { page } = empty; await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); assert.equal(await page.innerText('#kept'), 'This browser keeps no keys for you yet.')
+        assert.ok((await page.locator('#kept').boundingBox()).y < (await page.locator('#yours').boundingBox()).y); for (const hidden of ['#clear', '#export', '#about-ring', '#keys h3']) assert.equal(await page.locator(hidden + ':visible').count(), 0, hidden)
+        assert.doesNotMatch(await page.innerText('main'), /Forget|\(0\)|none/); assert.match(await page.innerText('#keys'), /The keyring is empty/); assert.ok(await page.isVisible('label[for=import]'))
+        await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-link', { timeout: WAIT }); assert.ok(await page.isHidden('#kept')); assert.ok(await page.isHidden('#clear'), 'a key of your own is not in the keyring')
+        const full = (await visitor({ token: true })).page; await full.goto(origin + '/keys/'); await full.waitForSelector('#make-key', { timeout: WAIT }); assert.ok(await full.isHidden('#kept')); for (const shown of ['#clear', '#export', '#about-ring']) assert.ok(await full.isVisible(shown), shown)
+        assert.deepEqual(await full.locator('#keys h3').allInnerTexts(), ['Access keys (1)']); await full.click('#clear'); await full.waitForSelector('#kept:not(.hidden)'); assert.ok(await full.isHidden('#clear')); assert.deepEqual([...empty.faults], [])
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {
         const v = await visitor({ token: true, colorScheme, viewport: { width, height: 844 } }), { page } = v

@@ -137,6 +137,13 @@ try {
     await page.setInputFiles('#add-files', { name: 'notes.md', mimeType: 'text/markdown', buffer: Buffer.from('# from the test') })
     await page.click('#add')
     await page.waitForFunction(() => [...document.querySelectorAll('#files li .mono')].some(e => e.textContent === '/notes.md') && /Committed 1 new/.test(document.querySelector('#progress').textContent), null, { timeout: 60000 })
+    // the real server takes about 4 MB in one request (Issues__Send 277): a larger file is stopped here, and several go in groups
+    const five = { name: 'five.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(5 * 1024 * 1024, 7) }, three = n => ({ name: `part-${n}.bin`, mimeType: 'application/octet-stream', buffer: Buffer.alloc(3 * 1024 * 1024, n) })
+    const batches = [], weigh = r => { if (/\/api\/vault\/batch\//.test(r.url())) batches.push((r.postDataBuffer() || Buffer.alloc(0)).length) }; page.on('request', weigh)
+    await page.setInputFiles('#add-files', [three(1), five]); await page.click('#add'); await page.waitForSelector('#progress.error')
+    check(/^five\.bin is 5\.00 MB\. For now a file has to be under 4 MB, also in a vault\. Nothing was added\.$/.test(await page.textContent('#progress')) && !batches.length, 'a file over 4 MB is stopped before anything is sent')
+    await page.setInputFiles('#add-files', [three(1), three(2), three(3)]); await page.click('#add'); await page.waitForFunction(() => /Committed 3 new/.test(document.querySelector('#progress').textContent), null, { timeout: 60000 }); page.off('request', weigh)
+    check(batches.length >= 3 && Math.max(...batches) < 6e6, `three files of 3 MB go in separate requests: ${batches.join(', ')} bytes`)
     await page.goto(readLink.replace(/^https?:\/\/[^/]+/, origin))
     await page.waitForSelector('#files li', { timeout: 60000 })
     const listed = await page.$$eval('#files li .mono', els => els.map(e => e.textContent))

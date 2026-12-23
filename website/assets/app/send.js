@@ -5,6 +5,7 @@
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, errorText, fileDrop, qrOf } from './ui.js'
+import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, compareLine } from './who.js'
@@ -24,7 +25,6 @@ let files = []
 let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
 let busy = false
 const LIMIT = 4000         // bytes of a secret, because it is in the link and a chat may cut a very long one
-const tooLarge = file => file.size > send.DIRECT_UPLOAD_LIMIT - 4096        // the name and the lock go with it
 const what = () => $('input[name=what]:checked').value
 const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult }), more = $('#more')
 
@@ -77,25 +77,25 @@ function list(picked) {
 
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
-    const secret = what() === 'secret', many = files.length > 1, large = files.length === 1 && tooLarge(files[0]), open = who.opens() === 'open'
-    const toVault = many || (large && !google.radio.checked)
+    const secret = what() === 'secret', many = files.length > 1, large = tooLarge(send, files), open = who.opens() === 'open'
+    const toVault = many
     for (const [id, on] of [['#a-file', !secret], ['#where-box', !secret], ['#hand-over', open], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open]]) $(id).classList.toggle('hidden', !on)
-    // Several files, or a large one, go into a vault, and a vault opens for whoever has its link. So the other two ways are for one file.
+    // Several files go into a vault, and a vault opens for whoever has its link. So the other two ways are for one file.
     if (toVault && open && !vault.checked) { movedFrom = google.radio.checked ? google.radio : transfer; vault.checked = true; more.open = true }
     else if (vault.checked && (!open || (!toVault && movedFrom))) { (movedFrom || transfer).checked = true; movedFrom = null }      // back to what it was: never from their own Drive to our server
-    transfer.disabled = (many || large) && open; vault.disabled = !open
+    transfer.disabled = many && open; vault.disabled = !open
     google.show({ on: google.radio.checked && !secret, one: !(many && open) })
     const drive = google.radio.checked
-    const size = large ? `This file is ${bytesLabel(files[0].size)}. ` : '', tell = many || (large && !drive), wrong = tell && !open
-    el.many.textContent = !tell ? '' : many ? (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
-        : open ? `${size}A single link takes less than 4 MB, so this goes into a vault. Its name is under "More choices".` : `${size}With a passphrase or for one person it works under 4 MB. Choose "Whoever has the link", and it goes into a vault.`
+    // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
+    const over = large && !drive, tell = many || over, wrong = over || (many && !open)
+    el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. For now a file has to be under 4 MB, also in a vault.` : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = secret ? 'Lock it and make the link' : 'Lock and send'
     el.go.disabled = busy || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!cfg.token)
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
-    $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : 'Under 4 MB. Several files, or a larger one, go into a vault.'
+    $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : 'Under 4 MB for each file. Several files go into a vault.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
     $('#goes').textContent = secret ? `It goes to no server. Our page opens it ${ends}.` : drive ? 'It goes to your own Google Drive, until you remove it.' : vault.checked ? 'It goes into a vault, until you delete that.' : `The link works ${ends}.`
 }
@@ -135,7 +135,7 @@ function secretFits() {
     if (what() !== 'secret') return true
     const text = el.secret.value, over = new TextEncoder().encode(text).length - LIMIT
     if (text.trim() && over <= 0) return true
-    el.secretSays.textContent = text.trim() ? `This is too long for a link, by about ${over} letters. Send it as a file.` : 'Type or paste your secret first.'
+    el.secretSays.textContent = text.trim() ? `This is too long for a link, by ${over} ${over === 1 ? 'byte' : 'bytes'}. Send it as a file.` : 'Type or paste your secret first.'
     el.secret.setAttribute('aria-invalid', 'true'); el.secret.focus()
     return false
 }
@@ -156,7 +156,7 @@ async function makeSecret(how) {
 /** The same locked secret as a picture, when it is short enough: a chat makes a picture smaller, and then small cells cannot be read. */
 function asPicture(sealed, how, endsAt) {
     const bytes = send.secret.fromText(sealed), most = ROOM + send.secret.LABEL + send.secret.PERSON + send.secret.IV + 1 + send.secret.TAG + send.secret.CHECK
-    if (bytes.length > most) return h('p', { id: 'no-picture' }, h('strong', {}, 'No picture of this one.'), ` A picture has room for ${ROOM} letters, and this is longer. Send the link.`)
+    if (bytes.length > most) return h('p', { id: 'no-picture' }, h('strong', {}, 'No picture of this one.'), ` A picture has room for ${ROOM} bytes, and this is longer. Send the link.`)
     const name = testAgent(how.to.fingerprint), until = untilLine(endsAt)
     return offerPicture({ label: 'Make it a picture too', id: 'make-picture', after: 'They choose it on the page that opens links. It holds the same as the link.',
         make: () => ({ which: 'drawMessage', bytes, print: how.to.fingerprint, name, until, filename: 'send-message.png', alt: `The picture to send: a dark card with a closed envelope. It says: a message for ${name || 'one person'}, for the key ${how.to.fingerprint}.` }) })
@@ -204,9 +204,7 @@ async function sendVault(picked) {
         readKey = await send.vault.readKeyOf(vault)
     }
     status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)
-    const list = []
-    for (const f of picked) list.push({ folder: '/', name: f.name, data: new Uint8Array(await f.arrayBuffer()) })
-    const w = await send.vault.writeFiles(vault, list)
+    const w = await writeAll(send, vault, picked)
     status(el.prog, 'Publishing with compare-and-swap…')
     const p = await send.vault.publish(vault)
     status(el.prog, `Committed ${w.added} new and ${w.updated} updated file(s) to "${label}"${p.merged ? ', merged with what another device had published' : ''}.`, 'ok')

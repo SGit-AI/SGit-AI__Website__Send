@@ -1,6 +1,6 @@
 // nav.js: the menu. On a wide screen a group opens in CSS alone, with the mouse or the keyboard. This file does the rest:
-// the menu button of a small screen, the groups in that menu, and a finger, which has no hover. Without this file every
-// group is still a link to its own page.
+// the menu button of a small screen, the groups in that menu, and a finger, which has no hover. It also closes what the
+// keyboard has left, because an open menu hides what has the focus. Without this file every group is still a link to its own page.
 (function () {
     'use strict'
     var nav = document.querySelector('nav.site')
@@ -10,7 +10,7 @@
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)
-        group.querySelector('.nl').setAttribute('aria-expanded', open ? 'true' : 'false')
+        if (small.matches) group.querySelector('.nl').setAttribute('aria-expanded', open ? 'true' : 'false')
     }
     function menu(open) {
         nav.classList.toggle('open', open)
@@ -26,11 +26,24 @@
         else if (group && finger.matches && !group.classList.contains('open')) { event.preventDefault(); group.classList.add('open') }
         else if (!event.target.closest('nav.site') || event.target.closest('nav.site a[href*="#"]')) menu(false)
     })
+    function shut() { groups.forEach(function (g) { set(g, false) }); menu(false) }
+    // On a wide screen CSS holds a group open while the mouse or the focus is in it. The class shut is stronger.
+    groups.forEach(function (g) {
+        g.addEventListener('mouseenter', function () { g.classList.remove('shut') })
+        g.addEventListener('mouseleave', function () { if (!g.contains(document.activeElement)) g.classList.remove('shut') })
+    })
+    document.addEventListener('focusin', function (event) {
+        if (!small.matches) groups.forEach(function (g) {
+            if (g.contains(event.target)) return
+            set(g, false); g.classList.toggle('shut', g.matches(':hover'))
+        })
+        else if (nav.classList.contains('open') && event.target !== toggle && !event.target.closest('.nav-items')) shut()
+    })
     document.addEventListener('keydown', function (event) {
         if (event.key !== 'Escape') return
-        var inside = nav.contains(document.activeElement), was = nav.classList.contains('open')
-        groups.forEach(function (g) { if (g.classList.contains('open')) set(g, false) })
-        menu(false)
-        if (was && inside) toggle.focus()
+        var at = document.activeElement, back = !nav.contains(at) ? null : nav.classList.contains('open') ? toggle : at.closest('.ni-has') && at.closest('.ni-has').querySelector('.nl')
+        shut()
+        if (back) back.focus()
+        if (!small.matches) groups.forEach(function (g) { if (g.matches(':hover, :focus-within')) g.classList.add('shut') })
     })
 }())

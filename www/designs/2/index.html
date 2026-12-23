@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en-GB" class="d d2">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo='; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design 2, One thing, send.sgit.ai</title>
+<meta name="description" content="A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/designs/2/">
+<link rel="alternate" type="text/markdown" href="/designs/2/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Design 2, One thing, send.sgit.ai">
+<meta property="og:description" content="A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.">
+<meta property="og:url" content="https://send.sgit.ai/designs/2/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Design 2, One thing, send.sgit.ai">
+<meta name="twitter:description" content="A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/designs/bar.css">
+<link rel="stylesheet" href="/assets/designs/2.css">
+
+
+</head>
+<body data-page="/designs/2/">
+<a class="d-skip" href="#main">Skip to the page</a>
+<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" aria-current="page" title="One thing">2<span> One thing</span></a><a href="/designs/3/" title="By post">3<span> By post</span></a><a href="/designs/4/" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" title="The picture">5<span> The picture</span></a><a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="v0.1.15">v0.1.15</a></nav>
+<svg class="defs" width="0" height="0" aria-hidden="true"><symbol id="go" viewBox="0 0 48 48"><path d="M4 24h38M26 7l17 17-17 17" fill="none" stroke="currentColor" stroke-width="6"/></symbol></svg>
+<header class="top"><a class="name" href="/designs/2/">Send</a><p><b>Beta: nothing confidential yet.</b> Nobody outside has reviewed it.</p></header>
+<main id="main" tabindex="-1">
+<section class="s" id="start" tabindex="-1" aria-labelledby="start-q">
+<div class="say"><h1 id="start-q">What do you want to do?</h1>
+<p class="lead">Your browser locks a file or a secret before it leaves you. What we store, we cannot read.</p></div>
+<div class="keys">
+<a class="key" href="#share"><span><b>Share a secret</b> <i>Free, no access key. A trial.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#got"><span><b>Open something I got</b> <i>Free, no account.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#file-key"><span><b>Send a file</b> <i>With an access key, by invitation for now.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="share" tabindex="-1" aria-labelledby="share-q">
+<div class="say"><p class="step">Share a secret</p>
+<h2 id="share-q">Is the secret made up?</h2>
+<p class="lead">You type it. Your browser locks it inside a picture. You send the picture in any chat, and say the passphrase another way.</p></div>
+<div class="keys">
+<a class="key" href="/secret/#share"><span><b>Yes, I made it up</b> <i>Start now</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#real"><span><b>No, it is real</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="real" tabindex="-1" aria-labelledby="real-q">
+<div class="say"><p class="step">Share a secret</p>
+<h2 id="real-q">Then keep it to yourself for now.</h2>
+<p class="lead">This is a trial, for made-up secrets only. Try it with a password that you invent.</p></div>
+<div class="keys">
+<a class="key" href="/secret/#share"><span><b>Try a made-up one</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#safe"><span><b>Is it safe?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="got" tabindex="-1" aria-labelledby="got-q">
+<div class="say"><p class="step">Open something I got</p>
+<h2 id="got-q">What did you get?</h2>
+<p class="lead">Opening is free, with no account. It opens in your browser.</p></div>
+<div class="keys">
+<a class="key" href="/open/"><span><b>A link or a code</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<button class="key" type="button" id="choose" hidden><span><b>A picture</b> <i>Choose it here<span class="wide">, or drop it on this page</span></i></span><svg aria-hidden="true"><use href="#go"/></svg></button>
+</div>
+<input type="file" id="file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden>
+<div id="picture" role="status"></div>
+</section>
+<section class="s" id="file-key" tabindex="-1" aria-labelledby="file-key-q">
+<div class="say"><p class="step">Send a file</p>
+<h2 id="file-key-q">Do you have an access key?</h2>
+<p class="lead">You need one to send a file. A file has to be under 4&nbsp;MB.</p></div>
+<div class="keys">
+<a class="key" href="/send/"><span><b>Yes, I have a key</b> <i>Choose the file</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key h-no-key" href="/use/pricing/#get-a-key"><span><b>No, not yet</b> <i>We make each one by hand. See how to ask.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="safe" tabindex="-1" aria-labelledby="safe-q">
+<div class="say"><p class="step">Is it safe?</p>
+<h2 id="safe-q">We cannot read what you send.</h2>
+<p class="lead">Your browser locks it first. The key to a file is in the link, after the # sign, and a browser does not send that part to any server. A secret stays inside its picture. It is early, so mind the line at the top.</p></div>
+<div class="keys">
+<a class="key" href="#see"><span><b>What can you see?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#who"><span><b>Who can open it?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/learn/security/"><span><b>Read all about security</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="see" tabindex="-1" aria-labelledby="see-q">
+<div class="say"><p class="step">Is it safe?</p>
+<h2 id="see-q">Only the outside.</h2>
+<dl><dt>We see</dt><dd>The size, the time, how often it was fetched, and a scrambled form of your internet address. The kind of file, if you choose to say it.</dd><dt>We do not see</dt><dd>What is in the file, its name, the key, or who you sent the link to.</dd></dl></div>
+<div class="keys">
+<a class="key" href="#who"><span><b>Who can open it?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/learn/security/"><span><b>Read all about security</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="who" tabindex="-1" aria-labelledby="who-q">
+<div class="say"><p class="step">Is it safe?</p>
+<h2 id="who-q">Whoever has the whole link.</h2>
+<p class="lead">So send it to the right person. A file can end after 1, 7 or 30 days, or after one opening, or five.</p>
+<p class="lead">Changed your mind? Stop it from the device that sent it. A copy that somebody saved stays with them.</p></div>
+<div class="keys">
+<a class="key" href="#see"><span><b>What can you see?</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/learn/security/"><span><b>Read all about security</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="how" tabindex="-1" aria-labelledby="how-q">
+<div class="say"><p class="step">How does it work? 1 of 3</p>
+<h2 id="how-q">You pick it.</h2>
+<p class="lead">Choose a file, or type a secret. Nothing leaves yet.</p></div>
+<div class="keys">
+<a class="key" href="#how-2"><span><b>Next</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="how-2" tabindex="-1" aria-labelledby="how-2-q">
+<div class="say"><p class="step">How does it work? 2 of 3</p>
+<h2 id="how-2-q">Your browser locks it.</h2>
+<p class="lead">It is scrambled on your own device. Only then does a file go to our server, and its name is scrambled too. A secret goes into a picture, and you send that yourself.</p></div>
+<div class="keys">
+<a class="key" href="#how-3"><span><b>Next</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="how-3" tabindex="-1" aria-labelledby="how-3-q">
+<div class="say"><p class="step">How does it work? 3 of 3</p>
+<h2 id="how-3-q">You hand over the key.</h2>
+<p class="lead">For a file, send the link or show the code. For a secret, send the picture in any chat, and say the passphrase another way.</p></div>
+<div class="keys">
+<a class="key" href="#share"><span><b>Share a secret</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/learn/"><span><b>Read the long answer</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+<section class="s" id="more" tabindex="-1" aria-labelledby="more-q">
+<div class="say"><p class="step">More</p>
+<h2 id="more-q">Where to?</h2>
+<p class="light"><button type="button" data-theme-pick="day">Day</button><button type="button" data-theme-pick="night">Night</button></p></div>
+<div class="keys">
+<a class="key" href="/learn/security/"><span><b>Security</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/use/pricing/"><span><b>Prices</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/use/agents/"><span><b>Agents</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="/learn/"><span><b>How it works</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="https://github.com/SGit-AI/SGit-AI__Website__Send"><span><b>The code on GitHub</b></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+</div>
+</section>
+</main>
+<footer class="foot"><nav aria-label="Always here"><a class="back" href="#start">Start again</a><a class="n-safe" href="#safe">Is it safe?</a><a class="n-how" href="#how">How does it work?</a><a class="n-more" href="#more">More</a></nav></footer>
+<script type="module" src="/assets/app/home.js"></script>
+<script type="module" src="/assets/designs/2.js"></script>
+
+<aside class="d-legal" aria-label="About this site"><p>This is a beta: do not send confidential or illegal content. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. <a href="/designs/2/index.md">This page as markdown</a></p></aside>
+</body>
+</html>

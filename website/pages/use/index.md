@@ -7,6 +7,8 @@ description: The same transfer made three ways: from a page with the pinned API,
 
 Everything here talks to the same server with the same formats, so a file sent one way opens every other way, including on [the open page](/open/).
 
+Sending needs [an access key](/use/pricing/#get-a-key). The code still calls it a token: `accessToken`, `TOKEN` and `x-sgraph-access-token` are all your access key.
+
 ## From a page {#page}
 
 ```html
@@ -50,7 +52,7 @@ An agent that finishes a job and hands the result over once. Standard library pl
 import base64, json, os, struct, urllib.request
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-HOST, TOKEN = 'https://send.sgraph.ai', os.environ['SGRAPH_ACCESS_TOKEN']   # the token: an env var, a header, never a URL
+HOST, TOKEN = 'https://send.sgraph.ai', os.environ['SGRAPH_ACCESS_TOKEN']   # the access key: an env var, a header, never a URL
 
 def send_file(path, expires_ms=0, max_downloads=0):
     data = open(path, 'rb').read()
@@ -87,4 +89,4 @@ git clone https://github.com/SGit-AI/SGit-AI__Website__Send
 node SGit-AI__Website__Send/tools/serve.mjs 8000
 ```
 
-This site itself may not talk to your machine, so open the copy at `http://127.0.0.1:8000/`. There, in Settings, choose "a server on this machine" with the token `local-dev-token`. Every feature works, nothing leaves the machine, and it forgets everything when it stops. It is the same server the API's 43 tests run against.
+This site itself may not talk to your machine, so open the copy at `http://127.0.0.1:8000/`. There, in Settings, choose "a server on this machine" with the access key `local-dev-token`. Every feature works, nothing leaves the machine, and it forgets everything when it stops. It is the same server the API's 43 tests run against.

@@ -209,10 +209,10 @@
     "send-file",
     "end-and-stop",
     "vaults",
-    "open-free"
+    "open-free",
+    "agent-secrets"
    ],
    "coming": [
-    "agent-secrets",
     "real-secrets"
    ],
    "questions": [
@@ -222,7 +222,7 @@
     ],
     [
      "Can it pass a password or an API key?",
-     "Not yet. We are preparing an example, and our security review comes first."
+     "A made-up one, yes, as a trial: we have a page with the steps. A real one, not yet. Our security review comes first."
     ]
    ],
    "end": {
@@ -537,11 +537,10 @@
    "issue": 149
   },
   "agent-secrets": {
-   "title": "Two agents pass a secret",
-   "text": "An example of one agent giving a key to another, without pasting it.",
-   "see": null,
-   "entry": "agent-secrets",
-   "issue": 121
+   "title": "An agent passes a password",
+   "text": "As a picture, to a person or another agent, and without leaving it in its own log. No access key is needed.",
+   "see": "https://send.sgit.ai/use/agents/picture/",
+   "entry": "agent-secrets"
   },
   "secret-art": {
    "title": "Choose the drawing",

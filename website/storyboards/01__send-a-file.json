@@ -195,7 +195,7 @@
      "text": "send.sgit.ai/open/#…"
     }
    ],
-   "note": "Opening needs nothing: no token, no account. The key is the gate.",
+   "note": "Opening needs nothing: no access key, no account. The key is the gate.",
    "source": "open/index.html",
    "not_a_quote": true
   },

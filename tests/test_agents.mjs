@@ -226,7 +226,7 @@ describe('test agents', { concurrency: 3 }, () => {
     })
     test('a longer message gets no picture, and the page says how much fits', async () => {
         const v = await visitor(), { page } = v; await toSend(page, '#' + lamp.publicKey); await says(page, '#their-key-says', /Everybody/)
-        await lockSecret(page, 'w'.repeat(601)); await says(page, '#no-picture', /room for 600 letters, and this is longer. Send the link/); assert.equal(await page.locator('#make-picture').count(), 0)
+        await lockSecret(page, 'w'.repeat(601)); await says(page, '#no-picture', /room for 600 bytes, and this is longer. Send the link/); assert.equal(await page.locator('#make-picture').count(), 0)
         await toSend(page, '#' + lamp.publicKey); await says(page, '#their-key-says', /Everybody/); await lockSecret(page, 'w'.repeat(600)); await page.click('#make-picture'); await says(page, '.as-picture [role=status]', /We read it back/)
         await toSend(page); await lockSecret(page, 'x'); assert.equal(await page.locator('#make-picture').count(), 0, 'only for one person'); clean(v)
     })

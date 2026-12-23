@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
   "sections": [
     {
       "title": "Sending",
@@ -33,7 +33,7 @@
         },
         {
           "id": "secret-link",
-          "feature": "A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access token, and nothing goes to a server",
+          "feature": "A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access key, and nothing goes to a server",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet"
@@ -88,7 +88,7 @@
           "feature": "Transfers over 4 MB (presigned multipart)",
           "status": "proposed",
           "since": "",
-          "evidence": "the API refuses with ETOOLARGE; the server route exists"
+          "evidence": "the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277)"
         },
         {
           "feature": "Folder transfers, as send.sgraph.ai has them",
@@ -111,10 +111,16 @@
         },
         {
           "id": "agent-secrets",
-          "feature": "An example of one agent giving a key to another, without pasting it",
+          "feature": "The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log",
+          "status": "trial",
+          "since": "v0.1.15",
+          "evidence": "`/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes; no security review yet"
+        },
+        {
+          "feature": "A function in the API that makes and opens such a picture without a page",
           "status": "proposed",
           "since": "",
-          "evidence": "Issues__Send #121"
+          "evidence": "Issues__Send #267; today a script drives `/secret/`"
         }
       ]
     },
@@ -292,7 +298,7 @@
           "evidence": "its public key works as the recipient; the page takes only the backups that it made"
         },
         {
-          "feature": "The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import",
+          "feature": "The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/keys.js`"
@@ -349,7 +355,7 @@
       "title": "Settings and the code",
       "features": [
         {
-          "feature": "Choose the server (hosted, dev, local, custom); the access token per server; a health check",
+          "feature": "Choose the server (hosted, dev, local, custom); the access key per server; a health check",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/settings.js`",
@@ -390,7 +396,7 @@
         },
         {
           "id": "agent-files",
-          "feature": "A page written for agents: send with an access token in a header, open with no token, an example in Python",
+          "feature": "A page written for agents: send with an access key in a header, open without one, an example in Python",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`/use/agents/`"
@@ -462,14 +468,14 @@
       "title": "The commercial model",
       "features": [
         {
-          "feature": "Opening is free; sending needs a hand-issued, use-limited access token",
+          "feature": "Opening is free; sending a file needs a hand-made, use-limited access key",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "the server's gate; `/use/pricing/`",
           "id": "open-free"
         },
         {
-          "feature": "Self-service tokens, a usage meter on the page, vault hosting fees, organisations, a reading meter",
+          "feature": "Self-service access keys, a usage meter on the page, vault hosting fees, organisations, a reading meter",
           "status": "proposed",
           "since": "",
           "evidence": "`/use/pricing/`, each row marked"

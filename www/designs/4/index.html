@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en-GB" class="d d4">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo='; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design 4, Workbench, send.sgit.ai</title>
+<meta name="description" content="Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/designs/4/">
+<link rel="alternate" type="text/markdown" href="/designs/4/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Design 4, Workbench, send.sgit.ai">
+<meta property="og:description" content="Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.">
+<meta property="og:url" content="https://send.sgit.ai/designs/4/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Design 4, Workbench, send.sgit.ai">
+<meta name="twitter:description" content="Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/designs/bar.css">
+<link rel="stylesheet" href="/assets/designs/4.css">
+
+
+</head>
+<body data-page="/designs/4/">
+<a class="d-skip" href="#main">Skip to the page</a>
+<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" title="One thing">2<span> One thing</span></a><a href="/designs/3/" title="By post">3<span> By post</span></a><a href="/designs/4/" aria-current="page" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" title="The picture">5<span> The picture</span></a><a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="v0.1.15">v0.1.15</a></nav>
+<header class="w-top"><a class="w-brand" href="/designs/4/">send.sgit.ai</a>
+<nav class="w-nav" aria-label="Main pages"><a href="/learn/">How it works</a><a href="/learn/security/">Security</a><a href="/use/pricing/">Prices</a><a href="/use/agents/">Agents</a><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Code on GitHub</a></nav>
+<a class="w-jump" href="#index">All pages</a></header>
+<main id="main" tabindex="-1">
+<section class="w-intro">
+<div class="w-say"><h1>Your browser locks it. We store something that we cannot read.</h1>
+<p>Send a file, or a secret such as a password. It is locked on your own device, before it leaves. Type below, and look. <b>A beta, not reviewed by anybody outside: nothing confidential yet.</b></p></div>
+<ul class="w-ways" aria-label="What do you want to do?">
+<li class="w-first"><a href="/secret/#share" data-key="s" aria-keyshortcuts="s"><b>Share a secret</b><span>Free trial: made-up only<i>. No access key</i></span><kbd aria-hidden="true">S</kbd></a></li>
+<li><a href="/open/" data-key="o" aria-keyshortcuts="o"><b>Open what I got</b><span>Free, no account</span><kbd aria-hidden="true">O</kbd></a></li>
+<li><a href="/send/" data-key="f" aria-keyshortcuts="f"><b>Send a file</b><span>By invitation<i>, with an access key</i>. Under 4 MB</span><kbd aria-hidden="true">F</kbd></a></li>
+</ul>
+</section>
+
+<section class="w-bench" aria-labelledby="w-bench-h">
+<div class="w-title"><h2 id="w-bench-h">AES-256-GCM, in your browser</h2><p id="w-state">Recorded example</p></div>
+<div class="w-zones">
+<div class="w-zone w-here"><h3>On your device</h3>
+<label for="w-words">Type made-up words <kbd aria-hidden="true">T</kbd></label>
+<textarea id="w-words" data-key="t" aria-keyshortcuts="t" rows="2" maxlength="200" autocomplete="off" autocapitalize="off" spellcheck="false" readonly>The door code is 4071. See you on Friday.</textarea>
+<div class="w-keyrow"><h4>The key: 256 bits</h4><button class="w-btn w-js" id="w-new" type="button" data-key="k" aria-keyshortcuts="k">New key <kbd aria-hidden="true">K</kbd></button></div>
+<code class="w-key" id="w-key">4a8912e6 bf424fce 88d9034f 3338f003 e4bb9ae7 abb87c8d 558f7b46 acef1099</code>
+<p class="w-small">It stays on this side. For a file, the product puts it in the link, after the # sign.</p>
+</div>
+<div class="w-zone w-there"><h3>What our server would get</h3>
+<div class="w-dump" id="w-dump" role="region" aria-label="The locked bytes, in hexadecimal" tabindex="0">
+<div class="w-row"><span class="w-at">0000</span><span class="w-byte w-iv">5b</span><span class="w-byte w-iv">67</span><span class="w-byte w-iv">97</span><span class="w-byte w-iv">f6</span><span class="w-byte w-iv">76</span><span class="w-byte w-iv">33</span><span class="w-byte w-iv">d8</span><span class="w-byte w-iv">9f</span></div>
+<div class="w-row"><span class="w-at">0008</span><span class="w-byte w-iv">c6</span><span class="w-byte w-iv">ba</span><span class="w-byte w-iv">29</span><span class="w-byte w-iv">d3</span><span class="w-byte w-ct">6e</span><span class="w-byte w-ct">52</span><span class="w-byte w-ct">63</span><span class="w-byte w-ct">ac</span></div>
+<div class="w-row"><span class="w-at">0010</span><span class="w-byte w-ct">7a</span><span class="w-byte w-ct">21</span><span class="w-byte w-ct">b2</span><span class="w-byte w-ct">87</span><span class="w-byte w-ct">31</span><span class="w-byte w-ct">ec</span><span class="w-byte w-ct">95</span><span class="w-byte w-ct">16</span></div>
+<div class="w-row"><span class="w-at">0018</span><span class="w-byte w-ct">e7</span><span class="w-byte w-ct">72</span><span class="w-byte w-ct">4d</span><span class="w-byte w-ct">21</span><span class="w-byte w-ct">9d</span><span class="w-byte w-ct">bc</span><span class="w-byte w-ct">b7</span><span class="w-byte w-ct">9a</span></div>
+<div class="w-row"><span class="w-at">0020</span><span class="w-byte w-ct">8d</span><span class="w-byte w-ct">51</span><span class="w-byte w-ct">c7</span><span class="w-byte w-ct">ff</span><span class="w-byte w-ct">82</span><span class="w-byte w-ct">a6</span><span class="w-byte w-ct">64</span><span class="w-byte w-ct">e4</span></div>
+<div class="w-row"><span class="w-at">0028</span><span class="w-byte w-ct">20</span><span class="w-byte w-ct">71</span><span class="w-byte w-ct">76</span><span class="w-byte w-ct">eb</span><span class="w-byte w-ct">23</span><span class="w-byte w-ct">72</span><span class="w-byte w-ct">c3</span><span class="w-byte w-ct">8c</span></div>
+<div class="w-row"><span class="w-at">0030</span><span class="w-byte w-ct">12</span><span class="w-byte w-ct">f0</span><span class="w-byte w-ct">3a</span><span class="w-byte w-ct">ee</span><span class="w-byte w-ct">30</span><span class="w-byte w-tag">fe</span><span class="w-byte w-tag">f6</span><span class="w-byte w-tag">9d</span></div>
+<div class="w-row"><span class="w-at">0038</span><span class="w-byte w-tag">0b</span><span class="w-byte w-tag">0d</span><span class="w-byte w-tag">54</span><span class="w-byte w-tag">68</span><span class="w-byte w-tag">b0</span><span class="w-byte w-tag">38</span><span class="w-byte w-tag">f8</span><span class="w-byte w-tag">ec</span></div>
+<div class="w-row"><span class="w-at">0040</span><span class="w-byte w-tag">cc</span><span class="w-byte w-tag">1a</span><span class="w-byte w-tag">7b</span><span class="w-byte w-tag">f9</span><span class="w-byte w-tag">69</span></div>
+</div>
+<dl class="w-parts"><div><dt class="w-iv">IV, used once</dt><dd>12</dd></div><div><dt class="w-ct">Your words, locked</dt><dd id="w-n-words">41</dd></div><div><dt class="w-tag">Tag, shows damage</dt><dd>16</dd></div><div><dt>Bytes in all</dt><dd id="w-n-all">69</dd></div></dl>
+<div class="w-try"><p id="w-result" role="status">Opened again with this key: the same words.</p><button class="w-btn w-js" id="w-damage" type="button" aria-pressed="false" data-key="d" aria-keyshortcuts="d">Damage one byte <kbd aria-hidden="true">D</kbd></button></div>
+</div>
+</div>
+<div class="w-net">
+<dl><div><dt>Requests since this page loaded</dt><dd id="w-n-later">-</dd></div><div><dt>Files loaded with the page</dt><dd id="w-n-loaded">-</dd></div></dl>
+<p><b>This page made no request with your words.</b> See it for yourself: open the network tab of your browser (F12), empty it, and type. The count stays at 0 until you give this page a picture. Then it loads our own scripts that look at pictures. Nothing that you type is stored.</p>
+</div>
+<p class="w-honest"><b>This is a demonstration,</b> with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>. A secret as a picture does not go to a server of ours at all: it is locked inside the picture, and you send the picture yourself.</p>
+</section>
+
+<section class="w-got" id="got" aria-labelledby="w-got-h"><div><h2 id="w-got-h">Did somebody send you a picture with a secret?</h2><p>Drop it on this page, paste it, or choose it. Your browser looks at it, and nothing is sent. You got a link? <a href="/open/">Open what I got</a>.</p></div>
+<div class="w-pick"><button class="w-btn" type="button" id="choose" hidden>Choose a picture</button><input type="file" id="file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden></div>
+<div id="picture" role="status"></div></section>
+
+<div class="w-panels">
+<section class="w-wide" id="sees"><h2>What the server sees when you send a file</h2>
+<div class="w-tables"><table><thead><tr><th scope="col">It sees</th><th scope="col">In what form</th></tr></thead><tbody>
+<tr><th scope="row">Size</th><td>of the locked file: 28 bytes more than went in</td></tr>
+<tr><th scope="row">Time</th><td>when it was uploaded</td></tr>
+<tr><th scope="row">Downloads</th><td>how many</td></tr>
+<tr><th scope="row">Your internet address</th><td>a hash, salted daily</td></tr>
+<tr><th scope="row">Your access key</th><td>hashed, to decide if you may upload</td></tr>
+<tr><th scope="row">Kind of file</th><td>only if you choose to say it</td></tr>
+</tbody></table>
+<table><thead><tr><th scope="col">It does not see</th><th scope="col">Because</th></tr></thead><tbody>
+<tr><th scope="row">What is in the file</th><td>it is locked before it leaves</td></tr>
+<tr><th scope="row">The name of the file</th><td>it is locked together with the file</td></tr>
+<tr><th scope="row">The key that opens it</th><td>it is in the link, after the #, and a browser sends that part to no server</td></tr>
+<tr><th scope="row">Who gets the link</th><td>you send it yourself. Anybody with the whole link can open the file</td></tr>
+</tbody></table></div>
+<p>This site itself has no cookies and no advertising. It is on GitHub, which sees your internet address, as every host does. <a href="/learn/security/">Security</a> has the whole list.</p></section>
+
+<section id="missing"><h2>What is missing</h2>
+<ul class="w-list"><li>A review by somebody outside: not done.</li>
+<li>Files of 4 MB and more: not built.</li>
+<li>Access keys that you get by yourself: not built. We make each one by hand.</li>
+<li>A drop folder for your clients: not built.</li>
+<li>An API function for a secret as a picture: not built. Today a script drives the page.</li></ul>
+<p>If it is not on <a href="/about/reality/">the public list of what exists</a>, it does not exist.</p></section>
+
+<section id="policy"><h2>Check this page</h2>
+<ol class="w-list"><li>Look at its source. At the top is the policy that your browser holds it to.</li>
+<li>It starts with <code>default-src 'none'</code>, and it allows no <code>connect-src</code>.</li>
+<li>So open the console (F12) and try <code>fetch('/')</code>. Your browser refuses.</li>
+<li>Read <a href="/assets/designs/4.js">the script of this demonstration</a>. It is one short file.</li></ol></section>
+
+<section class="w-wide" id="release"><h2>The code that locks is pinned to one release</h2>
+<dl class="w-facts"><div><dt>Release</dt><dd>v0.1.3</dd></div><div><dt>Date</dt><dd>2026-12-22</dd></div><div><dt>Files</dt><dd>48</dd></div><div><dt>Bytes</dt><dd>387,666</dd></div></dl>
+<p>Each file has a SHA-256 in <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">the manifest</a>. Your browser compares, and refuses a changed file. That needs Chrome or Edge 127, Safari 18, Firefox 138, or newer. An older browser runs the code without this check.</p>
+<h3>Check one file yourself</h3>
+<pre tabindex="0" aria-label="A command that hashes the file with the encryption"><code>curl -s https://api.send.sgit.ai/v0.1.3/send/send-crypto.js | sha256sum</code></pre>
+<p>It should print this:</p>
+<pre tabindex="0" aria-label="The hash that it should print"><code>551f55494132e11216d32e51f4d1abecb760c42b5516389908cd5e333ba1487a</code></pre>
+<p>The same number is in <a href="https://github.com/SGit-AI/SGit-AI__Website__Send/blob/dev/tools/api-manifest.json">our copy of the manifest on GitHub</a>.</p></section>
+
+<section id="agents"><h2>Your agent can use it</h2>
+<p>An agent can send a result to a person, or to another agent. Nobody pastes it into a chat.</p>
+<ul class="w-links"><li><a href="/use/agents/" data-key="a" aria-keyshortcuts="a">Agents <kbd aria-hidden="true">A</kbd></a> What to send, and which key goes where.</li>
+<li><a href="/use/agents/picture/">A password as a picture</a> The steps, without a trace in its log. A trial.</li>
+<li><a href="/llms.txt">/llms.txt</a> Every page of this site as markdown.</li>
+<li><a href="/use/#python">The Python example</a> A transfer, sent and received.</li></ul></section>
+
+<section id="own"><h2>Run your own server</h2>
+<p>The code is open. This is the server that our tests use. It keeps all in memory, and forgets it when it stops.</p>
+<pre tabindex="0" aria-label="Two commands that start a server on your machine"><code>git clone https://github.com/SGit-AI/SGit-AI__Website__Send__API
+node SGit-AI__Website__Send__API/releases/v0.1.3/tests/server.mjs 8787 local-dev-token</code></pre>
+<p><a href="/use/#local">All the steps, with this site on your machine</a>. There is no bill from us: <a href="/use/pricing/">Prices</a>.</p></section>
+
+<section id="keys" tabindex="-1" data-key="?" aria-labelledby="w-keys-h"><h2 id="w-keys-h">One key for each thing</h2>
+<dl class="w-keys-list"><div><dt><kbd>T</kbd></dt><dd>Type your own words</dd></div><div><dt><kbd>Esc</kbd></dt><dd>Leave the box</dd></div><div><dt><kbd>K</kbd></dt><dd>Make a new key</dd></div><div><dt><kbd>D</kbd></dt><dd>Damage one byte, or repair it</dd></div><div><dt><kbd>S</kbd></dt><dd>Share a secret</dd></div><div><dt><kbd>O</kbd></dt><dd>Open what you got</dd></div><div><dt><kbd>F</kbd></dt><dd>Send a file</dd></div><div><dt><kbd>A</kbd></dt><dd>Go to the page for agents</dd></div><div><dt><kbd>?</kbd></dt><dd>Come to this list</dd></div></dl>
+<p>They do nothing while you type.</p>
+<button class="w-btn w-switch" type="button" role="switch" aria-checked="true" id="w-keys-on">Shortcuts</button>
+<p class="w-small">The switch is for this visit. We do not store it.</p></section>
+</div>
+</main>
+<footer class="w-foot" id="index"><nav aria-label="All pages"><a href="/learn/">How it works</a><a href="/learn/security/">Security</a><a href="/use/pricing/">Prices</a><a href="/use/agents/">Agents</a><a href="/for/">Who it is for</a><a href="/about/reality/">What exists</a><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Code on GitHub</a><a href="/designs/4/index.md">This page as markdown</a></nav>
+<div class="w-theme" role="group" aria-label="Theme"><button class="w-btn" type="button" data-theme-pick="day" aria-pressed="false">Day</button><button class="w-btn" type="button" data-theme-pick="night" aria-pressed="false">Night</button></div>
+<p>Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. Part of <a href="https://sgit.ai">sgit.ai</a>.</p></footer>
+<script type="module" src="/assets/app/home.js"></script>
+<script type="module" src="/assets/designs/4.js"></script>
+
+<aside class="d-legal" aria-label="About this site"><p>This is a beta: do not send confidential or illegal content. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. <a href="/designs/4/index.md">This page as markdown</a></p></aside>
+</body>
+</html>

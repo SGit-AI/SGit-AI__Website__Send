@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has the link, whoever knows a passphrase, or one person with their key. Your browser locks it first. A beta, and sending a file needs an access key.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -23,7 +23,7 @@ To send a file through our server you need an access key: [put it in Settings](/
 Without a key: Send a secret Use your own Google Drive
 
       Drop a file here, or click to choose
-      Under 4 MB. Several files, or a larger one, go into a vault.
+      Under 4 MB for each file. Several files go into a vault.
 
 Your secret
 

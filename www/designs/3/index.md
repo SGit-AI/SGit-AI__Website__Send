@@ -1,0 +1,156 @@
+# Design 3, By post
+
+> The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.
+
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+[Send](/designs/3/)
+The post office that cannot read your post
+
+[How it works](/learn/)[Security](/learn/security/)[Prices](/use/pricing/)[Agents](/use/agents/)[Code](https://github.com/SGit-AI/SGit-AI__Website__Send)[Contents](#contents)
+
+# You seal it.
+We carry it.
+*We cannot read it.*
+
+Your browser locks a file or a secret before it leaves you. What we store is something that we cannot read.
+
+[Share a secret](/secret/#share)[I got something](/open/)
+
+Sharing a secret is free, with no access key. It is a trial, for made-up secrets only.
+
+Card left at your door
+
+## Did somebody send you something?
+
+Open the link that you got. If it is a picture with a secret in it, choose it here, or drop it on this page.
+
+Choose a picture
+
+## Declaration
+
+**This is a beta.** Put nothing confidential in it yet. Nobody outside the project has reviewed it.
+
+## Three counters, *one post office*
+
+### 1 Secrets
+
+Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
+
+[Share a secret](/secret/#share) Free. A trial, for made-up secrets.
+
+### 2 Files
+
+A file goes as a sealed parcel, under 4 MB. You need an access key, by invitation for now.
+
+[Send a file](/send/) [How to get an access key](/use/pricing/#get-a-key)
+
+### 3 Collection
+
+Somebody sent you a file or a secret. Opening is free, and needs no account.
+
+[I got something](/open/)
+
+## The journey of one envelope
+
+If you know how a letter works, you know how Send works. There is one difference. Here the envelope has a key, and the post office never gets it.
+
+Hello Maren,
+
+The door code is 4071.
+
+The spare key is with the neighbour.
+
+See you on Friday.
+
+### 1 You write it
+
+Type a secret, or choose a file. Nothing leaves you yet. *(This letter is made up.)*
+
+### 2 You seal it
+
+Your browser scrambles the file and its name, on your own device. Only then does the envelope go to the post office.
+
+The key does not go with it. It stays in the link that you get, and that you give to your friend.
+
+### 3 The post office carries it, and cannot read it
+
+A postman sees the outside of an envelope. So do we. Here is what we can see, and what we cannot. Read the page about [Security](/learn/security/) for the rest.
+
+#### The outside: we can see this
+
+- The size, as a postman feels the weight.
+- The time, and how often it was fetched.
+- A scrambled form of your internet address.
+- The kind of file, if you choose to say it.
+
+#### The inside: we cannot see this
+
+0331 30f5 8f55 398d 184d 48bd a2b7 bb5c 78a4 0eaa 96b0 5e22 f13d 71fa 6c04 dd12 c828 9941 bec2 01f5 680a b0fe 4821 89ec
+
+The same letter to Maren, as our server gets it.
+
+- What is in the file, or its name.
+- The key that opens it.
+- Who you sent the link to. The address stays empty.
+
+A secret does not even pass through here. It is locked inside its picture, and you send the picture yourself.
+
+### 4 Your friend opens it
+
+They open the link, or scan the code. Their own browser unlocks the envelope, and there is your letter.
+
+They pay nothing, and they need no account. Anybody who has the whole link can open it, so give it to the right person.
+
+## Postage
+
+To open anythingfree
+
+A secret, as a picturefree
+
+A file, under 4 MBaccess key
+
+Your own post officefree
+
+The last line is a real one. The code is open: run the server yourself, and there is no bill from us. The full list is under [Prices](/use/pricing/).
+
+## Letters to the post office
+
+We made up the letters. The answers are true.
+
+### Can you read what I send?
+
+No. The key is in the link, after the # sign, and a browser does not send that part to any server. We hold a sealed envelope and nothing to open it with.
+
+### I lost the link. Can you find it for me?
+
+We are sorry, but no. We never had the key. If you sent the file, look under Keys in the same browser.
+
+### Must my friend sign up for something?
+
+No. Your friend opens the link, and that is all.
+
+### How much fits in an envelope?
+
+Each file has to be under 4 MB, for now. Several files go into a vault.
+
+### May my AI agent use the post too?
+
+Yes. It can send a file to you, or to another agent, and nobody pastes it into a chat. There is a page for [Agents](/use/agents/).
+
+*P.S.* The best way to understand a post office is to post something small. [Share a secret](/secret/#share)
+
+## Contents
+
+- [How it works](/learn/)the longer explanation
+- [Security](/learn/security/)what is locked, and how
+- [Prices](/use/pricing/)and how to get an access key
+- [Agents](/use/agents/)for software that sends
+- [Code](https://github.com/SGit-AI/SGit-AI__Website__Send)open, on GitHub
+- [What works today](/about/reality/)and what is not built
+
+No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does.
+
+By daylightBy lamplight

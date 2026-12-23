@@ -57,4 +57,4 @@ async function drawCards() {
     document.querySelector('.h-cards').dataset.drawn = 'yes'
 }
 const near = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) { near.disconnect(); drawCards().catch(() => {}) } }, { rootMargin: '800px' })
-near.observe(document.querySelector('.h-cards'))
+if (document.querySelector('.h-cards')) near.observe(document.querySelector('.h-cards'))      // the other designs may have no cards

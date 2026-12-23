@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.1.14 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.1.15 · generated from the same data as the page, so the two cannot drift.*
 
 # An agent hands over
 
@@ -25,12 +25,12 @@ Source: use/agents/index.md
 Note: A session agent at the end of a job, with a result and nobody to hand it to.
 Source: use/agents/index.md
 
-## 3. The token from the environment, in a header
+## 3. The access key from the environment, in a header
 - **Pip** (point, determined): "From the environment. Into a header. Nowhere else."
 - prop: key, SGRAPH_ACCESS_TOKEN
 - prop: board, x-sgraph-access-token: **** / never a URL, never a log
 
-Note: The access token authorises the upload and must not land in a query string or a transcript.
+Note: The access key authorises the upload and must not land in a query string or a transcript.
 Source: use/agents/index.md
 
 ## 4. One transfer, time-bound

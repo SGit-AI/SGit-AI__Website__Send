@@ -74,7 +74,7 @@
   {
    "kind": "scene",
    "setting": "none",
-   "caption": "The token from the environment, in a header",
+   "caption": "The access key from the environment, in a header",
    "cast": [
     {
      "who": "pip",
@@ -104,7 +104,7 @@
      ]
     }
    ],
-   "note": "The access token authorises the upload and must not land in a query string or a transcript.",
+   "note": "The access key authorises the upload and must not land in a query string or a transcript.",
    "source": "use/agents/index.md",
    "not_a_quote": true
   },

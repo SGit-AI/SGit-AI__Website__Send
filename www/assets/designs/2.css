@@ -1,0 +1,115 @@
+/* 2.css: design 2, One thing. A ticket machine: one question, and answers as large as the screen allows. Every step is a
+   section that :target shows, so it works with no script, and the Back button of the browser goes one step back.
+   One accent colour. It always means: this is the key that most people press. */
+html.d2 { --go: #ffce00; --on-go: #111111; --ground: #ffffff; --ink: #111111; --soft: #4a4a4a; --line: #111111; --thick: 3px; --pad: clamp(18px, 4vw, 72px);
+    background: var(--ground); color: var(--ink); font: 400 1.125rem/1.4 "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; -webkit-text-size-adjust: 100%; }
+html.d2[data-theme="night"] { --ground: #111111; --ink: #f6f6f2; --soft: #bdbdb6; --line: #74746d; }
+.d2 *, .d2 *::before { box-sizing: border-box; }
+.d2 [hidden] { display: none !important; }
+.d2 body { display: flex; flex-direction: column; margin: 0; min-height: 100vh; min-height: 100dvh; }
+.d2 .defs { position: absolute; }
+.d2 h1, .d2 h2, .d2 p, .d2 dl, .d2 dd { margin: 0; }
+.d2 a { color: inherit; }
+.d2 :focus-visible { outline: 4px solid currentColor; outline-offset: 3px; }
+.d2 main:focus, .d2 .s:focus { outline: 0; }
+
+/* the top: the name, and the one warning */
+.d2 .top { align-items: center; border-bottom: var(--thick) solid var(--line); display: flex; gap: 4px 20px; padding: 4px var(--pad); }
+.d2 .top p { font-size: .875rem; line-height: 1.25; margin-left: auto; padding: 5px 0; }
+.d2 .name { align-items: center; display: inline-flex; flex: none; font-size: 1.5rem; font-weight: 700; letter-spacing: -.03em; min-height: 44px; min-width: 44px; text-decoration: none; }
+
+/* one screen */
+.d2 main { display: flex; flex: 1 0 auto; flex-direction: column; }
+.d2 .s { display: flex; flex: 1 0 auto; flex-direction: column; scroll-margin-top: 100vh; }
+.d2 .say { display: flex; flex: 1 0 auto; flex-direction: column; gap: .75rem; justify-content: center; padding: 20px var(--pad); }
+.d2 h1, .d2 h2 { font-size: clamp(2.5rem, 13vw, 4.5rem); font-weight: 700; letter-spacing: -.045em; line-height: .96; overflow-wrap: break-word; text-wrap: balance; }
+.d2 .say > .lead { max-width: 34em; }
+.d2 #start .lead { order: -1; }
+.d2 .step { font-weight: 700; }
+.d2 dl { display: grid; gap: 4px; max-width: 34em; }
+.d2 dt { font-weight: 700; } .d2 dd + dt { margin-top: 10px; }
+
+/* the keys */
+.d2 .keys { display: flex; flex: 1 0 auto; flex-direction: column; }
+.d2 .key { align-items: center; background: var(--ground); border: 0; border-top: var(--thick) solid var(--line); border-radius: 0; color: var(--ink); cursor: pointer; display: flex; flex: 1 0 auto; font: inherit; gap: 16px; justify-content: space-between; min-height: 6.6rem; padding: 14px var(--pad); text-align: left; text-decoration: none; width: 100%; }
+.d2 .key b { display: block; font-size: clamp(1.75rem, 8vw, 3rem); font-weight: 700; letter-spacing: -.035em; line-height: 1.02; }
+.d2 .key i { display: block; font-size: 1rem; font-style: normal; line-height: 1.3; margin-top: 5px; }
+.d2 .key > span { min-width: 0; overflow-wrap: anywhere; }
+.d2 .key svg { flex: none; height: clamp(28px, 8vw, 40px); width: clamp(28px, 8vw, 40px); }
+.d2 .key:first-child { background: var(--go); color: var(--on-go); }
+.d2 #more .key, .d2 #safe .key { min-height: 4.4rem; }
+.d2 .key:focus-visible { outline-offset: -10px; }
+.d2 .key:active { background: var(--ink); color: var(--ground); }
+@media (hover: hover) { .d2 .key:hover { background: var(--ink); color: var(--ground); } }
+@media (hover: none) { .d2 .wide { display: none; } }
+
+/* the picture that somebody got */
+.d2 #picture:empty { display: none; }
+.d2 #picture { display: flex; flex: 1 0 auto; flex-direction: column; }
+.d2 #picture > p:first-child { align-content: center; flex: 1 0 auto; font-size: 1.375rem; line-height: 1.35; padding: 28px var(--pad); }
+.d2 .row-actions { display: flex; flex-direction: column; }
+.d2 .btn { background: var(--go); border: 0; border-top: var(--thick) solid var(--line); border-radius: 0; color: var(--on-go); cursor: pointer; font: 700 clamp(1.5rem, 6.5vw, 2.5rem)/1.05 "Helvetica Neue", Helvetica, Arial, "Liberation Sans", sans-serif; letter-spacing: -.03em; min-height: 6.6rem; padding: 14px var(--pad); text-align: left; }
+.d2 .btn.secondary { background: var(--ground); color: var(--ink); }
+.d2 .btn:hover { background: var(--ink); color: var(--ground); }
+.d2 .btn:focus-visible { outline-offset: -10px; }
+.d2.h-dropping main { outline: 12px solid var(--go); outline-offset: -12px; }
+
+/* day and night */
+.d2 .light { display: flex; gap: 0; }
+html.d2:not([data-theme]) .light { display: none; }
+.d2 .light button { background: none; border: var(--thick) solid var(--line); color: var(--ink); cursor: pointer; font: inherit; font-weight: 700; min-height: 48px; min-width: 92px; padding: 0 18px; }
+.d2 .light button + button { border-left: 0; }
+.d2 .light button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
+
+/* the row at the foot: always the same places */
+.d2 .foot { border-top: var(--thick) solid var(--line); }
+.d2 .foot nav { display: flex; flex-wrap: wrap; }
+.d2 .foot a { align-items: center; display: flex; flex: 1 1 4.2rem; font-size: .9375rem; font-weight: 700; justify-content: center; line-height: 1.15; min-height: 64px; min-width: min-content; padding: 8px 10px; text-align: center; text-decoration: none; }
+.d2 .foot .n-how { flex-basis: 6.6rem; }
+.d2 .foot a + a { border-left: var(--thick) solid var(--line); }
+.d2 .foot a:focus-visible { outline-offset: -7px; }
+@media (hover: hover) { .d2 .foot a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 5px; } }
+
+/* One at a time. A browser that does not know :has() shows all the questions, one under the other. */
+@supports selector(:has(a)) {
+    .d2 .s:not(#start):not(:target) { display: none; }
+    .d2 main:has(.s:target:not(#start)) #start { clip-path: inset(50%); flex: none; height: 1px; overflow: hidden; position: absolute; width: 1px; }
+    .d2 main:has(.s:target:not(#start)) #start :is(.lead, .keys) { display: none; }
+    .d2 body:not(:has(.s:target:not(#start))) .back { display: none; }
+    .d2 body:not(:has(.s:target:not(#start))) .back + a { border-left: 0; }
+    .d2 #got:has(#picture:not(:empty)) :is(.say, .keys) { display: none; }
+    .d2 body:has(:is(#safe, #see, #who):target) .n-safe, .d2 body:has(:is(#how, #how-2, #how-3):target) .n-how, .d2 body:has(#more:target) .n-more { background: var(--ink); color: var(--ground); }
+}
+
+/* The next step opens out of the key that was pressed: the first, the second or the third of three, or the row at the foot. */
+@media (prefers-reduced-motion: no-preference) {
+    .d2 .s:target > .keys { animation: d2-open .26s cubic-bezier(.2, .8, .2, 1); }
+    .d2 #share { --t: 0%; --b: 67%; } .d2 #got { --t: 33%; --b: 33%; } .d2 #file-key { --t: 67%; --b: 0%; }
+    @keyframes d2-open { from { clip-path: inset(var(--t, 92%) 0 var(--b, 0%) 0); } to { clip-path: inset(0); } }
+}
+
+/* A computer: the machine has a display on the left, and its keys on the right, over the whole height. */
+@media (min-width: 900px) {
+    .d2 .top { min-height: 60px; } .d2 .top p { font-size: 1rem; }
+    .d2 .s { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .d2 .say { gap: 1.5rem; justify-content: flex-end; padding-block: clamp(28px, 4vw, 64px); }
+    .d2 h1, .d2 h2 { font-size: clamp(3.5rem, 7.4vw, 9rem); line-height: .92; margin-left: -.05em; }
+    .d2 .say > .lead, .d2 dl { font-size: clamp(1.125rem, 1.55vw, 1.625rem); max-width: 27em; }
+    .d2 #start .lead { margin-bottom: auto; }
+    .d2 .step { font-size: clamp(1.125rem, 1.55vw, 1.625rem); margin-bottom: auto; }
+    .d2 .keys { border-left: var(--thick) solid var(--line); }
+    .d2 .key { min-height: 8rem; padding: 20px clamp(24px, 3vw, 56px); }
+    .d2 .key:first-child { border-top: 0; }
+    .d2 .key b { font-size: clamp(2.25rem, 3.9vw, 4.75rem); }
+    .d2 .key i { font-size: clamp(1rem, 1.3vw, 1.375rem); margin-top: 10px; }
+    .d2 .key svg { height: clamp(40px, 4vw, 72px); width: clamp(40px, 4vw, 72px); }
+    .d2 #more .key { min-height: 5rem; } .d2 #more .key b { font-size: clamp(2rem, 2.9vw, 3.5rem); }
+    .d2 #picture { display: grid; grid-column: 1 / -1; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .d2 #picture > p:first-child { align-content: end; font-size: clamp(1.5rem, 2.2vw, 2.25rem); line-height: 1.25; padding-block: clamp(28px, 4vw, 64px); }
+    .d2 .row-actions { border-left: var(--thick) solid var(--line); }
+    .d2 .btn { flex: 1 0 auto; font-size: clamp(2rem, 3.2vw, 4rem); padding-inline: clamp(24px, 3vw, 56px); } .d2 .btn:first-child { border-top: 0; }
+    .d2 .foot a, .d2 .foot .n-how { flex: 0 0 auto; font-size: 1.125rem; min-height: 72px; padding: 0 clamp(24px, 3vw, 56px); }
+    .d2 .foot a:first-child, .d2 .foot a:last-child { padding-inline: var(--pad); }
+    .d2 body:not(:has(.s:target:not(#start))) .n-safe { padding-left: var(--pad); }
+    .d2 .foot .n-more { margin-left: auto; }
+}

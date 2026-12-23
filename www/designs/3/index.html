@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en-GB" class="d d3">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo='; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design 3, By post, send.sgit.ai</title>
+<meta name="description" content="The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/designs/3/">
+<link rel="alternate" type="text/markdown" href="/designs/3/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Design 3, By post, send.sgit.ai">
+<meta property="og:description" content="The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.">
+<meta property="og:url" content="https://send.sgit.ai/designs/3/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Design 3, By post, send.sgit.ai">
+<meta name="twitter:description" content="The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/designs/bar.css">
+<link rel="stylesheet" href="/assets/designs/3.css">
+
+
+</head>
+<body data-page="/designs/3/">
+<a class="d-skip" href="#main">Skip to the page</a>
+<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" title="One thing">2<span> One thing</span></a><a href="/designs/3/" aria-current="page" title="By post">3<span> By post</span></a><a href="/designs/4/" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" title="The picture">5<span> The picture</span></a><a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="v0.1.15">v0.1.15</a></nav>
+<svg class="defs" aria-hidden="true" width="0" height="0"><defs>
+<pattern id="air" width="72" height="24" patternUnits="userSpaceOnUse" patternTransform="skewX(-35)"><path class="f-red" d="M0 0h22v24H0z"/><path class="f-blue" d="M36 0h22v24H36z"/></pattern>
+<path id="ring" d="M0 47a47 47 0 1 1 .1 0"/>
+<clipPath id="card1"><path d="M8 8h144v70H8z"/></clipPath>
+<g id="front"><path class="f-sheet s-ink" d="M0 0h640v400H0z"/><path fill="url(#air)" fill-rule="evenodd" d="M2 2h636v396H2zM18 18v364h604V18z"/></g>
+<g id="back"><path class="f-sheet s-ink" d="M0 0h640v400H0z"/><path fill="url(#air)" d="M2 382h636v16H2z"/><path class="line" d="M0 400l262-196M640 400L378 204"/></g>
+<g id="keyhole"><circle r="15"/><path d="M-6 8h12l7 34h-26z"/></g>
+<g id="stamp"><path class="f-blue" d="M0 0h124v150H0z"/><path class="perf" d="M0 0h124v150H0z"/><path class="s-print" d="M12 12h100v126H12z"/><g class="s-print fine"><circle cx="62" cy="62" r="28"/><circle cx="62" cy="62" r="33"/><circle cx="62" cy="62" r="38"/><circle cx="62" cy="62" r="43"/></g><use href="#keyhole" class="f-print" x="62" y="52"/><text class="t-print" x="62" y="129" text-anchor="middle" font-size="19" textLength="72">SEND</text></g>
+<g id="mark" class="s-mark"><circle r="66"/><circle r="40"/><path d="M70-30c20-14 34 14 54 0s34 14 54 0 34 14 54 0M74-10c20-14 34 14 54 0s34 14 54 0 34 14 54 0M74 10c20-14 34 14 54 0s34 14 54 0 34 14 54 0M70 30c20-14 34 14 54 0s34 14 54 0 34 14 54 0"/><text font-size="15"><textPath href="#ring" textLength="286">SEALED IN YOUR BROWSER ✶</textPath></text><text y="6" font-size="16" text-anchor="middle" textLength="62">UNREAD</text></g>
+<g id="wax"><path class="f-wax" d="M-4-52c16-6 30 4 40 14s22 20 20 38-10 22-16 34-20 20-36 18-30 2-42-10-20-24-18-42 6-24 18-34 20-13 34-18z"/><circle class="s-seal" r="35"/><use href="#keyhole" class="f-seal" y="-12"/></g>
+</defs></svg>
+
+<div class="sheet">
+<div class="air"></div>
+<header class="top"><a class="name" href="/designs/3/">Send</a><p>The post office that cannot read your post</p>
+<nav aria-label="Site"><a href="/learn/">How it works</a><a href="/learn/security/">Security</a><a href="/use/pricing/">Prices</a><a href="/use/agents/">Agents</a><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Code</a></nav><a class="toc" href="#contents">Contents</a></header>
+
+<main id="main" tabindex="-1">
+<section class="hero">
+<div class="hero__w"><h1>You seal it. <br>We carry it. <br><em>We cannot read&nbsp;it.</em></h1>
+<p class="lead">Your browser locks a file or a secret before it leaves you. What we store is something that we cannot read.</p>
+<p class="ways"><a class="btn" href="/secret/#share">Share a secret</a><a class="btn secondary" href="/open/">I got something</a></p>
+<p class="small">Sharing a secret is free, with no access key. It is a trial, for made-up secrets only.</p></div>
+<svg class="hero__e" viewBox="0 0 700 480" role="img" aria-label="A drawing: an airmail envelope with a stamp. Its postmark says: sealed in your browser, unread."><g transform="translate(12 60) rotate(-5 320 200)"><path class="f-shade" d="M14 16h640v400H14z"/><use href="#front"/><path class="s-blue" d="M44 48h126v46H44z"/><text class="t-blue" x="107" y="68" font-size="15" text-anchor="middle" textLength="98">BY SEND</text><text class="t-blue it" x="107" y="86" font-size="14" text-anchor="middle" textLength="104">sealed, not read</text><use href="#stamp" x="478" y="38"/><g class="thump"><use href="#mark" x="372" y="112"/></g><g class="hand"><text x="196" y="248" font-size="35">To the person</text><text x="230" y="294" font-size="35">that you choose</text></g><path class="s-rule" d="M190 258h330M190 304h330M190 350h210"/></g></svg>
+<div class="got" id="got"><p class="got__no" aria-hidden="true">Card left at your door</p><h2>Did somebody send you something?</h2>
+<p>Open the link that you got. If it is a picture with a secret in it, choose it here<span class="wide">, or drop it on this page</span>.</p>
+<p class="ways"><button class="btn secondary" type="button" id="choose" hidden>Choose a picture</button><input type="file" id="file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden></p>
+<div id="picture" role="status"></div></div>
+<div class="label"><h2>Declaration</h2><p><b>This is a beta.</b> Put nothing confidential in it yet. Nobody outside the project has reviewed it.</p></div>
+</section>
+
+<section class="hall" aria-labelledby="hall"><h2 id="hall">Three counters, <i>one post office</i></h2>
+<div class="counters">
+<div class="c1"><svg viewBox="0 0 440 214" aria-hidden="true"><path class="f-band" d="M36 206V74q0-52 52-52h264q52 0 52 52v132z"/><path class="s-brass" d="M36 206V74q0-52 52-52h264q52 0 52 52v132M36 88h368M88 22v66M132 22v66M176 22v66M220 22v66M264 22v66M308 22v66M352 22v66"/><g transform="translate(128 78) rotate(-4)"><path class="f-sheet s-ink" d="M0 0h160v122H0z"/><path class="f-blue" d="M8 8h144v70H8z"/><g clip-path="url(#card1)"><circle class="f-manila" cx="80" cy="44" r="22"/><path class="ring" d="M44 56c-22 14 60-6 74-26s-20-6-20-6"/></g><path class="f-red" d="M8 86h8v8h-8zM32 86h8v8h-8zM56 94h8v8h-8zM80 86h8v8h-8zM112 94h8v8h-8zM136 86h8v8h-8zM24 102h8v8h-8zM96 102h8v8h-8z"/><path class="f-blue" d="M16 94h8v8h-8zM40 94h8v8h-8zM64 86h8v8h-8zM88 94h8v8h-8zM104 86h8v8h-8zM128 94h8v8h-8zM48 102h8v8h-8zM120 102h8v8h-8zM144 102h8v8h-8z"/><path class="f-manila" d="M24 86h8v8h-8zM48 86h8v8h-8zM72 94h8v8h-8zM96 86h8v8h-8zM120 86h8v8h-8zM8 102h8v8h-8zM72 102h8v8h-8zM136 94h8v8h-8z"/></g><g transform="translate(330 134)"><path class="f-red" d="M-26 56h52v14h-52zM-9 22h18l5 34h-28z"/><circle class="f-red" cy="10" r="16"/></g><path class="f-ink" d="M0 204h440v10H0z"/></svg>
+<h3><span class="sign">1</span> Secrets</h3><p>Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.</p><p class="go"><a href="/secret/#share">Share a secret</a> <span>Free. A trial, for made-up secrets.</span></p></div>
+<div class="c2"><svg viewBox="0 0 260 214" aria-hidden="true"><path class="f-band" d="M30 206V22h200v184z"/><path class="f-manila" d="M30 22h200v80H30z"/><path class="line" d="M30 38h200M30 54h200M30 70h200M30 86h200M30 102h200M130 102v14"/><circle class="line" cx="130" cy="121" r="5"/><path class="s-brass" d="M30 206V22h200v184"/><g transform="translate(66 138)"><path class="f-parcel s-ink" d="M0 0h128v66H0z"/><path class="s-string" d="M44 0v66M0 30h128M44 30c-26-24-26 10 0 0s28-20 0 0l-12 18M44 30l14 16"/><path class="f-sheet s-ink" d="M70 38h46v18H70z"/></g><path class="f-ink" d="M0 204h260v10H0z"/></svg>
+<h3><span class="sign">2</span> Files</h3><p>A file goes as a sealed parcel, under 4&nbsp;MB. You need an access key<span class="h-no-key">, by invitation for now</span>.</p><p class="go"><a href="/send/">Send a file</a> <a class="h-no-key" href="/use/pricing/#get-a-key">How to get an access key</a></p></div>
+<div class="c3"><svg viewBox="0 0 260 214" aria-hidden="true"><path class="f-manila" d="M30 22h200v184H30z"/><path class="f-band" d="M38 30h54v50H38zM103 30h54v50h-54zM168 30h54v50h-54zM38 90h54v50H38zM103 90h54v50h-54zM168 90h54v50h-54zM38 150h54v50H38zM103 150h54v50h-54zM168 150h54v50h-54z"/><path class="f-sheet" d="M46 72h40v8H46zM43 62h40v7H43zM174 132h40v8h-40zM46 192h38v8H46zM172 192h42v8h-42zM176 182h40v7h-40z"/><g transform="translate(96 70) rotate(-9) scale(.17)"><use href="#front"/><use href="#stamp" x="470" y="40"/></g><path class="f-ink" d="M0 204h260v10H0z"/></svg>
+<h3><span class="sign">3</span> Collection</h3><p>Somebody sent you a file or a secret. Opening is free, and needs no account.</p><p class="go"><a href="/open/">I got something</a></p></div>
+</div></section>
+
+<section class="trip" aria-labelledby="trip"><div class="trip__h"><h2 id="trip">The journey of one envelope</h2><p>If you know how a letter works, you know how Send works. There is one difference. Here the envelope has a key, and the post office never gets it.</p></div>
+
+<div class="leg leg1"><div class="paper"><p>Hello Maren,</p><p>The door code is 4071.</p><p>The spare key is with the neighbour.</p><p>See you on Friday.</p></div>
+<div class="leg__w"><h3><span>1</span> You write it</h3><p>Type a secret, or choose a file. Nothing leaves you yet. <i>(This letter is made up.)</i></p></div></div>
+<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M26 0C26 70 74 30 74 100"/></svg>
+
+<div class="leg leg2"><svg viewBox="-10 -10 670 440" role="img" aria-label="A drawing: the back of the envelope, closed with a red wax seal."><path class="f-shade" d="M14 16h640v400H14z"/><use href="#back"/><path class="f-flap s-ink" d="M0 0h640L334 236q-14 10-28 0z"/><use href="#wax" x="320" y="226"/></svg>
+<div class="leg__w"><h3><span>2</span> You seal it</h3><p>Your browser scrambles the file and its name, on your own device. Only then does the envelope go to the post office.</p><p>The key does not go with it. It stays in the link that you get, and that you give to your friend.</p></div></div>
+<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M74 0C74 60 50 40 50 100"/></svg>
+
+<div class="post"><div class="post__h"><h3><span>3</span> The post office carries it, and cannot read it</h3><p>A postman sees the outside of an envelope. So do we. Here is what we can see, and what we cannot. Read the page about <a href="/learn/security/">Security</a> for the rest.</p></div>
+<div class="spread"><div class="page"><h4>The outside: we can see this</h4>
+<svg viewBox="-8 -8 670 436" role="img" aria-label="A drawing: the front of the envelope, with the letters a to d beside the things that we can see. The lines for the address are empty."><use href="#front"/><use href="#stamp" x="478" y="38"/><use href="#mark" x="372" y="112"/><path class="s-pen" d="M46 60q8-14 14 0t14 0 14 0 14 0 14 0 14 0M46 84q8-14 14 0t14 0 14 0 14 0"/><path class="s-rule" d="M190 240h330M190 286h330M190 332h210"/><path class="s-ink" d="M46 330h30v30H46z"/><g class="keys"><circle cx="580" cy="332" r="25"/><circle cx="268" cy="112" r="25"/><circle cx="176" cy="66" r="25"/><circle cx="110" cy="345" r="25"/><text x="580" y="343">a</text><text x="268" y="123">b</text><text x="176" y="77">c</text><text x="110" y="356">d</text></g></svg>
+<ol type="a"><li>The size, as a postman feels the weight.</li><li>The time, and how often it was fetched.</li><li>A scrambled form of your internet address.</li><li>The kind of file, if you choose to say it.</li></ol></div>
+<div class="page"><h4>The inside: we cannot see this</h4>
+<div class="paper paper--x"><p aria-hidden="true">0331 30f5 8f55 398d 184d 48bd a2b7 bb5c 78a4 0eaa 96b0 5e22 f13d 71fa 6c04 dd12 c828 9941 bec2 01f5 680a b0fe 4821 89ec</p><p class="cap">The same letter to Maren, as our server gets it.</p></div>
+<ul><li>What is in the file, or its name.</li><li>The key that opens it.</li><li>Who you sent the link to. The address stays empty.</li></ul></div></div>
+<p class="aside">A secret does not even pass through here. It is locked inside its picture, and you send the picture yourself.</p></div>
+<svg class="route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="M50 0C50 60 30 40 30 100"/></svg>
+
+<div class="leg leg4"><svg viewBox="-10 -200 670 630" role="img" aria-label="A drawing: the envelope is open, and the letter comes out of it. It says: Hello Maren."><path class="f-shade" d="M14 16h640v400H14z"/><path class="f-flap s-ink" d="M0 0h640L334-176q-14-10-28 0z"/><path class="f-flap s-ink" d="M0 0h640v400H0z"/><g transform="rotate(2 320 100)"><path class="f-sheet s-ink" d="M60-120h520v400H60z"/><text class="hand" x="100" y="-50" font-size="38">Hello Maren,</text><path class="s-rule" d="M100-38h440M100 10h440M100 58h440M100 106h440"/><text class="hand" x="100" y="-2" font-size="38">The door code is 4071.</text></g><path class="f-sheet s-ink" d="M0 0l262 204q58 40 116 0L640 0v400H0z"/><path fill="url(#air)" d="M2 382h636v16H2z"/><path class="line" d="M0 400l262-196M640 400L378 204"/></svg>
+<div class="leg__w"><h3><span>4</span> Your friend opens it</h3><p>They open the link, or scan the code. Their own browser unlocks the envelope, and there is your letter.</p><p>They pay nothing, and they need no account. Anybody who has the whole link can open it, so give it to the right person.</p></div></div>
+</section>
+
+<section class="desk2"><div class="rates"><h2>Postage</h2><dl><div><dt>To open anything</dt><dd>free</dd></div><div><dt>A secret, as a picture</dt><dd>free</dd></div><div><dt>A file, under 4 MB</dt><dd>access key</dd></div><div><dt>Your own post office</dt><dd>free</dd></div></dl><p>The last line is a real one. The code is open: run the server yourself, and there is no bill from us. The full list is under <a href="/use/pricing/">Prices</a>.</p></div>
+
+<div class="letters"><div class="letters__h"><h2>Letters to the post office</h2><p>We made up the letters. The answers are true.</p></div>
+<article><h3>Can you read what I send?</h3><p>No. The key is in the link, after the # sign, and a browser does not send that part to any server. We hold a sealed envelope and nothing to open it with.</p></article>
+<article><h3>I lost the link. Can you find it for me?</h3><p>We are sorry, but no. We never had the key. If you sent the file, look under Keys in the same browser.</p></article>
+<article><h3>Must my friend sign up for something?</h3><p>No. Your friend opens the link, and that is all.</p></article>
+<article><h3>How much fits in an envelope?</h3><p>Each file has to be under 4 MB, for now. Several files go into a vault.</p></article>
+<article><h3>May my AI agent use the post too?</h3><p>Yes. It can send a file to you, or to another agent, and nobody pastes it into a chat. There is a page for <a href="/use/agents/">Agents</a>.</p></article>
+<p class="ps"><i>P.S.</i> The best way to understand a post office is to post something small. <a class="btn" href="/secret/#share">Share a secret</a></p></div></section>
+</main>
+
+<footer class="foot" id="contents"><h2>Contents</h2>
+<ul><li><a href="/learn/">How it works</a><span>the longer explanation</span></li><li><a href="/learn/security/">Security</a><span>what is locked, and how</span></li><li><a href="/use/pricing/">Prices</a><span>and how to get an access key</span></li><li><a href="/use/agents/">Agents</a><span>for software that sends</span></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Code</a><span>open, on GitHub</span></li><li><a href="/about/reality/">What works today</a><span>and what is not built</span></li></ul>
+<div class="colophon"><p>No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does.</p><p class="lamp"><button type="button" data-theme-pick="day">By daylight</button><button type="button" data-theme-pick="night">By lamplight</button></p></div></footer>
+<div class="air"></div>
+</div>
+<script type="module" src="/assets/app/home.js"></script>
+
+<aside class="d-legal" aria-label="About this site"><p>This is a beta: do not send confidential or illegal content. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. <a href="/designs/3/index.md">This page as markdown</a></p></aside>
+</body>
+</html>

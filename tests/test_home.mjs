@@ -110,6 +110,20 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
         assert.match(await page.innerText('.h-hero .h-note'), /^To send a file you need an access key: how to get one\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
     })
+    test('Prices answers first: on the first screen of a phone, what is free and how to get an access key; the plans stand last, and nothing has a price (issue 278)', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); for (const width of [320, 390]) for (const letters of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {
+            await page.setViewportSize({ width, height: 844 }); await page.goto(origin + '/use/pricing/'); await page.evaluate(css => { document.body.style.cssText = css }, letters)
+            const get = await page.locator('main a[href^="mailto:"]').boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
+        }
+        const text = await page.innerText('main'); assert.match(text, /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
+        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Planned, not built'); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
+    })
+    test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
+        const dated = /^(articles\/|versions\/|about\/(corrections|brief)\/)/, said = []        // what was written on its day stays as it was
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !dated.test(f))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/x-sgraph-access-token|SGRAPH_ACCESS_TOKEN/g, ''); assert.doesNotMatch(t, /access[ -]tokens?/i, f); if (/still calls? it a token/.test(t)) said.push(f) }
+        assert.deepEqual(said.sort(), ['use/index.html', 'use/index.md'])
+        for (const f of ['index.html', 'send/index.html', 'settings/index.html']) for (const [, href, words] of (await readFile(path.join(WWW, f), 'utf8')).matchAll(/<a [^>]*href="(\/use\/pricing\/[^"]*)"[^>]*>(.*?)<\/a>/g)) if (/how to get/i.test(words)) assert.equal(href, '/use/pricing/#get-a-key', f)
+    })
     test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
         const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
         for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here, 'api.send.sgit.ai'].sort(), p); assert.deepEqual(await from('/learn/security/'), [here])
@@ -143,7 +157,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     test('every page has its preview for a chat, and one version with the word beta at the top; the picture is what the tags say', async () => {
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html'))) {
             const t = await readFile(path.join(WWW, f), 'utf8'); for (const n of ['property="og:image"', 'property="og:image:alt"', 'property="og:image:width"', 'property="og:image:height"', 'name="twitter:card"', 'name="twitter:image"', 'name="twitter:title"']) assert.equal(t.split(`<meta ${n} content="`).length, 2, `${f}: ${n}`)
-            if (f !== '404.html') assert.deepEqual(t.slice(t.indexOf('<header'), t.indexOf('</header>')).match(/v\d+\.\d+\.\d+/g).filter((x, i, all) => all.indexOf(x) === i), [version], f)
+            if (f !== '404.html') assert.deepEqual(t.slice(t.search(/<nav class="d-bar"|<header/), t.indexOf('</header>')).match(/v\d+\.\d+\.\d+/g).filter((x, i, all) => all.indexOf(x) === i), [version], f)
         }
         const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('.sg-badge'), `${version} beta`); assert.equal(await page.title(), 'Send an encrypted file, locked in your browser | Send')
         assert.deepEqual(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, site.preview.image), [1200, 630])
@@ -153,23 +167,23 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
 })
 
+const check = async (page, name) => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+    if (!axe) return
+    await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
+    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+}
 describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
-    const check = async (page, name) => {
-        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-        if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
-        if (!axe) return
-        await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
-        assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-    }
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
         await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
         await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
-        for (const p of ['admin', 'admin/join', 'send', 'learn/security']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+        for (const p of ['admin', 'admin/join', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
-        const { page } = await visitor(); for (const p of ['/', '/secret/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
-            const wide = async () => { if (width < 1160) { await page.evaluate(() => { document.body.style.letterSpacing = '.045em' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row with wide letters too`) } }
+        const { page } = await visitor(); for (const p of ['/', '/secret/', '/use/agents/', '/use/agents/picture/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
+            const wide = async () => { if (width < 1160) { await page.evaluate(() => { document.body.style.letterSpacing = '.045em' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row with wide letters too`) } else { await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row in a wide font too`) } }
             await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`); await wide()
             assert.equal(await page.isVisible('.nav-toggle'), width < 1160); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1160)
         }
@@ -189,8 +203,59 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         const group = page.locator('.nl', { hasText: 'Send' }); assert.ok(await page.isHidden('.sub a[href="/vaults/"]')); await group.tap(); assert.equal(await group.getAttribute('aria-expanded'), 'true'); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); await check(page, 'menu-390'); await group.tap(); assert.ok(await page.isHidden('.sub a[href="/vaults/"]'))
         await page.keyboard.press('Escape'); assert.ok(await link.isHidden()); await page.tap('.nav-toggle'); await link.tap(); await page.waitForURL('**/admin/')
     })
+    /** Where the focus is, and whether something lies over it. */
+    const focus = page => page.evaluate(() => {
+        const a = document.activeElement, r = a.getBoundingClientRect(), top = [[.5, .5], [.1, .15], [.9, .85]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))
+        return { what: a.textContent.trim().slice(0, 30), inMenu: !!a.closest('.nav-items'), open: document.querySelector('nav.site').classList.contains('open'), seen: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && top.every(t => t && (a.contains(t) || t.contains(a) && t === a.parentNode)), subs: [...document.querySelectorAll('nav.site .sub')].filter(s => s.offsetParent).length }
+    })
+    for (const width of [320, 390]) for (const colorScheme of ['light', 'dark']) test(`the menu closes when the keyboard leaves it, and what has the focus is in sight, ${width} px, ${colorScheme} (issue 273)`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), press = k => page.keyboard.press(k)
+        for (const p of ['/', '/send/', '/use/pricing/']) for (const css of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {
+            const at = `${p} ${css}`; await page.goto(origin + p); await page.evaluate(c => { document.body.style.cssText = c }, css); await page.focus('.nav-toggle'); await press('Enter'); await press('Tab'); let f = await focus(page); assert.ok(f.open && f.inMenu && f.seen, at + ' ' + JSON.stringify(f))
+            await press('Enter'); await press('Tab'); f = await focus(page); assert.ok(f.open && f.inMenu && f.seen && f.subs === 1, `${at}: moving inside keeps it open ${JSON.stringify(f)}`)
+            for (let i = 0; i < 40 && f.inMenu; i++) { await press('Tab'); f = await focus(page); assert.ok(f.seen, `${at}: ${JSON.stringify(f)}`) }
+            assert.ok(!f.inMenu && !f.open && f.subs === 0, at + ' ' + JSON.stringify(f)); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'false'); assert.equal(await page.locator('.nl[aria-expanded=true]').count(), 0)
+            await page.focus('.nav-toggle'); await press('Enter'); await press('Shift+Tab'); f = await focus(page); assert.ok(!f.open && f.seen, `${at}: the other way out ${JSON.stringify(f)}`)
+            await page.focus('.nav-toggle'); await press('Enter'); await press('Tab'); await press('Escape'); f = await focus(page); assert.ok(!f.open && f.what === 'Menu' && f.seen, `${at}: Escape ${JSON.stringify(f)}`)
+        }
+    })
+    test('with text twice as large the menu closes in the same way, and a press in the page closes it without a jump', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+        await page.focus('.ni-theme .nl').catch(() => {}); await page.focus('.nav-toggle'); await page.keyboard.press('Enter'); await page.focus('.ni-theme .nl'); await page.keyboard.press('Tab'); const f = await focus(page); assert.ok(!f.open && !f.inMenu && f.seen, JSON.stringify(f))
+        await page.reload(); await page.evaluate(() => scrollTo(0, 300)); await page.click('.nav-toggle'); const y = await page.evaluate(() => scrollY); await page.mouse.click(5, 820); assert.ok(!(await focus(page)).open); assert.equal(await page.evaluate(() => scrollY), y)
+    })
+    for (const width of [1160, 1280]) test(`on a computer, ${width} px: Escape closes a sub-menu and stays at its title, and no sub-menu lies over what has the focus (issue 273)`, async () => {
+        const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('.ni-theme .nl'); await page.goto(origin + '/')
+        await page.locator('.nl', { hasText: 'Send' }).focus(); await press('Tab'); let f = await focus(page); assert.ok(f.subs === 1 && f.seen, JSON.stringify(f)); await press('Escape'); f = await focus(page); assert.ok(f.subs === 0 && f.what.startsWith('Send') && f.seen, JSON.stringify(f))
+        await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys and contacts') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
+        // the mouse rests on a title while the keyboard goes on
+        await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
+        await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
+        const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('main a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
+    })
     test('the menu of a tablet on its side: the first touch opens a group, the second goes to its page; and with the keyboard', async () => {
         const { page } = await visitor({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/'); const group = page.locator('.nl', { hasText: 'Send' }); await group.tap(); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); assert.equal(page.url(), origin + '/'); await group.tap(); await page.waitForURL('**/send/')
         const b = await visitor(); await b.page.goto(origin + '/'); await b.page.keyboard.press('Tab'); assert.equal(await b.page.evaluate(() => document.activeElement.textContent), 'Skip to the page'); for (let i = 0; i < 3; i++) await b.page.keyboard.press('Tab'); assert.ok(await b.page.isVisible('.sub a[href="/vaults/"]')); await check(b.page, 'menu-1280')
+    })
+})
+
+describe('designs: five home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
+    const MUST = ['/secret/#share', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
+    for (const n of [2, 3, 4, 5]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
+        const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
+        for (const width of [320, 390, 768, 1280]) {
+            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector('#choose', { state: 'attached' })
+            for (const css of ['', 'font-family: "DejaVu Sans"']) { await page.evaluate(c => { document.body.style.cssText = c }, css); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${width} ${css}`) }
+            await page.evaluate(() => { document.body.style.cssText = '' }); if (width === 390 || width === 1280) await check(page, `design-${n}-${colorScheme}-${width}`)
+        }
+        const links = await page.$$eval('a', a => a.map(x => x.getAttribute('href'))); for (const m of MUST) assert.ok(links.includes(m), `${n}: ${m}`); assert.equal(await page.locator('h1').count(), 1)
+        const said = await page.evaluate(() => document.body.textContent); assert.match(said, /beta/i); assert.match(said, /made.up/i); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
+        await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); assert.ok(await page.isVisible('#picture'))
+        assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
+    })
+    test('the page that compares them, and the way there from the menu', async () => {
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', '/designs/2/', '/designs/3/', '/designs/4/', '/designs/5/'])
+        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 640)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); await page.locator('.ni-theme').hover(); await page.click('.ni-theme a[href="/designs/"]'); await page.waitForURL('**/designs/')
     })
 })

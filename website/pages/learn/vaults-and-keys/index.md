@@ -28,7 +28,7 @@ The read key is derived from the vault key one way, so a read key can never be t
 | Vault keys | [Keys](/keys/), plaintext, per device; export to move | a password manager; [secrets.sgit.ai](https://secrets.sgit.ai)'s passkey-unlocked keyring when it ships; a registry vault fed over an append lane, as [sgit.ai's key management page](https://sgit.ai/docs/key-management.html) describes |
 | Read keys | Keys, and in the links you hand out | anywhere that everybody there may read the whole vault |
 | Transfer keys | Keys, with the delete secret | the same; they expire with the transfer |
-| Access tokens | Keys, per server | a password manager |
+| Access keys | Keys, per server | a password manager |
 
 ## Your own key, to receive
 

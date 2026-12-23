@@ -121,7 +121,7 @@
      "kind": "key",
      "x": 0.48,
      "y": 640,
-     "label": "access token: a request header",
+     "label": "access key: a request header",
      "colour": "#b91c1c"
     },
     {
@@ -132,7 +132,7 @@
      "colour": "#2563eb"
     }
    ],
-   "note": "The token says who may upload; the key says who may read. Confusing them does not throw.",
+   "note": "The access key says who may upload; the decryption key says who may read. Confusing them does not throw.",
    "source": "learn/security/index.md",
    "not_a_quote": true
   },
@@ -211,9 +211,9 @@
   {
    "kind": "evidence",
    "setting": "none",
-   "caption": "The token, in one place",
+   "caption": "The access key, in one place",
    "evidence": {
-    "quote": "The access token says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log.",
+    "quote": "The access key says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log.",
     "source": "learn/security/index.md"
    },
    "cast": [
@@ -250,7 +250,7 @@
       "$ node --test 'tests/*.test.mjs'",
       "ok  send then receive: byte for byte",
       "ok  the name in no request",
-      "ok  the token in no request path",
+      "ok  the access key in no request path",
       "# pass 44"
      ]
     }
