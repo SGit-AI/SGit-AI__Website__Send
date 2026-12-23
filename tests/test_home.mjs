@@ -21,7 +21,7 @@ const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
 const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 const skip = part => !!process.env.PART && process.env.PART !== part
 let server, origin, browser, patient, ours
@@ -92,6 +92,11 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
         const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
         const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, 'main', shot); await answered(page); assert.doesNotMatch(await page.innerText('#picture'), /one of our pictures, with/); await quiet(v)
+    })
+    test('the pictures at the top are real: each one opens on /secret/ with the words beside it, and both are light', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); const words = await page.innerText('.h-hand__say b'), files = await page.locator('.h-hand img').evaluateAll(a => a.map(i => i.getAttribute('src'))); assert.equal(files.length, 2); assert.match(await page.getAttribute('.h-hand', 'aria-label'), new RegExp(`message[\\s\\S]*${words}`)); let size = 0
+        for (const f of files) { const buffer = await readFile(path.join(WWW, f)); size += buffer.length; await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'x.webp', mimeType: 'image/webp', buffer }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.fill('#phrase', words); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.textContent('#read-text'), /^Hello Maren,\nThe door code is 4071\./) }
+        assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 60000)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')

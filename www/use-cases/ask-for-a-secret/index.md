@@ -2,7 +2,7 @@
 
 > Need a password or a code from somebody? Send them your link. They type it there, their browser locks it, and only you can open the answer. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -25,7 +25,7 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 
 The same key is on [Keys](/keys/).
 
-Your key is made here and stays in this browser. Nothing goes to a server.
+Your key is made here and stays in this browser. For the answer: the chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
 ## What happens
 

@@ -89,6 +89,7 @@ def open_message(m, key=None, passphrase=None):
         opener = PBKDF2HMAC(SHA, 32, b64(opener).encode(), 600000).derive(words.encode())
     try: inside = AESGCM(opener).decrypt(m[n:n + 12], m[n + 12:-2], m[:n] if kind == 3 else m[:5])
     except InvalidTag: raise ValueError('It did not open. The passphrase is another one, or the message was changed on the way.') from None
+    if inside[1:11] == b'access-key': raise ValueError('This is an access key, not a message.')
     if inside[1:1 + inside[0]] == b'key': raise ValueError('This is the key of a file, and the file is on a server.')
     return inside[1 + inside[0]:].decode()
 
@@ -191,7 +192,7 @@ def strip(file):
                     small = im.resize((columns * 3, rows * 3), Image.Resampling.BOX, (left, top, right, bottom)).load()
                     got = cells([small[c * 3 + 1, r * 3 + 1] for c in range(8, columns - 8) for r in range(rows)])
                     if got: return got
-    raise ValueError('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text.')
+    raise ValueError('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text. A large key on a ticket is an access key: send.sgit.ai/settings/ takes it.')
 
 def far(c, p):  # lightness counts most: JPEG keeps it sharp
     r, g, b = c[0] - p[0], c[1] - p[1], c[2] - p[2]; l = .299 * r + .587 * g + .114 * b; return 3 * l * l + .32 * (b - l) ** 2 + .51 * (r - l) ** 2

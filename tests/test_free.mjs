@@ -76,7 +76,7 @@ async function nowhere(v) {
 describe('with no free key in the data', { concurrency: 2 }, () => {
     test('it is off: no line, no request, and to send a file you need an access key', async () => {
         const v = await visitor({ site: 'off' }), { page } = v; await toSend(page)
-        assert.equal(await page.locator('#free-note').count(), 0); assert.match(await page.innerText('#token-notice'), /^To send a file through our server you need an access key: put it in Settings, or see how to get one\.\s+Without a key:/)
+        assert.equal(await page.locator('#free-note').count(), 0); assert.match(await page.innerText('#token-notice'), /^To send a file through our server you need an access key: put it in Settings, or see how to get one\. You got one as a picture\? Give it to this page, below\.\s+Without a key:/)
         await page.setInputFiles('#file', plan); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
         await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.ok(await page.isDisabled('#go'))
         await page.waitForTimeout(300); assert.deepEqual(v.asked, []); assert.deepEqual(v.faults, [])
@@ -93,7 +93,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         const v = await visitor(), { page } = v; await toSend(page)
         assert.equal(await page.innerText('#free-note'), LINE); assert.ok(await page.isHidden('#token-notice')); assert.deepEqual(v.asked, [], 'nothing is asked before a file is chosen')
         assert.ok(await page.evaluate(() => !!(document.querySelector('#free-note').compareDocumentPosition(document.querySelector('#drop')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the line stands before the choice')
-        await page.setInputFiles('#file', plan); await page.waitForSelector('#go:enabled'); await assert.doesNotReject(page.waitForFunction(() => document.querySelector('#goes').textContent === 'The link works for 1 day.'))
+        await page.setInputFiles('#file', plan); await page.waitForSelector('#go:enabled'); await assert.doesNotReject(page.waitForFunction(() => document.querySelector('#goes').textContent === 'The link works for 1 day. SG/Send keeps the locked file until it ends, and cannot read it.'))
         await page.click('#go'); const link = await linkOf(page), text = await page.innerText('#result')
         assert.match(text, /It works for 1 day\./); assert.match(text, /To stop it before it ends, you need an access key of your own/); assert.doesNotMatch(text, /You can stop it there/)
         assert.equal(v.gate.uses, 1, 'the question whether there are some left counts no use, and one file counts one'); assert.equal(v.asked.filter(a => a.what.endsWith('/access-key-check')).length, 1)

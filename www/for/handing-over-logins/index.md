@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -65,7 +65,7 @@ Monday, 21 December
 Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **A secret inside a picture**
-Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it, and nothing is sent to us.
+Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 [See it: A secret inside a picture](/secret/)
 
 - **Words that open it**

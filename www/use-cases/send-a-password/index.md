@@ -2,7 +2,7 @@
 
 > Share a password without leaving it in a chat. Put it in a picture, send the picture, and say the words that open it. Your browser locks it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -23,7 +23,7 @@ Did you get such a picture? Press `Open a picture that you got`, or go to [the p
 
 Is a script doing it? [Pass a password as a picture](/use/agents/picture/) has the names of the fields.
 
-Nothing that you type is sent to us, and this page keeps nothing.
+We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
 ## What happens
 

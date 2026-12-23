@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.31",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "an access key as a picture, and a home page with the new pictures",
+      "notes": "Dinis: \"what about if I need to give the user an image with the access key inside\" (issue 343). On Give somebody an access key you paste the key, say who it is for, and get a picture: a large key on a ticket, and its marks are the locked data. It is always locked, with a passphrase or for one person. There is no way to make one that everybody can open. The other person gives the picture to Send, Open, Settings or the page for secrets, and types the words. Then the page asks if this browser should keep the key, and only after yes does it ask the server if the key works. On Send a file that was chosen before is still there. If there is another key already, both are named by their last letters, and the person chooses. A picture cannot change the server that a browser uses: a key for another server is refused. The end date ends the picture, and not the key: whoever made it ends the key on the server. The first picture of the home page still showed the old idea, a card with a code below. Now there are two real pictures: save one, and open it with the words beside it. The three cards with other brands, the picture for a chat and the small drawings of the use cases are new too. Our words about who keeps the locked data are exact now: we get nothing of a secret in a picture, and the chat that carries it keeps it locked. A file on Send is kept by SG/Send, locked, until it ends. The two programs for test agents stop after a few seconds with a picture that was made to keep them busy. That was found by our own security agent."
+    },
+    {
       "version": "v0.1.29",
       "date": "2026-12-23",
       "kind": "feature",

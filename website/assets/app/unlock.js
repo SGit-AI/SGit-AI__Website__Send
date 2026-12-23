@@ -25,8 +25,8 @@ export async function unlockKeyPart({ send, box, keyPart }) {
 }
 
 /** The same for a whole secret: { got: { text, template, endsAt }, asked }. */
-export function unlockSecret({ send, box, sealed }) {
-    return unlock({ send, box, sealed, noun: 'secret', open: how => send.secret.open(send.secret.fromText(sealed), how) })
+export function unlockSecret({ send, box, sealed, noun = 'secret' }) {
+    return unlock({ send, box, sealed, noun, open: how => send.secret.open(send.secret.fromText(sealed), how) })
 }
 
 async function unlock({ send, box, sealed, noun, open }) {

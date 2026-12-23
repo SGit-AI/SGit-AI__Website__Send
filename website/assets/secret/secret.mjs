@@ -18,7 +18,7 @@ import { mountPicker } from './drawn/pick.mjs'
 import { toPng } from './drawn/png.mjs'
 import { whatIs, untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
-import { takeNote } from './pass-on.mjs'
+import { takeNote, leaveNote } from './pass-on.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -213,6 +213,7 @@ function savePicture() {
 const UNKNOWN = {
     ESERVER: 'It has a limit on how often it opens, and this page cannot count. Nothing was opened.',
     ECONTENT: 'It holds something that this page cannot show.',
+    ECARD: 'It holds an access key for sending files, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.',
 }
 /** What went wrong with a picture, and what to do next. */
 const PROBLEMS = {
@@ -222,6 +223,7 @@ const PROBLEMS = {
     EDAMAGED: ['There may be a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can lock something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
+    EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
     EMORE: ['There may be more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
@@ -265,7 +267,9 @@ async function take(files) {
     picture?.close()
     if (mine !== round) return
     if (code) return problem(code)
-    receive(bytes)
+    const { kind, sealed } = whatIs(bytes); if (kind !== 'access-key') return receive(bytes)
+    if (!leaveNote(toText(sealed), kind)) return problem('EACCESS')              // this page can talk to nobody and keeps nothing, so Settings asks what to do with it
+    say('open-status', 'This is an access key for sending files. It opens in Settings, because this page can talk to nobody. Going there'); location.href = '/settings/'
 }
 /** Text that was pasted or dropped outside a box: an old link or block of text, or nothing of ours. */
 function takeText(text) {
@@ -340,6 +344,7 @@ async function openIt(event) {
         say('ask-button', 'Try again')
         return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
     }
+    if (got?.template === 'access-key') error = { code: 'ECARD' }
     if (error) return refuse(error, noun)
     $('phrase').value = ''
     held = { text: got.text }

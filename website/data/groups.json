@@ -485,7 +485,7 @@
   },
   "secret-picture": {
    "title": "A secret inside a picture",
-   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it, and nothing is sent to us.",
+   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret"
   },

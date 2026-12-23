@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -28,6 +28,14 @@
 
 The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
 
+## Who keeps the locked data {#who-keeps}
+
+There is no unlocked copy on any server. A locked one is kept by whoever carries it:
+
+- **A secret or an access key as a picture:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.
+- **A file on the Send page:** SG/Send keeps the locked file until it ends, and cannot read it.
+- **A file through your own Google Drive:** your Google Drive keeps the locked file until you remove it, and Google cannot read it.
+
 ## This site
 
 This site is static files on GitHub Pages: it has no way to receive a request body. The code that locks and unlocks, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/) stores nothing at all.
@@ -47,7 +55,7 @@ The sign-in is kept in the memory of the page, never in storage, and it ends wit
 
 ## Two secrets that must not be confused
 
-The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
+The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as [a picture](/keys/access-card/), locked. Whoever has the picture and the words can send with the key, and the end date of the picture does not end the key. A page takes a key from a picture only for the server that you use already, and only after you say yes. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
 
 ## A passphrase, and one person's key
 

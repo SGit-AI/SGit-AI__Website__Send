@@ -12,7 +12,7 @@
   <div id="a-file">
 {{free:    <div id="free-note" class="sg-note" role="status">Free, with no access key: one file, under {size}, for {life}.</div>
 ||}}    <div id="token-notice" class="sg-warn hidden">
-      <p>{{free:For a vault, for several files together, or on another server, you need an access key of your own||To send a file through our server you need an access key}}: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>.</p>
+      <p>{{free:For a vault, for several files together, or on another server, you need an access key of your own||To send a file through our server you need an access key}}: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>. You got one as a picture? Give it to this page, below.</p>
       <p class="row-actions">Without a key: <button type="button" class="btn secondary" id="try-secret">Send a secret</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button></p>
     </div>
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
@@ -23,12 +23,13 @@
     <ul id="picked" class="list hidden"></ul>
     <p id="many-note" class="muted hidden" role="status"></p>
     <div id="picture" role="status"></div>
+    <div id="access" class="result hidden"></div>
   </div>
   <div id="a-secret" class="hidden">
     <div class="counted"><label for="secret-text">Your secret</label> <span id="secret-count" class="muted">0 of 1,500 bytes</span></div>
     <textarea id="secret-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
     <p id="secret-says" class="field-says error" role="alert"></p>
-    <p id="secret-note" class="muted">It becomes a picture, locked, and goes to no server. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+    <p id="secret-note" class="muted">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
 
   <fieldset id="who-box">
@@ -39,32 +40,7 @@
       <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
-    <div id="who-passphrase" class="under hidden">
-      <label for="phrase">The passphrase</label>
-      <input id="phrase" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="phrase-note phrase-how">
-      <p id="phrase-note" class="field-says" role="status"></p>
-      <p class="row-actions"><button type="button" class="btn secondary" id="phrase-show">Hide</button> <button type="button" class="btn secondary" id="phrase-make">Make other words</button></p>
-      <p id="phrase-how">Tell it to them another way, on a call or in person. <strong data-secret="Not in the same chat as the picture.">Not in the same chat as the link.</strong></p>
-    </div>
-    <div id="who-person" class="under hidden">
-      <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
-        <select id="contact" aria-describedby="their-key-says"></select></div>
-      <label for="their-key" id="their-key-label">Their key, or their link to receive</label>
-      <textarea id="their-key" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
-      <p><button type="button" class="btn secondary" id="their-picture-button">Or a picture of their key</button><input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="A picture of their key" hidden></p>
-      <div id="their-key-says" class="field-says" role="status"></div>
-      <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
-        <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
-        <div id="keep-says" class="field-says" role="alert"></div></div>
-      <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
-      <details>
-        <summary>Ask them for their key</summary>
-        <p>They make it once, in their own browser, and the page gives them a link for you. Send them this:</p>
-        <textarea id="ask-text" rows="4" readonly aria-label="A message that asks for their key"></textarea>
-        <p class="row-actions"><button type="button" class="btn secondary" id="ask-copy">Copy this message</button></p>
-        <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>
-      </details>
-    </div>
+<!-- part: who -->
   </fieldset>
 
   <details id="more" class="more">

@@ -53,6 +53,7 @@ RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
 RE_TABLE_SEP = re.compile(r'^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$')
+PART       = r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$'
 RE_SHOT    = re.compile(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*(\w+))?\s*$')
 
 
@@ -237,11 +238,12 @@ class Site:
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
             if f.suffix == '.md': text = md_to_html(text)[0]
+            text = re.sub(PART, put, text, flags=re.M)              # a part can have a part in it
             for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)
             return text
         held = []
         def hold(text): held.append(text.strip()); return f'<p>@@part {len(held) - 1}@@</p>'
-        body = re.sub(r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$', put, body, flags=re.M)
+        body = re.sub(PART, put, body, flags=re.M)
         return re.sub(r'@@part (\d+)@@', lambda m: held[int(m.group(1))], html_to_md(body)) if twin else body
 
     def render_body(self, page):

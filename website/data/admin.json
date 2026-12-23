@@ -27,6 +27,11 @@
       "title": "The work",
       "links": [
         {
+          "title": "Give somebody an access key",
+          "href": "/keys/access-card/",
+          "note": "Paste the key, and get a picture for a chat. They drop it on Send, and can send files."
+        },
+        {
           "title": "Who works on Send",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/",
           "note": "All accounts and agents, what each one does, and which GitHub name it shows."

@@ -6,7 +6,8 @@ const open = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><
 const arrow = (x, y, w = 40) => `<path d="M${x} ${y}h${w}m-10-10l11 10-11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
 const says = (x, y, w, h, words, size = 17) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${G}"/><g font-weight="800" font-size="${size}" fill="${N}">${words.map((t, i) => `<text x="${x + 16}" y="${y + 28 + i * (size + 8)}">${t}</text>`).join('')}</g>`;
 const paper = (x, y, w, h, small, big) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${P}"/><text x="${x + 16}" y="${y + 28}" font-size="14" fill="#4B5468">${small}</text><text x="${x + 16}" y="${y + 58}" font-size="18" font-weight="800" fill="${N}">${big}</text>`;
-const box = (x, y) => `<rect x="${x}" y="${y}" width="104" height="92" rx="14" fill="${N}"/>${cells(x + 12, y + 12, 10, 8, 8, 12, SQ)}`;
+/** The picture, small: the ring in it is the locked secret. */
+const box = (x, y) => card(x + 14, y - 12, -4, .6, BRANDS.send, 'A secret for you');
 const cross = (x, y) => `<path d="M${x - 11} ${y - 11}l22 22m0-22l-22 22" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`;
 /** The label of a drawing of ours: "a field ..." */
 const says3 = (list, ...draw) => draw.map((d, i) => d(`A drawing: ${list[i]}.`));
@@ -37,6 +38,7 @@ export const SMALL = {
   'login-for-a-client': only('logins', 3),
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
+  'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
   'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('One vault')}`),
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };

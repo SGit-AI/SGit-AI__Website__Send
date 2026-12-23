@@ -3,8 +3,8 @@
 import { drawArt } from './engine.mjs'
 import { DRAWINGS } from './index.mjs'
 
-/** Puts the choice in `root`. Gives a function that says what is chosen now: { drawing, mood }. */
-export function mountPicker(root) {
+/** Puts the choice in `root`. Gives a function that says what is chosen now: { drawing, mood }. With one drawing alone it shows its colours, each with a small picture. */
+export function mountPicker(root, drawings = DRAWINGS) {
     const el = (tag, more = {}) => Object.assign(document.createElement(tag), more)
     function group(title, name, names, pictures) {
         const field = el('fieldset'), row = el('div', { className: pictures ? 'art-grid' : 'pick' })
@@ -16,8 +16,9 @@ export function mountPicker(root) {
         field.append(el('legend', { textContent: title }), row); root.append(field)
         return { all, now: () => all.findIndex(x => x.input.checked) }
     }
-    const drawing = group('Drawing', 'artwork', DRAWINGS.map(d => d.name), true), mood = group('Colours', 'mood', DRAWINGS[0].moods.map(m => m.name))
-    const show = () => { drawing.all.forEach(({ canvas }, i) => drawArt(canvas, { drawing: i, mood: mood.now() })); mood.all.forEach(({ words }, i) => { words.textContent = DRAWINGS[drawing.now()].moods[i].name }) }
+    const alone = drawings.length === 1, drawing = alone ? { all: [], now: () => 0 } : group('Drawing', 'artwork', drawings.map(d => d.name), true), mood = group('Colours', 'mood', drawings[0].moods.map(m => m.name), alone)
+    const show = () => { drawing.all.forEach(({ canvas }, i) => drawArt(canvas, { drawing: drawings[i], mood: mood.now() })); mood.all.forEach(({ words }, i) => { words.textContent = drawings[drawing.now()].moods[i].name }) }
+    if (alone) mood.all.forEach(({ canvas }, i) => drawArt(canvas, { drawing: drawings[0], mood: i }))
     root.addEventListener('change', show); show()
     return () => ({ drawing: drawing.now(), mood: mood.now() })
 }

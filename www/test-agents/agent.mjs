@@ -89,6 +89,7 @@ export function openMessage(m, { key, passphrase }) {
         const d = c.createDecipheriv('aes-256-gcm', opener, m.subarray(n, n + 12), { authTagLength: 16 }); d.setAAD(m.subarray(0, kind === 3 ? n : 5)); d.setAuthTag(m.subarray(-18, -2))
         inside = Buffer.concat([d.update(m.subarray(n + 12, -18)), d.final()])
     } catch { fail('It did not open. The passphrase is another one, or the message was changed on the way.') }
+    if (inside.toString('utf8', 1, 11) === 'access-key') fail('This is an access key, not a message.')
     if (inside.toString('utf8', 1, 1 + inside[0]) === 'key') fail('This is the key of a file, and the file is on a server.')
     return utf8(inside.subarray(1 + inside[0]))
 }
@@ -193,7 +194,7 @@ function strip(file) {
             }
         }
     }
-    fail('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text.')
+    fail('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text. A large key on a ticket is an access key: send.sgit.ai/settings/ takes it.')
 }
 const far = (a, b) => { const [r, g, l] = a.map((v, i) => v - b[i]), light = .299 * r + .587 * g + .114 * l; return 3 * light ** 2 + .32 * (l - light) ** 2 + .51 * (r - light) ** 2 }     // lightness counts most
 const mean = list => [0, 1, 2].map(k => list.reduce((s, v) => s + v[k], 0) / list.length)

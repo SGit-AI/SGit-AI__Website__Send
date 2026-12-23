@@ -17,7 +17,7 @@ const LOOK = 'look: product\n', CSS = '<link rel="stylesheet" href="/assets/use-
 const small = (c) => SMALL[c.id]('').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');        // the words are beside it
 const BETA = '<p class="beta">Beta: no outside security review yet.</p>', NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>';
 
-/** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret goes to no server. */
+/** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
 const PRODUCTS = {
   secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',

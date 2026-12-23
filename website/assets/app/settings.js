@@ -1,7 +1,9 @@
 /* settings.js: the access key first, because most people come for that. Then which SG/Send server this browser talks to, and which copy of the API the
  * pages load. All of it stays in this browser. */
 import { loadApi, settings, setEndpoint, setToken, canBeKey, keyWorks, freeKey, ENDPOINTS, PINNED, API_BASE_KEY } from './api.js'
-import { $, h, status, failed } from './ui.js'
+import { $, h, button, status, failed } from './ui.js'
+import { look, isPicture, about, ask } from './picture.js'
+import { takeNote } from '../secret/pass-on.mjs'
 
 const HERE = ['127.0.0.1', 'localhost'], local = address => { try { return HERE.includes(new URL(address).hostname) } catch (e) { return false } }
 
@@ -55,3 +57,27 @@ async function check(endpoint) {
         failed(el.prog, { code: 'EAUTH' }, `Saved, but ${host} does not accept this access key. Copy the whole key again. If it is right, it can have ended.`)
     } catch (err) { failed(el.prog, err, cfg.token ? `Saved, but we could not ask ${host} about this access key, so we do not know if it works. Try again later.` : `Saved, but ${host} did not answer. Try again later.`) }
 }
+
+// ---------- an access key as a picture (issue 343): chosen, dropped anywhere or pasted here, or passed on by /secret/ ----------
+const access = $('#access'), chosen = $('#access-file')
+let latest = 0
+const take = async sealed => { const mine = ++latest; (await import('./access-take.js')).takeAccess({ send, box: access, sealed, current: () => mine === latest, kept: () => { cfg.token = settings(send).token; if ((el.sel.value === 'custom' ? el.custom.value.trim() : el.sel.value) === cfg.endpoint) el.token.value = cfg.token } }).catch(e => failed(el.prog, e)) }
+async function picture(files) {
+    const mine = ++latest, tell = text => { if (mine === latest) status(el.prog, text, 'error') }
+    access.classList.add('hidden'); access.replaceChildren(); chosen.value = ''
+    if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
+    if (!isPicture(files[0])) return tell('That is not a picture. An access key comes as a picture, or as text to paste.')
+    status(el.prog, 'Reading the picture, in this browser…'); await new Promise(ok => setTimeout(ok, 30))
+    const found = await look(files[0]); if (mine !== latest) return
+    if (!found.ours) return tell(`${found.text} Is it the right one? Open it large in your chat, save it, and choose the saved one.`)
+    status(el.prog, '')
+    if (found.kind === 'access-key') return take(found.sealed)
+    const [text, go] = about(found); access.classList.remove('hidden'); ask(access, text, [go])
+}
+$('#access-choose').append(button('Choose the picture', () => chosen.click(), 'secondary', { id: 'access-button' }))
+chosen.addEventListener('change', () => { if (chosen.files.length) picture([...chosen.files]) })
+const withFiles = data => [...data?.types ?? []].includes('Files')
+document.addEventListener('dragover', e => { if (withFiles(e.dataTransfer)) e.preventDefault() })
+document.addEventListener('drop', e => { if (withFiles(e.dataTransfer)) { e.preventDefault(); if (e.dataTransfer.files.length) picture([...e.dataTransfer.files]) } })
+document.addEventListener('paste', e => { const files = [...e.clipboardData?.files ?? []]; if (files.length) { e.preventDefault(); picture(files) } })
+const note = takeNote(['access-key']); if (note) take(send.secret.fromText(note.sealed))

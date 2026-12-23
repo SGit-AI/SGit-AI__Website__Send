@@ -2,7 +2,7 @@
 
 > Opening is free, and so is a secret as a picture. To send a file you need an access key, and this page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@
 
 ## How to get an access key {#get-a-key}
 
-Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. We make each key by hand. When you have it, put it in [Settings](/settings/).
+Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. We make each key by hand. When you have it, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
 

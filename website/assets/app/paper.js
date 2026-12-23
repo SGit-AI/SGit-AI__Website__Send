@@ -1,5 +1,5 @@
-/* paper.js: a key or a secret as a picture, made in this browser: the person's own PUBLIC key on /keys/, and a secret on /send/.
- * In both the drawing itself holds the locked data (issue 336): ../secret/papers.mjs has the picture of a key, ../secret/message-card.mjs the card of a secret, and ../secret/drawn/ the drawings.
+/* paper.js: a key or a secret as a picture, made in this browser: the person's own PUBLIC key on /keys/, a secret on /send/, and an access key for somebody on /keys/access-card/.
+ * In all of them the drawing itself holds the data (issue 336): ../secret/papers.mjs has the picture of a key, ../secret/message-card.mjs the card of a secret, ../secret/access-card.mjs the one of an access key, and ../secret/drawn/ the drawings.
  * They load when the picture is made, and not before. The picture is read back before it is offered, so nobody gets one that does not open,
  * and nothing is sent. There is no way here to a picture of a private key. */
 import { h, button, row, status, saveAs } from './ui.js'
@@ -7,10 +7,11 @@ import { dragOut } from '../secret/drag.mjs'
 
 const CHANGES = 'Your browser changes pictures, so this one would not open. A protection against fingerprinting can be the reason.'
 
-/** what: { which: 'drawPublic' | 'drawMessage', bytes, text, ...what the drawing needs, filename }, where text is a key and bytes are a sealed
+const CARDS = { drawPublic: () => import('../secret/papers.mjs'), drawMessage: () => import('../secret/message-card.mjs'), drawAccess: () => import('../secret/access-card.mjs') }
+/** what: { which: one of CARDS, bytes, text, ...what the drawing needs, filename }, where text is a key and bytes are a sealed
  *  secret. They write their own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
 export async function makePicture({ which, text, filename, ...what }) {
-    const [papers, { toBytes }, { toPng }, { inPicture }] = await Promise.all([which === 'drawMessage' ? import('../secret/message-card.mjs') : import('../secret/papers.mjs'), import('../secret/carry.mjs'), import('../secret/drawn/png.mjs'), import('./picture.js')])
+    const [papers, { toBytes }, { toPng }, { inPicture }] = await Promise.all([CARDS[which](), import('../secret/carry.mjs'), import('../secret/drawn/png.mjs'), import('./picture.js')])
     const canvas = h('canvas', { role: 'img', 'aria-label': papers.cardAlt(what) }), bytes = what.bytes ?? toBytes(text)
     papers[which](canvas, { ...what, bytes })
     const file = new File([await toPng(canvas)], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
@@ -35,14 +36,15 @@ export function handOut(made, says, ids = {}) {
 }
 
 /** Another drawing for a card that is ready. Nobody has to choose: the card has one, and this is closed. made: what makePicture gave, and what: what it got. The same
- *  locked bytes are drawn and read back once more, and only then the old picture goes. buttons: the row of handOut, which waits. */
-export function otherDrawings(made, what, says, buttons) {
-    const place = h('div', { class: 'art-picker' }), box = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, 'Choose another drawing'), place)
+ *  locked bytes are drawn and read back once more, and only then the old picture goes. buttons: the row of handOut, which waits.
+ *  drawings: one alone, when only its colours can be chosen. */
+export function otherDrawings(made, what, says, buttons, drawings) {
+    const place = h('div', { class: 'art-picker' }), box = h('details', { class: 'drawings', id: 'drawings' }, h('summary', {}, drawings ? 'Choose other colours' : 'Choose another drawing'), place)
     let chosen, latest = 0
     box.addEventListener('toggle', async () => {
         if (!box.open || chosen) return
         chosen = () => ({})
-        try { chosen = (await import('../secret/drawn/pick.mjs')).mountPicker(place) } catch { chosen = null; box.open = false; status(says, 'The drawings did not load. The picture is good as it is.', 'error') }
+        try { chosen = (await import('../secret/drawn/pick.mjs')).mountPicker(place, drawings) } catch { chosen = null; box.open = false; status(says, 'The drawings did not load. The picture is good as it is.', 'error') }
     })
     place.addEventListener('change', async () => {
         const mine = ++latest, wait = on => { for (const b of buttons.querySelectorAll('button')) b.disabled = on }
@@ -51,7 +53,7 @@ export function otherDrawings(made, what, says, buttons) {
             const next = await makePicture({ ...what, artwork: chosen() })
             if (mine !== latest) return
             next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); Object.assign(made, next); dragOut(made.canvas, () => made.file)
-            status(says, 'The picture has the other drawing now. It holds the same secret.', 'ok')
+            status(says, drawings ? 'The picture has the other colours now. It holds the same key.' : 'The picture has the other drawing now. It holds the same secret.', 'ok')
         } catch { if (mine === latest) status(says, 'That one could not be drawn. You still have the picture from before.', 'error') }
         if (mine === latest) wait(false)
     })

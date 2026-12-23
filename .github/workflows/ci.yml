@@ -126,6 +126,10 @@ jobs:
           - { file: drawn, part: old }
           - { file: drawn, part: strangers }
           - { file: drawn, part: pages }
+          - { file: access, part: make }
+          - { file: access, part: take }
+          - { file: access, part: strangers }
+          - { file: access, part: looks }
           - { file: pictures, part: ways }
           - { file: pictures, part: cards }
           - { file: pictures, part: pass }

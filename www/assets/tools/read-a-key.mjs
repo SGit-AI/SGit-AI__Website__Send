@@ -54,7 +54,7 @@ async function fromPicture(file) {
     try { picture = await loadPicture(file) } catch { fail('This picture could not be read. Take a screenshot of it, and choose that.') }
     try {
         const bytes = await readPicture(picture).catch(() => null)
-        if (bytes) { const { kind, text } = whatIs(bytes); return kind === 'secret' ? fail('There is a secret in this picture, and not a key. The page Share a secret opens it.') : text }
+        if (bytes) { const { kind, text } = whatIs(bytes); return kind === 'access-key' ? fail('This is an access key for sending files, and it is locked. Settings opens it.') : kind === 'secret' ? fail('There is a secret in this picture, and not a key. The page Share a secret opens it.') : text }
         for (const size of [1600, 1000]) { const image = picture.pixels(size), got = self.jsQR(image.data, image.width, image.height); if (got?.data) return got.data }      // jsQR comes with kinds/qr.mjs
         return fail('There is no key in this picture that we can read. Is it small or cut off? Then ask for the key as text.')
     } finally { picture.close() }

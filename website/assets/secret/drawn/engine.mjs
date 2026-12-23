@@ -1,6 +1,6 @@
 /* engine.mjs: a card where the drawing IS the message (issue 336). The locked bytes are the marks in the ring, in the wings: there is no code beside it.
  *
- *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs
+ *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name
  *   drawArt(canvas, { drawing, mood })                  the drawing alone, small, with made-up bytes, to choose from
  *   readCards(picture)                                  { width, height, data } as ImageData. Gives { found: [bytes, ...], status: 'ok', 'none', 'damaged' or 'refused' }
  *
@@ -81,7 +81,7 @@ export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
 
     const L = 100, WIDE = W - 2 * L; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
     for (const x of [L, L + 38]) { ctx.beginPath(); for (const [a, b] of [[0, 0], [25, 0], [50, 28], [25, 56], [0, 56], [25, 28]]) ctx.lineTo(x + a, 60 + b); ctx.fill() }
-    line('SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line('send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
+    line(words.brand ?? 'SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })

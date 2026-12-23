@@ -2,7 +2,7 @@
  * locked here (lock.js). For a file the person gets a link and a QR code: every byte that leaves this page is ciphertext, the name
  * goes inside it, and the key goes in the link's fragment or nowhere. A file needs an access key (Settings) to upload,
  * unless it goes to the person's own Google Drive (send-google.js). While the site has a free one, one small file goes with that (freeKey in api.js). A secret becomes a picture (paper.js), and the same as a block of text. It
- * goes to no server, is kept nowhere, and is never put in a link (issue 299).
+ * does not come to us, and is never put in a link (issue 299). The chat that carries the picture keeps it, locked.
  * The form is website/parts/send.html. A page can set it up for one job (issue 303), in the attributes of the box around it, .job:
  *   data-what="secret"  data-who="person"  data-to="to.…"  data-text="..."     what is chosen, for whom, and what stands in the box
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
@@ -12,8 +12,8 @@ import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
-import { whoCanOpen, compareLine } from './who.js'
-import { testAgent, testWarning, NOT_COMPARED } from './people.js'
+import { whoCanOpen, whoLine } from './who.js'
+import { testAgent } from './people.js'
 import { makePicture, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
@@ -29,6 +29,7 @@ const el = {
 }
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
 let files = []
+const access = $('#access')           // an access key that came as a picture is asked about here
 let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
 let busy = false
 let begun = false          // did the server take something of this sending already?
@@ -62,19 +63,25 @@ let latest = 0             // a slow look at an earlier picture says nothing onc
 let looking = null         // the look that goes on now. It gives true when it found one of ours, and asked
 /** The file is there at once. A photo is looked at beside that, and nothing is said unless one of our own pictures was read. */
 function take(picked) {
-    latest++; looking = null
+    const before = files; latest++; looking = null; access.classList.add('hidden'); access.replaceChildren()
     list(picked)
     const one = picked.length === 1 && isPicture(picked[0])
     if (one) el.picture.replaceChildren(h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it')))
     else el.picture.replaceChildren()
-    if (one) looking = lookAt(picked[0], latest)
+    if (one) looking = lookAt(picked[0], latest, before)
 }
-async function lookAt(file, mine) {
+async function lookAt(file, mine, before) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the name of the file is on the screen
     const found = await glance(file)
     if (mine !== latest) return false
     looking = null
     if (!found) return false
+    if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
+        el.input.value = ''; list(before); el.picture.replaceChildren()
+        const ways = () => row(button(files.length ? 'Go on with your file' : 'Choose a file', () => { access.classList.add('hidden'); if (files.length) el.go.focus(); else el.input.click() }, ''))
+        import('./access-take.js').then(({ takeAccess }) => takeAccess({ send, box: access, sealed: found.sealed, current: () => mine === latest, kept: keyAgain, ways })).catch(e => { if (mine === latest) failed(el.prog, e) })
+        return true
+    }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
     if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
     else if (found.kind === 'secret') ask(el.picture, text, [go, ['Send it as a file', close]])
@@ -139,7 +146,7 @@ function draw() {
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : free ? `One file, under ${free.megabytes} MB.` : 'Under 4 MB for each file. Several files go into a vault.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = secret ? `It goes to no server. Our page opens it ${ends}.` : drive ? 'It goes to your own Google Drive, until you remove it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}.`
+    $('#goes').textContent = secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it locked, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the locked file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}. SG/Send keeps the locked file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; draw() }))
@@ -223,7 +230,7 @@ async function makeSecret(how) {
     const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png' }
     const made = await makePicture(card).catch(e => ({ wrong: e }))
     el.secret.value = ''; count()
-    status(el.prog, 'Locked in this browser. Nothing was sent to a server.', 'ok')
+    status(el.prog, 'Locked in this browser. We got nothing.', 'ok')
 
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : 'Your picture is ready. Now send it')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
@@ -297,21 +304,6 @@ async function sendVault(picked) {
     const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
     showResult({ link, keyLine: '', title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',
                  extra: [h('p', {}, 'Clone it with sgit: ', h('code', { class: 'mono' }, `sgit clone ${readKey}`)), h('p', { class: 'muted' }, 'Open it in ', h('a', { href: '/vaults/' }, 'Vaults'), ' to add, update or share again.')] })
-}
-
-/** What the person has to know about who can open it, for the result. how: what who.read() gave. thing: what they hand over. */
-function whoLine(how, thing = 'link') {
-    if (how.opens === 'passphrase') return h('div', { class: 'sg-warn' },
-        h('p', {}, h('strong', {}, 'Now tell them the passphrase, another way.'), ` On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
-        how.made ? h('p', { class: 'words', translate: 'no' }, how.passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
-        h('p', {}, 'This page does not keep it.'))
-    if (how.opens === 'person' && testAgent(how.to.fingerprint)) return testWarning(how.to.fingerprint)
-    if (how.opens === 'person') return h('div', { class: 'sg-note' },
-        how.to.known && !how.to.compared && h('p', { class: 'not-compared' }, NOT_COMPARED),
-        h('p', {}, h('strong', {}, 'Only the owner of the key ', h('span', { class: 'mono' }, how.to.fingerprint), how.to.label ? ` (${how.to.label})` : '', ' can open it.'), ' Nobody else can, and we cannot. They open it in the browser that has their key.'),
-        compareLine(how.to))
-    if (thing !== 'link') return h('p', { class: 'sg-warn' }, h('strong', {}, `This ${thing} is the secret.`), ' Whoever has it can read it. Give it only to the right person.')
-    return h('p', {}, 'Whoever has this link can open it. Give it only to the right person.')
 }
 
 /** A file or a vault, with its link. how: who can open it. Without it, for a vault for example, `note` has to say that. */
