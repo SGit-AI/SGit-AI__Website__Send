@@ -2,7 +2,7 @@
 
 > Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it, or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.1.18 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.1.19 (2026-12-23). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that locks and unlocks is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 

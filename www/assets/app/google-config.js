@@ -1,14 +1,15 @@
 /* google-config.js: what Google knows this site by. Both values are public: every visitor's browser sends them to Google.
- * They stay empty until send.sgit.ai is registered with Google (Issues__Send #72). While one of them is empty, the
- * choice on /send/ is marked "coming" and no page contacts Google.
+ * What somebody could do with them, and what limits it, is in the threat model (Issues__Send, issues/send-72/work).
+ * The site is registered since 23 December 2026. While one of them is empty, no page contacts Google.
  *
  *   clientId   the OAuth client of type "Web application", with the redirect address https://send.sgit.ai/google/
  *   apiKey     a key that may call only the Google Drive API, and only from https://send.sgit.ai/ ; with it a person
  *              who is not signed in to anything can fetch a shared file
  */
 const LIVE = {
-    clientId: '',
-    apiKey: '',
+    clientId: '374618197906-f05p288skhvpi2qg0p0e1fns3kpldb2r.apps.googleusercontent.com',
+    apiKey: 'AIzaSyBgjap_NzXVDCplmb4_w44HniI5yYuWMuU',
+    everybody: false,      // sending through Google Drive: false is only for whoever opens /send/#try-drive, until the first real tries have worked
     signIn: 'https://accounts.google.com/o/oauth2/v2/auth',
     revoke: 'https://oauth2.googleapis.com/revoke',
     drive:  'https://www.googleapis.com/drive/v3',
@@ -27,7 +28,7 @@ function forTests() {
     if (!HERE.includes(location.hostname)) return {}
     try {
         const { clientId, apiKey, signIn, revoke, drive, upload } = JSON.parse(localStorage.getItem(GOOGLE_TEST_KEY)) || {}
-        return [signIn, revoke, drive, upload].every(isHere) ? { clientId, apiKey, signIn, revoke, drive, upload } : {}
+        return [signIn, revoke, drive, upload].every(isHere) ? { clientId, apiKey, everybody: true, signIn, revoke, drive, upload } : {}
     } catch (e) { return {} }
 }
 
