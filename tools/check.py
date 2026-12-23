@@ -17,7 +17,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   7. no em-dash in prose; unsupported absolutes are an advisory
   8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
- 10. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
+ 11. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
 import hashlib
@@ -193,7 +194,7 @@ class Gate:
         if manifest.get('release') != pin['release']: self.fail(f"tools/api-manifest.json is for {manifest.get('release')}, the pin says {pin['release']}")
         if pin['entry'][len(prefix):] not in manifest.get('entries', {}): self.fail(f"the entry {pin['entry'][len(prefix):]} is not in the manifest")
         for f in tracked():
-            if f.suffix in ('.js', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
+            if f.suffix in ('.js', '.mjs', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
                 for hit in re.findall(r'https://api\.send\.sgit\.ai/v\d+\.\d+\.\d+/send/[\w./-]+\.js', f.read_text(encoding='utf-8')):
                     if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
                     elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
@@ -212,12 +213,14 @@ class Gate:
                 if text.index('type="importmap"') > text.index('src='): self.fail(f'{rel}: a script loads before the hashes of the API')
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
-            if rule['default-src'] != ["'none'"] or rule.get('connect-src', ['https:']) != ['https:'] or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
+            only = ['https://oauth2.googleapis.com'] if back else ['https:']
+            if rule['default-src'] != ["'none'"] or rule.get('connect-src', only) != only or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if not back and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents'):
+        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):
@@ -292,6 +295,7 @@ class Gate:
 
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
+        self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.groups(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')

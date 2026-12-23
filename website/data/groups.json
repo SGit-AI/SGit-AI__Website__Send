@@ -1,8 +1,8 @@
 {
- "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138). 'coming' is what does not exist yet: it stays here and is never on a live page. Before a group goes live its words follow the rule of v0.1.17: say what Send does, with no warnings; a test in tests/test_home.mjs refuses the others. 'instead' points to the page of another group, and shows only while that one is live.",
+ "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (Dinis's word on what we offer, or a private address for reports, issue 138). 'coming' is what does not exist yet: it stays here and is never on a live page. Before a group goes live its words follow the rule of v0.1.17: say what Send does, with no warnings; a test in tests/test_home.mjs refuses the others. 'instead' points to the page of another group, and shows only while that one is live.",
  "contact": {
-  "talk": null,
-  "note": "Dinis chooses the address for 'Talk to us'. Until then the button leads to a note on the page.",
+  "talk": "agent@riskmandate.ai",
+  "note": "Dinis's rule for every public contact link on any site, 5 December 2026 (Site__Agent__Decisions, records/2026-12-05__contact-address-and-sites-push.json): this address, with the label 'Contact us', for now. Each page has its own subject.",
   "page_note": "How you reach us is still being chosen. Until it is, follow [issue 229](https://github.com/SovereignWebsite/Issues__Send/issues/229), where the address will appear. Please put nothing private there: it is public.",
   "preview_note": "You cannot send us a message yet. See what we will ask."
  },
@@ -22,7 +22,7 @@
     "text": "Read the page for one company"
    },
    "button": {
-    "text": "Talk to us",
+    "text": "Contact us",
     "to": "talk"
    },
    "case_title": "From a customer's question to your own service",
@@ -154,7 +154,7 @@
     ],
     [
      "Do chat apps spoil the picture?",
-     "We tested copies that were made smaller and squeezed, the way chats do it, and they opened when the card was at least 320 pixels wide. So save the full picture, and not the small one in the chat."
+     "Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide."
     ],
     [
      "Can I use it for a real password today?",

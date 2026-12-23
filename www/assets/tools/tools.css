@@ -1,0 +1,78 @@
+/* tools.css: the layout of /tools/, on top of product.css. Every class starts with t-, and every colour is a token from themes.css. */
+.t { display: grid; gap: 28px; grid-template-columns: minmax(0, 1fr); max-width: 46rem; padding-bottom: clamp(48px, 7vw, 88px); padding-top: clamp(28px, 5vw, 56px); }
+.t--wide { max-width: 66rem; }
+.t [hidden] { display: none !important; }
+.t :is(h1, h2, h3, a, b) { overflow-wrap: anywhere; }
+.t h1 { font-size: clamp(1.9rem, 1.5rem + 1.8vw, 2.8rem); }
+.t h2 { font-size: 1.4rem; letter-spacing: -.02em; }
+.t h3 { font-size: 1.15rem; }
+.t h2:focus { outline: none; }
+.t-top { display: grid; gap: 12px; }
+.t-top .h-lead { font-size: 1.12rem; }
+.t [data-tool] { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.t-card { background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; padding: clamp(18px, 4vw, 30px); }
+.t-note { color: var(--sg-text-muted); font-size: 1rem; }
+.t .beta { font-size: .95rem; }
+.t-says { color: var(--sg-text); font-size: 1rem; min-height: 1.55em; }
+.t-says:empty { min-height: 0; }
+.t-msg { background: var(--sg-warn-bg); border-radius: 12px; color: var(--sg-warn); padding: 12px 16px; }
+.t .btn { max-width: 100%; }
+@media (max-width: 480px) { .t .h-btns .btn { flex: 1 1 100%; } }
+
+/* what was made */
+.t-made { align-items: center; background: var(--sg-tint); border-radius: 14px; color: var(--sg-text-heading); display: flex; font-family: var(--sg-font-mono); font-size: clamp(1.25rem, 1.1rem + 1vw, 1.65rem); font-variant-ligatures: none; line-height: 1.45; min-height: 5.6em; overflow-wrap: anywhere; padding: 16px 20px; user-select: all; white-space: pre-wrap; }
+.t-made--words { min-height: 4.6em; }
+.t-strength { border-left: 5px solid var(--sg-accent); display: grid; gap: 4px; padding-left: 16px; }
+.t-strength[data-level=weak], .t-strength[data-level=middle] { border-color: var(--sg-warn); }
+.t-strength b { color: var(--sg-text-heading); font-size: 1.35rem; letter-spacing: -.02em; }
+.t-strength p { color: var(--sg-text-muted); font-size: 1rem; }
+.t-strength #use { color: var(--sg-text); }
+
+@media (min-width: 640px) { .t-made, .t-made--words { min-height: 4.2em; } }
+
+/* the choices */
+.t-choices { border-top: 1px solid var(--sg-border); display: grid; gap: 18px; padding-top: 18px; }
+.t fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+.t legend, .t-label { color: var(--sg-text-heading); font-size: 1.0625rem; font-weight: 700; margin-bottom: 8px; padding: 0; }
+.t-label { display: block; }
+.t-step { align-items: center; display: flex; gap: 8px; }
+.t-step button { background: transparent; border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); cursor: pointer; font: inherit; font-size: 1.4rem; font-weight: 700; line-height: 1; flex: 0 1 3.2rem; min-height: 48px; min-width: 48px; padding: 0; }
+.t-step button:hover { background: var(--sg-tint); border-color: var(--sg-accent); }
+.t-step input { appearance: textfield; background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; font-weight: 700; min-height: 48px; flex: 0 1 5rem; min-width: 0; padding: 6px 4px; text-align: center; width: 5rem; }
+.t-step input::-webkit-inner-spin-button { appearance: none; }
+.t-pick { display: grid; gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); }
+.t-pick label { align-items: flex-start; border: 2px solid var(--sg-control-border); border-radius: 12px; cursor: pointer; display: flex; gap: 10px; min-height: 48px; padding: 9px 14px; }
+.t-pick label:has(:checked) { background: var(--sg-tint); border-color: var(--sg-accent); }
+.t-pick input { accent-color: var(--sg-accent); flex: none; height: 20px; margin: 3px 0 0; width: 20px; }
+.t-pick span { min-width: 0; overflow-wrap: anywhere; }
+.t-pick b { color: var(--sg-text-heading); display: block; }
+.t-pick .mono { font-weight: 600; }
+.t-pick small { color: var(--sg-text-muted); font-size: .95rem; }
+
+/* keys */
+.t dl { display: grid; gap: 10px; }
+.t dl > div { display: grid; gap: 2px; }
+.t dt { color: var(--sg-text-muted); font-size: .95rem; }
+.t dd { color: var(--sg-text-heading); font-weight: 600; overflow-wrap: anywhere; }
+.t .mono { font-family: var(--sg-font-mono); font-weight: 500; }
+.t-pem { background: var(--sg-tint); border: 0; border-radius: 12px; color: var(--sg-text-heading); font-family: var(--sg-font-mono); font-size: .8rem; line-height: 1.5; margin: 0; max-height: 13rem; overflow: auto; padding: 14px 16px; }
+.t-keys { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+.t-two { align-items: start; display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 900px) { .t-two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.t-private { border: 2px solid var(--sg-warn); }
+.t-inner { border-top: 1px solid var(--sg-border); display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); padding-top: 16px; }
+.t-words { background: var(--sg-tint); border-radius: 12px; color: var(--sg-text-heading); font-size: 1.25rem; font-weight: 600; line-height: 1.5; overflow-wrap: anywhere; padding: 14px 16px; }
+.t textarea { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text); display: block; font-family: var(--sg-font-mono); font-size: .9rem; overflow-wrap: anywhere; padding: 12px 14px; resize: vertical; width: 100%; }
+.t-verdict { border-radius: 14px; color: var(--sg-text-heading); font-size: 1.35rem; font-weight: 700; padding: 16px 20px; }
+.t-verdict:empty { display: none; }
+.t-verdict[data-same=true] { background: var(--sg-tint); border: 2px solid var(--sg-accent); }
+.t-verdict[data-same=false] { background: var(--sg-warn-bg); border: 2px solid var(--sg-warn); }
+
+/* below the tool */
+.t-next { background: var(--sg-tint); border-radius: 22px; display: grid; gap: 12px; justify-items: start; padding: clamp(18px, 4vw, 30px); }
+.t-how { display: grid; gap: 12px; }
+.t-how p, .t-how li { color: var(--sg-text-muted); }
+.t-how ul { display: grid; gap: 8px; list-style: disc; padding-left: 1.3em; }
+.t-how strong { color: var(--sg-text); }
+.t-more { border-top: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 18px; }
+.t-more a { padding: 6px 0; }

@@ -6,6 +6,7 @@ import { $, h, saveAs, button, row, status, errorText, fileDrop } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { inPicture, unread } from './picture.js'
 import { compareLine } from './who.js'
+import { PEOPLE, TESTS } from './people-to-add.js'
 import { allContacts, asRecipient, keepContact, renameContact, removeContact, markCompared, changedKey, keepBoth, lookAlikes, alikeWarning, exportContacts, importContacts, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
 const send = await loadApi()
@@ -13,6 +14,14 @@ const el = { text: $('#key-text'), says: $('#add-says'), fresh: $('#new-one'), p
 const day = iso => String(iso).slice(0, 10)
 const field = (out, kind, ...what) => { out.replaceChildren(...what.flat().filter(Boolean)); out.className = 'field-says ' + kind }
 const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the public key, for their link, or for the picture with the open lock.'
+
+/** What to say when the name has another key already: both keys, and the two ways on. again(instead, both) tries it again. */
+const conflict = (e, r, name, hint, again, more = {}) => [...changedKey(e, r.fingerprint), h('p', {}, hint), keepBoth(name, () => again(null, true)),
+    e.same && row(button(`Replace the old key of ${e.other.name}`, () => { if (confirm(`Replace the key of ${e.other.name}?\n\nOld: ${e.other.fingerprint}\nNew: ${r.fingerprint}\n\nDo this only when you asked them, on a call or in person.`)) again(e.other.fingerprint) }, 'danger', more))]
+const sendTo = fingerprint => {
+    try { sessionStorage.setItem('send.sgit.ai.contact', fingerprint) } catch { /* the page then opens with nobody chosen */ }     // not in the address, which a browser keeps
+    location.href = '/send/'
+}
 
 // ---------- add one ----------
 let latest = 0, refused = false                             // a slow answer for an earlier key says nothing any more
@@ -62,8 +71,7 @@ function offer(r, from) {
             await draw(); status(el.list, `${c.name} is in your contacts now.`, 'ok')
         } catch (e) {
             if (e.code !== 'ENAME') return field(says, 'error', errorText(e.code === 'ENONAME' || e.code === 'EKNOWN' ? { code: 'ENOKEY', message: e.message } : e))
-            field(says, 'error', changedKey(e, r.fingerprint), h('p', {}, 'We changed nothing. Do you want both? It is clearer when this one has another name. You can also keep both as they are.'), keepBoth(name.value, () => keep(null, true)),
-                e.same && row(button(`Replace the old key of ${e.other.name}`, () => { if (confirm(`Replace the key of ${e.other.name}?\n\nOld: ${e.other.fingerprint}\nNew: ${r.fingerprint}\n\nDo this only when you asked them, on a call or in person.`)) keep(e.other.fingerprint) }, 'danger', { id: 'replace' })))
+            field(says, 'error', conflict(e, r, name.value, 'We changed nothing. Do you want both? It is clearer when this one has another name. You can also keep both as they are.', keep, { id: 'replace' }))
         }
     }
     el.fresh.replaceChildren(testWarning(r.fingerprint) || '',
@@ -75,12 +83,43 @@ function offer(r, from) {
     el.fresh.classList.remove('hidden')
 }
 
+// ---------- the people and agents that anybody can add ----------
+/** Their public keys came with this page. The same rules as for every other contact, and adding one is not comparing. */
+function ready(p, all, test) {
+    const here = all.find(c => c.fingerprint === p.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })
+    const add = async (instead = null, both = false) => {
+        press.disabled = true
+        let r
+        try {
+            r = await recipientFrom(send, p.key)
+            if (r.fingerprint !== p.fingerprint) throw Object.assign(new Error('This key is not the one that it should be. We added nothing.'), { code: 'EFINGERPRINT' })
+            await keepContact(send, r, { name: p.name, from: `send.sgit.ai, ${test ? 'the key of a test agent' : 'their key as published on GitHub'}`, instead, both })
+            status(el.list, `${p.name} is in your contacts now.`, 'ok')
+        } catch (e) {
+            press.disabled = false
+            if (e.code === 'ENAME') return field(says, 'error', conflict(e, r, p.name, 'We changed nothing. An agent gets a new key when it starts again, so look at its key on GitHub first. You can also keep both.', add))
+            if (e.code !== 'EKNOWN') return field(says, 'error', errorText(e))                    // added in another tab: then it is here, as they wanted
+        }
+        await draw(); $(`[data-ready="${p.fingerprint}"] .btn`)?.focus()
+    }
+    const press = here ? button('Send something', () => sendTo(p.fingerprint), 'secondary', { 'aria-label': `Send something to ${here.name}` })
+        : button('Add to my contacts', () => add(), '', { 'aria-label': `Add to my contacts: ${p.name}` })
+    return h('div', { class: 'card', 'data-ready': p.fingerprint }, h(test ? 'h4' : 'h3', {}, p.name), p.agent && h('p', { class: 'mono agent-name' }, p.agent), h('p', {}, p.line),
+        h('p', { class: 'kv-line' }, 'Fingerprint: ', h('span', { class: 'mono' }, p.fingerprint)), p.file && h('p', {}, h('a', { href: p.file, 'aria-label': `The key of ${p.name} on GitHub` }, 'Its key on GitHub')),
+        says, row(here && h('strong', { class: 'is-here' }, here.name === p.name ? 'In your contacts' : `In your contacts, as ${here.name}`), press))
+}
+function drawReady(all) {
+    $('#ready-people').replaceChildren(...PEOPLE.map(p => ready(p, all, false)))
+    $('#ready-tests').replaceChildren(...TESTS.map(p => ready(p, all, true)))
+}
+
 // ---------- the list ----------
 async function draw() {
     let all
-    try { all = await allContacts() } catch (e) { return el.people.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
+    try { all = await allContacts() } catch (e) { drawReady([]); return el.people.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
     el.count.textContent = all.length ? `(${all.length})` : ''
     $('#export').disabled = !all.length
+    drawReady(all)
     el.people.replaceChildren(...(all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]))
 }
 
@@ -90,10 +129,7 @@ async function person(c, all) {
         return h('div', { class: 'card person', 'data-contact': c.fingerprint }, h('h3', {}, c.name), h('p', { class: 'sg-danger' }, errorText(e)), row(remove(c)))
     }
     const title = h('h3', {}, c.name), test = testAgent(c.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })
-    const go = button('Send to them', () => {
-        try { sessionStorage.setItem('send.sgit.ai.contact', c.fingerprint) } catch { /* the page then opens with nobody chosen */ }     // not in the address, which a browser keeps
-        location.href = '/send/'
-    }, '', { 'aria-label': `Send to ${c.name}` })
+    const go = button('Send to them', () => sendTo(c.fingerprint), '', { 'aria-label': `Send to ${c.name}` })
     const rename = button('Rename', () => {
         const name = h('input', { type: 'text', class: 'short', maxlength: '60', autocomplete: 'off', value: c.name, 'aria-label': `The new name for ${c.name}` })
         const save = async (both = false) => { try { await renameContact(c, name.value, both); await draw(); status(el.list, 'The name is changed.', 'ok') } catch (e) { if (e.code === 'ENAME') field(says, 'error', changedKey(e, c.fingerprint), h('p', {}, 'We changed nothing. Choose another name, or keep both as they are.'), keepBoth(name.value, () => save(true))); else field(says, 'error', e.message); name.focus() } }
@@ -138,5 +174,7 @@ input.addEventListener('change', async () => {
     } catch (e) { field(el.file, 'error', errorText(e)) }
 })
 await draw()
+if (el.count.textContent && location.hash !== '#ready') $('#ready').open = false       // whoever has contacts comes for them, and one press opens this again
+$('a[href="#ready"]').addEventListener('click', () => { $('#ready').open = true })
 if (chosen.files.length) takePicture([...chosen.files])
 else if (el.text.value) take(el.text.value, 'a pasted key')   // given before this code was here

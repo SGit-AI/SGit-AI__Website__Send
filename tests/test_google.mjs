@@ -25,6 +25,7 @@ if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run pyth
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
 const SCOPE = 'https://www.googleapis.com/auth/drive.file', CLIENT = 'made-up.apps.googleusercontent.com', KEY = 'made-up-public-key', UNIT = 256 * 1024
+const LIVE = Object.fromEntries([...(await readFile(path.join(WWW, 'assets/app/google-config.js'), 'utf8')).matchAll(/^    (clientId|apiKey): '([^']+)'/gm)].map(m => [m[1], m[2]]))      // both are public, see the threat model of issue 72
 const axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 const api = await import(path.join(RELEASE, 'send/send-api.js'))
 let server, origin, browser
@@ -102,6 +103,7 @@ async function visitor(g, options = {}) {
         const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
         return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
     })
+    v.back = []; await context.route('https://oauth2.googleapis.com/revoke', async route => { v.back.push(new URLSearchParams(route.request().postData()).get('token')); return route.fulfill({ status: 200, headers: { 'access-control-allow-origin': '*' }, body: '{}' }) })      // /google/ has the real address in it
     if (g) await context.addInitScript(s => { try { localStorage.setItem('send.sgit.ai.google-test', s) } catch { /* the pretend Google's own page */ } }, JSON.stringify(g.settings))
     v.page = await context.newPage()
     return v
@@ -192,7 +194,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isVisible('#google-sign-in')); assert.ok(!(await kept(v)).includes(g.token)) }
         let p = await popup(v); await p.click('#no'); await out(/You did not agree/)
         g.o.state = 'f'.repeat(32); p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
-        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); await page.waitForTimeout(200); assert.deepEqual(g.revoked, [g.token])
+        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 40 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])
         g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
         await page.evaluate(() => { window.open = () => null }); await page.click('#google-sign-in'); await out(/blocked the Google window/)
         assert.ok(!g.log.some(r => r.headers.authorization), 'no token was ever used'); assert.deepEqual(v.faults, [])
@@ -217,8 +219,17 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         for (const bad of ['g.', 'g./key', 'g.short/key', `g.${id}%2F..%2Fx/key`.replace(id, id + '.'), `g.${id}?x=1/key`]) { await go(bad); await says(page, '#open-box', /A piece of this link is missing/) }
         assert.equal(g.log.length, n); assert.deepEqual(faults, [])
     })
-    test('before Google knows the site: the choice is there, marked as coming, cannot be taken, and nothing contacts Google', async () => {
-        const v = await visitor(null), { page } = v; await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)
+    test('a sign-in link that a stranger made: too much access, or nobody waiting, is given back to Google, and the page says so (threat model of issue 72)', async () => {
+        const all = 'https://www.googleapis.com/auth/drive', state = 'a'.repeat(32), v = await visitor(null), { page } = v, come = async o => { v.back.length = 0; await page.goto('about:blank'); await page.goto(`${origin}/google/#${new URLSearchParams({ access_token: 'made-up-token', expires_in: '3599', ...o })}`) }, back = async () => { for (let i = 0; i < 40 && !v.back.length; i++) await page.waitForTimeout(50); return v.back }
+        await come({ state, scope: all }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /more than Send ever needs[\s\S]*gave it back/)
+        await come({ state: 'x', scope: SCOPE + ' ' + all }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /gave it back/)
+        await come({ state: 'x', scope: SCOPE }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /No page of Send is waiting/)
+        await v.context.unroute('https://oauth2.googleapis.com/revoke'); await v.context.route('https://oauth2.googleapis.com/revoke', r => r.abort()); await come({ state, scope: all }); await says(page, '#google-status', /did not confirm[\s\S]*myaccount\.google\.com\/permissions/)
+        assert.equal(new URL(page.url()).hash, ''); assert.match(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src https:\/\/oauth2\.googleapis\.com;/); assert.ok(!String(await kept(v)).includes('made-up-token'))
+        await page.goto(origin + '/secret/'); assert.doesNotMatch(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src/, 'the page for secrets still makes no request')
+    })
+    test('while one of the two values is missing: the choice is there, marked as coming, cannot be taken, and nothing contacts Google', async () => {
+        const v = await visitor({ settings: { ...(await pretendGoogle()).settings, clientId: '' } }), { page } = v; await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)
         assert.ok(await page.isDisabled('input[value=google]')); assert.match(await page.locator('label', { hasText: 'In your own Google Drive' }).textContent(), /we never have it\s+coming/); assert.ok(await page.isHidden('#try-google'))
         await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); await page.setInputFiles('#file', fileOf(5)); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isChecked('input[value=transfer]')); assert.ok(await page.isVisible('#token-notice'))
         await page.goto(`${origin}/open/#g.${'a'.repeat(33)}/${'k'.repeat(43)}`); await says(page, '#open-box', /cannot open those yet\./); assert.equal(await page.locator('#get').count(), 0)
@@ -228,10 +239,17 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const good = (await pretendGoogle()).settings, far = 'https://stranger.example'
         for (const wrong of [{ signIn: far }, { revoke: far }, { drive: far }, { upload: far }, { upload: undefined }, { drive: 'http://127.0.0.1.stranger.example' }, { drive: 'http://127.0.0.1@stranger.example/' }, { upload: '//stranger.example' }, { signIn: 'javascript:alert(1)' }]) {
             const v = await visitor({ settings: { ...good, ...wrong } }); await v.page.goto(origin + '/send/'); const { GOOGLE } = await v.page.evaluate(async () => ({ ...(await import('/assets/app/google-config.js')) }))
-            assert.deepEqual([GOOGLE.clientId, GOOGLE.apiKey, GOOGLE.signIn, GOOGLE.revoke, GOOGLE.drive, GOOGLE.upload], ['', '', 'https://accounts.google.com/o/oauth2/v2/auth', 'https://oauth2.googleapis.com/revoke', 'https://www.googleapis.com/drive/v3', 'https://www.googleapis.com/upload/drive/v3'], JSON.stringify(wrong)); assert.deepEqual(elsewhere(v), []); await v.context.close()
+            assert.deepEqual([GOOGLE.clientId, GOOGLE.apiKey, GOOGLE.signIn, GOOGLE.revoke, GOOGLE.drive, GOOGLE.upload], [LIVE.clientId, LIVE.apiKey, 'https://accounts.google.com/o/oauth2/v2/auth', 'https://oauth2.googleapis.com/revoke', 'https://www.googleapis.com/drive/v3', 'https://www.googleapis.com/upload/drive/v3'], JSON.stringify(wrong)); assert.deepEqual(elsewhere(v), []); await v.context.close()
         }
         const v = await visitor({ settings: good }); await v.context.route('https://send.sgit.ai/**', async r => { const f = path.join(WWW, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); return r.fulfill({ contentType: TYPES[path.extname(f)], body: await readFile(f) }) })
         await v.page.goto('https://send.sgit.ai/send/'); assert.equal(await v.page.evaluate(async () => (await import('/assets/app/google-config.js')).GOOGLE.drive), 'https://www.googleapis.com/drive/v3', 'on the live address the override does nothing')
+    })
+    test('on the live values: opening is for everybody, sending only for a tab that was opened with #try-drive, and Google is not contacted before a press', async () => {
+        assert.match(LIVE.clientId, /^\d+-[a-z0-9]+\.apps\.googleusercontent\.com$/); assert.match(LIVE.apiKey, /^AIza[\w-]{35}$/)
+        const v = await visitor(null), { page } = v, ready = () => page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0); await page.goto(origin + '/send/'); await ready(); assert.ok(await page.isDisabled('input[value=google]')); assert.equal(await page.locator('#google-coming').count(), 1)
+        await page.goto('about:blank'); await page.goto(origin + '/send/#try-drive'); await ready(); assert.equal(new URL(page.url()).hash, ''); assert.ok(await page.isEnabled('input[value=google]')); assert.equal(await page.locator('#google-coming').count(), 0); assert.equal(await page.locator('#to-notice:not(.hidden)').count(), 0)
+        await page.goto('about:blank'); await page.goto(`${origin}/open/#g.${'1'.repeat(33)}/${'A'.repeat(43)}`); await page.waitForFunction(() => /in the sender's own Google Drive/.test(document.querySelector('#open-box').textContent)); assert.deepEqual(elsewhere(v), []); assert.deepEqual(v.faults, [])
+        const other = await visitor(null); await other.page.goto(origin + '/send/'); await other.page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0); assert.ok(await other.page.isDisabled('input[value=google]'))
     })
     test('several files go to a vault, and one file again goes back to Google, never to our server', async () => {
         const v = await visitor(await pretendGoogle()), { page } = v; await ready(v); await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); assert.ok(await page.isChecked('input[value=vault]')); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isHidden('#google-options'))

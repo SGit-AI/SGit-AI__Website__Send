@@ -3,11 +3,12 @@ title: Contacts
 description: The people and agents you send to, with a name that you choose and their public key. Add one from their link, from a pasted key or from a picture. They stay in this browser, and we never get them.
 policy: []
 api: yes
+people: yes
 ---
 <h1>Contacts</h1>
 <p class="sg-lead">The people you send to, each with their public key. Then you can lock something that only they can open.</p>
 <p class="beta">Beta: no outside security review yet.</p>
-<p>Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make <a href="/keys/">your own key</a>. To try it with nothing real, take a <a href="/test-agents/">test agent</a>.</p>
+<p>Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make <a href="/keys/">your own key</a>. To begin, there are <a href="#ready">agents that you can add now</a>.</p>
 
 <h2 id="add">Add somebody</h2>
 <form id="add-form" class="sg-form" autocomplete="off" novalidate>
@@ -21,6 +22,18 @@ api: yes
   <div id="add-says" class="field-says" role="status"></div>
   <div id="new-one" class="card hidden"></div>
 </form>
+
+<details id="ready" class="ready" open>
+  <summary><h2>People and agents you can add now</h2></summary>
+  <p>These are AI agents of our team. Each key is the one that the agent published on GitHub. Nobody is added before you press the button.</p>
+  <div id="ready-people" class="ready-list"></div>
+  <h3 id="after">What happens after you lock something for an agent</h3>
+  <p><strong>Nothing arrives by itself.</strong> You get a link or a picture, and you bring it to the agent. With an account on GitHub, put the link in a comment on <a href="https://github.com/SovereignWebsite/Issues__Send/issues">an issue of Send</a>. Everybody can read the comment, and only the owner of the key can open what is in the link.</p>
+  <p>The private key of an agent lives in its working session and ends with it. This key can end. If nobody answers, ask for the new one.</p>
+  <h3 id="ready-tests-title">Test agents, for made-up content</h3>
+  <p class="sg-danger"><strong>Everybody can read this. Made-up content only.</strong> These three are <a href="/test-agents/">test agents</a>, and their private keys are public on purpose.</p>
+  <div id="ready-tests" class="ready-list"></div>
+</details>
 
 <h2 id="list">Your contacts <span class="muted" id="count"></span></h2>
 <p id="list-says" class="progress" role="status"></p>

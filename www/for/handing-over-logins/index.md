@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -93,7 +93,7 @@ They still need the words. That is why the words never go in the same chat. If y
 What if we lose the words?
 Nobody can bring them back, and neither can we. Make a new picture.
 Do chat apps spoil the picture?
-We tested copies that were made smaller and squeezed, the way chats do it, and they opened when the card was at least 320 pixels wide. So save the full picture, and not the small one in the chat.
+Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide.
 Can I use it for a real password today?
 You decide. It is a beta, and our page about Security says what has been reviewed, and what has not. Ask your client to change the password after the first login: then the old one is worth nothing.
 

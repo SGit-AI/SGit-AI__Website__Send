@@ -10,7 +10,7 @@ export function googleWay({ send, cfg, el, showResult }) {
     const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), stop = $('#google-stop'), says = $('#google-says')
     let stopper = null
-    if (google.configured()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') }
+    if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') }
 
     function draw(text, kind = '') {
         const on = google.isSignedIn()
@@ -34,7 +34,7 @@ export function googleWay({ send, cfg, el, showResult }) {
 
     /** on: this place is chosen. one: there is one file, or none yet. */
     function show({ on, one }) {
-        radio.disabled = !one || !google.configured()
+        radio.disabled = !one || !google.canSend()
         box.classList.toggle('hidden', !on)
         if (on && !stopper) draw()
     }

@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21",
   "sections": [
     {
       "title": "Sending",
@@ -82,7 +82,7 @@
           "feature": "Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
           "status": "coming",
           "since": "v0.1.11",
-          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. Switched off until this site is registered with Google (Issues__Send #72); never run against the real Google, and not reviewed for security yet"
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent, and by nobody outside"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -168,7 +168,7 @@
           "feature": "Open a link to a file in the sender's own Google Drive, with no Google account",
           "status": "coming",
           "since": "v0.1.11",
-          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; switched off with the row above it in Sending"
+          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19, and waiting for the first real file"
         },
         {
           "feature": "Preview of images, text or markdown in the page",
@@ -281,6 +281,13 @@
           "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request; no security review yet"
         },
         {
+          "id": "people-to-add",
+          "feature": "Agents of our team that you can add to your contacts with one press, on `/contacts/`: five of them, each with the public key that it published on GitHub. They count as not compared, and nobody is added by itself. The three test agents are in their own group. Locking something for an agent does not deliver it: you bring the link. We check by hand whether a key has ended, so one can be old",
+          "status": "trial",
+          "since": "v0.1.20",
+          "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
+        },
+        {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",
           "status": "proposed",
           "evidence": "Issues__Send #242; today, one file that you carry yourself"
@@ -320,6 +327,57 @@
           "status": "proposed",
           "since": "",
           "evidence": "sgit.ai/docs/send-a-vault-key; not built here"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "features": [
+        {
+          "id": "tool-password",
+          "feature": "Make a password: 4 to 100 characters, which kinds, without letters that look alike; at least one of each kind, every password that fits equally likely, the strength as an exact count",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`/tools/password/`, `assets/tools/chance.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-passphrase",
+          "feature": "Make a passphrase: 3 to 20 words from the list of 320, the strength from the real length of the list",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`/tools/passphrase/`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-key-pair",
+          "feature": "Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also a locked backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/`",
+          "status": "trial",
+          "since": "v0.1.21",
+          "evidence": "`/tools/key-pair/`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-read-a-key",
+          "feature": "Read a key: kind, size and fingerprint from PEM, DER, OpenSSH, JWK, the bundle of sgit, a link or a picture of Send; whether two keys are the same; a private key is recognised and does not stay in the box",
+          "status": "trial",
+          "since": "v0.1.21",
+          "evidence": "`/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`strict: yes` in each page, `tests/test_tools.mjs`"
+        },
+        {
+          "feature": "A longer list of words for passphrases",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #281"
+        },
+        {
+          "feature": "More tools: a random token, the fingerprint of a file, QR codes, lock a text, an SSH key, a photo without its hidden data",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #304"
         }
       ]
     },

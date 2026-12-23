@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,7 +32,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 
 ## A file in your own Google Drive (coming) {#google-drive}
 
-This way is built, and switched off until this site is registered with Google. Our own security agent has read it, and nobody outside has: [what has been reviewed](#review).
+This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it, and nobody outside has: [what has been reviewed](#review).
 
 | Who | Gets |
 |---|---|

@@ -23,6 +23,12 @@ export class GoogleError extends Error { constructor(why, message) { super(messa
 const fail = (why, message) => { throw new GoogleError(why, message) }
 
 export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
+
+/** Opening works for everybody. Sending is tried by a few people first: this tab, once it was opened with #try-drive. */
+const TRY = 'send.sgit.ai.try-drive'
+let here = false
+try { if (location.pathname === '/send/' && location.hash === '#try-drive') { sessionStorage.setItem(TRY, 'yes'); history.replaceState(null, '', location.pathname) } here = sessionStorage.getItem(TRY) === 'yes' } catch (e) { /* no storage: then not here */ }
+export const canSend = () => configured() && (GOOGLE.everybody || here)
 export const isFileId   = id => FILE_ID.test(String(id || ''))
 
 // --- the link: #g.<file id>/<key>, or #g.<file id> when the key travels separately -------------------------------------
@@ -76,9 +82,9 @@ export function signIn({ onClosed = () => {} } = {}) {
 
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
-    if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     const got = String(m.scope || '').split(/\s+/).filter(Boolean)
-    if (got.some(s => s !== SCOPE)) { revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }
+    if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
+    if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
     token = m.token
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000

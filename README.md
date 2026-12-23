@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has the link, whoever
 knows a passphrase, or one person with their key; hand over the link, or a QR code of it; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.18.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.21.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -23,6 +23,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
+- **Tools** are `/tools/` and one page for each tool, with their modules in `website/assets/tools/`. Each page has `strict: yes`, stores nothing, and works with the
+  internet off. `chance.mjs` makes the random numbers and counts the strength, and `read.mjs` reads keys. To add a tool: a page with `data-tool="<name>"` and `assets/tools/<name>.mjs`.
 - **When something goes wrong** is `/learn/problems/`. It quotes the messages of the pages word for word, and `ui.js` leads there from an error. Change both together: `tests/test_problems.mjs` fails when they differ.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
   is committed; every page has a markdown twin and a place in `/llms.txt`.
@@ -44,6 +46,7 @@ node --test tests/test_contacts.mjs     # the contacts, and that nothing about t
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE
 node --test tests/test_problems.mjs    # /learn/problems/: each problem made for real, and its words are on that page; the same AXE
+node --test tests/test_tools.mjs       # the tools: the spread of the random numbers, the internet off, keys against openssl, ssh-keygen and sgit; PART=make, keys or look runs one part; the same AXE
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
