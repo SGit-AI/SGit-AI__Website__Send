@@ -2,7 +2,7 @@
 
 > The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 
-*Source: <https://send.sgit.ai/about/needs/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/needs/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,3 +15,4 @@
 5. **A round trip against the hosted server** with an access token, to move interoperability from proposed to shipped in both reality files.
 6. **The articles.** [Every site its own articles](/articles/every-site-its-own-articles.html) is written as the centralised guidance page the fourth memo asks for, in the newsroom's format; publishing it on newsroom.sgit.ai and linking it from sgit.ai's guidance needs those repositories.
 7. **The commercial model.** Everything under proposed on [/use/pricing/](/use/pricing/) is a decision before it is code.
+8. **Register send.sgit.ai with Google**, to switch on sending through your own Google Drive ([issue 72](https://github.com/SovereignWebsite/Issues__Send/issues/72)). It gives two public values for `website/assets/app/google-config.js`: a client ID, with the return address `https://send.sgit.ai/google/`, and an API key that may call only the Google Drive API and only from this site.

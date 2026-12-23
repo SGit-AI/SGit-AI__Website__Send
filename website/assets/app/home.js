@@ -1,7 +1,7 @@
 /* home.js: the home page. It opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
-import { isPicture, look, ask, OURS, TO_SECRET } from './picture.js'
+import { isPicture, look, ask, about } from './picture.js'
 
 const box = document.getElementById('picture'), input = document.getElementById('file'), choose = document.getElementById('choose')
 const TO_SEND = ['Go to the page that sends files', () => { location.href = '/send/' }]
@@ -19,13 +19,16 @@ async function take(files) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
     const found = await look(files[0])
     if (mine !== latest) return
-    if (found.ours) say(OURS, [TO_SECRET, another])
+    if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
 function say(text, actions) {
     ask(box, text, actions)
     box.scrollIntoView({ block: 'nearest' })
 }
+
+/** Whoever has an access key in this browser needs no invitation. Only the kind of each entry is read. */
+try { if (JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token')) document.querySelectorAll('.h-no-key').forEach(x => { x.hidden = true }) } catch { /* no keyring */ }
 
 choose.hidden = false
 choose.addEventListener('click', () => input.click())

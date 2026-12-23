@@ -6,10 +6,11 @@
  *   shape      'wide' or 'square': which of the two cards it is drawn on, see card.mjs
  *   draw(ctx, bytes, box)    draws the bytes on a 2D canvas, inside box = { x, y, width, height }.
  *                            It throws when the bytes do not fit. It may be async
- *   read(picture, { quick }) gives a list of Uint8Arrays: every code of this kind that it can read, or an empty list.
+ *   read(picture, { quick, brief }) gives a list of Uint8Arrays: every code of this kind that it can read, or an empty list.
  *                            It may be async. picture = { width, height, pixels(longest) }, and pixels(longest) gives
  *                            a new ImageData whose longest side is at most `longest`. It is never made larger
  *                            quick: another kind was read already, so do not look in the largest size for a second code
+ *                            brief: somebody only sends a photo, so look for a moment, and in no large size
  *                            When it reads none, it can throw an error with a code from PROBLEMS below
  *
  * The bytes are those of the Send API's send-secret.js, for every kind. So the passphrase, the end date and the checksum work the same.
@@ -21,14 +22,17 @@ import qr from './qr.mjs'
 export const KINDS = [strip, qr]
 
 /** The first of these that a kind reports is what we tell the person:
- *  made by a newer page, several codes at once, there but not readable, a code that is not ours, and it took too long to look. */
-const PROBLEMS = ['ENEWER', 'EMORE', 'EDAMAGED', 'EFOREIGN', 'ESLOW']
+ *  made by a newer page, it took too long to look, several codes at once, there but not readable, and a code that is not ours.
+ *  Too long comes before what another kind says: that kind did not look for this code, and the QR reader can take a few marks
+ *  of the drawing on a card for the corners of a QR code. */
+const PROBLEMS = ['ENEWER', 'ESLOW', 'EMORE', 'EDAMAGED', 'EFOREIGN']
 
 /** The bytes in a picture, or an error with a code: one of PROBLEMS, ENONE, or ETWO when it holds two different secrets. */
-export async function readPicture(picture, kinds = KINDS) {
+export async function readPicture(picture, kinds = KINDS, { brief = false } = {}) {
     const read = [], codes = new Set()
     for (const kind of kinds) {
-        try { read.push(...await kind.read(picture, { quick: read.length > 0 })) } catch (e) { codes.add(e.code) }
+        if (brief) { if (read.length) break; await new Promise(ok => setTimeout(ok)) }          // the page can draw and listen in between
+        try { read.push(...await kind.read(picture, { quick: read.length > 0, brief })) } catch (e) { codes.add(e.code) }
     }
     const same = b => b.length === read[0].length && b.every((v, i) => v === read[0][i])
     if (read.length && read.every(same)) return read[0]

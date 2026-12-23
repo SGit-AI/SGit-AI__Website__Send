@@ -30,11 +30,12 @@
 .h-hero .h-wrap{display:grid;gap:36px;padding-top:52px;padding-bottom:56px}
 .h-hero__w{display:grid;gap:24px;align-content:center;justify-items:start}
 .h-hero .h-note{color:var(--sg-on-stage-muted);font-size:.98rem;max-width:33em}.h-hero .h-note a{color:var(--sg-glow-link)}
-.h-hand{overflow:visible;max-width:430px;margin:0 auto}
-@media(min-width:900px){.h-hero::before{background:linear-gradient(90deg,#0A1F33f0 0,#0A1F33e6 40%,#0A1F3300 70%)}.h-hero .h-wrap{grid-template-columns:1.12fr .88fr;min-height:690px;padding-top:40px;padding-bottom:48px}.h-hand{max-width:480px}}
+/* the drawing comes after the box for who got something, so a phone shows the box first; a wide screen puts it beside the words */
+.h-top{position:relative}@media(max-width:899px){.h-top .h-hero::before{background:var(--sg-stage);opacity:.82}.h-top .h-hero .h-wrap{padding-top:32px}}.h-hand{overflow:visible;max-width:min(430px,100% - 40px);margin:36px auto 0}
+@media(min-width:900px){.h-hero::before{background:linear-gradient(90deg,#0A1F33f0 0,#0A1F33e6 40%,#0A1F3300 70%)}.h-hero .h-wrap{grid-template-columns:1.12fr .88fr;min-height:690px;padding-top:40px;padding-bottom:48px}.h-hand{position:absolute;z-index:1;top:52px;right:max(20px,50% - 560px);width:min(480px,43vw);margin:0}.h-top .h-hero .h-wrap{min-height:650px}}
 /* doors under the picture */
 .h-got{display:grid;gap:14px 28px;background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:22px;box-shadow:var(--sg-lift);padding:24px 26px;margin-top:-34px;position:relative;z-index:2}
-.h-got b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-got p{color:var(--sg-text-muted)}
+.h-got b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-got p{color:var(--sg-text-muted)}@media(max-width:480px){.h-got b{font-size:1.1rem}}
 @media(min-width:1000px){.h-got{grid-template-columns:1fr auto;align-items:center}}
 .h-steps{display:grid;gap:36px 28px}.h-steps svg{border-radius:20px;margin-bottom:20px}.h-steps h3{margin-bottom:6px}.h-steps p,.h-feat p{color:var(--sg-text-muted)}
 .h-steps h3 span{color:var(--sg-accent);margin-right:8px}
@@ -76,13 +77,14 @@
 .h-end{text-align:center}.h-end::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(180deg,#0A1F33d0 0,#0A1F3399 55%,#0A1F3300 80%)}
 .h-end .h-wrap{display:grid;gap:22px;justify-items:center;padding-top:88px;padding-bottom:230px}
 .h-end .h-btns{justify-content:center}
+.h-no-key[hidden]{display:none!important}
 .h-btn i{font-style:normal;font-size:.8rem;font-weight:700;background:var(--sg-warn-bg);color:var(--sg-warn);border-radius:99px;padding:3px 9px;margin-left:10px}
 .h-who{display:grid;gap:0 40px}.h-who li{display:grid;gap:6px;align-content:start;border-top:2px solid var(--sg-border);padding:20px 0 28px}.h-who b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-who span{color:var(--sg-text-muted)}.h-who i{font-style:normal;color:var(--sg-warn);font-weight:650}.h-who a{font-weight:650;justify-self:start}
 .h-own{display:grid;gap:28px;align-items:center;margin-top:24px;padding:32px 28px;border-radius:26px;color:var(--sg-on-stage-muted);background:radial-gradient(80% 120% at 15% 100%,#1F6A70,var(--sg-stage) 75%)}.h-own svg{max-width:430px;margin:0 auto}.h-own h2{color:#fff;margin-bottom:14px}.h-own p{margin-bottom:24px}.h-own .h-btn{background:var(--sg-amber);border-color:var(--sg-amber);color:var(--sg-stage)}.h-own .h-btn:hover{background:var(--sg-amber-hover)}.h-own :focus-visible{outline-color:#fff}
 @media(min-width:700px){.h-who{grid-template-columns:1fr 1fr}}@media(min-width:900px){.h-own{grid-template-columns:.9fr 1.1fr;gap:56px;padding:52px 56px}}
 .h-own .h-kick{color:var(--sg-amber-hover);font-weight:700;margin-bottom:10px}.h-own .h-small{margin:20px 0 0;font-size:.97rem;color:var(--sg-on-stage-muted)}.h-own .h-btn--two{background:transparent;border-color:var(--sg-stage-line);color:#fff}.h-own .h-btn--two:hover{background:var(--sg-stage);border-color:var(--sg-amber-hover);color:#fff}.h-own .h-btns+p{margin-top:20px}
 /* the answer to a picture or a file that was given to the home page */
-.h-answer{grid-column:1/-1;display:grid;gap:14px;background:var(--sg-tint);border-radius:14px;padding:18px 20px}.h-answer:empty{display:none}.h-got .h-answer p{color:var(--sg-text)}
+.h-answer{scroll-margin-bottom:16px;grid-column:1/-1;display:grid;gap:14px;background:var(--sg-tint);border-radius:14px;padding:18px 20px}.h-answer:empty{display:none}.h-got .h-answer p{color:var(--sg-text)}
 .h-dropping .h-got{outline:3px solid var(--sg-accent);outline-offset:4px}
 /* the cards of the picture band. Each has the ground colour of its drawing until assets/app/home.js has drawn it */
 .h-card__bar{background:var(--sg-stage);color:#fff;font-size:.8rem;font-weight:700;padding:8px 14px 7px}.h-card__bar span{color:var(--sg-glow)}
@@ -102,7 +104,7 @@
 .h-first h2{color:#fff}.h-admin .h-first>p{color:var(--sg-on-stage-muted)}.h-first .h-links{grid-template-columns:repeat(auto-fit,minmax(min(100%,20rem),1fr))}
 .h-first .h-links a{background:var(--sg-cream);border-color:var(--sg-cream);color:#3F485B;padding:22px 48px 22px 24px}.h-first .h-links a:hover{background:#fff;border-color:var(--sg-glow)}
 .h-first .h-links b{color:var(--sg-stage);font-size:1.3rem}.h-first .h-links a::after{color:#0B6A66;top:20px}.h-first :focus-visible{outline-color:#fff}
-@media print{.h-hero .h-wrap{min-height:0}}
+@media print{.h-top .h-hero .h-wrap{min-height:0}}
 
 /* The pages of "Who it is for" (issue 229): what they add to the look of the home page. From cl-1.send.ambassador's
    mock-up (Site__Agent__Outreach 53af860, parts/group.css), with its classes as g-, and the home page's as h-. */
@@ -154,3 +156,6 @@
 .g-others{color:var(--sg-on-stage-muted)}.g-others a{color:#8FEBDC}
 .h-prompt{max-width:820px;padding:28px;border:1px solid var(--sg-control-border);border-radius:16px;overflow-wrap:anywhere}.h-prompt p{margin:0 0 1em}.h-prompt ol,.h-prompt ul{margin:0 0 1.2em;padding-left:1.5em}.h-prompt ol{list-style:decimal}.h-prompt ul{list-style:disc}.h-prompt li{margin:.45em 0}.h-prompt li>ul{margin:.4em 0}
 .h-prompt-raw{max-width:820px;margin:24px 0}.h-prompt-raw summary{cursor:pointer;padding:12px 0}.h-prompt-raw pre{white-space:pre-wrap;overflow-wrap:anywhere;padding:20px;border:1px solid var(--sg-control-border);border-radius:12px}
+.g-pre{flex-basis:100%;font-size:.95rem;color:var(--sg-on-stage-muted)}.g-talk ol{list-style:decimal;padding-left:1.3em;margin-top:6px}.g-talk li{margin:4px 0}
+/* The first screen of a phone: who got something has to see the button for it, also where the letters are wide. */
+@media(max-width:480px){.h-top .h-hero .h-wrap{padding-top:22px;padding-bottom:46px}.h-hero__w{gap:16px}.h-hero .h-lead{font-size:1.05rem;line-height:1.5}.h-hero .h-btns{gap:10px}.h-hero .h-btn{min-height:48px;padding:9px 20px}.h-hero .h-note{font-size:.92rem;line-height:1.45}.h-got{gap:12px;padding:18px 20px;margin-top:-30px}.h-got p{font-size:.95rem;line-height:1.45}.h-wide{display:none}}

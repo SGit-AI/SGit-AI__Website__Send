@@ -1,16 +1,26 @@
 # SGit-AI__Website__Send
 
-The repository for [send.sgit.ai](https://send.sgit.ai): send a file to anyone, encrypted in the browser before it
-leaves, the server never seeing the file, its name or the key; hand over the link as a QR code or a friendly token; or
+The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
+it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has the link, whoever
+knows a passphrase, or one person with their key; hand over the link as a QR code or a friendly token; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.7.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.14.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
-- **The app** is five pages, `/send/`, `/open/`, `/vaults/`, `/keys/`, `/settings/`, as small ES modules in
+- **The app** is six pages, `/send/`, `/open/`, `/vaults/`, `/keys/`, `/contacts/`, `/settings/`, as small ES modules in
   `website/assets/app/` with no framework. They run one pinned release of
   [api.send.sgit.ai](https://api.send.sgit.ai), named in [`tools/api.json`](tools/api.json) with its manifest copied
   beside it; the gate refuses any other reference.
+- **Who can open it** is in a few modules that know nothing about where a file lives: `who.js` asks, `lock.js` locks,
+  `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
+  `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
+- **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
+- **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
+  The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
+  is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.
+- **A file in the sender's own Google Drive** is coming: `google.js` talks to Google, `send-google.js` and `open-google.js` are its two
+  sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
@@ -28,9 +38,15 @@ python3 tools/build.py                 # write www/ from website/
 python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
+node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
+node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
+node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE
+node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
+node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
+node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
-python3 -m http.server -d www 8000     # serve the built site; in Settings choose "a server on this machine" for the API
+node tools/serve.mjs                   # serve the built site on this machine; in Settings choose "a server on this machine". The live policy allows none, so this adds it
 ```
 
 Every change that lands on `dev` is a version (`tools/version.json`); the deploy tags it, publishes `www/`, and then

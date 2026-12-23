@@ -1,0 +1,120 @@
+/* unlock.js: opening what lock.js locked. Any page that has the key part of a link can call unlockKeyPart, wherever the
+ * file itself lives.
+ *
+ *   await unlockKeyPart({ send, box, keyPart })  ->  { keyString, asked }
+ *
+ * For the bare 43 characters it answers at once. For a locked key it shows in `box`, an empty element, what it needs, asks for
+ * the passphrase or looks for the private key on this device, and answers when the key is open. A wrong passphrase is asked
+ * for again, in the box. asked is true when the person has just pressed "Open", so the page can go on by itself. It throws,
+ * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers. */
+import { h, errorText } from './ui.js'
+import { myKeys } from './keystore.js'
+import { testAgent } from './people.js'
+
+const DAMAGED = 'The key in this link is damaged or incomplete, so nothing was opened. Copy the whole link again, or ask the sender for it.'
+const damaged = () => Object.assign(new Error(DAMAGED), { code: 'EDAMAGED' })
+
+export async function unlockKeyPart({ send, box, keyPart }) {
+    const part = send.link.parseKeyPart(keyPart)
+    if (!part) throw damaged()
+    if (part.key) return { keyString: part.key, asked: false }
+    try {
+        const { got, asked } = await unlock({ send, box, sealed: part.sealedKey, noun: 'file', open: how => send.secret.openKey(part.sealedKey, how) })
+        return { keyString: got, asked }
+    } catch (e) { throw e.code === 'EDAMAGED' ? damaged() : e }
+}
+
+/** The same for a whole secret: { got: { text, template, endsAt }, asked }. */
+export function unlockSecret({ send, box, sealed }) {
+    return unlock({ send, box, sealed, noun: 'secret', open: how => send.secret.open(send.secret.fromText(sealed), how) })
+}
+
+async function unlock({ send, box, sealed, noun, open }) {
+    const label = send.secret.inspect(send.secret.fromText(sealed))
+    if (label.ended || label.opens === 'open') return { got: await open({}), asked: false }        // when it has ended, this says so
+    return label.opens === 'passphrase' ? withPassphrase({ send, box, noun, open }) : withKey({ send, box, noun, open, to: label.to })
+}
+
+const says = id => h('p', { id, class: 'field-says', role: 'alert' })
+const tell = (out, text, kind = '') => { out.textContent = text; out.className = 'field-says ' + kind }
+
+function withPassphrase({ send, box, noun, open }) {
+    const field = h('input', { id: 'unlock-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'unlock-says' })
+    const out = says('unlock-says'), button = h('button', { class: 'btn', type: 'submit' }, 'Open')
+    const wrong = text => { tell(out, text, 'error'); field.setAttribute('aria-invalid', 'true'); field.focus() }
+    return new Promise((ok, no) => {
+        async function submit(event) {
+            event.preventDefault()
+            if (button.disabled) return
+            const typed = send.secret.tidy(field.value), simple = send.secret.tidy(field.value.toLowerCase().replace(/[^\p{L}\p{M}\p{N}]+/gu, ' '))
+            if (!typed) return wrong('Type the passphrase. The sender has it.')
+            button.disabled = true; button.textContent = 'Opening'; tell(out, ''); field.removeAttribute('aria-invalid')
+            try {
+                // Exactly as typed first, and then the way we suggest words, for a phone that adds a capital letter or a comma.
+                const got = await open({ passphrase: typed }).catch(e => { if (e.code !== 'EOPEN' || !simple || simple === typed) throw e; return open({ passphrase: simple }) })
+                field.value = ''; box.replaceChildren()
+                ok({ got, asked: true })
+            } catch (e) {
+                button.disabled = false; button.textContent = 'Open'
+                if (e.code === 'EOPEN') wrong('It did not open. Check each word, and the order, with the sender. If all of it is right, the link was changed on the way: ask for a new one.')
+                else no(e)
+            }
+        }
+        box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
+            h('p', {}, `This ${noun} is locked with a passphrase. The person who sent it has the words.`),
+            h('label', { for: 'unlock-phrase' }, 'Passphrase'), field, out,
+            h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'The words stay in this browser.'))))
+        field.focus({ preventScroll: true })
+    })
+}
+
+async function withKey({ send, box, noun, open, to }) {
+    const entry = await myKeys.get(to)
+    if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
+    return new Promise((ok, no) => {
+        const place = h('div', { class: 'restore' })
+        box.replaceChildren(
+            h('div', { class: 'sg-warn', id: 'no-key' },
+                h('p', {}, h('strong', {}, `This ${noun} is locked for one person, and their key is not in this browser.`)),
+                h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.'),
+                testAgent(to) && h('p', {}, `That is the key of ${testAgent(to)}, a test agent. Its private key is public on purpose: `, h('a', { href: '/test-agents/' }, 'give it to an AI with our prompt'), ', and it opens this for you.'),
+                h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open the link there.'),
+                    h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),
+                    h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`))),
+            place)
+        restoreForm({ send, box: place, wanted: to, done: async back => {
+            try { const got = await open({ privateKey: back.privateKey }); box.replaceChildren(); ok({ got, asked: true }) } catch (e) { no(e) }
+        } })
+    })
+}
+
+/** Brings a key back from its backup, and keeps it in this browser. wanted: the one key that would help here, or nothing. */
+export function restoreForm({ send, box, wanted = null, done }) {
+    const file = h('input', { id: 'backup-file', type: 'file', accept: '.txt,text/plain' })
+    const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
+    const out = says('backup-says'), button = h('button', { class: 'btn secondary', type: 'submit' }, 'Bring my key back')
+    async function submit(event) {
+        event.preventDefault()
+        if (button.disabled) return
+        if (!file.files.length) return tell(out, 'Choose the backup file first.', 'error')
+        if (!phrase.value.trim()) return tell(out, 'Type the words that you wrote down when you made the backup.', 'error')
+        button.disabled = true; tell(out, 'Opening the backup')
+        try {
+            const sealed = file.files[0].size < 100000 ? send.link.findSecret(await file.files[0].text()) : null
+            if (!sealed) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
+            const back = await send.keys.restoreKey(sealed, { passphrase: phrase.value })
+            if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }
+            const entry = { fingerprint: back.fingerprint, privateKey: back.privateKey, publicText: await send.keys.publicKeyText(back.publicKey), created: new Date().toISOString(), backup: true }
+            await myKeys.put(entry)
+            phrase.value = ''; tell(out, '')
+            await done(entry)
+        } catch (e) {
+            tell(out, e.code === 'EOPEN' ? 'It did not open. Check each word, and the order.' : e.code === 'EDAMAGED' ? 'This backup file is damaged or incomplete.'
+                : ['ECONTENT', 'EPERSON', 'EPASSPHRASE'].includes(e.code) ? 'This file is not a backup of a key.' : errorText(e), 'error')
+        } finally { button.disabled = false }
+    }
+    box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
+        h('label', { for: 'backup-file' }, 'The backup file of your key'), file,
+        h('label', { for: 'backup-phrase' }, 'The words that open it'), phrase, out,
+        h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'Nothing is uploaded.'))))
+}

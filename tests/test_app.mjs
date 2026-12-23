@@ -12,6 +12,7 @@ import fs from 'fs'
 import http from 'http'
 import path from 'path'
 import { execSync } from 'child_process'
+import { forThisMachine } from '../tools/serve.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const WWW = path.join(ROOT, 'www')
@@ -37,7 +38,7 @@ const serve = (root) => new Promise(resolve => {
         let p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
         if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html')
         if (!p.startsWith(root) || !fs.existsSync(p)) { res.writeHead(404); res.end('not found'); return }
-        res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); res.end(fs.readFileSync(p))
+        res.writeHead(200, { 'content-type': TYPES[path.extname(p)] || 'application/octet-stream' }); res.end(p.endsWith('.html') ? forThisMachine(fs.readFileSync(p, 'utf8')) : fs.readFileSync(p))
     })
     s.listen(0, '127.0.0.1', () => resolve(s))
 })
@@ -76,7 +77,7 @@ try {
     await page.fill('#custom', api.base)
     await page.fill('#token', api.token)
     await page.click('#settings-form button[type=submit]')
-    await page.waitForFunction(() => /answers/.test(document.querySelector('#progress').textContent), null, { timeout: 20000 })
+    await page.waitForFunction(() => /answers/.test(document.querySelector('#progress')?.textContent), null, { timeout: 20000 })
     check(apiHits.some(h => h === 'send/send-api.js'), 'the page loaded the pinned release from the API host')
 
     // send a file
@@ -94,6 +95,7 @@ try {
     await page.setInputFiles('#file', small('one.txt'))
     now = await shown()
     check(now.where === 'transfer' && !now.name && now.expires, 'with one file again the box goes away')
+    check(await page.evaluate(() => document.querySelector('#more').open), 'and "More choices" opened by itself')
     await page.check('input[name=where][value=vault]')
     await page.setInputFiles('#file', small('two.txt'))
     now = await shown()
@@ -108,7 +110,7 @@ try {
     check(/\/open\/#[a-z0-9]{8,32}\/[A-Za-z0-9_-]{43}$/.test(link), `a link with the key was built: ${link.replace(/#.*/, '#…')}`)
     check(await page.$('#result .qr svg path') !== null, 'the QR code is drawn')
     check(api.transfers.size === 1 && ![...api.log].some(l => l.includes('report.bin')), 'one transfer on the server, and the name in no request')
-    check(!api.log.some(l => l.includes(api.token)), 'the access token appears in no request path')
+    check(!api.log.some(l => l.includes(api.token)), 'the access key appears in no request path')
 
     // open it and compare the bytes
     await page.goto(link.replace(/^https?:\/\/[^/]+/, origin))
@@ -120,7 +122,7 @@ try {
 
     // keys: the transfer is there with its delete secret
     await page.goto(`${origin}/keys/`)
-    await page.waitForSelector('#keys h2')
+    await page.waitForSelector('#keys h3')
     check(await page.$('[data-revoke]') !== null, 'the transfer is in the keyring with a revoke button')
 
     // a vault: create, add a file, publish, open the read key

@@ -11,7 +11,7 @@ Everything here talks to the same server with the same formats, so a file sent o
 
 ```html
 <script type="module">
-  import * as send from 'https://api.send.sgit.ai/v0.1.2/send/send-api.js'
+  import * as send from 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
   const api = new send.SendTransfers({ endpoint: 'https://send.sgraph.ai', accessToken })
   const r   = await api.send({ bytes, filename: 'report.pdf', expiresAt: Date.now() + 7 * 86400e3 })
   const url = send.link.transferLink({ openUrl: 'https://send.sgit.ai/open/', transferId: r.transferId, key: r.keyString })
@@ -82,7 +82,9 @@ For an agent-facing link prefer `max_downloads=0` with a short `expires_ms`: a r
 
 ```
 git clone https://github.com/SGit-AI/SGit-AI__Website__Send__API
-node SGit-AI__Website__Send__API/releases/v0.1.2/tests/server.mjs 8787 local-dev-token
+node SGit-AI__Website__Send__API/releases/v0.1.3/tests/server.mjs 8787 local-dev-token
+git clone https://github.com/SGit-AI/SGit-AI__Website__Send
+node SGit-AI__Website__Send/tools/serve.mjs 8000
 ```
 
-Then in [Settings](/settings/) choose "a server on this machine" with the token `local-dev-token`. Every feature works, nothing leaves the machine, and it forgets everything when it stops. It is the same server the API's 43 tests run against.
+This site itself may not talk to your machine, so open the copy at `http://127.0.0.1:8000/`. There, in Settings, choose "a server on this machine" with the token `local-dev-token`. Every feature works, nothing leaves the machine, and it forgets everything when it stops. It is the same server the API's 43 tests run against.

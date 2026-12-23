@@ -1,7 +1,17 @@
 /* ui.js: the small helpers every app page uses. No framework. */
 export const $  = (sel, root = document) => root.querySelector(sel)
 export const $$ = (sel, root = document) => [...root.querySelectorAll(sel)]
-export const esc = s => String(s ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]))
+
+/** An element, built with no markup parsed: h('p', { class: 'x', onclick: f }, 'text', h('b', {}, 'more')). false and null children are left out. */
+export function h(tag, set = {}, ...inside) {
+    const el = document.createElement(tag)
+    for (const [k, v] of Object.entries(set)) {
+        if (k.startsWith('on')) el.addEventListener(k.slice(2), v)
+        else if (v !== false && v != null) el.setAttribute(k, v === true ? '' : v)
+    }
+    el.append(...inside.flat(2).filter(x => x !== false && x != null))
+    return el
+}
 
 export function bytesLabel(n) {
     if (n < 1024) return `${n} B`
@@ -34,9 +44,13 @@ export function status(el, text, kind = '') {
     el.className = 'progress ' + kind
 }
 
+/** Errors about a secret or a person's key say what to do in plain words already, so they are shown as they are. */
+const WORDED = new Set(['EDAMAGED', 'EVERSION', 'ETYPE', 'ESERVER', 'EENDED', 'EPERSON', 'EPASSPHRASE', 'EOPEN', 'ECONTENT', 'EMARK', 'EDATE', 'ERECIPIENT', 'ENOKEY', 'EPRIVATE', 'EKEYTYPE', 'EFINGERPRINT', 'ESTORE'])
+
 export function errorText(e) {
+    if (e && WORDED.has(e.code)) return e.message
     const code = e && e.code ? `${e.code}: ` : ''
-    const hints = { EAUTH: 'the access token is missing or wrong; set one in Settings', EGONE: 'this transfer has expired or its downloads are spent', ENOTFOUND: 'no such transfer; it may have been deleted',
+    const hints = { EAUTH: 'the access key is missing or wrong; set one in Settings', EGONE: 'this transfer has expired or its downloads are spent', ENOTFOUND: 'no such transfer; it may have been deleted',
                     EDECRYPT: 'the key does not open this file', EKEY: 'this link carries no key; paste the key that travelled separately', ENETWORK: 'the server could not be reached; check the endpoint in Settings',
                     ETOOLARGE: 'this release sends files under 4 MB', ENOCRYPTO: 'this page needs https or localhost', EEDGE: 'the edge answered with an HTML page; try again or check the endpoint' }
     return code + (hints[e && e.code] || (e && e.message) || String(e))
@@ -53,6 +67,15 @@ export function fileDrop(zone, input, onFiles) {
     document.addEventListener('drop', e => e.preventDefault())
 }
 
-export function qrBox(send, text, title) {
-    return `<div class="qr" title="${esc(title || '')}">${send.qr.toSvg(text, { title: title || text })}</div>`
+/** The link as a QR code, as an element. A long one is drawn larger. One that a phone could hardly read is not drawn, and the person is told. */
+const QR_LONG = 300, QR_MOST = 1200
+export function qrOf(send, link) {
+    if (link.length > QR_MOST) return h('p', { class: 'qr-none' }, 'This link is too long for a QR code that a phone can read. Send it as a link.')
+    const long = link.length > QR_LONG
+    return h('div', { class: long ? 'qr qr--large' : 'qr' }, send.qr.toElement(link, { ecc: long ? 'L' : 'M', title: 'QR code of the link' }))
 }
+
+/** Small pieces that several pages build. */
+export const button = (text, onclick, kind = 'secondary', more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
+export const copyButton = (text, label, kind = 'secondary') => { const b = button(label, () => copy(text, b), kind); return b }
+export const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)

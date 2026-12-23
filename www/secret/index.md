@@ -2,159 +2,47 @@
 
 > Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-Trial: do not use a real secret
+**Trial: not for a real secret.** Nobody outside the project has reviewed it yet. Use made-up text.
 
-This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is on when you start, and it decides if there is a second step.
 
-# Open the picture you got
+## Make the picture
 
-Did someone send you a picture with a secret in it? Open it here. It is free, with no account.
+1. Open [the page](/secret/#share). At [the address alone](/secret/) it starts with opening a picture, and `Share a secret` goes on to this form.
+2. Type the text under `Your secret`, at most 240 letters. `Use a made-up one` fills it in.
+3. Leave the switch `Passphrase` on, or turn it off.
+4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
 
-    Choose a picture
+`Send the picture itself.` The web address only opens our page, and holds nothing.
 
-    Paste a picture
+## Passphrase on (default)
 
-Or drop it anywhere on this page, or paste it with Ctrl + V (Cmd + V on a Mac).
+Two steps.
 
-Is it still in your chat? Save it to your phone first.
+1. Send the picture.
+2. Press `Next: the passphrase`. The page shows six words, or your own. Give them another way: on a call, to a number that you already had. `Do not put the words in the chat with the picture.` Then press `I have told them`.
 
-The picture stays in your browser. We never see it.
+Whoever has the picture and the words can read the secret. When you close the tab, the words are gone.
 
-Do you want to send one?
+## Passphrase off
 
-    Share a secret
+One step.
 
-I have a link or a block of text
+1. Send the picture. Press `Done`.
 
-# Share a secret
+`This picture is the secret.` Anyone who has it can read it. There are no words to give.
 
-    Template
+## Open a picture that you got
 
-Your secret
+1. Save the picture from the chat, in full size.
+2. Open [the page](/secret/), press `Choose a picture`, and choose the saved one.
+3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** press `Show the secret`.
+4. The text is on the page. `Hide` takes it off the screen.
 
-Use a made-up one
+After the end date our page refuses. This is a help, not a lock.
 
-Passphrase
-ON
-
-Suggested passphrase
-
-These words are for the picture that you make now. They do not open an earlier one.
-
-Suggest other words
-
-    Our page opens it for
-
- 1 day
-
- 7 days
-
- 30 days
-
-After that our page refuses. This is a help, not a lock. If it matters, change the password too.
-
-    Kind of code:
-      Kind of code
-
-Both open on this page, and not with a camera.
-
-    Make the picture
-
-Open a picture that you got
-
-Step 1 of 2
-
-# Send this picture
-
-**This picture is the secret.** It opens with no passphrase. Anyone who has it can read it.
-
-    Share the picture
-    Copy the picture
-    Save the picture
-
-    Next: the passphrase
-
-Keep this tab open until you have said the passphrase. If it closes or reloads, the words are lost and you need a new picture.
-
-A message to go with it
-
-Copy the message
-
-The link in it is only the address of this page. The secret is in the picture alone.
-
-Switch the passphrase on
-
-    Done
-
-Step 2 of 2
-
-# Now say these words to them
-
-Say them on a call. **Do not put them in the chat where you sent the picture.** Anyone who sees both can read your secret.
-
-  I have told them
-
-This page keeps nothing. When you close this tab, these words are gone.
-
-Back to the picture
-
-# Done
-
-  Share another secret
-
-# Someone sent you a secret
-
-Someone used this page to send you a private message. It is free, with no account.
-
-Not sure who it is from? Call the person you think sent it, before you open it.
-
-Passphrase
-
-Ask the sender for it.
-
-    Open
-
-It opens in your browser. We never see it.
-
-# It is open
-
-##
-
-The sender wrote the text in this box, not us.
-
-  Copy
-  Hide
-
-## What to do now
-
-# This secret is past its end date
-
-It ended on , your time. Our page does not open it any more.
-
-Ask the person who sent it for a new one.
-
-# We cannot open this kind yet
-
-Load this page again and try once more. If that does not help, ask the sender for a new one, with a passphrase.
-
-# Open a secret
-
-Paste it here
-
-    Open
-
-I have a picture
-
-# This page did not load
-
-A part of its code did not arrive. Nothing was opened, and nothing was sent. Load the page again.
-
-# Open this page on its own
-
-This page is shown inside another page, so it does not work here. Open it in its own tab.
-
-Your secret never leaves your browser, except inside the picture that you send. This page keeps nothing and counts nothing. GitHub hosts this site and its code, and sees your internet address, as every host does.
+The text is in the picture only. Nothing is sent to us. `This page keeps nothing and counts nothing.` A picture that you save stays on your device until you remove it.

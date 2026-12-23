@@ -6,7 +6,7 @@
     var nav = document.querySelector('nav.site')
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
-    var small = window.matchMedia('(max-width: 999.9px)'), finger = window.matchMedia('(hover: none)')
+    var small = window.matchMedia('(max-width: 1159.9px)'), finger = window.matchMedia('(hover: none)')
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)

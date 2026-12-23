@@ -2,7 +2,7 @@
 
 > How using this site and its capabilities is meant to be paid for, what is true today (a beta behind access tokens), what is proposed, and what will never be charged for.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -39,6 +39,6 @@ Each row is described in a brief and has no code behind it on this site. The rea
 - Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
 - The code: api.send.sgit.ai is open source and stays so.
 
-## How to get an access token today
+## How to get an access key today {#get-a-key}
 
-Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send and how often. During the beta tokens are issued by hand and use-limited; a token is tied to a server, kept in your browser, and sent only in a request header to that server.
+An access key and an access token are the same thing. Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send and how often. Do not tell us what is in your file. During the beta tokens are issued by hand and use-limited; a token is tied to a server, kept in your browser, and sent only in a request header to that server.

@@ -19,13 +19,17 @@ A transfer is the right shape when a job finishes and the result goes to someone
 
 Bundle for a reader who is an agent: a `manifest.json` saying what each file is and an `llms.txt` cost nothing and are the difference between a payload that can be used and one that has to be opened by a person first.
 
+## A secret as a picture, a trial
+
+To try [a secret as a picture](/secret/), use a browser and made-up text only, and follow [the steps](/secret/index.md).
+
 ## Working in a vault, repeatedly
 
 A vault is the right shape when the thing is read repeatedly, updated, or browsed: use `sgit` ([the skill is on sgit.ai](https://sgit.ai/skills/)) with the vault key you were given, commit, push, and hand the **read key** to whoever should see it. Never paste a vault key into a chat; [sgit.ai's key management page](https://sgit.ai/docs/key-management.html) has the flow that sends one to a registry sealed to its public key instead.
 
 ## From a browser agent
 
-The pinned release runs in any page: `import('https://api.send.sgit.ai/v0.1.2/send/send-api.js')`, then `SendTransfers.send()` and `receive()`, or the `vault` namespace. Opening needs no token.
+The pinned release runs in any page: `import('https://api.send.sgit.ai/v0.1.3/send/send-api.js')`, then `SendTransfers.send()` and `receive()`, or the `vault` namespace. Opening needs no token.
 
 ## What to read first
 

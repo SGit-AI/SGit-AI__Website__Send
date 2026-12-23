@@ -5,7 +5,7 @@ description: What send.sgit.ai is, how it is run, what it carries as every repos
 
 # About this site
 
-send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code it runs is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
+send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code that locks and unlocks is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
 
 It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/repositories.html):
 

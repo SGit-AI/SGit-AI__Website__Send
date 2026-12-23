@@ -97,6 +97,24 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
         assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
+    test('sending a file is by invitation: it says so to whoever has no access key, and not to whoever has one', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*by invitation for now\s*Share a secret/); assert.match(await page.innerText('.h-hero .h-note'), /you need an access key/)
+        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /invitation|access key/)
+    })
+    test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
+        let [box, open, hand] = [await at('#got'), await at('#got a'), await at('.h-hand')]; assert.ok(open.y + open.height < 844 && box.y + box.height <= hand.y, JSON.stringify({ box, open, hand }))
+        // Each device has its own letters. Wide ones must not push the button off the first screen.
+        await page.evaluate(() => { document.body.style.letterSpacing = '.06em' })
+        const shifted = await at('#got a'); assert.ok(shifted.width > open.width && shifted.y + shifted.height < 844, 'with wide letters: ' + JSON.stringify(shifted)); await page.reload()
+        await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
+        assert.match(await page.innerText('.h-hero .h-note'), /^To send a file you need an access key: how to get one\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
+    })
+    test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
+        const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
+        for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here, 'api.send.sgit.ai'].sort(), p); assert.deepEqual(await from('/learn/security/'), [here])
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what locks and unlocks is code from api\.send\.sgit\.ai v[\d.]+, pinned; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), f === 'secret/index.html', f) }
+    })
     test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
         const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
         const html = async f => { if (!ids.has(f)) { const t = await readFile(path.join(WWW, f), 'utf8'); ids.set(f, { t, id: new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])) }) } return ids.get(f) }
@@ -104,7 +122,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const u = new URL(href.replace(/&amp;/g, '&'), 'https://send.sgit.ai/' + f); if (u.origin !== 'https://send.sgit.ai') continue
             const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
             if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
-            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
+            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(to === 'send/index.html' && /^to\.[\w-]{736}$/.test(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
             if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, '')) && !/^send<span>/.test(words)) bad.push(`${f}: "${words}" goes to the home page`)
         }
         assert.deepEqual(bad, [])
@@ -150,10 +168,20 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         for (const p of ['admin', 'admin/join', 'send', 'learn/security']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
-        const { page } = await visitor(); for (const p of ['/', '/secret/']) for (const width of [320, 360, 390, 820, 999, 1000, 1024, 1180, 1280]) {
-            await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`)
-            assert.equal(await page.isVisible('.nav-toggle'), width < 1000); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1000)
+        const { page } = await visitor(); for (const p of ['/', '/secret/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
+            const wide = async () => { if (width < 1160) { await page.evaluate(() => { document.body.style.letterSpacing = '.045em' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row with wide letters too`) } }
+            await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`); await wide()
+            assert.equal(await page.isVisible('.nav-toggle'), width < 1160); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1160)
         }
+    })
+    test('with text at 150 and 200 percent on a phone, the menu button is on the screen, and the menu opens', async () => {
+        const { page } = await visitor({ viewport: { width: 360, height: 780 } }); for (const p of ['/', '/send/', '/keys/']) for (const size of [150, 200]) {
+            await page.goto(origin + p); await page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size); const b = await page.locator('.nav-toggle').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0, `${p} ${size}`)
+            await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
+        }
+    })
+    test('the menu and the foot lead straight to sharing a secret', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/#share"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/#share"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
     })
     test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')

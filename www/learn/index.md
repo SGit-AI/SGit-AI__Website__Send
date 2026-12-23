@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,20 +26,42 @@ Four parties: **you**, in your browser; **the recipient**, in theirs; **the serv
 
 The server could not read the file at any step, and never learned its name. [Security: what the server sees](/learn/security/) is the full list.
 
+## Who can open it {#who}
+
+*New, and not reviewed for security yet: do not use it for a real secret.*
+
+On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret.
+
+| Who | What is in the link | What they need |
+|---|---|---|
+| Whoever has the link | the key itself | the link |
+| Whoever has the link and knows the passphrase | the key, locked with the passphrase | the link, and the words, which you tell them another way |
+| One person, with their key | the key, locked to their public key | the link, and the browser that has their private key |
+
+- **A passphrase** protects the link when somebody else sees it. But whoever has the link can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
+- **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a lock that they give to everybody, as a link to receive. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was locked for them stays locked.
+- **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
+- **It does not say who sent it.** Everybody who has somebody's public half can lock something for them.
+
+## Sending a secret
+
+A secret is short, so it needs no server. Your browser locks it, and the locked secret is the link. Nobody can take it back. You can choose an end date, and our page refuses after it. It is checked with the clock of the device that opens it and with nothing else, so it is a help and not a lock.
+
 ## Sending into a vault instead
 
 Steps 1 to 3 are the same, per file. Instead of one transfer, the files are committed into a vault: each file becomes an encrypted object, the folder listing is itself encrypted entry by entry, a commit points at the tree, and the whole thing is published with a compare-and-swap so that two devices never overwrite each other. The link carries the **read key**, derived one way from the vault key: it opens every file and every version, and can change nothing. The **vault key** stays in [your keys](/keys/). [Vaults and keys](/learn/vaults-and-keys/) has the rest.
 
-## Three ways to hand over
+## Ways to hand over
 
 | Form | Carries | Good for |
 |---|---|---|
 | A link with the key | `#id/key`, a 43-character random key | a link in a message; a QR code on a screen |
 | A friendly token | `river-cloud-3847`: the id and the key both derive from it | saying it aloud, typing it on a phone, a smaller QR code; links that expire |
+| A link with a locked key | `#id/s.…`: the key, locked with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
 | A link and a key, separately | `#id` by one channel, the key by another | when one channel alone should not be enough |
 
 [QR codes and friendly tokens](/learn/qr-codes/) explains the trade each makes.
 
 ## What runs where
 
-The pages are this site's. The code they run is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.2, pinned by address, with a manifest of every file's hash copied into this repository and checked by the gate. The server is whichever SG/Send host you choose in [Settings](/settings/): the hosted one at `send.sgraph.ai`, your own, or [one in memory on your laptop](/use/#local).
+The pages are this site's. The code that locks and unlocks is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.3, pinned by address, with a manifest of every file's hash copied into this repository and checked by the gate. The server is whichever SG/Send host you choose in [Settings](/settings/): the hosted one at `send.sgraph.ai`, your own, or [one in memory on your laptop](/use/#local).

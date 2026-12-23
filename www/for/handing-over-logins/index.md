@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ Freelancers, small web agencies, and the person who does IT for everybody else
 
 Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-[Try it with a made-up secret](/secret/)
+[Try it with a made-up secret](/secret/#share)
 
 This is a trial. Please use a made-up secret: our own security review is not done.
 
@@ -36,7 +36,7 @@ The picture goes in the chat. The words go by phone.
 
 - ### 4They open it
 
-Your client drops the picture on the page, types the words, and reads the login. No account.
+Your client saves the picture from the chat, chooses it on the page, and types the words from the call. No account.
 
 ## The same chat, twice
 
@@ -111,6 +111,6 @@ Not yet. Our own security review comes first. Try it with a made-up one, and tel
 
 Make one up, and send it to somebody you work with.
 
-[Try it with a made-up secret](/secret/)
+[Try it with a made-up secret](/secret/#share)
 
 More: [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)

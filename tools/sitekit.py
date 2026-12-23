@@ -6,7 +6,9 @@ page per source with the family chrome (header, nav, footer) injected so it cann
 page, llms.txt and llms-full.txt, sitemap.xml and robots.txt. website/site.json holds the site's name, host, nav and
 footer; tools/version.json the version every page shows. Nothing is fetched at build time.
 """
+import base64
 import datetime
+import hashlib
 import html
 import sys
 import json
@@ -18,6 +20,7 @@ from pathlib import Path
 
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import rsakey
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
 
@@ -42,7 +45,7 @@ def parse_front_matter(text):
     return meta, text
 
 
-RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|proposed|absent)\]\])')
+RE_INLINE = re.compile(r'(`[^`]+`)|(!\[([^\]]*)\]\(([^)\s]+)\))|(\[([^\]]+)\]\(([^)\s]+)(?:\s+"[^"]*")?\))|(\*\*(.+?)\*\*)|(\*(?!\s)(.+?)(?<!\s)\*)|(<(https?://[^>\s]+)>)|(\[\[(shipped|trial|coming|proposed|absent)\]\])')
 RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
@@ -215,6 +218,7 @@ class Site:
 
     def render_body(self, page):
         if page['kind'] == 'html':
+            if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
@@ -244,8 +248,35 @@ class Site:
         raw = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8')
         page['files'] = {page['out'].replace('index.html', 'prompt.md'): raw}
         page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{raw}"
-        read = re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
-        return page['body'].replace('<!-- prompt -->', read).replace('<!-- prompt raw -->', html.escape(raw))
+        return page['body'].replace('<!-- prompt -->', self.with_links(raw)).replace('<!-- prompt raw -->', html.escape(raw))
+
+    def with_links(self, raw):
+        """A prompt to read on a page: its markdown as HTML, with the bare addresses in it as links."""
+        return re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
+
+    def agents_page(self, page):
+        """/test-agents/, all of it from website/data/agents.json: the cards, the prompt with the program in it, the keys as raw files,
+        and the names and fingerprints for the pages that warn. The private keys are published on purpose, see tools/agents.mjs."""
+        data = (self.root / 'website' / 'data' / 'agents.json').read_text(encoding='utf-8')
+        agents, e, folder, files = json.loads(data)['agents'], html.escape, 'test-agents/', {'test-agents/agents.json': data}
+        card, cards = re.search(r'<!-- card -->\n(.*?)<!-- /card -->\n', page['body'], re.S), []
+        for a in agents:
+            p, q = rsakey.primes(a['privateKey'])
+            if rsakey.fingerprint(p * q) != a['fingerprint'] or rsakey.b64url(a['publicKey'][3:])[:-2] != rsakey.spki(p * q): raise SystemExit(f"website/data/agents.json: the keys of {a['id']} do not belong together")
+            for which in ('public', 'private'):
+                files[f'{folder}{a["id"]}/{which}-key.txt'] = a[f'{which}Key'] + '\n'
+            cards.append(re.sub(r'\{(\w+)\}', lambda m: e(a[m.group(1)]), card.group(1)))
+        files['assets/app/test-agents.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The test agents by the fingerprint of their key: everybody can open what is sent to them. */\n'
+            f"export const TEST_AGENTS = {json.dumps({a['fingerprint']: a['name'] for a in agents})}\n")
+        prompt = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8').replace('<!-- agents -->',
+            '| Agent | Fingerprint of the key | Who you are |\n|---|---|---|\n' + '\n'.join(f"| {a['name']} | `{a['fingerprint']}` | {a['character']} |" for a in agents))
+        raw = prompt.replace('<!-- agent.py -->', (self.root / 'website' / 'static' / folder / 'agent.py').read_text(encoding='utf-8').rstrip())
+        files[f'{folder}prompt.md'] = raw
+        read = self.with_links(re.sub(r'```python\n<!-- agent.py -->\n```', '[agent.py](/test-agents/agent.py) stands here, whole, in the text that the button copies.', prompt))
+        body = page['body'].replace(card.group(0), ''.join(cards)).replace('<!-- prompt -->', read)
+        page['files'] = files
+        page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{html_to_md(re.sub(r'<details class=.raw.>.*?</details>|<button.*?</button>', '', body, flags=re.S))}"
+        return body.replace('<!-- prompt raw -->', html.escape(raw))
 
     def versions_md(self):
         data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
@@ -258,8 +289,8 @@ class Site:
         f = self.root / 'website' / 'data' / 'features.json'
         if not f.exists(): return '*No features file.*'
         data = json.loads(f.read_text(encoding='utf-8'))
-        out = [f"Generated from `website/data/features.json` on every build; audited {data.get('audited', '')} against the code. "
-               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
+        out = [f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
+               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
             out.append(f"\n## {section['title']}\n")
             out.append('| Feature | Status | Since | Evidence |')
@@ -300,13 +331,14 @@ class Site:
 
     def nav_html(self, page):
         items, url = [], page['url']
+        bare = lambda h: h.removesuffix('#share')                 # the menu goes straight to the part of /secret/ that shares
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
-            hrefs = [s['href'] for s in group.get('items', [])] + [group['href']]
+            hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
             return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] == s["href"] else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] == bare(s["href"]) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -328,14 +360,38 @@ class Site:
                 ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title), ('name', 'twitter:description', desc), ('name', 'twitter:image', c['host'] + p['image']), ('name', 'twitter:image:alt', p['alt'])]
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
 
-    def policy(self):
-        """The strict policy, for a page with `strict: yes` in its front matter. First in the head, before any script. Scripts
-        come from this site and from the pinned release of the API, and from nowhere else; the page can make no request with
-        fetch, and no string can become markup."""
-        pin = json.loads((self.root / 'tools' / 'api.json').read_text(encoding='utf-8'))
-        rules = ["default-src 'none'", f"script-src 'self' {pin['host']}/{pin['release']}/", "style-src 'self'", "img-src 'self'",
-                 "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", "trusted-types 'none'"]
-        return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n<meta name="referrer" content="no-referrer">\n'
+    # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
+    HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
+             'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
+             'vault-files':   'https://*.amazonaws.com'}          # a Send server hands out addresses there for the large files of a vault
+
+    def policy(self, page):
+        """The policy of a page, first in the head, before any script. No inline script or style, and no string can become markup.
+
+        `strict: yes`     scripts from this site and from the pinned release; the page can make no request with fetch.
+        `policy: [...]`   an app page. With `server` in the list it loads the API and talks to the Send server that is chosen
+                          in Settings. That can be any https address, so this policy has to allow all of them, and
+                          assets/policy.js adds a second one that names the server of this browser and the release it runs."""
+        strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
+        if not strict and hosts is None: return ''
+        read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
+        pin, server = read('api.json'), 'server' in (hosts or [])
+        release = f"{pin['host']}/{pin['release']}/"
+        scripts, extra = ["'self'"], ''
+        if strict or server or page['meta'].get('api') == 'yes': scripts.append(release)
+        if server or page['meta'].get('api') == 'yes':            # the browser checks every module of the API against its hash, static or dynamic
+            hashes = {release + f: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for f, e in read('api-manifest.json')['entries'].items() if f.endswith(('.js', '.mjs')) and not f.startswith('tests/')}
+            table = json.dumps({'integrity': hashes}, separators=(',', ':'))
+            scripts.append("'sha256-" + base64.b64encode(hashlib.sha256(table.encode()).digest()).decode() + "'")
+            extra = f'<script type="importmap">{table}</script>\n'
+        if server:
+            default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
+            keyring = ' data-keyring' if 'keyring' in hosts else ''
+            extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else []) + [
+                 "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
+        referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
+        return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 
     def chrome(self, page, body_html, headings):
         c, v = self.cfg, self.version
@@ -359,7 +415,8 @@ class Site:
         if len(hs) >= 3 and page['url'] != '/':
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
-        policy = self.policy() if page['meta'].get('strict') == 'yes' else ''
+        policy = self.policy(page)
+        first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
@@ -368,7 +425,7 @@ class Site:
 <html lang="en-GB"{' class="product"' if product else ''}>
 <head>
 <meta charset="utf-8">
-{policy}<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">
@@ -425,7 +482,17 @@ class Site:
                 body = f"By {m.get('author', '')} · {m.get('date', '')} · {m.get('status', '')}\n\n" + (f"**Summary:** {m['summary']}\n\n" if m.get('summary') else '') + body
             body = re.sub(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*\w+)?\s*$', lambda mm: f'![{mm.group(3)}]({mm.group(2)}{mm.group(1)})\n\n*{mm.group(3)}*', body, flags=re.M)
             return head + body.strip() + '\n'
+        if page['meta'].get('guide'): return head + self.guide(page, body_html)
         return head + html_to_md(body_html)
+
+    def guide(self, page, body_html):
+        """The twin of a page that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin is
+        website/data/guides/<name>.md, and the build stops when that quotes a button or a sentence, in `backticks`, that the page does not have."""
+        text = (self.root / 'website' / 'data' / 'guides' / f"{page['meta']['guide']}.md").read_text(encoding='utf-8')
+        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for f in (self.root / 'website' / 'assets' / page['meta']['guide']).glob('*.mjs'))
+        gone = [q for q in re.findall(r'`([^`]+)`', text) if q not in have]
+        if gone: raise SystemExit(f"website/data/guides/{page['meta']['guide']}.md quotes what the page does not say: {gone}")
+        return text
 
     # --- build
 
@@ -457,7 +524,7 @@ class Site:
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         static = self.root / 'website' / 'static'
-        if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True)
+        if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
         full = []
         for page in self.pages:
             body, headings = self.render_body(page)

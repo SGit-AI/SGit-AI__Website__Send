@@ -1,0 +1,107 @@
+/* test_policy.mjs: what the browser refuses on the app pages (issue 247), on the pages exactly as they are published.
+ *
+ *   node --test tests/test_policy.mjs
+ *
+ * The other tests serve the pages from this machine, with this machine added to the policy (tools/serve.mjs). Here https://send.sgit.ai
+ * is answered with the files of www/ as they are, https://api.send.sgit.ai with the pinned release (SEND_API=<checkout>), and
+ * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import http from 'node:http'
+import path from 'node:path'
+import { TYPES, page as localPage } from '../tools/serve.mjs'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', FAR = 'https://stranger.example'
+const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
+const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents'], CORS = { 'access-control-allow-origin': '*' }
+let api, local, here, browser
+
+/** change: a file of the API by its path, and what to do with its text. html: what to do with a page. */
+async function visitor({ change = {}, html = x => x, storage = {}, ...options } = {}) {
+    const context = await browser.newContext({ locale: 'en-GB', acceptDownloads: true, ...options }), v = { context, asked: [], stranger: 0, faults: [] }
+    context.on('request', r => v.asked.push(r.url()))
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
+    await context.route('**/*', r => r.abort())
+    await context.route(FAR + '/**', r => { v.stranger++; return r.fulfill({ contentType: 'text/javascript', headers: CORS, body: 'window.ran = "the script of a stranger"' }) })
+    await context.route(SITE + '/**', async r => { const f = path.join(WWW, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); if (!existsSync(f)) return r.fulfill({ status: 404 }); const body = await readFile(f); return r.fulfill({ contentType: TYPES[path.extname(f)] ?? 'text/plain', body: f.endsWith('.html') ? html(String(body)) : body }) })
+    await context.route(pin.host + '/**', async r => { const [, release, name] = /^\/(v[^/]+)\/(.*)$/.exec(new URL(r.request().url()).pathname) ?? [], f = path.join(RELEASE, name ?? ''); if (!name || !existsSync(f)) return r.fulfill({ status: 404 }); const text = await readFile(f, 'utf8'); return r.fulfill({ contentType: 'text/javascript', headers: CORS, body: release === pin.release && change[name] ? change[name](text) : text }) })
+    await context.route(SERVER + '/**', async r => { const q = r.request(), a = await fetch(q.url().replace(SERVER, api.base), { method: q.method(), headers: { ...q.headers() }, body: q.postDataBuffer() ?? undefined }); return r.fulfill({ status: a.status, headers: Object.fromEntries(a.headers), body: Buffer.from(await a.arrayBuffer()) }) })
+    await context.addInitScript(s => { document.addEventListener('securitypolicyviolation', e => { (window.violations ??= []).push(`${e.effectiveDirective} ${e.blockedURI}`) }); try { for (const [k, x] of Object.entries(s)) if (!localStorage.getItem('test.' + k)) { localStorage.setItem('test.' + k, 'set'); localStorage.setItem(k, x) } } catch { /* about:blank */ } }, storage)
+    v.page = await context.newPage(); return v
+}
+const says = (page, at, words) => page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.textContent), [at, words.source], { timeout: 30000 })
+const banner = page => page.locator('#api-base-banner')
+
+before(async () => {
+    api = await startServer()
+    local = http.createServer(async (q, r) => { const p = await localPage(WWW, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
+    await new Promise(ok => local.listen(0, '127.0.0.1', ok)); here = `http://127.0.0.1:${local.address().port}`
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+})
+after(async () => { await browser?.close(); local?.closeAllConnections(); local?.close(); await api?.close() })
+
+describe('the policy of the app pages, as published', { concurrency: 3 }, () => {
+    test('everything still works: save the key, send a file, open it, make a vault and open it, and nothing is refused', async () => {
+        const v = await visitor(), { page } = v, bytes = Buffer.from('a made-up file'); page.on('dialog', d => d.accept())
+        await page.goto(SITE + '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); assert.deepEqual(await page.locator('#endpoint option').allInnerTexts(), ['send.sgraph.ai (the hosted service)', 'dev.send.sgraph.ai (development)', 'another host'])
+        await page.fill('#token', api.token); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /send\.sgraph\.ai answers/)
+        await page.goto(SITE + '/send/'); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go'); await page.waitForSelector('#result .link a')
+        const link = await page.getAttribute('#result .link a', 'href'); await page.goto('about:blank'); await page.goto(link); await page.waitForSelector('#get'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.ok((await readFile(await d.path())).equals(bytes))
+        await page.goto(SITE + '/keys/'); await page.click('[data-revoke]'); await says(page, '#progress', /the server deleted it/)
+        await page.goto(SITE + '/vaults/'); await page.waitForSelector('#vault-list li'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: 30000 }); const read = await page.getAttribute('#vault-box .link a', 'href')
+        await page.goto('about:blank'); await page.goto(read); await page.waitForSelector('#files li', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.violations), undefined)
+        assert.deepEqual(v.faults.filter(f => !/status of 404/.test(f)), [])
+    })
+    for (const p of ALL) test(`/${p}: a script from somewhere else does not run, nor an inline one, nor a handler, and markup from a string is refused`, async () => {
+        const v = await visitor({ html: t => t.replace('</body>', `<script src="${FAR}/x.js"></script><script>window.ran = "an inline script"</script><img src="/nothing.png" onerror="window.ran = 'a handler'"></body>`) }), { page } = v
+        await page.goto(`${SITE}/${p}${p ? '/' : ''}`, { waitUntil: 'load' }); await page.waitForTimeout(300)
+        const got = await page.evaluate(async far => {
+            const one = document.createElement('div'), tell = f => { try { f(); return 'taken' } catch { return 'refused' } }
+            return { ran: window.ran ?? 'nothing', markup: tell(() => { one.innerHTML = '<b>x</b>' }), code: await new Promise(ok => setTimeout(() => ok(tell(() => (0, eval)('1'))))), module: await import(far + '/x.js').then(() => 'taken', () => 'refused'), leak: await fetch(far + '/?x=1').then(() => 'taken', () => 'refused'), form: document.querySelector('meta[http-equiv]').content.includes("form-action 'none'") }
+        }, FAR)
+        assert.deepEqual(got, { ran: 'nothing', markup: 'refused', code: 'refused', module: 'refused', leak: 'refused', form: true }); assert.equal(v.stranger, 0, 'nothing reached the stranger')
+    })
+    test('each page talks only to the hosts it needs, and only to the server that this browser is set to', async () => {
+        const drive = 'https://www.googleapis.com/x', out = 'https://oauth2.googleapis.com/x', files = 'https://made-up.s3.eu-west-2.amazonaws.com/x', other = 'https://my-server.example/x', machine = 'http://localhost:8787/x'
+        const allowed = async (v, p) => { await v.page.goto(`${SITE}/${p}/`); return v.page.evaluate(async all => { const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, [SERVER + '/x', drive, out, files, other, machine]) }
+        const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
+        const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
+    })
+})
+
+describe('where the code comes from', { concurrency: 3 }, () => {
+    test('an address that is not ours is refused: the released code runs, a banner says so, and Settings does not take it', async () => {
+        for (const bad of [FAR, FAR + '/v0.1.3', 'https://api.send.sgit.ai.stranger.example/v0.1.3', 'https://api.send.sgit.ai@stranger.example/v0.1.3', 'http://api.send.sgit.ai/v0.1.3', 'https://api.send.sgit.ai/', 'https://api.send.sgit.ai/v0.1.3/../x', 'https://api.send.sgit.ai/v0.1.3?x', 'javascript:alert(1)', 'http://localhost:8788/v0.1.3', 'http://127.0.0.1:8788/v0.1.3']) {
+            const v = await visitor({ storage: { 'send.sgit.ai.api-base': bad } }); await v.page.goto(SITE + '/open/'); await banner(v.page).waitFor(); assert.match(await banner(v.page).innerText(), /an address that we do not accept. We ignored it/, bad); await says(v.page, 'body', /What this page can open/)
+            assert.ok(v.asked.every(u => u.startsWith(SITE) || u.startsWith(`${pin.host}/${pin.release}/`)), bad); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+        const { page } = await visitor(); await page.goto(SITE + '/settings/'); await page.waitForFunction(() => document.querySelector('#loaded').textContent); await page.fill('#api-base', FAR + '/v0.1.3'); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /Nothing was saved/); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.api-base')), null)
+        await page.fill('#api-base', ''); await page.selectOption('#endpoint', 'custom'); await page.fill('#custom', 'http://my-server.example'); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /has to start with https/)
+    })
+    test('another release on our own host is refused too, and one press takes the setting away', async () => {
+        const v = await visitor({ storage: { 'send.sgit.ai.api-base': `${pin.host}/v0.1.2/` } }), { page } = v; await page.goto(SITE + '/keys/'); await banner(page).waitFor(); assert.match(await banner(page).innerText(), /an address that we do not accept/)
+        assert.ok(v.asked.includes(pin.entry)); assert.ok(!v.asked.some(u => u.startsWith(`${pin.host}/v0.1.2/`)), 'the older release was never asked for')
+        const again = await visitor(), q = again.page; await q.goto(SITE + '/keys/'); await q.evaluate(host => { localStorage.setItem('send.sgit.ai.api-base', host + '/v0.1.2') }, pin.host); await q.reload(); await q.evaluate(() => { window.before = true })
+        await q.getByRole('button', { name: 'Forget that address' }).click(); await q.waitForFunction(() => !window.before && document.querySelector('#keys h3')); assert.equal(await banner(q).count(), 0)
+    })
+    test('a page that this machine serves takes a copy on this machine, and says so', async () => {
+        const copy = http.createServer(async (q, r) => { try { const b = await readFile(path.join(RELEASE, q.url)); r.writeHead(200, { ...CORS, 'content-type': 'text/javascript' }); r.end(b) } catch { r.writeHead(404); r.end() } }); await new Promise(ok => copy.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${copy.address().port}`
+        const v = await visitor({ storage: { 'send.sgit.ai.api-base': base } }), { page } = v; await v.context.route('http://127.0.0.1:*/**', r => r.continue()); await page.goto(here + '/settings/'); await page.waitForFunction(() => document.querySelector('#loaded').textContent); assert.match(await banner(page).innerText(), new RegExp(base)); assert.ok(v.asked.includes(base + '/send/send-api.js')); assert.ok(!v.asked.some(u => u.startsWith(pin.host)))
+        assert.equal(await page.locator('#endpoint option[value="http://localhost:8787"]').count(), 1); copy.closeAllConnections(); copy.close()
+    })
+    test('a changed file of the API is refused: the first one, one that it imports, one of the vault library, and on /secret/', async () => {
+        const changed = t => t + '\nglobalThis.ran = "a changed file"\n'
+        for (const name of ['send/send-api.js', 'send/send-crypto.js', 'vendor/qrcode-generator/2.0.4/qrcode.mjs']) { const { page } = await visitor({ change: { [name]: changed } }); await page.goto(SITE + '/open/'); await says(page, 'main .sg-danger', /did not load from api\.send\.sgit\.ai/); assert.equal(await page.evaluate(() => window.ran), undefined, name) }
+        for (const name of ['vendor/sg-vault/v0.2.3/sg-send/sg-send.js', 'send/send-vault-expose.js']) { const { page } = await visitor({ change: { [name]: changed }, storage: { 'send.sgit.ai.endpoint': SERVER } }); await page.goto(SITE + '/vaults/'); await page.waitForSelector('#vault-list li'); await page.click('#create'); await says(page, '#progress', /it is not the released file/); assert.equal(await page.evaluate(() => window.ran), undefined, name) }
+        const { page } = await visitor({ change: { 'send/send-secret.js': changed } }); await page.goto(SITE + '/secret/'); await page.waitForSelector('#broken:not([hidden])', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.ran), undefined)
+    })
+})

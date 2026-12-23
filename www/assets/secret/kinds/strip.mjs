@@ -16,18 +16,18 @@ function draw(ctx, bytes, box) {
 }
 
 /** The reader gives the first strip from the top. So what was read is painted over, and then we look again. */
-function read(picture) {
+function read(picture, { brief } = {}) {
     const found = []
     let status, tried = 0
-    for (const size of SIZES) {
+    for (const size of brief ? SIZES.slice(0, 1) : SIZES) {
         const image = picture.pixels(size), longest = Math.max(image.width, image.height)
         if (longest === tried) continue                  // a small picture gives the same pixels again
         tried = longest
         let got
         while (found.length < MOST && (got = readStrip(image)).status === 'ok') { found.push(got.bytes); cover(image, got.box) }
         if (found.length) return found
-        if (got.status !== 'none' || !status) status = got.status
-        if (status === 'newer') break
+        if (got.status === 'newer') { status = 'newer'; break }
+        if (!status || (status !== 'refused' && got.status !== 'none')) status = got.status      // out of time at one size stays so
     }
     if (status !== 'none') fail(CODES[status])
     return found
