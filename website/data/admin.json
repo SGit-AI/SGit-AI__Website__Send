@@ -7,6 +7,11 @@
       "note": "What to look at, and what waits for you.",
       "links": [
         {
+          "title": "Where Send is today",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/",
+          "note": "What is live, who works on what, and which tasks are free."
+        },
+        {
           "title": "Decisions",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
           "note": "What waits for a yes or a no from you, with what to look at."

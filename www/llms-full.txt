@@ -635,6 +635,8 @@ Everything we use to run this site, on one page. It is public on purpose: there 
 
 What to look at, and what waits for you.
 
+- [**Where Send is today** What is live, who works on what, and which tasks are free.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/)
+
 - [**Decisions** What waits for a yes or a no from you, with what to look at.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/)
 
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
