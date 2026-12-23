@@ -4,8 +4,10 @@
  * every file of it against its hash, where it can (the import map that tools/sitekit.py writes). A developer can point one
  * browser at another copy with localStorage['send.sgit.ai.api-base']: assets/policy.js says which addresses it accepts. It
  * never changes what other readers get. The endpoint (the SG/Send server) and the access token live in the keyring,
- * in this browser only.
+ * in this browser only. The free access key of the site is not a setting: only send.js has it, see freeKey below.
  */
+import { FREE } from './free.js'
+
 export const PINNED   = 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
 export const API_BASE_KEY = 'send.sgit.ai.api-base'
 export const ENDPOINTS = [
@@ -36,6 +38,23 @@ export function settings(send) {
     try { endpoint = localStorage.getItem('send.sgit.ai.endpoint') || DEFAULT_ENDPOINT } catch (e) { /* none */ }
     const token = tokens.find(t => t.endpoint === endpoint) || null
     return { ring, endpoint, token: token ? token.value : '', tokenEntry: token }
+}
+
+/** What the site gives somebody who has no access key of their own, for one small file on /send/: { key, megabytes, days }, or null. Their own
+ *  key always comes first, and the free one belongs to our own server only. It is not in settings(), so a vault or another page never gets it, and
+ *  it goes in the header of a sending and nowhere else: not in the keyring, a link or a message. Everybody can read it in the code: that is known. */
+export const freeKey = cfg => FREE && !cfg.token && cfg.endpoint === DEFAULT_ENDPOINT ? FREE : null
+
+/** Does the server accept the access key of this api? It is asked to finish a sending that does not exist. It looks at the key first, which goes in the header as always, and then
+ *  says that there is no such thing. So nothing is made, and no use of the key is counted. The server has an address of its own for this question, check-token, but the key would be in it,
+ *  and an access key never goes in an address. */
+export async function keyWorks(api) {
+    try { await api.complete('access-key-check') } catch (e) {
+        if (e.code === 'EAUTH') return false
+        if (e.code === 'ENOTFOUND' && /transfer not found/i.test(e.detail)) return true
+        throw e
+    }
+    throw new Error('an answer that we do not know')
 }
 
 /** An access key goes in a header, and the API takes only these letters. Any other one was copied wrongly. */

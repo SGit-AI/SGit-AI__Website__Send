@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
+import free
 import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
@@ -186,11 +187,16 @@ def html_to_md(fragment):
 
 class Site:
 
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, free_key=None):
         self.root    = root
+        self.free    = free.checked(free_key) if free_key else free.read(root)        # free_key: other data, for a test
         self.cfg     = json.loads((root / 'website' / 'site.json').read_text(encoding='utf-8'))
         self.version = json.loads((root / 'tools' / 'version.json').read_text(encoding='utf-8'))
         self.pages   = []
+
+    def words(self, file):
+        """The text of a file of ours, as it is while there is a free access key, or while there is none (free.py)."""
+        return free.words(file.read_text(encoding='utf-8'), self.free)
 
     # --- discovery
 
@@ -198,7 +204,7 @@ class Site:
         self.pages = []
         for p in sorted((self.root / 'website' / 'pages').rglob('*')):
             if p.suffix not in ('.md', '.html') or p.name.startswith('_'): continue
-            raw = p.read_text(encoding='utf-8')
+            raw = self.words(p)
             meta, body = parse_front_matter(raw)
             rel = p.relative_to(self.root / 'website' / 'pages').with_suffix('')
             if rel.name == 'index':
@@ -227,7 +233,7 @@ class Site:
         def put(m):
             more = dict(x.split('=') for x in m.group(2).split())
             f = next(f for f in ((self.root / 'website' / 'parts' / (m.group(1) + end)) for end in ('.html', '.md')) if f.exists())
-            text = f.read_text(encoding='utf-8').strip('\n')
+            text = self.words(f).strip('\n')
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
             if f.suffix == '.md': text = md_to_html(text)[0]
@@ -321,7 +327,7 @@ class Site:
     def reality_md(self):
         f = self.root / 'website' / 'data' / 'features.json'
         if not f.exists(): return '*No features file.*'
-        data = json.loads(f.read_text(encoding='utf-8'))
+        data = json.loads(self.words(f))
         out = [f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
                "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
@@ -570,6 +576,7 @@ class Site:
         if out.exists(): shutil.rmtree(out)
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
+        (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
         static = self.root / 'website' / 'static'
         if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
         full = []

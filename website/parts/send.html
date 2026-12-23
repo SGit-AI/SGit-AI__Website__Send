@@ -10,8 +10,9 @@
   </fieldset>
 
   <div id="a-file">
-    <div id="token-notice" class="sg-warn hidden">
-      <p>To send a file through our server you need an access key: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>.</p>
+{{free:    <div id="free-note" class="sg-note" role="status">Free, with no access key: one file, under {size}, for {life}.</div>
+||}}    <div id="token-notice" class="sg-warn hidden">
+      <p>{{free:For a vault, for several files together, or on another server, you need an access key of your own||To send a file through our server you need an access key}}: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>.</p>
       <p class="row-actions">Without a key: <button type="button" class="btn secondary" id="try-secret">Send a secret</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button></p>
     </div>
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">

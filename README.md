@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.27.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.28.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -24,6 +24,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.
+- **The free access key** (issue 279) is one key that the site itself holds, so that somebody without one can send one small file on `/send/`. It stands in
+  [`website/data/free.json`](website/data/free.json) with its limits, and nowhere else: the gate looks. `null` is off. How many uses it has is set on the server. `freeKey` in `api.js` says who
+  gets it, and only `send.js` sends with it. Where a page has to say something else while there is a free key, its source has `{{free:with a key||without one}}`: see `tools/free.py`.
 - **A file in the sender's own Google Drive** is coming: `google.js` talks to Google, `send-google.js` and `open-google.js` are its two
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
@@ -54,6 +57,7 @@ python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
 node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
+node --test tests/test_free.mjs        # a small file with the free access key of the site, on a copy of the site that has a made-up one; the same AXE
 node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE

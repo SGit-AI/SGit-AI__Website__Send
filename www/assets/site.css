@@ -149,6 +149,8 @@ textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-
 .choice label:has(input:checked) { border-color: var(--sg-accent); background: var(--sg-accent-subtle); }
 
 .sg-warn + .sg-form { margin-top: var(--sg-sp-4); }
+#free-note { margin-bottom: var(--sg-sp-3); }
+#free-note .row-actions, #progress .row-actions { margin-top: var(--sg-sp-2); }
 
 /* footer */
 .sg-footer { border-top: 1px solid var(--sg-border); color: var(--sg-text-muted); font-size: var(--sg-fs-small); margin-top: var(--sg-sp-7); }

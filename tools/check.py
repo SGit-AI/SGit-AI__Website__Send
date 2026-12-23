@@ -19,7 +19,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
  10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
  11. who found what, and /.well-known/security.txt by RFC 9116, which fails 30 days before it ends: tools/bounty.py --check
- 12. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 12. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
+ 13. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
 import hashlib
@@ -31,6 +32,7 @@ import sys
 
 from pathlib import Path
 
+import free
 import keyscan
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -171,6 +173,12 @@ class Gate:
         self.scan(things())
         print(f'   {len(names)} objects')
 
+    def free_key(self):
+        print('== the free access key, in one place')
+        key, only = free.read(ROOT)['key'], {'website/data/free.json', 'www/' + free.FILE}
+        for f in tracked() if key else ():
+            if str(f.relative_to(ROOT)) not in only and key.encode() in f.read_bytes(): self.fail(f'{f.relative_to(ROOT)}: has the free access key in it. It belongs in website/data/free.json only')
+
     def prose(self):
         print('== prose: no em-dash; absolutes as an advisory')
         for f in tracked():
@@ -299,7 +307,7 @@ class Gate:
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.groups(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

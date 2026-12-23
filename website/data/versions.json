@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.28",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "ready for a free file: one small file, with an access key that the site itself holds",
+      "notes": "Dinis: \"we can keep this simple now. We can have one access token\" (issue 279). Whoever has no access key will be able to send one file under 4 MB, for one day, on /send/. The site holds one key for that, and all visitors share it. The server counts its uses, and we set the number there. In this version the key is not there yet, so the feature is off and you see nothing new. It is switched on in one small file of data, and then the pages that say what you need for sending change with it. A key of your own always comes first. A vault still needs one, and so do several files together and a longer life. When the free files are used up, the page says so in plain words, keeps the file that you chose, and says what you can do. The free key is not kept in your browser, and it is in no link and no message."
+    },
+    {
       "version": "v0.1.27",
       "date": "2026-12-23",
       "kind": "feature",

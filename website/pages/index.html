@@ -11,7 +11,7 @@ api: yes
 <div class="h-hero__w"><h1>Send a file, locked before it leaves you</h1>
 <p class="h-lead">Your browser locks it first, so we store something that we cannot read. They open it with a link, or a code to scan.</p>
 <div class="h-btns"><a class="h-btn" href="/send/">Send a file</a><a class="h-btn h-btn--two" href="/secret/#share">Share a secret</a></div>
-<p class="h-note"><span class="h-no-key">To send a file you need an access key. <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand. </span>Opening is free, with no account.</p></div>
+<p class="h-note"><span class="h-no-key">{{free:One file under {size} is free for {life}, while there are free ones left. For more, <a href="/use/pricing/#get-a-key">request a key by email</a>. ||To send a file you need an access key. <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand. }}</span>Opening is free, with no account.</p></div>
 </div></section>
 <div class="h-wrap"><div class="h-got" id="got"><div><b>Did somebody send you something?</b><p>Open the link, or paste it. A picture with a secret in it? Choose it here<span class="h-wide">, or drop it on this page</span>.</p></div>
 <div class="h-btns"><a class="h-btn h-btn--two" href="/open/">Open what I got</a><button class="h-btn h-btn--two" type="button" id="choose" hidden>Choose a picture</button><input type="file" id="file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden></div>
@@ -70,7 +70,7 @@ api: yes
 <section class="h-sec h-sec--soft" id="prices"><div class="h-wrap"><div class="h-sec__head"><h2>Opening is free</h2><p class="h-lead">The person who gets a file does not pay, and does not sign up.</p></div>
 <div class="h-price">
 <div class="h-best"><h3>Open a file</h3><strong>Free</strong><p>For everybody. A link or a code is enough.</p><a class="h-btn" href="/open/">Open what I got</a></div>
-<div><h3>Send a file</h3><strong>With a key</strong><p>You need an access key. We make each one by hand: write and say what you want to send, and how often.</p><a class="h-btn h-btn--two" href="/use/pricing/#get-a-key">How to get a key</a></div>
+<div><h3>Send a file</h3>{{free:<strong>Free, for {life}</strong><p>One file under {size}, while there are free ones left. For more you need an access key. We make each one by hand.</p>||<strong>With a key</strong><p>You need an access key. We make each one by hand: write and say what you want to send, and how often.</p>}}<a class="h-btn h-btn--two" href="/use/pricing/#get-a-key">How to get a key</a></div>
 <div><h3>Your own server</h3><strong>Free</strong><p>The code is open. Run the server yourself, and point this site at it. There is no bill from us.</p><a class="h-btn h-btn--two" href="/use/pricing/">What it costs today</a></div>
 </div></div></section>
 

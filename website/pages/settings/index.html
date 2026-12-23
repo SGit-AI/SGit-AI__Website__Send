@@ -7,7 +7,7 @@ policy: [server]
 <form id="settings-form" class="sg-form">
   <label for="token">Your access key</label>
   <input id="token" type="password" autocomplete="off" aria-describedby="token-help">
-  <p id="token-help" class="muted">You need one to send a file, and not to open one. It is for the server <code id="token-host">send.sgraph.ai</code> and goes only there, in a request header and never in a URL. This browser keeps it in <a href="/keys/">your keys</a>. You have none? <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand.</p>
+  <p id="token-help" class="muted">{{free:You need one to send more than a free file, and for vaults. You need none to open a file.||You need one to send a file, and not to open one.}} It is for the server <code id="token-host">send.sgraph.ai</code> and goes only there, in a request header and never in a URL. This browser keeps it in <a href="/keys/">your keys</a>. You have none? <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand.</p>
   <p class="row-actions"><button class="btn" type="submit">Save and check</button></p>
   <p id="progress" class="progress" role="status"></p>
   <div id="server-part" class="sg-form">

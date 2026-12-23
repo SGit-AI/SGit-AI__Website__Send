@@ -1,6 +1,6 @@
 /* settings.js: the access key first, because most people come for that. Then which SG/Send server this browser talks to, and which copy of the API the
  * pages load. All of it stays in this browser. */
-import { loadApi, settings, setEndpoint, setToken, canBeKey, ENDPOINTS, PINNED, API_BASE_KEY } from './api.js'
+import { loadApi, settings, setEndpoint, setToken, canBeKey, keyWorks, freeKey, ENDPOINTS, PINNED, API_BASE_KEY } from './api.js'
 import { $, h, status, failed } from './ui.js'
 
 const HERE = ['127.0.0.1', 'localhost'], local = address => { try { return HERE.includes(new URL(address).hostname) } catch (e) { return false } }
@@ -50,20 +50,8 @@ async function check(endpoint) {
     el.prog.scrollIntoView({ block: 'nearest' })
     try {
         await api.health()
-        if (!cfg.token) return status(el.prog, `Saved. ${host} answers. You have no access key: you can open links, but not send files.`, 'ok')
+        if (!cfg.token) return status(el.prog, `Saved. ${host} answers. You have no access key: ${freeKey(cfg) ? 'you can open links, and send a free file while there are some' : 'you can open links, but not send files'}.`, 'ok')
         if (await keyWorks(api)) return status(el.prog, `Saved. ${host} answers, and this access key works. It is kept in your keys and sent only to this host, in a header.`, 'ok')
         failed(el.prog, { code: 'EAUTH' }, `Saved, but ${host} does not accept this access key. Copy the whole key again. If it is right, it can have ended.`)
     } catch (err) { failed(el.prog, err, cfg.token ? `Saved, but we could not ask ${host} about this access key, so we do not know if it works. Try again later.` : `Saved, but ${host} did not answer. Try again later.`) }
-}
-
-/** Does the server accept the access key? It is asked to finish a sending that does not exist. It looks at the key first, which goes in the header as always, and then
- *  says that there is no such thing. So nothing is made, and no use of the key is counted. The server has an address of its own for this question, check-token, but the key would be in it,
- *  and an access key never goes in an address. */
-async function keyWorks(api) {
-    try { await api.complete('access-key-check') } catch (e) {
-        if (e.code === 'EAUTH') return false
-        if (e.code === 'ENOTFOUND' && /transfer not found/i.test(e.detail)) return true
-        throw e
-    }
-    throw new Error('an answer that we do not know')
 }

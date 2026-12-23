@@ -44,7 +44,7 @@ The sign-in is kept in the memory of the page, never in storage, and it ends wit
 
 ## Two secrets that must not be confused
 
-The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
+The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values.{{free: The free access key of [Send](/send/) is ours. It is in the code of the page, so everybody can have it. It lets somebody send one small file, and it opens nothing.||}} Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
 
 ## A passphrase, and one person's key
 

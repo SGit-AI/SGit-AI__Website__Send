@@ -19,7 +19,8 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 **You send something**
 
 - [The access key is missing or wrong](#access-key)
-- [The file is too large](#too-large)
+{{free:- [No free files are left](#no-free)
+||}}- [The file is too large](#too-large)
 - [The text is too long for a picture](#too-long)
 - [I lost the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
@@ -132,8 +133,9 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 **You see** one of these on [Send](/send/):
 
-- "To send a file through our server you need an access key"
-- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
+{{free:- "For a vault, for several files together, or on another server, you need an access key of your own"
+||- "To send a file through our server you need an access key"
+}}- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
 - "Your access key has a letter or a sign that cannot be right. Paste the whole key again."
 - "The access key is missing or wrong. Put the right one in Settings. EAUTH"
 
@@ -143,7 +145,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 - "does not accept this access key. Copy the whole key again. If it is right, it can have ended. EAUTH"
 - "so we do not know if it works. Try again later."
 
-**Why:** you need an access key to send a file. This browser has none, or the one that it has is not right. An access key can also end. In the last case the server gave no answer, so nobody knows yet.
+**Why:** {{free:one small file is free, and for everything else you need an access key of your own. This browser has none, or the one that it has is not right.||you need an access key to send a file. This browser has none, or the one that it has is not right.}} An access key can also end. In the last case the server gave no answer, so nobody knows yet.
 
 **What to do:**
 
@@ -153,9 +155,21 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 To send a short text, such as a password, you need no access key. Choose "A secret" on [Send](/send/).
 
-### The file is too large {#too-large}
+{{free:### No free files are left {#no-free}
 
-**You see:** "This file is 4.77 MB. A file has to be under 4 MB, also in a vault."
+**You see** on [Send](/send/): "No free files are left for now."
+
+**Why:** whoever has no access key can send one file under {size}, for {life}, with a key that is ours. All visitors share it, and it has a number of uses. They are used up for now. You did nothing wrong. Your file was not handed over, and there is no link.
+
+**What to do:** one of these.
+
+- Try again later.
+- Is it a short text, such as a password? Choose "A secret" on [Send](/send/). That needs no key.
+- Use an access key of your own: put it in [Settings](/settings/). You have none? [Request one by email](/use/pricing/#get-a-key).
+
+||}}### The file is too large {#too-large}
+
+**You see:** "This file is 4.77 MB. A file has to be under 4 MB, also in a vault."{{free: Without an access key of your own you see: "A free file has to be under {size}."||}}
 
 **Why:** our server takes less than 4 MB for each file. A vault does not change that.
 
@@ -169,7 +183,7 @@ A long film does not fit, and there is no way around it here today.
 
 **Why:** a chat makes a picture smaller. Then small squares cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
 
-**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
+**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file.{{free:|| For that you need an access key.}}
 
 ### I lost the link {#lost-link}
 
@@ -189,7 +203,7 @@ A long film does not fit, and there is no way around it here today.
 2. Do you want to know if somebody downloaded it? Press "Open" first, and look at "Downloads so far". Do not press the download button: it counts too.
 3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
-It needs your access key in the same browser. Without it you see "Revoking needs the access key".
+It needs your access key in the same browser. Without it you see "Revoking needs the access key".{{free: A free file ends by itself after {life}.||}}
 
 **What that does not undo:** whoever downloaded the file before still has it. We cannot take it back from them.
 

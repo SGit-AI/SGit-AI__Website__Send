@@ -449,7 +449,7 @@
   },
   "send-file": {
    "title": "Send a file, locked first",
-   "text": "Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.",
+   "text": "Under 4 MB with a link, or a code to scan. {{free:On our site one file is free for {life}, while there are free ones left. For more you need an access key.||On our site, sending needs an access key, which we make by hand.}}",
    "see": "https://send.sgit.ai/send/",
    "entry": "send-file"
   },

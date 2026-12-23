@@ -1,0 +1,6 @@
+{
+  "key": null,
+  "largest_mb": 4,
+  "days": 1,
+  "note": "The one free access key of /send/, for somebody who has none of their own: here and nowhere else. null means off, and the site is then as it was without it. The build writes key, size and life into www/assets/app/free.js, and makes every page say what is true (tools/free.py). largest_mb: a whole number from 1 to 4. days: 1, 7 or 30. The key is public as soon as it is live, for everybody can read the code of a page. So it must be a key of send.sgraph.ai made for this only, with few uses. How many are left is set on the server."
+}

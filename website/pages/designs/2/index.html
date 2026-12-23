@@ -15,7 +15,7 @@ api: yes
 <div class="keys">
 <a class="key" href="#share"><span><b>Share a secret</b> <i>Free, no access key.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 <a class="key" href="#got"><span><b>Open something I got</b> <i>Free, no account.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
-<a class="key" href="#file-key"><span><b>Send a file</b> <i>With an access key.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
+<a class="key" href="#file-key"><span><b>Send a file</b> {{free:<i>One is free, for {life}.</i>||<i>With an access key.</i>}}</span><svg aria-hidden="true"><use href="#go"/></svg></a>
 </div>
 </section>
 <section class="s" id="share" tabindex="-1" aria-labelledby="share-q">
@@ -41,7 +41,7 @@ api: yes
 <section class="s" id="file-key" tabindex="-1" aria-labelledby="file-key-q">
 <div class="say"><p class="step">Send a file</p>
 <h2 id="file-key-q">Do you have an access key?</h2>
-<p class="lead">You need one to send a file. A file has to be under 4&nbsp;MB.</p></div>
+<p class="lead">{{free:One file is free for {life}, with no key, while there are free ones left. For more you need a key.||You need one to send a file.}} A file has to be under 4&nbsp;MB.</p></div>
 <div class="keys">
 <a class="key" href="/send/"><span><b>Yes, I have a key</b> <i>Choose the file</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>
 <a class="key h-no-key" href="/use/pricing/#get-a-key"><span><b>No</b> <i>We make each one by hand. See how to ask.</i></span><svg aria-hidden="true"><use href="#go"/></svg></a>

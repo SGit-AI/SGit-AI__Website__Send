@@ -76,9 +76,9 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 `.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
 function index() {
-  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : 'With an access key'}</i></a></li>`;
+  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : c.free_key ? '{{free:Free, for {life}||With an access key}}' : 'With an access key'}</i></a></li>`;
   return `---\ntitle: Use cases\ndescription: What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.\n${LOOK}head: ${CSS}\n---\n${DEFS}
-<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.</p></div>
+<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. {{free:For a vault, for several files together, and for an agent that sends you need <a href="/use/pricing/#get-a-key">an access key</a>. One small file is free, while there are free ones left. Everything else is free too.||To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.}}</p></div>
 ${groups.map((g) => `<div class="u-group"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
 }
 

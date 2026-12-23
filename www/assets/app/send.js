@@ -1,13 +1,13 @@
 /* send.js: the send box, on /send/. A file or a secret, who can open it (who.js), and for a file where it lives. It is
  * locked here (lock.js). For a file the person gets a link and a QR code: every byte that leaves this page is ciphertext, the name
  * goes inside it, and the key goes in the link's fragment or nowhere. A file needs an access key (Settings) to upload,
- * unless it goes to the person's own Google Drive (send-google.js). A secret becomes a picture (paper.js), and the same as a block of text. It
+ * unless it goes to the person's own Google Drive (send-google.js). While the site has a free one, one small file goes with that (freeKey in api.js). A secret becomes a picture (paper.js), and the same as a block of text. It
  * goes to no server, is kept nowhere, and is never put in a link (issue 299).
  * The form is website/parts/send.html. A page can set it up for one job (issue 303), in the attributes of the box around it, .job:
  *   data-what="secret"  data-who="person"  data-to="to.…"  data-text="..."     what is chosen, for whom, and what stands in the box
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
-import { loadApi, settings, openUrl, canBeKey } from './api.js'
+import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
@@ -25,13 +25,15 @@ const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
 const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
-    result: $('#result'), token: $('#token-notice'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
+    result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
 let files = []
 let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
 let busy = false
 let begun = false          // did the server take something of this sending already?
+let usedFree = false       // did this sending go with the free access key of the site?
+const freeLine = el.free?.textContent, vaultWhy = $('#vault-why').textContent      // #free-note is there only when the site has a free key
 /** The page that opens it: for the picture, the message and the screen. The strict page opens what needs no key. A person's key is kept by the
  *  other pages of this site, so that one opens there. Always the real address, also in a test, and never with anything after it. */
 const PAGE = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
@@ -85,38 +87,64 @@ function list(picked) {
     el.picked.replaceChildren(...files.map(f => h('li', {}, h('span', { class: 'mono' }, f.name), ' ', h('span', { class: 'muted' }, bytesLabel(f.size)))))
     el.picked.classList.toggle('hidden', !files.length)
     draw()               // a browser sends no change event for a choice the code makes
+    if (files.length) anyFreeLeft()
+}
+
+/** Asked once, with the first file, so that nobody fills in the form for nothing. It counts no use, and tells the server nothing about the file. Without an answer nothing is said: "Lock and send" finds out. */
+let asked = false
+async function anyFreeLeft() {
+    const free = freeKey(cfg)
+    if (!free || asked || google.radio.checked) return
+    asked = true
+    if (await keyWorks(new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: free.key })).catch(() => true)) return
+    el.free.className = 'sg-warn'; el.free.replaceChildren(...noneLeft()); draw()
+}
+/** The free files are used up. That is not a wrong key, so it has words of its own. What was chosen stays. */
+const noneLeft = (what = '') => [`No free files are left for now. ${what}Try again later. A secret needs no key, and with your own access key you can still send this file. `,
+    h('span', { class: 'row-actions' }, button('Send a secret', () => { status(el.prog, ''); toSecret() }), h('a', { class: 'btn secondary', href: '/settings/' }, 'Use your own access key'), h('a', { href: '/use/pricing/#get-a-key' }, 'How to get one'))]
+
+/** A free file has the life that the data of the site says. What the person had chosen comes back with their own key. */
+let before = null
+function freeLife(free) {
+    if (!!free === (before !== null)) return
+    for (const o of el.expires.options) o.disabled = !!free && (o.value === '0' || Number(o.value) > free.days)
+    if (free) { before = el.expires.value; if (el.expires.selectedOptions[0].disabled) el.expires.value = String(free.days) } else { el.expires.value = before; before = null }
 }
 
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
-    const secret = what() === 'secret', many = files.length > 1, large = tooLarge(send, files), open = who.opens() === 'open'
-    const toVault = many
-    for (const [id, on] of [['#a-file', !secret], ['#where-box', !secret], ['#hand-over', open], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open]]) $(id).classList.toggle('hidden', !on)
+    const secret = what() === 'secret', many = files.length > 1, free = freeKey(cfg), large = tooLarge(send, files, google.radio.checked || !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
+    const toVault = many && !free           // a vault needs an access key of the person's own
+    freeLife(free)
+    for (const [id, on] of [['#a-file', !secret], ['#where-box', !secret], ['#hand-over', open], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
     // Several files go into a vault, and a vault opens for whoever has its link. So the other two ways are for one file.
     if (toVault && open && !vault.checked) { movedFrom = google.radio.checked ? google.radio : transfer; vault.checked = true; more.open = true }
-    else if (vault.checked && (!open || (!toVault && movedFrom))) { (movedFrom || transfer).checked = true; movedFrom = null }      // back to what it was: never from their own Drive to our server
-    transfer.disabled = many && open; vault.disabled = !open
-    google.show({ on: google.radio.checked && !secret, one: !(many && open) })
+    else if (vault.checked && (!open || free || (!toVault && movedFrom))) { (movedFrom || transfer).checked = true; movedFrom = null }      // back to what it was: never from their own Drive to our server
+    transfer.disabled = toVault && open; vault.disabled = !open || !!free
+    $('#vault-why').textContent = free ? 'A vault needs an access key of your own.' : vaultWhy
+    google.show({ on: google.radio.checked && !secret, one: !(toVault && open) })
     const drive = google.radio.checked
     // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
-    const over = large && !drive, tell = many || over, wrong = over || (many && !open)
-    el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. A file has to be under 4 MB, also in a vault.` : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
+    const over = large && !drive, tell = many || over, wrong = over || (many && !toVault) || (many && !open)
+    el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. ${free ? `A free file has to be under ${free.megabytes} MB.` : 'A file has to be under 4 MB, also in a vault.'}` : free ? 'A free file goes alone. Put them in one zip file first. To send several together you need an access key of your own.' : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     for (const x of $$('[data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
     el.go.textContent = secret ? 'Lock it and make the picture' : 'Lock and send'
-    const noKey = secret || drive ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
+    const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
     el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
-    el.token.classList.toggle('hidden', secret || drive || !!cfg.token)
+    el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
+    el.free?.classList.toggle('hidden', drive || !free)
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
-    $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : 'Under 4 MB for each file. Several files go into a vault.'
+    $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : free ? `One file, under ${free.megabytes} MB.` : 'Under 4 MB for each file. Several files go into a vault.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
     $('#goes').textContent = secret ? `It goes to no server. Our page opens it ${ends}.` : drive ? 'It goes to your own Google Drive, until you remove it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; draw() }))
-$('#try-secret').addEventListener('click', () => { $('input[name=what][value=secret]').checked = true; draw(); el.secret.focus() })
+const toSecret = () => { $('input[name=what][value=secret]').checked = true; draw(); el.secret.focus() }
+$('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; movedFrom = null; more.open = true; draw(); $('#google-sign-in').focus() })
 /** The count goes along while the person types. What is wrong is said once, and stays until it fits. */
 function count() {
@@ -136,7 +164,7 @@ el.secret.addEventListener('input', count)
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
     if (busy || el.go.disabled || !secretFits()) return
-    busy = true; begun = false; draw(); newBadges()
+    busy = true; begun = usedFree = false; draw(); newBadges()
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
@@ -159,7 +187,10 @@ el.form.addEventListener('submit', async e => {
         if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
         const ours = what() === 'file' && !google.radio.checked        // Google has words of its own
-        if (!err.shown) failed(el.prog, err, ours && noAnswer(err) ? `No connection to the server. ${begun ? 'The sending was not finished, so there is no link.' : 'Nothing was sent.'} Try again.` : undefined)
+        if (usedFree && err.code === 'EAUTH') {
+            status(el.prog, '', 'error'); el.prog.append(...noneLeft(begun ? 'The sending was not finished, so there is no link. ' : 'Nothing was sent. '))
+            el.free.className = 'sg-warn'; el.free.textContent = 'No free files are left for now.'
+        } else if (!err.shown) failed(el.prog, err, ours && noAnswer(err) ? `No connection to the server. ${begun ? 'The sending was not finished, so there is no link.' : 'Nothing was sent.'} Try again.` : undefined)
     } finally { busy = false; draw() }
 })
 
@@ -216,8 +247,9 @@ async function makeSecret(how) {
 }
 
 async function sendTransfer(file, how, hand) {
-    const api = new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: cfg.token })
-    const days = Number($('#expires').value)
+    const free = freeKey(cfg), api = new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: free ? free.key : cfg.token })
+    const chosen = Number(el.expires.value), days = free ? Math.min(chosen || free.days, free.days) : chosen
+    usedFree = !!free
     const labels = { encrypt: 'Locking the file and its name in this browser', key: 'Locking the key', create: 'Asking the server for a transfer id', upload: 'Uploading ciphertext', complete: 'Finishing' }
     const onProgress = step => { begun ||= step === 'upload'; status(el.prog, labels[step] + '…') }
     const locked = await lockFile(send, file, how, { onProgress })
@@ -225,6 +257,7 @@ async function sendTransfer(file, how, hand) {
         payload: locked.payload, fileSizeBytes: locked.size,
         maxDownloads: Number($('#downloads').value), expiresAt: days ? Date.now() + days * 86400e3 : 0, revocable: true, onProgress,
     })
+    if (free) { el.free.className = 'sg-note'; el.free.textContent = freeLine }          // there are some again
     status(el.prog, `Sent: ${bytesLabel(locked.payload.length)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     const base = openUrl()
     let link, keyLine = ''
@@ -232,7 +265,7 @@ async function sendTransfer(file, how, hand) {
     else link = send.link.transferLink({ openUrl: base, transferId: r.transferId, key: locked.keyPart })
     // The keyring is plain text. For a locked key it holds what the link holds, and never the bare key.
     cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
-    showResult({ link, keyLine, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device. You can stop it there.') })
+    showResult({ link, keyLine, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
 }
 
 async function sendVault(picked) {
