@@ -91,6 +91,24 @@ describe('test agents', { concurrency: 3 }, () => {
         const old = n => path.join(ROOT, 'tests/old-pictures', n + '.jpg'), copy = async n => file(await readFile(old(n)), 'old.jpg')
         for (const n of ['send-person-monarch', 'send-person-helix']) assert.equal(await opened(python, await copy(n), lamp.privateKey), 'An old picture, made up. é🙂'); assert.equal(await python('who', await copy('key-public')), `A public key, ${lamp.fingerprint}.`); clean(v)
     })
+    /** A PNG with one byte a pixel. told: the size that its header states, when that is a lie. */
+    const png = (W, H, grey, told = [W, H]) => {
+        const crc = b => { let s = -1; for (const v of b) { s ^= v; for (let i = 0; i < 8; i++) s = s & 1 ? s >>> 1 ^ 0xedb88320 : s >>> 1 } return ~s >>> 0 }, part = (name, body) => { const out = Buffer.alloc(body.length + 12); out.writeUInt32BE(body.length); out.write(name, 4, 'latin1'); body.copy(out, 8); out.writeUInt32BE(crc(out.subarray(4, -4)), body.length + 8); return out }
+        const head = Buffer.alloc(13), raw = Buffer.alloc((W + 1) * H); head.writeUInt32BE(told[0]); head.writeUInt32BE(told[1], 4); head[8] = 8; if (grey) for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) raw[y * (W + 1) + 1 + x] = grey(x, y)
+        return Buffer.concat([Buffer.from('89504e470d0a1a0a', 'hex'), part('IHDR', head), part('IDAT', deflateSync(raw)), part('IEND', Buffer.alloc(0))])
+    }
+    test('a picture full of marks that look like ours costs both programs a few seconds and no more', async () => {
+        // A ring: light 1, dark 1, light 3, dark 1, light 1. A wall of many, and two rows with fewer than the cap, in the places of cards, with nothing in them.
+        const ring = (x, y, cell) => { const r = Math.hypot(x, y) / cell; return r < 1.5 || r > 2.5 && r < 3.5 ? 255 : 0 }, wall = png(3000, 3000, (x, y) => ring(x % 50 - 25, y % 50 - 25, 5))
+        const cards = png(3000, 3000, (x, y) => { const near = (v, step) => Math.round(v / step) * step; for (const [px, py] of [[near(x - 60, 280) + 60, near(y - 60, 238) + 60]]) if (Math.hypot(x - px, y - py) < 20) return ring(x - px, y - py, 2.2 * 2.4); return 0 })
+        const bars = png(3000, 3000, x => [6, 7, 10, 11, 14, 15].includes(x % 16) ? 255 : 0)          // and the bars of a strip, side by side
+        for (const f of [await file(wall, 'wall.png'), await file(cards, 'cards.png'), await file(bars, 'bars.png')]) for (const program of [python, node]) { const from = Date.now(); assert.match(await program('who', f), /No drawing and no strip could be read|It took too long to look/); assert.ok(Date.now() - from < 15000, `${path.basename(f)}: ${Date.now() - from} ms`) }
+    })
+    test('a picture whose header lies: neither program unpacks more than it says, or more than 50 million pixels', async () => {
+        const small = await file(png(9000, 9000, null, [40, 40]), 'small.png'), large = await file(png(40, 40, null, [8000, 8000]), 'large.png'), half = await file(png(40, 40, null, [4000, 4000]), 'half.png')
+        assert.match(await node('who', small), /damaged, or it is larger than it says/); assert.match(await node('who', half), /damaged, or it is larger than it says/); assert.match(await node('who', large), /not one that this program reads/); assert.match(await python('who', large), /This picture is too large/)
+        for (const f of [small, half]) assert.match(await python('who', f), /It did not work/)
+    })
     test('the programs open what the API locks: for a person, with a passphrase and open, from text, a link, a file and broken lines', async () => {
         const text = await sealed({ opens: 'person', to: await publicOf(lamp) }), words = await sealed({ opens: 'passphrase', passphrase: 'maple otter  lémon' }), bare = await sealed({ opens: 'open' })
         const pem = await keys.privateKeyPem((await keys.importPrivateKey(lamp.privateKey, { extractable: true })).privateKey)

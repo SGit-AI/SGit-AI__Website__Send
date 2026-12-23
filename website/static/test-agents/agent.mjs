@@ -99,13 +99,16 @@ export function lock(publicKey, text) {
     return 's.' + Buffer.concat([m, Buffer.of(sum >> 8, sum & 255)]).toString('base64url')
 }
 
+/** Never more bytes than the picture says that it has: a small file can hold an enormous one. */
+function unpack(b, size) { try { const raw = inflateSync(b, { maxOutputLength: size }); if (raw.length === size) return raw } catch { /* the same */ } fail('This picture is damaged, or it is larger than it says.') }
+
 // ---------- a PNG with 8 bits a colour, as this site makes them, to { W, H, pixels } with 3 numbers a pixel
 function png(b) {
     const W = b.readUInt32BE(16), H = b.readUInt32BE(20), type = b[25], n = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[type]
     if (b[24] !== 8 || b[28] || W * H > 5e7) fail('This kind of PNG is not one that this program reads. Use agent.py.')
-    const parts = []; let table
+    const size = H * (W * n + 1), parts = []; let table
     for (let i = 8; i < b.length; i += 12 + b.readUInt32BE(i)) { const name = b.toString('latin1', i + 4, i + 8), part = b.subarray(i + 8, i + 8 + b.readUInt32BE(i)); if (name === 'IDAT') parts.push(part); if (name === 'PLTE') table = part }
-    const raw = inflateSync(Buffer.concat(parts)), wide = W * n, pixels = new Uint8Array(W * H * 3), before = (d, l, u, o) => d === 1 ? l : d === 2 ? u : d === 3 ? l + u >> 1 : d ? [l, u, o].reduce((a, v) => Math.abs(l + u - o - v) < Math.abs(l + u - o - a) ? v : a) : 0
+    const raw = unpack(Buffer.concat(parts), size), wide = W * n, pixels = new Uint8Array(W * H * 3), before = (d, l, u, o) => d === 1 ? l : d === 2 ? u : d === 3 ? l + u >> 1 : d ? [l, u, o].reduce((a, v) => Math.abs(l + u - o - v) < Math.abs(l + u - o - a) ? v : a) : 0
     let up = new Uint8Array(wide)
     for (let y = 0; y < H; y++) {
         const row = raw.subarray(y * (wide + 1) + 1, (y + 1) * (wide + 1)), filter = raw[y * (wide + 1)]
@@ -133,19 +136,21 @@ function* marks(patches, size) {
         }
     }
 }
-/** The bytes, or null. The four round marks at the corners say where the drawing is. The picture has to be upright. */
+/** The bytes, or null. The four round marks at the corners say where the drawing is. The picture has to be upright. It looks for 4 seconds at most, as the site does. */
 function drawn(file) {
-    const { W, H, pixels } = png(file), light = Uint8Array.from({ length: W * H }, (_, i) => .299 * pixels[3 * i] + .587 * pixels[3 * i + 1] + .114 * pixels[3 * i + 2] > 128), found = []
+    const { W, H, pixels } = png(file), light = Uint8Array.from({ length: W * H }, (_, i) => .299 * pixels[3 * i] + .587 * pixels[3 * i + 1] + .114 * pixels[3 * i + 2] > 128), found = [], end = performance.now() + 4000, late = () => performance.now() > end
+    let looks = 0
     const rounds = (at, long) => {                                       // light 1, dark 1, light 3, dark 1, light 1
         const e = [], out = []; for (let x = 1; x < long; x++) if (at(x) !== at(x - 1)) e.push(x)
         for (let i = 0; i + 5 < e.length; i++) { const cell = (e[i + 5] - e[i]) / 7; if (at(e[i]) && cell > 1.2 && [1, 1, 3, 1, 1].every((n, k) => Math.abs((e[i + k + 1] - e[i + k]) / cell - n) < .7)) out.push([(e[i + 2] + e[i + 3]) / 2, cell]) }
         return out
     }
-    for (let y = 0; y < H && found.length < 200; y++) for (const [x, a] of rounds(x => light[y * W + x], W)) for (const [v, b] of rounds(v => light[v * W + Math.floor(x)], H)) if (Math.abs(v - y) < 2 * a && Math.abs(a - b) < a / 3 && found.every(([p, q]) => Math.abs(x - p) + Math.abs(v - q) > 4 * a)) found.push([x, v, (a + b) / 2])
-    if (found.length >= 200) return null                                 // a wall of rings is no card of ours
+    for (let y = 0; y < H && found.length < 200 && !late(); y++) for (const [x, a] of rounds(x => light[y * W + x], W)) if (!late() && found.length < 200) for (const [v, b] of rounds(v => light[v * W + Math.floor(x)], H)) if (Math.abs(v - y) < 2 * a && Math.abs(a - b) < a / 3 && found.every(([p, q]) => Math.abs(x - p) + Math.abs(v - q) > 4 * a)) found.push([x, v, (a + b) / 2])
+    if (found.length >= 200 || late()) return null                                 // a wall of rings is no card of ours
     for (const [left, top, a] of found.sort((a, b) => b[2] - a[2]).slice(0, 24)) for (const [right, y] of found) {
         const k = (right - left) / 1400, low = found.find(([x, v]) => Math.abs(x - left) + Math.abs(v - top - 1190 * k) < 60 * k)
         if (k <= 0 || Math.abs(y - top) > 30 * k || Math.abs(a / 11 / k - 1) > .4 || !low) continue
+        if (++looks > 12 || late()) return null
         const m = (low[1] - top) / 1190, at = p => {                     // the colour of a place, between the four pixels around it
             const x = left + (p[0] - 100) * k - .5, y = top + (p[1] - 410) * m - .5, i = Math.floor(x), j = Math.floor(y), f = x - i, g = y - j, o = (j * W + i) * 3
             return i < 0 || j < 0 || i > W - 2 || j > H - 2 ? [0, 0, 0] : [0, 1, 2].map(c => (pixels[o + c] * (1 - f) + pixels[o + 3 + c] * f) * (1 - g) + (pixels[o + W * 3 + c] * (1 - f) + pixels[o + W * 3 + 3 + c] * f) * g)
@@ -155,7 +160,7 @@ function drawn(file) {
             const patches = both ? [...half, ...half.map(p => p.map(e => e.map((v, i) => i % 2 ? v : 1600 - v)))] : half
             for (const size of SIZES) { let off = 0, n = 0; for (const p of marks(patches, size)) { const c = at(p); off += Math.sqrt(Math.min(...key.map(q => far(c, q)))); if (++n === 200) break } tries.push({ off, patches, size }) }      // the likely ones first: there the marks have the colours of the key
         }
-        for (const { patches, size } of tries.sort((a, b) => a.off - b.off).slice(0, 30)) { const got = decode([...marks(patches, size)].map(at), key); if (got) return got }
+        for (const { patches, size } of tries.sort((a, b) => a.off - b.off).slice(0, 30)) { if (late()) return null; const got = decode([...marks(patches, size)].map(at), key); if (got) return got }
     }
     return null
 }
@@ -167,6 +172,7 @@ function strip(file) {
     const edges = (at, long) => { const out = []; for (let x = 1, a = at(0); x < long; x++) { const b = at(x); if (a < 128 !== b < 128) out.push({ x: x - .5 + (128 - a) / (b - a), dark: b < 128 }); a = b } return out }
     /** The mean colour of a part of the picture, with parts of pixels counted. */
     const mean = (x0, y0, x1, y1) => { const s = [0, 0, 0]; let all = 0; for (let y = Math.floor(y0); y < y1; y++) for (let x = Math.floor(x0); x < x1; x++) { const w = (Math.min(x + 1, x1) - Math.max(x, x0)) * (Math.min(y + 1, y1) - Math.max(y, y0)), i = (Math.min(y, H - 1) * W + Math.min(x, W - 1)) * 3; all += w; for (let k = 0; k < 3; k++) s[k] += w * pixels[i + k] } return s.map(v => v / all) }
+    const end = performance.now() + 4000
     for (let y = 3; y < H; y += 7) {
         const e = edges(x => grey(x, y), W), starts = [], ends = []
         for (let i = 0; i + 5 < e.length; i++) {
@@ -174,6 +180,7 @@ function strip(file) {
             for (const [bars, found] of [[[3, 1, 1, 1, 1], starts], [[1, 1, 1, 1, 3], ends]]) if (e[i].dark && cell > 1.5 && bars.every((n, k) => Math.abs((e[i + k + 1].x - e[i + k].x) / cell - n) < .6)) found.push({ left, right, cell })
         }
         for (const { left, cell: a } of starts) for (const { right, cell: b } of ends) {
+            if (performance.now() > end) fail('It took too long to look for a message in this picture.')
             if (right < left + 20 * a || Math.abs(a - b) > a / 4) continue
             const x = Math.round(left + 1.5 * a), up = [0, ...edges(v => grey(x, v), H).map(v => v.x), H], top = Math.max(...up.filter(v => v <= y)), bottom = Math.min(...up.filter(v => v > y))
             for (const more of [0, -8, 8]) {
