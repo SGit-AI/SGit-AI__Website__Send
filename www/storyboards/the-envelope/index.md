@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.14 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.15 · generated from the same data as the page, so the two cannot drift.*
 
 # The envelope and the fragment
 
@@ -34,10 +34,10 @@ Source: learn/index.md
 
 ## 4. Two secrets, two places
 - **Inês** (point, determined): "Never the other way round."
-- prop: key, access token: a request header
+- prop: key, access key: a request header
 - prop: key, decryption key: the # fragment
 
-Note: The token says who may upload; the key says who may read. Confusing them does not throw.
+Note: The access key says who may upload; the decryption key says who may read. Confusing them does not throw.
 Source: learn/security/index.md
 
 ## 5. What the server sees
@@ -56,8 +56,8 @@ Source: learn/security/index.md
 Note: A browser never sends the fragment of a URL to the server that serves the page.
 Source: learn/index.md
 
-## 7. The token, in one place (evidence)
-> The access token says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log.
+## 7. The access key, in one place (evidence)
+> The access key says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log.
 > (learn/security/index.md)
 - Inês, point, determined
 
@@ -66,7 +66,7 @@ Source: learn/security/index.md
 
 ## 8. Held by tests, not by promises
 - **Inês** (point, happy): "Held by tests, not by promises."
-- prop: terminal, $ node --test 'tests/*.test.mjs' / ok  send then receive: byte for byte / ok  the name in no request / ok  the token in no request path / # pass 44
+- prop: terminal, $ node --test 'tests/*.test.mjs' / ok  send then receive: byte for byte / ok  the name in no request / ok  the access key in no request path / # pass 44
 
 Note: The API release's tests run against the server in memory; the browser test drives this site.
 Source: use/index.md

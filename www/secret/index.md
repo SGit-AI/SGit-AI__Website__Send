@@ -2,18 +2,20 @@
 
 > Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 **Trial: not for a real secret.** Nobody outside the project has reviewed it yet. Use made-up text.
+
+Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 
 The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is on when you start, and it decides if there is a second step.
 
 ## Make the picture
 
 1. Open [the page](/secret/#share). At [the address alone](/secret/) it starts with opening a picture, and `Share a secret` goes on to this form.
-2. Type the text under `Your secret`, at most 240 letters. `Use a made-up one` fills it in.
+2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
 

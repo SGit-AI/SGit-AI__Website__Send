@@ -19,7 +19,7 @@ description: Who can open what you send, what the server can see, what it cannot
 | When it was uploaded, and how many times it was downloaded | The file name: it is inside the ciphertext |
 | A hash of the sender's IP, salted daily | The decryption key: it is in the link's fragment |
 | The `content_type_hint` the sender chose | The vault key or the passphrase; it stores a hash of the write key and compares |
-| Your access token, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is locked |
+| Your access key, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is locked |
 
 The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
 
@@ -42,7 +42,7 @@ The sign-in is kept in the memory of the page, never in storage, and it ends wit
 
 ## Two secrets that must not be confused
 
-The **access token** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
+The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
 
 ## A passphrase, and one person's key
 

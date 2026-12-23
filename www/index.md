@@ -2,7 +2,7 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -183,7 +183,7 @@ No. They open the link, scan the code, or type the words. Opening is free.
 Can you read what I send?
 No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
 How large can a file be?
-Under 4 MB for one file with a link. Larger files, or several, go into a vault.
+Under 4 MB for each file, for now. Several files go into a vault.
 Can I use it for confidential files today?
 Not yet. This is a beta, and nobody outside the project has reviewed it. Try it with things that are not confidential.
 I lost the link. Can you find it for me?

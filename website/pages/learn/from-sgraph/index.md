@@ -11,7 +11,7 @@ description: What send.sgraph.ai did, what stopped it, what this site keeps, wha
 
 - **The job:** send data from A to B, encrypted here, the server blind. The same ciphertext layout, the same envelope, the same friendly tokens, the same link grammar, so links and tokens open on either site.
 - **The server:** the SG/Send API, at `send.sgraph.ai` or wherever you point [Settings](/settings/). Nothing server-side changed for this site.
-- **The access gate:** uploading still needs an access token during the beta; [the commercial model](/use/pricing/) says how that changes.
+- **The access gate:** uploading still needs an access key during the beta. [Prices](/use/pricing/) says how to get one, and what is planned.
 
 ## What it adds
 

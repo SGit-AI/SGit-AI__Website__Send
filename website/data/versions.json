@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.15",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "steps for an agent to pass a password as a picture, and Prices answers first",
+      "notes": "An agent can pass a made-up password as a picture with nobody clicking, and /use/agents/picture/ now has the steps: how to send one, how to open one, and how to keep both out of its own log (issue 267). A test follows them and fails when a name on that page changes. The page for people with agents no longer says \"Not yet\" to a made-up one. Prices starts with what is free and how to get an access key, on the first screen of a phone, and what is planned stands last (issue 278). No price and no promise changed. We say access key everywhere, and one place says that the code still calls it a token. On /secret/ the form, the count, the error and the guide all count in bytes, because an accent or an emoji takes more than one (issue 265). The menu closes when the keyboard leaves it, so it does not hide what has the focus, and Escape closes the menus of a wide screen too (issue 273). Keys says first when this browser keeps no keys for you, and shows its warning, and the buttons to save or forget, only when there is something to save or forget. A file has to be under 4 MB, also in a vault, and the Send page and Vaults say so before anything is sent. Before, the page offered a vault for any size, and a try on the real server showed that it takes no more (issue 277)."
+    },
+    {
       "version": "v0.1.14",
       "date": "2026-12-23",
       "kind": "fix",

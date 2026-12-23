@@ -537,9 +537,31 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto('about:blank'); await page.goto(base); await choose(page, png); await unlock(page, words, 'y'.repeat(LIMIT))
         for (const [text, by] of [['y'.repeat(LIMIT + 1), 1], ['é'.repeat(121), 2]]) {
             await page.goto('about:blank'); await sender(page); await page.fill('#secret', text); await page.click('#make-button')
-            assert.match(await page.innerText('#secret-error'), new RegExp(`too long, by ${by}\\. The longest is 240`))
+            assert.match(await page.innerText('#secret-error'), new RegExp(`This is ${by} bytes? too long\\. Make it shorter until the count is 240 or less`))
             assert.equal(await page.inputValue('#message'), ''); assert.equal(await page.inputValue('#secret'), text, 'nothing was cut')
         }
+    })
+    test('the form, the count, the error and the guide use one unit, and the count says when it does not fit (issue 265)', async () => {
+        const { page } = await visitor(); await sender(page); assert.match(await page.innerText('#limit'), /^Up to 240 bytes[\s\S]*A plain letter takes 1\. A letter like é, or an emoji, takes more\./)
+        for (const [text, count, over] of [['a'.repeat(240), '240 of 240 bytes'], ['é'.repeat(120), '240 of 240 bytes'], ['界'.repeat(80), '240 of 240 bytes'], ['é'.repeat(121), '242 of 240 bytes: 2 too many', '2 bytes'], ['界'.repeat(81), '243 of 240 bytes: 3 too many', '3 bytes'], ['a'.repeat(241), '241 of 240 bytes: 1 too many', '1 byte']]) {
+            await page.fill('#secret', text); assert.equal(await page.innerText('#count'), count); if (!over) continue
+            await page.click('#make-button'); assert.ok((await page.innerText('#secret-error')).startsWith(`This is ${over} too long. `))
+        }
+        const guide = await readFile(path.join(WWW, 'secret/index.md'), 'utf8'); assert.match(guide, /at most 240 bytes/); for (const t of [guide, await page.innerText('#make')]) assert.doesNotMatch(t, /240 letters|\d+ letters/)
+    })
+    test('the page for agents: a script that knows only its names sends a made-up password, and another one opens it (issue 267)', async () => {
+        const guide = await readFile(path.join(WWW, 'use/agents/picture/index.md'), 'utf8'), names = [...new Set([...guide.matchAll(/`#([\w-]+)`/g)].map(m => m[1]))]
+        assert.deepEqual(names.sort(), ['ask', 'ask-button', 'ask-error', 'file', 'hide', 'lock', 'make', 'make-button', 'make-error', 'open', 'open-error', 'phrase', 'read', 'read-text', 'save-picture', 'secret', 'secret-error', 'send', 'words'], 'the names that we promise. Is one of them new or gone? Then the steps and this list change too')
+        const juno = await visitor(), a = juno.page, password = 'Harbour-Blue-42'; await a.goto(base + '#share')
+        for (const n of names) assert.equal(await a.locator('#' + n).count(), 1, `#${n} is on /secret/ once`)
+        await on(a, 'make'); assert.ok(await a.isChecked('#lock')); await a.fill('#secret', 'x'.repeat(241)); await a.click('#make-button'); await on(a, 'secret-error')
+        await a.fill('#secret', password); const words = await a.inputValue('#words'); assert.equal(words.split(' ').length, 6); await a.click('#make-button'); await on(a, 'send'); assert.equal(await a.inputValue('#words'), ''); const png = await save(a); await clean(juno, password, words)
+        const quill = await visitor(), b = quill.page; await b.goto(base); await on(b, 'open'); await b.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') }); await b.waitForSelector('#open-error p')
+        await b.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: png }); await on(b, 'ask'); await b.fill('#phrase', 'other words'); await b.click('#ask-button'); await on(b, 'ask-error')
+        await b.fill('#phrase', words); await b.click('#ask-button'); await on(b, 'read'); assert.equal(await b.textContent('#read-text'), password); await b.click('#hide'); assert.ok(!(await b.innerText('body')).includes(password)); await clean(quill, password, words)
+        const { png: bare } = await makePicture((await visitor()).page, { off: true, text: password }), c = (await visitor()).page; await c.goto(base); await choose(c, bare); await on(c, 'ask'); assert.ok(await c.isHidden('#phrase')); await c.click('#ask-button'); await on(c, 'read'); assert.equal(await c.textContent('#read-text'), password)
+        for (const f of ['use/agents/index.md', 'secret/index.md', 'for/ai-agents/index.md']) assert.ok((await readFile(path.join(WWW, f), 'utf8')).includes('/use/agents/picture/'), f + ' leads to it')
+        assert.match(await readFile(path.join(WWW, 'for/ai-agents/index.md'), 'utf8'), /Can it pass a password or an API key\?\s*A made-up one, yes, as a trial[^\n]*A real one, not yet/)
     })
     test('newer versions and other types are refused with what to do', async () => {
         const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), link = base + '#' + toText(b)
@@ -794,8 +816,8 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
             const { glance } = await import('/assets/app/picture.js'); await glance(i.files[0]); return { size: b.size, atOnce, looks, kept, read }
         })
         assert.ok(r.size > 15e6, String(r.size)); assert.match(r.atOnce, /beach\.jpg [\d.]+ MB/); assert.ok(r.looks.length && r.looks.every(n => n <= 1600), r.looks.join()); assert.ok(r.kept.every(n => n <= 1600), r.kept.join()); assert.ok(r.read <= 256 * 1024, 'the photo is not read whole: ' + r.read)
-        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A single link takes less than 4 MB, so this goes into a vault/); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.ok(await page.isEnabled('#go'))
-        await page.check('input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. With a passphrase[\s\S]*Whoever has the link/); assert.ok(await page.isDisabled('#go')); await page.check('input[name=who][value=open]'); assert.ok(await page.isEnabled('#go'))
+        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. For now a file has to be under 4 MB, also in a vault\.$/); assert.ok(await page.isDisabled('#go')); await page.locator('#more').evaluate(d => { d.open = true }); await page.check('input[name=where][value=vault]'); assert.ok(await page.isDisabled('#go'), 'a vault does not take it either (issue 277)'); await page.check('input[name=where][value=transfer]')
+        await page.check('input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. For now/); assert.ok(await page.isDisabled('#go')); await page.check('input[name=who][value=open]'); assert.ok(await page.isDisabled('#go'))
         await choose(page, Buffer.from('x'), 'small.txt', 'text/plain'); assert.ok(await page.isHidden('#many-note')); assert.ok(await page.isChecked('input[name=where][value=transfer]'))
     })
     test('cut, or of a kind we cannot read: it is a file to send like any other', async () => {

@@ -1,11 +1,13 @@
 **Trial: not for a real secret.** Nobody outside the project has reviewed it yet. Use made-up text.
 
+Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
+
 The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is on when you start, and it decides if there is a second step.
 
 ## Make the picture
 
 1. Open [the page](/secret/#share). At [the address alone](/secret/) it starts with opening a picture, and `Share a secret` goes on to this form.
-2. Type the text under `Your secret`, at most 240 letters. `Use a made-up one` fills it in.
+2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
 

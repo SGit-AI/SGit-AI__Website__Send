@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.14 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.15 · generated from the same data as the page, so the two cannot drift.*
 
 # Send a file. Keep the key.
 
@@ -54,7 +54,7 @@ Source: learn/qr-codes/index.md
 - **Maya** (wave, happy): "No. The key is in the link."
 - prop: phoneqr, send.sgit.ai/open/#…
 
-Note: Opening needs nothing: no token, no account. The key is the gate.
+Note: Opening needs nothing: no access key, no account. The key is the gate.
 Source: open/index.html
 
 ## 7. Decrypted on his phone

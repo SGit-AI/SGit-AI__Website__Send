@@ -2,7 +2,7 @@
 
 > Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -83,11 +83,11 @@ Larger files, or several, go into a vault. Give others a key that only reads.
 The person who gets a file needs no account and pays nothing.
 [See it: Nobody has to join](/open/)
 
-### Coming, not there yet
+- **An agent passes a password**trial: made-up secrets only
+As a picture, to a person or another agent, and without leaving it in its own log. No access key is needed.
+[See it: An agent passes a password](/use/agents/picture/)
 
-- **Two agents pass a secret**
-An example of one agent giving a key to another, without pasting it.
-[Follow the work on: Two agents pass a secret](https://github.com/SovereignWebsite/Issues__Send/issues/121)
+### Coming, not there yet
 
 - **Real and confidential things**
 Our own security review comes first. Until then, use made-up secrets and nothing confidential.
@@ -100,7 +100,7 @@ We promise no dates.
 Does the agent need a key from us?
 To send on our server, yes: an access key, made by hand in the beta. To open, no.
 Can it pass a password or an API key?
-Not yet. We are preparing an example, and our security review comes first.
+A made-up one, yes, as a trial: we have a page with the steps. A real one, not yet. Our security review comes first.
 
 ## Show it to your agent
 

@@ -14,7 +14,7 @@ const receiveLink = text => `${location.origin}/send/#${text}`
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
-export async function myKey({ send, box }) {
+export async function myKey({ send, box, counted = () => {} }) {
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
     const failed = e => status(progress, errorText(e), 'error')
@@ -28,7 +28,7 @@ export async function myKey({ send, box }) {
     async function draw() {
         let mine
         try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
-        status(progress, '')
+        status(progress, ''); counted(mine.length)
         if (!mine.length) return start()
         for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
         const [first, ...older] = mine

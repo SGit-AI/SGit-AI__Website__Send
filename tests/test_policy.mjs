@@ -91,7 +91,7 @@ describe('where the code comes from', { concurrency: 3 }, () => {
         const v = await visitor({ storage: { 'send.sgit.ai.api-base': `${pin.host}/v0.1.2/` } }), { page } = v; await page.goto(SITE + '/keys/'); await banner(page).waitFor(); assert.match(await banner(page).innerText(), /an address that we do not accept/)
         assert.ok(v.asked.includes(pin.entry)); assert.ok(!v.asked.some(u => u.startsWith(`${pin.host}/v0.1.2/`)), 'the older release was never asked for')
         const again = await visitor(), q = again.page; await q.goto(SITE + '/keys/'); await q.evaluate(host => { localStorage.setItem('send.sgit.ai.api-base', host + '/v0.1.2') }, pin.host); await q.reload(); await q.evaluate(() => { window.before = true })
-        await q.getByRole('button', { name: 'Forget that address' }).click(); await q.waitForFunction(() => !window.before && document.querySelector('#keys h3')); assert.equal(await banner(q).count(), 0)
+        await q.getByRole('button', { name: 'Forget that address' }).click(); await q.waitForFunction(() => !window.before && document.querySelector('#kept')?.textContent); assert.equal(await banner(q).count(), 0)
     })
     test('a page that this machine serves takes a copy on this machine, and says so', async () => {
         const copy = http.createServer(async (q, r) => { try { const b = await readFile(path.join(RELEASE, q.url)); r.writeHead(200, { ...CORS, 'content-type': 'text/javascript' }); r.end(b) } catch { r.writeHead(404); r.end() } }); await new Promise(ok => copy.listen(0, '127.0.0.1', ok)); const base = `http://127.0.0.1:${copy.address().port}`

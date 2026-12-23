@@ -9,17 +9,27 @@ const ring = new send.Keyring()
 const K = send.KEYRING_KINDS
 const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'the link, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }
+let mine                                                                    // how many keys of their own; not known until the browser said it
 render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
-myKey({ send, box: $('#my-key') })
+myKey({ send, box: $('#my-key'), counted: n => { mine = n; says() } })
 
 function render() {
     const all = ring.list()
+    says()
+    if (!all.length) return el.box.replaceChildren(h('p', {}, 'The keyring is empty. When you send a file, make a vault or set an access key, the key goes here.'))
     el.box.replaceChildren(...Object.entries(KIND).flatMap(([kind, [title, note]]) => {
         const es = all.filter(e => e.kind === kind)
-        return [h('h3', {}, `${title} `, h('span', { class: 'muted' }, `(${es.length})`)), h('p', { class: 'muted' }, note), h('ul', { class: 'list' }, es.length ? es.map(entry) : h('li', { class: 'muted' }, 'none'))]
+        return es.length === 0 ? [] : [h('h3', {}, `${title} `, h('span', { class: 'muted' }, `(${es.length})`)), h('p', { class: 'muted' }, note), h('ul', { class: 'list' }, es.map(entry))]
     }))
+}
+/** Whoever has nothing here is told that first, and is not offered to save or forget it. */
+function says() {
+    const none = !ring.list().length
+    for (const id of ['#about-ring', '#export', '#clear']) $(id).classList.toggle('hidden', none)
+    $('#kept').textContent = none && mine === 0 ? 'This browser keeps no keys for you yet.' : ''
+    $('#kept').classList.toggle('hidden', !$('#kept').textContent)
 }
 
 function entry(e) {
