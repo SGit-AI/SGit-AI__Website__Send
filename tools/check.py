@@ -194,7 +194,7 @@ class Gate:
         if manifest.get('release') != pin['release']: self.fail(f"tools/api-manifest.json is for {manifest.get('release')}, the pin says {pin['release']}")
         if pin['entry'][len(prefix):] not in manifest.get('entries', {}): self.fail(f"the entry {pin['entry'][len(prefix):]} is not in the manifest")
         for f in tracked():
-            if f.suffix in ('.js', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
+            if f.suffix in ('.js', '.mjs', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
                 for hit in re.findall(r'https://api\.send\.sgit\.ai/v\d+\.\d+\.\d+/send/[\w./-]+\.js', f.read_text(encoding='utf-8')):
                     if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
                     elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
@@ -220,7 +220,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents'):
+        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'secret', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):

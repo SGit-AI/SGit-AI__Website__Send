@@ -1,0 +1,23 @@
+/* password.mjs: /tools/password/. One password is there when the page opens. */
+import { $, copy, say, leaving, stepper } from './common.mjs'
+import { alphabets, password, passwords, strength } from './chance.mjs'
+
+const boxes = [...document.querySelectorAll('input[name=kind]')], chosen = () => boxes.filter(b => b.checked).map(b => b.value)
+const length = stepper($('length'), make)
+
+function make() {
+    const sets = alphabets(chosen(), $('alike').checked), s = strength(passwords(length(), sets), 'password', 'Make it longer.')
+    $('made').textContent = password(length(), sets); say($('says'), '')
+    $('bits').textContent = s.bits; $('why').textContent = s.why; $('use').textContent = s.use; $('strength').dataset.level = s.level
+}
+function clear() { $('made').textContent = '' }
+
+for (const b of boxes) b.addEventListener('change', () => {
+    if (chosen().length) return make()
+    b.checked = true; say($('says'), 'One kind has to stay.')
+})
+$('alike').addEventListener('change', make)
+$('another').addEventListener('click', make)
+$('copy').addEventListener('click', () => copy($('made').textContent, $('says'), $('made')))
+leaving(clear, make)
+make()

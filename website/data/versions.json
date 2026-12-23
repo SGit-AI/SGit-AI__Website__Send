@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.21",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "small tools: make a password, a passphrase or a key pair, and read a key",
+      "notes": "New: /tools/, with the first four tools (issue 304). Dinis: \"those are things that exist really with ads and tracking\". Make a password: every password that fits your choices is equally likely, and the strength is an exact count, not a guess. Make a passphrase: random words from our list of 320, and it says what six of them are good for and what not. Make a key pair: RSA with 4096 bits, the kind that Send and sgit use, or ECDSA P-256 for signing; the private key is shown only after a press, and a backup that is locked with eight words goes into /keys/. Read a key: its kind, its size and its fingerprint, and whether two keys are the same; a private key is taken out of the box at once. Each tool works with the internet switched off, and a test does that and presses every button."
+    },
+    {
       "version": "v0.1.20",
       "date": "2026-12-23",
       "kind": "feature",

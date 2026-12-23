@@ -2,13 +2,13 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -83,6 +83,18 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
 
+## Tools
+
+| Feature | Status | Since | Evidence |
+|---|---|---|---|
+| Make a password: 4 to 100 characters, which kinds, without letters that look alike; at least one of each kind, every password that fits equally likely, the strength as an exact count | shipped | v0.1.21 | `/tools/password/`, `assets/tools/chance.mjs`, `tests/test_tools.mjs` |
+| Make a passphrase: 3 to 20 words from the list of 320, the strength from the real length of the list | shipped | v0.1.21 | `/tools/passphrase/`, `tests/test_tools.mjs` |
+| Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also a locked backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/` | trial | v0.1.21 | `/tools/key-pair/`, `tests/test_tools.mjs` |
+| Read a key: kind, size and fingerprint from PEM, DER, OpenSSH, JWK, the bundle of sgit, a link or a picture of Send; whether two keys are the same; a private key is recognised and does not stay in the box | trial | v0.1.21 | `/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs` |
+| The tools work with the internet switched off; they store nothing, and make no request after they are loaded | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
+| A longer list of words for passphrases | proposed |  | Issues__Send #281 |
+| More tools: a random token, the fingerprint of a file, QR codes, lock a text, an SSH key, a photo without its hidden data | proposed |  | Issues__Send #304 |
+
 ## Test agents
 
 | Feature | Status | Since | Evidence |
@@ -141,4 +153,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 7 absent, 2 coming, 19 proposed, 33 shipped, 20 trial.
+**Counted, not remembered:** 7 absent, 2 coming, 21 proposed, 36 shipped, 22 trial.

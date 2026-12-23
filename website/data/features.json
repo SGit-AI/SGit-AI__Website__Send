@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21",
   "sections": [
     {
       "title": "Sending",
@@ -327,6 +327,57 @@
           "status": "proposed",
           "since": "",
           "evidence": "sgit.ai/docs/send-a-vault-key; not built here"
+        }
+      ]
+    },
+    {
+      "title": "Tools",
+      "features": [
+        {
+          "id": "tool-password",
+          "feature": "Make a password: 4 to 100 characters, which kinds, without letters that look alike; at least one of each kind, every password that fits equally likely, the strength as an exact count",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`/tools/password/`, `assets/tools/chance.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-passphrase",
+          "feature": "Make a passphrase: 3 to 20 words from the list of 320, the strength from the real length of the list",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`/tools/passphrase/`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-key-pair",
+          "feature": "Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also a locked backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/`",
+          "status": "trial",
+          "since": "v0.1.21",
+          "evidence": "`/tools/key-pair/`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-read-a-key",
+          "feature": "Read a key: kind, size and fingerprint from PEM, DER, OpenSSH, JWK, the bundle of sgit, a link or a picture of Send; whether two keys are the same; a private key is recognised and does not stay in the box",
+          "status": "trial",
+          "since": "v0.1.21",
+          "evidence": "`/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
+          "status": "shipped",
+          "since": "v0.1.21",
+          "evidence": "`strict: yes` in each page, `tests/test_tools.mjs`"
+        },
+        {
+          "feature": "A longer list of words for passphrases",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #281"
+        },
+        {
+          "feature": "More tools: a random token, the fingerprint of a file, QR codes, lock a text, an SSH key, a photo without its hidden data",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send #304"
         }
       ]
     },

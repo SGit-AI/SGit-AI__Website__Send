@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en-GB" class="product">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo='; style-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="referrer" content="no-referrer">
+<script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Make a key pair: a public key and a private key, send.sgit.ai</title>
+<meta name="description" content="Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.">
+<link rel="canonical" href="https://send.sgit.ai/tools/key-pair/">
+<link rel="alternate" type="text/markdown" href="/tools/key-pair/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Make a key pair: a public key and a private key, send.sgit.ai">
+<meta property="og:description" content="Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.">
+<meta property="og:url" content="https://send.sgit.ai/tools/key-pair/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Make a key pair: a public key and a private key, send.sgit.ai">
+<meta name="twitter:description" content="Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. A drawing of an evening in the hills, and a card with a code to scan.">
+<script src="/assets/theme.js"></script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/product.css">
+<script src="/assets/nav.js" defer></script>
+<link rel="stylesheet" href="/assets/tools/tools.css">
+</head>
+<body data-page="/tools/key-pair/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<a class="brand" href="/">send<span>.sgit.ai</span></a>
+<a class="sg-badge ver" href="/versions/" data-version="v0.1.21" title="released 2026-12-23">v0.1.21 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl here" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/open/">Open a link</a><a class="sl" href="/secret/#share">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples: a page, curl, Python</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div></div>
+</div>
+</nav>
+</header>
+<main id="main" class="h" tabindex="-1">
+<div class="h-wrap t t--wide">
+<div class="t-top"><h1>Make a key pair</h1>
+<p class="h-lead">Two keys that belong together: a public key that you give away, and a private key that you keep.</p>
+<p class="beta">Beta: no outside security review yet.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it makes the keys in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="key-pair" hidden>
+<div class="t-card" id="choose">
+<fieldset><legend>What is it for?</legend><div class="t-pick">
+<label><input type="radio" name="for" value="lock" autocomplete="off" checked><span><b>To lock and open</b> <small>People lock something with your public key, and only your private key opens it. RSA, 4096 bits. This is the kind that Send uses.</small></span></label>
+<label><input type="radio" name="for" value="sign" autocomplete="off"><span><b>To sign</b> <small>You sign with your private key, and people check it with your public key. ECDSA, P-256.</small></span></label>
+</div></fieldset>
+<div class="h-btns"><button type="button" class="btn" id="make">Make my key pair</button></div>
+<p class="t-says" id="making" role="status"></p>
+</div>
+<div id="result" hidden>
+<div class="t-keys">
+<div class="t-card"><h2 id="ready" tabindex="-1">Your key pair is made</h2>
+<dl><div><dt>Fingerprint, the name of this pair</dt><dd class="mono" id="short" translate="no"></dd></div>
+<div><dt>Longer, to compare on a call</dt><dd class="mono" id="long" translate="no"></dd></div></dl></div>
+<div class="t-two">
+<div class="t-card"><h2>The public key</h2>
+<p>Give it to anybody. It is not secret.</p>
+<pre class="t-pem" id="public" tabindex="0" role="region" aria-label="Your public key" translate="no"></pre>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-public">Copy the public key</button>
+<button type="button" class="btn secondary" id="save-public">Save it as a file</button></div>
+<p class="t-says" id="says-public" role="status"></p></div>
+<div class="t-card t-private"><h2>The private key</h2>
+<p><strong>Only for you.</strong> <span data-for="lock">Whoever has it can open everything that was locked for you.</span> <span data-for="sign" hidden>Whoever has it can sign in your name.</span> Nobody else may have it, and nobody needs to ask you for it.</p>
+<p>Save it now. When this page closes, it is gone, and we cannot bring it back.</p>
+<div class="h-btns"><button type="button" class="btn" id="to-backup" data-for="lock" aria-expanded="false" aria-controls="backup">Save it, locked with words</button>
+<button type="button" class="btn secondary" id="show" aria-expanded="false" aria-controls="open-key">Show the private key</button></div>
+<div class="t-inner" id="backup" hidden>
+<p>1. Write these words down, or put them in a password manager. They open the backup.</p>
+<p class="t-words" id="words" translate="no"></p>
+<p>2. Save the file, in another place than the words.</p>
+<div class="h-btns"><button type="button" class="btn" id="save-backup">Save the backup</button></div>
+<p class="t-says" id="says-backup" role="status"></p></div>
+<div class="t-inner" id="open-key" hidden>
+<p>This is the key itself, not locked. Nobody may see your screen now.</p>
+<pre class="t-pem" id="private" tabindex="0" role="region" aria-label="Your private key" translate="no"></pre>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-private">Copy the private key</button>
+<button type="button" class="btn secondary" id="save-private">Save it, not locked</button></div>
+<p class="t-says" id="says-private" role="status"></p></div>
+</div>
+</div>
+<div class="t-next" data-for="lock"><h2>Use it on Send</h2>
+<p>Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your link to receive.</p>
+<p><a class="btn" href="/keys/" target="_blank" rel="noopener">Use it on Send</a></p></div>
+<div class="t-next" data-for="sign" hidden><h2>What now?</h2>
+<p>Send does not use keys for signing. This pair works with programs that read PEM files, such as openssl.</p></div>
+<div class="h-btns"><button type="button" class="btn secondary" id="again">Make another key pair</button></div>
+</div>
+</div>
+</div>
+<section class="t-how"><h2>How it is made</h2>
+<p>Your browser makes both keys, with its own random numbers. We write them as text in the usual form, PEM: <code>PUBLIC KEY</code> and <code>PRIVATE KEY</code> (PKCS #8). openssl reads them, and the RSA pair is of the kind that sgit makes.</p>
+<p>The fingerprint is a short name for the pair, made from the public key with SHA-256. Is it the right key? Compare the longer one, on a call.</p>
+<p>This page makes no SSH key and no PGP key. For SSH, <code>ssh-keygen</code> on your own computer does it.</p>
+<p>Nothing is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. <a href="/tools/#check">How to check that nothing is sent</a></p></section>
+<section class="t-how"><h2>Do you have something for somebody else?</h2>
+<p>A private key is never for somebody else. A password is: <a href="/secret/#share">Send it to somebody</a>, locked in a picture.</p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/password/">Make a password</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/read-a-key/">Read a key</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>
+
+</main>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/secret/#share">A secret as a picture</a></li><li><a href="/open/">Open a link</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/use/">Examples</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p>Beta: no outside security review yet. Nothing illegal, please. Everything in the repository is public. On our pages, what locks and unlocks is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0.</p>
+<p><a href="/tools/key-pair/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that locks and unlocks) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>
