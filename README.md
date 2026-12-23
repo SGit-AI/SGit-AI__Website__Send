@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.26.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.27.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -19,6 +19,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   draws and hands out the picture of `/send/`, `secret/message-card.mjs` is the card with its drawing, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
   and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
+  Who the page offers is [`website/data/people.json`](website/data/people.json): people and agents, by team, each on their own request. `python3 tools/people.py` reads every key again
+  from the public repository of its owner. **Run it before each release**: it stops when a key changed or ended. A file of somebody else is only a list to choose from (`teamIn`).
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.

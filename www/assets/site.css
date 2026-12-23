@@ -297,11 +297,19 @@ details.under { display: block; }
 .ready > summary h2 { border: 0; display: inline; margin: 0; padding: 0; }
 .ready-list { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
 .ready-list .card { display: flex; flex-direction: column; }
-.ready-list h4 { font-size: var(--sg-fs-lg); margin: 0 0 .5em; }
+.ready-list h4 { font-size: var(--sg-fs-lg); margin: 0 0 .25em; }
 .ready-list p { margin: 0 0 var(--sg-sp-2); overflow-wrap: anywhere; }
-.ready-list h3 { margin-bottom: 0; }
 .ready-list .row-actions { margin-top: auto; padding-top: var(--sg-sp-2); }
 .agent-name { color: var(--sg-text-muted); font-size: var(--sg-fs-small); }
+.team-list { display: grid; list-style: none; margin: 0; padding: 0; }
+.team-list li { border-bottom: 1px solid var(--sg-border); margin: 0; overflow-wrap: anywhere; padding: var(--sg-sp-3) 0; }
+.team-list label { align-items: center; cursor: pointer; display: grid; gap: 0 var(--sg-sp-3); grid-template-columns: auto minmax(0, 1fr); min-height: 44px; }
+.team-list label input { height: 20px; margin: 0; width: 20px; }
+#team-list:not(.hidden) { margin-top: var(--sg-sp-3); }
+#team-list > .row-actions { margin-top: var(--sg-sp-4); }
+.team-list li > :is(p, div) { margin: var(--sg-sp-2) 0 0; }
+.team-list .mono { display: block; }
+.team-list p .mono { display: inline; }
 .is-here { color: var(--sg-text-heading); }
 .is-here::before { content: "\2713\a0" / ""; }
 .person > .row-actions { margin-top: var(--sg-sp-4); }

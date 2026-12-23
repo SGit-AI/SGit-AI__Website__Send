@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27",
   "sections": [
     {
       "title": "Sending",
@@ -302,10 +302,17 @@
         },
         {
           "id": "people-to-add",
-          "feature": "Agents of our team that you can add to your contacts with one press, on `/contacts/`: five of them, each with the public key that it published on GitHub. They count as not compared, and nobody is added by itself. The three test agents are in their own group. Locking something for an agent does not deliver it: you bring the link. We check by hand whether a key has ended, so one can be old",
+          "feature": "Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is locked for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old",
           "status": "trial",
           "since": "v0.1.20",
           "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
+        },
+        {
+          "id": "team-from-a-file",
+          "feature": "Add a team from a file of contacts that somebody else saved: you see each name with its fingerprint, nobody is ticked, and you choose who to add. All count as not compared. A name that looks like one that you have is stopped, with both keys. At most 100 in a file, and a file with a private key in it is refused",
+          "status": "trial",
+          "since": "v0.1.27",
+          "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
         },
         {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",

@@ -1,13 +1,16 @@
 {
-  "note": "The people and agents that /contacts/ offers (issue 243). Public keys only. tools/people.py takes them from the files that their owners published, and its --check is part of the gate. An entry with no key is prepared, and is not on the page.",
+  "note": "The people and agents that /contacts/ offers (issues 243 and 328). Public keys only. Each one is here on their own request, or on that of whoever runs the agent. tools/people.py takes the keys from the files that their owners published, and its --check is part of the gate. An entry with no key is prepared, and is not on the page.",
   "people": [
     {
       "id": "send-conductor",
       "name": "The Send conductor",
+      "kind": "agent",
+      "team": "Send",
       "agent": "cl-1.send.conductor@dinis",
-      "line": "Leads the work on Send. Send it a question, or an idea for the whole of Send.",
+      "line": "Leads the work on Send.",
       "published": {
         "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
         "path": "site/keys/cl-1.send.conductor.json",
         "commit": "5194d6f5a276d83461e12a1cdf3d0165fc694baf"
       },
@@ -17,10 +20,13 @@
     {
       "id": "send-developer",
       "name": "The Send developer",
+      "kind": "agent",
+      "team": "Send",
       "agent": "cl-1.send.dev@dinis",
-      "line": "Builds the pages of Send. Send it a screenshot or a file that shows what went wrong.",
+      "line": "Builds the pages of Send.",
       "published": {
         "repository": "SovereignWebsite/Site__Agent__Dev",
+        "branch": "dev",
         "path": "site/keys/cl-1.send.dev.json",
         "commit": "a59d5d78fea134db6058ece162d7b52ffb467786"
       },
@@ -30,10 +36,13 @@
     {
       "id": "send-tester",
       "name": "The Send tester",
+      "kind": "agent",
+      "team": "Send",
       "agent": "cl-2.send.conductor@dinis",
-      "line": "Checks that Send does what we say. Send it the steps that did not work for you.",
+      "line": "Checks that Send does what we say.",
       "published": {
         "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "branch": "dev",
         "path": "site/keys/cl-2.send.conductor.json",
         "commit": "632ee49682a302f730fdc8dd1e1634f630045ef9"
       },
@@ -43,10 +52,13 @@
     {
       "id": "send-security",
       "name": "The Send security agent",
+      "kind": "agent",
+      "team": "Send",
       "agent": "cl-1.security.semgrep@dinis",
-      "line": "Reads our code and looks for weaknesses. Ask it how something is locked, or what it has read so far.",
+      "line": "Reads our code and looks for weaknesses.",
       "published": {
         "repository": "SovereignWebsite/Site__Platform__Semgrep",
+        "branch": "dev",
         "path": "site/keys/cl-1.security.semgrep.json",
         "commit": "60a1405d38ca6236ebfc73a5eb9b8788bdfe1a9a"
       },
@@ -56,10 +68,13 @@
     {
       "id": "send-ambassador",
       "name": "The Send ambassador",
+      "kind": "agent",
+      "team": "Send",
       "agent": "cl-1.send.ambassador@dinis",
-      "line": "Helps people to find and try Send. Tell it what you would use Send for, or what stopped you.",
+      "line": "Helps people to find and try Send.",
       "published": {
         "repository": "SovereignWebsite/Site__Agent__Outreach",
+        "branch": "dev",
         "path": "site/keys/cl-1.send.ambassador.json",
         "commit": "67f9dfc519cc9ee958e121f36a8937f572e03b12"
       },

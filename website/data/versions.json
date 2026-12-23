@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.27",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "contacts for demos first, a place for people and agents of other teams, and a team from a file",
+      "notes": "Dinis: \"my idea is to use them mainly for demos. Can you also add support for adding other humans and agents from other humans/teams to the page?\" (issue 328). On /contacts/ the three test agents come first now. Their private keys are public on purpose, so whoever shows Send can open what was sent, with made-up content only. Our five working agents come after them, and the page says plainly that nobody opens by itself what is locked for them. It no longer says to put the link in a comment on GitHub. The page is grouped by team, and each card says if it is a person or an agent. People and agents of other teams can ask to be there, with a form on GitHub, and nobody of another team is there yet. Their public key is read from a public repository of their own, and again before each version. We check where it is published, and not who the person is. New is also Add a team from a file: you see everybody in the file with the fingerprint, nobody is ticked, and you choose. All of them count as not compared, and a name that looks like one that you have is stopped. Bringing back your own contacts works as before. On /admin/ the first link under The work leads to who works on Send."
+    },
+    {
       "version": "v0.1.26",
       "date": "2026-12-23",
       "kind": "fix",

@@ -10,7 +10,7 @@ import { contacts } from './keystore.js'
 import { recipientFrom } from './lock.js'
 import { TEST_AGENTS } from './test-agents.js'
 
-const LONG = 60, FILE = 'send.sgit.ai contacts', MOST = 2000
+const LONG = 60, FILE = 'send.sgit.ai contacts', MOST = 2000, TEAM = 100
 const fail = (code, message, more = {}) => { throw Object.assign(new Error(message), { code, ...more }) }
 
 /** The name of the test agent with this key, or ''. */
@@ -106,19 +106,40 @@ export async function exportContacts() {
         contacts: (await allContacts()).map(({ publicText, compared, ...c }) => ({ ...c, key: publicText })) }, null, 2) + '\n'
 }
 
+/** The list in such a file, or the reason why there is none. It is looked at for a private key twice: as it is, and with the escapes of JSON read. */
+function listIn(text, most) {
+    const look = t => { if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(t) || /\bprivate\.[\w-]{20}/.test(t) || /"kty\\*"/.test(t) && /"d\\*"\s*:/.test(t)) fail('EPRIVATE', 'There is a private key in this file. We kept nothing of it. A private key is only for its owner.') }
+    let data
+    look(text)
+    try { data = JSON.parse(text) } catch { /* below */ }
+    if (data) look(JSON.stringify(data))
+    if (data?.kind !== FILE || !Array.isArray(data.contacts)) fail('ECONTENT', 'This is not a file of contacts that this page saved.')
+    if (data.version !== 1) fail('EVERSION', 'This file was saved by a newer version of this page. Load the page again.')
+    if (data.contacts.length > most) fail('ECONTENT', `This file has more than ${most} contacts. We kept nothing of it.`)
+    return data.contacts
+}
+
+/** Who is in the file of somebody else, to choose from: { people: [{ name, publicKey, fingerprint }], bad }. It adds nobody. Only the name and
+ * the key are taken from the file. The fingerprint is computed here, and a key that comes twice counts once. */
+export async function teamIn(send, text) {
+    const people = []
+    let bad = 0
+    for (const c of listIn(text, TEAM)) try {
+        const name = typeof c.name === 'string' ? tidyName(c.name) : '', r = typeof c.key === 'string' && await recipientFrom(send, c.key)
+        if (!name || !r || r.fingerprint !== c.fingerprint || people.some(p => p.fingerprint === r.fingerprint)) bad++
+        else people.push({ name, publicKey: r.publicKey, fingerprint: r.fingerprint })
+    } catch { bad++ }
+    return { people, bad }
+}
+
 /** Brings contacts back from such a file, and never changes one that is here. Gives { added, had, others, bad }. others: those with
  * the name of a contact that was here before, or one that looks like it. They are { name, error, fingerprint, keep }, and keep() adds
  * one beside it. Two of the same file with such names both come in, because the person had both, and each says so in the list. */
 export async function importContacts(send, text) {
-    let data
-    if (/-----BEGIN [A-Z ]*PRIVATE KEY/.test(text) || /\bprivate\.[\w-]{20}/.test(text)) fail('EPRIVATE', 'There is a private key in this file. We kept nothing of it. A private key is only for its owner.')
-    try { data = JSON.parse(text) } catch { /* below */ }
-    if (data?.kind !== FILE || !Array.isArray(data.contacts)) fail('ECONTENT', 'This is not a file of contacts that this page saved.')
-    if (data.version !== 1) fail('EVERSION', 'This file was saved by a newer version of this page. Load the page again.')
-    if (data.contacts.length > MOST) fail('ECONTENT', `This file has more than ${MOST} contacts. We kept nothing of it.`)
+    const list = listIn(text, MOST)
     const done = { added: 0, had: 0, others: [], bad: 0 }, date = v => Number.isNaN(Date.parse(v)) ? null : new Date(v).toISOString()
     const before = await contacts.list()
-    for (const c of data.contacts) try {
+    for (const c of list) try {
         const r = await recipientFrom(send, c.key)
         if (r.fingerprint !== c.fingerprint) { done.bad++; continue }
         const entry = { name: tidyName(c.name), from: tidyName(c.from) || 'a file of contacts', created: date(c.created) ?? undefined, both: true }          // never "compared": a file can say anything, so the person compares again

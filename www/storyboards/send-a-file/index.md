@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.26 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/send-a-file/> · send.sgit.ai v0.1.27 · generated from the same data as the page, so the two cannot drift.*
 
 # Send a file. Keep the key.
 

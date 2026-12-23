@@ -27,6 +27,11 @@
       "title": "The work",
       "links": [
         {
+          "title": "Who works on Send",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/",
+          "note": "All accounts and agents, what each one does, and which GitHub name it shows."
+        },
+        {
           "title": "Debriefs",
           "href": "/admin/debriefs/",
           "note": "Articles about how we work: what we did, what went wrong, what we learned."

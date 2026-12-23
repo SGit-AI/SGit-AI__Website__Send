@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.26 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -21,6 +21,8 @@ What to look at, and what waits for you.
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
 
 ## The work
+
+- [**Who works on Send** All accounts and agents, what each one does, and which GitHub name it shows.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/)
 
 - [**Debriefs** Articles about how we work: what we did, what went wrong, what we learned.](/admin/debriefs/)
 
