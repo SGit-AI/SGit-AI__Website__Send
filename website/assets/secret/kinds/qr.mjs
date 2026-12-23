@@ -6,6 +6,8 @@ import '../vendor/jsqr/1.4.0/jsQR.js'                    // sets self.jsQR
 const QUIET = 4                                          // the white border that readers expect, in modules
 const SIZES = [1600, 1000, 4096, 700, 500]              // the longest side, in pixels. The usual ones first
 const MOST = 4                                           // codes to look for in one picture
+/** jsQR takes seconds for a photo with much detail, and the corners take a moment. A code shows two or three; the leaves of a tree hundreds. */
+const CROWD = 40, worthIt = seen => seen >= 2 && seen < CROWD
 const fail = code => { throw Object.assign(new Error('This QR code was not read.'), { code }) }
 
 /** Always black on white, on whole pixels. More error correction (Q) when the squares stay large enough. */
@@ -21,14 +23,16 @@ function draw(ctx, bytes, box) {
 }
 
 /** What was read is painted over, and then we look again: at the same size, and at the smaller ones. */
-function read(picture, { quick } = {}) {
+async function read(picture, { quick, brief } = {}) {
     const found = [], covered = []
     let tried = 0, problem
     for (const size of SIZES) {
-        if ((quick || found.length) && size > 1600) continue            // the largest size is slow, and only for what the others miss
+        if ((quick || brief || found.length) && size > 1600) continue            // the largest size is slow, and only for what the others miss
+        if (brief) await new Promise(ok => setTimeout(ok))              // the page can draw and listen in between
         const image = picture.pixels(size), longest = Math.max(image.width, image.height)
         if (longest === tried) continue                  // a small picture gives the same pixels again
         tried = longest
+        if ((brief || size > 1600) && !worthIt(corners(image))) continue
         for (const box of covered) cover(image, box)
         for (let got; found.length < MOST && (got = self.jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' }))?.data;) {
             try { found.push(fromText(got.data)) } catch (e) { problem ??= e.code === 'EMARK' ? 'EFOREIGN' : 'EDAMAGED' }      // an old code with a link opens too
@@ -40,6 +44,7 @@ function read(picture, { quick } = {}) {
     }
     if (found.length) return found
     if (problem) fail(problem)
+    if (brief) return found
     const seen = corners(picture.pixels(1000))            // a code has three. jsQR often reads none when there are two codes
     if (seen >= 5) fail('EMORE')
     if (seen >= 2) fail('EDAMAGED')
@@ -65,7 +70,7 @@ function corners({ data, width, height }) {
         return alike(runs, unit)
     }
     const found = []
-    for (let y = 0; y < height; y++) {
+    for (let y = 0; y < height && found.length < CROWD; y++) {
         let runs = [], from = 0
         for (let x = 1; x <= width; x++) {
             if (x < width && dark(x, y) === dark(x - 1, y)) continue

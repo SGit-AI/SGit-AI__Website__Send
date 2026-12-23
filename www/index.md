@@ -2,7 +2,7 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link, a QR code or words you can say. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 Your browser locks the file first. We store something that we cannot read. The person you choose opens it with a link, a code to scan, or words you say on the phone.
 
-[Send a file](/send/)[Share a secret *trial*](/secret/#share)
+[Send a file by invitation for now](/send/)[Share a secret *trial*](/secret/#share)
 
 To send a file you need an access key: [how to get one](/use/pricing/#get-a-key). Opening is free, with no account. This is a beta: nothing confidential yet.
 

@@ -8,7 +8,7 @@ import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
-import { whatIs } from './carry.mjs'
+import { whatIs, untilLine } from './carry.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -33,9 +33,6 @@ function when(date) {
     const year = date.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }
     return `${f({ weekday: 'long' })} ${f({ day: 'numeric', month: 'long', ...year })}, ${f({ hour: '2-digit', minute: '2-digit' })}`
 }
-/** For the card: always UTC, in our own words. Browsers name times and time zones differently, and the card has to be the same. */
-const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
-const utc = d => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()} at ${[d.getUTCHours(), d.getUTCMinutes()].map(n => String(n).padStart(2, '0')).join(':')} UTC`
 /** The sealed bytes out of a link, or out of a block with our words around it. */
 const find = input => fromText(findSecret(input))
 /** The words the way we suggest them: small letters, one space between. For a phone that adds a capital, or typed commas. */
@@ -44,7 +41,7 @@ const plain = typed => tidy(typed.normalize('NFC').toLowerCase().replace(/[^\p{L
 const warn = e => { e.preventDefault(); e.returnValue = '' }
 async function copy(text, status, done, field) {
     try { await navigator.clipboard.writeText(text); say(status, done) }
-    catch { getSelection().selectAllChildren(field); if (field.select) { field.focus(); field.select() } say(status, 'Your browser did not let us copy. It is selected now, so you can copy it yourself.') }
+    catch { getSelection().selectAllChildren(field); if (field.select) { field.focus(); field.select() } say(status, matchMedia('(pointer: coarse)').matches ? 'Not copied. Hold the marked text, and choose Copy.' : `Not copied. Press ${/Mac/.test(navigator.platform) ? 'Cmd' : 'Ctrl'} + C now.`) }
 }
 
 // ---------- screens ----------
@@ -167,14 +164,14 @@ async function make(event) {
 /** The picture as a file. It is read back first, the way the recipient will, so that we never give a picture that does not open. */
 async function drawPicture(sealed, locked) {
     const { endsAt } = inspect(sealed), kind = kindNow(), canvas = $('card')
-    const until = `Open it before ${utc(endsAt)}`
+    const until = untilLine(endsAt)
     await drawCard(canvas, { artwork: kind.shape === 'wide' && artwork?.(), title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
     const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
     let same = false
     try { const p = await loadPicture(blob), back = await readPicture(p); p.close(); same = back.length === sealed.length && back.every((b, i) => b === sealed[i]) } catch { /* not the same */ }
     if (!same) throw { code: 'ECHECK' }
 
-    canvas.setAttribute('aria-label', `The picture to send: ${template().title}. ${until}. It says where to open it, and has a ${kind.id === 'qr' ? 'QR code' : kind.name.toLowerCase()} at the bottom.`)
+    canvas.setAttribute('aria-label', `The picture to send: ${template().title}. ${until}. It says how to open it, and has a ${kind.id === 'qr' ? 'QR code' : kind.name.toLowerCase()} at the bottom.`)
     $('message').value = locked
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`
@@ -201,7 +198,7 @@ async function sharePicture() {
 }
 async function copyPicture() {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': held.file })]); say('send-status', `Picture copied. Paste it in the chat.${AFTER()}`) }
-    catch { say('send-status', 'Your browser did not let us copy. Save the picture, and send it from your chat.') }
+    catch { say('send-status', 'Not copied. Save the picture, and send it from your chat.') }
 }
 function savePicture() {
     const url = URL.createObjectURL(held.file), a = document.createElement('a')
@@ -216,19 +213,19 @@ const UNKNOWN = {
 }
 /** What went wrong with a picture, and what to do next. */
 const PROBLEMS = {
-    ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "Open it at", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
+    ENONE: ['There is no secret in this picture that we can find.', 'Look for the picture that says "send.sgit.ai", and choose that one. Is this the right one? Then ask the sender to send it again, as a file if the chat can do that.'],
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
-    EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "Open it at", and choose that one.'],
-    EDAMAGED: ['There is a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
+    EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "send.sgit.ai", and choose that one.'],
+    EDAMAGED: ['There may be a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can lock something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
-    EMORE: ['There is more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
-    ESLOW: ['It took too long to look for a secret in this picture.', 'Take a screenshot of only the card that says "Open it at", and choose the screenshot.'],
+    EMORE: ['There may be more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
+    ESLOW: ['It took too long to look for a secret in this picture.', 'Take a screenshot of only the card that says "send.sgit.ai", and choose the screenshot.'],
     EBROKEN: ['This picture is not complete.', 'Save it from the chat again. If that does not help, ask the sender to send it again.'],
     EKIND: ['Our page cannot read this kind of picture.', 'Take a screenshot of it, and choose the screenshot. A PNG or a JPEG works.'],
-    ENOTPICTURE: ['This file is not a picture.', 'Choose the picture that you got. It says "Open it at".'],
+    ENOTPICTURE: ['This file is not a picture.', 'Choose the picture that you got. It says "send.sgit.ai".'],
     ELARGE: ['This picture is too large for our page.', 'Take a screenshot of it, and choose the screenshot.'],
     EMANY: ['That was more than one picture.', 'We open one at a time. Choose the first one, and then come back for the next.'],
     EEMPTY: ['There was no picture in that.', 'Copy the picture itself, or save it and choose it here.'],
@@ -341,7 +338,7 @@ async function openIt(event) {
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
     const t = TEMPLATES.find(x => x.id === id) ?? TEMPLATES[0]
-    say('read-label', t.opened); reveal(true); say('read-status', '')
+    say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
         const li = document.createElement('li')
         li.append(...parts.map(p => { if (typeof p === 'string') return p; const a = document.createElement('a'); Object.assign(a, { href: p.href, textContent: p.text, target: '_blank', rel: 'noopener noreferrer' }); return a }))
@@ -351,7 +348,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     say('read-until', `Save it where you keep passwords. Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
     go('read')
 }
-function reveal(on) { say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
+function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
 
 // ---------- what the buttons do ----------
 $('make-form').addEventListener('submit', make)
@@ -365,6 +362,7 @@ $('templates').addEventListener('change', drawTemplate)
 $('kinds').addEventListener('change', drawKind)
 $('secret').addEventListener('input', drawCount)
 $('words').addEventListener('input', drawWords)
+$('phrase').addEventListener('input', () => right('phrase', 'ask-error'))
 $('lock').addEventListener('change', drawLock)
 const on = (id, f) => $(id).addEventListener('click', f)
 on('made-up', () => { $('secret').value = `${randomWords(2).join('-')}-${10 + randomBelow(90)}`; drawCount() })

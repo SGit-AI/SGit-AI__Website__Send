@@ -482,7 +482,17 @@ class Site:
                 body = f"By {m.get('author', '')} · {m.get('date', '')} · {m.get('status', '')}\n\n" + (f"**Summary:** {m['summary']}\n\n" if m.get('summary') else '') + body
             body = re.sub(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*\w+)?\s*$', lambda mm: f'![{mm.group(3)}]({mm.group(2)}{mm.group(1)})\n\n*{mm.group(3)}*', body, flags=re.M)
             return head + body.strip() + '\n'
+        if page['meta'].get('guide'): return head + self.guide(page, body_html)
         return head + html_to_md(body_html)
+
+    def guide(self, page, body_html):
+        """The twin of a page that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin is
+        website/data/guides/<name>.md, and the build stops when that quotes a button or a sentence, in `backticks`, that the page does not have."""
+        text = (self.root / 'website' / 'data' / 'guides' / f"{page['meta']['guide']}.md").read_text(encoding='utf-8')
+        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for f in (self.root / 'website' / 'assets' / page['meta']['guide']).glob('*.mjs'))
+        gone = [q for q in re.findall(r'`([^`]+)`', text) if q not in have]
+        if gone: raise SystemExit(f"website/data/guides/{page['meta']['guide']}.md quotes what the page does not say: {gone}")
+        return text
 
     # --- build
 

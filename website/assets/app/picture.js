@@ -9,10 +9,10 @@ export const isPicture = file => file.type ? file.type.startsWith('image/') : IM
 
 /** What the reader could not do, in words. Everything else it says means that it found nothing of ours. */
 const UNSURE = {
-    EDAMAGED: 'There is a code in this picture, but we could not read it.',
+    EDAMAGED: 'There may be a code in this picture, but we could not read it.',
     ENEWER: 'This picture was made with a newer version of our page. Load this page again, and try once more.',
     ETWO: 'There is more than one secret in this picture. Choose the one picture that was sent to you.',
-    EMORE: 'There is more than one code in this picture. If one is ours, choose the one picture that was sent to you.',
+    EMORE: 'There may be more than one code in this picture. If one is ours, choose the one picture that was sent to you.',
     ESLOW: 'It took too long to look for a secret in this picture.',
     ELARGE: 'This picture is too large for us to look for a secret in it.',
     EKIND: 'We cannot look for a secret in this kind of picture.',
@@ -29,18 +29,25 @@ export async function look(file) {
         return { ours: false, text: unread(e) }
     }
 }
+/** The same for a photo that somebody only wants to send: a short look at a small copy, and null unless one of ours was really read. */
+export async function glance(file) {
+    try {
+        const { kind, text, bytes } = await inPicture(file, { brief: true })
+        return kind === 'public-key' ? { kind, key: text } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
+    } catch { return null }
+}
 /** Why nothing was read, for the person. nothing: what we looked for. */
 export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 
 /** What is in one of our pictures: { bytes, kind, text }, see ../secret/carry.mjs. It throws an error with a code when there is nothing. */
-export async function inPicture(file) {
+export async function inPicture(file, { brief = false } = {}) {
     const [{ loadPicture }, { readPicture }, { whatIs }] = await Promise.all([import('../secret/picture.mjs'), import('../secret/kinds/index.mjs'), import('../secret/carry.mjs')])
-    const picture = await loadPicture(file)
-    try { const bytes = await readPicture(picture); return { bytes, ...whatIs(bytes) } } finally { picture.close() }
+    const picture = await loadPicture(file, brief ? { longest: 1600 } : {})
+    try { const bytes = await readPicture(picture, undefined, { brief }); return { bytes, ...whatIs(bytes) } } finally { picture.close() }
 }
 
 /** What to say about one of our pictures, and the main button for it: [text, action]. */
-export const about = found => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : [OURS, found.forOne ? TO_OPEN : TO_SECRET]
+export const about = (found, ours = OURS) => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : [ours, found.forOne ? TO_OPEN : TO_SECRET]
 const PUBLIC = 'This is the picture of a public key. With it you can lock something for its owner. Give it once more to the page of your contacts: this page did not keep it.'
 const PRIVATE = 'This is the picture of a PRIVATE key. We did not keep it. If it is the key of a test agent, it belongs with the prompt on the page of the test agents. Any other private key is only for its owner: show it to nobody.'
 const TO_CONTACTS = ['Go to your contacts', () => { location.href = '/contacts/' }], TO_AGENTS = ['Go to the test agents', () => { location.href = '/test-agents/' }], TO_OPEN = ['Go to the page that opens it', () => { location.href = '/open/' }]

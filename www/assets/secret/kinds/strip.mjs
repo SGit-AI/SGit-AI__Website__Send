@@ -16,10 +16,10 @@ function draw(ctx, bytes, box) {
 }
 
 /** The reader gives the first strip from the top. So what was read is painted over, and then we look again. */
-function read(picture) {
+function read(picture, { brief } = {}) {
     const found = []
     let status, tried = 0
-    for (const size of SIZES) {
+    for (const size of brief ? SIZES.slice(0, 1) : SIZES) {
         const image = picture.pixels(size), longest = Math.max(image.width, image.height)
         if (longest === tried) continue                  // a small picture gives the same pixels again
         tried = longest

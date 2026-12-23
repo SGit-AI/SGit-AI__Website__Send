@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.14",
+      "date": "2026-12-23",
+      "kind": "fix",
+      "title": "a photo to send is not stopped any more, and the picture says how to open it",
+      "notes": "On /send/ a file is there at once, with its name and size, and you can go on. A photo is looked at beside that, in a small copy, and the page says something only when it really read one of our own pictures. Before, it asked a question about every photo, and told some people of a code that was not there (issue 259). A file that is too large for a link says so when you choose it, with its size, and goes into a vault. The picture with a secret says what to do: save it, open the page, choose it there, type the words, and call when you are not sure who sent it. Its end date is a day that is safe everywhere, because a time in UTC was another day for some; the page keeps the exact time. The code in the picture did not change, so older pictures open. A copy that failed is said beside the button. A wrong passphrase is no longer called wrong while you type a new one. The page says that a picture that you save stays on your device. The home page says that sending a file is by invitation for now, to whoever has no access key. The text version of /secret/ gives the two ways, passphrase on and passphrase off, apart from each other (issue 261), and the page for agents points to it."
+    },
+    {
       "version": "v0.1.13",
       "date": "2026-12-23",
       "kind": "fix",

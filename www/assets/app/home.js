@@ -27,6 +27,9 @@ function say(text, actions) {
     box.scrollIntoView({ block: 'nearest' })
 }
 
+/** Whoever has an access key in this browser needs no invitation. Only the kind of each entry is read. */
+try { if (JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token')) document.querySelectorAll('.h-no-key').forEach(x => { x.hidden = true }) } catch { /* no keyring */ }
+
 choose.hidden = false
 choose.addEventListener('click', () => input.click())
 input.addEventListener('change', () => { if (input.files.length) take([...input.files]) })

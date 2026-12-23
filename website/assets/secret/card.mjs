@@ -1,5 +1,5 @@
 /* card.mjs: the picture that is sent, drawn on a canvas. Only the drawing is here and in art.mjs, so a designer can replace
- * them (issue 167). What has to stay: the size, the address, until when, and a clear place for the code at the bottom.
+ * them (issue 167). What has to stay: the size, the address, how to open it, until when, and a clear place for the code at the bottom.
  *
  *   title      what it is. From templates.mjs, because everyone who sees the picture reads it
  *   address    the plain address of the page that opens it
@@ -15,10 +15,10 @@ const PAD = 72, WIDE = WIDTH - 2 * PAD
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 const SOFT = '#4B5468', LINK = '#0A6660'
 
-/** Where the lines of text stand, and the place of the code. A strip is low, so there is room for art above it. */
+/** Where the lines of text start, and the place of the code. A strip is low, so there is room for art above it. */
 const LAYOUTS = {
-    wide: { art: 540, title: 640, sealed: 692, at: 766, address: 818, lines: 930, code: { x: 40, y: 1020, width: 1000, height: 284 } },
-    square: { art: 128, title: 226, sealed: 276, at: 346, address: 396, lines: 520, code: { x: PAD, y: 646, width: WIDE, height: 640 } },
+    wide: { art: 540, text: 622, code: { x: 40, y: 1020, width: 1000, height: 284 } },
+    square: { art: 128, text: 212, code: { x: PAD, y: 646, width: WIDE, height: 640 } },
 }
 
 export async function drawCard(canvas, { title, address, until, locked, bytes, kind, artwork }) {
@@ -41,26 +41,22 @@ export async function drawCard(canvas, { title, address, until, locked, bytes, k
     write('send', 80, '#fff', (type(38, 700), PAD)); write('.sgit.ai', 80, '#5fd6ca', PAD + ctx.measureText('send').width)
     write('Trial version', 80, '#fff', WIDTH - PAD - wide('Trial version', 30))
 
-    line(title, place.title, NIGHT, 80, 40, 700)
-    line('It is sealed inside this picture.', place.sealed, SOFT, 34, 24)
-    line('Open it at', place.at, SOFT, 34, 24)
-    let size = 46, lines = fold(address, text => wide(text, 46, 700) <= WIDE), y = place.address
-    if (lines.length > 1) { size = 34; lines = fold(address, text => wide(text, 34, 700) <= WIDE) }
-    for (const text of lines) { type(size, 700); write(text, y, LINK); y += 40 }
-    line(locked ? 'Choose this picture there. Then type the passphrase.' : 'Choose this picture there. Anyone who has it can open it.', place.lines, NIGHT, 36, 24)
-    line(until, place.lines + 50, NIGHT, 36, 24)
+    // Large enough to read in a chat, and in the order in which it is done. Who sent it, we cannot say.
+    let y = place.text
+    const site = address.replace(/^https:\/\//, ''), steps = [['Save this picture.'], ['Open ', site], ['Choose it there.'], ...(locked ? [['Type the words. The sender has them.']] : [])]
+    line(title, y, NIGHT, 76, 40, 700)
+    line('Not sure who sent you this? Call them first.', y += 58, SOFT, 40, 24)
+    y += 16
+    steps.forEach(([text, link], i) => {
+        y += 51; type(40); write(`${i + 1}.`, y, NIGHT); write(text, y, NIGHT, PAD + 52)
+        if (!link) return
+        const x = PAD + 52 + ctx.measureText(text).width; let size = 40
+        while (size > 20 && wide(link, size, 700) > WIDE + PAD - x) size--
+        type(size, 700); write(link, y, LINK, x)
+    })
+    if (!locked) line('Anyone who has this picture can open it.', y += 51, NIGHT, 40, 24)
+    line(until, y += 56, SOFT, 34, 24)
 
     if (kind.shape !== 'wide') { ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.roundRect(code.x, code.y, code.width, code.height, 28); ctx.fill() }
     await kind.draw(ctx, bytes, { ...code })
-}
-
-/** An address over several lines, broken after a slash where it can be. */
-function fold(text, fits) {
-    const lines = ['']
-    for (const part of text.match(/[^/]*\/|[^/]+$/g) ?? []) {
-        if (fits(lines.at(-1) + part)) { lines[lines.length - 1] += part; continue }
-        if (lines.at(-1)) lines.push('')
-        for (const letter of part) if (fits(lines.at(-1) + letter)) lines[lines.length - 1] += letter; else lines.push(letter)
-    }
-    return lines
 }

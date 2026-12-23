@@ -28,17 +28,18 @@ export function sizeOf(b) {
     } catch { return null }
 }
 
-/** { width, height, pixels(longest), close() } or an error with a code: ENOTPICTURE, EKIND, EBROKEN or ELARGE. */
-export async function loadPicture(file) {
+/** { width, height, pixels(longest), close() } or an error with a code: ENOTPICTURE, EKIND, EBROKEN or ELARGE.
+ *  longest: keep only a copy of about this size, so that a photo of 20 MB is neither read whole into the page nor kept unpacked. */
+export async function loadPicture(file, { longest } = {}) {
     if (file.size > MAX_FILE) fail(file.type.startsWith('image/') ? 'ELARGE' : 'ENOTPICTURE')
-    let b
-    try { b = new Uint8Array(await file.arrayBuffer()) } catch { fail('ENOTPICTURE') }          // a folder, or a file that is gone
-    const size = sizeOf(b)
+    const bytes = async part => { try { return new Uint8Array(await part.arrayBuffer()) } catch { return fail('ENOTPICTURE') } }          // a folder, or a file that is gone
+    let b = await bytes(longest ? file.slice(0, 256 * 1024) : file), size = sizeOf(b)
+    if (longest && size === null && file.size > b.length) size = sizeOf(b = await bytes(file))          // a long preview stands before the size
     if (size === undefined) fail(file.type.startsWith('image/') || /\.(heic|heif|avif|svg|tiff?|bmp)$/i.test(file.name ?? '') ? 'EKIND' : 'ENOTPICTURE')
     if (!size?.width || !size.height) fail('EBROKEN')
     if (size.width * size.height > MAX_PIXELS) fail('ELARGE')
     let bitmap
-    try { bitmap = await createImageBitmap(new Blob([b])) } catch { fail('EBROKEN') }
+    try { const k = longest / Math.max(size.width, size.height); bitmap = await (k < 1 ? createImageBitmap(file, { resizeWidth: Math.max(1, Math.round(size.width * k)), resizeQuality: 'high' }) : createImageBitmap(longest ? file : new Blob([b]))) } catch { fail('EBROKEN') }
     const { width, height } = bitmap
     return {
         width, height, close: () => bitmap.close(),

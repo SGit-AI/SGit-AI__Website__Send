@@ -38,4 +38,4 @@ Each row is described in a brief and has no code behind it on this site. The rea
 
 ## How to get an access key today {#get-a-key}
 
-An access key and an access token are the same thing. Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send and how often. During the beta tokens are issued by hand and use-limited; a token is tied to a server, kept in your browser, and sent only in a request header to that server.
+An access key and an access token are the same thing. Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send and how often. Do not tell us what is in your file. During the beta tokens are issued by hand and use-limited; a token is tied to a server, kept in your browser, and sent only in a request header to that server.

@@ -2,15 +2,15 @@
  * locked here (lock.js), and the person gets a link and a QR code. Every byte that leaves this page is ciphertext; the name
  * goes inside it; the key goes in the link's fragment or nowhere. A file needs an access key (Settings) to upload,
  * unless it goes to the person's own Google Drive (send-google.js). A secret is in the link itself, so it goes to no server and is kept nowhere.
- * One picture is looked at first, in this browser: it may hold a secret for this person, see picture.js. */
+ * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, errorText, fileDrop, qrOf } from './ui.js'
-import { isPicture, look, ask, about } from './picture.js'
+import { isPicture, glance, ask, about } from './picture.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, compareLine } from './who.js'
 import { testAgent, testWarning, NOT_COMPARED } from './people.js'
 import { offerPicture } from './paper.js'
-import { ROOM } from '../secret/carry.mjs'
+import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 
 const send = await loadApi()
@@ -24,6 +24,7 @@ let files = []
 let movedFrom = null       // the choice that several files, not the visitor, changed to the vault
 let busy = false
 const LIMIT = 4000         // bytes of a secret, because it is in the link and a chat may cut a very long one
+const tooLarge = file => file.size > send.DIRECT_UPLOAD_LIMIT - 4096        // the name and the lock go with it
 const what = () => $('input[name=what]:checked').value
 const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult }), more = $('#more')
 
@@ -42,45 +43,55 @@ document.addEventListener('paste', e => {                 // one picture only; a
     take(got)
 })
 
-let latest = 0   // a slow look at an earlier picture says nothing once something else was chosen
-async function take(picked) {
-    const mine = ++latest
-    ask(el.picture, '', [])
-    if (picked.length !== 1 || !isPicture(picked[0])) return list(picked)
-    files = []; el.input.value = ''
-    el.picked.classList.add('hidden'); draw()
-    ask(el.picture, 'Looking at the picture, in this browser…', [])
-    await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
-    const found = await look(picked[0])
-    if (mine !== latest) return
-    const asFile = ['Send it as a file', () => { ask(el.picture, '', []); list(picked) }]
-    const another = ['Open another picture', () => el.input.click()]
-    if (found.key) ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { ask(el.picture, '', []); who.choose(found.key) }], asFile])
-    else if (found.ours) { const [text, go] = about(found); ask(el.picture, text, found.kind === 'secret' ? [go, asFile] : [go, another]) }      // a private key is not offered as a file
-    else ask(el.picture, `${found.text} What do you want to do?`, [asFile, another])
+const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
+let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
+let looking = null         // the look that goes on now. It gives true when it found one of ours, and asked
+/** The file is there at once. A photo is looked at beside that, and nothing is said unless one of our own pictures was read. */
+function take(picked) {
+    latest++; looking = null
+    list(picked)
+    const one = picked.length === 1 && isPicture(picked[0])
+    if (one) el.picture.replaceChildren(h('p', { class: 'muted' }, 'Did somebody send you this picture? ', h('a', { href: '/open/' }, 'Open it')))
+    else el.picture.replaceChildren()
+    if (one) looking = lookAt(picked[0], latest)
+}
+async function lookAt(file, mine) {
+    await new Promise(ok => setTimeout(ok, 30))          // so that the name of the file is on the screen
+    const found = await glance(file)
+    if (mine !== latest) return false
+    looking = null
+    if (!found) return false
+    const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
+    if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
+    else if (found.kind === 'secret') ask(el.picture, text, [go, ['Send it as a file', close]])
+    else { el.input.value = ''; list([]); ask(el.picture, text, [go, ['Choose another file', () => el.input.click()]]) }      // a private key is not sent as a file
+    return true
 }
 
 function list(picked) {
     files = picked
     el.picked.replaceChildren(...files.map(f => h('li', {}, h('span', { class: 'mono' }, f.name), ' ', h('span', { class: 'muted' }, bytesLabel(f.size)))))
-    el.picked.classList.remove('hidden')
+    el.picked.classList.toggle('hidden', !files.length)
     draw()               // a browser sends no change event for a choice the code makes
 }
 
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
-    const secret = what() === 'secret', many = files.length > 1, open = who.opens() === 'open'
+    const secret = what() === 'secret', many = files.length > 1, large = files.length === 1 && tooLarge(files[0]), open = who.opens() === 'open'
+    const toVault = many || (large && !google.radio.checked)
     for (const [id, on] of [['#a-file', !secret], ['#where-box', !secret], ['#hand-over', open], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open]]) $(id).classList.toggle('hidden', !on)
-    // Several files go into a vault, and a vault opens for whoever has its link. So the other two ways are for one file.
-    if (many && open && !vault.checked) { movedFrom = google.radio.checked ? google.radio : transfer; vault.checked = true; more.open = true }
-    else if (vault.checked && (!open || (!many && movedFrom))) { (movedFrom || transfer).checked = true; movedFrom = null }      // back to what it was: never from their own Drive to our server
-    transfer.disabled = many && open; vault.disabled = !open
+    // Several files, or a large one, go into a vault, and a vault opens for whoever has its link. So the other two ways are for one file.
+    if (toVault && open && !vault.checked) { movedFrom = google.radio.checked ? google.radio : transfer; vault.checked = true; more.open = true }
+    else if (vault.checked && (!open || (!toVault && movedFrom))) { (movedFrom || transfer).checked = true; movedFrom = null }      // back to what it was: never from their own Drive to our server
+    transfer.disabled = (many || large) && open; vault.disabled = !open
     google.show({ on: google.radio.checked && !secret, one: !(many && open) })
     const drive = google.radio.checked
-    el.many.textContent = open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".'
-    el.many.className = `${open ? 'muted' : 'error'}${many ? '' : ' hidden'}`
+    const size = large ? `This file is ${bytesLabel(files[0].size)}. ` : '', tell = many || (large && !drive), wrong = tell && !open
+    el.many.textContent = !tell ? '' : many ? (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
+        : open ? `${size}A single link takes less than 4 MB, so this goes into a vault. Its name is under "More choices".` : `${size}With a passphrase or for one person it works under 4 MB. Choose "Whoever has the link", and it goes into a vault.`
+    el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = secret ? 'Lock it and make the link' : 'Lock and send'
-    el.go.disabled = busy || (!secret && (!files.length || (many && !open)))
+    el.go.disabled = busy || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!cfg.token)
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
@@ -100,6 +111,13 @@ el.form.addEventListener('submit', async e => {
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
+        const pending = what() === 'file' && looking
+        if (pending) {                                       // a moment more, because a private key must not go out. A slow connection does not hold the file back
+            status(el.prog, 'Looking at the picture first…')
+            if (await Promise.race([pending, new Promise(ok => setTimeout(ok, 3000))])) return status(el.prog, '')
+            latest++; looking = null; status(el.prog, '')
+        }
+        if (what() === 'file') el.picture.replaceChildren()
         const how = await who.read()                                                        // who can open it, for lock.js
         const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link, friendly or link-only
         const where = $('input[name=where]:checked').value
@@ -139,7 +157,7 @@ async function makeSecret(how) {
 function asPicture(sealed, how, endsAt) {
     const bytes = send.secret.fromText(sealed), most = ROOM + send.secret.LABEL + send.secret.PERSON + send.secret.IV + 1 + send.secret.TAG + send.secret.CHECK
     if (bytes.length > most) return h('p', { id: 'no-picture' }, h('strong', {}, 'No picture of this one.'), ` A picture has room for ${ROOM} letters, and this is longer. Send the link.`)
-    const name = testAgent(how.to.fingerprint), until = endsAt ? `Our page opens it until ${endsAt.toISOString().slice(0, 16).replace('T', ' ')} UTC` : 'It has no end date'
+    const name = testAgent(how.to.fingerprint), until = untilLine(endsAt)
     return offerPicture({ label: 'Make it a picture too', id: 'make-picture', after: 'They choose it on the page that opens links. It holds the same as the link.',
         make: () => ({ which: 'drawMessage', bytes, print: how.to.fingerprint, name, until, filename: 'send-message.png', alt: `The picture to send: a dark card with a closed envelope. It says: a message for ${name || 'one person'}, for the key ${how.to.fingerprint}.` }) })
 }
@@ -215,7 +233,7 @@ function whoLine(how) {
 function showResult({ link, keyLine, friendlyToken, title, note, extra, how }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
-    const again = () => { files = []; el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; draw(); $('input[name=what]:checked').focus() }
+    const again = () => { files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; draw(); $('input[name=what]:checked').focus() }
     el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
         h('div', { id: 'result-main' },
             h('p', {}, strong('Link'), ' ', muted(note)),

@@ -5,6 +5,16 @@
 /** The most bytes of text in a message as a picture: then a chat may make the picture smaller and save it again, see tests/test_agents.mjs. */
 export const ROOM = 600
 
+const DAY = 86400000, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']      // our own words: browsers write dates differently, and a picture has to be the same
+/** The end date for the words on a picture. It has no time in it: the same moment is another time, and often another day, where the
+ *  other person is. The day that it names is over everywhere before the end comes, at UTC-12 too, which is 36 hours after it starts in UTC. */
+export function untilLine(endsAt, now = Date.now()) {
+    if (!endsAt) return 'It has no end date'        // below: the end is kept in quarters of an hour, rounded up, so it can be a little later than a day
+    if (endsAt - now <= DAY + 3600000) return 'Open it the same day. It ends 24 hours after it was made.'
+    const d = new Date(endsAt - 1.5 * DAY)
+    return `Our page opens it until ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
+}
+
 const MARKS = { 'public-key': 'to.', 'private-key': 'private.' }
 const base64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
