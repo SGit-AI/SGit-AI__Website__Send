@@ -15,17 +15,29 @@ description: What the server can see, what it cannot, the two secrets that must 
 | When it was uploaded, and how many times it was downloaded | The file name: it is inside the ciphertext |
 | A hash of the sender's IP, salted daily | The decryption key: it is in the link's fragment |
 | The `content_type_hint` the sender chose | The vault key or the passphrase; it stores a hash of the write key and compares |
-| Your access token, hashed, to decide whether you may upload | Who you sent the link to |
+| Your access token, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is locked |
 
 The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
 
 ## This site
 
-This site is static files on GitHub Pages: it has no way to receive a request body. The code the pages run comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.2/manifest.json) and checked by this repository's gate. No script, style or font is loaded from any other origin. Nothing is stored except what you can see on [Keys](/keys/) and the theme you picked. [Share a secret](/secret/), a trial, stores nothing at all, and its security has not been reviewed yet.
+This site is static files on GitHub Pages: it has no way to receive a request body. The code the pages run comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json) and checked by this repository's gate. No script, style or font is loaded from any other origin. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/), a trial, stores nothing at all, and its security has not been reviewed yet.
 
 ## Two secrets that must not be confused
 
 The **access token** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values. Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
+
+## A passphrase, and one person's key
+
+*New, and not reviewed for security yet: do not use them for a real secret.*
+
+| What | Where it is | Who could open it all the same |
+|---|---|---|
+| The passphrase | in your head, and on the page while you send or open | whoever has the link and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
+| The private half of a person's key | in their browser's storage, in a form that no page can copy out, and in their backup, locked with six words | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs, but not take it away |
+| The public half | in the link to receive | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
+
+The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
 
 ## What a friendly token costs
 
@@ -38,6 +50,6 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 ## What this site does not claim
 
 - **Not proved against the hosted server yet.** The formats match send.sgraph.ai's published contracts and the code is tested against an in-memory implementation of its API; a round trip against `send.sgraph.ai` itself is marked proposed in [the reality file](/about/reality/) until it is recorded.
-- **Not audited.** The crypto is the browser's Web Crypto API, used the same way send.sgraph.ai has since its first version; nobody outside the project has reviewed this site's use of it.
+- **Not audited.** That is true most of all for what is new: passphrases, keys of one person, and secrets. The crypto is the browser's Web Crypto API, used the same way send.sgraph.ai has since its first version; nobody outside the project has reviewed this site's use of it.
 - **Not metadata-free.** Sizes, timing and counts are visible to the server, and the link is as private as the channel it travels by.
 - **A beta.** Do not upload confidential or illegal content.

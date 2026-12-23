@@ -1,9 +1,10 @@
 # SGit-AI__Website__Send
 
-The repository for [send.sgit.ai](https://send.sgit.ai): send a file to anyone, encrypted in the browser before it
-leaves, the server never seeing the file, its name or the key; hand over the link as a QR code or a friendly token; or
+The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
+it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has the link, whoever
+knows a passphrase, or one person with their key; hand over the link as a QR code or a friendly token; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.7.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.10.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -11,6 +12,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `website/assets/app/` with no framework. They run one pinned release of
   [api.send.sgit.ai](https://api.send.sgit.ai), named in [`tools/api.json`](tools/api.json) with its manifest copied
   beside it; the gate refuses any other reference.
+- **Who can open it** is in a few modules that know nothing about where a file lives: `who.js` asks, `lock.js` locks,
+  `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
+  `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
@@ -28,6 +32,7 @@ python3 tools/build.py                 # write www/ from website/
 python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
+node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
 python3 -m http.server -d www 8000     # serve the built site; in Settings choose "a server on this machine" for the API

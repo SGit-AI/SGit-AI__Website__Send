@@ -1,61 +1,65 @@
 {
-  "release": "v0.1.2",
+  "release": "v0.1.3",
   "date": "2026-12-22",
-  "files": 45,
-  "bytes": 333860,
+  "files": 48,
+  "bytes": 384445,
   "note": "A complete, independent copy of the code. Never edited after publishing: a change is the next release.",
   "entries": {
     "README.md": {
-      "bytes": 3142,
-      "sha256": "6b7901dbafbb195ba1db2a2e5f70bd47831a6ce251681891c85ef5c42f300abe"
+      "bytes": 4000,
+      "sha256": "6a2fffe308c5eab121c56032d55b7e936d1457663871a8d80a741d86b0e53ed8"
     },
     "send/send-api.js": {
-      "bytes": 1170,
-      "sha256": "8ecc27d40f10516dc996c159b2589091da6be02faee629824d5598486ec0892e"
+      "bytes": 1233,
+      "sha256": "c02bfae96a136840028bbb032bc787017341b87de951ec4eed67077035885f00"
     },
     "send/send-crypto.js": {
-      "bytes": 5840,
-      "sha256": "bc6115f38359e93b93b2c5595ff33babb7a01eb01ea89eac2b3f0ea8fc660624"
+      "bytes": 8479,
+      "sha256": "551f55494132e11216d32e51f4d1abecb760c42b5516389908cd5e333ba1487a"
     },
     "send/send-envelope.js": {
       "bytes": 2240,
-      "sha256": "76d6470e656dc6d14ff7927936041ccb4659056ee37a93a0f0815c0e35e48b72"
+      "sha256": "c1ea6c21611a189dce2da8cf6aa67bfbb9e87a1caadfed60da6aac678df54002"
     },
     "send/send-friendly.js": {
-      "bytes": 2879,
-      "sha256": "bdfff3918b78f58e38f92ed3243ac7e60d2d086bf23960f38871a7afc3fd6350"
+      "bytes": 2978,
+      "sha256": "92381e01c26e93ae8f73009fbf4e885c39fc627134d4b9aa8b8ae8703f2581b3"
     },
     "send/send-keyring.js": {
       "bytes": 4532,
-      "sha256": "2e1888efcb0ba3536266ce7ede42f6b9003a6846bed25c0b1e85d4750a4b26d6"
+      "sha256": "51737622c7f0fc92add85987b1cd4f38338bcdec28c8ec61bbde9eec6f11af60"
+    },
+    "send/send-keys.js": {
+      "bytes": 11392,
+      "sha256": "4531a3b6e246240fd90fe7b60badf21aec11930ecc0840432a99aae7455d0248"
     },
     "send/send-link.js": {
-      "bytes": 6990,
-      "sha256": "4a56b6619d9d62ed973490e4e4d5fbc0fbeaca683e4d2ef8643b1875576b7839"
+      "bytes": 8619,
+      "sha256": "97f86857212cd7d55e9cc3b25dc9e7d20d2158de1c4d4f71ec79914dcf21169a"
     },
     "send/send-qr.js": {
       "bytes": 3831,
-      "sha256": "144cb58afaed182b9e70f287406e9324e7b831ac6518f0440926899feda210c3"
+      "sha256": "e62f9dc730dd0687a25f2e53b90496e8c19958c19669aab17c84f0419db2a884"
     },
     "send/send-secret.js": {
-      "bytes": 9538,
-      "sha256": "aa30a78e1068afab42395aa0887403bf99d962b5c452c3c8eb5a69e4705d4f7e"
+      "bytes": 13333,
+      "sha256": "7999c14264ce10240be19abd60ff7c84d8105780ece1dd6e4715bf9a32049f18"
     },
     "send/send-transfers.js": {
-      "bytes": 9950,
-      "sha256": "ac8a4a4341644e9110c18dd8935e693f506c1d031c4ee163d750a4017caf813c"
+      "bytes": 11247,
+      "sha256": "152bd4192fc02738975957fe768ee68cd234809ede11c23867cc6b9fb7078797"
     },
     "send/send-vault-expose.js": {
       "bytes": 619,
-      "sha256": "3f7cc7b9b6dff53473909a5ba755c03c103ba3047e8d5209a31b4095fea39b8a"
+      "sha256": "cb143fa6704bcfa7f8316db6cf30cb6ac5a65cc868b9ee65bc8e1f9f75da330d"
     },
     "send/send-vault.js": {
       "bytes": 9451,
-      "sha256": "9fa19c25efe51445f47c4aa69edbb060175954179e1358b59d5fb4fdb6abb16f"
+      "sha256": "5dbaf1323b4e7a96c1dd6b99183808fff49e0251c62f859cdbbb15fddd143bee"
     },
     "send/send-words.js": {
       "bytes": 3713,
-      "sha256": "dc4633177460d22dcb6a68cf9f501b8b60a5da14118f9b7fcb3d0890742ffa31"
+      "sha256": "2a5dd64a3fac218912e9d29e8daa580bf940a4fe4a4a1a18c750636a48d87555"
     },
     "tests/_lib.mjs": {
       "bytes": 1509,
@@ -63,19 +67,23 @@
     },
     "tests/browser.html": {
       "bytes": 4533,
-      "sha256": "f5ef0587875082ba0a7fe1d666c8dafb4434e2cf8b5059bed9dfb2413c202f02"
+      "sha256": "754696b2744fc9684cea6cb0f5d6075d81f08a87ba030c01916d7c3f4b3b0679"
     },
     "tests/compat.test.mjs": {
-      "bytes": 2368,
-      "sha256": "6bc505b594b527161ca96ebf69278c0b980a82e53fe2f7be433a502e4e3a99d7"
+      "bytes": 3768,
+      "sha256": "af927c28470806583d70545e4f6c0e2261862483d72847c0e767df0dfef04a37"
     },
     "tests/crypto.test.mjs": {
-      "bytes": 2930,
-      "sha256": "e49b50e1cf46e73cf424e55e025e8c7821fae8c31e00d18b039894cf081559ee"
+      "bytes": 3553,
+      "sha256": "bc2d37fbc3f2b134d6c1531bb2462a60f3adec1d2103d5b0c9c927d4c192656e"
     },
     "tests/fixtures/v0.1.1.json": {
       "bytes": 9449,
       "sha256": "7a91717e8bf67acffc3b6f1ff09b7e047f5733a1630d32596ef7c942c66ea4a1"
+    },
+    "tests/fixtures/v0.1.2.json": {
+      "bytes": 7178,
+      "sha256": "1312c492cf9bbc024483460e5cfc9f4cba1cb09819c6d80f527f369216b99ca2"
     },
     "tests/keyring.test.mjs": {
       "bytes": 1961,
@@ -86,8 +94,12 @@
       "sha256": "372860db33230b7e3879c9cc516a38321770b9e838db40631cfc17123a23336f"
     },
     "tests/link.test.mjs": {
-      "bytes": 4201,
-      "sha256": "47e0593d66d2ea31d34ff1448b7542d1d420589719a550bed5d72288e507836e"
+      "bytes": 4224,
+      "sha256": "019dda29972b0645da7f0716e8bfde2cae190bb24635462822234ac0f68f6ebd"
+    },
+    "tests/person.test.mjs": {
+      "bytes": 19688,
+      "sha256": "d07210afbef822ea9fefe809c09e98b9ee1c0ec598496a6b9cf4c248da1fe2e1"
     },
     "tests/qr-element.test.mjs": {
       "bytes": 1971,
@@ -106,12 +118,12 @@
       "sha256": "1af99606274330393632b3061dac0099ac76cbd91ae40496e426986fe9debbd3"
     },
     "tests/secret.test.mjs": {
-      "bytes": 14265,
-      "sha256": "c384c4bba89ff7c20ea795c1bbba14ff3cb897a4a2cdf79c2e4187ab3a4741c0"
+      "bytes": 14166,
+      "sha256": "19fd486a4abb81bb9538c866ea3c5620bf064992e8d4d3589f77e38c2faa018d"
     },
     "tests/server.mjs": {
       "bytes": 14663,
-      "sha256": "bfff81a857d46c03536425fbdba12596e269ee885c99c38ae8b60d9323553791"
+      "sha256": "8848d246752d21d46d6ee0fa600fa07119384867230b7bb2ba4624fe3c0be5bd"
     },
     "tests/transfers.test.mjs": {
       "bytes": 5979,

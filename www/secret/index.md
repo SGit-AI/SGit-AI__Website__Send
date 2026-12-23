@@ -2,7 +2,7 @@
 
 > Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -140,6 +140,14 @@ Ask the person who sent it for a new one.
 # We cannot open this kind yet
 
 Load this page again and try once more. If that does not help, ask the sender for a new one, with a passphrase.
+
+# This one is for one person
+
+It opens only with that person's key. This page keeps nothing, so it has no keys. Another page of ours can look for the key in your browser.
+
+[Go to the page that opens it](/open/)
+
+Nothing was opened here. The secret goes along in the link, still locked.
 
 # Open a secret
 

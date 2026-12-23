@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.10",
+      "date": "2026-12-22",
+      "kind": "feature",
+      "title": "who can open it: whoever has the link, whoever knows a passphrase, or one person with their key",
+      "notes": "On /send/ you first say what you send, a file or a secret, and then who can open it. Whoever has the link is still the simplest way and comes first, and the friendly token and the separate key are under it. With a passphrase or for one person, the key of a file is locked too, and it travels locked in the link. A secret is in the link itself, so it needs no access token and goes to no server. On /keys/ you make your own key in your browser, save a backup that is locked with six words, and get a link to receive: whoever opens it sends you something that only you can open. The key is kept in a form that no page can copy out. /open/ asks for the passphrase, or finds your key, before it downloads anything. /secret/ keeps nothing, as before, and sends a secret for one person on to /open/. Public keys that sgit made work as the recipient. The site runs api.send.sgit.ai v0.1.3. This has not been reviewed for security, so it is not for a real secret (issue 238)."
+    },
+    {
       "version": "v0.1.8",
       "date": "2026-12-22",
       "kind": "feature",

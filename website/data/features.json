@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.10), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis",
   "sections": [
     {
       "title": "Sending",
@@ -16,6 +16,45 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`"
+        },
+        {
+          "id": "who-passphrase",
+          "feature": "A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet"
+        },
+        {
+          "id": "who-person",
+          "feature": "A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet"
+        },
+        {
+          "id": "secret-link",
+          "feature": "A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access token, and nothing goes to a server",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet"
+        },
+        {
+          "feature": "An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet"
+        },
+        {
+          "feature": "A passphrase or one person for a vault, or for several files at once",
+          "status": "absent",
+          "since": "",
+          "evidence": "the page says so, and offers one file or the link"
+        },
+        {
+          "feature": "Several people as the recipients of one thing; proof of who sent it",
+          "status": "absent",
+          "since": "",
+          "evidence": "send it once for each; there is no signature"
         },
         {
           "feature": "Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys",
@@ -38,7 +77,7 @@
           "evidence": "the API refuses with ETOOLARGE; the server route exists"
         },
         {
-          "feature": "Folder transfers, text and secret transfers, as send.sgraph.ai has them",
+          "feature": "Folder transfers, as send.sgraph.ai has them",
           "status": "proposed",
           "since": "",
           "evidence": "not in the pinned release"
@@ -73,6 +112,12 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/open.js`, `tests/test_app.mjs`"
+        },
+        {
+          "feature": "Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`; no security review yet"
         },
         {
           "feature": "Open a read key: list every file of a vault, decrypt and save each; keep the key",
@@ -130,7 +175,7 @@
           "id": "secret-art"
         },
         {
-          "feature": "More templates, sealing for one person",
+          "feature": "More templates, a picture for one person",
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send 167, 171"
@@ -183,6 +228,25 @@
       "title": "Keys",
       "features": [
         {
+          "id": "my-key",
+          "feature": "Your own key, made in this browser: a link to receive, the fingerprint, a backup that is locked with six words, bring it back, delete it. The private half is kept in a form that no page can copy out",
+          "status": "trial",
+          "since": "v0.1.10",
+          "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet"
+        },
+        {
+          "feature": "A list of the people you send to, with their keys",
+          "status": "proposed",
+          "since": "",
+          "evidence": "Issues__Send 241"
+        },
+        {
+          "feature": "Opening here with a private key that sgit made",
+          "status": "absent",
+          "since": "",
+          "evidence": "its public key works as the recipient; the page takes only the backups that it made"
+        },
+        {
           "feature": "The keyring: vault keys, read keys, transfers sent, access tokens; reveal, copy, forget, export, import",
           "status": "shipped",
           "since": "v0.1.0",
@@ -219,7 +283,7 @@
           "id": "own-server"
         },
         {
-          "feature": "The API pinned to api.send.sgit.ai v0.1.2 with its manifest copied; the gate refuses an unpinned reference",
+          "feature": "The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`tools/api.json`, `tools/api-manifest.json`, `tools/check.py`"

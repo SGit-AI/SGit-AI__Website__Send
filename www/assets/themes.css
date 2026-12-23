@@ -22,7 +22,7 @@ html[data-theme="night"] {
     --sg-control-border:          #7483A6;
     --sg-text-note:               #A3ACB9;
     --sg-selected:                rgba(78, 205, 196, 0.22);
-    --sg-danger:                  #E94560;
+    --sg-danger:                  #F05C74;
     --sg-danger-subtle:           rgba(233, 69, 96, 0.14);
     --sg-status-shipped:          #4ECDC4;
     --sg-status-proposed:         #E0B84E;

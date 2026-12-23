@@ -16,6 +16,8 @@ description: Open a transfer link, a friendly token, or a vault's read key. Ever
 <thead><tr><th>Looks like</th><th>It is</th><th>What happens</th></tr></thead>
 <tbody>
 <tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>downloaded, decrypted here, saved with the name that was inside the ciphertext</td></tr>
+<tr><td><code>#abc123def456/s.</code>…</td><td>a transfer whose key is locked, with a passphrase or for one person</td><td>this page asks for the passphrase, or uses your key from <a href="/keys/">Keys</a>, and only then downloads</td></tr>
+<tr><td><code>#s.</code>…</td><td>a secret, inside the link</td><td>for one person it opens here, with your key; every other one opens on <a href="/secret/">its own page</a></td></tr>
 <tr><td><code>#abc123def456</code></td><td>a transfer, link only</td><td>this page asks for the key that travelled separately</td></tr>
 <tr><td><code>#river-cloud-3847</code></td><td>a friendly token</td><td>the transfer id and the key are both derived from the token, here</td></tr>
 <tr><td><code>#sgit_public_read_…:vaultid</code></td><td>a vault's read key</td><td>every file and every version, read only, decrypted here; also <code>sgit clone</code>-able</td></tr>

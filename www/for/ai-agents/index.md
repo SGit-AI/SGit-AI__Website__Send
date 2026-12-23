@@ -2,7 +2,7 @@
 
 > An agent locks a file, sends it, and hands over a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -49,7 +49,7 @@ The key to the file is in the link. Treat the whole link as a secret, and do not
 - **Set an end date, not one download**
 An agent may have to try twice. A limit of one download can shut out the right reader.
 
-`import * as send from 'https://api.send.sgit.ai/v0.1.2/send/send-api.js'
+`import * as send from 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
 
 const api = new send.SendTransfers({ endpoint: 'https://send.sgraph.ai', accessToken })
 const r = await api.send({ bytes, filename: 'report.pdf',

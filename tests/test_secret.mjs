@@ -32,6 +32,8 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const WAIT = 60000                                       // a limit for a test that hangs, not a measure
 const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
+/** The shape of a secret for one person, with invented bytes: whole, and nobody has a key for it. */
+const FOR_ONE = (() => { const b = Uint8Array.from({ length: 580 }, (_, i) => i * 37 + 11 & 255); b.set([0x13, 0, 0, 0, 0]); b.set(checksum(b.subarray(0, -2)), 578); return toText(b) })()
 const PAGE = 'https://send.sgit.ai/secret/'               // what the card and the message say
 let server, base, home, browser, patient
 
@@ -375,7 +377,7 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
             return Buffer.from(await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind: KINDS[0] }); return c.toDataURL().split(',')[1] }, [...c]), 'base64')
         }
         await page.goto(base)
-        for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[0] = 0x13 }, 'unknown', /one person's key/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
+        for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
         await choose(page, await draw(b => { b[30] ^= 1 })); await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); assert.match(await page.innerText('#ask-error'), /did not open[\s\S]*ask for a new picture/)
         assert.ok(words)
     })
@@ -482,9 +484,20 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     })
     test('newer versions and other types are refused with what to do', async () => {
         const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), link = base + '#' + toText(b)
-        for (const [change, say] of [[b => { b[0] = 0x22 }, /another version of Send/], [b => { b[0] = 0x19 }, /another version of Send/], [b => { b[0] = 0x13 }, /one person's key/], [b => { b[4] = 1 }, /how often it opens/]]) {
+        for (const [change, say] of [[b => { b[0] = 0x22 }, /another version of Send/], [b => { b[0] = 0x19 }, /another version of Send/], [b => { b[4] = 1 }, /how often it opens/]]) {
             await page.goto('about:blank'); await page.goto(forge(link, change)); await on(page, 'unknown'); assert.match(await page.innerText('#unknown'), say)
         }
+    })
+    test('a secret for one person is not opened here: the page says so, and sends it on to /open/, still locked', async () => {
+        const v = await visitor(), { page } = v
+        for (const way of ['link', 'pasted']) {
+            await page.goto('about:blank'); await page.goto(way === 'link' ? base + '#' + FOR_ONE : base)
+            if (way === 'pasted') { await page.click('#have-one'); await page.fill('#pasted', `For you: ${FOR_ONE}`); await page.click('#paste-form button') }
+            await on(page, 'person'); assert.match(await page.innerText('#person'), /only with that person's key[\s\S]*Nothing was opened/)
+            assert.equal(await page.getAttribute('#person-link', 'href'), '/open/#' + FOR_ONE); assert.ok(!page.url().includes('#'))
+        }
+        assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
+        await page.click('#person-link'); await page.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(page.url(), home + 'open/#' + FOR_ONE)
     })
     test('leaving the page clears it, and coming back shows nothing', async () => {
         const { page } = await visitor(), { words } = await makePicture(page, { off: true }), { link } = await makeLink(page, { off: true })
@@ -615,7 +628,7 @@ for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorSche
             const off = await makePicture(page, { off: true, qr: true }); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-open.png'), off.png); await look('B-send'); await page.click('#open-done'); await look('B-done'); await fresh(base); await choose(page, off.png); await on(page, 'ask'); await look('C-ask')
             await fresh(forge(link, b => { b[1] = 1 })); await on(page, 'ended'); await look('W2-ended')
             await fresh(link.slice(0, -5)); await on(page, 'paste'); await look('W3-damaged')
-            await fresh(forge(link, b => { b[0] = 0x13 })); await on(page, 'unknown'); await look('W4-unknown')
+            await fresh(forge(link, b => { b[0] = 0x22 })); await on(page, 'unknown'); await look('W4-unknown'); await fresh(base + '#' + FOR_ONE); await on(page, 'person'); await look('W5-person')
             await fresh(base); await page.click('#have-one'); await look('paste')
         })
 })

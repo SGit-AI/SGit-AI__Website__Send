@@ -2,7 +2,7 @@
 
 > Open a transfer link, a friendly token, or a vault's read key. Everything after the # stays in your browser; decryption happens here, and opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,6 +19,10 @@ Open Nothing you paste here is uploaded.
 Looks likeIt isWhat happens
 
 `#abc123def456/`43 charactersa transfer with its keydownloaded, decrypted here, saved with the name that was inside the ciphertext
+
+`#abc123def456/s.`…a transfer whose key is locked, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then downloads
+
+`#s.`…a secret, inside the linkfor one person it opens here, with your key; every other one opens on [its own page](/secret/)
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
 

@@ -221,3 +221,33 @@ textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-
 .g-extra{max-width:22rem;margin:1.5rem auto}
 .g-state{padding-left:1.2rem}
 .g-state li{margin:.4rem 0}
+
+/* what do you send, who can open it (/send/), and a person's key (/keys/, /open/) */
+.sg-form fieldset { border: 0; margin: 0; min-width: 0; padding: 0; }
+.sg-form legend { color: var(--sg-text-heading); font-size: var(--sg-fs-lg); font-weight: 700; margin-bottom: var(--sg-sp-2); padding: 0; }
+.tiles { display: grid; gap: var(--sg-sp-2); }
+.sg-form .tiles label { align-items: flex-start; border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); cursor: pointer; display: flex; font-size: 1rem; gap: var(--sg-sp-3); min-height: 48px; padding: var(--sg-sp-3) var(--sg-sp-4); }
+.tiles label:has(input:checked) { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
+.tiles label:has(input:focus-visible) { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+.tiles input { flex: none; height: 1.15em; margin: .2em 0 0; width: 1.15em; }
+.tiles small { color: var(--sg-text); display: block; font-size: var(--sg-fs-small); font-weight: 400; }
+@media (min-width: 560px) { .tiles--two { grid-template-columns: 1fr 1fr; } }
+.under { border-left: 3px solid var(--sg-accent); display: grid; gap: var(--sg-sp-3); margin: var(--sg-sp-3) 0 0; padding: var(--sg-sp-1) 0 var(--sg-sp-1) var(--sg-sp-4); }
+.under p, .ask p { margin: 0; }
+.under summary { cursor: pointer; font-weight: 600; min-height: 32px; }
+details > summary + * { margin-top: var(--sg-sp-3); }
+.under details > * + * { margin-top: var(--sg-sp-3); }
+.field-says { margin: 0; }
+.field-says:empty { display: none; }
+.error { background: var(--sg-danger-subtle); border-left: 3px solid var(--sg-danger); color: var(--sg-text-heading); font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-3); }
+.words { color: var(--sg-text-heading); font-size: 1.35rem; font-weight: 700; line-height: 1.4; overflow-wrap: anywhere; }
+.opened { background: var(--sg-bg-secondary); border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); color: var(--sg-text); font-size: 1rem; overflow-wrap: anywhere; padding: var(--sg-sp-4); white-space: pre-wrap; }
+.link-box { background: var(--sg-bg-secondary); border-radius: var(--sg-radius); max-height: 7.5em; overflow: auto; padding: var(--sg-sp-3); }
+.result h2:focus, .card h3:focus { outline: none; }
+.qr--large { max-width: 100%; }
+.qr--large svg { height: auto; max-width: 100%; width: 340px; }
+.result > .two { margin-top: var(--sg-sp-4); }
+.result .link { max-height: 11em; overflow: auto; }
+details.under { display: block; }
+.restore, .my-key > .two + p, .my-key + .my-key { margin-top: var(--sg-sp-4); }
+#unlock, #my-key > details { margin-top: var(--sg-sp-4); }

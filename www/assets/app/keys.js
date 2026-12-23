@@ -1,7 +1,8 @@
-/* keys.js: the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
+/* keys.js: the person's own key (mykey.js), and the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
  * never mistaken for a read key. Export moves it to a password manager; nothing here is uploaded anywhere. */
 import { loadApi } from './api.js'
 import { $, $$, esc, saveAs, copy, status } from './ui.js'
+import { myKey } from './mykey.js'
 
 const send = await loadApi()
 const ring = new send.Keyring()
@@ -9,6 +10,7 @@ const K = send.KEYRING_KINDS
 const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'read only; these may be shared'], [K.TRANSFER]: ['Transfers sent', 'the link, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access tokens', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }
 render()
+myKey({ send, box: $('#my-key') })
 
 function render() {
     const all = ring.list()
@@ -40,4 +42,4 @@ $('#import').addEventListener('change', async () => {
     const f = $('#import').files[0]; if (!f) return
     try { const n = ring.importJson(await f.text()); status(el.prog, `Imported ${n} entr${n === 1 ? 'y' : 'ies'}.`, 'ok'); render() } catch (err) { status(el.prog, err.message, 'error') }
 })
-$('#clear').addEventListener('click', () => { if (confirm('Forget every key on this device? Export first if any of them matters.')) { ring.clear(); render() } })
+$('#clear').addEventListener('click', () => { if (confirm('Forget the whole keyring on this device? Export it first if any of it matters. Your own key, at the top of this page, stays.')) { ring.clear(); render() } })

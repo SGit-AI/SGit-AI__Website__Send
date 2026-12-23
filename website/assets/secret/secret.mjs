@@ -3,7 +3,7 @@
  * It sends nothing and stores nothing. What it holds is in `held`, and goes when the page is left.
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
  */
-import { seal, open, inspect, tidy, fromText, randomWords, findSecret } from './api.mjs'
+import { seal, open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
 import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
@@ -12,7 +12,7 @@ import { drawCard } from './card.mjs'
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
 const PAGE = 'https://send.sgit.ai/secret/'         // the address on the card and in the message. Always the real one, also in a test
-const SENDER = ['make', 'send', 'say', 'done'], SCREENS = ['open', ...SENDER, 'ask', 'read', 'ended', 'unknown', 'paste']
+const SENDER = ['make', 'send', 'say', 'done'], SCREENS = ['open', ...SENDER, 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
 const show = (el, on) => { el.hidden = !on }
 const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
@@ -61,7 +61,7 @@ function clear() {
     for (const id of ['open-error', 'ask-open', 'say-words', 'read-text', 'read-label', 'steps', 'send-status', 'message-status', 'read-status', 'done-kept', 'paste-damaged']) $(id).replaceChildren()
     for (const id of ['secret-error', 'words-error', 'words-note', 'make-error', 'ask-error', 'paste-error']) say(id, '')
     for (const id of ['secret', 'words', 'phrase', 'pasted']) $(id).removeAttribute('aria-invalid')
-    $('card').width = $('card').height = 0
+    $('card').width = $('card').height = 0; $('person-link').href = '/open/'
     for (const id of ['read-steps', 'paste-damaged']) show($(id), false)
     busy($('make-button'), false); busy($('ask-button'), false)
 }
@@ -208,7 +208,6 @@ function savePicture() {
 
 // ---------- the recipient ----------
 const UNKNOWN = {
-    ENOTYET: 'It was made for one person\'s key. Nothing was opened.',
     ESERVER: 'It has a limit on how often it opens, and this page cannot count. Nothing was opened.',
     ECONTENT: 'It holds something that this page cannot show.',
 }
@@ -299,9 +298,9 @@ function receive(input) {
     try {
         sealed = noun === 'link' ? find(input) : input; label = inspect(sealed)
         if (label.ended) throw { code: 'EENDED', endsAt: label.endsAt }
-        if (label.opens === 'person') throw { code: 'ENOTYET' }
     } catch (e) { return refuse(e, noun) }
     clear()
+    if (label.opens === 'person') { $('person-link').href = `/open/#${toText(sealed)}`; return go('person') }      // it needs a key, and this page keeps none
     held = { sealed, noun, opens: label.opens, endsAt: label.endsAt }
     const locked = label.opens === 'passphrase'
     say('ask-until', label.endsAt ? `Our page opens this ${noun} until ${when(label.endsAt)}, your time.` : '')
