@@ -51,6 +51,10 @@ export async function takeAccess({ send, box, sealed, current = () => true, kept
         show(other ? 'You have another access key already' : 'Keep this access key in your browser?',
             other ? h('p', {}, 'The one that you have ends in ', letters(other), '. The new one ends in ', letters(key), '. Both are for ', host(server), ', and a browser uses one key for each server. Which one do you want?')
                 : h('p', {}, 'It is an access key for sending files. It is for the server ', host(server), ', and it ends in ', letters(key), '.'),
-            h('p', {}, 'Keep it only if you know who gave it to you. They have the same key, and the server counts what you send on it. The key opens no file, so what you send stays locked for them too.'), row(yes, no), says)
+            h('ul', {},
+                h('li', {}, 'Whoever gave it to you can see how much was sent with it, and can end it at any time. What you send stays locked for them.'),
+                h('li', {}, 'The name and the line on the picture are the maker\'s own words. We did not check them.'),
+                other && h('li', {}, '“Use the new one” takes your own key out of this browser. ', h('a', { href: '/keys/', target: '_blank', rel: 'noopener' }, 'Keep a copy first'), '.')),
+            h('p', {}, 'Keep it only if you know who gave it to you.'), row(yes, no), says)
     }
 }
