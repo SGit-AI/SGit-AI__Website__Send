@@ -17,6 +17,7 @@ import { inflateSync } from 'node:zlib'
 const DOC = 'node agent.mjs who THING | open MESSAGE WITH | lock PUBLIC-KEY ANSWER-FILE'
 const OAEP = { padding: c.constants.RSA_PKCS1_OAEP_PADDING, oaepHash: 'sha256' }
 const MOST = 4000                                                        // characters of a message that are shown
+const worked = () => process.cpuUsage().user / 1000                       // milliseconds of work, so that a busy computer does not shorten a search
 const fail = text => { throw new Error(text) }
 const digest = b => c.createHash('sha256').update(b).digest(), der = key => key.export({ type: 'spki', format: 'der' })
 export const fingerprint = key => 'sha256:' + digest(der(key.type === 'private' ? c.createPublicKey(key) : key)).toString('hex').slice(0, 16)
@@ -137,9 +138,9 @@ function* marks(patches, size) {
         }
     }
 }
-/** The bytes, or null. The four round marks at the corners say where the drawing is. The picture has to be upright. It looks for 4 seconds at most, as the site does. */
+/** The bytes, or null. The four round marks at the corners say where the drawing is. The picture has to be upright. It works for 9 seconds at most. */
 function drawn(file) {
-    const { W, H, pixels } = png(file), light = Uint8Array.from({ length: W * H }, (_, i) => .299 * pixels[3 * i] + .587 * pixels[3 * i + 1] + .114 * pixels[3 * i + 2] > 128), found = [], end = performance.now() + 4000, late = () => performance.now() > end
+    const { W, H, pixels } = png(file), light = Uint8Array.from({ length: W * H }, (_, i) => .299 * pixels[3 * i] + .587 * pixels[3 * i + 1] + .114 * pixels[3 * i + 2] > 128), found = [], end = worked() + 9000, late = () => worked() > end
     let looks = 0
     const rounds = (at, long) => {                                       // light 1, dark 1, light 3, dark 1, light 1
         const e = [], out = []; for (let x = 1; x < long; x++) if (at(x) !== at(x - 1)) e.push(x)
@@ -173,7 +174,7 @@ function strip(file) {
     const edges = (at, long) => { const out = []; for (let x = 1, a = at(0); x < long; x++) { const b = at(x); if (a < 128 !== b < 128) out.push({ x: x - .5 + (128 - a) / (b - a), dark: b < 128 }); a = b } return out }
     /** The mean colour of a part of the picture, with parts of pixels counted. */
     const mean = (x0, y0, x1, y1) => { const s = [0, 0, 0]; let all = 0; for (let y = Math.floor(y0); y < y1; y++) for (let x = Math.floor(x0); x < x1; x++) { const w = (Math.min(x + 1, x1) - Math.max(x, x0)) * (Math.min(y + 1, y1) - Math.max(y, y0)), i = (Math.min(y, H - 1) * W + Math.min(x, W - 1)) * 3; all += w; for (let k = 0; k < 3; k++) s[k] += w * pixels[i + k] } return s.map(v => v / all) }
-    const end = performance.now() + 4000
+    const end = worked() + 9000
     for (let y = 3; y < H; y += 7) {
         const e = edges(x => grey(x, y), W), starts = [], ends = []
         for (let i = 0; i + 5 < e.length; i++) {
@@ -181,7 +182,7 @@ function strip(file) {
             for (const [bars, found] of [[[3, 1, 1, 1, 1], starts], [[1, 1, 1, 1, 3], ends]]) if (e[i].dark && cell > 1.5 && bars.every((n, k) => Math.abs((e[i + k + 1].x - e[i + k].x) / cell - n) < .6)) found.push({ left, right, cell })
         }
         for (const { left, cell: a } of starts) for (const { right, cell: b } of ends) {
-            if (performance.now() > end) fail('It took too long to look for a message in this picture.')
+            if (worked() > end) fail('It took too long to look for a message in this picture.')
             if (right < left + 20 * a || Math.abs(a - b) > a / 4) continue
             const x = Math.round(left + 1.5 * a), up = [0, ...edges(v => grey(x, v), H).map(v => v.x), H], top = Math.max(...up.filter(v => v <= y)), bottom = Math.min(...up.filter(v => v > y))
             for (const more of [0, -8, 8]) {

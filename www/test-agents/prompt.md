@@ -172,9 +172,9 @@ def marks(patches, size):
                 f = (want - long[i]) / (long[i + 1] - long[i]); p, q = line[i], line[i + 1]; yield p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f
 
 def drawn(im):
-    """The bytes, or None. The four round marks at the corners say where the drawing is. The picture has to be upright. It looks for 4 seconds at most."""
-    grey, (W, H), px, found, end, looks = im.convert('L'), im.size, im.load(), [], time.monotonic() + 4, 0
-    late = lambda: time.monotonic() > end
+    """The bytes, or None. The four round marks at the corners say where the drawing is. The picture has to be upright. It works for 9 seconds at most."""
+    grey, (W, H), px, found, end, looks = im.convert('L'), im.size, im.load(), [], time.process_time() + 9, 0
+    late = lambda: time.process_time() > end
     def rounds(line):  # light 1, dark 1, light 3, dark 1, light 1: (middle, cell)
         e = edges(line)
         for i in range(len(e) - 5):
@@ -219,7 +219,7 @@ def strip(file):
     grey, (W, H) = im.convert('L'), im.size
     got = drawn(im)
     if got: return got
-    stop = time.monotonic() + 4
+    stop = time.process_time() + 9
     for y in range(3, H, 7):
         e, start, end = edges(grey.crop((0, y, W, y + 1)).tobytes()), [], []
         for i in range(len(e) - 5):
@@ -228,7 +228,7 @@ def strip(file):
                 if e[i][1] and cell > 1.5 and all(abs((e[i + k + 1][0] - e[i + k][0]) / cell - n) < .6 for k, n in enumerate(bars)): found.append((left, right, cell))
         for left, _, a in start:
             for _, right, b in end:
-                if time.monotonic() > stop: raise ValueError('It took too long to look for a message in this picture.')
+                if time.process_time() > stop: raise ValueError('It took too long to look for a message in this picture.')
                 if right < left + 20 * a or abs(a - b) > a / 4: continue
                 x = round(left + 1.5 * a); up = [0] + [p for p, _ in edges(grey.crop((x, 0, x + 1, H)).tobytes())] + [H]
                 top, bottom = max(p for p in up if p <= y), min(p for p in up if p > y)
