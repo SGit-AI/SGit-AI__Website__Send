@@ -281,6 +281,13 @@
           "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request; no security review yet"
         },
         {
+          "id": "people-to-add",
+          "feature": "Agents of our team that you can add to your contacts with one press, on `/contacts/`: five of them, each with the public key that it published on GitHub. They count as not compared, and nobody is added by itself. The three test agents are in their own group. Locking something for an agent does not deliver it: you bring the link. We check by hand whether a key has ended, so one can be old",
+          "status": "trial",
+          "since": "v0.1.20",
+          "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
+        },
+        {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",
           "status": "proposed",
           "evidence": "Issues__Send #242; today, one file that you carry yourself"

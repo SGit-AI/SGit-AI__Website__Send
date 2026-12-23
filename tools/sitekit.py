@@ -20,6 +20,7 @@ from pathlib import Path
 
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
+import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
@@ -220,6 +221,7 @@ class Site:
         if page['kind'] == 'html':
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
+            if page['meta'].get('people'): self.people_module(page)
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
@@ -253,6 +255,14 @@ class Site:
     def with_links(self, raw):
         """A prompt to read on a page: its markdown as HTML, with the bare addresses in it as links."""
         return re.sub(r'(?<![">])https://[^\s<]+?(?=[.,;:)]*(?:\s|<|$))', lambda m: m.group(0) if m.group(0).rstrip('/') == self.cfg['host'] else f'<a href="{m.group(0)}">{m.group(0)}</a>', md_to_html(raw)[0])
+
+    def people_module(self, page):
+        """The people and agents that /contacts/ offers, as a module, because that page can make no request. From website/data/people.json
+        and agents.json; one that waits for its key is not in it. The test agents come with their public keys only."""
+        read = lambda name: json.loads((self.root / 'website' / 'data' / name).read_text(encoding='utf-8'))
+        tests = [{'name': a['name'], 'line': a['character'], 'fingerprint': a['fingerprint'], 'key': a['publicKey']} for a in read('agents.json')['agents']]
+        page['files'] = {'assets/app/people-to-add.js': '/* Made by tools/sitekit.py from website/data/people.json and agents.json: who /contacts/ offers. Public keys only. */\n'
+            f"export const PEOPLE = {json.dumps(people.shown(read('people.json')), indent=1, ensure_ascii=False)}\nexport const TESTS = {json.dumps(tests, indent=1, ensure_ascii=False)}\n"}
 
     def agents_page(self, page):
         """/test-agents/, all of it from website/data/agents.json: the cards, the prompt with the program in it, the keys as raw files,

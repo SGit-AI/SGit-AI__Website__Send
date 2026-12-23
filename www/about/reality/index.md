@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.19 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -74,6 +74,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Your own key, made in this browser: a link to receive, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet |
 | Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode | trial | v0.1.12 | `assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request; no security review yet |
+| Agents of our team that you can add to your contacts with one press, on `/contacts/`: five of them, each with the public key that it published on GitHub. They count as not compared, and nobody is added by itself. The three test agents are in their own group. Locking something for an agent does not deliver it: you bring the link. We check by hand whether a key has ended, so one can be old | trial | v0.1.20 | `website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet |
 | Contacts in your own Google Drive, or on more than one device by themselves | proposed |  | Issues__Send #242; today, one file that you carry yourself |
 | A picture of your own public key, to give to people or to an AI. There is none of your private key | trial | v0.1.12 | `assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`; no security review yet |
 | Opening here with a private key that sgit made | absent |  | its public key works as the recipient; the page takes only the backups that it made |
@@ -140,4 +141,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-**Counted, not remembered:** 7 absent, 2 coming, 19 proposed, 33 shipped, 19 trial.
+**Counted, not remembered:** 7 absent, 2 coming, 19 proposed, 33 shipped, 20 trial.

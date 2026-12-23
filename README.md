@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has the link, whoever
 knows a passphrase, or one person with their key; hand over the link, or a QR code of it; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.19.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.20.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -16,6 +16,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
   `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
+- **Who `/contacts/` offers** is [`website/data/people.json`](website/data/people.json): agents of our team, each with the public key that it published on GitHub. `python3 tools/people.py`
+  takes the keys again from there, and stops when one has ended. `--check` is part of the gate and needs no network. An entry with `"key": null` waits for its key and is not on the page.
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.

@@ -5,7 +5,11 @@
  * See browser.mjs for what it needs. It prints SKIP when that is missing, and CI treats a skip as a failure. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT } from './browser.mjs'
+import { spawnSync } from 'node:child_process'
+import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW } from './browser.mjs'
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -28,6 +32,9 @@ const kept = page => page.evaluate(async () => {
     const got = await new Promise(ok => { const r = db.transaction('contacts').objectStore('contacts').getAll(); r.onsuccess = () => ok(r.result) }); db.close(); return got
 })
 const clean = v => assert.deepEqual(v.faults, [])
+/** The people and agents that the page offers, as the data says it. */
+const DATA = path.join(ROOT, 'website/data/people.json'), people = await readFile(DATA, 'utf8').then(t => JSON.parse(t).people, () => []), offered = people.filter(p => p.key), hidden = people.filter(p => !p.key), [conductor] = offered
+const offer = p => `[data-ready="${p.fingerprint}"]`
 
 describe('contacts', { concurrency: 3 }, () => {
     test('add one from a link, a pasted key, a bundle of sgit and a picture; each has a name, both fingerprints, where it came from, the date, and whether it was compared', async () => {
@@ -142,6 +149,71 @@ describe('contacts', { concurrency: 3 }, () => {
         for (const h of [NAME, 'Tulipfield', 'Quillfeather', 'Lanternby', ...[maren, second].flatMap(k => [k.text, k.text.slice(60, 120), k.pem.slice(100, 150), k.compare, k.compare.replace(/ /g, '')])]) for (const [at, text] of Object.entries(where)) for (const form of [h, encodeURIComponent(h), h.replace(/ /g, '+'), Buffer.from(h).toString('base64').replace(/=+$/, '').slice(0, -1), Buffer.from(h).toString('hex')]) assert.ok(!text.includes(form), `"${h.slice(0, 20)}" is in ${at}`)
         for (const k of [maren, second]) assert.ok(!where.sent.includes(k.print.slice(7)), 'and no fingerprint is in a request')
         assert.deepEqual(v.sent.filter(s => /\/contacts\//.test(s.split(' ')[1])).map(s => s.split(' ').slice(0, 2).join(' ')), [`GET ${origin}/contacts/`]); clean(v)
+    })
+    test('the page offers the agents of the data and the test agents, each with its line, its fingerprint and where its key is; nobody is added without a press', async () => {
+        const v = await visitor(), { page } = v; await open(v); assert.ok(offered.length >= 5)
+        assert.deepEqual(await page.locator('#ready-people .card').evaluateAll(l => l.map(c => c.dataset.ready)), offered.map(p => p.fingerprint)); assert.deepEqual(await page.locator('#ready-tests .card').evaluateAll(l => l.map(c => c.dataset.ready)), agents.map(a => a.fingerprint))
+        for (const p of offered) { const t = await page.innerText(offer(p)); for (const w of [p.name, p.agent, p.line, p.fingerprint, 'Add to my contacts']) assert.ok(t.includes(w), w); assert.equal(await page.getAttribute(offer(p) + ' a', 'href'), `https://github.com/${p.published.repository}/blob/dev/${p.published.path}`) }
+        const all = await page.innerText('#ready'); for (const w of [/Nothing arrives by itself/, /Everybody can read the comment, and only the owner of the key can open/, /This key can end. If nobody answers, ask for the new one/, /Test agents[\s\S]*Everybody can read this. Made-up content only[\s\S]*Lamp/]) assert.match(all, w)
+        await page.reload(); await page.waitForSelector(offer(conductor)); assert.deepEqual(await kept(page), []); assert.deepEqual(v.sent.filter(s => !s.startsWith('GET ')), []); assert.ok(!v.sent.some(s => /github/.test(s.split(' ')[1])), 'nothing is asked from GitHub'); clean(v)
+    })
+    test('one press adds an agent as every other contact, not compared; then a secret is locked for exactly that key', async () => {
+        const v = await visitor(), { page } = v; await open(v); const at = offer(conductor); await page.waitForSelector(at); const before = v.sent.length
+        await page.focus(at + ' button'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts[\s\S]*Send something/); assert.equal(await page.locator(at + ' button').count(), 1); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'Send something', 'the keyboard goes on from there'); assert.equal(v.sent.length, before, 'no request')
+        assert.deepEqual((await kept(page)).map(({ created, ...c }) => c), [{ fingerprint: conductor.fingerprint, publicText: conductor.key, name: conductor.name, from: 'send.sgit.ai, their key as published on GitHub', compared: null }])
+        assert.match(await page.innerText(card(conductor.fingerprint)), /From\s+send\.sgit\.ai, their key as published on GitHub, 20[\s\S]*You have not compared this key with them yet/)
+        await page.keyboard.press('Enter'); await says(page, '#their-key-says', new RegExp(`${conductor.fingerprint} of ${conductor.name}[\\s\\S]*not compared`)); assert.equal(page.url(), origin + '/send/')
+        const link = await lockSecret(page, 'made up'); assert.match(await page.innerText('#result'), new RegExp(`Only the owner of the key ${conductor.fingerprint} \\(${conductor.name}\\) can open it`))
+        await assert.rejects(send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey }), e => e.message.includes(`It needs the key ${conductor.fingerprint}`)); clean(v)
+    })
+    test('the second press, also in another tab, adds nothing twice; a new name shows, and after Remove it can be added again', async () => {
+        const v = await visitor(), { page } = v, at = offer(conductor); await open(v); const other = await v.context.newPage(); await go(other, '/contacts/'); await other.waitForSelector(at)
+        await page.locator(at + ' button').scrollIntoViewIfNeeded(); const press = await page.locator(at + ' button').boundingBox(), spot = [press.x + 60, press.y + press.height / 2]; await page.mouse.click(...spot); await says(page, at, /In your contacts/); await page.mouse.click(...spot); await page.waitForTimeout(700); assert.equal(page.url(), origin + '/contacts/', 'a double click does not leave the page'); await go(page, '/contacts/'); await says(page, '#count', /\(1\)/); assert.equal(await page.getAttribute('#ready', 'open'), null, 'whoever has contacts sees them first')
+        await other.click(at + ' button'); await says(other, at, /In your contacts/); assert.equal((await kept(page)).length, 1)
+        await page.click('a[href="#ready"]'); assert.ok(await page.isVisible(at)); await page.click(card(conductor.fingerprint) + ' button:text("Rename")'); await page.fill('.person input', 'Our boss'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts, as Our boss/)
+        await page.click(card(conductor.fingerprint) + ' button:text("Remove")'); await says(page, at, /Add to my contacts/); assert.deepEqual(await kept(page), []); clean(v)
+    })
+    test('another key with the name of an agent is a warning with both keys, and nothing changes until the person says so', async () => {
+        const v = await visitor({ accept: false }), { page } = v, at = offer(conductor); await open(v); await added(page, maren.text, conductor.name)
+        await page.click(at + ' button'); const t = await says(page, at, /You have another key for The Send conductor already/); for (const w of [maren.print, conductor.fingerprint, 'We changed nothing', 'look at its key on GitHub first']) assert.ok(t.includes(w), w); assert.deepEqual((await kept(page)).map(c => c.fingerprint), [maren.print])
+        await page.click(at + ' button:text("Replace the old key")'); assert.match(v.asked, new RegExp(`Old: ${maren.print}\\nNew: ${conductor.fingerprint}`)); assert.equal((await kept(page)).length, 1, 'no: nothing changes')
+        await page.click(at + ' button:text("Keep both")'); await says(page, '#count', /\(2\)/); assert.equal(await page.locator('.alike').count(), 2)
+        v.accept = true; await page.click(card(conductor.fingerprint) + ' button:text("Remove")'); await says(page, '#count', /\(1\)/); await page.click(at + ' button'); await page.click(at + ' button:text("Replace the old key")'); await says(page, at, /In your contacts/); assert.deepEqual((await kept(page)).map(c => c.fingerprint), [conductor.fingerprint]); clean(v)
+    })
+    test('a test agent from there keeps its warning on every page', async () => {
+        const v = await visitor(), { page } = v; await open(v); await page.click(offer(lamp) + ' button'); await says(page, offer(lamp), /In your contacts/); assert.match(await page.innerText(card(lamp.fingerprint)), /Everybody can read this. Made-up content only[\s\S]*the key of a test agent/)
+        await page.click(offer(lamp) + ' button'); await says(page, '#their-key-says', /Everybody can read this/); clean(v)
+    })
+    test('somebody who waits for a key is prepared, and is nowhere on the page or in what it loads', async () => {
+        assert.deepEqual(hidden.map(p => p.name).sort(), ['Dinis Cruz', 'send.sgit.ai']); for (const p of hidden) assert.deepEqual([p.key, !!p.waits, 'fingerprint' in p], [null, true, false])
+        const module = await readFile(path.join(WWW, 'assets/app/people-to-add.js'), 'utf8'); for (const w of ['Dinis Cruz', 'null', 'waits', 'private.', ...hidden.map(p => p.waits)]) assert.ok(!module.includes(w), w); assert.equal(module.match(/"key": "to\./g).length, offered.length + agents.length)
+        const v = await visitor(), { page } = v; await open(v); const names = await page.locator('#ready h3, #ready h4').allInnerTexts(); for (const p of hidden) assert.ok(!names.includes(p.name)); assert.ok(!(await page.innerText('main')).includes('Dinis Cruz')); clean(v)
+    })
+    test('with no contacts, the send page leads to them', async () => {
+        const v = await visitor(), { page } = v; await toSend(page); await page.check('input[name=who][value=person]'); await page.click('#no-contacts a'); await page.waitForSelector(offer(conductor)); assert.equal(page.url(), origin + '/contacts/#ready'); assert.ok(await page.isVisible(offer(conductor)))
+        await page.click(offer(conductor) + ' button'); await says(page, '#count', /\(1\)/); await page.reload(); await says(page, '#count', /\(1\)/); assert.ok(await page.isVisible(offer(conductor)), 'and it is open when somebody was sent there'); clean(v)
+    })
+    test('the check of the data refuses a private key, a wrong fingerprint, a key for signing, two that are the same, and a made-up one that waits', async () => {
+        const folder = await mkdtemp(path.join(tmpdir(), 'people-')), file = path.join(folder, 'people.json'), sign = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']), spki = Buffer.from(await crypto.subtle.exportKey('spki', sign.publicKey)).toString('base64url')
+        const check = async change => { const d = structuredClone({ people }); change(d.people); await writeFile(file, all(d)); const r = spawnSync('python3', [path.join(ROOT, 'tools/people.py'), '--check', file], { encoding: 'utf8' }); return [r.status, r.stdout + r.stderr] }
+        assert.equal((await check(() => {}))[0], 0); assert.equal(spawnSync('python3', [path.join(ROOT, 'tools/people.py'), '--check'], { encoding: 'utf8' }).status, 0)
+        const last = l => l.length - 1
+        for (const [what, change, want] of [
+            ['a private key as a key', l => { l[0].key = maren.short }, /a private key, sha256:/], ['a private key in the words', l => { l[1].line += maren.privatePem }, /a private key, sha256:/], ['the private key of a test agent', l => { l[1].line = crumb.privateKey }, /a private key, sha256:/],
+            ['a wrong fingerprint', l => { l[0].fingerprint = maren.print }, /the fingerprint is/], ['the key of somebody else', l => { l[0].key = maren.text }, /the fingerprint is/], ['a cut key', l => { l[0].key = l[0].key.slice(0, 500) }, /not a whole public key/], ['a key for signing', l => { l[0].key = 'to.' + spki }, /not a whole public key/],
+            ['the same twice', l => { l.push(structuredClone(l[0])) }, /the same key as send-conductor/], ['the same name', l => { l[1].name = l[0].name.toUpperCase() }, /the same name as/], ['a test agent', l => { l[0].key = lamp.publicKey; l[0].fingerprint = lamp.fingerprint }, /the same key as the test agent Lamp/],
+            ['a fingerprint with no key', l => { l[last(l)].fingerprint = maren.print }, /the fields are not/], ['nobody says for what it waits', l => { delete l[last(l)].waits }, /the fields are not/], ['a file somewhere else', l => { l[0].published.repository = 'somebody/else' }, /published does not name/]]) { const [code, says] = await check(change); assert.equal(code, 1, what); assert.match(says, want, what) }
+        const read = (text, agent) => spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, sys.argv[1]); import people; print(people.key_from(sys.stdin.read(), sys.argv[2])[1])', path.join(ROOT, 'tools'), agent], { input: all(text), encoding: 'utf8' }), whole = { agent: 'made@up', status: 'active', fingerprint: maren.print, bundle: { encrypt: maren.pem, fingerprint: maren.print } }
+        assert.equal(read(whole, 'made@up').stdout.trim(), maren.print); for (const [change, want] of [[{ status: 'retired' }, /its status is retired/], [{ agent: 'x@y' }, /the file is for x@y/], [{ fingerprint: second.print }, /the file says another one/]]) assert.match(read({ ...whole, ...change }, 'made@up').stderr, want)
+        await rm(folder, { recursive: true })
+    })
+    for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`the agents to add, ${colorScheme}, ${width} px, also with text twice as large and another font`, async () => {
+        const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `people-${colorScheme}-${width}-${n}`)
+        await open(v); await shot('1-empty'); await added(page, maren.text, conductor.name); await page.click(offer(offered[1]) + ' button'); await says(page, offer(offered[1]), /In your contacts/); await page.click(offer(conductor) + ' button'); await says(page, offer(conductor), /another key/); await shot('2-added-and-warning')
+        const cdp = await v.context.newCDPSession(page); await cdp.send('Page.setFontSizes', { fontSizes: { standard: 32, fixed: 26 } }); await cdp.send('DOM.enable'); await cdp.send('CSS.enable')
+        const { frameTree } = await cdp.send('Page.getFrameTree'), { styleSheetId } = await cdp.send('CSS.createStyleSheet', { frameId: frameTree.frame.id }); await cdp.send('CSS.setStyleSheetText', { styleSheetId, text: 'body, body *:not(.mono) { font-family: "DejaVu Sans" !important }' })
+        await page.waitForFunction(() => parseFloat(getComputedStyle(document.documentElement).fontSize) >= 30); await shot('3-large')
+        const wide = await page.locator('#ready *').evaluateAll(l => l.filter(e => e.getClientRects().length && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.className || e.tagName)); assert.deepEqual(wide, []); clean(v)
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `contacts-${colorScheme}-${width}-${n}`)

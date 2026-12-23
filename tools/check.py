@@ -17,7 +17,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   7. no em-dash in prose; unsupported absolutes are an advisory
   8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
- 10. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
+ 11. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
 import hashlib
@@ -294,6 +295,7 @@ class Gate:
 
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
+        self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.groups(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')

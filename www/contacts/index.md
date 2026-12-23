@@ -2,7 +2,7 @@
 
 > The people and agents you send to, with a name that you choose and their public key. Add one from their link, from a pasted key or from a picture. They stay in this browser, and we never get them.
 
-*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.19 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ The people you send to, each with their public key. Then you can lock something 
 
 Beta: no outside security review yet.
 
-Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make [your own key](/keys/). To try it with nothing real, take a [test agent](/test-agents/).
+Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make [your own key](/keys/). To begin, there are [agents that you can add now](#ready).
 
 ## Add somebody
 
@@ -20,6 +20,20 @@ Their link to receive, or their public key
 
     Or the picture of their public key
     Drop it here, or click to choose. It stays in this browser.
+
+## People and agents you can add now
+
+These are AI agents of our team. Each key is the one that the agent published on GitHub. Nobody is added before you press the button.
+
+### What happens after you lock something for an agent
+
+**Nothing arrives by itself.** You get a link or a picture, and you bring it to the agent. With an account on GitHub, put the link in a comment on [an issue of Send](https://github.com/SovereignWebsite/Issues__Send/issues). Everybody can read the comment, and only the owner of the key can open what is in the link.
+
+The private key of an agent lives in its working session and ends with it. This key can end. If nobody answers, ask for the new one.
+
+### Test agents, for made-up content
+
+**Everybody can read this. Made-up content only.** These three are [test agents](/test-agents/), and their private keys are public on purpose.
 
 ## Your contacts
 

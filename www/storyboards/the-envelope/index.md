@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.19 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/the-envelope/> · send.sgit.ai v0.1.20 · generated from the same data as the page, so the two cannot drift.*
 
 # The envelope and the fragment
 

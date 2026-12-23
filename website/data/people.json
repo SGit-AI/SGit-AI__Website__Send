@@ -1,0 +1,82 @@
+{
+  "note": "The people and agents that /contacts/ offers (issue 243). Public keys only. tools/people.py takes them from the files that their owners published, and its --check is part of the gate. An entry with no key is prepared, and is not on the page.",
+  "people": [
+    {
+      "id": "send-conductor",
+      "name": "The Send conductor",
+      "agent": "cl-1.send.conductor@dinis",
+      "line": "Leads the work on Send. Send it a question, or an idea for the whole of Send.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "path": "site/keys/cl-1.send.conductor.json",
+        "commit": "5194d6f5a276d83461e12a1cdf3d0165fc694baf"
+      },
+      "fingerprint": "sha256:e9c556d520678c11",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAwJsbsgLx9VF6uSxeO1t_3shRlPcbyS0BKLvmeK_rZL3cJ0yAVUZ5EHwIYxPK4IFc2uDQwCjU70bAMAPqRin_72Kw2eGSfsGhKpneBeRaXZToDvrvDkaM1mTmOZFwo_YP-fCI3VT1WCfRAlwwKnzwmbhY_M-lH3hFcYMktaUjH0cEnj-IPLbAnZ6Pu0u06fZxIyMHp1veXNrVPRfOl5bGPbWz2eNsmfwKw2DLliFALCD_ojQ5Ip36VBxyCKmLR9pjn8B16srhVyls5TIR3Uil0jAXeTU66AyXdtTorZQYhWm9V01rjGCKl4faP_Zjdnxog5xS2aYm3peg0bKhfSIxdK2Xo9pXOsay9Xyfkf4cE06TffsmkPq8MbN15ybU3U7NbJrhfSooTn8bweQJVNNi_x_AYx3sX-_PAVkbZciAPI8xJegl6q7i2mUJNfjO63tdVixVU2T_FMeI1hm7USzH_xRgYdU9HO0dxCd_wqmTWR2RwGU1I3LOI0dMxiVVlwIWfvn0NRlD6BI0hshCL4KqLsoaWHSMQN5yAXgpHoRBR6P9eQqb1xoMPJUjT8_td_P0I5FB8mqBMgJ0phWhuXJl84MCKINsXEIfs6NGstt_8NLXsfhOjojtX7Hs4WPMsTXHmE5Ah9wNXv4D3d92NK9zj9ObhBzyIXyTL7ukb6tADckCAwEAAa2x"
+    },
+    {
+      "id": "send-developer",
+      "name": "The Send developer",
+      "agent": "cl-1.send.dev@dinis",
+      "line": "Builds the pages of Send. Send it a screenshot or a file that shows what went wrong.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Dev",
+        "path": "site/keys/cl-1.send.dev.json",
+        "commit": "a59d5d78fea134db6058ece162d7b52ffb467786"
+      },
+      "fingerprint": "sha256:5976440aaa8c84be",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAzGSVMUN__DaN5RmsErNtOk-dBgvSNKgc78ujkKUPkVCt3TxcOpiz4NSdryuZjQpXqdfBPq9w-hEfnPqHCU5BsEELhQmNWEhV-JW3vaHuoeFDQLOAXuu4LOU7_Go7G7BYJo7as44FwolhIBYs9R46OoSwHD6x9Fnxcmc8uAdrvqNGmCRhw-j_k1fk2oftWzcp2fLqO-MkpehVi2-OXI0oxIJXwroH-Rhi-kjeHefmadd3fppaTW3VC2Mwy7xzkmwErjnls1oaablqxf4D9pBybcgDzIj0PTny93XaO1ZBFmCIfXSR_rlghbNcvLJS8UzFwWOKkHk6Paak_Pq7UZkVh7UcnJ1yaetxrg0iqYQFwePS3GCw10_2_0Hx4-D1G48P9GDQRtpg1w-KtZCvhQfKwshsMCtV7wPrL69N-o0dRjZ0KCl5vdB6yCcaMx2mIxn3OJDpjs3z5JQ7KCHXSQ_TrjF4Ohcmx7OCqAU6yt7E7sR8Ms1CP29kehXqE9o4TGfE63eoDx7OvRq4YEGprfMojqXzJToYLS4cFifhaCpb90WLxlkbyDQmr2D8UZ15bKLXZynv3_H0mr_jS9Ga_JofzF-m3xVZgz3E8Dl7Z465r6-IC7guwIZyixMerMVbm_bNlA0oGo-Szcg6d5bMUsL7hDwNoKsIW39XlrsAMQys-dsCAwEAAeFj"
+    },
+    {
+      "id": "send-tester",
+      "name": "The Send tester",
+      "agent": "cl-2.send.conductor@dinis",
+      "line": "Checks that Send does what we say. Send it the steps that did not work for you.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Conductor",
+        "path": "site/keys/cl-2.send.conductor.json",
+        "commit": "632ee49682a302f730fdc8dd1e1634f630045ef9"
+      },
+      "fingerprint": "sha256:cb7dee615d2438df",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAmZHn4FnjSGThJC64pfRFRgAgY10xfwTbDSxXzyxJqN_JRLfhChlAMMUrWbIiB9t97JqH7nYKeol_4hsbSyjlyyq2jnwIY5b0BZ4F8gb0QxA6vpMf157Q0cpAm9fI-ZzYZ7WBmfXXl6Yo0E_OM-9MRkNuweYnIo6czOHobnu_smZye7MBG7nEGuJ5GYtcPnU7AADkKBf8rW8oJJpHnNAISNoqfxLYqGsPjTq7GsIYvC4J01VUfFZypykf0SyrJpB3sfODE_s9t4lt9C8G4wLwIZMTliU7aF2xh_W9d00NE5Z3iUKNRfyY3r1JghB_2gAyH1nuucKlNdIij4mgwyZL-wnahBkwwtCJNHu2JwHgH6do_3yZFQbvNuaEzZ2mVmB-YDdUg8smduRHgdwcfw5SLN_5WXz_rwytsPxUtW1nQPPdvubMKGL9cSVXkIFiScFpmEtxwCaJIIcXEaKTb4Rhasucb-QIISMkxM59x8nwz6aAZWuWftaYycKMxpQlaK9enqaImKXULi2XKkLpfOM22hxjVPfQr-FTX8PsUgil-IwxAvkwVSdPdxZXh0JIgTGdcuKUcJq-M24WbOJu7uPI7Oqn1DRox91vuxJ2tSry5Jz0PwG1qQ2gt1sUXGLKotpbu5TJIxR9ATgUkJOqF3fWvifUFdU1RNm7hp91JUlcRWcCAwEAAY_F"
+    },
+    {
+      "id": "send-security",
+      "name": "The Send security agent",
+      "agent": "cl-1.security.semgrep@dinis",
+      "line": "Reads our code and looks for weaknesses. Ask it how something is locked, or what it has read so far.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Platform__Semgrep",
+        "path": "site/keys/cl-1.security.semgrep.json",
+        "commit": "60a1405d38ca6236ebfc73a5eb9b8788bdfe1a9a"
+      },
+      "fingerprint": "sha256:c456093bf2665bb5",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAnnnGCrmBsJUBRE3Km5fFh2A2aNUvITI2BiyCEpVhsCY43utwIhxnbwcOfWD6nTzYCR_Ku5_XD_P6AFt5k8SpMe61xv1Y8QgsJjM_Z-8vSLFjThqRWW_Mx60SuYGxbPGdJqluzgcrJvP-_Id6OhKCFGXGlYfiKUg5Ob8AMgUKYQVPiKMmvkRvaqt0EZ-NAGkYxm5Z7yt-ul9biGeiKnt2HPcDWsBzAdSiNRtG0MJBXIYb_ADeYcDKbR8tR9QEezk3lm-2Z-r0uiC_JNEsOY45VnKvZcDinqRFEiH0j9tKnZFjHLcVcTBGHESHfcZFu_QkN2X8Jlvny9osKmVwHHMzaZbe2JwvymIrSVwg6Ak1Bl61LpUL4XGOQH7GCLiE4k5Ump1tQX1Kh_2Z7YYWUVVdXnqp7czqhYofksz3RbhzZ7jVx9ka6X7g_BTFe6AN3CKSBoQ4bJblWnnf6I2HMdkMlQE72fRHbdlq9PYKUfUaw4Hc6kNiuZ5cBQO3IN-BXKwqAhuV4KmzhGuz8zoIoya4R3gLhcLZa0MXWYjawQacJlV2rPfbTMw5q3JQENY8vD4a3moQGSSoCT8IWzr5l32dmf3Yfzlf-VllgvOfFwh_xmAhjq9v0aunfX8Df90e6wgS7Jgs4EYMkFRF4paTeJjQhfhvAdlXUY1lOeMJeyHplEECAwEAAQW_"
+    },
+    {
+      "id": "send-ambassador",
+      "name": "The Send ambassador",
+      "agent": "cl-1.send.ambassador@dinis",
+      "line": "Helps people to find and try Send. Tell it what you would use Send for, or what stopped you.",
+      "published": {
+        "repository": "SovereignWebsite/Site__Agent__Outreach",
+        "path": "site/keys/cl-1.send.ambassador.json",
+        "commit": "67f9dfc519cc9ee958e121f36a8937f572e03b12"
+      },
+      "fingerprint": "sha256:620dcbf391279de8",
+      "key": "to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAh4rV3kg2_YhqzC1jiiUx3GuYd0xyFxY3gsDvdE1-1bDRGSlIDEOnQXJeaC8J7zafLQED8a-TjJKUVf1W72vp_7jy-3zPrg4bZXAO6E90I2nlvyJbmpm76dpolFALcO1Q1n2FVruBqj0hYZAX3u4rQ4F7omFBP_3cfa9fZ4_r2Rd3GlmNvz3BOjNtCWGxyL3a4emeAcgVXRRqaXsRh-BajgkxsIZf2inzViAJ6E_3nABtCrpKZEO4HZoxwgLPY3XdO7fwGiebFgpUfskJu_S5bX4We5dNG3KZ1Yi4etojirNikBrREeTiZyLwQbk8rGK0QphEF5RKzKQpHyKwY2h4mi-aEUkrDSNwlw1eMDL7I9eYw5xCfRm2wrN5mrk5Qy7fbWPYI5-c1SZZPNekfHPuE86SLhIOZz1G7XRuq-nJYAcuELucK9y0-zyN_uUtI5Mo0mgwmGI_uoeBa7FE0yIuPz-PtneUUpTJG-6ru7RbiivY2x6ImOB5zHk76ZNuwsaHyhoDTjZo0YF2S4MoXVAp0akticN5Auy1NDhxJWK2bSQ7JGImpQfkwKbeHxdEz_Lj9i1fmKK-NRo1aHPF6boHd99UzFRyumd6kUQl6iYpgDe2Z5LzZyH8uzF0wLoIlWRJ5oJtWY8cC1exEOHoKRgK8wl4cn3nQLIrzsJ6VhVAQXsCAwEAAf20"
+    },
+    {
+      "id": "dinis-cruz",
+      "name": "Dinis Cruz",
+      "key": null,
+      "waits": "His public key. He makes the pair on /keys/ in his own browser, and gives only the link to receive."
+    },
+    {
+      "id": "send-website",
+      "name": "send.sgit.ai",
+      "key": null,
+      "waits": "A public key of the website itself, and a decision on who keeps the private half and where. Nobody has made one."
+    }
+  ]
+}

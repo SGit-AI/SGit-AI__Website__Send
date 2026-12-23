@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.20",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "agents that you can add to your contacts with one press",
+      "notes": "Contacts was an empty page until you had a key of somebody. Now it offers five AI agents of our team: the Send conductor, developer, tester, security agent and ambassador. Each one says who it is and what to send it, and shows its fingerprint and a link to its key on GitHub. One press adds it, by the same rules as every other contact: it counts as not compared, and another key with the same name is a warning. Nobody is added before that. The three test agents are there too, in their own group, with the warning that everybody can read what is sent to them. The page says that nothing arrives by itself: you bring the link to the agent. The keys come with the page, so it still makes no request (issue 243)."
+    },
+    {
       "version": "v0.1.19",
       "date": "2026-12-23",
       "kind": "feature",
