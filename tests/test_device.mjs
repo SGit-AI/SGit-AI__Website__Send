@@ -1,0 +1,64 @@
+/* test_device.mjs: "Remove everything from this browser" on /keys/ (issue 71). Every place where Send keeps something is filled by using the
+ * pages, and then looked at from outside: nothing may be left, in this tab and in another one.
+ *
+ *   node --test tests/test_device.mjs          The settings are those of browser.mjs: SEND_API, AXE, SHOTS */
+import test, { before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret } from './browser.mjs'
+before(start, { timeout: WAIT }); after(end)
+
+/** What the browser says itself, and not what our page says. */
+async function stored(v) {
+    const { origins, cookies } = await v.context.storageState({ indexedDB: true }), mine = origins.find(o => o.origin === origin) ?? { localStorage: [], indexedDB: [] }
+    const more = await v.page.evaluate(async () => ({ session: Object.keys(sessionStorage), caches: await caches.keys(), dbs: (await indexedDB.databases()).map(d => d.name) }))
+    return { local: mine.localStorage.map(x => x.name).sort(), cookies: cookies.length, ...more }
+}
+const NOTHING = { local: [], cookies: 0, session: [], caches: [], dbs: [] }
+/** browser.mjs gives each page the server and the access key again when they are not there. Here a page that was emptied has to stay empty: so
+ *  that is taken back on each page where our own mark is gone too. */
+async function person(options) {
+    const v = await visitor({ token: true, ...options }); await go(v.page, '/404.html'); await v.page.evaluate(() => localStorage.setItem('something.we.add.next.year', 'x'))
+    await v.context.addInitScript(() => { if (location.protocol === 'http:' && !localStorage.getItem('something.we.add.next.year')) for (const k of ['send.sgit.ai.endpoint', 'send.sgit.ai.keyring.v1']) localStorage.removeItem(k) })
+    return v
+}
+/** A browser that was used: a key, a file, a vault that was opened, a contact, a badge, the colours, another server, and a note. */
+async function used() {
+    const v = await person(), { page } = v
+    await go(page, '/keys/'); await page.click('#make-key'); await saved(page, async () => { await page.locator('#save-backup').waitFor({ timeout: WAIT }); await page.click('#save-backup') }); await page.waitForSelector('#copy-receive', { timeout: WAIT })
+    await toSend(page); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
+    await go(page, '/vaults/'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.setInputFiles('#add-files', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }); await page.click('#add'); await page.waitForFunction(() => /Committed/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT })
+    const read = await page.$eval('#vault-box .link a', a => new URL(a.href).hash); await go(page, '/open/' + read); await page.waitForSelector('#files li button', { timeout: WAIT }); await saved(page, () => page.click('#files li button'))
+    await toSend(page, '#' + agents[0].publicKey); await page.waitForSelector('#keep-button', { timeout: WAIT }); await page.click('#keep-button'); await page.waitForFunction(() => document.querySelector('#keep-them').classList.contains('hidden') || !document.querySelector('#keep-button')?.offsetParent, null, { timeout: WAIT })
+    await page.evaluate(() => { localStorage.setItem('sgit.send.ui.theme', 'night'); sessionStorage.setItem('send.sgit.ai.contact', 'x') })
+    await go(page, '/designs/'); await page.click('[data-designs="6"]'); await page.getByRole('button', { name: /Use this one/ }).click()          // the design of the home page
+    return v
+}
+
+test('after it nothing is left, of all that a browser that was used has kept, and another tab is empty too', async () => {
+    const v = await used(), { page } = v, was = await stored(v)
+    for (const k of ['send.sgit.ai.keyring.v1', 'send.sgit.ai.badges', 'send.sgit.ai.endpoint', 'sgit.send.ui.theme', 'sgit.send.ui.design']) assert.ok(was.local.includes(k), k + ': ' + was.local); assert.deepEqual(was.dbs, ['send.sgit.ai.keys']); assert.equal(was.session.length, 1)
+    const other = await v.context.newPage(); await toSend(other, '#' + agents[0].publicKey); await other.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(other, 'still on the screen'); await other.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', 'x'))
+    await go(page, '/keys/'); await page.waitForSelector('#keys li', { timeout: WAIT }); await page.click('#remove-all'); await page.waitForSelector('#remove-yes', { timeout: WAIT })
+    const asks = await page.innerText('#device-ask'); for (const w of [/Your own key\./, /2 keys of vaults/, /The list of 1 file that you sent/, /Your access key\. Without it you can send only what is free/, /design that you chose for the home page/, /1 contact\./, /badge/, /Nobody can bring it back/]) assert.match(asks, w); await look(page, 'device-asks')
+    const ring = await saved(page, () => page.click('#save-ring')); assert.equal(JSON.parse(ring.body).entries.length, 4); assert.match(ring.name, /^send\.sgit\.ai-keys-/); assert.match(String((await saved(page, () => page.click('#save-contacts'))).body), /"send\.sgit\.ai contacts"/)
+    assert.deepEqual((await stored(v)).local, was.local, 'nothing goes before the yes')
+    await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT }); assert.equal(await page.innerText('#removed h1'), 'Everything is removed'); await look(page, 'device-removed')
+    await other.waitForURL(origin + '/', { timeout: WAIT }); await other.waitForLoadState('networkidle')          // first, because browser.mjs gives that tab a server for a moment, see person()
+    assert.deepEqual(await stored(v), NOTHING); assert.deepEqual(await other.evaluate(() => Object.keys(sessionStorage)), [])
+    for (const p of ['/', '/keys/', '/contacts/', '/vaults/']) { await go(page, p); await page.waitForLoadState('networkidle') }          // the pages start as for somebody new
+    await go(page, '/'); assert.equal(new URL(page.url()).pathname, '/', 'the usual home page again')
+    await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); assert.match(await page.innerText('#kept'), /keeps no keys for you yet/); assert.deepEqual(v.faults.filter(f => !/status of 404/.test(f)), [])      // a new vault looks for parts that are not there yet
+})
+test('on a phone: it asks, "Keep it" keeps all of it, and two presses remove it', async () => {
+    const v = await person({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' }), { page } = v; await go(page, '/keys/'); await page.tap('#remove-all'); await page.waitForSelector('#remove-no', { timeout: WAIT }); await look(page, 'device-phone')
+    await page.tap('#remove-no'); assert.equal(await page.locator('#device-ask > *').count(), 0); assert.ok((await stored(v)).local.includes('send.sgit.ai.keyring.v1')); assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-all')
+    await page.tap('#remove-all'); await page.tap('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT }); assert.deepEqual(await stored(v), NOTHING); assert.deepEqual(v.faults, [])
+})
+test('when the browser does not let go of something, the page says what is left, and does not say that it is done', async () => {
+    const v = await visitor({ token: true }), { page } = v; await v.context.addInitScript(() => { Storage.prototype.clear = () => { throw new DOMException('', 'SecurityError') } }); await go(page, '/keys/'); await page.click('#remove-all'); await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT })
+    assert.equal(await page.innerText('#removed h1'), 'Something is left'); assert.match(await page.innerText('#removed'), /localStorage: send\.sgit\.ai\.keyring\.v1/)
+})
+test('nothing was kept: it says so, and offers nothing to remove', async () => {
+    const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); for (const d of await indexedDB.databases()) await new Promise(ok => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = ok }) })
+    await page.click('#remove-all'); await says(page, '#device-ask', /There is nothing to remove/); assert.equal(await page.locator('#remove-yes').count(), 0)
+})

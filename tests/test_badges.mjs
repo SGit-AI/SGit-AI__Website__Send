@@ -121,7 +121,7 @@ describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }
         const v = await visitor(), { page } = v; await go(page, '/use-cases/for-one-person/#' + maren.text); await page.waitForSelector('#their-print', { timeout: WAIT }); await page.fill('#secret-text', SECRET); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(300)
         assert.equal(await badges(page), null); await go(page, '/use-cases/ask-for-a-secret/'); await makeKey(page); await page.waitForSelector('#ask-message', { timeout: WAIT }); assert.equal(await badges(page), null); only(v)
         const uses = []; for (const d of ['app', 'secret', 'secret/kinds', 'tools', 'designs', 'for']) for (const f of await readdir(path.join(ROOT, 'website/assets', d))) if (/\.m?js$/.test(f) && !f.startsWith('badge') && /badge-(keep|shelf)|send\.sgit\.ai\.badges/.test(await readFile(path.join(ROOT, 'website/assets', d, f), 'utf8'))) uses.push(`${d}/${f}`)
-        assert.deepEqual(uses.sort(), ['app/contacts.js', 'app/keys.js', 'app/open.js', 'app/send.js'], 'a new page that gives a badge: read its promises first')
+        assert.deepEqual(uses.sort(), ['app/contacts.js', 'app/device.js', 'app/keys.js', 'app/open.js', 'app/send.js'], 'a new page that gives a badge: read its promises first')
     })
     test('no address can give, show or change a badge, on any page, with one there or without', async () => {
         const v = await visitor(), { page } = v, one = JSON.stringify({ earned: { contact: '2026-12-01' } })

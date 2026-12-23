@@ -1,0 +1,88 @@
+/* device.js: "This device" on /keys/: what this browser keeps for Send, and one button that takes all of it out (issue 71). It is for
+ * somebody who used a computer that they do not trust any more.
+ *
+ * send.sgit.ai holds nothing but Send. So nothing is looked up in a list that somebody can forget to add to: all of the storage of this
+ * address goes, whatever its name. Then it is looked at once more, and the page says so when something is left. Other tabs of Send go to
+ * the first page, because one of them can still show a secret, and because only a tab itself can empty its own notes. */
+import { h, button, row, saveAs, errorText } from './ui.js'
+import { myKeys, contacts } from './keystore.js'
+import { exportContacts } from './people.js'
+import { kept } from './badge-keep.js'
+
+const quiet = f => { try { return f() } catch { return undefined } }        // a browser that lets us keep nothing has nothing to remove
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
+
+/** The names of everything that is still kept at this address. */
+export async function left() {
+    const all = []
+    for (const [name, place] of [['localStorage', () => localStorage], ['sessionStorage', () => sessionStorage]]) quiet(() => { for (let i = 0; i < place().length; i++) all.push(`${name}: ${place().key(i)}`) })
+    for (const d of await quiet(() => indexedDB.databases())?.catch(() => []) ?? []) all.push('IndexedDB: ' + d.name)
+    for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) all.push('Cache: ' + c)
+    for (const c of document.cookie.split('; ').filter(Boolean)) all.push('Cookie: ' + c.split('=')[0])
+    return all
+}
+/** Firefox before 126 cannot say which databases there are, so the one of keystore.js is named. */
+const databases = async () => new Set(['send.sgit.ai.keys', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
+/** Another tab that uses it lets go when it is asked, see keystore.js. One that does not is told to the person, and not waited for. */
+const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteDatabase(name)); if (!r) return ok(); r.onsuccess = r.onerror = ok; r.onblocked = () => setTimeout(ok, 1500) })
+
+/** Takes everything out, and gives what is left: an empty list when all went well. */
+export async function removeAll() {
+    quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
+    for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
+    for (const name of await databases()) await drop(name)
+    for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) await caches.delete(c).catch(() => {})
+    for (const c of document.cookie.split('; ').filter(Boolean)) document.cookie = `${c.split('=')[0]}=; path=/; max-age=0`
+    return left()
+}
+
+/** Puts the button on the page. ring: the keyring. */
+export function thisDevice({ send, ring, box }) {
+    const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
+    async function facts() {
+        // The place for the keys is there, and empty, as soon as somebody opens this page. That alone is nothing.
+        const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
+        return { own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
+            own.length && ['Your own key.', ' What was locked for it opens again only with the backup file and its words.'],
+            vaults && [`${count(vaults, 'key', 'keys')} of vaults.`, ' A vault key that is not written down somewhere else is a vault that is lost.'],
+            n(TRANSFER) && [`The list of ${count(n(TRANSFER), 'file', 'files')} that you sent.`, ' The links go on working. After this you cannot stop them any more.'],
+            n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],
+            people.length && [`${count(people.length, 'contact', 'contacts')}.`, ''],
+            badges && [`${count(badges, 'badge', 'badges')}.`, ''],
+            ['Settings:', ' the server, the colours of the page, the design that you chose for the home page, and small notes of ours.'],
+        ].filter(Boolean) }
+    }
+    const says = h('p', { class: 'progress', role: 'status', id: 'device-says' }), place = h('div', { id: 'device-ask' })
+    const start = button('Remove everything from this browser', async () => { start.disabled = true; try { await ask() } finally { start.disabled = false } }, 'danger', { id: 'remove-all' })
+
+    async function ask() {
+        const f = await facts(), day = new Date().toISOString().slice(0, 10), title = h('h3', { tabindex: '-1' }, f.any ? 'This will be gone' : 'There is nothing to remove')
+        if (!f.any) { place.replaceChildren(h('div', { class: 'card' }, title, h('p', {}, 'This browser keeps nothing of Send.'))); return title.focus() }
+        const yes = button('Yes, remove all of it', async () => {
+            yes.disabled = no.disabled = true; yes.textContent = 'Removing…'
+            done(await removeAll())
+        }, 'danger', { id: 'remove-yes' }), no = button('Keep it', () => { place.replaceChildren(); start.focus() }, 'secondary', { id: 'remove-no' })
+        place.replaceChildren(h('div', { class: 'card' }, title,
+            h('ul', {}, f.lines.map(([what, then]) => h('li', {}, h('strong', {}, what), then))),
+            (f.ring > 0 || f.people > 0) && [h('p', {}, h('strong', {}, 'Save a copy first?'), ' Not on this computer, if you do not trust it.'),
+                row(f.ring > 0 && button('Save the keyring', () => saveAs(new TextEncoder().encode(ring.exportJson()), `send.sgit.ai-keys-${day}.json`, 'application/json'), 'secondary', { id: 'save-ring' }),
+                    f.people > 0 && button('Save the contacts', async () => { try { saveAs(new TextEncoder().encode(await exportContacts()), `send.sgit.ai-contacts-${day}.json`, 'application/json') } catch (e) { says.textContent = errorText(e) } }, 'secondary', { id: 'save-contacts' }))],
+            f.own > 0 && h('p', {}, 'Your own key cannot be saved here again. You saved its backup when you made it.'),
+            h('p', {}, 'Nobody can bring it back, and we cannot either: we have no copy.'), row(yes, no)))
+        title.focus({ preventScroll: true }); place.scrollIntoView({ block: 'nearest' })
+    }
+    /** The rest of the page still shows what is gone, so it goes too. */
+    function done(rest) {
+        const title = h('h1', { tabindex: '-1' }, rest.length ? 'Something is left' : 'Everything is removed'), main = box.closest('main') ?? document.body
+        main.replaceChildren(h('div', { id: 'removed' }, title,
+            rest.length ? [h('p', { class: 'sg-danger' }, 'This browser did not let us remove all of it. Close every other tab of Send, load this page again, and try once more.'), h('ul', {}, rest.map(r => h('li', { class: 'mono' }, r)))]
+                : h('p', { class: 'sg-lead' }, 'This browser keeps nothing of Send any more. We looked again to be sure.'),
+            h('h2', {}, 'What we cannot remove'),
+            h('ul', {}, h('li', {}, 'Files and pictures that you saved: look in the folder for downloads.'),
+                h('li', {}, h('strong', {}, 'The history of this browser.'), ' A link to a file has its key in the address. Clear the history too, if somebody else can use this computer.'),
+                h('li', {}, 'What you copied: copy something else now.')),
+            h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
+        title.focus(); scrollTo(0, 0)
+    }
+    box.replaceChildren(row(start), says, place)
+}
