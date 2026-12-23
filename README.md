@@ -47,6 +47,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **When something goes wrong** is `/learn/problems/`. It quotes the messages of the pages word for word, and `ui.js` leads there from an error: the sentence comes first, and its code stands after it, small, because this page and agents look for it. Change both together: `tests/test_problems.mjs` fails when they differ.
 - **A weakness that somebody finds:** `/learn/security/bounty/` says how to tell us, and `/learn/security/found/` who found what, made from [`website/data/findings.json`](website/data/findings.json) by `tools/bounty.py`.
   Only what is repaired is in that file. `/.well-known/security.txt` is `website/static/.well-known/security.txt`: the gate checks it by RFC 9116, and fails 30 days before its end. Then read it again and give `Expires` a new day.
+- **The four ways to use Send:** [`website/data/modes.json`](website/data/modes.json) says for each one what it keeps, what it needs, and which features it has, or why not. What exists is in `features.json` alone. `tools/modes.py` checks it, and shows it as a table.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
   is committed; every page has a markdown twin and a place in `/llms.txt`.
 - **What is real:** [`website/data/features.json`](website/data/features.json), rendered at `/about/reality/`. If it
@@ -67,6 +68,7 @@ node --test tests/test_free.mjs        # a small file with the free access key o
 node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
 node --test tests/test_drawn.mjs       # each drawing in each colour set, read back after a chat made it smaller; the old pictures; and pictures from strangers. PART (chat, old, strangers, pages)
 node --test tests/test_access.mjs      # an access key as a picture: made, taken on each page, refused from strangers, and the key in no address; PART=make, take, strangers or looks, and AXE
+node --test tests/test_modes.mjs       # the way that is live does in a browser what website/data/modes.json says, and what the check of that file refuses; PART=data or live
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE

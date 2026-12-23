@@ -329,6 +329,27 @@
           "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
         },
         {
+          "id": "keys-elsewhere",
+          "feature": "The same keys and the same list on another device by themselves, kept in your own Google Drive",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issue 74. Today the keyring is exported and imported as a file"
+        },
+        {
+          "id": "way-tab",
+          "feature": "A way to use Send that keeps nothing in the browser at all: refresh, and it is gone",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issue 67"
+        },
+        {
+          "id": "way-device",
+          "feature": "A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the locked file yourself",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issues 69 and 70"
+        },
+        {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",
           "status": "proposed",
           "evidence": "Issues__Send #242; today, one file that you carry yourself"
@@ -346,6 +367,7 @@
           "evidence": "its public key works as the recipient; the page takes only the backups that it made"
         },
         {
+          "id": "keyring",
           "feature": "The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import",
           "status": "shipped",
           "since": "v0.1.0",
@@ -365,6 +387,7 @@
           "evidence": "a message does not say who made it, and the page that opens a secret keeps nothing, so no page can honestly know it"
         },
         {
+          "id": "take-back",
           "feature": "Revoke a transfer sent from this device; it is marked as stopped in the list",
           "status": "shipped",
           "since": "v0.1.0",
