@@ -25,8 +25,6 @@ The server could not read the file at any step, and never learned its name. [Sec
 
 ## Who can open it {#who}
 
-*New, and not reviewed for security yet: do not use it for a real secret.*
-
 On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret.
 
 | Who | What is in the link | What they need |

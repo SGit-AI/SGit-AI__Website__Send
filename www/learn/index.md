@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.17 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -27,8 +27,6 @@ Four parties: **you**, in your browser; **the recipient**, in theirs; **the serv
 The server could not read the file at any step, and never learned its name. [Security: what the server sees](/learn/security/) is the full list.
 
 ## Who can open it {#who}
-
-*New, and not reviewed for security yet: do not use it for a real secret.*
 
 On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret.
 

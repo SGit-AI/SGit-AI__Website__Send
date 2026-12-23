@@ -255,7 +255,7 @@ details.under { display: block; }
 #unlock, #my-key > details { margin-top: var(--sg-sp-4); }
 
 /* /send/: the short way first, and everything else under "More choices" */
-.beta { color: var(--sg-text); font-size: var(--sg-fs-small); }
+.beta { color: var(--sg-text-muted); font-size: var(--sg-fs-small); }
 .tiles--two { grid-template-columns: 1fr 1fr; }
 .more { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); }
 .more > summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px var(--sg-sp-4); }

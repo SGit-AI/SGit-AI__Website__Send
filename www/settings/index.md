@@ -2,7 +2,7 @@
 
 > Which SG/Send server this browser talks to, the access key for it, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.17 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,7 +16,7 @@ Host
 
 Access key for that server
 
-Sent as a request header to that host only, never in a URL, kept in [your keys](/keys/). This is the beta gate: [how to get one](/use/pricing/#get-a-key).
+Sent as a request header to that host only, never in a URL, kept in [your keys](/keys/). You need one to send a file: [how to get one](/use/pricing/#get-a-key).
 
 Save and check
 

@@ -47,7 +47,7 @@ On a wake, never put anything live, never spend money, and never decide somethin
 **Rules for everybody.**
 
 - Say what you could not open or test. Never guess, and never invent a fact, a price, a customer or a claim about another service.
-- Made-up names and made-up secrets only. No private person's name. Never ask for a password, a key or a token, and never print one.
+- Use only made-up names and made-up secrets. No private person's name. Never ask for a password, a key or a token, and never print one.
 - A weakness that you find goes nowhere public. Tell me here, and wait.
 - Write to nobody outside, post nothing, and spend no money without my yes in this conversation.
 - Your account's own rules still apply. Where they are stricter, they win.

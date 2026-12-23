@@ -40,7 +40,7 @@
     },
     {
       "title": "Designs",
-      "note": "Mock-ups to look at. They are not live pages, and some show things that are not built.",
+      "note": "Mock-ups to look at. They are not live pages, and some show ideas only.",
       "links": [
         {
           "title": "The home page",
@@ -95,7 +95,7 @@
         {
           "title": "What works, and what does not",
           "href": "/about/reality/",
-          "note": "The full list: shipped, on trial, proposed or absent."
+          "note": "The full list, with the status of each thing."
         },
         {
           "title": "The storyboards",

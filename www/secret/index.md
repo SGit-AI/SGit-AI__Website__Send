@@ -1,12 +1,12 @@
 # Share a secret
 
-> Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing. A trial, so do not use a real secret yet.
+> Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.17 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-**Trial: not for a real secret.** Nobody outside the project has reviewed it yet. Use made-up text.
+`Beta: no outside security review yet.` It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 

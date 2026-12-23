@@ -67,7 +67,7 @@ async function open(entry, keep = '') {
             const picked = [...picker.files]
             if (!picked.length) return
             const large = tooLarge(send, picked)          // the real server refuses it, and the browser says no more than "Failed to fetch"
-            if (large) return status(el.prog, `${large.name} is ${bytesLabel(large.size)}. For now a file has to be under 4 MB, also in a vault. Nothing was added.`, 'error')
+            if (large) return status(el.prog, `${large.name} is ${bytesLabel(large.size)}. A file has to be under 4 MB, also in a vault. Nothing was added.`, 'error')
             try {
                 add.disabled = true
                 status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)

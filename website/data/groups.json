@@ -1,5 +1,5 @@
 {
- "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today and what is coming, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138). 'instead' points to the page of another group, and shows only while that one is live.",
+ "about": "The pages of 'Who it is for' (issue 229), one per group: one message, one case drawn as four steps, the group's own block (in tools/groups/pages.mjs), what works today, questions and one button. Words by cl-1.send.ambassador@dinis (SovereignWebsite/Site__Agent__Outreach 53af860). Features are named by the id of their entry in features.json, which alone holds the status. A price, a real customer or a private person's name never goes in here. A group gets a page only when 'live' is true; the others wait for what they need (an address for 'Talk to us', or a private address for reports, issue 138). 'coming' is what does not exist yet: it stays here and is never on a live page. Before a group goes live its words follow the rule of v0.1.17: say what Send does, with no warnings; a test in tests/test_home.mjs refuses the others. 'instead' points to the page of another group, and shows only while that one is live.",
  "contact": {
   "talk": null,
   "note": "Dinis chooses the address for 'Talk to us'. Until then the button leads to a note on the page.",
@@ -100,9 +100,9 @@
    "who": "Freelancers, small web agencies, and the person who does IT for everybody else",
    "title": "Stop leaving passwords in chats",
    "lead": "Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.",
-   "note": "This is a trial. Please use a made-up secret: our own security review is not done.",
+   "note": "It is free. You need no account and no access key.",
    "button": {
-    "text": "Try it with a made-up secret",
+    "text": "Put a login in a picture",
     "to": "https://send.sgit.ai/secret/#share"
    },
    "case_title": "Handing over a website, step by step",
@@ -154,16 +154,16 @@
     ],
     [
      "Do chat apps spoil the picture?",
-     "We tested copies that were made smaller and squeezed, the way chats do it, and they opened when the card was at least 320 pixels wide. We have not tested every chat app."
+     "We tested copies that were made smaller and squeezed, the way chats do it, and they opened when the card was at least 320 pixels wide. So save the full picture, and not the small one in the chat."
     ],
     [
      "Can I use it for a real password today?",
-     "Not yet. Our own security review comes first. Try it with a made-up one, and tell your client what is coming."
+     "You decide. It is a beta, and our page about Security says what has been reviewed, and what has not. Ask your client to change the password after the first login: then the old one is worth nothing."
     ]
    ],
    "end": {
     "title": "Send your first one",
-    "lead": "Make one up, and send it to somebody you work with."
+    "lead": "Type one, and send it to somebody you work with."
    },
    "live": true
   },
@@ -175,7 +175,7 @@
    "who": "You run one agent or several, and they make files that somebody needs",
    "title": "Get a report from your agent, without pasting it into a chat",
    "lead": "Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.",
-   "note": "This is a beta. The agent that sends needs an access key; opening needs none. Nothing confidential yet.",
+   "note": "The agent that sends needs an access key. Opening needs none.",
    "button": {
     "text": "Read how an agent sends",
     "to": "https://send.sgit.ai/use/agents/"
@@ -218,11 +218,11 @@
    "questions": [
     [
      "Does the agent need a key from us?",
-     "To send on our server, yes: an access key, made by hand in the beta. To open, no."
+     "To send on our server, yes: an access key, which we make by hand. To open, no."
     ],
     [
      "Can it pass a password or an API key?",
-     "A made-up one, yes, as a trial: we have a page with the steps. A real one, not yet. Our security review comes first."
+     "Yes, inside a picture. We have a page with the steps, and they keep the password out of the agent's own log."
     ]
    ],
    "end": {
@@ -449,7 +449,7 @@
   },
   "send-file": {
    "title": "Send a file, locked first",
-   "text": "Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand in the beta.",
+   "text": "Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.",
    "see": "https://send.sgit.ai/send/",
    "entry": "send-file"
   },
@@ -467,7 +467,7 @@
   },
   "vaults": {
    "title": "A folder that is locked",
-   "text": "Larger files, or several, go into a vault. Give others a key that only reads.",
+   "text": "Several files go into a vault, each under 4 MB. Give others a key that only reads.",
    "see": "https://send.sgit.ai/vaults/",
    "entry": "vaults"
   },

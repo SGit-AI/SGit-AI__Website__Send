@@ -89,6 +89,6 @@ export function drawMessage(canvas, { bytes, print, name = '', until }) {
     line('It is locked for the key', 60, 480, 960, 34, '#D3E0E7'); line(print, 60, 530, 960, 38, '#fff', 700, MONO)
     line('Choose this picture at send.sgit.ai/open/', 60, 610, 960, 38, GLOW, 700)
     line(until, 60, 670, 960, 34, '#fff')
-    line('A beta. Not for a real secret.', 60, 720, 960, 30, '#D3E0E7')
+    line('Beta', 60, 720, 960, 30, '#D3E0E7')
     strip(ctx, bytes, BOX)
 }

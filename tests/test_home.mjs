@@ -97,9 +97,9 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
         assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
-    test('sending a file is by invitation: it says so to whoever has no access key, and not to whoever has one', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*by invitation for now\s*Share a secret/); assert.match(await page.innerText('.h-hero .h-note'), /you need an access key/)
-        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /invitation|access key/)
+    test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), /you need an access key/)
+        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
@@ -119,7 +119,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const get = await page.locator('main a[href^="mailto:"]').boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
         }
         const text = await page.innerText('main'); assert.match(text, /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
-        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Planned, not built'); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
+        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Plans'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
     })
     test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
         const dated = /^(articles\/|versions\/|about\/(corrections|brief)\/)/, said = []        // what was written on its day stays as it was
@@ -164,6 +164,21 @@ describe('home: what you give to the home page, and where it sends you', { concu
         }
         const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('.sg-badge'), `${version} beta`); assert.equal(await page.title(), 'Send an encrypted file, locked in your browser | Send')
         assert.deepEqual(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, site.preview.image), [1200, 630])
+    })
+    test('the pages say what Send does: no word of a trial, and one sentence about the review where it helps to decide (v0.1.17)', async () => {
+        // Complete and exact, or written on its day: these keep their words. Of the test agents the private keys are public, so their warning stays. "Write to nobody outside" is a rule for whoever works on the site, on /admin/join/.
+        const own = /^(articles|versions|about|learn\/security|test-agents)\//, old = /\btrials?\b|made-up secrets only|nothing confidential|not (yet )?built|by invitation|(?<!write to )nobody outside/i, beta = 'Beta: no outside security review yet.'
+        const plain = t => t.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), words = async f => { const t = await readFile(path.join(WWW, f), 'utf8'); return plain(t) + [...t.matchAll(/\s(?:content|alt|title|aria-label|placeholder)="([^"]*)"/g)].map(m => ' ' + m[1]).join('') }
+        // The one answer on the home page that says it in full, word for word, and nowhere else.
+        const answer = /Can I use it for confidential files today\?\s*It is a beta, and nobody outside the project has reviewed its security yet\. You decide what you send\. How it works is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
+            let t = await words(f); if (/^index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            assert.doesNotMatch(t, old, f); read.push(f)
+        }
+        assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) assert.ok((await words(f)).includes(beta + ' Nothing illegal, please.'), f + ': the foot')
+        const { page } = await visitor(); for (const p of ['send', 'secret', 'open', 'keys', 'contacts', 'vaults', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); assert.ok((await page.innerText('main')).includes(beta), p); assert.equal(await page.locator('main :is(.sg-warn, .sg-note, .msg)', { hasText: beta }).count(), 0, p + ': a small line, not a box') }
+        const security = await words('learn/security/index.md'); assert.match(security, /Done: our own security agent has read the code/); assert.match(security, /Not done: a review by anybody outside the project/)
     })
     test('/about/reality/ shows its status words as words, not as code', async () => {
         const { page } = await visitor(); await page.goto(origin + '/about/reality/'); assert.ok(!(await page.innerText('main')).includes('<span')); assert.ok(await page.locator('td .sg-status-shipped').count() > 20); assert.ok(!(await readFile(path.join(WWW, 'about/reality/index.md'), 'utf8')).includes('[['))
@@ -252,7 +267,7 @@ describe('designs: five home pages that do the same', { concurrency: 3, skip: sk
             await page.evaluate(() => { document.body.style.cssText = '' }); if (width === 390 || width === 1280) await check(page, `design-${n}-${colorScheme}-${width}`)
         }
         const links = await page.$$eval('a', a => a.map(x => x.getAttribute('href'))); for (const m of MUST) assert.ok(links.includes(m), `${n}: ${m}`); assert.equal(await page.locator('h1').count(), 1)
-        const said = await page.evaluate(() => document.body.textContent); assert.match(said, /beta/i); assert.match(said, /made.up/i); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
+        const said = await page.evaluate(() => document.body.textContent); assert.match(said, /Beta: no outside security review yet\./); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
         await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); assert.ok(await page.isVisible('#picture'))
         assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
     })

@@ -5,6 +5,7 @@ policy: [server, vault-files, drive]
 ---
 <h1>Open</h1>
 <p class="sg-lead">It opens in your browser. It is free, with no account.</p>
+<p class="beta">Beta: no outside security review yet.</p>
 <form id="manual-form" class="sg-form">
   <label for="manual">Paste what the sender gave you</label>
   <input id="manual" type="text" class="mono" placeholder="https://send.sgit.ai/open/#…" autocomplete="off" aria-describedby="manual-help">
@@ -24,7 +25,6 @@ policy: [server, vault-files, drive]
 <tr><td><code>#s.</code>…</td><td>a secret, inside the link</td><td>for one person it opens here, with your key; every other one opens on <a href="/secret/">its own page</a></td></tr>
 <tr><td>a picture with coloured squares</td><td>a secret, inside the picture</td><td>choose it, drop it on this page or paste it; then it is as with a link</td></tr>
 <tr><td><code>#abc123def456</code></td><td>a transfer, link only</td><td>this page asks for the key that travelled separately</td></tr>
-<tr><td><code>#g.</code>file id<code>/</code>key</td><td>a file in the sender's own Google Drive (coming)</td><td>fetched from Google with no account, unlocked here; the key can be locked too, as above, and with no key in the link this page asks for it</td></tr>
 <tr><td><code>#river-cloud-3847</code></td><td>a friendly token</td><td>the transfer id and the key are both derived from the token, here</td></tr>
 <tr><td><code>#sgit_public_read_…:vaultid</code></td><td>a vault's read key</td><td>opens here. Whoever has this can read everything in the vault, every version too, and change nothing; also <code>sgit clone</code>-able</td></tr>
 <tr><td><code>#sgit_private_vault_…:vaultid</code></td><td>a vault key</td><td>opens too, with a warning: it is write access and should not have travelled in a link</td></tr>

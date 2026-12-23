@@ -1,4 +1,4 @@
-/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209). A trial: do not use a real secret.
+/* secret.mjs: the page /secret/, for one secret in a picture (issues 178 and 209).
  *
  * It sends nothing and stores nothing. What it holds is in `held`, and goes when the page is left.
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.

@@ -71,7 +71,7 @@
           "id": "end-and-stop"
         },
         {
-          "feature": "Several files, or any size, into a vault as one commit",
+          "feature": "Several files, each under 4 MB, into a vault",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js` sendVault",

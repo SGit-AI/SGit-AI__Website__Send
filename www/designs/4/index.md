@@ -2,7 +2,7 @@
 
 > Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 
-*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.17 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,13 +12,13 @@
 
 # Your browser locks it. We store something that we cannot read.
 
-Send a file, or a secret such as a password. It is locked on your own device, before it leaves. Type below, and look. **A beta, not reviewed by anybody outside: nothing confidential yet.**
+Send a file, or a secret such as a password. It is locked on your own device, before it leaves. Type below, and look.
 
-- [**Share a secret**Free trial: made-up only*. No access key*S](/secret/#share)
+- [**Share a secret**Free, no access keyS](/secret/#share)
 
 - [**Open what I got**Free, no accountO](/open/)
 
-- [**Send a file**By invitation*, with an access key*. Under 4 MBF](/send/)
+- [**Send a file**With an access key*. Under 4 MB*F](/send/)
 
 ## AES-256-GCM, in your browser
 
@@ -110,17 +110,17 @@ Who gets the linkyou send it yourself. Anybody with the whole link can open the 
 
 This site itself has no cookies and no advertising. It is on GitHub, which sees your internet address, as every host does. [Security](/learn/security/) has the whole list.
 
-## What is missing
+## What fits, and for how long
 
-- A review by somebody outside: not done.
+- A file: under 4 MB. Several files go into a vault.
 
-- Files of 4 MB and more: not built.
+- A secret as a picture: up to 240 bytes. As a link: up to 4,000.
 
-- Access keys that you get by yourself: not built. We make each one by hand.
+- End date: 1, 7 or 30 days, or none for a link.
 
-- A drop folder for your clients: not built.
+- Downloads of a file: once, five times, or as often as they like.
 
-- An API function for a secret as a picture: not built. Today a script drives the page.
+- Access key: to send a file, or to write to a vault. We make each one by hand.
 
 If it is not on [the public list of what exists](/about/reality/), it does not exist.
 
@@ -162,7 +162,7 @@ An agent can send a result to a person, or to another agent. Nobody pastes it in
 
 - [Agents A](/use/agents/) What to send, and which key goes where.
 
-- [A password as a picture](/use/agents/picture/) The steps, without a trace in its log. A trial.
+- [A password as a picture](/use/agents/picture/) The steps, without a trace in its log.
 
 - [/llms.txt](/llms.txt) Every page of this site as markdown.
 
