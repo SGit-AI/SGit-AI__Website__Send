@@ -7,6 +7,10 @@
  * A contact is { fingerprint, publicText, name, from, created, compared }, see people.js. */
 const DB = 'send.sgit.ai.keys', VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
 
+/** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. */
+let ended = false
+export const keepNoMore = () => { ended = true }
+
 const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(request.result); request.onerror = () => no(request.error) })
 
 /** One of the stores above, as a place with four functions. */
@@ -14,10 +18,10 @@ export function place(name) {
     let db = null
     const open = () => db ??= new Promise((ok, no) => {
         const cannot = () => { db = null; no(Object.assign(new Error('This browser does not let us keep a key. A private window can be the reason. Try a normal window.'), { code: 'ESTORE' })) }
-        if (!globalThis.indexedDB) return cannot()
+        if (ended || !globalThis.indexedDB) return cannot()
         const r = indexedDB.open(DB, VERSION)
         r.onupgradeneeded = () => { for (const [s, by] of Object.entries(STORES)) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: by }) }
-        r.onsuccess = () => { r.result.onversionchange = () => { r.result.close(); db = null }; ok(r.result) }
+        r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = () => { r.result.close(); db = null }; ok(r.result) }
         r.onerror = r.onblocked = cannot
     })
     const work = async (mode, f) => {

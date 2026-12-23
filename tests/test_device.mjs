@@ -53,6 +53,8 @@ test('on a phone: it asks, "Keep it" keeps all of it, and two presses remove it'
     const v = await person({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, colorScheme: 'dark' }), { page } = v; await go(page, '/keys/'); await page.tap('#remove-all'); await page.waitForSelector('#remove-no', { timeout: WAIT }); await look(page, 'device-phone')
     await page.tap('#remove-no'); assert.equal(await page.locator('#device-ask > *').count(), 0); assert.ok((await stored(v)).local.includes('send.sgit.ai.keyring.v1')); assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-all')
     await page.tap('#remove-all'); await page.tap('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT }); assert.deepEqual(await stored(v), NOTHING); assert.deepEqual(v.faults, [])
+    // a part of the page that is still busy asks for the keys after that: it gets none, and makes no new place for them
+    assert.deepEqual(await page.evaluate(async () => { const { myKeys, contacts } = await import('/assets/app/keystore.js'); return Promise.all([myKeys, contacts].map(p => p.list().then(() => 'a list', e => e.code))) }), ['ESTORE', 'ESTORE']); assert.deepEqual(await stored(v), NOTHING)
 })
 test('when the browser does not let go of something, the page says what is left, and does not say that it is done', async () => {
     const v = await visitor({ token: true }), { page } = v; await v.context.addInitScript(() => { Storage.prototype.clear = () => { throw new DOMException('', 'SecurityError') } }); await go(page, '/keys/'); await page.click('#remove-all'); await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT })

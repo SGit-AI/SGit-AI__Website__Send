@@ -5,7 +5,7 @@
  * address goes, whatever its name. Then it is looked at once more, and the page says so when something is left. Other tabs of Send go to
  * the first page, because one of them can still show a secret, and because only a tab itself can empty its own notes. */
 import { h, button, row, saveAs, errorText } from './ui.js'
-import { myKeys, contacts } from './keystore.js'
+import { myKeys, contacts, keepNoMore } from './keystore.js'
 import { exportContacts } from './people.js'
 import { kept } from './badge-keep.js'
 
@@ -28,11 +28,14 @@ const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteD
 
 /** Takes everything out, and gives what is left: an empty list when all went well. */
 export async function removeAll() {
+    keepNoMore()
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
     for (const name of await databases()) await drop(name)
     for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) await caches.delete(c).catch(() => {})
     for (const c of document.cookie.split('; ').filter(Boolean)) document.cookie = `${c.split('=')[0]}=; path=/; max-age=0`
+    // A busy browser needs a moment until a database is really gone, and another tab until it has let go. So it looks again before it says that something is left.
+    for (let again = 0; again < 8 && (await left()).some(x => x.startsWith('IndexedDB: ')); again++) { await new Promise(ok => setTimeout(ok, 250)); for (const name of await databases()) await drop(name) }
     return left()
 }
 
