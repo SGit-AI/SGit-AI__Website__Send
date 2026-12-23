@@ -34,11 +34,11 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     test('Open with an empty box: the answer that is open stays, and the page says what to paste (issue 292)', async () => {
         const v = await visitor(), { page } = v, { link } = await store(), press = () => page.click('#manual-form [type=submit]')
         await go(page, link); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#save-again'); const answer = await page.innerText('#open-box'), at = page.url()
-        for (const [typed, want] of [['', 'Paste a link first.'], ['   ', 'Paste a link first.'], ['https://send.sgit.ai/open/#', 'This link has nothing after the #. Paste the whole link.'], ['https://send.sgit.ai/', 'This is only the address of a page, with no # in it. Ask the sender for the full link.'], ['send.sgit.ai', 'This is only the address of a page, with no # in it. Ask the sender for the full link.']]) {
+        for (const [typed, want] of [['', 'Paste a link or locked text first.'], ['   ', 'Paste a link or locked text first.'], ['https://send.sgit.ai/open/#', 'This link has nothing after the #. Paste the whole link.'], ['https://send.sgit.ai/', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.'], ['send.sgit.ai', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.']]) {
             await page.fill('#manual', typed); await press(); assert.equal(await page.innerText('#manual-says'), want); assert.equal(await page.getAttribute('#manual', 'aria-invalid'), 'true'); assert.equal(await page.evaluate(() => document.activeElement.id), 'manual')
             assert.equal(await page.innerText('#open-box'), answer, `"${typed}" keeps the answer`); assert.equal(page.url(), at); assert.match(await page.innerText('#progress'), /Decrypted/)
         }
-        await told(page, '#manual-says', 'This is only the address of a page, with no # in it. Ask the sender for the full link.', 'full-link', false)
+        await told(page, '#manual-says', 'This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.', 'full-link', false)
         await page.fill('#manual', (await store()).link); assert.equal(await page.innerText('#manual-says'), '', 'typing takes the words away'); assert.equal(await page.getAttribute('#manual', 'aria-invalid'), null)
         await press(); await page.waitForFunction(old => document.querySelector('#get') && document.querySelector('#open-box').innerText !== old, answer, { timeout: WAIT }); assert.equal(await page.locator('#save-again').count(), 0); assert.deepEqual(v.faults, [])
     })
@@ -46,7 +46,8 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const { page } = await visitor(), a = await store()
         await go(page, a.link.slice(0, -8)); await told(page, '#open-box', 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it.', 'full-link')
         const sealed = await send.secret.sealKey({ keyString: a.key, opens: 'passphrase', passphrase: PHRASE }); await go(page, `${origin}/open/#${a.id}/${sealed.slice(0, -6)}`); await told(page, '#progress', 'The key in this link is damaged or incomplete, so nothing was opened.', 'full-link')
-        const secret = send.secret.toText(await send.secret.seal({ text: 'x', opens: 'passphrase', passphrase: PHRASE, endsAt: null })); await go(page, `/secret/#${secret.slice(0, -6)}`); await told(page, '#paste', 'This link is not complete', 'full-link', false)
+        const secret = send.secret.toText(await send.secret.seal({ text: 'x', opens: 'passphrase', passphrase: PHRASE, endsAt: null })); await go(page, `/secret/#${secret.slice(0, -6)}`); await told(page, '#paste', 'This is not complete', 'full-link', false)
+        await go(page, `/open/#${secret.slice(0, -6)}`); await told(page, '#progress', 'This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one.', 'full-link')
         await go(page, `/open/#${a.id}`); await told(page, '#open-box', 'The key, which travelled separately', 'key', false)
         await page.click('#get'); await told(page, '#progress', 'EKEY: this link carries no key; paste the key that travelled separately', 'key')
         await page.fill('#key', 'A'.repeat(43)); await page.click('#get'); await told(page, '#progress', 'EDECRYPT: the key does not open this file', 'key'); assert.equal(a.key.length, 43)
@@ -89,6 +90,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await toSend(page); await told(page, '#token-notice', 'To send a file through our server you need an access key', 'access-key', false); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
         await page.setInputFiles('#file', { ...small, buffer: Buffer.alloc(5e6) }); await told(page, '#many-note', 'This file is 4.77 MB. A file has to be under 4 MB, also in a vault.', 'too-large'); assert.ok(await page.isDisabled('#go'))
+        await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
     })
     test('a lost link is in Keys and in Vaults; one that is stopped says so; without the access key it cannot be stopped', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
@@ -112,7 +114,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await page.fill('#custom', api.base); await page.click('#server-part [type=submit]'); await says(page, '#progress', /^Saved/); assert.ok(await page.evaluate(() => { const r = document.querySelector('#progress').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
     })
     test('the page: a place for each problem, a list of them at the top, and the ways to it', async () => {
-        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', 'too-large', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
+        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', 'too-large', 'too-long', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
         assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.map(i => '#' + i))
         for (const p of ['/open/', '/learn/']) { await go(page, p); assert.equal(await page.locator('main a[href="/learn/problems/"]').count(), 1, p) }
         assert.equal(await page.locator('footer').getByRole('link', { name: 'When something goes wrong' }).getAttribute('href'), '/learn/problems/')

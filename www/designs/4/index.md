@@ -2,7 +2,7 @@
 
 > Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 
-*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -114,9 +114,9 @@ This site itself has no cookies and no advertising. It is on GitHub, which sees 
 
 - A file: under 4 MB. Several files go into a vault.
 
-- A secret as a picture: up to 240 bytes. As a link: up to 4,000.
+- A secret as a picture: up to 240 bytes with a drawing on it, and up to 1,500 on the page that sends.
 
-- End date: 1, 7 or 30 days, or none for a link.
+- End date: 1, 7 or 30 days, or none.
 
 - Downloads of a file: once, five times, or as often as they like.
 

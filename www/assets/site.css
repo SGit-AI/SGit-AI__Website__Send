@@ -251,6 +251,18 @@ details > summary + * { margin-top: var(--sg-sp-3); }
 .qr--large { max-width: 100%; }
 .qr--large svg { height: auto; max-width: 100%; width: 340px; }
 .result > .two { margin-top: var(--sg-sp-4); }
+@media (pointer: coarse) { .on-computer { display: none; } }
+.give-picture { background: var(--sg-bg-surface); border: 2px dashed var(--sg-control-border); border-radius: var(--sg-radius); display: grid; gap: var(--sg-sp-3); padding: var(--sg-sp-4); }
+.give-picture p { margin: 0; }
+.counted { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-3); justify-content: space-between; }
+.counted .error { background: none; border: 0; color: var(--sg-danger); padding: 0; }
+.hand-out > div > * { margin: 0 0 var(--sg-sp-3); }
+.hand-out .as-picture canvas { max-width: min(100%, 300px); width: 100%; }
+.hand-out .as-picture, .hand-out > div > :last-child { margin: 0; }
+.as-text { margin: var(--sg-sp-4) 0; }
+.as-text > * + * { margin-top: var(--sg-sp-3); }
+.as-text summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; min-height: 32px; }
+.result textarea { overflow-wrap: anywhere; }
 .result .link { max-height: 11em; overflow: auto; }
 details.under { display: block; }
 .restore, .my-key > .two + p, .my-key + .my-key { margin-top: var(--sg-sp-4); }
@@ -302,6 +314,7 @@ details.under { display: block; }
 .under .test-agent, .test-agent { margin-bottom: var(--sg-sp-3); }
 .field-says > p:last-child { margin-bottom: 0; }
 .as-picture { margin: var(--sg-sp-4) 0; }
+.as-picture canvas[draggable=true] { cursor: grab; }
 .as-picture canvas { border: 1px solid var(--sg-border); border-radius: var(--sg-radius); display: block; height: auto; margin-bottom: var(--sg-sp-3); max-width: min(100%, 340px); }
 #keep-them, #keep-them .field-says { margin-top: var(--sg-sp-2); }
 .agent { margin-bottom: var(--sg-sp-5); }
@@ -328,3 +341,7 @@ details.under { display: block; }
 .designs img { border: 1px solid var(--sg-border); border-radius: 12px; display: block; height: auto; margin-bottom: var(--sg-sp-2); width: 100%; }
 .designs a:hover b { text-decoration: underline; }
 .designs p { margin: 4px 0 0; }
+
+/* website/parts/send.html on a page for one job: data-decided on the box .job says which choices it has made already, see send.js */
+[data-decided~=what] :is(#what-box, #a-file), [data-decided~=who] #who-box > :is(legend, .tiles), [data-decided~=to] #who-person > :not(#their-key-says) { display: none !important; }
+[data-decided~=who] #who-box > .under { border: 0; margin: 0; padding: 0; }

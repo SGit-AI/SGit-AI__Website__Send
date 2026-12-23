@@ -50,13 +50,13 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 | What | Where it is | Who could open it all the same |
 |---|---|---|
-| The passphrase | in your head, and on the page while you send or open | whoever has the link and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
+| The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
 | The private half of a person's key | in their browser's storage, in a form that no page can copy out, and in their backup, locked with eight words | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs, but not take it away |
 | The public half | in the link to receive | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 **To compare the fingerprint:** call the person on a number that you know. Compare the whole fingerprint together. If it differs, stop.
 
-The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
+The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link or a picture for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
 
 Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is locked for them is not secret at all.
 

@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,13 +14,19 @@ Everything we use to run this site, on one page. It is public on purpose: there 
 
 What to look at, and what waits for you.
 
+- [**Where Send is today** What is live, who works on what, and which tasks are free.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/)
+
 - [**Decisions** What waits for a yes or a no from you, with what to look at.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/)
 
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
 
 ## The work
 
+- [**Debriefs** Articles about how we work: what we did, what went wrong, what we learned.](/admin/debriefs/)
+
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
+
+- [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
 
 - [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
 

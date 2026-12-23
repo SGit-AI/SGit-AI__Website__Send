@@ -6,7 +6,7 @@
   ],
   "host": "https://send.sgit.ai",
   "cname": "send.sgit.ai",
-  "description": "Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it, or keep the files in a vault you can open again, update, and clone with sgit.",
+  "description": "Send a file to anyone, locked in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.",
   "stage": "beta",
   "source": "https://github.com/SGit-AI/SGit-AI__Website__Send",
   "parent": {
@@ -34,7 +34,11 @@
           "href": "/send/"
         },
         {
-          "title": "Open a link",
+          "title": "Use cases, one page for each job",
+          "href": "/use-cases/"
+        },
+        {
+          "title": "Open what you got",
           "href": "/open/"
         },
         {
@@ -215,11 +219,15 @@
           "href": "/send/"
         },
         {
+          "title": "Use cases",
+          "href": "/use-cases/"
+        },
+        {
           "title": "A secret as a picture",
           "href": "/secret/#share"
         },
         {
-          "title": "Open a link",
+          "title": "Open what you got",
           "href": "/open/"
         },
         {

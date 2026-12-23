@@ -1,6 +1,7 @@
 /* open.js: open whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
  * a file in the sender's own Google Drive (open-google.js), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
- * passphrase or with the private key of this person. A secret for one person opens here too. Nothing is uploaded; opening needs no token. */
+ * passphrase or with the private key of this person. A secret opens here too: from a picture, from a block of text, or from an old link, which nobody
+ * can make any more (issue 299). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
@@ -17,22 +18,34 @@ const missing = text => { $('#manual-says').textContent = text; if (text) { el.m
 el.manual.addEventListener('input', () => missing(''))
 el.form.addEventListener('submit', e => {
     e.preventDefault()
-    const typed = el.manual.value.trim(), part = typed.replace(/^.*#/, '')
-    if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link first.')       // and an answer that is open already stays
-    if (!typed.includes('#') && /^(https?:|send\.sg)/i.test(typed)) return missing('This is only the address of a page, with no # in it. Ask the sender for the full link.')
+    const typed = el.manual.value.trim(), part = typed.replace(/^.*#/, ''), sealed = lockedText(typed)
+    if (sealed) return give(sealed)
+    if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link or locked text first.')       // and an answer that is open already stays
+    if (!typed.includes('#') && /^(https?:|send\.sg)/i.test(typed)) return missing('This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.')
     location.hash = '#' + part; run()
 })
-window.addEventListener('hashchange', run)
+window.addEventListener('hashchange', () => run())
 run()
 
-// ---------- a message as a picture: chosen, dropped anywhere, or pasted. It holds the same as a link ----------
+/** The locked text of a secret, with other words around it or not, or null. The locked key of a file looks like it, and is a link. */
+function lockedText(text) {
+    const kind = send.link.parseFragment(text).kind
+    return ['secret', 'unknown'].includes(kind) && !parseGoogleLink(text) ? send.link.findSecret(text) : null
+}
+/** Opens it from here, and leaves the address clean: nobody copies a secret out of it. */
+function give(sealed) { el.manual.value = ''; history.replaceState(null, '', location.pathname); run(sealed) }
+
+// ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
 const chosen = $('#open-picture')
 $('#choose-picture').addEventListener('click', () => chosen.click())
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
 chosen.addEventListener('change', fromInput)
 document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) e.preventDefault() })
 document.addEventListener('drop', e => { if (e.dataTransfer?.files.length && !e.target.closest('input[type=file]')) { e.preventDefault(); picture([...e.dataTransfer.files]) } })
-document.addEventListener('paste', e => { const files = [...e.clipboardData?.files ?? []]; if (files.length) { e.preventDefault(); picture(files) } })
+document.addEventListener('paste', e => {
+    const files = [...e.clipboardData?.files ?? []], sealed = files.length || e.target.closest?.('input, textarea') ? null : lockedText(e.clipboardData?.getData('text/plain') ?? '')
+    if (files.length) { e.preventDefault(); picture(files) } else if (sealed) { e.preventDefault(); give(sealed) }
+})
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
 
@@ -41,24 +54,25 @@ async function picture(files) {
     missing('')
     el.box.replaceChildren(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
-    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links and pictures.')
+    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and locked text.')
     status(el.prog, 'Reading the picture, in this browser…')
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     let found
-    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as a link.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return
     status(el.prog, '')
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
-    location.hash = '#' + send.secret.toText(found.bytes)  // and hashchange opens it, as a link
+    run(send.secret.toText(found.bytes))
 }
 
-async function run() {
+/** from: what is after the # in the address, or the locked text of a secret. */
+async function run(from = location.hash) {
     const mine = ++round, current = () => mine === round
-    const parsed = send.link.parseFragment(location.hash)
+    const parsed = send.link.parseFragment(from)
     missing('')
     el.box.replaceChildren()
     status(el.prog, '')
-    const google = parseGoogleLink(location.hash)          // the API does not know this kind
+    const google = parseGoogleLink(from)          // the API does not know this kind
     if (google) return openGoogle({ send, el, link: google, current }).catch(err => { if (current()) failed(el.prog, err) })
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
@@ -67,33 +81,28 @@ async function run() {
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
     }
-    if (parsed.kind === 'secret' && forOnePerson(parsed.sealed)) return secret(parsed.sealed, current).catch(err => { if (current()) failed(el.prog, err) })
-    if (parsed.kind === 'secret') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is a sealed secret. It opens on a page of its own: ', h('a', { href: `/secret/#${parsed.sealed}` }, 'open it there'), '.'))
+    if (parsed.kind === 'secret') return secret(parsed.sealed, current).catch(err => { if (current()) { el.box.replaceChildren(); failed(el.prog, err) } })
     try {
         if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, current)
         else await vault(parsed)
     } catch (err) { if (current()) failed(el.prog, err) }
 }
 
-function forOnePerson(sealed) {
-    try { return send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { return false }     // the other page says what is wrong
-}
-
-/** A secret for one person: hidden until it is asked for, and nothing of it is kept. */
+/** A secret: hidden until it is asked for, and nothing of it is kept. */
 async function secret(sealed, current) {
-    const place = h('div', { id: 'unlock' })
-    el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, 'It is locked for one person. Not sure who it is from? Call the person you think sent it, before you open it.'), place)
+    const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
+    if (!ended) el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, person ? 'It is locked for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
     const { got } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return
     let text = got.text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     const reveal = h('button', { class: 'btn', type: 'button', id: 'reveal', onclick: () => show(reveal.textContent !== 'Hide') })
     const show = on => { shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
-    const close = () => { text = ''; shown.textContent = ''; if (current()) el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. The link still opens it with your key.')) }
+    const close = () => { text = ''; shown.textContent = ''; if (current()) el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
     show(false)
-    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, 'Your key opened it, in this browser. It is hidden until you ask for it.'), shown,
+    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.'), shown,
         h('p', { class: 'row-actions' }, reveal, h('button', { class: 'btn secondary', type: 'button', id: 'copy-secret', onclick: e => copy(text, e.currentTarget) }, 'Copy'), h('button', { class: 'btn secondary', type: 'button', id: 'close-secret', onclick: close }, 'Close it')),
-        h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens this link until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
+        h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
     addEventListener('pagehide', close, { once: true })
 }
 

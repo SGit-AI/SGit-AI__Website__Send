@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 **You got something**
 
-- [I only got the home page, or a piece of a link](#full-link)
+- [I only got the home page, or a piece of a link or of locked text](#full-link)
 - [The picture does not open](#picture)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
@@ -23,6 +23,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 - [The access key is missing or wrong](#access-key)
 - [The file is too large](#too-large)
+- [The text is too long for a picture](#too-long)
 - [I lost the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
 
@@ -33,21 +34,22 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 ## You got something
 
-### I only got the home page, or a piece of a link {#full-link}
+### I only got the home page, or a piece of a link or of locked text {#full-link}
 
 **You see** the page with nothing to open, or one of these:
 
-- "This is only the address of a page, with no # in it. Ask the sender for the full link."
+- "This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link."
 - "This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it."
 - "The key in this link is damaged or incomplete, so nothing was opened."
-- "This link is not complete"
+- "This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one."
+- "This is not complete"
 
-**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Somebody copied only the beginning, or a chat cut the end off.
+**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Locked text is such a row too, and starts with `s.` Somebody copied only the beginning, or a chat cut the end off.
 
 **What to do:**
 
-1. Go back to the message, and copy the link again, from the first letter to the last.
-2. Is there no `#` in it? Ask the sender for the full link.
+1. Go back to the message, and copy the link or the text again, from the first letter to the last.
+2. Is there no `#` in the link? Then there may be a picture with it: [the picture is what opens](#picture). If there is none, ask the sender for the full link.
 
 We cannot find the missing part for you. We do not have it.
 
@@ -121,7 +123,7 @@ Without the key nobody can open the file. We do not have it.
 
 **What to do:**
 
-1. Open the link in the browser where you made your key.
+1. Open it in the browser where you made your key.
 2. Or bring the key back here: choose the backup file, type its words, and press "Bring my key back".
 3. Did you never make a key? Then it was locked for somebody else, or for a wrong key. Tell the sender.
 
@@ -153,13 +155,21 @@ To send a short text, such as a password, you need no access key. Choose "A secr
 
 A long film does not fit, and there is no way around it here today.
 
+### The text is too long for a picture {#too-long}
+
+**You see:** "This is too long for a picture. Make it shorter, or send it as a file."
+
+**Why:** a chat makes a picture smaller. Then small squares cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
+
+**What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
+
 ### I lost the link {#lost-link}
 
 **You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", press "Open" beside the file. The address of the page that opens is the link. "Copy" beside it gives only the part after the `#`.
 
 **You sent several files, in a vault:** open [Vaults](/vaults/) in that browser. Press "Open", and then "Copy link".
 
-**You sent a secret or a picture:** our page kept no copy. If the link or the picture is not in your chat, make a new one.
+**You sent a secret:** our page kept no copy. If the picture is not in your chat, make a new one.
 
 **Somebody sent it to you:** ask them for it. We cannot look it up.
 
@@ -177,9 +187,9 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 
 **Several files, in a vault:** our pages have no button that stops a link to a vault. Whoever has the link can read all files in it. Put nothing more into that vault.
 
-**A secret or a picture: nobody can take it back.** The secret is in the link or the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.
+**A secret: nobody can take it back.** It is in the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.
 
-**It was locked for one person, and you sent the link to another:** the other person cannot open it without that key.
+**It was locked for one person, and you sent it to another:** the other person cannot open it without that key.
 
 ## On both sides
 

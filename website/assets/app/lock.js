@@ -1,7 +1,7 @@
 /* lock.js: locking, apart from where the locked thing goes. It answers "Who can open it?" in one way for a file and for a
  * secret, and it never stores or sends anything.
  *
- *   how = { opens: 'open' }                                             whoever has the link
+ *   how = { opens: 'open' }                                             whoever has the link or the picture
  *       | { opens: 'passphrase', passphrase }                           and also knows the passphrase
  *       | { opens: 'person', to: { publicKey, fingerprint, label } }    one person, with their key
  *
@@ -10,7 +10,7 @@
  *       keyPart    what goes after the "/" in the link: the 43 characters, or the locked key "s.…"
  *                  (null with a friendly token). The bare key of a locked one is never given back, so no place can keep it
  *       size       the bytes of the file before it was locked
- *   lockSecret(send, text, how, endsAt)  ->  the text "s.…", for a link
+ *   lockSecret(send, text, how, endsAt)  ->  the text "s.…", for a picture or a block of text. Never for a link: issue 299
  */
 
 /** The file and its name, locked under a fresh key, and that key as the link may carry it. onProgress: 'encrypt', then 'key'. */

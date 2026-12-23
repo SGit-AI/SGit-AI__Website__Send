@@ -18,8 +18,8 @@ prompt: test-agent
 <ol class="steps">
 <li><strong>Take an agent.</strong> Save the yellow picture of one agent below. It is the private key.</li>
 <li><strong>Give it to an AI.</strong> <a href="#prompt">Copy the prompt</a>, and paste it into a new, empty chat together with the picture. The AI tells you who it is.</li>
-<li><strong>Send it something.</strong> Lock a made-up secret for that agent, and give the AI the link, or the picture that you can make of it.</li>
-<li><strong>Get an answer.</strong> Give the AI your own public key from <a href="/keys/">Keys</a>, and ask for an answer. <a href="/open/">Open</a> its link in your browser.</li>
+<li><strong>Send it something.</strong> Lock a made-up secret for that agent, and give the AI the picture, or the locked text under it.</li>
+<li><strong>Get an answer.</strong> Give the AI your own public key from <a href="/keys/">Keys</a>, and ask for an answer. It gives you locked text: paste it on <a href="/open/">Open</a>, in the browser that has your key.</li>
 </ol>
 <p>Opening needs arithmetic with very large numbers. So the AI has to be able to run a program. One that only reads and talks can explain the steps, and cannot do them.</p>
 
@@ -70,7 +70,7 @@ prompt: test-agent
 <pre tabindex="0" role="region" aria-label="How to run the program"><code>python3 agent.py who  crumb-PRIVATE-key-for-testing.png
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt</code></pre>
-<p>The link and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
+<p>The locked text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
 <p>What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as <code>\u{200b}</code>. After 4,000 characters the rest is cut, and the last line says so.</p>
 <p>Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.</p>
 
@@ -78,7 +78,7 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <ul>
 <li>The strip in a picture is the key or the message itself. It is not hidden: whoever has the picture has what is in it.</li>
 <li>A chat may make a picture smaller and save it as JPEG. We tested the pictures down to 600 pixels on the longest side, at JPEG quality 50.</li>
-<li>A message as a picture has room for 600 letters. A longer one travels as a link.</li>
+<li>A message as a picture has room for 1,500 bytes, about 1,500 plain letters.</li>
 <li>Some chats show the AI a picture and do not give it the file. Then the AI cannot read the strip. Use the text beside the picture.</li>
 </ul>
 

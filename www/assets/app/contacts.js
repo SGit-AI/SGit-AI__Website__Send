@@ -55,7 +55,7 @@ async function takePicture(files) {
         const found = await inPicture(files[0])
         if (mine !== latest) return
         if (found.kind === 'public-key') return await take(found.text, 'a picture')
-        wrong(found.kind === 'private-key' ? PRIVATE : 'There is a secret in this picture, and not a key. Open it on the page that opens links.')
+        wrong(found.kind === 'private-key' ? PRIVATE : 'There is a secret in this picture, and not a key. Open it on the page Open.')
     } catch (e) { if (mine === latest) wrong(unread(e, 'no key')) }
 }
 $('#add-form').addEventListener('submit', e => e.preventDefault())

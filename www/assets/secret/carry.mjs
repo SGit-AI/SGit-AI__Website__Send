@@ -2,8 +2,9 @@
  * test agent, which is published on purpose. The strip then starts with the mark of the text form, "to." or "private.",
  * and after it stand the bytes of that text. The first byte of a sealed secret is its version and type, 17, 18 or 19 today,
  * and never a letter. So a reader knows which of the three it has before it does anything with it. */
-/** The most bytes of text in a message as a picture: then a chat may make the picture smaller and save it again, see tests/test_agents.mjs. */
-export const ROOM = 600
+/** The most bytes of text in a secret from /send/. The cells of the strip are still 6 pixels wide then, so a chat may make the picture smaller
+ *  and save it again as JPEG: tests/test_agents.mjs does that. */
+export const ROOM = 1500
 
 const DAY = 86400000, MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']      // our own words: browsers write dates differently, and a picture has to be the same
 /** The end date for the words on a picture. It has no time in it: the same moment is another time, and often another day, where the

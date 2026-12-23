@@ -56,7 +56,7 @@ function withPassphrase({ send, box, noun, open }) {
                 ok({ got, asked: true })
             } catch (e) {
                 button.disabled = false; button.textContent = 'Open'
-                if (e.code === 'EOPEN') wrong('It did not open. Check each word, and the order, with the sender. If all of it is right, the link was changed on the way: ask for a new one.', 'passphrase')
+                if (e.code === 'EOPEN') wrong('It did not open. Check each word, and the order, with the sender. If all of it is right, it was changed on the way: ask for a new one.', 'passphrase')
                 else no(e)
             }
         }
@@ -78,7 +78,7 @@ async function withKey({ send, box, noun, open, to }) {
                 h('p', {}, h('strong', {}, `This ${noun} is locked for one person, and their key is not in this browser.`)),
                 h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.'),
                 testAgent(to) && h('p', {}, `That is the key of ${testAgent(to)}, a test agent. Its private key is public on purpose: `, h('a', { href: '/test-agents/' }, 'give it to an AI with our prompt'), ', and it opens this for you.'),
-                h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open the link there.'),
+                h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open it there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),
                     h('li', {}, `Is it not yours? Then this ${noun} is not for you, and we cannot open it either.`)),
                 h('p', {}, helpLink('other-key'))),

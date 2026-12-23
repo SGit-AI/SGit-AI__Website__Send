@@ -96,9 +96,9 @@ jobs:
           node tests/test_storyboards.mjs | tee /tmp/sb.log
           if grep -q '^SKIP' /tmp/sb.log; then echo "::error::the storyboards test skipped: $(grep -m1 '^SKIP' /tmp/sb.log)"; exit 1; fi
   parts:
-    # The home page with /admin/ and the menu, /secret/ with pictures on /send/, who can open it, the contacts, the test agents, Google Drive against a pretend Google, the policy, and the tools. One machine for each part, because
+    # The home page with /admin/ and the menu, /secret/ with pictures on /send/, who can open it, the contacts, the test agents, Google Drive against a pretend Google, the policy, the tools, a secret that is only ever a picture, and the use cases. One machine for each part, because
     # reading pictures is heavy work.
-    name: ${{ matrix.file }}, ${{ matrix.part }}
+    name: ${{ matrix.file }}, ${{ matrix.part }}${{ matrix.where && format(', {0}', matrix.where) }}
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
@@ -119,6 +119,13 @@ jobs:
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }
+          - { file: pictures, part: ways }
+          - { file: pictures, part: looks }
+          - { file: cases, part: jobs }
+          - { file: cases, part: looks }
+          - { file: secret, part: pictures, where: /use-cases/send-a-password/ }      # the same product on the page for one job
+          - { file: secret, part: refusing, where: /use-cases/send-a-password/ }
+          - { file: secret, part: reading, where: /use-cases/send-a-password/ }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -139,6 +146,7 @@ jobs:
           SEND_API: ${{ github.workspace }}/.api
           AXE: ${{ github.workspace }}/node_modules/axe-core
           PART: ${{ matrix.part }}
+          WHERE: ${{ matrix.where }}
         run: |
           set -euo pipefail
           npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2

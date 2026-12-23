@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22",
   "sections": [
     {
       "title": "Sending",
@@ -32,18 +32,24 @@
           "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet"
         },
         {
-          "id": "secret-link",
-          "feature": "A secret as a link, up to 4,000 bytes, for whoever has the link, with a passphrase, or for one person; no access key, and nothing goes to a server",
+          "id": "secret-picture",
+          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key, and nothing goes to a server. It is never in a link: no page here makes a link with a secret in it. We measured the picture down to 600 pixels on the longest side, at JPEG quality 50",
           "status": "trial",
-          "since": "v0.1.11",
-          "evidence": "`assets/app/send.js` makeSecret, `tests/test_lock.mjs`; no security review yet"
+          "since": "v0.1.22",
+          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/papers.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
         },
         {
-          "id": "person-picture",
-          "feature": "A secret for one person as a picture, up to 600 bytes of text; a longer one goes as a link only. We measured it down to 600 pixels on the longest side, at JPEG quality 50",
+          "id": "locked-text",
+          "feature": "The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` open it when it is pasted",
           "status": "trial",
-          "since": "v0.1.12",
-          "evidence": "`assets/app/send.js` asPicture, `assets/secret/papers.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
+          "since": "v0.1.22",
+          "evidence": "`assets/app/send.js`, `assets/secret/secret.mjs`, `tests/test_pictures.mjs`; no security review yet"
+        },
+        {
+          "feature": "A link with a secret in it that was made before v0.1.22 still opens, until its end date",
+          "status": "trial",
+          "since": "v0.1.11",
+          "evidence": "`assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_pictures.mjs`"
         },
         {
           "feature": "An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock",
@@ -121,6 +127,20 @@
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send #267; today a script drives `/secret/`"
+        },
+        {
+          "id": "use-cases",
+          "feature": "A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request",
+          "status": "trial",
+          "since": "v0.1.22",
+          "evidence": "`/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`; no security review yet"
+        },
+        {
+          "id": "agent-keys",
+          "feature": "The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log",
+          "status": "trial",
+          "since": "v0.1.22",
+          "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes; no security review yet"
         }
       ]
     },
@@ -426,7 +446,7 @@
           "evidence": "`tools/api.json`, `tools/api-manifest.json`, `tools/check.py`"
         },
         {
-          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/` and `/test-agents/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
+          "feature": "A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/` and the four pages under `/use-cases/` that have the product on them: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none",
           "status": "shipped",
           "since": "v0.1.11",
           "evidence": "`tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs`",

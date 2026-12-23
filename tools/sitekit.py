@@ -211,26 +211,48 @@ class Site:
         self.pages.sort(key=lambda p: p['url'])
         return self.pages
 
-    def articles(self):
-        arts = [p for p in self.pages if p['url'].startswith('/articles/') and p['url'] != '/articles/' and p['kind'] == 'md' and p['meta'].get('date')]
+    def articles(self, folder='/articles/'):
+        """The dated pages of a folder, newest first: /articles/ for everybody, /admin/debriefs/ about how we work."""
+        arts = [p for p in self.pages if p['url'].startswith(folder) and p['url'] != folder and p['kind'] == 'md' and p['meta'].get('date')]
         return sorted(arts, key=lambda p: (p['meta'].get('date', ''), p['meta'].get('time', '')), reverse=True)
 
     # --- rendering
 
+    def parts(self, body, twin=False):
+        """A part is one piece of a page that stands on several pages: website/parts/<name>.html or .md, on a line of its own as
+        `<!-- part: name -->`. The product on a page is such a part, so there is one source of it. With level=2 its headings go one
+        level down, under the title of the page. With text=<guide> the markdown twin has website/data/guides/<guide>.md in its place,
+        because a product shows one screen at a time. A .md part is itself in the twin."""
+        def put(m):
+            more = dict(x.split('=') for x in m.group(2).split())
+            f = next(f for f in ((self.root / 'website' / 'parts' / (m.group(1) + end)) for end in ('.html', '.md')) if f.exists())
+            text = f.read_text(encoding='utf-8').strip('\n')
+            if twin and f.suffix == '.md': return hold(text)
+            if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
+            if f.suffix == '.md': text = md_to_html(text)[0]
+            for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)
+            return text
+        held = []
+        def hold(text): held.append(text.strip()); return f'<p>@@part {len(held) - 1}@@</p>'
+        body = re.sub(r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$', put, body, flags=re.M)
+        return re.sub(r'@@part (\d+)@@', lambda m: held[int(m.group(1))], html_to_md(body)) if twin else body
+
     def render_body(self, page):
         if page['kind'] == 'html':
+            page['source'], page['body'] = page['body'], self.parts(page['body'])
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
             return page['body'].replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
-        if page['url'].startswith('/articles/') and page['meta'].get('date'):
+        if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
             h = self.byline(page) + h
         return h, headings
 
     def expand(self, body):
         if '<!-- articles -->' in body: body = body.replace('<!-- articles -->', self.articles_index_md())
+        if '<!-- debriefs -->' in body: body = body.replace('<!-- debriefs -->', self.articles_index_md('/admin/debriefs/'))
         if '<!-- versions -->' in body: body = body.replace('<!-- versions -->', self.versions_md())
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
@@ -324,9 +346,9 @@ class Site:
             rows.append(f"| **{n}** | {m['date']} | {m['files']} | {m['bytes']:,} | [manifest.json](/{n}/manifest.json) | [README](/{n}/README.md) |")
         return '\n'.join(rows)
 
-    def articles_index_md(self):
+    def articles_index_md(self, folder='/articles/'):
         rows = []
-        for a in self.articles():
+        for a in self.articles(folder):
             m = a['meta']
             rows.append(f"- **[{m['title']}]({a['url']})**, {m.get('date', '')}, by {m.get('author', '')}. {m.get('summary', '')[:220].rsplit(' ', 1)[0]}…")
         return '\n'.join(rows) if rows else '*No articles yet.*'
@@ -506,16 +528,16 @@ class Site:
                 body = f"By {m.get('author', '')} · {m.get('date', '')} · {m.get('status', '')}\n\n" + (f"**Summary:** {m['summary']}\n\n" if m.get('summary') else '') + body
             body = re.sub(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*\w+)?\s*$', lambda mm: f'![{mm.group(3)}]({mm.group(2)}{mm.group(1)})\n\n*{mm.group(3)}*', body, flags=re.M)
             return head + body.strip() + '\n'
-        if page['meta'].get('guide'): return head + self.guide(page, body_html)
-        return head + html_to_md(body_html)
+        if page['meta'].get('guide'): return head + self.guide(page['meta']['guide'], body_html)
+        return head + (self.parts(page['source'], twin=True) if '<!-- part: ' in page.get('source', '') else html_to_md(body_html))
 
-    def guide(self, page, body_html):
-        """The twin of a page that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin is
+    def guide(self, name, body_html):
+        """The text of a page, or of a product on it, that shows one screen at a time: read from top to bottom, its screens do not follow each other. So the twin has
         website/data/guides/<name>.md, and the build stops when that quotes a button or a sentence, in `backticks`, that the page does not have."""
-        text = (self.root / 'website' / 'data' / 'guides' / f"{page['meta']['guide']}.md").read_text(encoding='utf-8')
-        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for f in (self.root / 'website' / 'assets' / page['meta']['guide']).glob('*.mjs'))
+        text = (self.root / 'website' / 'data' / 'guides' / f'{name}.md').read_text(encoding='utf-8')
+        have = re.sub(r'\s+', ' ', html.unescape(re.sub(r'<[^>]+>', '', body_html))) + ''.join(f.read_text(encoding='utf-8') for folder in (('secret',) if name == 'secret' else ('secret', 'app')) for f in (self.root / 'website' / 'assets' / folder).glob('*.*js'))
         gone = [q for q in re.findall(r'`([^`]+)`', text) if q not in have]
-        if gone: raise SystemExit(f"website/data/guides/{page['meta']['guide']}.md quotes what the page does not say: {gone}")
+        if gone: raise SystemExit(f"website/data/guides/{name}.md quotes what the page does not say: {gone}")
         return text
 
     # --- build

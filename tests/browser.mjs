@@ -77,8 +77,21 @@ export async function look(page, name) {
 export const go = async (page, to) => { await page.goto('about:blank'); await page.goto(to.startsWith('http') ? to : origin + to) }
 /** /send/ when its code runs. */
 export const toSend = async (page, hash = '') => { await go(page, '/send/' + hash); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT }) }
-/** Locks a made-up secret on /send/ for the person who is chosen already, and gives the link. */
+/** Locks a made-up secret on /send/ for the person who is chosen already, and gives the locked text: the same as is in the picture. */
 export async function lockSecret(page, text) {
-    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); await page.click('#go')
-    await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); return page.getAttribute('#result .link a', 'href')
+    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); return lockedText(page)
 }
+/** Presses the button, waits for the picture and gives the locked text beside it. */
+export async function lockedText(page) {
+    await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#no-picture').count(), 0); return page.inputValue('#locked-text')
+}
+/** Gives text or a picture to a page in the way of a person. how: 'paste' or 'drop', anywhere on the page. what: a string, or { buffer, mimeType }. */
+export async function give(page, how, what, at = 'h1') {
+    await page.evaluate(([how, text, b64, type, at]) => {
+        const d = new DataTransfer(); if (b64) d.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x', { type })); else d.setData('text/plain', text)
+        document.querySelector(at).dispatchEvent(new (how === 'drop' ? DragEvent : ClipboardEvent)(how, { [how === 'drop' ? 'dataTransfer' : 'clipboardData']: d, bubbles: true, cancelable: true }))
+    }, [how, typeof what === 'string' ? what : '', what.buffer?.toString('base64'), what.mimeType, at])
+}
+/** /open/ when its code runs, and then the locked text, pasted anywhere on it. */
+export async function openText(page, text) { await toOpen(page); await give(page, 'paste', text) }
+export const toOpen = async page => { await go(page, '/open/'); await page.waitForLoadState('networkidle') }

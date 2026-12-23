@@ -3,7 +3,7 @@
  *
  *   public     upright and light, a lock that is open and smiles, the strip below. Give it to anybody
  *   private    on its side, with the stripes and the triangle of a warning, the strip above. Only for test agents
- *   message    upright and dark, a closed envelope, the strip below
+ *   message    upright and dark, a closed envelope, the strip below. It is a secret from /send/, for one person or not
  *
  * tools/agents.mjs draws the first two for /test-agents/, and /keys/ and /send/ draw in the browser of the person. */
 import { drawStrip } from './strip.mjs'
@@ -75,19 +75,22 @@ export function drawPrivate(canvas, { bytes, name, print }) {
     line(print, 60, 990, W - 120, 36, BLACK, 700, MONO)
 }
 
-/** For one person. to: the fingerprint of their key, and name: the name of a test agent, or ''. The sender's own name for a contact is never on it. */
-export function drawMessage(canvas, { bytes, print, name = '', until }) {
+/** A secret. opens: 'person', and then print is the fingerprint of their key, and name the name of a test agent, or ''. Or 'passphrase', or 'open' for
+ *  whoever has it. The sender's own name for a contact is never on it. */
+export function drawMessage(canvas, { bytes, opens = 'person', print = '', name = '', until }) {
     const { ctx, line } = paper(canvas, UPRIGHT, NIGHT)
     ctx.fillStyle = CREAM; ctx.beginPath(); ctx.roundRect(60, 130, 370, 250, 22); ctx.fill()                 // a closed envelope, with a seal
     ctx.strokeStyle = NIGHT; ctx.lineWidth = 10; ctx.lineJoin = 'round'; ctx.beginPath(); ctx.moveTo(66, 142); ctx.lineTo(245, 280); ctx.lineTo(424, 142); ctx.stroke()
     ctx.fillStyle = AMBER; ctx.beginPath(); ctx.arc(245, 280, 42, 0, 7); ctx.fill()
 
+    const person = opens === 'person', words = opens === 'passphrase'
     line('send.sgit.ai', 480, 160, 540, 34, GLOW, 700)
-    line('A MESSAGE', 480, 250, 540, 84, '#fff', 800)
-    line(name ? `for ${name}, a test agent` : 'for one person', 480, 315, 540, 46, '#fff', 700)
-    line(name ? 'Everybody can open it.' : 'Only their key opens it.', 480, 375, 540, 38, name ? AMBER : GLOW, 700)
-    line('It is locked for the key', 60, 480, 960, 34, '#D3E0E7'); line(print, 60, 530, 960, 38, '#fff', 700, MONO)
-    line('Choose this picture at send.sgit.ai/open/', 60, 610, 960, 38, GLOW, 700)
+    line(person ? 'A MESSAGE' : 'A SECRET', 480, 250, 540, 84, '#fff', 800)
+    line(name ? `for ${name}, a test agent` : person ? 'for one person' : words ? 'with a passphrase' : 'for you', 480, 315, 540, 46, '#fff', 700)
+    line(name ? 'Everybody can open it.' : person ? 'Only their key opens it.' : words ? 'The sender has the words.' : 'Whoever has this can read it.', 480, 375, 540, 38, name || opens === 'open' ? AMBER : GLOW, 700)
+    if (person) { line('It is locked for the key', 60, 480, 960, 34, '#D3E0E7'); line(print, 60, 530, 960, 38, '#fff', 700, MONO) }
+    else { line('Save this picture. Then open our page, and give it the picture.', 60, 480, 960, 34, '#D3E0E7'); line('Not sure who sent you this? Call them first.', 60, 530, 960, 38, '#fff', 700) }
+    line(`Choose this picture at send.sgit.ai/${person ? 'open' : 'secret'}/`, 60, 610, 960, 38, GLOW, 700)
     line(until, 60, 670, 960, 34, '#fff')
     line('Beta', 60, 720, 960, 30, '#D3E0E7')
     strip(ctx, bytes, BOX)

@@ -89,5 +89,5 @@ export function qrOf(send, link) {
 
 /** Small pieces that several pages build. */
 export const button = (text, onclick, kind = 'secondary', more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
-export const copyButton = (text, label, kind = 'secondary') => { const b = button(label, () => copy(text, b), kind); return b }
+export const copyButton = (text, label, kind = 'secondary', more = {}) => { const b = button(label, () => copy(text, b), kind, more); return b }
 export const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)

@@ -1,8 +1,8 @@
 # Share a secret
 
-> Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the link you send with it carries nothing.
+> Send one secret as a picture, or open a picture that you got. It is sealed and opened in your browser, and the address you send with it carries nothing.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.22 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,6 +18,8 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
 4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
+
+Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it on the same page.
 
 `Send the picture itself.` The web address only opens our page, and holds nothing.
 
