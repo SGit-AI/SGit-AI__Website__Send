@@ -212,8 +212,10 @@ class Gate:
                 if text.index('type="importmap"') > text.index('src='): self.fail(f'{rel}: a script loads before the hashes of the API')
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
-            if rule['default-src'] != ["'none'"] or rule.get('connect-src', ['https:']) != ['https:'] or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
+            only = ['https://oauth2.googleapis.com'] if back else ['https:']
+            if rule['default-src'] != ["'none'"] or rule.get('connect-src', only) != only or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if not back and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')

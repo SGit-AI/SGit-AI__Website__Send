@@ -388,7 +388,7 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else []) + [
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'

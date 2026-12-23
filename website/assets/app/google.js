@@ -82,9 +82,9 @@ export function signIn({ onClosed = () => {} } = {}) {
 
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
-    if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     const got = String(m.scope || '').split(/\s+/).filter(Boolean)
-    if (got.some(s => s !== SCOPE)) { revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }
+    if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
+    if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
     token = m.token
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000

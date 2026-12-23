@@ -5,7 +5,7 @@
       "date": "2026-12-23",
       "kind": "feature",
       "title": "Google Drive: a link opens for everybody, and sending is tried by a few people first",
-      "notes": "The site is registered with Google (issue 72). A link to a locked file in somebody's own Google Drive opens for everybody, with no Google account. Sending that way is there for whoever opens /send/#try-drive, in that tab only; for everybody else it still says coming, until the first real tries have worked. The two values that Google knows us by are in the page, where everybody can read them, and a threat model says what they can do and what they cannot."
+      "notes": "The site is registered with Google (issue 72). A link to a locked file in somebody's own Google Drive opens for everybody, with no Google account. Sending that way is there for whoever opens /send/#try-drive, in that tab only; for everybody else it still says coming, until the first real tries have worked. The two values that Google knows us by are in the page, where everybody can read them, and a threat model says what they can do and what they cannot. A sign-in link that a stranger made with our name on it, for more than Send needs, ends on our page: the page gives it back to Google at once, and says so."
     },
     {
       "version": "v0.1.18",
