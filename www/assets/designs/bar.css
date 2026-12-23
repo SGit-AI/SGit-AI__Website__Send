@@ -8,9 +8,13 @@
 .d-bar a:hover { text-decoration: underline; }
 .d-bar a:focus-visible { outline: 3px solid var(--d-mark); outline-offset: -3px; }
 .d-bar a[aria-current] { background: var(--d-mark); color: var(--d-ink); font-weight: 700; }
-@media (max-width: 899.9px) { .d-bar a span { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } }
-@media (max-width: 479.9px) { .d-bar b { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } .d-bar { gap: 0; } }
-.d-bar .ver { font-size: 12px; } @media (max-width: 379.9px) { .d-bar a { min-width: 34px; padding: 0 6px; } }
+/* Names on a wide screen, numbers on a smaller one, and on a phone only the one before, this one and the next: that has room for as many as there will be. */
+@media (max-width: 1199.9px) { .d-bar a span { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } }
+@media (max-width: 479.9px) { .d-bar b { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } .d-bar a[data-design]:not([aria-current], [aria-current] + a, :has(+ [aria-current])) { display: none; } }
+.d-bar .ver { font-size: 12px; }
 .d-legal { background: var(--d-ink); color: var(--d-paper); font: 400 14px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 18px 20px; position: relative; }
 .d-legal p { margin: 0 auto; max-width: 74rem; }
 .d-legal a { color: var(--d-mark); text-decoration: underline; }
+.d-legal a:focus-visible { outline-color: var(--d-mark); }
+/* in the pop-up of the designs, only the design itself (designs.js) */
+.d-shown .d-bar { display: none; }

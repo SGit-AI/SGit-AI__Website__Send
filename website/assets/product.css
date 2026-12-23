@@ -30,8 +30,13 @@
 .h-hero__w{display:grid;gap:24px;align-content:center;justify-items:start}
 .h-hero .h-note{color:var(--sg-on-stage-muted);font-size:.98rem;max-width:33em}.h-hero .h-note a{color:var(--sg-glow-link)}
 /* the drawing comes after the box for who got something, so a phone shows the box first; a wide screen puts it beside the words */
-.h-top{position:relative}@media(max-width:899px){.h-top .h-hero::before{background:var(--sg-stage);opacity:.82}.h-top .h-hero .h-wrap{padding-top:32px}}.h-hand{overflow:visible;max-width:min(430px,100% - 40px);margin:36px auto 0}
+.h-top{position:relative}@media(max-width:899px){.h-top .h-hero::before{background:var(--sg-stage);opacity:.82}.h-top .h-hero .h-wrap{padding-top:32px}}.h-hand{position:relative;width:100%;max-width:min(430px,100% - 40px);margin:36px auto 0}
 @media(min-width:900px){.h-hero::before{background:linear-gradient(90deg,#0A1F33f0 0,#0A1F33e6 40%,#0A1F3300 70%)}.h-hero .h-wrap{grid-template-columns:1.12fr .88fr;min-height:690px;padding-top:40px;padding-bottom:48px}.h-hand{position:absolute;z-index:1;top:52px;right:max(20px,50% - 560px);width:min(480px,43vw);margin:0}.h-top .h-hero .h-wrap{min-height:650px}}
+/* two real pictures, and the words that open them. tools/home-pictures.mjs draws them */
+.h-hand{aspect-ratio:500/590;height:auto;color:var(--sg-stage)}.h-hand img{position:absolute;height:auto;border-radius:4.5% / 3.6%;box-shadow:0 26px 48px -10px #000c}
+.h-hand__a{width:67%;right:2.5%;top:0;transform:rotate(4deg)}.h-hand__b{width:58%;left:2%;top:11%;transform:rotate(-9deg)}
+.h-hand .h-hand__say{position:absolute;left:3%;bottom:6%;width:60%;display:grid;gap:4px;padding:12px 18px 14px;border-radius:20px;background:var(--sg-glow);box-shadow:0 18px 36px -8px #000c;font-size:.95rem;line-height:1.3}.h-hand__say b{font-size:clamp(1.02rem,.9rem + .5vw,1.2rem);letter-spacing:-.01em;text-wrap:balance}
+.h-hand__say::after{content:"";position:absolute;left:26px;bottom:-15px;border:16px solid transparent;border-bottom-width:0;border-left-width:0;border-top-color:var(--sg-glow)}
 /* doors under the picture */
 .h-got{display:grid;gap:14px 28px;background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:22px;box-shadow:var(--sg-lift);padding:24px 26px;margin-top:-34px;position:relative;z-index:2}
 .h-got b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-got p{color:var(--sg-text-muted)}@media(max-width:480px){.h-got b{font-size:1.1rem}}
@@ -47,7 +52,7 @@
 .h-pics small{color:var(--sg-on-stage-muted);font-size:.95rem}
 .h-cards{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 .h-card{background:var(--sg-cream);border-radius:16px;overflow:hidden;box-shadow:0 18px 40px -14px #000c}
-.h-card__t{display:grid;padding:12px 14px 14px;color:var(--sg-stage)}.h-card__t b{font-size:1.05rem;letter-spacing:-.02em;line-height:1.3}.h-card__t span{color:#4B5468;font-size:.82rem;margin-bottom:8px}
+.h-card__t{display:grid;padding:12px 14px 14px;color:var(--sg-stage)}.h-card__t b{font-size:1.05rem;letter-spacing:-.02em;line-height:1.3}.h-card__t span{color:#4B5468;font-size:.82rem}
 @media(min-width:620px){.h-cards{grid-template-columns:repeat(3,1fr);gap:18px}.h-cards li:nth-child(3n+2){transform:translateY(26px)}.h-cards{padding-bottom:26px}}
 @media(min-width:1000px){.h-pics__g{grid-template-columns:.8fr 1.2fr;gap:56px}}
 .h-feat{display:grid;gap:18px}.h-feat li{background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:20px;padding:26px}
@@ -81,13 +86,15 @@
 .h-own{display:grid;grid-template-columns:minmax(0,1fr);gap:28px;align-items:center;margin-top:24px;padding:32px 28px;border-radius:26px;color:var(--sg-on-stage-muted);background:radial-gradient(80% 120% at 15% 100%,#1F6A70,var(--sg-stage) 75%)}.h-own svg{max-width:430px;margin:0 auto}.h-own h2{color:#fff;margin-bottom:14px}.h-own p{margin-bottom:24px}.h-own .h-btn{background:var(--sg-amber);border-color:var(--sg-amber);color:var(--sg-stage)}.h-own .h-btn:hover{background:var(--sg-amber-hover)}.h-own :focus-visible{outline-color:#fff}
 @media(min-width:900px){.h-who{grid-template-columns:repeat(3,1fr)}.h-own{grid-template-columns:.9fr 1.1fr;gap:56px;padding:52px 56px}}
 .h-own .h-kick{color:var(--sg-amber-hover);font-weight:700;margin-bottom:10px}.h-own .h-btn--two{background:transparent;border-color:var(--sg-stage-line);color:#fff}.h-own .h-btn--two:hover{background:var(--sg-stage);border-color:var(--sg-amber-hover);color:#fff}.h-own .h-btns+p{margin-top:20px}
+/* the same picture in three brands */
+.h-fan{position:relative;width:100%;max-width:430px;margin:0 auto;aspect-ratio:430/300}.h-fan img{position:absolute;width:41%;height:auto;top:11%;border-radius:4.5% / 3.6%;box-shadow:0 18px 40px -14px #000c}
+.h-fan img:nth-child(1){left:3%;transform:rotate(-9deg)}.h-fan img:nth-child(2){right:3%;transform:rotate(9deg)}.h-fan img:nth-child(3){width:46%;left:27%;top:3%}
 /* the answer to a picture or a file that was given to the home page */
 .h-answer{scroll-margin-bottom:16px;grid-column:1/-1;display:grid;gap:14px;background:var(--sg-tint);border-radius:14px;padding:18px 20px}.h-answer:empty{display:none}.h-got .h-answer p{color:var(--sg-text)}
 .h-dropping .h-got{outline:3px solid var(--sg-accent);outline-offset:4px}
 /* the cards of the picture band. Each has the ground colour of its drawing until assets/app/home.js has drawn it */
-.h-card__bar{background:var(--sg-stage);color:#fff;font-size:.8rem;font-weight:700;padding:8px 14px 7px}.h-card__bar span{color:var(--sg-glow)}
-.h-card canvas{display:block;width:100%}.h-card__art{aspect-ratio:640/295}.h-card [data-strip]{height:auto}
-.h-art-0 .h-card__art{background:#11152F}.h-art-1 .h-card__art{background:#FFF1D7}.h-art-2 .h-card__art{background:#FFF3D4}.h-art-3 .h-card__art{background:#191B41}.h-art-4 .h-card__art{background:#031F30}.h-art-5 .h-card__art{background:#FFF4CF}
+.h-card canvas{display:block;width:100%}.h-card__art{aspect-ratio:640/540}
+.h-card__art{background:#11152F}.h-art-10 .h-card__art,.h-art-01 .h-card__art{background:#FFF3D4}.h-art-11 .h-card__art{background:#F7F8FF}.h-art-12 .h-card__art{background:#4C1C4A}
 
 /* the admin page */
 .h-admin{padding-top:clamp(36px,6vw,72px);padding-bottom:clamp(48px,7vw,88px);display:grid;gap:clamp(40px,5vw,60px)}

@@ -45,15 +45,10 @@ document.addEventListener('paste', e => {
     if (got.length) { e.preventDefault(); take(got) }
 })
 
-/** The drawings of /secret/, and a strip of invented bytes that holds nothing. When this does not load, the cards stay plain. */
+/** The drawings that a secret can go in, with invented bytes in them. When this does not load, the cards stay plain. */
 async function drawCards() {
-    const [{ paintArtwork }, { drawStrip }] = await Promise.all([import('../secret/artwork.mjs'), import('../secret/strip.mjs')])
-    for (const c of document.querySelectorAll('[data-art]')) paintArtwork(c.getContext('2d'), { x: 0, y: 0, width: c.width, height: c.height }, Number(c.dataset.art))
-    for (const c of document.querySelectorAll('[data-strip]')) {
-        const strip = drawStrip(Uint8Array.from({ length: 24 }, (_, i) => (i * 73 + i * i * 17 + 43 + 31 * c.dataset.strip) & 255), { cell: 8 }), cut = 9 * strip.cell
-        c.width = strip.width - 2 * cut; c.height = strip.height       // without the marks at its ends, so that no reader takes it for a real one
-        c.getContext('2d').putImageData(new ImageData(strip.data, strip.width, strip.height), -cut, 0)
-    }
+    const { drawArt } = await import('../secret/drawn/engine.mjs')
+    for (const c of document.querySelectorAll('[data-drawing]')) drawArt(c, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 })
     document.querySelector('.h-cards').dataset.drawn = 'yes'
 }
 const near = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) { near.disconnect(); drawCards().catch(() => {}) } }, { rootMargin: '800px' })

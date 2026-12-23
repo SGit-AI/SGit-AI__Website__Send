@@ -1,6 +1,6 @@
 /* pass-on.mjs: /open/ gives a secret that needs no key of a person to /secret/, because that page can talk to nobody (issue 315).
  * The locked bytes go as a note in the session storage of this tab, and never in an address. /secret/ reads the note once and removes it at
- * once. A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. */
+ * once. A locked access key goes to /settings/ in the same way, from /secret/ (issue 343). A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. */
 const NOTE = 'send.sgit.ai.pass-on', FROM = ['picture', 'text', 'link']
 
 /** Leaves the note. noun: what it came from. false: this browser keeps no notes, so nothing was left. */
@@ -8,9 +8,9 @@ export function leaveNote(sealed, noun) {
     const note = JSON.stringify({ sealed, noun })
     try { sessionStorage.setItem(NOTE, note); return sessionStorage.getItem(NOTE) === note } catch { return false }
 }
-/** Reads the note and removes it: { sealed, noun }, or null. What is in it is checked by the page, as with everything that it is given. */
-export function takeNote() {
+/** Reads the note and removes it: { sealed, noun }, or null. from: what this page takes. What is in it is checked by the page, as with everything that it is given. */
+export function takeNote(from = FROM) {
     let note = null
     try { note = sessionStorage.getItem(NOTE); sessionStorage.removeItem(NOTE) } catch { return null }          // it could not be removed, so it does not count
-    try { const { sealed, noun } = JSON.parse(note); return typeof sealed === 'string' && FROM.includes(noun) ? { sealed, noun } : null } catch { return null }
+    try { const { sealed, noun } = JSON.parse(note); return typeof sealed === 'string' && from.includes(noun) ? { sealed, noun } : null } catch { return null }
 }

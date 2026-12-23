@@ -19,7 +19,8 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
  10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
  11. who found what, and /.well-known/security.txt by RFC 9116, which fails 30 days before it ends: tools/bounty.py --check
- 12. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 12. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
+ 13. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
 import hashlib
@@ -31,6 +32,7 @@ import sys
 
 from pathlib import Path
 
+import free
 import keyscan
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -52,10 +54,10 @@ PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f3205
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
-            '177d085fab0eac57ca00c512b8ae2a5129e5b395df5ccde6ccfbe50f7a9b6592',
-            '3b1cb24dc36c82d3b5810b3382fee67042a757024cc381d0bf3ef3ee49d14d6b',
+            '0a8246200ca57050aaeb840a20e3ca3ab9c52ed3a5e749845561658e26f4481a',
+            '2b3483e3a2494abb565f471e01b7e3c84d4eaf6d66d8e7bc133435e308c11121',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'e6402fbe6fa0b3538b634b4a3f9ab14b048af4a826aed80a8580d920d9a1fbcc'}
+            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed
@@ -171,6 +173,12 @@ class Gate:
         self.scan(things())
         print(f'   {len(names)} objects')
 
+    def free_key(self):
+        print('== the free access key, in one place')
+        key, only = free.read(ROOT)['key'], {'website/data/free.json', 'www/' + free.FILE}
+        for f in tracked() if key else ():
+            if str(f.relative_to(ROOT)) not in only and key.encode() in f.read_bytes(): self.fail(f'{f.relative_to(ROOT)}: has the free access key in it. It belongs in website/data/free.json only')
+
     def prose(self):
         print('== prose: no em-dash; absolutes as an advisory')
         for f in tracked():
@@ -221,7 +229,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):
@@ -293,13 +301,14 @@ class Gate:
             if 'data-' in page.with_suffix('.md').read_text(encoding='utf-8'): self.fail(f"{g['address']}: data- attributes in the .md twin")
             if page.stat().st_size > 300 * 1024: self.fail(f"{g['address']}: over 300 KB")
         self.run_step('node tools/groups/pages.mjs --check', ['node', 'tools/groups/pages.mjs', '--check'])
+        self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
         self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
 
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.prose(); self.previews(); self.groups(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

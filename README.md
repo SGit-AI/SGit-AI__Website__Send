@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.27.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.32.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -16,7 +16,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
   `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
 - **A secret is never in a link** (issue 299). `/send/` and `/secret/` make a picture, and the same as a block of text (`s.…`) with no address in front of it. `paper.js`
-  draws and hands out the picture of `/send/`, `secret/message-card.mjs` is the card with its drawing, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
+  draws and hands out the picture of `/send/`, `secret/message-card.mjs` has the words of the card, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
   and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
   Who the page offers is [`website/data/people.json`](website/data/people.json): people and agents, by team, each on their own request. `python3 tools/people.py` reads every key again
@@ -24,10 +24,19 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.
+- **The free access key** (issue 279) is one key that the site itself holds, so that somebody without one can send one small file on `/send/`. It stands in
+  [`website/data/free.json`](website/data/free.json) with its limits, and nowhere else: the gate looks. `null` is off. How many uses it has is set on the server. `freeKey` in `api.js` says who
+  gets it, and only `send.js` sends with it. Where a page has to say something else while there is a free key, its source has `{{free:with a key||without one}}`: see `tools/free.py`.
 - **A file in the sender's own Google Drive** is coming: `google.js` talks to Google, `send-google.js` and `open-google.js` are its two
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
+- **The drawing is the message** (issue 336). `secret/drawn/engine.mjs` draws and reads every card, `marks.mjs` says where the marks are, and each drawing is one file. To add one: write a file like
+  `monarch.mjs`, add a line to `DRAWINGS` in `index.mjs`, run `node tools/drawings.mjs` for the two programs of the agents, and then `tests/test_drawn.mjs`, which takes every drawing in the list.
+  A drawing that is in the list never changes its patches, and never goes away: the pictures that people have must open.
+- **An access key as a picture** (issue 343). `/keys/access-card/` is `app/access-card.js`, and `app/access-take.js` asks about it on `/send/`, `/open/` and `/settings/`. `/secret/` can talk to nobody, so it passes the locked bytes to `/settings/` with
+  `secret/pass-on.mjs`. `secret/access-card.mjs` has the words on it and what is locked in it, and `drawn/access.mjs` the drawing, for this and nothing else. It is never made without a lock, and never taken for another server than the one of this browser.
+- **The pictures of the home page** are real ones: `node tools/home-pictures.mjs` draws them into `website/assets/home/`, and then `node tools/preview.mjs` the picture for a chat.
 - **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
   shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. `forgetEverything()` is for issue 71.
 - **Tools** are `/tools/` and one page for each tool, with their modules in `website/assets/tools/`. Each page has `strict: yes`, stores nothing, and works with the
@@ -54,7 +63,10 @@ python3 tools/check.py                 # the gate: what CI runs
 node tests/test_app.mjs                # the app in Chromium, against ../SGit-AI__Website__Send__API (or SEND_API=<path>) and the API in memory
 node --test tests/test_secret.mjs      # /secret/ and pictures on /send/; PART=<name> runs one part, AXE=<path to axe-core> adds the accessibility check
 node --test tests/test_lock.mjs        # who can open it, and a person's own key, between browsers; the same AXE
+node --test tests/test_free.mjs        # a small file with the free access key of the site, on a copy of the site that has a made-up one; the same AXE
 node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
+node --test tests/test_drawn.mjs       # each drawing in each colour set, read back after a chat made it smaller; the old pictures; and pictures from strangers. PART (chat, old, strangers, pages)
+node --test tests/test_access.mjs      # an access key as a picture: made, taken on each page, refused from strangers, and the key in no address; PART=make, take, strangers or looks, and AXE
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
@@ -67,6 +79,7 @@ node --test tests/test_bounty.mjs      # the bug bounty page, who found what, an
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
+node tools/home-pictures.mjs           # draw the pictures of the home page again, after a change of a drawing; then the preview
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
 node tools/serve.mjs                   # serve the built site on this machine; in Settings choose "a server on this machine". The live policy allows none, so this adds it
 ```

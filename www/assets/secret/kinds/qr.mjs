@@ -84,4 +84,4 @@ function corners({ data, width, height }) {
     return found.length
 }
 
-export default { id: 'qr', name: 'QR code', shape: 'square', draw, read }
+export default { id: 'qr', name: 'QR code', shape: 'plain', draw, read }

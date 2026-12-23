@@ -1,0 +1,195 @@
+/* engine.mjs: a card where the drawing IS the message (issue 336). The locked bytes are the marks in the ring, in the wings: there is no code beside it.
+ *
+ *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name
+ *   drawArt(canvas, { drawing, mood })                  the drawing alone, small, with made-up bytes, to choose from
+ *   readCards(picture)                                  { width, height, data } as ImageData. Gives { found: [bytes, ...], status: 'ok', 'none', 'damaged' or 'refused' }
+ *
+ * THE FORMULA, which stands in the picture too:
+ *   1. The four round marks at the corners say where everything is. The four colours of the key say what each colour means: 00, 01, 10, 11.
+ *   2. The words beside the key say where to start and which way to go. marks.mjs says it exactly. Four marks make a byte.
+ *   3. coded.mjs: a public pattern comes off, a repair code puts right what a chat has damaged, and a checksum says if all of it is right.
+ * The reader finds out by itself which drawing it is, and how large the marks are: it tries them all, the likely ones first, and only the right one passes the checksum.
+ *
+ * What one drawing looks like is in a file of its own, see index.mjs. By cl-2.send.conductor@dinis for Saturn (issue 300), and made one engine for every drawing by
+ * cl-1.send.conductor@dinis. This is not encryption: the bytes are locked already. */
+import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
+import { rowsOf, howMany } from './marks.mjs'
+import { ALL } from './index.mjs'
+
+export const W = 1600, H = 2000, SCALE = .75                                // the plan. The picture is 1200 x 1500, and the reader takes any size
+export const CORNERS = [[100, 410], [1500, 410], [1500, 1600], [100, 1600]], UNIT = 11      // a corner mark is 7 units wide: 1 light, 1 dark, 3 light, 1 dark, 1 light
+const KEY = { y: 1742, x: [140, 306, 472, 638], size: 64 }, AREA = { y: 330, h: 1350 }
+/** How large a mark can be. The largest with which the message fits is taken, so a short message has large marks. */
+export const SIZES = [62, 54, 47, 41, 36, 32, 28.5, 25.5, 23, 20.5, 18.5, 16.7, 15.1, 13.7, 12.5, 11.4, 10.5, 9.7, 9.2, 8.8, 8.4, 8.1, 7.8, 7.5]
+/** For pictures from strangers. cards: how many in one picture. */
+export const LIMITS = { milliseconds: 4000, corners: 300, cards: 4, bytes: 2600 }
+
+const TAU = 2 * Math.PI, known = new Map()
+/** What a drawing holds with marks of this size: { rows, marks, coded, room }. */
+function plan(d, size) {
+    const name = `${d.id} ${size}`
+    if (!known.has(name)) { const rows = rowsOf(d.patches, size), marks = howMany(rows), coded = marks >> 2; known.set(name, { rows, marks, coded, size, room: coded < 71 ? 0 : blocksFor(coded).room - 6 }) }
+    return known.get(name)
+}
+/** The most bytes that a drawing holds. */
+export const holds = d => Math.min(LIMITS.bytes, plan(d, SIZES.at(-1)).room)
+
+// --- drawing -----------------------------------------------------------------------------------------------------------------------
+
+export const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
+const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", "DejaVu Serif", serif', MONO = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace'
+
+/** What a drawing paints with, all in the units of the plan. */
+function brush(ctx, { colours, night, ground }, small) {
+    let seed = 649
+    const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill() }
+    return {
+        ctx, colours, night, small, mix, dot, ground: ground ?? (night ? colours[0] : colours[3]), ink: night ? colours[3] : colours[0],
+        rand: () => (seed = Math.imul(seed, 1664525) + 1013904223 >>> 0) / 4294967296,
+        path(points, c) { ctx.fillStyle = c; ctx.beginPath(); for (const p of points) ctx.lineTo(...p); ctx.closePath(); ctx.fill() },
+        line(points, c, w) { ctx.strokeStyle = c; ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round'; ctx.beginPath(); for (const p of points) ctx.lineTo(...p); ctx.stroke() },
+        steps: (n, f) => Array.from({ length: n + 1 }, (_, i) => f(i / n)),
+        /** Is there room for something with this radius, away from the corner marks? */
+        clear: (x, y, r = 0) => CORNERS.every(([a, b]) => Math.hypot(x - a, y - b) > 72 + r),
+    }
+}
+
+function art(ctx, d, mood, bytes, small) {
+    const p = d.moods[mood], colours = p.colours, size = SIZES.find(s => plan(d, s).room >= bytes.length)
+    if (!size || bytes.length > LIMITS.bytes) throw Object.assign(new Error(`This drawing holds ${holds(d)} bytes at most.`), { code: 'ESIZE' })
+    const { rows, coded, marks } = plan(d, size), data = pack(bytes, coded), g = size < 12 ? .025 : .055, b = brush(ctx, p, small)
+    ctx.fillStyle = b.ground; ctx.fillRect(0, 0, W, H)
+    d.under(b)
+    let i = 0
+    for (const { n, at } of rows) for (let j = 0; j < n; j++, i++) {
+        const v = i >> 2 < coded ? data[i >> 2] >> (6 - 2 * (i % 4)) & 3 : i & 3
+        if (v) b.path([[g, g], [.5, g], [1 - g, g], [1 - g, 1 - g], [.5, 1 - g], [g, 1 - g]].map(([a, s]) => at(j + a, s)), colours[v])      // a mark of the dark colour is the ground of the marks
+    }
+    d.over?.(b)
+    return { b, size, marks }
+}
+
+export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
+    const d = typeof drawing === 'object' ? drawing : ALL[drawing]
+    canvas.width = W * SCALE; canvas.height = H * SCALE
+    const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(SCALE, SCALE)
+    const { b, size, marks } = art(ctx, d, mood, bytes), { colours, night, ink, ground, dot } = b, [dark, , , light] = colours
+    const { strong, alarm } = d.moods[mood], soft = mix(ink, ground, .18)
+    const line = (text, x, y, wide, size, c, weight = 400, font = SANS) => { do ctx.font = `${weight} ${size}px ${font}`; while (ctx.measureText(text).width > wide && --size > 18); ctx.fillStyle = c; ctx.fillText(text, x, y) }
+
+    for (const [x, y] of CORNERS) for (const [r, c] of [[4.7, dark], [3.5, light], [2.5, dark], [1.5, colours[2]]]) dot(x, y, r * UNIT, c)
+
+    const L = 100, WIDE = W - 2 * L; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
+    for (const x of [L, L + 38]) { ctx.beginPath(); for (const [a, b] of [[0, 0], [25, 0], [50, 28], [25, 56], [0, 56], [25, 28]]) ctx.lineTo(x + a, 60 + b); ctx.fill() }
+    line(words.brand ?? 'SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
+    line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
+    const { y, size: s } = KEY
+    KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
+    d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
+    line(words.how, L, 1856, WIDE, 54, strong, 700); line(words.note, L, 1912, WIDE, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, WIDE, 34, ink)
+    flatten(ctx, canvas)
+    return { size, marks }
+}
+/** Steps of 16 in each colour. Nobody sees them, and the file is much smaller. */
+function flatten(ctx, { width, height }) {
+    const all = ctx.getImageData(0, 0, width, height), to = Uint8ClampedArray.from({ length: 256 }, (_, v) => Math.round(v / 17) * 17)
+    for (let i = 0; i < all.data.length; i += 4) for (let k = i; k < i + 3; k++) all.data[k] = to[all.data[k]]
+    ctx.putImageData(all, 0, 0)
+}
+
+/** The canvas keeps its size: the drawing fills it, without words, corners or a key, so that no reader takes it for a real one. */
+export function drawArt(canvas, { drawing = 0, mood = 0, bytes = 40 }) {
+    const ctx = canvas.getContext('2d'), k = Math.max(canvas.width / W, canvas.height / AREA.h)
+    ctx.setTransform(k, 0, 0, k, (canvas.width - W * k) / 2, (canvas.height - AREA.h * k) / 2 - AREA.y * k)
+    art(ctx, typeof drawing === 'object' ? drawing : ALL[drawing], mood, Uint8Array.from({ length: bytes }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), true)
+    ctx.setTransform(1, 0, 0, 1, 0, 0)
+}
+
+// --- reading ------------------------------------------------------------------------------------------------------------------------
+
+function sampler({ width, height, data }) {
+    const pixel = (x, y, c) => data[(Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))) * 4 + c]
+    return (x, y) => { const l = Math.floor(x - .5), t = Math.floor(y - .5), a = x - .5 - l, b = y - .5 - t; return [0, 1, 2].map(c => (pixel(l, t, c) * (1 - a) + pixel(l + 1, t, c) * a) * (1 - b) + (pixel(l, t + 1, c) * (1 - a) + pixel(l + 1, t + 1, c) * a) * b) }
+}
+/** Places that look like a corner mark along a row, and along the column through its middle too. */
+function corners({ width, height, data }, late) {
+    const light = new Uint8Array(width * height)
+    for (let i = 0, k = 0; i < light.length; i++, k += 4) light[i] = .299 * data[k] + .587 * data[k + 1] + .114 * data[k + 2] > 118 ? 1 : 0
+    const fits = n => { const u = (n[0] + n[1] + n[2] + n[3] + n[4]) / 7; return u >= 1.2 && [1, 1, 3, 1, 1].every((k, i) => Math.abs(n[i] - k * u) < Math.max(.62 * u, .9) * (k === 3 ? 1.3 : 1)) ? u : 0 }
+    const along = (x, y, dx, dy, most) => {                                     // the five runs around a point in the middle one
+        const go = s => { const n = [0, 0, 0]; let a = x, b = y, k = 0, want = 1; while (a >= 0 && b >= 0 && a < width && b < height && k < 3 && n[k] < most) { if (light[b * width + a] === want) { n[k]++; a += s * dx; b += s * dy } else { k++; want ^= 1 } } return n }
+        const p = go(1), m = go(-1); return { runs: [m[2], m[1], m[0] + p[0] - 1, p[1], p[2]], middle: (p[0] - m[0]) / 2 }
+    }
+    const found = []
+    for (let y = 0; y < height; y++) {
+        if (late() || found.length > LIMITS.corners) return null
+        const runs = [0, 0, 0, 0, 0]                                            // the last five, and x is the end of the last
+        for (let x = 1, from = 0; x <= width; x++) {
+            const i = y * width + x; if (x < width && light[i] === light[i - 1]) continue
+            runs.shift(); runs.push(x - from); from = x
+            const u = light[i - 1] && runs[0] ? fits(runs) : 0; if (!u) continue
+            const cx = Math.round(x - runs[4] - runs[3] - runs[2] / 2 - .5), v = along(cx, y, 0, 1, 9 * u), high = fits(v.runs); if (!high) continue
+            const cy = y + v.middle, h = along(cx, Math.round(cy), 1, 0, 9 * u), wide = fits(h.runs); if (!wide || Math.abs(Math.log(high / wide)) > .35) continue
+            const p = { x: cx + h.middle + .5, y: cy + .5, u: (high + wide) / 2, n: 1 }, old = found.find(q => Math.hypot(p.x - q.x, p.y - q.y) < 3 * p.u)
+            if (old) { old.x = (old.x * old.n + p.x) / (old.n + 1); old.y = (old.y * old.n + p.y) / (old.n + 1); old.u = (old.u * old.n + p.u) / (old.n + 1); old.n++ } else found.push(p)
+        }
+    }
+    return found.sort((a, b) => b.n - a.n).slice(0, 40)
+}
+/** The projection that takes the four corners of the plan to four points of the picture. */
+function projection(to) {
+    const rows = CORNERS.flatMap(([x, y], i) => { const [a, b] = to[i]; return [[x, y, 1, 0, 0, 0, -a * x, -a * y, a], [0, 0, 0, x, y, 1, -b * x, -b * y, b]] })
+    for (let c = 0; c < 8; c++) { let p = c; for (let r = c; r < 8; r++) if (Math.abs(rows[r][c]) > Math.abs(rows[p][c])) p = r; if (Math.abs(rows[p][c]) < 1e-9) return null;[rows[c], rows[p]] = [rows[p], rows[c]]; for (let r = 0; r < 8; r++) if (r !== c) { const f = rows[r][c] / rows[c][c]; for (let k = c; k < 9; k++) rows[r][k] -= f * rows[c][k] } }
+    const h = rows.map((r, i) => r[8] / r[i]); return (x, y) => { const w = h[6] * x + h[7] * y + 1; return [(h[0] * x + h[1] * y + h[2]) / w, (h[3] * x + h[4] * y + h[5]) / w] }
+}
+/** Four corner marks in the shape of the plan, turned or not, the best first. */
+function frames(found) {
+    const wide = CORNERS[1][0] - CORNERS[0][0], high = CORNERS[2][1] - CORNERS[1][1], all = []
+    for (const a of found) for (const b of found) {
+        if (a === b) continue
+        const ux = (b.x - a.x) / wide, uy = (b.y - a.y) / wide, scale = Math.hypot(ux, uy); if (Math.abs(a.u / (UNIT * scale) - 1) > .35) continue
+        const near = (x, y) => found.find(q => Math.hypot(q.x - x, q.y - y) < 60 * scale), c = near(b.x - uy * high, b.y + ux * high), d = near(a.x - uy * high, a.y + ux * high)
+        if (c && d && new Set([a, b, c, d]).size === 4) all.push({ marks: [a, b, c, d], n: a.n + b.n + c.n + d.n })
+    }
+    return all.sort((a, b) => b.n - a.n).slice(0, 12)
+}
+
+const nearest = (c, means) => { let best = 0, least = Infinity; means.forEach((k, i) => { const d = difference(c, k); if (d < least) { least = d; best = i } }); return best }
+/** The bytes, if they can be read. Four corner marks in their places are a card of ours, so without bytes it is damaged. */
+function readFrame(colour, marks, late) {
+    const place = projection(marks.map(p => [p.x, p.y])); if (!place) return { status: 'damaged' }
+    const spot = (x, y, reach) => { const s = [0, 0, 0]; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) colour(...place(x + a * reach, y + b * reach)).forEach((v, i) => { s[i] += v / 9 }); return s }
+    const key = KEY.x.map(x => spot(x, KEY.y, KEY.size * .2)); if (key.some((a, i) => key.some((b, j) => j < i && difference(a, b) < 25))) return { status: 'damaged' }
+    /** The mean colours of the first marks of a plan, each from five places near its middle. */
+    const look = ({ rows }, most) => {
+        const seen = []
+        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) { const s = [0, 0, 0]; for (const [a, b] of [[0, 0], [.1, 0], [-.1, 0], [0, .1], [0, -.1]]) { const c = colour(...place(...at(j + .5 + a, .5 + b))); s[0] += c[0] / 5; s[1] += c[1] / 5; s[2] += c[2] / 5 } seen.push(s) }
+        return seen
+    }
+    // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.
+    const tries = ALL.flatMap(d => SIZES.map(size => ({ d, p: plan(d, size) }))).filter(t => t.p.room), off = p => { const seen = look(p, 240); return seen.reduce((sum, c) => sum + difference(c, key[nearest(c, key)]), 0) / seen.length }
+    for (const t of tries) { if (late()) return { status: 'refused' }; t.off = off(t.p) }
+    for (const { d, p: { coded, size, ...p } } of tries.sort((a, b) => a.off - b.off)) {
+        if (late()) return { status: 'refused' }
+        const seen = look(p, 4 * coded); let means = key
+        for (let turn = 0; turn < 3; turn++) {                                  // the key first, and then what the marks themselves look like: small ones lose some of their colour
+            const values = seen.map(c => nearest(c, means)), got = unpack(Uint8Array.from({ length: coded }, (_, i) => values[4 * i] << 6 | values[4 * i + 1] << 4 | values[4 * i + 2] << 2 | values[4 * i + 3]))
+            if (got) return { status: 'ok', ...got, drawing: d.id, size }
+            const sums = means.map(() => [0, 0, 0, 0]); seen.forEach((c, i) => { const s = sums[values[i]]; c.forEach((v, j) => { s[j] += v }); s[3]++ }); means = sums.map((s, i) => s[3] ? s.slice(0, 3).map(v => v / s[3]) : means[i])
+        }
+    }
+    return { status: 'damaged' }
+}
+
+export function readCards(picture, { milliseconds = LIMITS.milliseconds } = {}) {
+    const end = performance.now() + milliseconds, late = () => performance.now() > end, colour = sampler(picture), seen = corners(picture, late)
+    if (!seen) return { found: [], status: 'refused' }
+    const found = [], used = new Set(), details = []; let status = 'none'
+    for (const { marks } of frames(seen)) {
+        if (found.length === LIMITS.cards) break
+        if (marks.some(m => used.has(m))) continue
+        const got = readFrame(colour, marks, late)
+        if (got.status === 'ok') { found.push(got.bytes); details.push(got); marks.forEach(m => used.add(m)) } else if (status !== 'refused') status = got.status
+    }
+    return { found, status: found.length ? 'ok' : status, details }
+}

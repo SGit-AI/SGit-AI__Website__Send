@@ -3,8 +3,8 @@
  * A kind is an object:
  *
  *   id, name   a short name for us, such as 'qr', and the words on the button of the sender
- *   shape      'wide' or 'square': which of the two cards it is drawn on, see card.mjs
- *   draw(ctx, bytes, box)    draws the bytes on a 2D canvas, inside box = { x, y, width, height }.
+ *   shape      'drawn': the drawing is the code, see drawn.mjs. 'plain': a code with no drawing, on the card of card.mjs
+ *   draw(ctx, bytes, box)    only for a plain one: draws the bytes on a 2D canvas, inside box = { x, y, width, height }.
  *                            It throws when the bytes do not fit. It may be async
  *   read(picture, { quick, brief }) gives a list of Uint8Arrays: every code of this kind that it can read, or an empty list.
  *                            It may be async. picture = { width, height, pixels(longest) }, and pixels(longest) gives
@@ -16,10 +16,11 @@
  * The bytes are those of the Send API's send-secret.js, for every kind. So the passphrase, the end date and the checksum work the same.
  * All the kinds are tried when a picture is opened. The first in the list is chosen when the sender chooses nothing.
  */
+import drawn from './drawn.mjs'
 import strip from './strip.mjs'
 import qr from './qr.mjs'
 
-export const KINDS = [strip, qr]
+export const KINDS = [drawn, strip, qr]
 
 /** The first of these that a kind reports is what we tell the person:
  *  made by a newer page, it took too long to look, several codes at once, there but not readable, and a code that is not ours.

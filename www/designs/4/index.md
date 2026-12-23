@@ -2,7 +2,7 @@
 
 > Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 
-*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -74,7 +74,7 @@ Files loaded with the page-
 
 **This page made no request with your words.** See it for yourself: open the network tab of your browser (F12), empty it, and type. The count stays at 0 until you give this page a picture. Then it loads our own scripts that look at pictures. Nothing that you type is stored.
 
-**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture does not go to a server of ours at all: it is locked inside the picture, and you send the picture yourself.
+**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture is locked inside the picture, and you send the picture yourself. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
 ## Did somebody send you a picture with a secret?
 

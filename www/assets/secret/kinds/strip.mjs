@@ -1,4 +1,5 @@
-/* kinds/strip.mjs: the colour strip of issue 166. It holds the raw bytes of a sealed secret.
+/* kinds/strip.mjs: the colour strip of issue 166. It holds the raw bytes of a sealed secret. Until v0.1.27 it stood below every drawing, and those pictures still
+ * open. Now it is a plain code, with no drawing, for whoever chooses that (issue 336).
  * ../strip.mjs is a copy of its work/166/strip.mjs, unchanged. SHA-256, checked by a test:
  * 4b1a2f98c87d4f9f5ab7acd65577c634469354a9c6d0477dd31d834ef174f65f */
 import { drawStrip, readStrip } from '../strip.mjs'
@@ -8,10 +9,11 @@ const MOST = 4                                           // strips to look for i
 const fail = code => { throw Object.assign(new Error('This strip was not read.'), { code }) }
 const CODES = { damaged: 'EDAMAGED', newer: 'ENEWER', refused: 'ESLOW' }
 
-/** At its final size, on whole pixels, as wide as the box allows. */
+/** At its final size, on whole pixels, with the largest cells that fit in the box. */
 function draw(ctx, bytes, box) {
-    const strip = drawStrip(bytes, { width: box.width })
-    if (strip.height > box.height) fail('ESIZE')
+    let strip
+    for (let aspect = 1.25; aspect <= 5; aspect += .25) { let s; try { s = drawStrip(bytes, { width: box.width, aspect }) } catch { continue } if (s.height <= box.height && !(strip?.cell >= s.cell)) strip = s }
+    if (!strip) fail('ESIZE')
     ctx.putImageData(new ImageData(strip.data, strip.width, strip.height), Math.round(box.x + (box.width - strip.width) / 2), Math.round(box.y + (box.height - strip.height) / 2))
 }
 
@@ -37,4 +39,4 @@ function cover({ data, width, height }, { left, top, right, bottom }) {
     for (let y = Math.max(0, Math.floor(top) - 2); y < Math.min(height, bottom + 2); y++) data.fill(255, (y * width + from) * 4, (y * width + to) * 4)
 }
 
-export default { id: 'strip', name: 'Colour strip', shape: 'wide', draw, read }
+export default { id: 'strip', name: 'Plain colour code', shape: 'plain', draw, read }

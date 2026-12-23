@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,7 +18,7 @@ A file
 
 A secret a password, a code, a short text
 
-To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/#get-a-key).
+To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/#get-a-key). You got one as a picture? Give it to this page, below.
 
 Without a key: Send a secret Use your own Google Drive
 
@@ -28,7 +28,7 @@ Without a key: Send a secret Use your own Google Drive
 Your secret
  0 of 1,500 bytes
 
-It becomes a picture, locked, and goes to no server. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
+It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
 
     Who can open it?
 
@@ -112,7 +112,7 @@ The Send server is set. You can change it in [Settings](/settings/).
 
 Lock and send
 
-**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. Every picture has a drawing, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/#share).
+**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/#share).
 
 **Prefer drawings?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
 
@@ -134,6 +134,6 @@ The link is built with the key, open or locked, after the `#`this browsernothing
 
 The link is drawn as a QR codethis browsernothing
 
-A secret has no upload at all: it is locked in the same way, and the locked bytes are in the picture. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is locked in the same way, and the locked bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. A picture that is not locked can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
 
 [Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that locks it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

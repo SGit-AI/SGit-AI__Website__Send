@@ -13,9 +13,12 @@ import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
+import { drawMessage, cardAlt } from './message-card.mjs'
+import { mountPicker } from './drawn/pick.mjs'
+import { toPng } from './drawn/png.mjs'
 import { whatIs, untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
-import { takeNote } from './pass-on.mjs'
+import { takeNote, leaveNote } from './pass-on.mjs'
 
 const LIMIT = 240                                       // bytes of UTF-8. The size to which both kinds of code were measured
 const WORD_COUNT = 6, DAY = 86400000
@@ -98,23 +101,11 @@ KINDS.forEach((k, i) => {
     label.append(input, ` ${k.name}`)
     $('kinds').append(label)
 })
-// The drawings load with the page, so that they are here when somebody turns off the internet to check us. The lake of art.mjs stays when they cannot be fetched.
-let artwork, loadingArt
+const NAMES = { drawn: 'a drawing', strip: 'plain colour code', qr: 'QR code' }
+/** Which drawing, and its colours. All of them came with the page, so they are here when somebody turns off the internet to check us. */
+const artwork = mountPicker($('art-picker'))
 function drawKind() {
-    const wide = kindNow().shape === 'wide'
-    say('kind-now', kindNow().name.toLowerCase().replace('qr', 'QR'))
-    show($('art-picker'), wide && !!artwork)
-    if (wide) loadArt()
-}
-function loadArt() {
-    if (artwork || loadingArt) return
-    loadingArt = import('./artwork.mjs').then(({ mountPicker }) => {
-        artwork = mountPicker($('art-picker'))
-        show($('art-picker'), kindNow().shape === 'wide')
-    }).catch(() => {
-        $('art-picker').replaceChildren()
-        loadingArt = null
-    })
+    say('kind-now', NAMES[kindNow().id] ?? kindNow().name); show($('art-picker'), kindNow().shape === 'drawn')
 }
 function drawTemplate() {
     say('secret-label', !template().id && job.field || template().field); say('template-hint', template().hint); show($('template-hint'), !!template().hint)
@@ -176,13 +167,14 @@ async function make(event) {
 async function drawPicture(sealed, locked) {
     const { endsAt } = inspect(sealed), kind = kindNow(), canvas = $('card')
     const until = untilLine(endsAt)
-    await drawCard(canvas, { artwork: kind.shape === 'wide' && artwork?.(), title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
-    const blob = await new Promise(ok => canvas.toBlob(ok, 'image/png'))
+    const drawn = kind.shape === 'drawn' && { bytes: sealed, opens: locked ? 'passphrase' : 'open', title: template().title, until, artwork: artwork() }
+    if (drawn) drawMessage(canvas, drawn); else await drawCard(canvas, { title: template().title, address: PAGE, until, locked, bytes: sealed, kind })
+    const blob = await toPng(canvas)
     let same = false
     try { const p = await loadPicture(blob), back = await readPicture(p); p.close(); same = back.length === sealed.length && back.every((b, i) => b === sealed[i]) } catch { /* not the same */ }
     if (!same) throw { code: 'ECHECK' }
 
-    canvas.setAttribute('aria-label', `The picture to send: ${template().title}. ${until}. It says how to open it, and has a ${kind.id === 'qr' ? 'QR code' : kind.name.toLowerCase()} at the bottom.`)
+    canvas.setAttribute('aria-label', drawn ? cardAlt(drawn) : `The picture to send: ${template().title}. ${until}. It says how to open it, and has a ${NAMES[kind.id] ?? kind.name} and no drawing.`)
     $('message').value = locked
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
         : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`
@@ -221,6 +213,7 @@ function savePicture() {
 const UNKNOWN = {
     ESERVER: 'It has a limit on how often it opens, and this page cannot count. Nothing was opened.',
     ECONTENT: 'It holds something that this page cannot show.',
+    ECARD: 'It holds an access key for sending files, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.',
 }
 /** What went wrong with a picture, and what to do next. */
 const PROBLEMS = {
@@ -230,6 +223,7 @@ const PROBLEMS = {
     EDAMAGED: ['There may be a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can lock something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
+    EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
     EMORE: ['There may be more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
@@ -273,7 +267,9 @@ async function take(files) {
     picture?.close()
     if (mine !== round) return
     if (code) return problem(code)
-    receive(bytes)
+    const { kind, sealed } = whatIs(bytes); if (kind !== 'access-key') return receive(bytes)
+    if (!leaveNote(toText(sealed), kind)) return problem('EACCESS')              // this page can talk to nobody and keeps nothing, so Settings asks what to do with it
+    say('open-status', 'This is an access key for sending files. It opens in Settings, because this page can talk to nobody. Going there'); location.href = '/settings/'
 }
 /** Text that was pasted or dropped outside a box: an old link or block of text, or nothing of ours. */
 function takeText(text) {
@@ -348,6 +344,7 @@ async function openIt(event) {
         say('ask-button', 'Try again')
         return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
     }
+    if (got?.template === 'access-key') error = { code: 'ECARD' }
     if (error) return refuse(error, noun)
     $('phrase').value = ''
     held = { text: got.text }
@@ -425,7 +422,6 @@ const note = takeNote()                                 // from /open/, and gone
 if (window.top !== window.self) show($('framed'), true)
 else {
     if (note && location.hash.length < 2) receive(note.sealed, note.noun); else arrive({ focus: false })
-    loadArt()
     show($('paste-button'), !!navigator.clipboard?.read)
     const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */

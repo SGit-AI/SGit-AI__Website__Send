@@ -1,16 +1,18 @@
 /* papers.mjs: two of three pictures that nobody can mix up: a public key, the private key of a test agent, and a secret from
- * /send/. The strip of strip.mjs holds the bytes, see carry.mjs. The words say what it is, and then the shape does:
+ * /send/. The words say what it is, and then the shape does:
  *
- *   public     upright and light, a lock that is open and smiles, the strip below. Give it to anybody
- *   private    on its side, with the stripes and the triangle of a warning, the strip above. Only for test agents
- *   secret     upright, a title and a drawing, the strip below. That one is in message-card.mjs, so that a key loads no drawings
+ *   public     upright and light, a lock that is open and smiles, and its body is the key (issue 336). Give it to anybody
+ *   private    on its side, with the stripes and the triangle of a warning, and a plain code: the strip of strip.mjs. Only for test agents, and no page makes it
+ *   secret     upright, a title and a drawing that is the message. That one is in message-card.mjs
  *
  * tools/agents.mjs draws these two for /test-agents/, and /keys/ draws in the browser of the person. */
+import { drawCard } from './drawn/engine.mjs'
+import { KEY_DRAWING } from './drawn/index.mjs'
 import { drawStrip } from './strip.mjs'
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', MONO = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace'
-const NIGHT = '#0A1F33', CREAM = '#F6F1E8', TEAL = '#0B7570', GLOW = '#5CD6C4', WARN = '#FFD21F', BLACK = '#111111'
-const UPRIGHT = [1080, 1350], SIDE = [1350, 1080], BOX = { x: 40, y: 760, width: 1000, height: 560 }
+const WARN = '#FFD21F', BLACK = '#111111'
+const SIDE = [1350, 1080]
 
 /** The strip with the largest cells that fit in the box, in the middle of it, on whole pixels. */
 function strip(ctx, bytes, box) {
@@ -36,26 +38,15 @@ function paper(canvas, [width, height], ground) {
     return { ctx, line }
 }
 
-/** name: whose it is, or '' for "a public key". test: it is the key of a test agent. */
-export function drawPublic(canvas, { bytes, name = '', print, test = false }) {
-    const { ctx, line } = paper(canvas, UPRIGHT, CREAM)
-    ctx.fillStyle = GLOW; ctx.beginPath(); ctx.arc(250, 285, 205, 0, 7); ctx.fill()
-    ctx.lineCap = 'round'; ctx.lineJoin = 'round'                               // the lock: its bar is open, and it smiles
-    ctx.strokeStyle = NIGHT; ctx.lineWidth = 34; ctx.beginPath(); ctx.moveTo(312, 262); ctx.lineTo(312, 172); ctx.arc(383, 172, 71, Math.PI, 0); ctx.lineTo(454, 205); ctx.stroke()
-    ctx.fillStyle = TEAL; ctx.beginPath(); ctx.roundRect(120, 250, 260, 205, 36); ctx.fill()
-    ctx.fillStyle = CREAM; for (const x of [200, 300]) { ctx.beginPath(); ctx.arc(x, 325, 15, 0, 7); ctx.fill() }
-    ctx.strokeStyle = CREAM; ctx.lineWidth = 14; ctx.beginPath(); ctx.arc(250, 350, 50, .25, Math.PI - .25); ctx.stroke()
-
-    line('send.sgit.ai', 520, 120, 500, 34, TEAL, 700)
-    line('PUBLIC KEY', 520, 225, 500, 92, NIGHT, 800)
-    line(name ? `of ${name}` : 'of one person', 520, 290, 500, 48, NIGHT, 700)
-    line('Give this to anybody.', 520, 370, 500, 48, TEAL, 700)
-    line('With it they lock something for', 520, 420, 500, 32, NIGHT); line('the owner of this key.', 520, 460, 500, 32, NIGHT)
-    line(test ? 'A test agent: everybody can open what is sent to it. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.', 60, 560, 960, 32, NIGHT, test ? 700 : 400)
-    line(print, 60, 625, 960, 38, NIGHT, 700, MONO)
-    line('Choose this picture at send.sgit.ai/contacts/', 60, 695, 960, 36, TEAL, 700)
-    strip(ctx, bytes, BOX)
-}
+/** What the card of a public key says. name: whose it is, or '' for "a public key". test: it is the key of a test agent. */
+const publicWords = ({ name, print, test }) => ({
+    title: name ? `Public key of ${name}` : 'A public key', who: test ? 'A test agent. Everybody can open what is sent to it.' : 'Give this to anybody. It locks something for its owner.', alarm: test,
+    how: 'Choose this picture at send.sgit.ai/contacts/', note: print, mono: true, until: test ? 'Give this to anybody. It locks, and it opens nothing. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.',
+})
+/** The body of the lock is the key itself: drawn/lock.mjs. */
+export const drawPublic = (canvas, { bytes, name = '', print, test = false }) => drawCard(canvas, { bytes, drawing: KEY_DRAWING, words: publicWords({ name, print, test }) })
+/** The same for somebody who cannot see it. */
+export const cardAlt = ({ name = '', print, test = false }) => { const w = publicWords({ name, print, test }); return `The picture of a public key: a light card with a drawing, ${KEY_DRAWING.alt}. It says: ${w.title}. ${w.who} ${KEY_DRAWING.says.join(' ')} ${w.how}. ${print}. ${w.until}` }
 
 export function drawPrivate(canvas, { bytes, name, print }) {
     const [W, H] = SIDE, { ctx, line } = paper(canvas, SIDE, WARN)

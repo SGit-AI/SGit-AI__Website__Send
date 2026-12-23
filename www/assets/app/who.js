@@ -1,4 +1,4 @@
-/* who.js: "Who can open it?" on /send/. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
+/* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
 import { $, $$, h, copy } from './ui.js'
 import { recipientFrom } from './lock.js'
@@ -10,6 +10,21 @@ const EASY = 'This is too easy to guess. Somebody who gets what you send can let
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
 export const compareLine = to => h('p', {}, 'Compare this: ', h('strong', { class: 'mono compare' }, to.compare))
+
+/** What the person has to know about who can open it, for the result of /send/ and of /keys/access-card/. how: what who.read() gave. thing: what they hand over. */
+export function whoLine(how, thing = 'link') {
+    if (how.opens === 'passphrase') return h('div', { class: 'sg-warn' },
+        h('p', {}, h('strong', {}, 'Now tell them the passphrase, another way.'), ` On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
+        how.made ? h('p', { class: 'words', translate: 'no' }, how.passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
+        h('p', {}, 'This page does not keep it.'))
+    if (how.opens === 'person' && testAgent(how.to.fingerprint)) return testWarning(how.to.fingerprint)
+    if (how.opens === 'person') return h('div', { class: 'sg-note' },
+        how.to.known && !how.to.compared && h('p', { class: 'not-compared' }, NOT_COMPARED),
+        h('p', {}, h('strong', {}, 'Only the owner of the key ', h('span', { class: 'mono' }, how.to.fingerprint), how.to.label ? ` (${how.to.label})` : '', ' can open it.'), ' Nobody else can, and we cannot. They open it in the browser that has their key.'),
+        compareLine(how.to))
+    if (thing !== 'link') return h('p', { class: 'sg-warn' }, h('strong', {}, `This ${thing} is the secret.`), ' Whoever has it can read it. Give it only to the right person.')
+    return h('p', {}, 'Whoever has this link can open it. Give it only to the right person.')
+}
 
 export function whoCanOpen({ send, onChange }) {
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
@@ -79,7 +94,7 @@ export function whoCanOpen({ send, onChange }) {
         waiting = inPicture(file).then(found => {
             if (mine !== latest) return
             if (found.kind === 'public-key') { box.value = found.text; return take('a picture') }
-            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : 'There is a secret in this picture, and not a key.')
+            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
         }, e => { if (mine === latest) say(box, said, 'error', unread(e, 'no key')) })
     })
 

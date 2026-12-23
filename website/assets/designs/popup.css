@@ -1,0 +1,70 @@
+/* popup.css: the pop-up of the designs, in a shadow root (popup.js). Its colours are the tokens of themes.css, so it follows Night and Day. */
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+dialog { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 16px; box-shadow: var(--sg-shadow); color: var(--sg-text); flex-direction: column; font: 400 1rem/1.5 system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; height: min(56rem, 100dvh - 32px); letter-spacing: normal; margin: auto; max-height: none; max-width: none; overflow: hidden; overscroll-behavior: contain; padding: 0; text-align: left; width: min(80rem, 100vw - 32px); }
+dialog[open] { display: flex; }
+dialog::backdrop { background: var(--sg-bg); opacity: .8; }
+h2, h3, p, ul { margin: 0; }
+h2, h3 { color: var(--sg-text-heading); font-size: 1.2rem; line-height: 1.3; }
+a { color: var(--sg-accent); }
+code { font-size: .9em; overflow-wrap: anywhere; }
+.top { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; gap: 12px; justify-content: space-between; padding: 10px 20px; }
+
+button, .tools a { align-items: center; background: none; border: 1px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text-heading); cursor: pointer; display: inline-flex; font: inherit; font-size: .95rem; font-weight: 600; justify-content: center; min-height: 44px; padding: 6px 14px; text-decoration: none; }
+button:hover, .tools a:hover { background: var(--sg-bg-surface); }
+:focus-visible { outline: 3px solid var(--sg-accent); outline-offset: 2px; }
+button.main { background: var(--sg-accent); border-color: var(--sg-accent); color: var(--sg-on-accent); min-width: 8rem; }
+button.main:hover { background: var(--sg-accent-hover); }
+button.main[aria-pressed="true"] { background: none; color: var(--sg-accent); }
+
+/* all of them */
+.all { overflow-y: auto; padding: 16px 20px 20px; }
+.all ul { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); list-style: none; padding: 14px 0 18px; }
+.all li button { align-content: start; align-items: center; border-color: var(--sg-border); border-radius: 14px; display: grid; font-weight: 400; gap: 4px 10px; grid-template-columns: 1fr auto; height: 100%; padding: 10px 10px 14px; text-align: left; width: 100%; }
+.all small, .who small { color: var(--sg-text-note); font-size: .85rem; grid-column: 1 / -1; }
+.all img { border: 1px solid var(--sg-border); border-radius: 8px; display: block; grid-column: 1 / -1; height: auto; margin-bottom: 6px; width: 100%; }
+.all b { font-size: 1.05rem; font-weight: 700; }
+.all i { background: var(--sg-accent); border-radius: 99px; color: var(--sg-on-accent); font-size: .8rem; font-style: normal; font-weight: 700; padding: 1px 10px; }
+.all span { color: var(--sg-text); grid-column: 1 / -1; }
+.all .used { border-color: var(--sg-accent); box-shadow: 0 0 0 1px var(--sg-accent); }
+.note { color: var(--sg-text-note); font-size: .9rem; }
+.note button { margin-left: 8px; }
+
+/* one of them, large */
+.one { display: flex; flex: 1; flex-direction: column; min-height: 0; }
+.tools { align-items: center; display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 20px; }
+.turn { align-items: center; display: flex; gap: 8px; margin-right: auto; }
+.who { line-height: 1.25; min-width: 9.5rem; text-align: center; } .who h3 { line-height: inherit; } .who small { display: block; }
+.step { font-size: 1.5rem; line-height: 1; min-width: 44px; padding: 0 0 4px; }
+.widths { display: flex; }
+.widths button { font-weight: 500; }
+.widths button:first-child { border-radius: 10px 0 0 10px; }
+.widths button:last-child { border-left: 0; border-radius: 0 10px 10px 0; }
+.widths button[aria-pressed="true"] { background: var(--sg-selected); font-weight: 700; }
+.said { padding: 0 20px 10px; }
+.said:empty { padding: 0; }
+.said button { font-size: .875rem; margin-left: 12px; min-height: 36px; padding: 2px 12px; }
+.stage { background: var(--sg-bg-secondary); border-top: 1px solid var(--sg-border); flex: 1; min-height: 0; overflow: hidden; position: relative; }
+.view { background: var(--sg-bg); border: 0; display: block; overflow: auto; position: absolute; transform-origin: 0 0; }
+.view img { display: block; height: auto; width: 100%; }
+.corner { display: none; }
+
+/* only the design */
+.bare .stage { border: 0; inset: 0; position: fixed; z-index: 1; }
+.bare .corner { background: var(--sg-bg); border-color: var(--sg-border); bottom: 10px; display: flex; font-size: .8rem; font-weight: 500; left: 10px; opacity: .85; padding: 0 12px; position: absolute; z-index: 2; }
+
+.bare .view { outline: none; }          /* it is the whole screen */
+@media (hover: none) { .corner::after { content: "×"; font-size: 1.1rem; margin-left: 8px; } }       /* a finger has no Escape */
+
+@media (min-width: 1000px) and (max-height: 48rem) { .all ul { grid-template-columns: repeat(auto-fit, minmax(max(11rem, 20% - 16px), 1fr)); } }       /* all of them on a low screen */
+@media (max-width: 699.9px) {
+    dialog { border: 0; border-radius: 0; height: 100dvh; width: 100vw; }
+    .top { padding: 6px 12px; } .all { padding: 12px; }
+    .all ul { gap: 10px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); padding: 10px 0 12px; } .all li button { padding: 6px 6px 10px; } .all b { font-size: 1rem; } .all span { font-size: .85rem; line-height: 1.35; }
+    .tools { gap: 6px; padding: 8px 12px; }
+    .tools button, .tools a { font-size: .875rem; padding: 4px 10px; }
+    .tools .main { flex: 1; }
+    .turn { flex: 1 0 100%; order: -1; } .who { flex: 1; }
+    .tools .step { font-size: 1.5rem; padding: 0 0 4px; }
+    .said { font-size: .9rem; padding: 0 12px 8px; } .said button { margin: 4px 0 0; }
+}

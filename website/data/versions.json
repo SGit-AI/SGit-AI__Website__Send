@@ -1,6 +1,34 @@
 {
   "versions": [
     {
+      "version": "v0.1.32",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "the designs of the home page in a pop-up, to show and to pick, and three new ones",
+      "notes": "Dinis: \"instead you click to go to a page that shows the design should show as a pop-up kind of, and I should be able to pick them so that I can show them\" (issue 339). A button Designs stands beside Theme on every page that has that menu. It opens all eight designs over the page. A press shows one large, and the arrow keys go to the next, at the width of a computer or of a phone. Full screen leaves only the design, with its name in a corner, and Escape comes back. Use this one makes a design your home page, in this browser: our home page opens in it until you choose another one or go back to the usual one. Your browser keeps one short entry for that, sgit.send.ui.design, and nothing for the usual design. Who picked nothing sees the page as before, and so do search engines. Three designs are new, and each is a proposal by Claude (issue 347): in The whale you dive along one long whale made of marks, Psst says it in huge words that get quieter, and The jumper is one page of knitting. Their patterns hold nothing, but for one in each: the fish, the word Huh and the mitten are the made-up letter of the home page, locked. On the home page and on the pages of words the large design is the live page. On the pages for your files, secrets and keys it is a picture of the first screen, because we did not loosen the rule that no other page opens in them. Its own page is one press away. The addresses /designs/2/ to /designs/8/ stay, to send to somebody, and /designs/ works without JavaScript as before."
+    },
+    {
+      "version": "v0.1.31",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "an access key as a picture, and a home page with the new pictures",
+      "notes": "Dinis: \"what about if I need to give the user an image with the access key inside\" (issue 343). On Give somebody an access key you paste the key, say who it is for, and get a picture: a large key on a ticket, and its marks are the locked data. It is always locked, with a passphrase or for one person. There is no way to make one that everybody can open. The other person gives the picture to Send, Open, Settings or the page for secrets, and types the words. Then the page asks if this browser should keep the key, and only after yes does it ask the server if the key works. On Send a file that was chosen before is still there. If there is another key already, both are named by their last letters, and the person chooses. A picture cannot change the server that a browser uses: a key for another server is refused. The end date ends the picture, and not the key: whoever made it ends the key on the server. The first picture of the home page still showed the old idea, a card with a code below. Now there are two real pictures: save one, and open it with the words beside it. The three cards with other brands, the picture for a chat and the small drawings of the use cases are new too. Our words about who keeps the locked data are exact now: we get nothing of a secret in a picture, and the chat that carries it keeps it locked. A file on Send is kept by SG/Send, locked, until it ends. The two programs for test agents stop after a few seconds with a picture that was made to keep them busy. That was found by our own security agent."
+    },
+    {
+      "version": "v0.1.29",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "the drawing is the message: no block of code below it any more",
+      "notes": "Dinis: \"the point of the image is to contain the encrypted data\" (issue 336). Until now a picture had a drawing, and below it a block with the locked data. Now the drawing is the data: the ring of Saturn, or the wings of a butterfly, is made of small marks in four colours, and each mark is two bits of the locked secret. The picture itself says which colour means what, where to start and which way to go. That is so on /send/, on /secret/ and for the picture of a public key, where the body of an open lock is the key. There are two drawings to choose from, each in three sets of colours. The other four drawings carry no data yet, so they are not offered for now. Whoever wants a code with no drawing still finds a plain colour code and a QR code on /secret/. The file is smaller than before: under 300 KB with the longest text. We made copies as a chat does, down to 640 pixels and with JPEG quality 70, and all of them were read, in Chromium only. No real chat was tried. Every picture from before still opens. The two programs for test agents read the new pictures too. The drawing of Saturn is from ChatGPT, the ring that is a message is from Claude on account B (issue 300), and the butterfly is after the one of ChatGPT."
+    },
+    {
+      "version": "v0.1.28",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "ready for a free file: one small file, with an access key that the site itself holds",
+      "notes": "Dinis: \"we can keep this simple now. We can have one access token\" (issue 279). Whoever has no access key will be able to send one file under 4 MB, for one day, on /send/. The site holds one key for that, and all visitors share it. The server counts its uses, and we set the number there. In this version the key is not there yet, so the feature is off and you see nothing new. It is switched on in one small file of data, and then the pages that say what you need for sending change with it. A key of your own always comes first. A vault still needs one, and so do several files together and a longer life. When the free files are used up, the page says so in plain words, keeps the file that you chose, and says what you can do. The free key is not kept in your browser, and it is in no link and no message."
+    },
+    {
       "version": "v0.1.27",
       "date": "2026-12-23",
       "kind": "feature",

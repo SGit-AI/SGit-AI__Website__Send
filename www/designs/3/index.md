@@ -1,8 +1,8 @@
 # Design 3, By post
 
-> The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of five designs.
+> The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of the designs that you can choose from.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -33,7 +33,7 @@ Choose a picture
 
 ### 1 Secrets
 
-Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
+Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the locked secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
 [Share a secret](/secret/#share) Free, with no access key.
 

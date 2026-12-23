@@ -76,6 +76,14 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [], 'use-cases/send-a-password': [], 'use-cases/for-one-person': [], 'use-cases/ask-for-a-secret': [], 'use-cases/between-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
     })
+    test('the pop-up of the designs (issue 339): the home page can show its own designs and no other page, and a page for files, secrets or keys shows none', async () => {
+        const v = await visitor(), { page } = v, frames = p => page.evaluate(async p => { window.violations = []; const f = document.createElement('iframe'); f.src = p; document.body.append(f); await new Promise(ok => { f.onload = ok; setTimeout(ok, 3000) }); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length ? 'refused' : 'shown' }, p)
+        for (const p of ALL.filter(p => p)) { const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /frame-src/, p) }
+        await page.goto(SITE + '/'); for (const p of ['/index.html', '/designs/2/', '/designs/5/', '/designs/8/']) assert.equal(await frames(p), 'shown', p); for (const p of ['/', '/designs/', '/learn/', '/send/', '/keys/', FAR + '/']) assert.equal(await frames(p), 'refused', p); assert.equal(v.stranger, 0)
+        await page.goto(SITE + '/send/'); assert.equal(await frames('/designs/2/'), 'refused')
+        for (const [p, what] of [['/', 'iframe'], ['/designs/4/', 'iframe'], ['/designs/7/', 'iframe'], ['/send/', '.view img'], ['/keys/', '.view img']]) { await page.goto(SITE + p); await page.locator('[data-designs]').click(); await page.locator('dialog li button').nth(2).click(); await page.locator('dialog ' + what).waitFor(); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => window.violations), undefined, p) }
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy|frame/i.test(f)), [])
+    })
 })
 
 describe('where the code comes from', { concurrency: 3 }, () => {

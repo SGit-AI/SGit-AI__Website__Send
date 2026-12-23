@@ -17,7 +17,7 @@ const LOOK = 'look: product\n', CSS = '<link rel="stylesheet" href="/assets/use-
 const small = (c) => SMALL[c.id]('').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');        // the words are beside it
 const BETA = '<p class="beta">Beta: no outside security review yet.</p>', NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>';
 
-/** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret goes to no server. */
+/** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
 const PRODUCTS = {
   secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
@@ -43,7 +43,7 @@ const EXTRA = {
 </div></div></section>`,
 };
 /** picture: 'card' for the one of /secret/, 'message' for the one of /send/, and answer: { picture, message } from the other person. */
-const PIC = { card: [picture, 'A drawing: the picture, with evening hills, the words A secret for you, and coloured squares.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn, the words An encrypted message for one person, and coloured squares.'] };
+const PIC = { card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/\n/g, '<br>');
@@ -76,9 +76,9 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 `.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
 function index() {
-  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : 'With an access key'}</i></a></li>`;
+  const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : c.free_key ? '{{free:Free, for {life}||With an access key}}' : 'With an access key'}</i></a></li>`;
   return `---\ntitle: Use cases\ndescription: What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.\n${LOOK}head: ${CSS}\n---\n${DEFS}
-<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.</p></div>
+<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. {{free:For a vault, for several files together, and for an agent that sends you need <a href="/use/pricing/#get-a-key">an access key</a>. One small file is free, while there are free ones left. Everything else is free too.||To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.}}</p></div>
 ${groups.map((g) => `<div class="u-group"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
 }
 

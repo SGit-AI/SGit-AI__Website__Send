@@ -21,6 +21,7 @@ from pathlib import Path
 ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
+import free
 import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
@@ -52,6 +53,7 @@ RE_HEADING = re.compile(r'^(#{1,6})\s+(.+?)\s*(?:\{#([\w-]+)\})?\s*$')
 RE_FENCE   = re.compile(r'^(`{3,})\s*(\w+)?\s*$')
 RE_LIST    = re.compile(r'^(\s*)([-*]|\d+[.)])\s+(.*)$')
 RE_TABLE_SEP = re.compile(r'^\s*\|?\s*:?-{2,}:?\s*(\|\s*:?-{2,}:?\s*)*\|?\s*$')
+PART       = r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$'
 RE_SHOT    = re.compile(r'^!shot\s+(\S+)\s*\|\s*(\S*)\s*\|\s*(.*?)\s*(?:\|\s*(\w+))?\s*$')
 
 
@@ -186,11 +188,16 @@ def html_to_md(fragment):
 
 class Site:
 
-    def __init__(self, root=ROOT):
+    def __init__(self, root=ROOT, free_key=None):
         self.root    = root
+        self.free    = free.checked(free_key) if free_key else free.read(root)        # free_key: other data, for a test
         self.cfg     = json.loads((root / 'website' / 'site.json').read_text(encoding='utf-8'))
         self.version = json.loads((root / 'tools' / 'version.json').read_text(encoding='utf-8'))
         self.pages   = []
+
+    def words(self, file):
+        """The text of a file of ours, as it is while there is a free access key, or while there is none (free.py)."""
+        return free.words(file.read_text(encoding='utf-8'), self.free)
 
     # --- discovery
 
@@ -198,7 +205,7 @@ class Site:
         self.pages = []
         for p in sorted((self.root / 'website' / 'pages').rglob('*')):
             if p.suffix not in ('.md', '.html') or p.name.startswith('_'): continue
-            raw = p.read_text(encoding='utf-8')
+            raw = self.words(p)
             meta, body = parse_front_matter(raw)
             rel = p.relative_to(self.root / 'website' / 'pages').with_suffix('')
             if rel.name == 'index':
@@ -227,15 +234,16 @@ class Site:
         def put(m):
             more = dict(x.split('=') for x in m.group(2).split())
             f = next(f for f in ((self.root / 'website' / 'parts' / (m.group(1) + end)) for end in ('.html', '.md')) if f.exists())
-            text = f.read_text(encoding='utf-8').strip('\n')
+            text = self.words(f).strip('\n')
             if twin and f.suffix == '.md': return hold(text)
             if twin and 'text' in more: return hold(self.guide(more['text'], self.parts(body)))
             if f.suffix == '.md': text = md_to_html(text)[0]
+            text = re.sub(PART, put, text, flags=re.M)              # a part can have a part in it
             for n in range(5, 0, -1) if more.get('level') == '2' else (): text = re.sub(rf'(</?h){n}\b', rf'\g<1>{n + 1}', text)
             return text
         held = []
         def hold(text): held.append(text.strip()); return f'<p>@@part {len(held) - 1}@@</p>'
-        body = re.sub(r'^<!-- part: ([\w-]+)((?: \w+=[\w-]+)*) -->$', put, body, flags=re.M)
+        body = re.sub(PART, put, body, flags=re.M)
         return re.sub(r'@@part (\d+)@@', lambda m: held[int(m.group(1))], html_to_md(body)) if twin else body
 
     def render_body(self, page):
@@ -244,6 +252,7 @@ class Site:
             if page['meta'].get('agents'): return self.agents_page(page), []
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
+            if '<!-- designs -->' in page['body']: self.designs_page(page)
             return bounty.put(page['body']).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
@@ -287,6 +296,26 @@ class Site:
         page['files'] = {'assets/app/people-to-add.js': '/* Made by tools/sitekit.py from website/data/people.json and agents.json: who /contacts/ offers. Public keys only. */\n'
             f"export const PEOPLE = {json.dumps(people.shown(read('people.json')), indent=1, ensure_ascii=False)}\nexport const TESTS = {json.dumps(tests, indent=1, ensure_ascii=False)}\n"}
 
+    def designs(self):
+        """website/data/designs.json: the designs of the home page. One entry there is one design, everywhere."""
+        data = json.loads((self.root / 'website' / 'data' / 'designs.json').read_text(encoding='utf-8'))
+        for d in data['tabs'][0]['designs']: d['made'] = ', '.join(x for x in ('New, a proposal' if d.get('new') else '', f'by {d["by"]}' if d.get('by') else '') if x)
+        return data, data['tabs'][0]['designs']
+
+    def designs_page(self, page):
+        """The list on /designs/, which works without JavaScript, and the same list as a module for the pop-up (assets/designs/popup.js)."""
+        e, (data, all_of_them) = html.escape, self.designs()
+        made = lambda d: f'<small>{e(d["made"])}</small>' if d['made'] else ''
+        page['body'] = page['body'].replace('<!-- designs -->', '<ol class="designs">\n' + '\n'.join(
+            f'<li><a href="{e(d["href"])}" data-design="{d["n"]}" data-designs="{d["n"]}"><img src="/assets/designs/{d["n"]}.webp" width="800" height="500" alt="{e(d["alt"])}"><b>{d["n"]}. {e(d["name"])}</b></a>{made(d)}<p>{e(d["line"])}</p></li>' for d in all_of_them) + '\n</ol>')
+        page['files'] = {'assets/designs/list.js': '/* Made by tools/sitekit.py from website/data/designs.json: what the pop-up of the designs shows. */\n'
+            f"export const KEY = {json.dumps(data['key'])}\nexport const TABS = {json.dumps(data['tabs'], indent=1, ensure_ascii=False)}\n"}
+
+    def designs_script(self, page):
+        """assets/designs.js, in the head of every page that offers the designs. A strict page does not: it reads and stores no choice."""
+        data, all_of_them = self.designs()
+        return '' if page['meta'].get('strict') == 'yes' else f'<script src="/assets/designs.js" data-key="{html.escape(data["key"])}" data-others="{" ".join(str(d["n"]) for d in all_of_them if d["href"] != "/")}"></script>\n'
+
     def agents_page(self, page):
         """/test-agents/, all of it from website/data/agents.json: the cards, the prompt with the program in it, the keys as raw files,
         and the names and fingerprints for the pages that warn. The private keys are published on purpose, see tools/agents.mjs."""
@@ -321,7 +350,7 @@ class Site:
     def reality_md(self):
         f = self.root / 'website' / 'data' / 'features.json'
         if not f.exists(): return '*No features file.*'
-        data = json.loads(f.read_text(encoding='utf-8'))
+        data = json.loads(self.words(f))
         out = [f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
                "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
         for section in data['sections']:
@@ -379,8 +408,9 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
-                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small><a class="sl" href="/designs/"><b>Choose a design</b></a></div></div>')
-        if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it
+                 f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div></div>')
+        theme = '<div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div>' + theme
+        if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
         return ''.join(items) + theme
 
     def foot_html(self):
@@ -404,7 +434,10 @@ class Site:
         `strict: yes`     scripts from this site and from the pinned release; the page can make no request with fetch.
         `policy: [...]`   an app page. With `server` in the list it loads the API and talks to the Send server that is chosen
                           in Settings. That can be any https address, so this policy has to allow all of them, and
-                          assets/policy.js adds a second one that names the server of this browser and the release it runs."""
+                          assets/policy.js adds a second one that names the server of this browser and the release it runs.
+        `fonts: yes`      letters from this site, for a design that has its own.
+        `frames: designs` the home page and the other designs of it: the pop-up shows a design live, in a frame, and only those
+                          pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
         if not strict and hosts is None: return ''
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
@@ -421,7 +454,8 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + [
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+                ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
@@ -474,7 +508,7 @@ class Site:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc)}
-<script src="/assets/theme.js"></script>
+{self.designs_script(page)}<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
@@ -510,9 +544,9 @@ class Site:
 
     def designs_bar(self, here):
         """The slim bar that leads from one design of the home page to the next."""
-        names = json.loads((self.root / 'website/data/designs.json').read_text(encoding='utf-8'))['designs']
-        links = ''.join(f'<a href="{html.escape(d["href"])}"{" aria-current=" + chr(34) + "page" + chr(34) if str(d["n"]) == here else ""} title="{html.escape(d["name"])}">{d["n"]}<span> {html.escape(d["name"])}</span></a>' for d in names)
-        return f'<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b>{links}<a href="/designs/">Compare</a><a class="ver" href="/versions/" data-version="{html.escape(self.version["version"])}">{html.escape(self.version["version"])}</a></nav>'
+        names = self.designs()[1]
+        links = ''.join(f'<a href="{html.escape(d["href"])}" data-design="{d["n"]}"{" aria-current=" + chr(34) + "page" + chr(34) if str(d["n"]) == here else ""} title="{html.escape(d["name"])}">{d["n"]}<span> {html.escape(d["name"])}</span></a>' for d in names)
+        return f'<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b>{links}<a href="/designs/" data-designs>See all</a><a class="ver" href="/versions/" data-version="{html.escape(self.version["version"])}">{html.escape(self.version["version"])}</a></nav>'
 
     def twin_text(self, page, body_html):
         c, v = self.cfg, self.version
@@ -570,6 +604,7 @@ class Site:
         if out.exists(): shutil.rmtree(out)
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
+        (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
         static = self.root / 'website' / 'static'
         if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
         full = []

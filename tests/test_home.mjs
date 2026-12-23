@@ -15,13 +15,13 @@ import path from 'node:path'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
-const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json')
+const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
 const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 const skip = part => !!process.env.PART && process.env.PART !== part
 let server, origin, browser, patient, ours
@@ -90,15 +90,20 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
         const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
-        const same = await page.evaluate(async () => { const { paintArtwork } = await import('/assets/secret/artwork.mjs'); return [...document.querySelectorAll('[data-art]')].map((c, i) => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; paintArtwork(d.getContext('2d'), { x: 0, y: 0, width: d.width, height: d.height }, i); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
+        const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
         const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, 'main', shot); await answered(page); assert.doesNotMatch(await page.innerText('#picture'), /one of our pictures, with/); await quiet(v)
+    })
+    test('the pictures at the top are real: each one opens on /secret/ with the words beside it, and both are light', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); const words = await page.innerText('.h-hand__say b'), files = await page.locator('.h-hand img').evaluateAll(a => a.map(i => i.getAttribute('src'))); assert.equal(files.length, 2); assert.match(await page.getAttribute('.h-hand', 'aria-label'), new RegExp(`message[\\s\\S]*${words}`)); let size = 0
+        for (const f of files) { const buffer = await readFile(path.join(WWW, f)); size += buffer.length; await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'x.webp', mimeType: 'image/webp', buffer }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.fill('#phrase', words); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.textContent('#read-text'), /^Hello Maren,\nThe door code is 4071\./) }
+        assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 60000)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
         assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), /you need an access key/)
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)
         await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
@@ -108,7 +113,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.evaluate(() => { document.body.style.letterSpacing = '.06em' })
         const shifted = await at('#got a'); assert.ok(shifted.width > open.width && shifted.y + shifted.height < 844, 'with wide letters: ' + JSON.stringify(shifted)); await page.reload()
         await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
-        assert.match(await page.innerText('.h-hero .h-note'), /^To send a file you need an access key\. Request a key by email\. We make each one by hand\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
+        assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file [^.]*\. For more, request a key by email\./ : /^To send a file you need an access key\. Request a key by email\. We make each one by hand\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
     })
     test('the steps fill their row, three of them on the home page and four on the pages for groups', async () => {
         const { page } = await visitor({ viewport: { width: 1280, height: 800 } }); for (const [p, n] of [['/', 3], ['/for/ai-agents/', 4]]) { await page.goto(origin + p); const [count, gap, rows] = await page.evaluate(() => { const l = document.querySelector('.h-steps'), all = [...l.children]; return [all.length, l.getBoundingClientRect().right - all.at(-1).getBoundingClientRect().right, new Set(all.map(x => x.getBoundingClientRect().top)).size] }); assert.deepEqual([count, rows], [n, 1], p); assert.ok(Math.abs(gap) < 2, `${p} ${gap}`) }
@@ -118,7 +123,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             await page.setViewportSize({ width, height: 844 }); await page.goto(origin + '/use/pricing/'); await page.evaluate(css => { document.body.style.cssText = css }, letters)
             const get = await page.locator('main a[href^="mailto:"]').boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
         }
-        const text = await page.innerText('main'); assert.match(text, /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
+        const text = await page.innerText('main'); assert.match(text, FREE ? /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending one small file is free,[\s\S]*For more you need an access key:[^\n]*\s+How to get an access key/ : /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
         const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Plans'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
     })
     test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
@@ -169,10 +174,10 @@ describe('home: what you give to the home page, and where it sends you', { concu
         // Complete and exact, or written on its day: these keep their words. Of the test agents the private keys are public, so their warning stays. "Write to nobody outside" is a rule for whoever works on the site, on /admin/join/.
         const own = /^(articles|versions|about|learn\/security|test-agents)\//, old = /\btrials?\b|made-up secrets only|nothing confidential|not (yet )?built|by invitation|(?<!write to )nobody outside/i, beta = 'Beta: no outside security review yet.'
         const plain = t => t.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), words = async f => { const t = await readFile(path.join(WWW, f), 'utf8'); return plain(t) + [...t.matchAll(/\s(?:content|alt|title|aria-label|placeholder)="([^"]*)"/g)].map(m => ' ' + m[1]).join('') }
-        // The one answer on the home page that says it in full, word for word, and nowhere else.
+        // The one answer on the home page that says it in full, word for word, and nowhere else but in the designs that tell all of the home page.
         const answer = /Can I use it for confidential files today\?\s*It is a beta, and nobody outside the project has reviewed its security yet\. You decide what you send\. How it works is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
-            let t = await words(f); if (/^index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            let t = await words(f); if (/^(designs\/[678]\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
@@ -292,23 +297,23 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
     })
 })
 
-describe('designs: five home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
+describe('designs: the home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
     const MUST = ['/secret/#share', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
-    for (const n of [2, 3, 4, 5]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
+    for (const n of [2, 3, 4, 5, 6, 7, 8]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
         const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
         for (const width of [320, 390, 768, 1280]) {
-            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector('#choose', { state: 'attached' })
+            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector(n < 6 ? '#choose' : 'canvas', { state: 'attached' })
             for (const css of ['', 'font-family: "DejaVu Sans"']) { await page.evaluate(c => { document.body.style.cssText = c }, css); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${width} ${css}`) }
             await page.evaluate(() => { document.body.style.cssText = '' }); if (width === 390 || width === 1280) await check(page, `design-${n}-${colorScheme}-${width}`)
         }
         const links = await page.$$eval('a', a => a.map(x => x.getAttribute('href'))); for (const m of MUST) assert.ok(links.includes(m), `${n}: ${m}`); assert.equal(await page.locator('h1').count(), 1)
         const said = await page.evaluate(() => document.body.textContent); assert.match(said, /Beta: no outside security review yet\./); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
-        await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); assert.ok(await page.isVisible('#picture'))
+        assert.equal(said.match(/Beta: no outside security review yet\./g).length, 1); if (n < 6) await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); if (n < 6) await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); if (n < 6) assert.ok(await page.isVisible('#picture'))
         assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
     })
     test('the page that compares them, and the way there from the menu', async () => {
-        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', '/designs/2/', '/designs/3/', '/designs/4/', '/designs/5/'])
-        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 640)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); await page.locator('.ni-theme').hover(); await page.click('.ni-theme a[href="/designs/"]'); await page.waitForURL('**/designs/')
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 3)
+        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })
 })

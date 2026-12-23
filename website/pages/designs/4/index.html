@@ -4,6 +4,7 @@ description: Type made-up words and see, live, what a server would get: AES-256-
 design: 4
 index: no
 policy: []
+frames: designs
 api: yes
 ---
 <header class="w-top"><a class="w-brand" href="/designs/4/">send.sgit.ai</a>
@@ -16,7 +17,7 @@ api: yes
 <ul class="w-ways" aria-label="What do you want to do?">
 <li class="w-first"><a href="/secret/#share" data-key="s" aria-keyshortcuts="s"><b>Share a secret</b><span>Free, no access key</span><kbd aria-hidden="true">S</kbd></a></li>
 <li><a href="/open/" data-key="o" aria-keyshortcuts="o"><b>Open what I got</b><span>Free, no account</span><kbd aria-hidden="true">O</kbd></a></li>
-<li><a href="/send/" data-key="f" aria-keyshortcuts="f"><b>Send a file</b><span>With an access key<i>. Under 4 MB</i></span><kbd aria-hidden="true">F</kbd></a></li>
+<li><a href="/send/" data-key="f" aria-keyshortcuts="f"><b>Send a file</b><span>{{free:One is free, for {life}<i>. Under {size}</i>||With an access key<i>. Under 4 MB</i>}}</span><kbd aria-hidden="true">F</kbd></a></li>
 </ul>
 </section>
 
@@ -50,7 +51,7 @@ api: yes
 <dl><div><dt>Requests since this page loaded</dt><dd id="w-n-later">-</dd></div><div><dt>Files loaded with the page</dt><dd id="w-n-loaded">-</dd></div></dl>
 <p><b>This page made no request with your words.</b> See it for yourself: open the network tab of your browser (F12), empty it, and type. The count stays at 0 until you give this page a picture. Then it loads our own scripts that look at pictures. Nothing that you type is stored.</p>
 </div>
-<p class="w-honest"><b>This is a demonstration,</b> with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>. A secret as a picture does not go to a server of ours at all: it is locked inside the picture, and you send the picture yourself.</p>
+<p class="w-honest"><b>This is a demonstration,</b> with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>. A secret as a picture is locked inside the picture, and you send the picture yourself. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.</p>
 </section>
 
 <section class="w-got" id="got" aria-labelledby="w-got-h"><div><h2 id="w-got-h">Did somebody send you a picture with a secret?</h2><p>Drop it on this page, paste it, or choose it. Your browser looks at it, and nothing is sent. You got a link? <a href="/open/">Open what I got</a>.</p></div>
@@ -80,7 +81,7 @@ api: yes
 <li>A secret as a picture: up to 240 bytes with a drawing on it, and up to 1,500 on the page that sends.</li>
 <li>End date: 1, 7 or 30 days, or none.</li>
 <li>Downloads of a file: once, five times, or as often as they like.</li>
-<li>Access key: to send a file, or to write to a vault. We make each one by hand.</li></ul>
+<li>Access key: {{free:to send more than one free file, or to write to a vault.||to send a file, or to write to a vault.}} We make each one by hand.</li></ul>
 <p>If it is not on <a href="/about/reality/">the public list of what exists</a>, it does not exist.</p></section>
 
 <section id="policy"><h2>Check this page</h2>

@@ -99,6 +99,7 @@ async function visitor(g, options = {}) {
     const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...options }), v = { context, sent: [], faults: [] }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())}`))
     context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) }) })
+    await context.route('**/assets/app/free.js', r => r.fulfill({ contentType: 'text/javascript', body: 'export const FREE = null' }))      // Google is tried here with no access key at all; the free one has test_free.mjs
     await context.route(`${pin.host}/**`, async route => {
         const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
         return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })

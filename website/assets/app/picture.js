@@ -21,7 +21,7 @@ const UNSURE = {
     EBROKEN: 'This picture is not complete, so we could not look for a secret in it.',
 }
 
-/** { ours: true, kind, forOne } for a secret, { ours: true, kind, key } for a public key, { ours: true, kind } for a private one,
+/** { ours: true, kind, forOne } for a secret, { ours: true, kind, key } for a public key, { ours: true, kind, sealed } for a locked access key, { ours: true, kind } for a private one,
  *  or { ours: false, text } with a sentence for the person. It never throws. */
 export async function look(file) {
     try {
@@ -37,11 +37,11 @@ export async function glance(file) {
     } catch { return null }
 }
 /** All that these two take from the reader. The low half of the first byte of a secret says how it opens, and 3 is for one person. */
-const kindOf = ({ kind, text, bytes }) => kind === 'public-key' ? { kind, key: text } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
+const kindOf = ({ kind, text, bytes, sealed }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' ? { kind, sealed } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3 }
 /** Why nothing was read, for the person. nothing: what we looked for. */
 export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 
-/** What is in one of our pictures: { bytes, kind, text }, see ../secret/carry.mjs. It throws an error with a code when there is nothing. */
+/** What is in one of our pictures: { bytes, kind, text or sealed }, see ../secret/carry.mjs. It throws an error with a code when there is nothing. */
 export async function inPicture(file, { brief = false } = {}) {
     const [{ loadPicture }, { readPicture }, { whatIs }] = await Promise.all([import('../secret/picture.mjs'), import('../secret/kinds/index.mjs'), import('../secret/carry.mjs')])
     const picture = await loadPicture(file, brief ? { longest: 1600 } : {})
@@ -49,9 +49,10 @@ export async function inPicture(file, { brief = false } = {}) {
 }
 
 /** What to say about one of our pictures, and the main button for it: [text, action]. */
-export const about = (found, ours = OURS) => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : [ours, found.forOne ? TO_OPEN : TO_SECRET]
+export const about = (found, ours = OURS) => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : found.kind === 'access-key' ? [ACCESS, TO_SETTINGS] : [ours, found.forOne ? TO_OPEN : TO_SECRET]
 const PUBLIC = 'This is the picture of a public key. With it you can lock something for its owner. Give it once more to the page of your contacts: this page did not keep it.'
 const PRIVATE = 'This is the picture of a PRIVATE key. We did not keep it. If it is the key of a test agent, it belongs with the prompt on the page of the test agents. Any other private key is only for its owner: show it to nobody.'
+const ACCESS = 'This is an access key for sending files, locked in a picture. Settings opens it, and asks before it keeps anything. Give it the picture once more there: this page did not keep it.', TO_SETTINGS = ['Go to Settings', () => { location.href = '/settings/' }]
 const TO_CONTACTS = ['Go to your contacts', () => { location.href = '/contacts/' }], TO_AGENTS = ['Go to the test agents', () => { location.href = '/test-agents/' }], TO_OPEN = ['Go to the page that opens it', () => { location.href = '/open/' }]
 const OURS = 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.'
 const TO_SECRET = ['Go to the page that opens it', () => { location.href = '/secret/#again' }]

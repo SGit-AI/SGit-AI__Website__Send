@@ -12,6 +12,7 @@ import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin } from './browser.mjs'
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
+const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
 let html, store
 before(async () => {
     await start(); html = await readFile(path.join(WWW, 'learn/problems/index.html'), 'utf8')
@@ -97,8 +98,8 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     })
     test('an access key that is missing or wrong, and a file that is too large', async () => {
         const v = await visitor(), { page } = v, wrong = 'The access key is missing or wrong. Put the right one in Settings. EAUTH', off = async words => { assert.ok(await page.isDisabled('#go')); await told(page, '#goes', words, 'access-key', false); assert.equal(await page.getAttribute('#goes a', 'href'), '/settings/'); assert.equal(await page.getAttribute('#go', 'aria-describedby'), 'goes') }
-        await toSend(page); await told(page, '#token-notice', 'To send a file through our server you need an access key', 'access-key', false); await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await off('To send a file you need an access key.')
-        await page.check('input[name=what][value=secret]'); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^It goes to no server/); await page.check('input[name=what][value=file]')
+        await toSend(page); await told(page, '#token-notice', FREE ? 'For a vault, for several files together, or on another server, you need an access key of your own' : 'To send a file through our server you need an access key', 'access-key', false); await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await off('To send a file you need an access key.')
+        await page.check('input[name=what][value=secret]'); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. Whoever has the picture can read it, the chat/); await page.check('input[name=what][value=file]')
         // The key is put in, in another tab: the file is still here, and the button works.
         const other = await v.context.newPage(); await setKey(other, api.token); await other.close(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /plan\.txt/)
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
@@ -132,7 +133,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await page.fill('#custom', api.base); await page.click('#server-part [type=submit]'); await says(page, '#progress', /^Saved/); assert.ok(await page.evaluate(() => { const r = document.querySelector('#progress').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
     })
     test('the page: a place for each problem, a list of them at the top, and the ways to it', async () => {
-        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', 'too-large', 'too-long', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
+        const { page } = await visitor(), ids = ['full-link', 'picture', 'passphrase', 'ended', 'key', 'other-key', 'access-key', ...FREE ? ['no-free'] : [], 'too-large', 'too-long', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
         assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.map(i => '#' + i))
         for (const p of ['/open/', '/learn/']) { await go(page, p); assert.equal(await page.locator('main a[href="/learn/problems/"]').count(), 1, p) }
         assert.equal(await page.locator('footer').getByRole('link', { name: 'When something goes wrong' }).getAttribute('href'), '/learn/problems/')

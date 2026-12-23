@@ -110,8 +110,10 @@ jobs:
           - { file: home, part: home }
           - { file: home, part: look }
           - { file: home, part: size }
+          - { file: designs, part: designs }
           - { file: lock, part: lock }
           - { file: open, part: open }
+          - { file: free, part: free }
           - { file: contacts, part: contacts }
           - { file: agents, part: agents }
           - { file: google, part: google }
@@ -121,6 +123,14 @@ jobs:
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }
+          - { file: drawn, part: chat }
+          - { file: drawn, part: old }
+          - { file: drawn, part: strangers }
+          - { file: drawn, part: pages }
+          - { file: access, part: make }
+          - { file: access, part: take }
+          - { file: access, part: strangers }
+          - { file: access, part: looks }
           - { file: pictures, part: ways }
           - { file: pictures, part: cards }
           - { file: pictures, part: pass }

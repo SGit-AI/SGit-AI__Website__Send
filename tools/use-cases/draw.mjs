@@ -1,12 +1,13 @@
 // The drawings of /use-cases/ (issue 303), from the same shapes and colours as "Who it is for" (tools/groups/draw.mjs).
-import { STEPS as OLD, BRANDS, SQ, card, cells, person, lock, sheet, report, bot, key, tray, step } from '../groups/draw.mjs';
+import { STEPS as OLD, BRANDS, SQ, card, cells, person, lock, sheet, report, bot, key, tray, step, sealed } from '../groups/draw.mjs';
 const N = '#0A1F33', G = '#5CD6C4', A = '#F6A623', P = '#F6F1E8', R = '#E8745A';
 /** A lock that is open: the half of a key that everybody may have. */
 const open = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><path d="M9 20v-9a13 13 0 0 1 25-5" fill="none" stroke="${P}" stroke-width="6" stroke-linecap="round"/><rect y="18" width="44" height="34" rx="8" fill="${G}"/><circle cx="22" cy="33" r="5" fill="${N}"/><path d="M20 34h4v9h-4z" fill="${N}"/></g>`;
 const arrow = (x, y, w = 40) => `<path d="M${x} ${y}h${w}m-10-10l11 10-11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`;
 const says = (x, y, w, h, words, size = 17) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="16" fill="${G}"/><g font-weight="800" font-size="${size}" fill="${N}">${words.map((t, i) => `<text x="${x + 16}" y="${y + 28 + i * (size + 8)}">${t}</text>`).join('')}</g>`;
 const paper = (x, y, w, h, small, big) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="${P}"/><text x="${x + 16}" y="${y + 28}" font-size="14" fill="#4B5468">${small}</text><text x="${x + 16}" y="${y + 58}" font-size="18" font-weight="800" fill="${N}">${big}</text>`;
-const box = (x, y) => `<rect x="${x}" y="${y}" width="104" height="92" rx="14" fill="${N}"/>${cells(x + 12, y + 12, 10, 8, 8, 12, SQ)}`;
+/** The picture, small: the ring in it is the locked secret. */
+const box = (x, y) => card(x + 14, y - 12, -4, .6, BRANDS.send, 'A secret for you');
 const cross = (x, y) => `<path d="M${x - 11} ${y - 11}l22 22m0-22l-22 22" stroke="${R}" stroke-width="7" stroke-linecap="round"/>`;
 /** The label of a drawing of ours: "a field ..." */
 const says3 = (list, ...draw) => draw.map((d, i) => d(`A drawing: ${list[i]}.`));
@@ -37,9 +38,10 @@ export const SMALL = {
   'login-for-a-client': only('logins', 3),
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
+  'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
   'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('One vault')}`),
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');
-/** The other picture of ours: a card with the drawing of Saturn, for one person, as assets/secret/message-card.mjs draws it. */
-export const message = () => `<g transform="rotate(-2 100 116)"><rect x="16" y="8" width="168" height="214" rx="12" fill="${N}" stroke="${G}" stroke-opacity=".5" stroke-width="1.5"/><g fill="${A}"><path d="M28 19h4l4 4-4 4h-4l4-4zM34 19h4l4 4-4 4h-4l4-4z"/></g><text x="28" y="43" font-size="13" font-weight="800" fill="#fff">An encrypted message</text><text x="28" y="54" font-size="8.5" fill="#D3E0E7">For one person</text><rect x="28" y="60" width="144" height="56" rx="5" fill="#2B2350"/><g fill="${P}"><circle cx="42" cy="70" r="1.2"/><circle cx="160" cy="74" r="1.4"/><circle cx="54" cy="107" r="1"/><circle cx="148" cy="109" r="1.2"/></g><g transform="rotate(-18 100 88)"><path d="M48 88a52 13 0 0 1 104 0" fill="none" stroke="#8062BD" stroke-width="7"/><circle cx="100" cy="88" r="21" fill="${A}"/><path d="M80 82h40M80 94h40" stroke="${P}" stroke-opacity=".6" stroke-width="4"/><path d="M48 88a52 13 0 0 0 104 0" fill="none" stroke="#8062BD" stroke-width="7"/><path d="M48 88a52 13 0 0 0 104 0" fill="none" stroke="${P}" stroke-width="7" stroke-dasharray="3 5"/></g><text x="28" y="129" font-size="9" font-weight="800" fill="${A}">Only their key opens it.</text>${cells(28, 137, 18, 9, 8, 9, SQ)}</g>`;
+/** The other picture of ours: for one person. */
+export const message = () => `<clipPath id="msg"><rect width="160" height="200" rx="12"/></clipPath><g transform="rotate(-2 100 116) translate(14 9) scale(1.07)" clip-path="url(#msg)">${sealed('An encrypted message', 'For one person. Only their key opens it.', 'send.sgit.ai/open/')}</g>`;

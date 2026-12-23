@@ -55,7 +55,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                 h('div', {}, h('p', { class: 'mono link-box', id: 'receive-link', tabindex: '0', role: 'region', 'aria-label': 'Your link to receive' }, link), row(copyIt, h('a', { class: 'btn secondary', href: link }, 'Try it: send yourself something')), facts(k)),
                 h('div', {}, qrOf(send, link))),
             offerPicture({ label: 'Make a picture of your public key', id: 'public-picture', after: 'Give it to people, or to an AI that has to lock an answer for you. It is not secret.',
-                make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png`, alt: `The picture of your public key: a light card with an open lock that smiles. It says: Give this to anybody. The key is ${k.fingerprint}.` }) }),
+                make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
             compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
             h('p', { class: 'muted' }, job.message ? `Open the answer in this browser: your key is here. ${AGAIN}` : LOSE),
             remove(k))

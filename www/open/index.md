@@ -2,7 +2,7 @@
 
 > Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -30,7 +30,9 @@ A picture, locked text, a link, a token or a key. Your browser never sends the p
 
 Looks likeIt isWhat happens
 
-a picture with coloured squaresa secret, inside the picturechoose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase or no lock, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
+a picture: a drawing with many small coloured marks, or a codea secret, inside the picturechoose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase or no lock, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
+
+a picture: a large key on a ticketan access key for sending files, lockedthis page asks for the words or uses your key, and then asks if this browser should keep the access key
 
 `s.`…the same secret, as locked textpaste all of it, and then it is as with the picture
 

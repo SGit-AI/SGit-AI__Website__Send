@@ -6,7 +6,7 @@
  * SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs.
  * PART=reading, refusing, pictures, drawings, pages, screens-light, screens-dark or send runs one part, so that they can run at the same time.
  * WHERE=/use-cases/send-a-password/ runs the parts reading, refusing and pictures on that page, which has the same product on it (issue 303). It starts with
- * the form, so each visit first presses the button that leads to the first screen of /secret/; and it has decided for the colour strip.
+ * the form, so each visit first presses the button that leads to the first screen of /secret/; and it has decided for a drawing.
  * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
  * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure.
  *
@@ -20,6 +20,7 @@ import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
+import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
@@ -77,9 +78,9 @@ const sender = async page => { await page.goto(base); await on(page, 'open'); aw
 /** The browser shows the page again from its memory: it starts from the beginning. */
 const comeBack = async page => { await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true }))); if (AWAY) { await on(page, 'make'); await page.click('#have-picture') } await on(page, 'open') }
 /** What a sender does on the page. Gives the picture as it is saved. */
-async function makePicture(page, { text = 'tulip-ladder-42', gmail, off, days, qr } = {}) {
+async function makePicture(page, { text = 'tulip-ladder-42', gmail, off, days, qr, strip } = {}) {
     await sender(page)
-    if (qr) { await page.click('.kind summary'); await page.getByLabel('QR code').check() }
+    if (qr || strip) { await page.click('.kind summary'); await page.getByLabel(qr ? 'QR code' : 'Plain colour code').check() }
     if (gmail && !AWAY) await page.getByLabel('Gmail').check()
     await page.fill('#secret', text)
     const words = await page.inputValue('#words')
@@ -167,7 +168,7 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close() })
 
 const skip = part => !!process.env.PART && process.env.PART !== part
-const KINDS = AWAY ? { strip: {} } : { strip: {}, 'QR code': { qr: true } }
+const KINDS = AWAY ? { drawing: {} } : { drawing: {}, 'plain colour code': { strip: true }, 'QR code': { qr: true } }
 const TEXTS = { short: {}, longest: { text: 'y'.repeat(LIMIT), gmail: true }, 'longest, no passphrase': { text: 'é🙂'.repeat(40), gmail: true, off: true } }
 const jpeg = (q, more) => ({ type: 'image/jpeg', q, ...more }), chat = { width: 1170, height: 2532, x: 200, y: 700, w: 800, also: 'chat', ground: '#efe7dd' }, desk = { width: 1920, height: 1080, x: 700, y: 60, w: 760, also: 'chat', ground: '#101418' }
 const WAYS = {
@@ -193,7 +194,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const a = await visitor(), b = await visitor(), text = 'tulip-ladder-42 é 🙂\n  second line '
         const { png, words } = await makePicture(a.page, { text, ...k })
         assert.ok(words.split(' ').length === 6 && words.split(' ').every(w => WORDS.includes(w)))
-        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], [1080, 1350])
+        assert.deepEqual([png.readUInt32BE(16), png.readUInt32BE(20)], k.strip || k.qr ? [1080, 1350] : [1200, 1500])
         await b.page.goto(base); await drop(b.page, { data: png }); await unlock(b.page, words, text)
         await b.page.goto(base); await choose(b.page, png); await unlock(b.page, words, text)
         await alone(async () => { await b.page.goto(base); await on(b.page, 'open'); await putOnClipboard(b.page, png); await b.page.keyboard.press('Control+V'); await on(b.page, 'ask') }); await unlock(b.page, words, text)
@@ -213,7 +214,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.context.newPage().then(p => p.goto(base).then(() => 'loads', () => 'does not load')), 'does not load', 'the network is really off'); a.sent.length = 0; a.faults.length = 0
         await a.page.click('#to-make')
         for (const qr of AWAY ? [false] : [false, true]) {
-            await on(a.page, 'make'); if (AWAY) assert.ok(await a.page.isHidden('#art-picker')); else if (qr) { await a.page.click('.kind summary'); await a.page.getByLabel('QR code').check() } else { await on(a.page, 'art-picker'); await a.page.getByLabel('Alpine', { exact: true }).check() }
+            await on(a.page, 'make'); if (AWAY) assert.ok(await a.page.isHidden('#art-picker')); else if (qr) { await a.page.click('.kind summary'); await a.page.getByLabel('QR code').check() } else { await on(a.page, 'art-picker'); await a.page.getByLabel('Monarch', { exact: true }).check() }
             await a.page.fill('#secret', 'tulip-ladder-42'); const words = await a.page.inputValue('#words'); await a.page.click('#make-button'); await on(a.page, 'send'); const png = await save(a.page); await a.page.click('#to-say'); await a.page.click('#told')
             await choose(b.page, png); await unlock(b.page, words, 'tulip-ladder-42'); await comeBack(b.page)
             await choose(a.page, png); await unlock(a.page, words, 'tulip-ladder-42'); await comeBack(a.page); await a.page.click('#to-make')
@@ -231,9 +232,9 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const v = await visitor(), { page } = v, index = await readFile(path.join(ASSETS, 'kinds/index.mjs'), 'utf8')
         // a pretend kind: one square for every four bits
         await v.context.route('**/kinds/dots.mjs', r => r.fulfill({ contentType: 'text/javascript', body: `const N = 40, S = 20
-            export default { id: 'dots', name: 'Dots', shape: 'square', draw(ctx, bytes, box) { [bytes.length, ...bytes].flatMap(b => [b >> 4, b & 15]).forEach((n, i) => { ctx.fillStyle = 'rgb(' + [n * 16, 90, 200] + ')'; ctx.fillRect(box.x + i % N * S, box.y + Math.floor(i / N) * S, S, S) }) },
+            export default { id: 'dots', name: 'Dots', shape: 'plain', draw(ctx, bytes, box) { [bytes.length, ...bytes].flatMap(b => [b >> 4, b & 15]).forEach((n, i) => { ctx.fillStyle = 'rgb(' + [n * 16, 90, 200] + ')'; ctx.fillRect(box.x + i % N * S, box.y + Math.floor(i / N) * S, S, S) }) },
             read(p) { const d = p.pixels(Infinity), at = i => { const x = 72 + i % N * S + 10, y = 646 + Math.floor(i / N) * S + 10, k = (y * d.width + x) * 4; return d.data[k + 2] === 200 ? d.data[k] >> 4 : -1 }, b = i => at(2 * i) << 4 | at(2 * i + 1); if (d.width !== 1080 || at(0) < 0) return []; return [Uint8Array.from({ length: b(0) }, (_, i) => b(i + 1))] } }` }))
-        await v.context.route('**/kinds/index.mjs', r => r.fulfill({ contentType: 'text/javascript', body: index.replace("import qr from './qr.mjs'", "import qr from './qr.mjs'; import dots from './dots.mjs'").replace('KINDS = [strip, qr]', 'KINDS = [dots, strip, qr]') }))
+        await v.context.route('**/kinds/index.mjs', r => r.fulfill({ contentType: 'text/javascript', body: index.replace("import qr from './qr.mjs'", "import qr from './qr.mjs'; import dots from './dots.mjs'").replace('KINDS = [drawn, strip, qr]', 'KINDS = [dots, drawn, strip, qr]') }))
         const { png, words } = await makePicture(page), old = await visitor(), was = await makePicture(old.page)
         await old.page.goto('about:blank'); await old.page.goto(base); await choose(old.page, png); await old.page.waitForSelector('#open-error p')        // it is neither of ours
         await page.click('#to-say'); await page.click('#told'); await page.goto(base); await choose(page, png); await unlock(page, words, 'tulip-ladder-42')
@@ -245,21 +246,21 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         await v.context.route('**/secret/card.mjs', r => r.fulfill({ contentType: 'text/javascript', body: before })); await v.context.route('**/secret/card.mjs?now', r => r.fulfill({ contentType: 'text/javascript', body: card }))
         const same = await (async () => { await sender(v.page); return v.page.evaluate(async () => {
             const { KINDS } = await import('/assets/secret/kinds/index.mjs'), bytes = Uint8Array.from({ length: 120 }, (_, i) => i * 7), out = []
-            for (const kind of KINDS) { const [a, b] = await Promise.all(['', '?now'].map(async q => { const c = document.createElement('canvas'); await (await import('/assets/secret/card.mjs' + q)).drawCard(c, { title: 'A secret for you', address: 'https://send.sgit.ai/secret/', until: 'x', locked: true, bytes, kind }); return [0, 120].map(y => c.getContext('2d').getImageData(0, y, 1080, y ? 1230 : 120).data.join()) })); out.push([a[0] === b[0], a[1] === b[1]]) }
+            for (const kind of KINDS.slice(1)) { const [a, b] = await Promise.all(['', '?now'].map(async q => { const c = document.createElement('canvas'); await (await import('/assets/secret/card.mjs' + q)).drawCard(c, { title: 'A secret for you', address: 'https://send.sgit.ai/secret/', until: 'x', locked: true, bytes, kind }); return [0, 120].map(y => c.getContext('2d').getImageData(0, y, 1080, y ? 1230 : 120).data.join()) })); out.push([a[0] === b[0], a[1] === b[1]]) }
             return out }) })(); assert.deepEqual(same, [[false, true], [false, true]], 'only the line at the top is another')
-        const { png, words } = await makePicture(v.page), { page } = await visitor(); await page.goto(base); await choose(page, png); await unlock(page, words, 'tulip-ladder-42')
+        const { png, words } = await makePicture(v.page, AWAY ? {} : { strip: true }), { page } = await visitor(); await page.goto(base); await choose(page, png); await unlock(page, words, 'tulip-ladder-42')
     })
     test('a browser that changes pictures makes nothing', async () => {
-        const v = await visitor(); await v.context.addInitScript(() => { const f = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...a) { this.getContext('2d').fillRect(300, 700, 400, 600); return f.apply(this, a) } })
+        const v = await visitor(); await v.context.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const got = f.apply(this, a); got.data.fill(90, got.data.length >> 2, got.data.length >> 1); return got } })
         await sender(v.page); await v.page.fill('#secret', 'x'); await v.page.click('#make-button'); await v.page.waitForSelector('#make-error:not([hidden])')
         assert.match(await v.page.innerText('#make-error'), /changes pictures[\s\S]*Nothing was made/); assert.ok(await v.page.isHidden('#send'))
     })
-    test('the sender chooses the kind: the strip at the start, quietly, and again after each secret', { skip: AWAY && 'that page has decided' }, async () => {
-        const { page } = await visitor(); await sender(page); assert.equal(await page.innerText('.kind summary'), 'Kind of code: colour strip'); assert.ok(await page.isHidden('#kinds'))
-        await page.click('.kind summary'); assert.deepEqual(await page.locator('#kinds label').allInnerTexts(), ['Colour strip', 'QR code']); await page.getByLabel('QR code').check(); assert.equal(await page.innerText('.kind summary'), 'Kind of code: QR code')
-        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a QR code at the bottom/)
-        await page.click('#to-say'); await page.click('#told'); await page.click('#again'); assert.equal(await page.innerText('.kind summary'), 'Kind of code: colour strip')
-        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a colour strip at the bottom/)
+    test('the sender chooses the kind: a drawing at the start, quietly, and again after each secret', { skip: AWAY && 'that page has decided' }, async () => {
+        const { page } = await visitor(); await sender(page); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: a drawing'); assert.ok(await page.isHidden('#kinds'))
+        await page.click('.kind summary'); assert.deepEqual(await page.locator('#kinds label').allInnerTexts(), ['Drawing', 'Plain colour code', 'QR code']); await page.getByLabel('QR code').check(); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: QR code')
+        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a QR code and no drawing/)
+        await page.click('#to-say'); await page.click('#told'); await page.click('#again'); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: a drawing')
+        await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /The ring is the message/)
     })
     test('the end date on the card is a day that is safe everywhere, and the same in every browser, whatever it calls its time zone', async () => {
         const cards = []
@@ -271,7 +272,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
             })
             await makePicture(page); assert.match(await page.innerText('#send-until'), /GMT\+0/, 'the other names are in use'); cards.push((await page.evaluate(() => window.said)).filter(x => x.startsWith('Our page opens it until')).join())
         }
-        assert.deepEqual(cards, Array(3).fill(['Our page opens it until 28 December 2026', 'Our page opens it until 30 July 2026']).flat())
+        assert.deepEqual(cards, Array(3).fill(['Our page opens it until 28 December 2026. Beta.', 'Our page opens it until 30 July 2026. Beta.']).flat())
     })
     test('that day has ended everywhere before the picture does, and is never before the day it was made', async () => {
         const { untilLine } = await import(path.join(ASSETS, 'carry.mjs')), hour = 3600000
@@ -287,8 +288,9 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
             const { drawCard } = await import('/assets/secret/card.mjs'), { drawStrip } = await import('/assets/secret/strip.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), { loadPicture } = await import('/assets/secret/picture.mjs'), bad = [], cells = []
             for (let n = 50; n <= 320; n += 3) {                       // every size that a secret can have
                 const bytes = crypto.getRandomValues(new Uint8Array(n)), c = document.createElement('canvas'); let box
-                await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes, kind: { ...KINDS[0], draw: (ctx, b, at) => { box = at; return KINDS[0].draw(ctx, b, at) } } })
-                const s = drawStrip(bytes, { width: box.width }), k = c.getContext('2d'), x = box.x + Math.round((box.width - s.width) / 2), y = Math.round(box.y + (box.height - s.height) / 2), got = k.getImageData(x, y, s.width, s.height).data
+                await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes, kind: { ...KINDS[1], draw: (ctx, b, at) => { box = at; return KINDS[1].draw(ctx, b, at) } } })
+                let s; for (let aspect = 1.25; aspect <= 5; aspect += .25) { let t; try { t = drawStrip(bytes, { width: box.width, aspect }) } catch { continue } if (t.height <= box.height && !(s?.cell >= t.cell)) s = t }
+                const k = c.getContext('2d'), x = box.x + Math.round((box.width - s.width) / 2), y = Math.round(box.y + (box.height - s.height) / 2), got = k.getImageData(x, y, s.width, s.height).data
                 if (s.height > box.height || x < 0 || y + s.height > 1350 || !got.every((v, i) => v === s.data[i])) bad.push(n)
                 cells.push(s.cell)
             }
@@ -342,7 +344,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         await page.click('#to-say'); assert.ok(await page.isHidden('#card')); await page.click('#told')
         assert.ok(!(await body(page)).includes(words)); assert.equal(await page.evaluate(() => document.getElementById('card').width), 0); assert.ok(png.length > 1000)
     })
-    test('the code holds the text form and no link, and the card says only what the template says', { skip: AWAY && 'that page has decided for the strip and the plain template' }, async () => {
+    test('the code holds the text form and no link, and the card says only what the template says', { skip: AWAY && 'that page has decided for a drawing and the plain template' }, async () => {
         const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
         for (const gmail of [false, true]) {
             const { png, words } = await makePicture(page, { gmail, qr: true }), said = (await page.evaluate(() => window.said)).join(' ')
@@ -351,29 +353,28 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         }
     })
 })
-describe('drawings: the six, and the lake when they do not load', { concurrency: 2, skip: skip('drawings') }, () => {
-    test('six drawings: they load with the page, only a sender sees them, each makes a picture of its own that opens, and a QR code has none', async () => {
-        const v = await visitor(), { page } = v, asked = () => v.sent.filter(s => /^http.*artwork\.mjs/.test(s)).length
-        await page.goto(base); await on(page, 'open'); await page.waitForSelector('.art-grid label', { state: 'attached' }); assert.ok(await page.isHidden('#art-picker')); await page.click('#to-make'); await on(page, 'art-picker'); assert.equal(asked(), 1)
-        const names = (await page.locator('.art-grid label').allInnerTexts()).map(s => s.trim()); assert.deepEqual(names, ['Saturn', 'Blossom', 'Monarch', 'Alpine', 'Double helix', 'Liftoff'])
-        await page.click('.kind summary'); await page.getByLabel('QR code').check(); assert.ok(await page.isHidden('#art-picker')); await page.getByLabel('Colour strip').check(); assert.ok(await page.isVisible('#art-picker'))
+describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') }, () => {
+    test('they come with the page, only a sender sees them, each in each colour makes a picture of its own that opens, and a plain code has none', async () => {
+        const v = await visitor(), { page } = v
+        await page.goto(base); await on(page, 'open'); await page.waitForSelector('.art-grid label', { state: 'attached' }); assert.ok(await page.isHidden('#art-picker')); await page.click('#to-make'); await on(page, 'art-picker')
+        const names = (await page.locator('.art-grid label').allInnerTexts()).map(s => s.trim()); assert.deepEqual(names, DRAWINGS.map(d => d.name))
+        await page.click('.kind summary'); for (const kind of ['QR code', 'Plain colour code']) { await page.getByLabel(kind).check(); assert.ok(await page.isHidden('#art-picker')) } await page.getByLabel('Drawing', { exact: true }).check(); assert.ok(await page.isVisible('#art-picker'))
         const made = new Set()
-        for (const [i, name] of names.entries()) {
-            await page.getByLabel(name, { exact: true }).check(); await page.getByLabel(['Original', 'Daylight', 'Night'][i % 3], { exact: true }).check()
-            await page.fill('#secret', `tulip-${i}`); await page.uncheck('#lock'); await page.click('#make-button'); await on(page, 'send')
-            const png = await save(page), a = await visitor(); made.add(await page.evaluate(() => { const c = document.getElementById('card'); return btoa(String.fromCharCode(...c.getContext('2d').getImageData(400, 300, 60, 60).data)) }))
-            await a.page.goto(base); await choose(a.page, png); await unlock(a.page, '', `tulip-${i}`); await a.context.close()
+        for (const name of names) for (const mood of [0, 1, 2]) {
+            await page.getByLabel(name, { exact: true }).check(); await page.locator('#art-picker [name=mood]').nth(mood).check(); const text = `tulip-${name}-${mood}`
+            await page.fill('#secret', text); await page.uncheck('#lock'); await page.click('#make-button'); await on(page, 'send')
+            const png = await save(page), a = await visitor(); made.add(await page.evaluate(() => { const c = document.getElementById('card'); return btoa(String.fromCharCode(...c.getContext('2d').getImageData(560, 700, 60, 60).data)) }))
+            await a.page.goto(base); await choose(a.page, png); await unlock(a.page, '', text); await a.context.close()
             await page.click('#open-done'); await page.click('#again'); await on(page, 'make')
         }
-        assert.equal(made.size, 6); await clean(v)
+        assert.equal(made.size, 3 * DRAWINGS.length); await clean(v)
     })
-    test('when the drawings do not load, there is the lake and no choice, and the picture opens', async () => {
-        const { context, page } = await visitor(); await context.route('**/artwork.mjs', r => r.abort()); const { png, words } = await makePicture(page); assert.ok(await page.isHidden('#art-picker'))
-        assert.ok(await page.evaluate(async () => {
-            const { drawArt } = await import('/assets/secret/art.mjs'), c = document.createElement('canvas'), at = [400, 300, 60, 60]; c.width = 1080; c.height = 540; drawArt(c.getContext('2d'), { x: 0, y: 0, width: 1080, height: 540 })
-            const a = c.getContext('2d').getImageData(...at).data, b = document.getElementById('card').getContext('2d').getImageData(...at).data; return a.every((x, i) => Math.abs(x - b[i]) < 3)
-        }))
-        const a = await visitor(); await a.page.goto(base); await choose(a.page, png); await unlock(a.page, words, 'tulip-ladder-42')
+    test('the card says the words of the template, how to open it, until when, and whom to call; somebody who cannot see it hears the same', async () => {
+        const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
+        for (const [more, want] of [[{ gmail: true }, [/A Gmail password for you/, /It asks for the words\. The sender has them/]], [{ off: true }, [/A secret for you/, /Whoever has this can read it/]]]) {
+            const { words } = await makePicture(page, more), said = (await page.evaluate(() => window.said)).join(' '), alt = await page.getAttribute('#card', 'aria-label')
+            for (const text of [said, alt]) { for (const w of [...want, /choose it at send\.sgit\.ai\/secret\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
+        }
     })
 })
 
@@ -381,7 +382,7 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
     for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: every problem with a picture says what it is and what to do next`, async () => {
         const v = await visitor(), { page } = v, { png } = await makePicture(page, k)
         await page.goto('about:blank'); await page.goto(base)
-        const blank = await change(page, png, { width: 600, height: 600, x: 700, w: 10, also: 'chat' }), hole = await change(page, png, { also: 'hole' }), small = await change(page, png, { w: 80 })
+        const blank = await change(page, png, { width: 600, height: 600, x: 700, w: 10, also: 'chat' }), hole = await change(page, png, { also: 'hole' }), small = await change(page, png, { w: k.strip ? 40 : 80 })
         const other = Buffer.from(await page.evaluate(async ({ n, d }) => { const c = document.createElement('canvas'); c.width = c.height = n * 8 + 64; const k = c.getContext('2d'); k.fillStyle = '#fff'; k.fillRect(0, 0, 999, 999); k.fillStyle = '#000'; for (const [r, q] of d) k.fillRect(32 + q * 8, 32 + r * 8, 8, 8); return c.toDataURL().split(',')[1] }, (() => { const m = modules('https://example.com/#menu'), d = []; for (let r = 0; r < m.size; r++) for (let c = 0; c < m.size; c++) if (m.dark(r, c)) d.push([r, c]); return { n: m.size, d } })()), 'base64')
         const huge = Buffer.from(png); huge.writeUInt32BE(20000, 16); huge.writeUInt32BE(20000, 20)
         const cases = [
@@ -405,7 +406,7 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
         await page.evaluate(() => { window.looked = []; const f = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const i = f.apply(this, a); window.looked.push([i.width, i.height]); return i } })
         await choose(page, big, 'photo.jpg', 'image/jpeg'); await on(page, 'ask')
         const looked = await page.evaluate(() => window.looked), million = looked.reduce((n, [w, h]) => n + w * h, 0) / 1e6
-        assert.ok(looked.length); assert.deepEqual(looked[0], [1200, 1600], 'the first look is at a small copy')
+        assert.ok(looked.length); assert.deepEqual(looked[0], [1500, 2000], 'the first look is at a small copy')
         assert.ok(looked.every(([w, h]) => Math.max(w, h) <= 4096)); assert.ok(million < 32, `${million} million pixels in ${looked.length} looks`)
     })
     test('a picture that ended, was changed or needs something else is refused like a link', async () => {
@@ -413,30 +414,30 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
         await late.page.goto(base); await choose(late.page, png); await on(late.page, 'ended'); assert.match(await late.page.innerText('#ended'), /Tuesday 29 December, 14:00/)
         const { page } = await visitor(), b = await seal({ text: 'x', passphrase: PHRASE, endsAt: null }), draw = async change => {
             const c = b.slice(); change(c); c.set(checksum(c.subarray(0, -2)), c.length - 2)
-            return Buffer.from(await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind: KINDS[0] }); return c.toDataURL().split(',')[1] }, [...c]), 'base64')
+            return Buffer.from(await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind: KINDS[1] }); return c.toDataURL().split(',')[1] }, [...c]), 'base64')
         }
         await page.goto(base)
         for (const [change, id, say] of [[b => { b[0] = 0x22 }, 'unknown', /another version/], [b => { b[4] = 1 }, 'unknown', /how often/]]) { await choose(page, await draw(change)); await on(page, id); assert.match(await page.innerText('#' + id), say) }
         await choose(page, await draw(b => { b[30] ^= 1 })); await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); assert.match(await page.innerText('#ask-error'), /did not open[\s\S]*ask for a new picture/)
         assert.ok(words)
     })
-    test('two different secrets in one picture: it says so, and opens neither. The same one twice opens', { skip: AWAY && 'it needs a QR code, and that page has decided for the strip' }, async () => {
-        const { page } = await visitor(), one = await makePicture(page), two = await makePicture(page, { qr: true, text: 'another' }), three = await makePicture(page, { text: 'a third' }), four = await makePicture(page, { qr: true, text: 'a fourth' })
+    test('two different secrets in one picture: it says so, and opens neither. The same one twice opens', { skip: AWAY && 'it needs a QR code, and that page has decided for a drawing' }, async () => {
+        const { page } = await visitor(), one = await makePicture(page, { strip: true }), two = await makePicture(page, { qr: true, text: 'another' }), three = await makePicture(page, { text: 'a third' }), five = await makePicture(page, { strip: true, text: 'a fifth' }), four = await makePicture(page, { qr: true, text: 'a fourth' })
         await page.click('#to-say'); await page.click('#told'); await page.goto(base)
-        const pair = async (a, b, way) => Buffer.from(await page.evaluate(async ([a, b, way]) => { const c = document.createElement('canvas'), k = c.getContext('2d'), at = async x => createImageBitmap(new Blob([Uint8Array.from(atob(x), c => c.charCodeAt(0))])), [p, q] = [await at(a), await at(b)]; c.width = way === 'beside' ? 2200 : 1100; c.height = way === 'beside' ? 1370 : 2740; k.fillStyle = '#ddd'; k.fillRect(0, 0, 2200, 2740); k.drawImage(p, 10, 10); k.drawImage(q, way === 'beside' ? 1110 : 10, way === 'beside' ? 10 : 1380); return c.toDataURL().split(',')[1] }, [a.toString('base64'), b.toString('base64'), way]), 'base64')
-        for (const way of ['beside', 'below']) for (const [name, a, b] of [['strip and QR', one, two], ['QR and strip', two, one], ['two strips', one, three], ['two QR codes', two, four]]) {
+        const pair = async (a, b, way) => Buffer.from(await page.evaluate(async ([a, b, way]) => { const c = document.createElement('canvas'), k = c.getContext('2d'), at = async x => createImageBitmap(new Blob([Uint8Array.from(atob(x), c => c.charCodeAt(0))])), [p, q] = [await at(a), await at(b)]; c.width = way === 'beside' ? 2200 : 1100; c.height = way === 'beside' ? 1370 : 2740; k.fillStyle = '#ddd'; k.fillRect(0, 0, 2200, 2740); k.drawImage(p, 10, 10, 1080, 1350); k.drawImage(q, way === 'beside' ? 1110 : 10, way === 'beside' ? 10 : 1380, 1080, 1350); return c.toDataURL().split(',')[1] }, [a.toString('base64'), b.toString('base64'), way]), 'base64')
+        for (const way of ['beside', 'below']) for (const [name, a, b] of [['strip and QR', one, two], ['QR and strip', two, one], ['two strips', one, five], ['a drawing and a strip', three, one], ['a QR code and a drawing', two, three], ['two QR codes', two, four]]) {
             await choose(page, await pair(a.png, b.png, way)); await page.waitForSelector('#open-error p')
             assert.match(await page.innerText('#open-error'), /(two different secrets|more than one code) in this picture\. Nothing was opened\.[\s\S]*Choose the one picture that was sent to you/, name + ' ' + way); assert.ok(await page.isHidden('#ask'))
             await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })))
         }
         await choose(page, await pair(one.png, one.png, 'below')); await unlock(page, one.words, 'tulip-ladder-42')
-        const both = await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), out = []; for (const kind of KINDS) { const c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind }); out.push(c.toDataURL().split(',')[1]) } return out }, [...await seal({ text: 'both kinds', passphrase: PHRASE, endsAt: null })])
+        const both = await page.evaluate(async list => { const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), out = []; for (const kind of KINDS.slice(1)) { const c = document.createElement('canvas'); await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from(list), kind }); out.push(c.toDataURL().split(',')[1]) } return out }, [...await seal({ text: 'both kinds', passphrase: PHRASE, endsAt: null })])
         await page.goto(base); await choose(page, await pair(...both.map(x => Buffer.from(x, 'base64')), 'beside')); await unlock(page, PHRASE, 'both kinds')
     })
-    test('a strip that is newer, or that takes too long, gets its own message', async () => {
-        const { page, context } = await visitor(), { png } = await makePicture(page), strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
+    test('a strip that is newer, or that takes too long, gets its own message', { skip: AWAY && 'that page makes no strip' }, async () => {
+        const { page, context } = await visitor(), { png } = await makePicture(page, { strip: true }), strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
         assert.ok(strip.includes('export const VERSION = 1;')); const later = await visitor(); await later.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('export const VERSION = 1;', 'export const VERSION = 2;').replace('milliseconds: 2000', 'milliseconds: 600000') }))
-        const made = await makePicture(later.page); await page.click('#to-say'); await page.click('#told'); await page.goto(base); await choose(page, made.png); await page.waitForSelector('#open-error p'); assert.match(await page.innerText('#open-error'), /newer version of our page[\s\S]*Load this page again/)
+        const made = await makePicture(later.page, { strip: true }); await page.click('#to-say'); await page.click('#told'); await page.goto(base); await choose(page, made.png); await page.waitForSelector('#open-error p'); assert.match(await page.innerText('#open-error'), /newer version of our page[\s\S]*Load this page again/)
         const slow = await visitor(); await slow.context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: strip.replace('milliseconds: 2000', 'milliseconds: -1') }))
         await slow.page.goto(base); await choose(slow.page, png); await slow.page.waitForSelector('#open-error p'); assert.match(await slow.page.innerText('#open-error'), /took too long[\s\S]*screenshot of only the card/)
         assert.ok(context)
@@ -451,7 +452,7 @@ describe('refusing: what is wrong with a picture, and what to do next', { concur
         /** A card with a hole in its strip, and on a white band: so many corners, or a QR code that is not ours. */
         const card = async ({ corners = 0, dots = [], size = 1 }) => Buffer.from(await page.evaluate(async ({ corners, dots, size }) => {
             const { drawCard } = await import('/assets/secret/card.mjs'), { KINDS } = await import('/assets/secret/kinds/index.mjs'), c = document.createElement('canvas'), k = c.getContext('2d')
-            await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from({ length: 150 }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), kind: KINDS[0] })
+            await drawCard(c, { title: 'x', address: 'x', until: 'x', locked: true, bytes: Uint8Array.from({ length: 150 }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), kind: KINDS[1] })
             k.fillStyle = '#fff'; k.fillRect(0, 100, 1080, 440); k.fillRect(1080 * .3, 1350 * .62, 1080 * .4, 1350 * .35)
             for (let i = 0; i < corners; i++) for (const [colour, inset] of [['#000', 0], ['#fff', 10], ['#000', 20]]) { k.fillStyle = colour; k.fillRect(60 + i * 200 + inset, 200 + inset, 70 - 2 * inset, 70 - 2 * inset) }
             k.fillStyle = '#000'; for (const [r, q] of dots) k.fillRect(300 + q * 8, 150 + r * 8, 8, 8)

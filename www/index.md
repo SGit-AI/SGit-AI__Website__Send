@@ -2,13 +2,13 @@
 
 > Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send a file, locked before it leaves you
 
-Your browser locks it first, so we store something that we cannot read. They open it with a link, or a code to scan.
+Your browser locks it first, so we store something that we cannot read. A file gets a link. A password gets a picture.
 
 [Send a file](/send/)[Share a secret](/secret/#share)
 
@@ -18,6 +18,8 @@ To send a file you need an access key. [Request a key by email](/use/pricing/#ge
 Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Choose a picture
+
+The words, on a call:**maple river candle orbit velvet stone**
 
 ## Three steps, and it is on its way
 
@@ -35,44 +37,32 @@ Send the link, or show the code. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The secret is locked inside the coloured strip, so there is no copy on any server of ours.
+Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the locked secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
 [Put a password in a picture](/secret/#share)
-These six cards show the drawings that you can choose from. They hold nothing.
+These cards show the two drawings that you can choose from, in their colours. They hold nothing. The two at the top of this page are real: save one, and [open it](/secret/) with the words beside it.
 
 -
-
-send.sgit.ai
 
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
+**A secret for you**Open it at send.sgit.ai
+
+-
 
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
-
 **A secret for you**Open it at send.sgit.ai
 
 -
 
-send.sgit.ai
-
 **A secret for you**Open it at send.sgit.ai
 
 -
-
-send.sgit.ai
-
-**A secret for you**Open it at send.sgit.ai
-
--
-
-send.sgit.ai
 
 **A secret for you**Open it at send.sgit.ai
 

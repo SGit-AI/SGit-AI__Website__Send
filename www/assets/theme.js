@@ -15,6 +15,7 @@
         for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
     }
     apply(current())
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
     document.addEventListener('DOMContentLoaded', function () {
         apply(current())
         document.addEventListener('click', function (e) {

@@ -2,7 +2,7 @@
 
 > Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,6 +13,10 @@ Your access key
 You need one to send a file, and not to open one. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
 
 Save and check
+
+**You got your access key as a picture?** Choose it here, drop it anywhere on this page, or paste it. We ask before this browser keeps it.
+
+You look after access keys? [Give somebody one as a picture](/keys/access-card/).
 
 ## The server
 

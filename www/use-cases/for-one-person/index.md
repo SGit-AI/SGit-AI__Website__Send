@@ -2,7 +2,7 @@
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.27 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -27,7 +27,7 @@ Do they have no key yet? `Ask them for their key` has a message to copy.
 
 Did you come here with somebody's link? Then their key is in the form already.
 
-The secret goes to no server. It is in the picture itself, locked. This page keeps a contact only when you ask it to.
+We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. This page keeps a contact only when you ask it to.
 
 ## What happens
 

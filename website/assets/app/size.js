@@ -7,8 +7,8 @@ together either. Here they go in groups, and the vault is published once, by the
 /** The most bytes of one file, for a link and for a vault. The name and the lock go with it. */
 export const most = send => send.DIRECT_UPLOAD_LIMIT - 4096
 
-/** The first file that is too large, or undefined. */
-export const tooLarge = (send, files) => files.find(f => f.size > most(send))
+/** The first file that is too large, or undefined. limit: when it is lower than that, for a free file. */
+export const tooLarge = (send, files, limit = Infinity) => files.find(f => f.size > Math.min(limit, most(send)))
 
 /** Files in groups that each fit into one request, in the order they were chosen. */
 export function groups(files, limit) {

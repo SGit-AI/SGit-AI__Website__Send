@@ -8,7 +8,7 @@ policy: [server, vault-files, drive, drive-sign-out]
 <p class="beta">Beta: no outside security review yet.</p>
 <!-- part: send -->
 
-<p><strong>Did you get a picture?</strong> <a href="/open/">Open it</a>: drop it there, paste it or choose it. Every picture has a drawing, and you can choose another one beside it. For a short password there is also <a href="/secret/#share">Share a secret</a>.</p>
+<p><strong>Did you get a picture?</strong> <a href="/open/">Open it</a>: drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also <a href="/secret/#share">Share a secret</a>.</p>
 <div class="sg-note"><strong>Prefer drawings?</strong> <a href="/storyboards/">Send, as storyboards</a>: eight boards drawn in your browser, four for everyone and four for the engineer, from <a href="/storyboards/send-a-file/">Send a file. Keep the key.</a> to <a href="/storyboards/what-can-go-wrong/">What can go wrong</a>.</div>
 <h2>What happens to a file, in one table</h2>
 <table>
@@ -23,6 +23,6 @@ policy: [server, vault-files, drive, drive-sign-out]
 <tr><td>The link is drawn as a QR code</td><td>this browser</td><td>nothing</td></tr>
 </tbody>
 </table>
-<p>A secret has no upload at all: it is locked in the same way, and the locked bytes are in the picture. We make no link with a secret in it, because a link stays in the history of a browser.</p>
+<p>A secret is locked in the same way, and the locked bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. A picture that is not locked can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.</p>
 <p><a href="/learn/#who">Who can open it</a> · <a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code that locks it is <a href="https://api.send.sgit.ai/v0.1.3/README.md">api.send.sgit.ai v0.1.3</a>, pinned.</p>
 <script type="module" src="/assets/app/send.js"></script>

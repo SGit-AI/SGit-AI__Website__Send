@@ -1,4 +1,4 @@
-/* carry.mjs: what else the strip in a picture can hold. Beside a sealed secret that is a public key, and the private key of a
+/* carry.mjs: what else a picture can hold. Beside a sealed secret that is a public key, an access key that is locked (access-card.mjs), and the private key of a
  * test agent, which is published on purpose. The strip then starts with the mark of the text form, "to." or "private.",
  * and after it stand the bytes of that text. The first byte of a sealed secret is its version and type, 17, 18 or 19 today,
  * and never a letter. So a reader knows which of the three it has before it does anything with it. */
@@ -16,6 +16,8 @@ export function untilLine(endsAt, now = Date.now()) {
     return `Our page opens it until ${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}`
 }
 
+/** In front of a sealed access key. */
+export const ACCESS = 'access.'
 const MARKS = { 'public-key': 'to.', 'private-key': 'private.' }
 const base64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
@@ -26,8 +28,10 @@ export function toBytes(text) {
     return Uint8Array.from(mark + atob(text.slice(mark.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 }
 
-/** { kind: 'public-key' | 'private-key', text } or { kind: 'secret' }. Nothing here is checked: the Send API does that. */
+/** { kind: 'public-key' | 'private-key', text }, { kind: 'access-key', sealed: the bytes to open } or { kind: 'secret' }. Nothing here is checked: the Send API does that. */
 export function whatIs(bytes) {
-    for (const [kind, mark] of Object.entries(MARKS)) if ([...mark].every((c, i) => bytes[i] === c.charCodeAt(0))) return { kind, text: mark + base64url(bytes.subarray(mark.length)) }
+    const starts = mark => [...mark].every((c, i) => bytes[i] === c.charCodeAt(0))
+    if (starts(ACCESS)) return { kind: 'access-key', sealed: bytes.slice(ACCESS.length) }
+    for (const [kind, mark] of Object.entries(MARKS)) if (starts(mark)) return { kind, text: mark + base64url(bytes.subarray(mark.length)) }
     return { kind: 'secret' }
 }

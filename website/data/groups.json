@@ -115,8 +115,8 @@
     },
     {
      "title": "Get a picture",
-     "text": "The locked login is in the coloured strip under the landscape.",
-     "picture": "The card, with its strip of coloured squares"
+     "text": "The locked login is in the drawing: the coloured marks in the ring of Saturn are the login.",
+     "picture": "The card, with a planet whose ring is made of coloured marks"
     },
     {
      "title": "Send one, say the other",
@@ -449,7 +449,7 @@
   },
   "send-file": {
    "title": "Send a file, locked first",
-   "text": "Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.",
+   "text": "Under 4 MB with a link, or a code to scan. {{free:On our site one file is free for {life}, while there are free ones left. For more you need an access key.||On our site, sending needs an access key, which we make by hand.}}",
    "see": "https://send.sgit.ai/send/",
    "entry": "send-file"
   },
@@ -485,7 +485,7 @@
   },
   "secret-picture": {
    "title": "A secret inside a picture",
-   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it, and nothing is sent to us.",
+   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret"
   },
@@ -544,7 +544,7 @@
   },
   "secret-art": {
    "title": "Choose the drawing",
-   "text": "Six drawings to choose from, in three sets of colours.",
+   "text": "Two drawings to choose from, in three sets of colours.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret-art"
   }

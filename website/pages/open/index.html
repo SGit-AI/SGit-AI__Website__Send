@@ -25,7 +25,8 @@ policy: [server, vault-files, drive]
 <table tabindex="0" aria-label="What this page can open">
 <thead><tr><th>Looks like</th><th>It is</th><th>What happens</th></tr></thead>
 <tbody>
-<tr><td>a picture with coloured squares</td><td>a secret, inside the picture</td><td>choose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from <a href="/keys/">Keys</a>. With a passphrase or no lock, this page passes it to <a href="/secret/">our page for secrets</a>, inside your browser. That page can talk to nobody</td></tr>
+<tr><td>a picture: a drawing with many small coloured marks, or a code</td><td>a secret, inside the picture</td><td>choose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from <a href="/keys/">Keys</a>. With a passphrase or no lock, this page passes it to <a href="/secret/">our page for secrets</a>, inside your browser. That page can talk to nobody</td></tr>
+<tr><td>a picture: a large key on a ticket</td><td>an access key for sending files, locked</td><td>this page asks for the words or uses your key, and then asks if this browser should keep the access key</td></tr>
 <tr><td><code>s.</code>…</td><td>the same secret, as locked text</td><td>paste all of it, and then it is as with the picture</td></tr>
 <tr><td><code>#s.</code>…</td><td>a secret, inside a link</td><td>it opens until its end date. Our pages make no such links any more: a secret goes in a picture</td></tr>
 <tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>downloaded, decrypted here, saved with the name that was inside the ciphertext</td></tr>
