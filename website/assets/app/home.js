@@ -24,7 +24,7 @@ document.addEventListener('send-stage', e => {
 let drawn = null, again = 0
 function preview() {
     const hand = document.querySelector('.h-hand'), text = document.getElementById('secret-text'); if (!hand || !text) return
-    let c = hand.querySelector('.h-preview'); if (!c) { c = document.createElement('canvas'); c.className = 'h-preview'; c.width = 640; c.height = 540; c.setAttribute('aria-hidden', 'true'); hand.append(c); text.addEventListener('input', () => { clearTimeout(again); again = setTimeout(paint, 120) }) }
+    let c = hand.querySelector('.h-preview'); if (!c) { c = document.createElement('canvas'); c.className = 'h-preview'; c.width = 640; c.height = 540; c.setAttribute('aria-hidden', 'true'); const tag = document.createElement('span'); tag.className = 'h-example'; tag.textContent = 'Example: the picture is made when you press the button'; hand.append(c, tag); text.addEventListener('input', () => { clearTimeout(again); again = setTimeout(paint, 120) }) }      // never mistaken for the real one (issue 406)
     paint()
 }
 async function paint() {

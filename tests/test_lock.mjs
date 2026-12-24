@@ -264,7 +264,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         const v = await visitor(), { page } = v; await toSend(page); await asSecret(page)
         await page.click('#go'); assert.match(await page.innerText('#secret-says'), /Type or paste your secret first/); assert.equal(await page.getAttribute('#secret-text', 'aria-invalid'), 'true')
         await page.fill('#secret-text', 'x'); await choice(page, 'input[name=who][value=open]'); await page.selectOption('#secret-days', '0'); await page.click('#go'); const text = await textOf(page)
-        assert.match(await page.innerText('#result'), /no end date/); assert.equal((await send.secret.open(send.secret.fromText(text))).endsAt, null)
+        assert.match(await page.textContent('#result'), /no end date/); assert.equal((await send.secret.open(send.secret.fromText(text))).endsAt, null)
     })
     test('several files, or a vault, go with a link only: the page says so, and goes back when the choice does', async () => {
         const { page } = await visitor({ token: true }); await toSend(page); await page.setInputFiles('#file', [file, { ...file, name: 'two.bin' }])

@@ -35,9 +35,9 @@ Change
 
     How it goes
 
-**In your own Google Drive**: free, no access key
+**In your own Google Drive** free, no access key
 
-**A link through Send**: with an access key
+**A link through Send** with an access key
 
 Sign in with Google Sign out Stop
 

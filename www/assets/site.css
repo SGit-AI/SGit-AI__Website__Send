@@ -527,3 +527,10 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #send-form:not([data-stage="file"]) :is(#google-options, #google-what) { display: none !important; }
 #send-form #google-sign-out { display: none !important; }
 .h-box #result .take-back summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
+
+#send-form .cards b, #send-form .cards small { display: block; }
+#send-form .cards small { color: var(--sg-text); font-size: inherit; }
+#send-form:is([data-stage="secret"], [data-stage="open"]) :is(#sign-in, #signed-as) { display: none !important; }
+.h-box #result .how-long summary { color: var(--sg-accent); cursor: pointer; }
+.h-hand .h-example { display: none; }
+html[data-stage="secret"] .h-hand .h-example { background: var(--sg-glow); border-radius: var(--sg-radius-pill); box-shadow: var(--sg-lift); color: var(--sg-stage); display: block; font-weight: 700; left: 50%; padding: 6px 16px; position: absolute; top: 12px; transform: translateX(-50%); z-index: 2; }
