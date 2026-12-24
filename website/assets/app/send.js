@@ -8,7 +8,7 @@
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
@@ -61,6 +61,7 @@ function toStage(to) {
 const stageNow = () => el.form.dataset.stage
 let over = null                   // a file was sent, and is handed over now: hand-over.js
 const whoBox = $('#who-box'), whoHome = whoBox.previousElementSibling
+let signer = null, awake = false          // signs a secret for a contact with a key card: signed.js. awake: the picture's code is here
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
 const who = whoCanOpen({ send, onChange: () => { draw(); over?.feed(true) }, onEdit: () => { if (what() === 'secret') draw(); over?.feed() } }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
 
@@ -146,6 +147,7 @@ async function lookAt(file, mine, before) {
     if (mine !== latest) return false
     looking = null
     if (!found) return false
+    if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
     if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
         el.input.value = ''; list(before); el.picture.replaceChildren()
         const ways = () => row(button(files.length ? 'Go on with your file' : 'Choose a file', () => { access.classList.add('hidden'); if (files.length) el.go.focus(); else el.input.click() }, ''))
@@ -157,7 +159,7 @@ async function lookAt(file, mine, before) {
         ask(el.picture, 'This is one of our pictures. It opens a file that somebody sent you.', [['Open it', async () => { if (!await passOn(found.sealed, file, 'file')) location.href = '/open/' }], ['Send it as a file', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
-    if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
+    if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Answer with my key', () => { close(); el.input.value = ''; list([]); swapOpen(m => m.answerOld({ send, text: found.key, place: openCard })) }], ['Send it as a file', close]])
     else if (found.kind === 'secret' && $('#got') && await (async () => { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page. Going there', []); return passOn(found.bytes, file) })()) return true          // on the home page nobody has to press anything more: there the picture and the secret are at once (issue 406)
     else if (found.kind === 'secret') { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page, which keeps nothing.', [['Open it', () => handOver(send.secret.toText(found.bytes), 'picture', found.forOne, go)], ['Send it as a file', () => { close(); toStage('file') }]]) }
     else { el.input.value = ''; list([]); ask(el.picture, text, [go, ['Choose another file', () => el.input.click()]]) }      // a private key is not sent as a file
@@ -195,6 +197,7 @@ function freeLife(free) {
 
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
+    signFor()          // who can open it may be another person now: signed.js
     const secret = what() === 'secret', pic = !secret && pictureWay.checked, free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = pic ? files.find(f => f.size > 20971520) : google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
     freeLife(free)
     for (const [id, on] of [['#via-google', google.canSend()], ['#via-transfer', cfg.token || free], ['#have-key', !cfg.token], ['#a-file', !secret], ['#file-look', !secret], ['#where-box', !secret], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
@@ -280,6 +283,14 @@ function begin() {
     const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
 }
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
+/** Swap keys with somebody (issue 410): swap.js, in the place of the box. sendTo: the box chooses the person whose answer came, for the next message. */
+const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./swap.js').then(f).catch(e => failed(el.prog, e)) }
+const sendTo = text => { begin(); who.choose(text); startText.focus() }
+$('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
+/** A contact with a key card gets a secret signed by this browser's key that signs: signed.js. */
+let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
+function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
+    signedFor = print; signer = null; if (!print) return void (finding = null); const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; signer = s; feed(true) } }) }
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = (picked, entries) => takeAny(picked, entries), typed = text => fromStart(text)
 let viaChosen = false
@@ -312,13 +323,13 @@ let live = null, waking = null, counted = false
 function wake() {
     if (liveBox.dataset.on !== 'yes') { liveBox.dataset.on = 'yes'; if (job.what) $('#go-row').before(liveBox); liveBox.classList.remove('hidden') }
     return waking ??= import('../secret/live.mjs').then(m => {
-        live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', changed: state => { liveSays.textContent = SAYS[state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); feed(true); return live
+        live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', changed: state => { liveSays.textContent = SAYS[state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); awake = true; signFor(); feed(true); return live
     }).catch(e => { waking = null; liveBox.classList.add('hidden'); throw e })
 }
 function wakeUp() { if (what() === 'secret' && !el.form.classList.contains('hidden')) wake().catch(() => {}) }
 /** What stands in the form now. */
-const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now() })
-function feed(soon) { if (live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
+const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now(), sign: signer && ((t, tpl) => signer.wrap(t, tpl)) })
+function feed(soon) { if (!finding && live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
 let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?

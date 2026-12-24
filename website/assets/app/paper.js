@@ -7,7 +7,7 @@ import { dragOut } from '../secret/drag.mjs'
 
 const CHANGES = 'Your browser changes pictures, so this one would not open. A protection against fingerprinting can be the reason.'
 
-const CARDS = { drawPublic: () => import('../secret/papers.mjs'), drawMessage: () => import('../secret/message-card.mjs'), drawAccess: () => import('../secret/access-card.mjs') }
+const CARDS = { drawPublic: () => import('../secret/papers.mjs'), drawMessage: () => import('../secret/message-card.mjs'), drawAccess: () => import('../secret/access-card.mjs'), drawKeyCard: () => import('../secret/key-card-paper.mjs'), drawAnswer: () => import('../secret/key-card-paper.mjs') }
 /** what: { which: one of CARDS, bytes, text, ...what the drawing needs, filename }, where text is a key and bytes are a sealed
  *  secret. They write their own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open.
  *  image: the page may show an <img> of its own (`pictures: own`, tools/sitekit.py), and then canvas is one: a person can copy it with the right button and drag it to another window. */

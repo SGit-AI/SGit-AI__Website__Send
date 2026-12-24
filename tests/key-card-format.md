@@ -148,6 +148,26 @@ same, so everything encrypted for them still opens. Their old backup does not ho
 moment, and offers a backup of the signing key alone (the only moment it can be made, as with the key that encrypts today). A lost
 key that signs costs no secret: a new one makes a new card, and the contacts see "another key, the same name", and confirm again.
 
+## The page (Issues__Send #410, step 3)
+
+- **"Swap keys with somebody"** is one line in the box that sends, on its first screen only (`assets/app/swap.js`, loaded when it is
+  pressed). The key is made at once, with a made-up name of two words; the field "Your name" makes a new card as one types. With
+  Google signed in, its name is offered with one press, never put on by itself.
+- **A card given to the box** shows "Calls themselves Ana, not compared yet", the text to compare, and one button, "Answer with my
+  key". **An answer given to the box** shows the same for the one who answered, and one press keeps them and chooses them for the next
+  message. A contact from a card keeps the card, the numbers of the round trip and the hashes of the records seen (`keystore.js`);
+  /contacts/ shows its text to compare over both keys, and "not compared yet" until they compared.
+- **A secret for such a contact is signed** (`assets/app/signed.js`): seal() locks `<record, base64url>\n<template>\n<secret>` with the
+  template `signed`, and the record signs the template and the secret. /open/ says "From Ana, compared." or "From somebody who calls
+  themselves Ana, not compared yet."; the number that came back is said only under "What this means". The record takes about 250
+  characters of the 1,500 that a picture holds. A file is not signed yet: that is the next step, with the envelope.
+- **A card of version 1** (the picture of a public key that people sent before) gets "Answer with my key" too. It has no id, so the
+  answer names 16 zero bytes in its place; "for whom" in the open still binds it to the owner's key, and `openAnswer` accepts the zeros.
+- **The backup comes after the first swap**, in the same tab, while the page still holds the private halves in a form that can be
+  written down: "A key can be lost without a backup." and "Save a backup" (both blocks, one set of eight words, and the sentence that the
+  file and the words can open and sign in your name). /keys/ says that a key has no backup yet. A key whose tab was closed before its
+  backup cannot get one later, as today.
+
 ## Limits
 
 A card at most 1,100 bytes, an answer at most 1,500 (with its mark), a record at most 600. A name at most 64 bytes, a mailbox at

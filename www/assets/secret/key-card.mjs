@@ -112,7 +112,7 @@ export function fromStrip(bytes) { for (const [kind, mark] of [['card', CARD], [
 export async function makeAnswer({ send, mine, to }) {
     const ask = send.crypto.randomBytes(16), key = await send.crypto.generateKey(), raw = send.crypto.base64urlToBytes(await send.crypto.exportKey(key))
     const head = join(Uint8Array.of(ANSWER_VERSION), (await sha256(to.encSpki)).subarray(0, 8))      // for whom, readable before anything is opened
-    const inner = join(to.id, ask, mine), wrapped = await send.crypto.wrapBytes(to.encryptKey, raw)
+    const inner = join(to.id ?? new Uint8Array(16), ask, mine), wrapped = await send.crypto.wrapBytes(to.encryptKey, raw)
     const sealed = await send.crypto.encryptBytes(key, inner, join(encode(DOMAIN.answer), head))
     const bytes = join(head, wrapped, sealed); if (bytes.length + ANSWER.length > LIMITS.answer) refuse('damaged')
     return { bytes, ask }
@@ -129,8 +129,8 @@ export async function openAnswer({ send, bytes, me, privateKey }) {
         const raw = await send.crypto.unwrapBytes(privateKey, bytes.subarray(9, 9 + 512)), key = await send.crypto.importKey(send.crypto.bytesToBase64url(raw), ['decrypt'], { extractable: false })
         inner = await send.crypto.decryptBytes(key, bytes.subarray(9 + 512), join(encode(DOMAIN.answer), head))
     } catch { refuse('answer') }
-    if (inner.length < 32 + 68 || !same(inner.subarray(0, 16), me.id)) refuse('forOther')
-    return { card: await readCard(inner.subarray(32)), ask: inner.slice(16, 32) }
+    if (inner.length < 32 + 68 || !same(inner.subarray(0, 16), me.id) && !inner.subarray(0, 16).every(b => b === 0)) refuse('forOther')      // zeros: an answer to a card of version 1, which has no id; "for whom" above binds it to my key all the same
+    return { card: await readCard(inner.subarray(32)), bytes: inner.slice(32), ask: inner.slice(16, 32) }
 }
 
 // ---------------------------------------------------------------------------------------------------------- a signed message

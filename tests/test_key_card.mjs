@@ -83,6 +83,11 @@ describe('"Answer with my key"', () => {
     test('a changed answer is refused', async () => {
         for (const at of [20, 600, answer.bytes.length - 3]) { const bad = answer.bytes.slice(); bad[at] ^= 1; await refused(card.openAnswer({ send, bytes: bad, me: ana.read, privateKey: ana.pair.privateKey }), 'answer') }
     })
+    test('an answer to a card of version 1 (no key that signs, no id) opens for the owner of that key, and for nobody else', async () => {
+        const old = { encSpki: ana.read.encSpki, encryptKey: ana.pair.publicKey }, a = await card.makeAnswer({ send, mine: ben.bytes, to: old })
+        const got = await card.openAnswer({ send, bytes: a.bytes, me: ana.read, privateKey: ana.pair.privateKey }); assert.equal(got.card.name, 'Ben 👩‍💻')
+        await refused(card.openAnswer({ send, bytes: a.bytes, me: mal.read, privateKey: mal.pair.privateKey }), 'forOther')
+    })
     test('an answer to a card with a large mailbox still fits a picture', async () => {
         const a = await card.makeAnswer({ send, mine: ana.bytes, to: ben.read }); assert.ok(a.bytes.length + card.ANSWER.length <= card.LIMITS.answer, String(a.bytes.length))
     })

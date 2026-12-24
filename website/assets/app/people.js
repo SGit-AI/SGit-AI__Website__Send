@@ -56,6 +56,10 @@ export const markCompared = async c => contacts.put({ ...c, compared: new Date()
 export async function asRecipient(send, c) {
     const r = await recipientFrom(send, c.publicText)
     if (r.fingerprint !== c.fingerprint) fail('EFINGERPRINT', 'This contact is damaged in this browser. Remove it, and add it again.')
+    if (c.card) try {          // a contact from a key card (issue 410): the text to compare is over both of its keys, and its key that encrypts is the one above
+        const read = await (await import('../secret/key-card.mjs')).readCard(Uint8Array.from(atob(c.card.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))
+        if (read.fingerprint === r.fingerprint) r.compare = read.compare
+    } catch { /* then the text of the key that encrypts, as before */ }
     return { ...r, label: c.name, known: true, compared: !!c.compared }
 }
 

@@ -1,0 +1,160 @@
+/* swap.js: swap keys with somebody in three messages (Issues__Send #410). It loads only when "Swap keys with somebody" is pressed, or when a key
+ * card or an answer is given to the box that sends.
+ *
+ *   1. showCard     your key as a picture, the card of ../secret/key-card.mjs, with a made-up name on it at once and a field that changes it
+ *   2. cardGiven    their card: "calls themselves Ana, not compared yet", the text to compare, and one button, "Answer with my key"
+ *   3. answerGiven  their answer, dropped where you asked: one press keeps them and chooses them in the box, for a secret signed by you
+ *
+ * The key is made at once, with no backup first; the backup is offered after the first swap, in this tab, while the page still holds the
+ * key in a form that can be written down (as /keys/ does today). Nothing here sends anything anywhere. */
+import { h, button, row, status, copyButton, saveAs } from './ui.js'
+import { myKeys, contacts } from './keystore.js'
+import { makePicture, handOut } from './paper.js'
+import { keepContact } from './people.js'
+import { recipientFrom } from './lock.js'
+import { styled } from './send-look.js'
+import * as kc from '../secret/key-card.mjs'
+
+const FIRST = ['Quiet', 'Bright', 'Calm', 'Swift', 'Gentle', 'Brave', 'Clever', 'Merry', 'Steady', 'Sunny', 'Silver', 'Golden', 'Little', 'Kind', 'Lucky', 'Patient']
+const SECOND = ['Heron', 'Otter', 'Wren', 'Badger', 'Falcon', 'Lark', 'Hare', 'Robin', 'Finch', 'Puffin', 'Marten', 'Swallow', 'Plover', 'Kestrel', 'Beaver', 'Owl']
+const pick = list => list[crypto.getRandomValues(new Uint32Array(1))[0] % list.length]
+export const madeUpName = () => `${pick(FIRST)} ${pick(SECOND)}`
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
+const compareLine = text => h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, text))
+/** The private halves in a form that can be written down, only in this tab and only until a backup is saved: { fingerprint, enc, sign }. */
+let fresh = null
+addEventListener('pagehide', () => { fresh = null })
+
+/** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
+export async function mine(send) {
+    const [k] = await myKeys.list()
+    if (k?.signingKey && k.card) return k
+    const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, false, ['sign'])
+    let entry
+    if (k) { entry = { ...k, signingBackup: false }; fresh = { fingerprint: k.fingerprint, sign: signing.privateKey } }
+    else {
+        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))          // what is kept cannot be taken out
+        entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: await send.keys.publicKeyText(kept.publicKey), created: new Date().toISOString(), backup: false }
+        fresh = { fingerprint: kept.fingerprint, enc: pair.privateKey, sign: signing.privateKey }
+    }
+    entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = entry.name || madeUpName()
+    entry.card = b64(await cardOf(send, entry, entry.name))
+    await myKeys.put(entry)
+    return entry
+}
+const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await send.keys.readPublicKey(entry.publicText)).publicKey, signing: { publicKey: entry.signingPublic, privateKey: entry.signingKey }, name })
+
+/** 1. Your key as a picture. box: where it goes. */
+export async function showCard({ send, box }) {
+    await styled()          // the look of the box after a file, ../send-file.css
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), pic = h('div', { class: 'swap-picture', id: 'swap-picture' })
+    box.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your key, as a picture'), says); status(says, 'Making your key, in this browser…')
+    let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
+    const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
+    async function draw() {
+        const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
+        if (mineNow === round) pic.replaceChildren(made.canvas, ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }))
+    }
+    let soon = 0
+    name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
+        const wanted = name.value.trim(); if (!wanted || wanted === k.name) return
+        try { const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
+    }, 400) })
+    const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
+    const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
+    status(says, '')
+    box.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your key, as a picture'), h('p', {}, 'Send it to them. When their answer comes, drop it here.'),
+        h('div', { class: 'two swap-two' }, pic, h('div', {}, h('label', { for: 'swap-name' }, 'Your name'), name, offer ? row(offer) : '', h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'),
+            says, h('p', {}, message), row(copyButton(message, 'Copy the message', 'secondary', { id: 'copy-swap-message' })))))
+    await draw(); box.querySelector('#swap-title').focus()
+}
+
+/** Keeps them as a contact: their key that encrypts as today, their card beside it, and the number of the round trip. both: the person saw the warning about another contact with this name. */
+async function keepAs(send, read, cardBytes, extra, both) {
+    const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey))
+    try { await keepContact(send, r, { name: read.name, from: 'a key card', both }) } catch (e) { if (e.code !== 'EKNOWN') throw e }
+    const c = await contacts.get(r.fingerprint)
+    await contacts.put({ ...c, card: cardBytes ? b64(cardBytes) : c.card ?? null, ...extra })
+    return { ...c, publicText: c.publicText }
+}
+/** What a card that was not compared says: "calls themselves", the text to compare, and the large warning when another contact has its name. */
+async function about(read) {
+    const all = await contacts.list().catch(() => []), known = all.find(c => c.fingerprint === read.fingerprint), other = all.find(c => c.name === read.name && c.fingerprint !== read.fingerprint)
+    const title = known?.compared ? `${known.name}, compared` : `Calls themselves ${read.name}, not compared yet`
+    return { title, other, warn: other && h('div', { class: 'sg-danger', id: 'swap-same-name' }, h('p', {}, h('strong', {}, `You have a contact called ${other.name} with another key.`), ' This card may not be from the same person. Compare the text below with them before you trust it.')) }
+}
+/** The line about the backup, after the first swap: one sentence and the button. */
+function backupLine(send) {
+    const place = h('div', { id: 'swap-backup' }), says = h('p', { class: 'progress', role: 'status' })
+    if (!fresh?.sign) return place
+    const go = button('Save a backup', async () => {
+        go.disabled = true
+        try {
+            const words = send.friendly.randomWords(8).join(' '), blocks = [fresh.enc && await send.keys.backupKey({ privateKey: fresh.enc, passphrase: words }), await kc.backupSigningKey({ send, privateKey: fresh.sign, passphrase: words })].filter(Boolean)
+            const text = ['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${fresh.fingerprint}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
+                'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', ...blocks, ''].join('\n')
+            saveAs(new TextEncoder().encode(text), `send-key-backup-${fresh.fingerprint.slice(7)}.txt`, 'text/plain')
+            const k = await myKeys.get(fresh.fingerprint); if (k) await myKeys.put({ ...k, backup: k.backup || !!fresh.enc, signingBackup: true }); fresh = null
+            place.replaceChildren(h('div', { class: 'sg-warn' }, h('p', {}, h('strong', {}, 'Write these words down, and keep them apart from the file:')), h('p', { class: 'words', translate: 'no' }, words),
+                h('p', {}, 'Whoever has the file and the words can open what is sent to you, and sign in your name.')))
+        } catch (e) { status(says, e.message, 'error'); go.disabled = false }
+    }, 'secondary', { id: 'swap-save-backup' })
+    place.append(h('p', {}, fresh.enc ? 'A key can be lost without a backup. ' : 'Your key signs now too. Your old backup does not hold that part. ', go), says)
+    return place
+}
+
+/** 2. Their card, given to the box. place: where the page shows it. */
+export async function cardGiven({ send, bytes, place }) {
+    await styled()
+    let read; try { read = await kc.readCard(bytes) } catch (e) { place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, e.message)); return }
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn } = await about(read)
+    const answer = button('Answer with my key', async () => {
+        answer.disabled = true; status(says, 'Making the answer, in this browser…')
+        try {
+            const k = await mine(send), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
+            const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }); status(says, '')
+            const keep = button(`Keep ${read.name}`, async () => { keep.disabled = true; try { await keepAs(send, read, bytes, { expect: b64(ask) }, !!other); keep.replaceWith(h('p', { id: 'swap-kept' }, `Kept in your contacts: calls themselves ${read.name}, not compared yet.`)) } catch (e) { status(says, e.message, 'error'); keep.disabled = false } }, '', { id: 'swap-keep' })
+            place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your answer, with your key'), h('p', {}, `Send this picture back to them. It is encrypted for their key, and it carries yours.`),
+                h('div', { class: 'two swap-two' }, h('div', { class: 'swap-picture' }, made.canvas, ...handOut(made, says, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' })),
+                    h('div', {}, h('p', {}, h('strong', {}, title)), warn || '', compareLine(read.compare), row(keep), says, backupLine(send))))
+            place.querySelector('#swap-title').focus()
+        } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
+    }, '', { id: 'swap-answer' })
+    place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, title), warn || '', h('p', {}, 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.'), compareLine(read.compare), row(answer), says)
+}
+
+/** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no
+ *  number to check, and the contact is kept as today. text: "to.…". */
+export async function answerOld({ send, text, place }) {
+    await styled()
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }); place.append(says); status(says, 'Making the answer, in this browser…')
+    try {
+        const { publicKey } = await send.keys.readPublicKey(text), to = { encSpki: new Uint8Array(await crypto.subtle.exportKey('spki', publicKey)), encryptKey: publicKey }
+        const k = await mine(send), { bytes: ans } = await kc.makeAnswer({ send, mine: fromB64(k.card), to }), made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true })
+        status(says, ''); place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your answer, with your key'), h('p', {}, 'Send this picture back to them. It is encrypted for their key, and it carries yours. Their picture is of an older kind, so it has no name: keep it on the page of your contacts.'),
+            h('div', { class: 'swap-picture' }, made.canvas, ...handOut(made, says, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' })), says, backupLine(send))
+    } catch (e) { status(says, e.message, 'error') }
+}
+
+/** 3. Their answer, given to the box where you asked. sendTo(publicText): the box chooses them, for the next message. */
+export async function answerGiven({ send, bytes, place, sendTo }) {
+    await styled()
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
+    let got = null, wrong = kc.SAY.forOther
+    try {
+        await mine(send)
+        for (const k of (await myKeys.list()).filter(k => k.card)) {
+            try { got = await kc.openAnswer({ send, bytes, me: await kc.readCard(fromB64(k.card)), privateKey: k.privateKey }); break } catch (e) { wrong = e.message; if (e.code !== 'forOther') break }
+        }
+    } catch (e) { wrong = e.message }
+    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, wrong))
+    const { title, other, warn } = await about(got.card), name = got.card.name
+    const go = button(`Keep ${name} and write to them`, async () => {
+        go.disabled = true
+        try { const c = await keepAs(send, got.card, got.bytes, { echo: b64(got.ask) }, !!other); sendTo(c.publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
+    }, '', { id: 'swap-keep' })
+    place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, title), warn || '', h('p', {}, 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.'), compareLine(got.card.compare), row(go), says, backupLine(send))
+    place.querySelector('#swap-title').focus()
+}

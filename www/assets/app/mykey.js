@@ -42,7 +42,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     function facts(k) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', {}, 'You saved one. Keep the file, and keep its words somewhere else.'))
+            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? 'None yet. A key can be lost without a backup: save one where you made the key, right after your first swap.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
     function newest(k) {

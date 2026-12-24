@@ -1,0 +1,117 @@
+/* test_swap.mjs: swap keys with somebody, in three messages (Issues__Send #410). Two browsers side by side, both new: Ana's key as a picture,
+ * Ben's answer with his key, and then a secret from Ana that opens for Ben as "From somebody who calls themselves Ana". Every name and
+ * secret here is made up. Nobody types a name, writes words down or saves a backup on the way. The loop is timed. An answer that is given
+ * to a third browser is refused with its sentence, and nothing of the swap loads before it is used.
+ *
+ *   node --test tests/test_swap.mjs
+ *
+ * Serves www/ with the pinned release of the SG/Send API (SEND_API=<checkout>), as test_lock.mjs. AXE=<axe-core> adds the accessibility
+ * check, SHOTS=<folder> keeps pictures at 390 and 1280 px. It prints SKIP when something it needs is missing. CI treats a skip as a failure. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFile } from 'node:fs/promises'
+import { existsSync, mkdirSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import path from 'node:path'
+import { forThisMachine } from '../tools/serve.mjs'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
+const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }
+const WAIT = Number(process.env.WAIT) || 60000, SHOTS = process.env.SHOTS, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const SECRET = 'The made-up door code is 4071.'
+let server, origin, browser
+
+before(async () => {
+    server = http.createServer(async (q, r) => {
+        const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
+        try { if (!f.startsWith(WWW)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'text/plain' }); r.end(f.endsWith('.html') ? forThisMachine(String(b)) : b) } catch { r.writeHead(404); r.end() }
+    })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+})
+after(async () => { await browser?.close(); server?.close() })
+
+async function visitor(options = {}) {
+    const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...options })
+    const v = { context, faults: [], sent: [] }
+    context.on('request', r => v.sent.push(r.url()))
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) }); p.on('dialog', d => d.accept()) })
+    await context.route(`${pin.host}/**`, async route => {
+        const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
+        return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
+    })
+    v.page = await context.newPage()
+    return v
+}
+const home = async page => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }          // the box that sends is there
+const give = (page, name, buffer) => page.setInputFiles('#file', { name, mimeType: 'image/png', buffer })
+const saved = async (page, selector) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click(selector)]); return readFile(await d.path()) }
+const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); const at = page.locator('#start, #open-box').first(); await (await at.count() ? at : page).screenshot({ path: path.join(SHOTS, `${name}.png`) }) }
+const checkAxe = async (page, where) => { if (!axe) return; const r = await page.evaluate(`${axe}; axe.run({ runOnly: ['wcag2a', 'wcag2aa'] })`); assert.deepEqual(r.violations.map(x => `${x.id}: ${x.nodes.map(n => n.target).join(' ')}`), [], where) }
+
+describe('two browsers side by side: three messages, two drags', () => {
+    let ana, ben, card, answer, secret, benName, took
+    before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await Promise.all([home(ana.page), home(ben.page)]) })
+    after(async () => { await ana?.context.close(); await ben?.context.close() })
+    test('nothing of it loads before it is used', () => { assert.deepEqual(ana.sent.filter(u => /swap|key-card|signed\.js/.test(u)), []) })
+    test('1. Ana: her key as a picture at once, with a made-up name that she changes as she types', async () => {
+        took = Date.now(); const { page } = ana
+        await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        assert.match(await page.inputValue('#swap-name'), /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'a made-up name of two words, nobody typed one')
+        await page.fill('#swap-name', 'Ana Made-Up'); await page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT })
+        await shot(page, '1280-1-card'); await checkAxe(page, 'the card')
+        card = await saved(page, '#save-card')
+    })
+    test('2. Ben: her card dropped on his home page, "calls themselves", the text to compare, and one button', async () => {
+        const { page } = ben
+        await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-answer', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet')
+        assert.match(await page.innerText('.swap-compare'), /^To compare: ([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
+        await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
+        await page.click('#swap-keep'); await page.waitForSelector('#swap-kept', { timeout: WAIT })
+        assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap')
+        await shot(page, '1280-3-answer'); await checkAxe(page, 'the answer')
+        answer = await saved(page, '#save-answer')
+        benName = (await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); return (await myKeys.list())[0].name }))
+    })
+    test('3. Ana: his answer dropped where she asked; one press keeps him and chooses him; the secret goes signed', async () => {
+        const { page } = ana
+        await home(page); await give(page, 'my-answer.png', answer); await page.waitForSelector('#swap-keep', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), `Calls themselves ${benName}, not compared yet`)
+        await shot(page, '1280-4-their-answer'); await page.click('#swap-keep')
+        await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
+        await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
+        await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
+        secret = await saved(page, '#live-save')
+    })
+    test('Ben opens it: "From somebody who calls themselves Ana Made-Up, not compared yet", and the secret', async () => {
+        const { page } = ben
+        await home(page); await give(page, 'send-secret.png', secret)
+        await page.waitForSelector('#signed-by', { timeout: WAIT })
+        assert.match(await page.innerText('#signed-by'), /^From somebody who calls themselves Ana Made-Up, not compared yet\./)
+        assert.equal(await page.innerText('#secret-text'), SECRET)
+        took = Date.now() - took; console.log(`# the loop took ${(took / 1000).toFixed(1)} s, with no name typed by Ben, no words written down and no backup saved`)
+        await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')
+        assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
+    })
+    test('an answer given to a third browser is refused with its sentence', async () => {
+        const carl = await visitor(); await home(carl.page); await carl.page.click('#swap-keys'); await carl.page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        await home(carl.page); await give(carl.page, 'my-answer.png', answer)
+        await carl.page.waitForSelector('#swap-wrong', { timeout: WAIT }); assert.match(await carl.page.innerText('#swap-wrong'), /made for another key/); await carl.context.close()
+    })
+})
+
+describe('at the size of a phone', () => {
+    for (const [label, options] of [['390', { viewport: { width: 390, height: 844 } }], ['320 dark', { viewport: { width: 320, height: 800 }, colorScheme: 'dark' }]]) test(`${label}: the card fits`, async () => {
+        const v = await visitor(options); await home(v.page); await v.page.click('#swap-keys'); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        assert.ok(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing is wider than the screen')
+        await shot(v.page, `${label.replace(' ', '-')}-card`); await checkAxe(v.page, label); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})
