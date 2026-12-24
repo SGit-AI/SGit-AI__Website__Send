@@ -3,6 +3,11 @@
 .look { margin: 0; }
 .look-in { align-items: center; background: var(--sg-bg-secondary); border-radius: var(--sg-radius); display: flex; justify-content: center; max-height: 38svh; min-height: 7rem; overflow: hidden; }
 .look-in > :is(img, canvas) { display: block; height: auto; max-height: 38svh; max-width: 100%; object-fit: contain; width: auto; }
+/* before the sending it is small, so that the button to send stands on the first screen of a phone. While it goes it is large */
+#send-form:not([data-sending]) .look-in, #send-form:not([data-sending]) .look-in > :is(img, canvas) { max-height: 7.5rem; }
+#send-form:not([data-sending]) .look-in { min-height: 0; }
+#send-form:not([data-sending]) .look-text { max-height: 7.5rem; }
+#send-form:not([data-sending]) .look-tiles { width: 7.5rem; }
 .look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
 .look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
 .look-text { align-self: stretch; background: none; border: 0; box-sizing: border-box; color: var(--sg-text); font-size: var(--sg-fs-small); margin: 0; max-height: 38svh; overflow: hidden; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; width: 100%; }

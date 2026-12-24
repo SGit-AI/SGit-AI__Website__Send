@@ -538,6 +538,9 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 
 #send-form .cards b, #send-form .cards small { display: block; }
 #send-form .cards small { color: var(--sg-text); font-size: inherit; }
+#send-form #via-box { grid-template-columns: 1fr 1fr; }
+#send-form #via-box legend { grid-column: 1 / -1; }
+#send-form[data-stage="file"] #picture > p.muted:only-child { font-size: var(--sg-fs-small); margin: var(--sg-sp-2) 0; }
 #send-form:is([data-stage="secret"], [data-stage="open"]) :is(#sign-in, #signed-as) { display: none !important; }
 .h-box #result .how-long summary { color: var(--sg-accent); cursor: pointer; }
 
