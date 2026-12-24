@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/a-folder-that-remembers/> · send.sgit.ai v0.1.34 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/a-folder-that-remembers/> · send.sgit.ai v0.1.35 · generated from the same data as the page, so the two cannot drift.*
 
 # A folder that remembers
 

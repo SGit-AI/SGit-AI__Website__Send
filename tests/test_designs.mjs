@@ -27,7 +27,7 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
     test('nothing of it is loaded before it is asked for; then all of them are there, with the one in use and the new ones marked', async () => {
         const v = await visitor(), { page } = v; await go(page, '/'); await page.waitForLoadState('networkidle'); assert.ok(!v.sent.some(s => /assets\/designs\//.test(s)), 'the home page stays light')
         const own = v.sent.length; await all(page); await page.waitForFunction(() => { const i = [...document.querySelector('#designs-popup').shadowRoot.querySelectorAll('li img')]; return i.length && i.every(x => x.naturalWidth === 800) })
-        assert.deepEqual(await dialog(page).locator('li b').allInnerTexts(), names); assert.deepEqual(await dialog(page).locator('li span').allInnerTexts(), designs.map(d => d.line)); assert.deepEqual(await dialog(page).locator('li small').allInnerTexts(), Array(3).fill('New, a proposal, by Claude')); assert.deepEqual(await dialog(page).locator('li button:has(i:visible) b').allInnerTexts(), [names[0]])
+        assert.deepEqual(await dialog(page).locator('li b').allInnerTexts(), names); assert.deepEqual(await dialog(page).locator('li span').allInnerTexts(), designs.map(d => d.line)); assert.deepEqual(await dialog(page).locator('li small').allInnerTexts(), Array(designs.filter(d => d.new).length).fill('New, a proposal, by Claude')); assert.deepEqual(await dialog(page).locator('li button:has(i:visible) b').allInnerTexts(), [names[0]])
         assert.ok(await dialog(page).evaluate(d => [...d.querySelectorAll('li')].every(l => l.getBoundingClientRect().bottom < d.getBoundingClientRect().bottom)), 'all of them without scrolling'); assert.equal(page.url(), origin + '/')
         assert.ok(v.sent.slice(own).every(s => s.startsWith(`GET ${origin}/assets/designs/`)), 'only our own files'); quiet(v)
     })
@@ -76,7 +76,7 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
         await go(page, '/'); assert.equal(page.url(), origin + '/'); assert.equal(await page.getAttribute('.brand', 'href'), '/'); quiet(v)
     })
     test('an entry that is no design changes nothing, and a browser that keeps nothing is told so', async () => {
-        const { page } = await visitor(); await go(page, '/learn/'); for (const bad of ['9', '1', '', '//stranger.example', '../keys']) { await page.evaluate(([k, x]) => localStorage.setItem(k, x), [KEY, bad]); await go(page, '/'); assert.equal(page.url(), origin + '/', bad); await go(page, '/learn/') }
+        const { page } = await visitor(); await go(page, '/learn/'); for (const bad of ['99', '1', '', '//stranger.example', '../keys']) { await page.evaluate(([k, x]) => localStorage.setItem(k, x), [KEY, bad]); await go(page, '/'); assert.equal(page.url(), origin + '/', bad); await go(page, '/learn/') }
         await page.evaluate(k => { localStorage.removeItem(k); Storage.prototype.setItem = () => { throw Error('full') } }, KEY); await all(page); await large(page, 2); await press(page, 'Use this one'); assert.match(await dialog(page).getByRole('status').innerText(), /did not let us keep your choice/); assert.ok(await dialog(page).getByRole('button', { name: 'Use this one', exact: true }).isVisible())
     })
     test('by keyboard alone: it opens, the focus stays in it, and comes back to the button; on a phone to the menu', async () => {

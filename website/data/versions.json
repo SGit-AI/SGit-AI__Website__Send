@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.35",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "two more designs of the home page, Alpine, and three repairs",
+      "notes": "The pop-up of the designs has two new proposals by account B: 9, Departures, a railway board whose flaps turn from marks into letters, and 10, Lights on, a house at night where each window is a mark. Neither asks another server for anything, and neither counts a visit. A new drawing, Alpine, where the lake is the message (issue 336), and a damaged picture is refused in about half of the time. Who it is for shows both choices on the first screen of a phone (issue 352). In the tools, a message that was cleared does not come back (issue 314)."
+    },
+    {
       "version": "v0.1.34",
       "date": "2026-12-24",
       "kind": "feature",

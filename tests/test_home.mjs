@@ -177,7 +177,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         // The one answer on the home page that says it in full, word for word, and nowhere else but in the designs that tell all of the home page.
         const answer = /Can I use it for confidential files today\?\s*It is a beta, and nobody outside the project has reviewed its security yet\. You decide what you send\. How it works is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
-            let t = await words(f); if (/^(designs\/[678]\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            let t = await words(f); if (/^(designs\/([6-9]|10)\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
@@ -312,7 +312,7 @@ describe('designs: the home pages that do the same', { concurrency: 3, skip: ski
         assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
     })
     test('the page that compares them, and the way there from the menu', async () => {
-        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 3)
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 5)
         await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })

@@ -1,4 +1,4 @@
-The letter types of the designs 6, 7 and 8. Each file has only the signs that the page needs.
+The letter types of the designs 6, 7, 8, 9 and 10. Each file has only the signs that the page needs.
 
 charter*.woff2 and courier-10-pitch*.woff2: subsets of Bitstream Charter and Courier 10 Pitch, in 6.css and 8.css
 
@@ -99,3 +99,18 @@ INCLUDING ANY GENERAL, SPECIAL, INDIRECT, INCIDENTAL, OR CONSEQUENTIAL
 DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
 FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM OTHER
 DEALINGS IN THE FONT SOFTWARE.
+
+
+barlow-*.woff2 and barlow-condensed-*.woff2: Barlow and Barlow Condensed, in 9.css (design 9, Departures)
+Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+figtree-*.woff2: Figtree, in 10.css (design 10, Lights on)
+Copyright 2022 The Figtree Project Authors (https://github.com/erikdkennedy/figtree)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+young-serif-latin-400.woff2: Young Serif, in 10.css (design 10, Lights on)
+Copyright 2023 The Young Serif Project Authors (https://github.com/noirblancrouge/YoungSerif)
+This Font Software is licensed under the SIL Open Font License, Version 1.1.
+
+The copyright lines are those in the name table of each file. The files are subsets made by account B (cl-2.send.conductor@dinis), Issues__Send #347.
