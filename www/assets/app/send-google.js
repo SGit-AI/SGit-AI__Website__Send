@@ -34,6 +34,8 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
     }
     $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
     $('#signed-out').addEventListener('click', () => out.click())
+    document.addEventListener('click', e => { if (top.open && !top.contains(e.target)) top.open = false })      // as every menu: a press beside it, or Escape, closes it
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && top.open) { top.open = false; top.querySelector('summary').focus() } })
     function draw(text, kind = '') {
         const on = google.isSignedIn()
         showMe().then(() => drawTop(on && shown === 'yes' ? me : null)); drawTop()

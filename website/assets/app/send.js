@@ -70,7 +70,7 @@ el.vaultPick.addEventListener('change', () => el.vaultName.classList.toggle('hid
 
 fileDrop(el.zone, el.input, takeAny)
 const folder = $('#folder'), chooseFolder = $('#choose-folder'), several = $('#several')
-if ('webkitdirectory' in folder && matchMedia('(hover: hover) and (pointer: fine)').matches) chooseFolder.classList.remove('hidden')          // a phone has no folders to choose
+if ('webkitdirectory' in folder && matchMedia('(hover: hover) and (pointer: fine)').matches) chooseFolder.classList.remove('waits'); else chooseFolder.classList.add('hidden')          // a phone has no folders to choose, and site.css shows no link there from the start
 chooseFolder.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); folder.click() })
 folder.addEventListener('change', () => { const all = [...folder.files]; folder.value = ''; if (all.length) takeAny(all); else saySeveral('This folder is empty.') })
 document.addEventListener('paste', e => {                 // a paste into a field that somebody types in is only a paste (issue 385)
@@ -222,7 +222,7 @@ function handOver(sealed, noun, forOne, fallback) {
 }
 /** A text in the box: a link or an encrypted text of ours opens; anything else is a secret to share. Nothing is opened before a press. */
 function fromStart(text) {
-    const t = text.trim(); if (!t) return
+    clearTimeout(soon); const t = text.trim(); if (!t) return
     if (LINK.test(t) || LOCKED.test(t)) {
         startText.value = ''; toStage('open')
         openCard.replaceChildren(h('p', {}, LINK.test(t) ? 'This is a link of Send. It opens on its own page.' : 'This is an encrypted text of Send. It opens on its own page, which keeps nothing.'),
@@ -232,8 +232,18 @@ function fromStart(text) {
     startText.value = ''; const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change'))
     el.secret.value = text; count(); draw(); toStage('secret'); el.secret.focus(); el.secret.setSelectionRange(text.length, text.length)
 }
-startText.addEventListener('input', () => fromStart(startText.value))
-if (navigator.clipboard?.read) pasteButton.classList.remove('hidden')        // a phone has no Ctrl and V
+// A keyboard that puts letters together (Japanese, Chinese, many phones) loses its place when the text moves to another field, and the first letter is then there twice. So a press
+// on the field goes to the real one before anything is typed, and a text that is still being put together moves only when it is ready, or when nothing more comes for a while.
+let soon = 0
+const whenReady = () => { clearTimeout(soon); soon = setTimeout(() => fromStart(startText.value), 1500) }
+startText.addEventListener('click', () => { if (stageNow() === 'start' && !startText.value) toSecret() })
+startText.addEventListener('input', e => { if (e.isComposing) whenReady(); else fromStart(startText.value) })
+startText.addEventListener('compositionend', () => fromStart(startText.value))
+el.secret.addEventListener('paste', e => {                // a link or an encrypted text of ours opens, also when it is pasted here
+    const text = (e.clipboardData?.getData('text/plain') || '').trim(); if (job.what || el.secret.value || !(LINK.test(text) || LOCKED.test(text))) return
+    e.preventDefault(); begin(); fromStart(text)
+})
+if (navigator.clipboard?.read) pasteButton.classList.remove('waits'); else pasteButton.classList.add('hidden')        // a phone has no Ctrl and V
 pasteButton.addEventListener('click', async e => {
     e.preventDefault(); e.stopPropagation(); status(pasteSays, '')
     try {
@@ -508,4 +518,4 @@ draw()
 arrive()
 if (el.input.files.length) takeAny([...el.input.files])   // chosen before this code was here, on a slow connection
 if (what() === 'secret') toStage('secret')                  // a page for one job may have chosen it already
-else if (startText.value.trim()) fromStart(startText.value)  // typed before this code was here
+else if (startText.value.trim()) { if (document.activeElement === startText) whenReady(); else fromStart(startText.value) }  // typed before this code was here, and perhaps not ready yet

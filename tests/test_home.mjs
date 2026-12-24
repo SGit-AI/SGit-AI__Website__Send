@@ -109,6 +109,19 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
         assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the file is on the screen'); await quiet(v, text, ours)
     })
+    test('as people really type (#385): a keyboard that puts letters together does not double the first one, also with the Tab key and before our code is there; nothing moves when it comes', async () => {
+        const phone = { viewport: { width: 390, height: 844 } }, letters = async (page, all, last) => { const c = await page.context().newCDPSession(page); for (const text of all) { await c.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }); await page.waitForTimeout(50) } return () => c.send('Input.insertText', { text: last }) }
+        const ready = page => page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }), is = (page, text) => page.waitForFunction(t => document.querySelector('#secret-text').value === t && document.querySelector('#send-form').dataset.stage === 'secret', text, { timeout: WAIT })
+        for (const way of ['click', 'focus']) { const { page, context } = await visitor(phone); await page.goto(origin + '/'); const tops = () => page.evaluate(() => ['#drop', '#start-text'].map(x => Math.round(document.querySelector(x).getBoundingClientRect().top))), at = await tops(); await ready(page); assert.deepEqual(await tops(), at)
+            await page[way]('#start-text'); await (await letters(page, ['k', 'ka', 'か', 'かんじ'], '漢字'))(); await is(page, '漢字'); await page.keyboard.type('x9'); await is(page, '漢字x9'); await context.close() }
+        const { page, context } = await visitor(phone); let go; const wait = new Promise(ok => { go = ok }); await context.route('**/assets/app/send.js*', async r => { await wait; await r.continue() })
+        await page.goto(origin + '/'); await page.click('#start-text'); const end = await letters(page, ['h', 'he', 'hel'], 'hello'); go(); await ready(page); await end(); await is(page, 'hello'); await context.close()
+    })
+    test('an encrypted text of ours pasted into the secret opens; "Sign in" closes like a menu (#385)', async () => {
+        const v = await open(), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+        const menu = () => page.evaluate(() => document.querySelector('#sign-in').open); for (const close of [() => page.keyboard.press('Escape'), () => page.click('h1')]) { await page.click('#sign-in > summary'); assert.ok(await menu()); await close(); assert.ok(!await menu()) }
+        await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
+    })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
         const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
         await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)

@@ -5,7 +5,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, look, picture, WAIT, asSecret } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret } from './browser.mjs'
 
 let first, second, vault
 const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what)).length
@@ -203,4 +203,15 @@ test('as people really do it: a link with a full stop or words around it, a whol
     let first = true; await v.context.route('**/api/transfers/download/**', async q => { if (first) { first = false; await q.fetch(); return q.abort() } return q.continue() })
     await go(page, link(await put(new Uint8Array(3), 'b.bin', { maxDownloads: 1 }))); await page.click('#get'); await says(page, '#progress', /opens only once, so it may be used up now/)
     await v.context.close()
+})
+
+test('a link that opens once: the browser asks before the only copy is gone, until it is saved. For any other link it never asks', async () => {
+    const box = new send.SendTransfers({ endpoint: api.base, accessToken: api.token }), bytes = new Uint8Array(20).fill(3), { payload, keyString } = await send.lockFile({ bytes, filename: 'once.txt' }), asks = []
+    for (const [most, save] of [[1, false], [1, true], [0, false]]) {
+        const v = await visitor(), { page } = v, r = await box.store({ payload, fileSizeBytes: bytes.length, ...(most ? { maxDownloads: most } : {}) }); let n = 0; page.on('dialog', d => { if (d.type() === 'beforeunload') n++ })
+        await page.goto(origin + '/404.html'); await page.goto(`${origin}/open/#${r.transferId}/${keyString}`); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#save-file', { timeout: WAIT })
+        if (save) await saved(page, () => page.click('#save-file'))
+        await page.goBack(); await page.waitForURL('**/404.html'); asks.push(n); await v.context.close()
+    }
+    assert.deepEqual(asks, [1, 0, 0])
 })

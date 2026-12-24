@@ -494,6 +494,8 @@ details.under { display: block; }
 html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form #start-again { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; font-weight: 600; padding: var(--sg-sp-1) 0; text-decoration: underline; }
 #send-form:not([data-stage="start"]) #paste-button { display: none; }
+#paste-button.waits, #choose-folder.waits { visibility: hidden; }          /* its place is kept, so that nothing moves under a finger when the code is there */
+@media not all and (hover: hover) and (pointer: fine) { #send-form #choose-folder { display: none; } }
 #send-form #paste-button { padding: var(--sg-sp-2) var(--sg-sp-5); }
 #send-form .words-line { color: var(--sg-text); margin: var(--sg-sp-2) 0 0; }
 #send-form .words-line b { color: var(--sg-text-heading); font-family: var(--sg-font-mono); }
@@ -551,7 +553,7 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #result .as-picture img { aspect-ratio: 4 / 5; border-radius: 4.5% / 3.6%; cursor: grab; display: block; height: auto; max-width: 100%; width: 100%; }
 #result .words { font-size: clamp(1.45rem, 1.1rem + 1.8vw, 2.1rem); font-weight: 800; line-height: 1.3; }
 #result #picture-says { margin: 0 0 var(--sg-sp-2); }
-@media (max-width: 600px) { #send-form .drop-row #paste-button { width: 100%; } }          /* as wide as the button above it */
+@media (max-width: 600px) { #send-form .drop-row { flex-wrap: nowrap; width: 100%; } #send-form .drop-row :is(.drop-btn, #paste-button) { flex: 1 1 0; min-width: 0; padding: 0 var(--sg-sp-2); width: auto; } #send-form .drop-row:has(#choose-folder:not(.hidden)) { flex-wrap: wrap; } #send-form .drop-row #choose-folder { flex-basis: 100%; } }          /* side by side, and of one width */
 #result h2 + .sg-warn { margin-top: var(--sg-sp-3); }
 @media (max-width: 899px) { #send-form[data-stage="secret"] #secret-text { height: 3.6em; } html[data-stage="secret"] .h-hero .h-lead { display: none; } .live { width: min(230px, 27svh); } }
 
