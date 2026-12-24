@@ -4957,7 +4957,7 @@ A secret is encrypted in the same way, and the encrypted bytes are in the pictur
 
 Your access key
 
-You need one to send a file, and not to open one. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
+You need one to send a file through our server, and none to open one or to send through your own Google Drive. It is for the server send.sgraph.ai and goes only there, in a request header and never in a URL. This browser keeps it in [your keys](/keys/). You have none? [Request a key by email](/use/pricing/#get-a-key). We make each one by hand.
 
 Save and check
 
