@@ -15,7 +15,7 @@ import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { waves, photo, LOOKS } from '../website/assets/secret/file-picture-art.mjs'
-import { makePicture, makePixels, toPng, readPicture, openPicture, pixelsOf, PictureError, SAY, LIMITS } from '../website/assets/secret/file-picture.mjs'
+import { makePicture, makePixels, sizeFor, cardHeight, toPng, readPicture, openPicture, pixelsOf, PictureError, SAY, LIMITS } from '../website/assets/secret/file-picture.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -27,7 +27,8 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 
 const MB = 1024 * 1024, PHRASE = 'Maple otter lemon ridge cobalt wind'
 const fileOf = (size, seed = 7) => { const b = new Uint8Array(size); let x = seed; for (let i = 0; i < size; i++) { x = (x * 1103515245 + 12345) >>> 0; b[i] = x >>> 24 } return b }
-const ripples = (w, h) => { const g = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const v = 200 + 40 * Math.sin(x / 90 + Math.sin(y / 140) * 2), o = (y * w + x) * 3; g[o] = v; g[o + 1] = v + 8; g[o + 2] = 250 } return g }
+const ripples = (w, h) => (y, out) => { for (let x = 0; x < w; x++) { const v = 200 + 40 * Math.sin(x / 90 + Math.sin(y / 140) * 2), o = x * 3; out[o] = v; out[o + 1] = v + 8; out[o + 2] = 250 } }
+const rowsOf = (paint, w, h) => { const out = new Uint8Array(w * h * 3); for (let y = 0; y < h; y++) paint(y, out.subarray(y * w * 3, (y + 1) * w * 3)); return out }
 const card = (width, height) => ({ width, height, rgb: new Uint8Array(width * height * 3).fill(245) })
 async function lock(bytes, filename, how = { opens: 'open' }) {
     const { payload, keyString } = await send.lockFile({ bytes, filename })
@@ -39,10 +40,12 @@ const filenameOf = got => got.filename ?? got.name
 describe('a file comes back byte for byte, with its name', () => {
     for (const size of [1, 5, 20]) test(`${size} MB, whoever has the picture`, async () => {
         const bytes = fileOf(size * MB, size), t0 = Date.now()
-        const png = await makePicture({ ...(await lock(bytes, `plan-${size}.bin`)), card: card(1500, 560), art: ripples })
+        const locked = await lock(bytes, `plan-${size}.bin`), at = sizeFor(locked.keyPart.length + locked.payload.length)
+        const png = await makePicture({ ...locked, card: card(at.width, at.top), art: ripples })
+        assert.equal(at.width % 2, 0); assert.ok(at.height >= at.width * 4 / 3 - 1 && at.height <= at.width * 1.5 && at.width * at.height <= LIMITS.pixels, `${at.width} x ${at.height}`)
         const made = Date.now() - t0, got = await openPicture(send, png)
         assert.equal(filenameOf(got), `plan-${size}.bin`); assert.equal(Buffer.compare(Buffer.from(got.bytes), Buffer.from(bytes)), 0)
-        console.log(`# ${size} MB: picture ${(png.length / MB).toFixed(2)} MB, made in ${made} ms, opened in ${Date.now() - t0 - made} ms`)
+        console.log(`# ${size} MB: picture ${at.width} x ${at.height}, ${(png.length / MB).toFixed(2)} MB, made in ${made} ms, opened in ${Date.now() - t0 - made} ms`)
     })
     test('a passphrase opens it; a wrong passphrase is refused', async () => {
         const png = await makePicture({ ...(await lock(fileOf(3000), 'note.txt', { opens: 'passphrase', passphrase: PHRASE })) })
@@ -62,14 +65,28 @@ describe('the drawing: three looks of waves and a photo; the reader never needs 
     test('each look is its own, the same each time, and reads back', async () => {
         const seen = new Set()
         for (const look of Object.keys(LOOKS)) {
-            const a = waves(look)(300, 200), b = waves(look)(300, 200); assert.deepEqual(a, b); seen.add(Buffer.from(a).toString('base64'))
+            const a = rowsOf(waves(look)(300, 200), 300, 200), b = rowsOf(waves(look)(300, 200), 300, 200); assert.deepEqual(a, b); seen.add(Buffer.from(a).toString('base64'))
             const png = await makePicture({ keyPart: 'k', payload: fileOf(20000), width: 300, art: waves(look), minRows: 200 }); assert.equal((await readPicture(png)).payload.length, 20000)
         }
         assert.equal(seen.size, 3)
     })
     test('a photo fills the drawing, cut in the middle', () => {
         const rgba = new Uint8Array(4 * 4 * 4); for (let i = 0; i < 16; i++) rgba.set(i % 4 < 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)      // left half red, right half blue
-        const out = photo({ width: 4, height: 4, rgba })(100, 50); assert.deepEqual([...out.subarray(0, 3)], [255, 0, 0]); assert.deepEqual([...out.subarray(297, 300)], [0, 0, 255])
+        const out = rowsOf(photo({ width: 4, height: 4, rgba })(100, 50), 100, 50); assert.deepEqual([...out.subarray(0, 3)], [255, 0, 0]); assert.deepEqual([...out.subarray(297, 300)], [0, 0, 255])
+    })
+})
+
+describe('the size grows with the file, and where the file ends cannot be seen', () => {
+    test('even width, 3:4 to 2:3, within 12 million dots, from 1 KB to the largest file', () => {
+        for (const n of [1000, MB, 5 * MB, 20 * MB, LIMITS.file + 65536 + 4096]) {
+            const s = sizeFor(n); assert.equal(s.width % 2, 0); assert.ok(s.width * s.height <= LIMITS.pixels); assert.ok(s.height <= s.width * 1.5 && s.height >= Math.ceil(s.width * 4 / 3), `${n}: ${s.width} x ${s.height}`)
+            assert.equal(s.top, cardHeight(s.width)); assert.ok(s.rows * s.width * 18 / 8 >= n)
+        }
+    })
+    test('the low bits past the file are random, as in the file', async () => {
+        const p = await makePixels({ keyPart: 'k', payload: new Uint8Array(1000), width: 300, minRows: 200, art: ripples }); let ones = 0, all = 0
+        for (let o = 300 * 3 * 100; o < 300 * 3 * 199; o++) for (let b = 0; b < 6; b++) { ones += (p.rgb[o] >> b) & 1; all++ }
+        assert.ok(Math.abs(ones / all - 0.5) < 0.01, String(ones / all))
     })
 })
 
@@ -124,15 +141,17 @@ describe('in the browser: after the clipboard, a smaller copy and a JPEG', () =>
     }, { scale: 1, type: 'image/png', clip: false, ...how })
     test('after the clipboard it still opens', async () => { const r = await copy({ clip: true }); assert.ok(r.ok, r.message); assert.equal(r.keyPart, (await readPicture(png)).keyPart) })
     test('a smaller copy is refused with its sentence', async () => { const r = await copy({ scale: 0.75 }); assert.equal(r.code, 'smaller'); assert.equal(r.message, SAY.smaller) })
-    test('the worker makes the picture with the card and the waves, and it opens', async () => {
+    test('on the page, in slices: the card and the waves at the size for the file, and it opens; no task holds the page long', async () => {
         const r = await page.evaluate(async () => {
-            const m = await import('/assets/secret/file-picture.mjs'), { pictureCard } = await import('/assets/secret/file-picture-card.mjs'), payload = crypto.getRandomValues(new Uint8Array(60000)), keep = payload.slice()
-            const w = new Worker('/assets/secret/file-picture-worker.mjs', { type: 'module' }), card = pictureCard({ look: 'night', size: '59 KB', opens: 'open' })
-            const png = await new Promise(ok => { w.onmessage = ({ data }) => ok(data.png); w.postMessage({ keyPart: 'k'.repeat(43), payload, card, look: 'night' }, [payload.buffer]) })
-            const got = await m.readPicture(png), { height } = await m.pixelsOf(png)
-            return { same: got.payload.every((b, i) => b === keep[i]) && got.payload.length === keep.length, keyPart: got.keyPart, height }
+            const m = await import('/assets/secret/file-picture.mjs'), { pictureCard } = await import('/assets/secret/file-picture-card.mjs'), { waves } = await import('/assets/secret/file-picture-art.mjs')
+            const payload = crypto.getRandomValues(new Uint8Array(60000)), keyPart = 'k'.repeat(43), size = m.sizeFor(43 + payload.length)
+            let longest = 0; const ob = new PerformanceObserver(l => l.getEntries().forEach(e => longest = Math.max(longest, e.duration))); ob.observe({ type: 'longtask' })
+            const png = await m.makePicture({ keyPart, payload, card: pictureCard({ width: size.width, look: 'night', size: '59 KB' }), art: waves('night') })
+            ob.disconnect(); const got = await m.readPicture(png), { width, height } = await m.pixelsOf(png)
+            return { same: got.payload.every((b, i) => b === payload[i]) && got.payload.length === payload.length, keyPart: got.keyPart, width, height, longest }
         })
-        assert.ok(r.same); assert.equal(r.keyPart, 'k'.repeat(43)); assert.equal(r.height, 560 + 1100 + 1, 'the card, a drawing of 1100 rows at least, and the header row')
+        assert.ok(r.same); assert.equal(r.keyPart, 'k'.repeat(43)); assert.equal(r.width, 1000); assert.ok(r.height >= 1333 && r.height <= 1500, String(r.height))
+        assert.ok(r.longest < 150, `the longest task was ${r.longest} ms`)
     })
     test('a JPEG is refused with its sentence', async () => { const r = await copy({ type: 'image/jpeg' }); assert.equal(r.code, 'jpeg'); assert.equal(r.message, SAY.jpeg) })
 })

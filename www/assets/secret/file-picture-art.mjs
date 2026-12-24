@@ -3,7 +3,8 @@
  * Dinis chose (pale paper first, then night and dusk; no sun and no moon), and a person's own photo. All of it is arithmetic on
  * numbers, no canvas, so that it runs in a worker, and the same in every browser and in the tests.
  *
- *   art = waves('paper')      ->  art(width, rows) gives rgb, 3 bytes a dot, for the part of the picture under the card
+ *   art = waves('paper')      ->  art(width, rows) gives paint(y, out): the rgb of row y (3 bytes a dot) under the card, a row at a
+ *                                 time, so that the page can breathe between rows
  *   art = photo({ width, height, rgba })   the same from a photo, cut to fill, as a picture fills a frame */
 
 const hex = c => [1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))
@@ -23,16 +24,16 @@ export const CARDS = {
 export function waves(look = 'paper') {
     const L = LOOKS[look] ?? LOOKS.paper, sky = L.sky.map(hex), cols = L.waves.map(hex), n = cols.length
     return (width, rows) => {
-        const out = new Uint8Array(width * rows * 3), s = Math.max(0.6, Math.min(2.5, rows / 900)), surf = []      // s: taller pictures get taller waves
+        const s = Math.max(0.6, Math.min(2.5, rows / 900)), surf = []      // s: taller pictures get taller waves
         for (let k = 0; k < n; k++) {
             const y0 = rows * (0.47 + k * 0.092), amp = (40 + k * 9) * s, len = 560 + k * 90, ph = k * 1.9, line = new Float32Array(width)
             for (let x = 0; x < width; x++) line[x] = y0 + Math.sin(x / len * 6.283 + ph) * amp + Math.sin(x / len * 12.9 + ph * 2.1) * amp * 0.28
             surf.push(line)
         }
         const blur = 34 * s, lift = 10 * s, crest = 9 * s
-        for (let y = 0, o = 0; y < rows; y++) {
+        return (y, out) => {
             const t = Math.min(1, y / (rows * 0.8)) * 2, i = Math.min(1, Math.floor(t)), f = t - i, base = [0, 1, 2].map(c => sky[i][c] + (sky[i + 1][c] - sky[i][c]) * f)
-            for (let x = 0; x < width; x++, o += 3) {
+            for (let x = 0, o = 0; x < width; x++, o += 3) {
                 let k = -1; while (k + 1 < n && y >= surf[k + 1][x]) k++
                 let r, g, b
                 if (k < 0) [r, g, b] = base; else [r, g, b] = cols[k]
@@ -41,7 +42,6 @@ export function waves(look = 'paper') {
                 out[o] = r; out[o + 1] = g; out[o + 2] = b
             }
         }
-        return out
     }
 }
 
@@ -49,11 +49,10 @@ export function waves(look = 'paper') {
  *  drawing, four levels a colour remain, dithered: a photo shows as a soft poster of itself. */
 export function photo({ width: pw, height: ph, rgba }) {
     return (width, rows) => {
-        const out = new Uint8Array(width * rows * 3), k = Math.max(width / pw, rows / ph), ox = (pw * k - width) / 2, oy = (ph * k - rows) / 2
-        for (let y = 0, o = 0; y < rows; y++) {
+        const k = Math.max(width / pw, rows / ph), ox = (pw * k - width) / 2, oy = (ph * k - rows) / 2
+        return (y, out) => {
             const sy = Math.min(ph - 1, Math.floor((y + oy) / k))
-            for (let x = 0; x < width; x++, o += 3) { const p = (sy * pw + Math.min(pw - 1, Math.floor((x + ox) / k))) * 4; out[o] = rgba[p]; out[o + 1] = rgba[p + 1]; out[o + 2] = rgba[p + 2] }
+            for (let x = 0, o = 0; x < width; x++, o += 3) { const p = (sy * pw + Math.min(pw - 1, Math.floor((x + ox) / k))) * 4; out[o] = rgba[p]; out[o + 1] = rgba[p + 1]; out[o + 2] = rgba[p + 2] }
         }
-        return out
     }
 }

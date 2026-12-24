@@ -59,40 +59,72 @@ const sha256 = async bytes => new Uint8Array(await crypto.subtle.digest('SHA-256
 
 // ---------------------------------------------------------------------------------------------------------- making one
 
+/** The rows of the card for a picture `width` wide: 560 at 1500, growing with the width up to 784. */
+export const cardHeight = width => Math.round(560 * Math.min(1.4, width / 1500))
+/** The size of a picture for a body of n bytes: even width from 1000, height 4/3 to 3/2 of it (3:4 to 2:3), within the limits. */
+export function sizeFor(n, draw = 2, card = true) {
+    const dots = Math.ceil(n * 8 / (3 * (8 - draw)))
+    for (let width = 1000; width <= LIMITS.width; width += 2) {
+        const top = card ? cardHeight(width) : 0, rows = Math.max(Math.ceil(dots / width), Math.ceil(width * 4 / 3) - top - 1), height = top + rows + 1
+        if (height <= width * 1.5) return width * height <= LIMITS.pixels ? { width, height, top, rows } : refuse('too-big', SAY.tooBig)
+    }
+    refuse('too-big', SAY.tooBig)
+}
+/** Lets the page breathe: at most about 30 ms of work at a time, so that 20 MB do not freeze a phone, with no worker. */
+function breather() { let last = performance.now(); return async () => { if (performance.now() - last > 30) { await new Promise(ok => setTimeout(ok, 0)); last = performance.now() } } }
+
 /** The dots of a picture: rgb of width × height, the card in its first rows, the drawing in the top `draw` bits below it.
- *  card: { width, height, rgb } or null. art(width, rows) gives rgb for the part below the card, or null for plain grey. */
-export async function makePixels({ keyPart = '', payload, width = 1500, draw = 2, card = null, art = null, minRows = 0 }) {      // minRows: a drawing at least this tall, for small files
+ *  card: { width, height, rgb } or null; with no width, sizeFor() chooses it, and the card must be made for that width.
+ *  art(width, rows) gives paint(y, out): rgb of row y of the part below the card, or no art for plain grey. */
+export async function makePixels({ keyPart = '', payload, width = null, draw = 2, card = null, art = null, minRows = 0 }) {      // minRows: a drawing at least this tall
     if (![0, 1, 2].includes(draw)) throw new TypeError('draw is 0, 1 or 2')
-    if (width < 32) throw new TypeError('a picture is at least 32 dots wide')
     if (payload.length > LIMITS.file + 65536) refuse('too-big', SAY.tooBig)
     const key = new TextEncoder().encode(keyPart); if (key.length > LIMITS.keyPart) throw new TypeError('key part too long')
-    if (card && card.width !== width) throw new TypeError('the card has the width of the picture')
     const body = new Uint8Array(key.length + payload.length); body.set(key); body.set(payload, key.length)
-    const top = card ? card.height : 0, rows = Math.max(1, minRows, Math.ceil(body.length * 8 / (width * 3 * (8 - draw)))), height = top + rows + 1
+    const size = width ? null : sizeFor(body.length, draw, !!card); width ??= size.width
+    if (width < 32) throw new TypeError('a picture is at least 32 dots wide')
+    if (card && (card.width !== width || (size && card.height !== size.top))) throw new TypeError('the card is made for the size of the picture: pictureCard({ width: sizeFor(...).width })')
+    const top = card ? card.height : 0, rows = Math.max(1, minRows, size ? size.rows : 0, Math.ceil(body.length * 8 / (width * 3 * (8 - draw)))), height = top + rows + 1
     if (width > LIMITS.width || height > LIMITS.height || width * height > LIMITS.pixels) refuse('too-big', SAY.tooBig)
-    const rgb = new Uint8Array(width * height * 3)
+    const rgb = new Uint8Array(width * height * 3), breathe = breather(), line = width * 3
     if (card) rgb.set(card.rgb, 0)
-    const ground = art ? art(width, rows + 1) : null, step = 1 << (8 - draw), most = (1 << draw) - 1
-    for (let p = 0, o = top * width * 3; p < width * (rows + 1) * 3; p++, o++) {
-        if (!draw) { rgb[o] = 0; continue }
-        const X = (p / 3 | 0) % width, Y = (p / 3 / width) | 0, c = p % 3, z = 52.9829189 * ((0.06711056 * (X + c * 37) + 0.00583715 * (Y + c * 17)) % 1) % 1      // dithering, so that two bits look soft
-        const want = ground ? ground[p] : 160, level = Math.max(0, Math.min(most, Math.floor((want - step / 2) / step + z)))
-        rgb[o] = level << (8 - draw)
+    const paint = art ? art(width, rows + 1) : null, row = new Uint8Array(line), step = 1 << (8 - draw), most = (1 << draw) - 1, low = step - 1
+    for (let Y = 0; Y <= rows; Y++) {
+        const o = (top + Y) * line
+        if (draw) {
+            if (paint) paint(Y, row); else row.fill(160)
+            for (let p = 0; p < line; p++) {
+                const X = (p / 3) | 0, c = p - X * 3, z = 52.9829189 * ((0.06711056 * (X + c * 37) + 0.00583715 * (Y + c * 17)) % 1) % 1      // dithering, so that two bits look soft
+                rgb[o + p] = Math.max(0, Math.min(most, Math.floor((row[p] - step / 2) / step + z))) << (8 - draw)
+            }
+            const noise = crypto.getRandomValues(row)      // random bits under the drawing: where the file ends cannot be seen, nor how large it is
+            for (let p = 0; p < line; p++) rgb[o + p] |= noise[p] & low
+        }
+        await breathe()
     }
-    if (draw) for (let o = top * width * 3, end = (height - 1) * width * 3, mid = 1 << (7 - draw); o < end; o++) rgb[o] |= mid      // the middle of the low bits past the file: as bright as the file's bits on average, so the drawing does not step where the file ends
-    pack(rgb, top * width * 3, body, 8 - draw)
+    const unit = 21 * 16384, bits = 8 - draw      // 21 bytes are a whole number of channels for 6, 7 and 8 bits
+    for (let at = 0; at < body.length; at += unit) { pack(rgb, top * line + at * 8 / bits, body.subarray(at, at + unit), bits); await breathe() }
     const h = header({ draw, top, width, keyLength: key.length, length: payload.length, digest: await sha256(body) })
-    pack(rgb, (height - 1) * width * 3, h, HEAD_BITS)
+    pack(rgb, (height - 1) * line, h, HEAD_BITS)
     return { width, height, rgb }
 }
 
 /** The dots as a PNG file: colour type 2 (RGB, no alpha: a quarter smaller), each row with filter 0, deflated by the browser. */
 export async function toPng({ width, height, rgb }) {
-    const raw = new Uint8Array(height * (1 + width * 3))
-    for (let y = 0; y < height; y++) raw.set(rgb.subarray(y * width * 3, (y + 1) * width * 3), y * (1 + width * 3) + 1)
-    const z = new Uint8Array(await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('deflate'))).arrayBuffer())
+    const line = width * 3, per = Math.max(1, Math.floor(131072 / (line + 1))), parts = []
+    async function* rows() { for (let y = 0; y < height; y += per) { const k = Math.min(per, height - y), piece = new Uint8Array(k * (line + 1)); for (let i = 0; i < k; i++) piece.set(rgb.subarray((y + i) * line, (y + i + 1) * line), i * (line + 1) + 1); yield piece } }
+    await sliced(new CompressionStream('deflate'), rows(), z => parts.push(z))      // in pieces of 128 KB, so that the page can breathe between them
     const ihdr = new Uint8Array(13), iv = new DataView(ihdr.buffer); iv.setUint32(0, width); iv.setUint32(4, height); ihdr.set([8, 2, 0, 0, 0], 8)
-    return concat([new Uint8Array(SIG), chunk('IHDR', ihdr), chunk('IDAT', z), chunk('IEND', new Uint8Array(0))])
+    return concat([new Uint8Array(SIG), chunk('IHDR', ihdr), await bigChunk('IDAT', concat(parts)), chunk('IEND', new Uint8Array(0))])
+}
+/** Sends pieces through a CompressionStream or DecompressionStream one at a time, with a breath between them, and hands each piece
+ *  that comes out to take(). If take() throws (too much came out), the stream is stopped and that error comes back. */
+async function sliced(stream, pieces, take) {
+    const writer = stream.writable.getWriter(), reader = stream.readable.getReader(), breathe = breather(); let failed = null
+    const reading = (async () => { for (;;) { const { done, value } = await reader.read(); if (done) return; take(value) } })()
+        .catch(e => { failed ??= e; reader.cancel().catch(() => {}); writer.abort(e).catch(() => {}) })
+    try { for await (const piece of pieces) { if (failed) break; await writer.write(piece); await breathe() } if (!failed) await writer.close() } catch (e) { failed ??= e }
+    await reading; if (failed) throw failed
 }
 export const makePicture = async options => toPng(await makePixels(options))
 
@@ -114,7 +146,8 @@ export async function readPicture(bytes) {
     if (![0, 1, 2].includes(h.draw) || h.top >= height - 1 || h.keyLength > LIMITS.keyPart || h.length > LIMITS.file + 65536) refuse('changed', SAY.changed)
     const n = h.keyLength + h.length
     if (n > capacity(width, height - 1 - h.top, h.draw)) refuse('changed', SAY.changed)
-    const body = unpack(rgb, h.top * width * 3, n, 8 - h.draw)
+    const body = new Uint8Array(n), bits = 8 - h.draw, unit = 21 * 16384, breathe = breather()
+    for (let at = 0; at < n; at += unit) { body.set(unpack(rgb, h.top * width * 3 + at * 8 / bits, Math.min(unit, n - at), bits), at); await breathe() }
     const sum = await sha256(body)
     if (sum.some((b, i) => b !== h.digest[i])) refuse('changed', SAY.changed)
     return { keyPart: new TextDecoder().decode(body.subarray(0, h.keyLength)), payload: body.slice(h.keyLength), draw: h.draw }
@@ -144,6 +177,7 @@ export async function pixelsOf(bytes) {
     const raw = await inflate(idat, expect)
     if (raw.length !== expect) refuse('cut', SAY.cut)
     const rgb = new Uint8Array(width * height * 3), line = new Uint8Array(stride), prev = new Uint8Array(stride)
+    const breathe = breather()
     for (let y = 0; y < height; y++) {
         const f = raw[y * (1 + stride)], row = raw.subarray(y * (1 + stride) + 1, (y + 1) * (1 + stride))
         for (let i = 0; i < stride; i++) {
@@ -151,7 +185,7 @@ export async function pixelsOf(bytes) {
             line[i] = (row[i] + (f === 0 ? 0 : f === 1 ? a : f === 2 ? b : f === 3 ? (a + b) >> 1 : f === 4 ? paeth(a, b, c) : refuse('changed', SAY.changed))) & 255
         }
         for (let x = 0; x < width; x++) { const o = (y * width + x) * 3; rgb[o] = line[x * bpp]; rgb[o + 1] = line[x * bpp + 1]; rgb[o + 2] = line[x * bpp + 2] }
-        prev.set(line)
+        prev.set(line); await breathe()
     }
     return { width, height, rgb }
 }
@@ -159,10 +193,9 @@ export async function pixelsOf(bytes) {
 /** Inflates the IDAT chunks, and stops as soon as more comes than the size of the picture allows: a hostile picture takes no more. */
 async function inflate(parts, most) {
     const out = new Uint8Array(most); let got = 0
-    try {
-        const reader = new Blob(parts).stream().pipeThrough(new DecompressionStream('deflate')).getReader()
-        for (;;) { const { done, value } = await reader.read(); if (done) break; if (got + value.length > most) { reader.cancel().catch(() => {}); refuse('changed', SAY.changed) } out.set(value, got); got += value.length }
-    } catch (e) { if (e instanceof PictureError) throw e; refuse('cut', SAY.cut) }
+    async function* pieces() { for (const part of parts) for (let at = 0; at < part.length; at += 131072) yield part.subarray(at, at + 131072) }
+    try { await sliced(new DecompressionStream('deflate'), pieces(), value => { if (got + value.length > most) refuse('changed', SAY.changed); out.set(value, got); got += value.length }) }
+    catch (e) { if (e instanceof PictureError) throw e; refuse('cut', SAY.cut) }
     return out.subarray(0, got)
 }
 
@@ -170,7 +203,15 @@ async function inflate(parts, most) {
 
 const paeth = (a, b, c) => { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); return pa <= pb && pa <= pc ? a : pb <= pc ? b : c }
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0 } return t })()
-function crc(bytes) { let c = 0xffffffff; for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return (c ^ 0xffffffff) >>> 0 }
+const more = (c, bytes) => { for (let i = 0; i < bytes.length; i++) c = CRC[(c ^ bytes[i]) & 255] ^ (c >>> 8); return c }
+const crc = bytes => (more(0xffffffff, bytes) ^ 0xffffffff) >>> 0
+/** The same as chunk(), for a large chunk: its CRC is worked out a megabyte at a time, with a breath between. */
+async function bigChunk(type, data) {
+    const out = new Uint8Array(12 + data.length), v = new DataView(out.buffer), breathe = breather(); let c = 0xffffffff
+    v.setUint32(0, data.length); for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i); out.set(data, 8)
+    for (let at = 4; at < 8 + data.length; at += 1048576) { c = more(c, out.subarray(at, Math.min(8 + data.length, at + 1048576))); await breathe() }
+    v.setUint32(8 + data.length, (c ^ 0xffffffff) >>> 0); return out
+}
 function chunk(type, data) {
     const out = new Uint8Array(12 + data.length), v = new DataView(out.buffer)
     v.setUint32(0, data.length); for (let i = 0; i < 4; i++) out[4 + i] = type.charCodeAt(i); out.set(data, 8); v.setUint32(8 + data.length, crc(out.subarray(4, 8 + data.length)))

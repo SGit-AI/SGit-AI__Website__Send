@@ -23,7 +23,7 @@ No new encryption is made here. The picture is a way to carry what a link and a 
 ## The dots
 
 The PNG is 8-bit RGB (colour type 2), not interlaced, one IDAT stream, every row with filter 0. It is `width` dots wide
-(1500 by default, at least 32, at most 4096) and has three bands, top to bottom:
+(chosen by `sizeFor`, at least 32, at most 4096) and has three bands, top to bottom:
 
 | Band | Rows | What it is |
 |---|---|---|
@@ -38,13 +38,21 @@ the drawing is dithered, so that four levels per colour look soft.
 The body is the key part (UTF-8) followed by the payload. Its bits are laid in the data band first bit first, channel after
 channel: R, G, B of the first dot of the first data row, then the next dot, row after row. The unused bits after it are drawing.
 
-## The drawing (step 2)
+## The drawing and the size (step 2)
 
-`file-picture-art.mjs` gives the drawing as numbers (no canvas): `waves('paper' | 'night' | 'dusk')`, and `photo(...)` for a
-person's own photo, cut to fill. `file-picture-card.mjs` draws the card (logo, "A file for you, 5 MB", who can open it, "Open this
-picture at send.sgit.ai", "Send it as a file, not as a photo"), never the file's name. `file-picture-worker.mjs` makes the picture
-off the main thread, with a drawing at least 1100 rows tall (`minRows`), so that a small file still has whole waves: the rows
-past the body carry no data and change nothing for the reader.
+`file-picture-art.mjs` gives the drawing as numbers, a row at a time (no canvas): `waves('paper' | 'night' | 'dusk')`, and
+`photo(...)` for a person's own photo, cut to fill. `file-picture-card.mjs` draws the card (logo, "A file for you, 5 MB", who
+can open it, "Open this picture at send.sgit.ai", "Send it as a file, not as a photo"), never the file's name.
+
+- **Size**: `sizeFor(n)` chooses an even width from 1000 dots, and a height from 4/3 to 3/2 of it (3:4 to 2:3), within the
+  12 million dots; the card grows with the width (560 rows at 1500, at most 784). 1 MB: 1000 x 1334; 5 MB: 1440 x 2158;
+  20 MB: 2770 x 4150. The reader takes any size that the header and the limits allow.
+- **Random bits**: every low bit of the data band that the body does not fill is random (`crypto.getRandomValues`), as the
+  encrypted bits are. So where the file ends cannot be seen; the size of the picture still says about how large it is.
+  It costs bytes: a 1 MB file makes a 2.4 MB picture.
+- **No worker**: making and reading are done in slices on the page, at most about 30 ms of work at a time, with the deflating
+  fed in pieces of 128 KB. With the processor slowed 4x in Chromium, 20 MB: no task over 153 ms. So the pages need no
+  worker-src and no change to their policy.
 
 ## The header, 52 bytes
 
@@ -99,8 +107,8 @@ new digest, but cannot change what is inside without the key: the payload is AES
 
 ## Sizes (measured)
 
-With 2 bits drawing, a card of 560 rows and pale waves: 1 MB becomes 1.16 MB, 5 MB 5.74 MB, 20 MB 22.94 MB. In Node on the
-test machine, 20 MB is made in about 2.6 s and opened in about 0.7 s. RGB without alpha, written by the module, is what keeps
+With 2 bits drawing, the card and pale waves: 1 MB becomes 2.37 MB (random bits fill the rest), 5 MB 5.74 MB, 20 MB
+22.98 MB. In Node on the test machine, 20 MB is made in about 3.1 s and opened in about 0.8 s. RGB without alpha, written by the module, is what keeps
 it near the size of the file.
 
 ## Limits a page should say
