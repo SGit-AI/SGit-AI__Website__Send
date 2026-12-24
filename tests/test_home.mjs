@@ -145,7 +145,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
-        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
+        const { page } = await visitor({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
         let [box, open, hand] = [await at('#got'), await at('#got a'), await at('.h-hand')]; assert.ok(open.y + open.height < 844 && box.y + box.height <= hand.y, JSON.stringify({ box, open, hand }))
         // Each device has its own letters. Wide ones must not push the button off the first screen.
         await page.evaluate(() => { document.body.style.letterSpacing = '.06em' })
