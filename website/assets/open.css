@@ -12,8 +12,8 @@
 
 /* ---------- without a link: one large box ---------- */
 .o-drop { background: var(--sg-tint); border: 2px dashed var(--sg-accent); border-radius: 16px; display: grid; gap: 10px; justify-items: center; padding: 26px 16px 18px; text-align: center; }
-.o-dropping .o-drop { background: var(--sg-panel); border-style: solid; }
-.o-dropping .o-panel { outline: 3px solid var(--sg-glow); outline-offset: 4px; }
+/* while something is dragged: all of the page takes it */
+.o-dropping::after { align-items: center; background: var(--sg-stage); border: 6px dashed var(--sg-glow); border-radius: 28px; box-sizing: border-box; color: var(--sg-on-stage); content: "Drop the picture here"; display: flex; font-size: clamp(1.6rem, 1rem + 2.6vw, 3rem); font-weight: 800; inset: 10px; justify-content: center; letter-spacing: -.02em; opacity: .93; padding: 20px; pointer-events: none; position: fixed; text-align: center; z-index: 60; }
 .o-big { color: var(--sg-text-heading); font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .o-panel .o-drop .btn { border-radius: 14px; font-size: 1.12rem; font-weight: 700; min-height: 56px; padding: 12px 30px; }
 /* The box for a file lies unseen beside its label. The browser opens it from the label with no script, and it takes the keyboard. */

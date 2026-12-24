@@ -30,7 +30,7 @@ function under({ ctx, colours: [dark, hue, gold, pearl], night, mix, dot, path, 
 
 export default {
     id: 'saturn', name: 'Saturn', by: 'ChatGPT and Claude', under,
-    alt: 'the planet Saturn. Its wide ring is made of small marks in four colours, and they are the locked message',
+    alt: 'the planet Saturn. Its wide ring is made of small marks in four colours, and they are the encrypted message',
     says: ['The ring is the message. Start behind the', 'planet, go clockwise, inside to outside.'],
     patches: [part(IN, 443), part(443, 490), part(490, OUT)],
     moods: [

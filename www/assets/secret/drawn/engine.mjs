@@ -1,6 +1,7 @@
 /* engine.mjs: a card where the drawing IS the message (issue 336). The locked bytes are the marks in the ring, in the wings: there is no code beside it.
  *
  *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name. address: 'open' or 'secret', with that QR code of address.mjs
+ *   drawing(canvas, what), reading(picture)             the same work as drawCard and readCards in small pieces, for softly.mjs
  *   drawArt(canvas, { drawing, mood })                  the drawing alone, small, with made-up bytes, to choose from
  *   readCards(picture)                                  { width, height, data } as ImageData. Gives { found: [bytes, ...], status: 'ok', 'none', 'damaged' or 'refused' }
  *
@@ -16,6 +17,7 @@ import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
 import { rowsOf, howMany } from './marks.mjs'
 import { ALL } from './index.mjs'
 import { drawAddress, BOX } from './address.mjs'
+import { atOnce } from './softly.mjs'
 
 export const W = 1600, H = 2000, SCALE = .75                                // the plan. The picture is 1200 x 1500, and the reader takes any size
 export const CORNERS = [[100, 410], [1500, 410], [1500, 1600], [100, 1600]], UNIT = 11      // a corner mark is 7 units wide: 1 light, 1 dark, 3 light, 1 dark, 1 light
@@ -55,14 +57,15 @@ function brush(ctx, { colours, night, ground }, small) {
     }
 }
 
-function art(ctx, d, mood, bytes, small) {
+function* art(ctx, d, mood, bytes, small) {
     const p = d.moods[mood], colours = p.colours, size = SIZES.find(s => plan(d, s).room >= bytes.length)
     if (!size || bytes.length > LIMITS.bytes) throw Object.assign(new Error(`This drawing holds ${holds(d)} bytes at most.`), { code: 'ESIZE' })
     const { rows, coded, marks } = plan(d, size), data = pack(bytes, coded), g = size < 12 ? .025 : .055, b = brush(ctx, p, small)
     ctx.fillStyle = b.ground; ctx.fillRect(0, 0, W, H)
-    d.under(b)
+    d.under(b); yield
     let i = 0
     for (const { n, at } of rows) for (let j = 0; j < n; j++, i++) {
+        if (i % 64 === 63) yield
         const v = i >> 2 < coded ? data[i >> 2] >> (6 - 2 * (i % 4)) & 3 : i & 3
         if (v) b.path([[g, g], [.5, g], [1 - g, g], [1 - g, 1 - g], [.5, 1 - g], [g, 1 - g]].map(([a, s]) => at(j + a, s)), colours[v])      // a mark of the dark colour is the ground of the marks
     }
@@ -70,11 +73,12 @@ function art(ctx, d, mood, bytes, small) {
     return { b, size, marks }
 }
 
-export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0, address = false }) {
+export const drawCard = (canvas, what) => atOnce(drawing(canvas, what))
+export function* drawing(canvas, { bytes, words, drawing = 0, mood = 0, address = false }) {
     const d = typeof drawing === 'object' ? drawing : ALL[drawing]
     canvas.width = W * SCALE; canvas.height = H * SCALE
     const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(SCALE, SCALE)
-    const { b, size, marks } = art(ctx, d, mood, bytes), { colours, night, ink, ground, dot } = b, [dark, , , light] = colours
+    const { b, size, marks } = yield* art(ctx, d, mood, bytes), { colours, night, ink, ground, dot } = b, [dark, , , light] = colours
     const { strong, alarm } = d.moods[mood], soft = mix(ink, ground, .18)
     const line = (text, x, y, wide, size, c, weight = 400, font = SANS) => { do ctx.font = `${weight} ${size}px ${font}`; while (ctx.measureText(text).width > wide && --size > 18); ctx.fillStyle = c; ctx.fillText(text, x, y) }
 
@@ -88,7 +92,7 @@ export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0, address 
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
     if (address) { drawAddress(ctx, address); narrow(d.says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
     line(words.how, L, 1856, LOW, 54, strong, 700); line(words.note, L, 1912, LOW, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, LOW, 34, ink)
-    flatten(ctx, canvas)
+    yield; yield* flatten(ctx, canvas)
     return { size, marks }
 }
 /** Words in so many lines, about equally long. */
@@ -97,9 +101,9 @@ function narrow(text, count) {
     return lines
 }
 /** Steps of 16 in each colour. Nobody sees them, and the file is much smaller. */
-function flatten(ctx, { width, height }) {
-    const all = ctx.getImageData(0, 0, width, height), to = Uint8ClampedArray.from({ length: 256 }, (_, v) => Math.round(v / 17) * 17)
-    for (let i = 0; i < all.data.length; i += 4) for (let k = i; k < i + 3; k++) all.data[k] = to[all.data[k]]
+function* flatten(ctx, { width, height }) {
+    const all = ctx.getImageData(0, 0, width, height), { data } = all, to = Uint8ClampedArray.from({ length: 256 }, (_, v) => Math.round(v / 17) * 17)
+    for (let y = 0, i = 0; y < height; y++) { if (y % 32 === 0) yield; for (const end = i + 4 * width; i < end; i += 4) { data[i] = to[data[i]]; data[i + 1] = to[data[i + 1]]; data[i + 2] = to[data[i + 2]] } }
     ctx.putImageData(all, 0, 0)
 }
 
@@ -107,7 +111,7 @@ function flatten(ctx, { width, height }) {
 export function drawArt(canvas, { drawing = 0, mood = 0, bytes = 40 }) {
     const ctx = canvas.getContext('2d'), k = Math.max(canvas.width / W, canvas.height / AREA.h)
     ctx.setTransform(k, 0, 0, k, (canvas.width - W * k) / 2, (canvas.height - AREA.h * k) / 2 - AREA.y * k)
-    art(ctx, typeof drawing === 'object' ? drawing : ALL[drawing], mood, Uint8Array.from({ length: bytes }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), true)
+    atOnce(art(ctx, typeof drawing === 'object' ? drawing : ALL[drawing], mood, Uint8Array.from({ length: bytes }, (_, i) => (i * 73 + i * i * 17 + 43) & 255), true))
     ctx.setTransform(1, 0, 0, 1, 0, 0)
 }
 
@@ -124,17 +128,15 @@ function sampler({ width, height, data }) {
     }
 }
 /** Places that look like a corner mark along a row, and along the column through its middle too. */
-function corners({ width, height, data }, late) {
+function* corners({ width, height, data }, late) {
     const light = new Uint8Array(width * height)
-    for (let i = 0, k = 0; i < light.length; i++, k += 4) light[i] = .299 * data[k] + .587 * data[k + 1] + .114 * data[k + 2] > 118 ? 1 : 0
+    for (let y = 0, i = 0, k = 0; y < height; y++) { if (y % 32 === 31) yield; for (const end = i + width; i < end; i++, k += 4) light[i] = .299 * data[k] + .587 * data[k + 1] + .114 * data[k + 2] > 118 ? 1 : 0 }
     const fits = n => { const u = (n[0] + n[1] + n[2] + n[3] + n[4]) / 7; return u >= 1.2 && [1, 1, 3, 1, 1].every((k, i) => Math.abs(n[i] - k * u) < Math.max(.62 * u, .9) * (k === 3 ? 1.3 : 1)) ? u : 0 }
     const along = (x, y, dx, dy, most) => {                                     // the five runs around a point in the middle one
         const go = s => { const n = [0, 0, 0]; let a = x, b = y, k = 0, want = 1; while (a >= 0 && b >= 0 && a < width && b < height && k < 3 && n[k] < most) { if (light[b * width + a] === want) { n[k]++; a += s * dx; b += s * dy } else { k++; want ^= 1 } } return n }
         const p = go(1), m = go(-1); return { runs: [m[2], m[1], m[0] + p[0] - 1, p[1], p[2]], middle: (p[0] - m[0]) / 2 }
     }
-    const found = []
-    for (let y = 0; y < height; y++) {
-        if (late() || found.length > LIMITS.corners) return null
+    const found = [], row = y => {
         const runs = [0, 0, 0, 0, 0]                                            // the last five, and x is the end of the last
         for (let x = 1, from = 0; x <= width; x++) {
             const i = y * width + x; if (x < width && light[i] === light[i - 1]) continue
@@ -146,6 +148,7 @@ function corners({ width, height, data }, late) {
             if (old) { old.x = (old.x * old.n + p.x) / (old.n + 1); old.y = (old.y * old.n + p.y) / (old.n + 1); old.u = (old.u * old.n + p.u) / (old.n + 1); old.n++ } else found.push(p)
         }
     }
+    for (let y = 0; y < height; y++) { if (y % 16 === 15) yield; if (late() || found.length > LIMITS.corners) return null; row(y) }
     return found.sort((a, b) => b.n - a.n).slice(0, 40)
 }
 /** The projection that takes the four corners of the plan to four points of the picture. */
@@ -169,7 +172,7 @@ function frames(found) {
 const nearest = (c, means) => { let best = 0, least = Infinity; for (let i = 0; i < means.length; i++) { const d = difference(c, means[i]); if (d < least) { least = d; best = i } } return best }
 const AROUND = [0, .1, -.1, 0, 0], ACROSS = [0, 0, 0, .1, -.1]                // the five places near the middle of a mark, along its row and across it
 /** The bytes, if they can be read. Four corner marks in their places are a card of ours, so without bytes it is damaged. */
-function readFrame(colour, marks, late) {
+function* readFrame(colour, marks, late) {
     const place = projection(marks.map(p => [p.x, p.y])); if (!place) return { status: 'damaged' }
     const spot = (x, y, reach) => { const s = [0, 0, 0]; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) colour(...place(x + a * reach, y + b * reach)).forEach((v, i) => { s[i] += v / 9 }); return s }
     const key = KEY.x.map(x => spot(x, KEY.y, KEY.size * .2)); if (key.some((a, i) => key.some((b, j) => j < i && difference(a, b) < 25))) return { status: 'damaged' }
@@ -184,10 +187,10 @@ function readFrame(colour, marks, late) {
         return seen
     }
     // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.
-    const tries = ALL.flatMap(d => SIZES.map(size => ({ d, p: plan(d, size) }))).filter(t => t.p.room), off = p => { const seen = look(p, 240); return seen.reduce((sum, c) => sum + difference(c, key[nearest(c, key)]), 0) / seen.length }
-    for (const t of tries) { if (late()) return { status: 'refused' }; t.off = off(t.p) }
-    for (const { d, p: { coded, size, ...p } } of tries.sort((a, b) => a.off - b.off)) {
-        if (late()) return { status: 'refused' }
+    const tries = []; for (const d of ALL) for (const size of SIZES) { yield; const p = plan(d, size); if (p.room) tries.push({ d, p }) }          // the first card has to work these out
+    const off = p => { const seen = look(p, 240); return seen.reduce((sum, c) => sum + difference(c, key[nearest(c, key)]), 0) / seen.length }
+    for (const t of tries) { yield; if (late()) return { status: 'refused' }; t.off = off(t.p) }
+    const attempt = ({ d, p: { coded, size, ...p } }) => {                       // a function of its own, because a browser is slower inside a generator
         const seen = look(p, 4 * coded); let means = key
         for (let turn = 0; turn < 3; turn++) {                                  // the key first, and then what the marks themselves look like: small ones lose some of their colour
             const values = seen.map(c => nearest(c, means)), got = unpack(Uint8Array.from({ length: coded }, (_, i) => values[4 * i] << 6 | values[4 * i + 1] << 4 | values[4 * i + 2] << 2 | values[4 * i + 3]))
@@ -195,17 +198,19 @@ function readFrame(colour, marks, late) {
             const sums = means.map(() => [0, 0, 0, 0]); seen.forEach((c, i) => { const s = sums[values[i]]; c.forEach((v, j) => { s[j] += v }); s[3]++ }); means = sums.map((s, i) => s[3] ? s.slice(0, 3).map(v => v / s[3]) : means[i])
         }
     }
+    for (const t of tries.sort((a, b) => a.off - b.off)) { yield; if (late()) return { status: 'refused' }; const got = attempt(t); if (got) return got }
     return { status: 'damaged' }
 }
 
-export function readCards(picture, { milliseconds = LIMITS.milliseconds } = {}) {
-    const end = performance.now() + milliseconds, late = () => performance.now() > end, colour = sampler(picture), seen = corners(picture, late)
+export const readCards = (picture, how) => atOnce(reading(picture, how))
+export function* reading(picture, { milliseconds = LIMITS.milliseconds } = {}) {
+    const end = performance.now() + milliseconds, late = () => performance.now() > end, colour = sampler(picture), seen = yield* corners(picture, late)
     if (!seen) return { found: [], status: 'refused' }
     const found = [], used = new Set(), details = []; let status = 'none'
     for (const { marks } of frames(seen)) {
         if (found.length === LIMITS.cards) break
         if (marks.some(m => used.has(m))) continue
-        const got = readFrame(colour, marks, late)
+        const got = yield* readFrame(colour, marks, late)
         if (got.status === 'ok') { found.push(got.bytes); details.push(got); marks.forEach(m => used.add(m)) } else if (status !== 'refused') status = got.status
     }
     return { found, status: found.length ? 'ok' : status, details }

@@ -75,7 +75,7 @@ test('a secret that is open goes away with the next thing that is opened, and wh
     }, [await send.keys.privateKeyPem(pair.privateKey), await send.keys.fingerprint(pair.publicKey), await send.keys.publicKeyText(pair.publicKey)])
     const sealed = async text => send.secret.toText(await send.secret.seal({ text, opens: 'person', to: pair.publicKey, endsAt: null })), one = await sealed(words), two = await sealed('other made-up words')
     const open = async () => {
-        await openText(page, one); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.locator('#secret-text').innerText(), words); assert.equal(await page.innerText('#reveal'), 'Hide')
+        await openText(page, one); await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.locator('#secret-text').innerText(), words); assert.equal(await page.innerText('#reveal'), 'Hide')
         await page.click('#reveal'); assert.equal(await page.locator('#secret-text').innerText(), 'Hidden'); await page.click('#reveal'); await page.evaluate(() => { window.kept = document.querySelector('#secret-text') })
     }
     const gone = async after => assert.equal(await page.evaluate(() => window.kept.textContent), '', after)

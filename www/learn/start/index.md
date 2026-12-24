@@ -19,14 +19,13 @@ Nothing to install, and no account. Try it first with something made up.
 ## Share a password, inside a picture {#share}
 
 1. Open [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
-2. Choose a drawing. Its small marks will be your locked secret
+2. The picture on the page is your message now: its small marks are your encrypted secret. Choose another drawing if you like
 3. Look at the **passphrase**: six words. The other person needs them, and you tell them later
-4. Press **Make the picture**
-5. Press **Share the picture**, **Copy the picture** or **Save the picture**, and send it in any chat
-6. Press **Next: the passphrase**. Call the other person and say the six words. Do not write them in the same chat
-7. Press **I have told them**. Now this page has forgotten everything
+4. Press **Copy the picture**, **Share the picture** or **Save the picture**, and send it in any chat. You can also drag it there
+5. The page shows the six words, large. Call the other person and say them. Do not write them in the same chat
+6. Press **I have told them**. Now this page has forgotten everything
 
-**Do you want to see what they see?** Before step 6, press **Try it: open it as they will**. It opens in a new tab.
+**Do you want to see what they see?** Before step 4, open **A message to go with it**, and press **Try it: open it as they will**. It opens in a new tab.
 
 ## Open a picture that you got {#open}
 

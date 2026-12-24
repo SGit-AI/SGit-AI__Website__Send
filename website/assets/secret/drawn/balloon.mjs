@@ -41,7 +41,7 @@ function over(b) {
 
 export default {
     id: 'balloon', name: 'Balloon', by: 'Claude', under, over,
-    alt: 'a hot-air balloon with two people in its basket. Its cloth is made of small marks in four colours, and they are the locked message',
+    alt: 'a hot-air balloon with two people in its basket. Its cloth is made of small marks in four colours, and they are the encrypted message',
     says: ['The balloon is the message. Piece by piece', 'from the left, each from top to bottom.'],
     patches,
     moods: [

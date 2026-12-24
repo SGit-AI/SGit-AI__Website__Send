@@ -137,7 +137,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await open(v); await added(page, second.text, 'Otis'); assert.equal(await page.evaluate(async () => (await indexedDB.databases())[0].version), 2)
         await go(page, '/keys/'); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); assert.equal(await page.textContent('#receive-key'), maren.text)
         const link = `${origin}/open/#${send.secret.toText(await send.secret.seal({ text: 'tulip-ladder-42', opens: 'person', to: maren.publicKey, endsAt: null }))}`
-        await go(page, link); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'tulip-ladder-42'); clean(v)
+        await go(page, link); await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'tulip-ladder-42'); clean(v)
     })
     test('the send page offers the contacts first, says for whom it is locked before and after, and when it was not compared', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]'); assert.ok(await page.isHidden('#contact-row')); assert.match(await page.innerText('#no-contacts'), /no contacts yet/)

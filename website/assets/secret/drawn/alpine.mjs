@@ -56,7 +56,7 @@ function under(b) {
 
 export default {
     id: 'alpine', name: 'Alpine', by: 'ChatGPT and Claude', under,
-    alt: 'a lake between mountains, with the sun low behind them. The water is made of small marks in four colours, and they are the locked message',
+    alt: 'a lake between mountains, with the sun low behind them. The water is made of small marks in four colours, and they are the encrypted message',
     says: ['The lake is the message. Start at the far', 'shore, each line from left to right.'],
     patches: Array.from({ length: BANDS }, (_, i) => [edges[i], edges[i + 1]]),
     moods: [

@@ -34,7 +34,7 @@ test('the picture of an open lock is chosen, dropped or pasted, and each time on
         const b = await visitor(), { page } = b; await go(page, ONE); await page.waitForLoadState('networkidle'); await how(page)
         await page.waitForSelector('#their-print', { timeout: WAIT }); await page.fill('#secret-text', 'tulip-' + way); const text = await lockedText(page); await noAddress(page, way)
         assert.ok(!b.sent.some(x => x.includes(a.key.slice(3, 60))), 'the public key does not leave the browser either'); assert.deepEqual(b.faults, [])
-        await openText(a.page, text); await a.page.getByRole('button', { name: 'Show the secret' }).click({ timeout: WAIT }); await says(a.page, '#secret-text', new RegExp('tulip-' + way)); await b.context.close()
+        await openText(a.page, text); await says(a.page, '#secret-text', new RegExp('tulip-' + way)); await b.context.close()
     }
     await a.context.close()
 })

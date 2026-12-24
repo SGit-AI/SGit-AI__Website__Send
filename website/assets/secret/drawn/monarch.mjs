@@ -57,7 +57,7 @@ function over({ colours: [dark, rust, amber, cream], dot, line, steps, path, mix
 
 export default {
     id: 'monarch', name: 'Monarch', by: 'ChatGPT and Claude', under, over,
-    alt: 'a monarch butterfly with open wings. The small scales between the veins, in four colours, are the locked message',
+    alt: 'a monarch butterfly with open wings. The small scales between the veins, in four colours, are the encrypted message',
     says: ['The wings are the message. Right side first,', 'field by field, from the body to the edge.'],
     patches: [...half, ...mirror(half)],
     moods: [

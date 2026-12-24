@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, lockedText, send, agents, choice, asSecret } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, lockedText, send, agents, choice, asSecret, ready, takePicture } from './browser.mjs'
 import { DRAWINGS, ALL, KEY_DRAWING, ACCESS_DRAWING } from '../website/assets/secret/drawn/index.mjs'
 import { holds, CORNERS, SIZES } from '../website/assets/secret/drawn/engine.mjs'
 import { rowsOf } from '../website/assets/secret/drawn/marks.mjs'
@@ -96,7 +96,7 @@ describe('a picture from before still opens', { concurrency: 1, skip: skip('old'
     test('a drawing above a strip, the lake, a QR code, and the picture of a public key', async () => {
         const v = await visitor(), { page } = v
         for (const [name, words] of [['send-open-saturn'], ['send-passphrase-blossom', WORDS], ['secret-open-alpine'], ['secret-passphrase-lake', WORDS], ['secret-passphrase-qr', WORDS]]) {
-            await go(page, '/secret/'); await on(page, 'open'); await page.setInputFiles('#file', await old(name)); await on(page, 'ask'); if (words) await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), TEXT, name)
+            await go(page, '/secret/'); await on(page, 'open'); await page.setInputFiles('#file', await old(name)); if (words) { await on(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button') } await on(page, 'read'); assert.equal(await page.textContent('#read-text'), TEXT, name)
         }
         for (const name of ['send-person-monarch', 'send-person-helix']) { await toOpen(page); await page.setInputFiles('#open-picture', await old(name)); await says(page, '#no-key', new RegExp(lamp.fingerprint)) }
         await toOpen(page); await page.setInputFiles('#open-picture', await old('key-public')); await says(page, '#open-box', /picture of a public key/)
@@ -134,7 +134,7 @@ describe('the pages', { concurrency: 1, skip: skip('pages') }, () => {
     test('no picture that a page makes has a block of code below a drawing: the reader of strips and the reader of QR codes find nothing in it', async () => {
         const v = await visitor(), { page } = v, others = png => page.evaluate(async b64 => { const [{ loadPicture }, { default: strip }, { default: qr }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/strip.mjs'), import('/assets/secret/kinds/qr.mjs')]), p = await loadPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })), look = k => { try { return k.read(p).length ?? 0 } catch (e) { return e.code } }; return [look(strip), await qr.read(p).then(x => x.length, () => 0)] }, png.toString('base64'))
         await toSend(page); await asSecret(page); await page.fill('#secret-text', 'made up'); await choice(page, 'input[name=who][value=passphrase]'); await lockedText(page); const one = (await saved(page, () => page.click('#save-picture'))).body; assert.deepEqual(await others(one), [0, 0])
-        await go(page, '/secret/share/'); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'made up'); await page.locator('#art-picker [name=artwork]').nth(1).check(); await page.locator('#art-picker [name=mood]').nth(1).check(); await page.click('#make-button'); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT }); assert.match(await page.getAttribute('#card', 'aria-label'), /butterfly with open wings[\s\S]*Right side first/); assert.deepEqual(await others((await saved(page, () => page.click('#save-picture'))).body), [0, 0])
+        await go(page, '/secret/share/'); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'made up'); await page.locator('#art-picker [name=artwork]').nth(1).check(); await page.locator('#art-picker [name=mood]').nth(1).check(); await ready(page); assert.match(await page.getAttribute('#card', 'alt'), /butterfly with open wings[\s\S]*Right side first/); assert.deepEqual(await others((await takePicture(page)).body), [0, 0])
         await go(page, '/keys/'); await page.click('#make-key'); await page.locator('#save-backup').waitFor({ timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.click('#public-picture'); const card = await saved(page, () => page.click('#save-public-picture')); assert.deepEqual(await others(card.body), [0, 0]); assert.match(await page.locator('.as-picture canvas').getAttribute('aria-label'), /Give this to anybody[\s\S]*Start above the face/); assert.deepEqual(v.faults, [])
     })
     test('the choice shows only drawings that carry the data, and the names of their colours; the arrow keys work, light and dark, at 390 pixels', async () => {
