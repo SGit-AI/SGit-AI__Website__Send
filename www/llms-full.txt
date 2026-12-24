@@ -4549,7 +4549,7 @@ a picture: a large key on a ticketan access key for sending files, encryptedthis
 
 `#abc123def456`a transfer, link onlythis page asks for the picture with the key, or for the key as text
 
-`#g.`…a file in the sender's own Google Driveyour browser gets it from Google after you press Open it. Google sees a visit from your internet address, and not the name of the file or the key
+`#g.`…a file in the sender's own Google Driveyour browser gets it from Google after you press Open it, or as soon as you give this page the picture of the file. Google sees a visit from your internet address, and not the name of the file or the key
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 
