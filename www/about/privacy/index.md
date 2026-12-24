@@ -1,32 +1,42 @@
 # What this site counts
 
-> send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. What each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # What this site counts
 
-This site counts how its pages are used, without cookies and without knowing who you are. It never counts what you send: not a file, its name, a secret, a link or a key.
+This site counts how its pages are used, without cookies and without knowing who you are. A random number in this browser joins your visits together. It never counts what you send: not a file, its name, a secret, a link or a key.
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+
+## A random number for this browser
+
+The first time that a page sends a note, it draws a random number and keeps it in this browser for up to 30 days. Then it draws a new one. The number goes with each note, so that we can see that the same browser opened one page and then another, and where people give up.
+
+- **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
+
+- **It is not used on the secret pages, Contacts, the tools and four use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
+
+- **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
 ## Four steps
 
 The notes also say when one of these four steps happened, and nothing about what was in it:
 
-- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB).
+- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
-- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
+- **A secret was made**, or **a secret was opened**. On the home page, the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
 
 ## What is not in the notes
 
-No name, email, account, internet address or number that lasts from one visit to the next: a random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
+No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
 
 ## Where the notes go
 

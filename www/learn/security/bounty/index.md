@@ -2,7 +2,7 @@
 
 > Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.
 
-*Source: <https://send.sgit.ai/learn/security/bounty/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/bounty/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -28,7 +28,7 @@ There is no money in it today.
 
 The pages that send, open and keep keys, and the policy that holds them. All of it is in one repository.
 
-- ### [What locks and unlocks](https://github.com/SGit-AI/SGit-AI__Website__Send__API)
+- ### [What encrypts and decrypts](https://github.com/SGit-AI/SGit-AI__Website__Send__API)
 
 The encryption, the keys, the links and the pictures. The most interesting place to be right.
 
@@ -44,7 +44,7 @@ Three made-up agents to try things on. Their private keys are public on purpose,
 
 - **Leave other people's things alone:** their files, their links, their keys, their browsers. Use your own, or the test agents.
 
-- **No flood of requests,** and nothing that makes Send slow for others. The server that keeps the locked files is not on the list above: use it only as the pages do.
+- **No flood of requests,** and nothing that makes Send slow for others. The server that keeps the encrypted files is not on the list above: use it only as the pages do.
 
 - **Nothing against the companies whose services we use,** such as GitHub and Google.
 

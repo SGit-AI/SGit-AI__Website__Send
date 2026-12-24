@@ -17,7 +17,7 @@ const newBadges = quietLine(el.list)
 const OURS = 'Send', KIND = { person: 'A person', agent: 'An agent' }
 const day = iso => String(iso).slice(0, 10)
 const field = (out, kind, ...what) => { out.replaceChildren(...what.flat().filter(Boolean)); out.className = 'field-says ' + kind }
-const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the picture with the open lock, or for the public key as text.'
+const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the picture of the public key, or for the same as text.'
 
 /** What to say when the name has another key already: both keys, and the two ways on. again(instead, both) tries it again. */
 const conflict = (e, r, name, hint, again, more = {}) => [...changedKey(e, r.fingerprint), h('p', {}, hint), keepBoth(name, () => again(null, true)),
@@ -117,7 +117,7 @@ function drawReady(all) {
     const cards = (list, test = false) => list.map(p => ready(p, all, test)), others = [...new Set(PEOPLE.map(p => p.team))].filter(t => t !== OURS)
     $('#ready-tests').replaceChildren(...cards(TESTS, true))
     $('#ready-ours').replaceChildren(...cards(PEOPLE.filter(p => p.team === OURS)))
-    $('#ready-others').replaceChildren(...others.flatMap(team => [h('h3', {}, `Team ${team}`), h('p', {}, 'They asked to be here. We checked where each key is published, and not who they are. Compare the longer text with them, and ask them where to put what you lock.'),
+    $('#ready-others').replaceChildren(...others.flatMap(team => [h('h3', {}, `Team ${team}`), h('p', {}, 'They asked to be here. We checked where each key is published, and not who they are. Compare the longer text with them, and ask them where to put what you encrypt.'),
         h('div', { class: 'ready-list', 'data-team': team }, cards(PEOPLE.filter(p => p.team === team)))]))
 }
 

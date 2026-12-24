@@ -16,7 +16,7 @@
 /** The file and its name, locked under a fresh key, and that key as the link may carry it. onProgress: 'encrypt', then 'key'. */
 export async function lockFile(send, file, how, { friendlyToken = null, onProgress = () => {} } = {}) {
     const bytes = new Uint8Array(await file.arrayBuffer())
-    if (friendlyToken && how.opens !== 'open') throw new TypeError('words to say are a key by themselves, so they do not go with another lock')
+    if (friendlyToken && how.opens !== 'open') throw new TypeError('words to say are a key by themselves, so they do not go with another way to open it')
     const { payload, keyString } = await send.lockFile({ bytes, filename: file.name, friendlyToken, onProgress })
     if (how.opens === 'open') return { payload, keyPart: keyString, size: bytes.length }
     onProgress('key')

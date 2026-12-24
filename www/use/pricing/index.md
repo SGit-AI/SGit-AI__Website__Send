@@ -2,7 +2,7 @@
 
 > Opening is free, and so is a secret as a picture. To send a file you need an access key, and this page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

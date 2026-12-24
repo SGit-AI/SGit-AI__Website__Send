@@ -2,7 +2,7 @@
 
 > A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
 
-*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -31,7 +31,7 @@ Nothing
 
 ## Is it for somebody else?
 
-Say it to them on a call. Or copy it, and lock it in a picture. That page opens in a new tab. This page does not hand it over.
+Say it to them on a call. Or copy it, and encrypt it in a picture. That page opens in a new tab. This page does not hand it over.
 
 [Send it to somebody](/use-cases/send-a-password/)
 
@@ -39,7 +39,7 @@ Say it to them on a call. Or copy it, and lock it in a picture. That page opens 
 
 Your browser gives the random numbers, and we pick each word from a list of 320. Each word has the same chance, and a word can come twice. Everybody can read the list, so the strength is only in the number of words: each one gives a little more than 8 bits.
 
-**Six words are about 50 bits.** That is good for a file or a secret that you lock on Send, because there each guess is slow: 600,000 rounds of work. It is not enough for a password manager, a disk or a wallet. Take ten words for those, or [a long password](/tools/password/).
+**Six words are about 50 bits.** That is good for a file or a secret that you encrypt on Send, because there each guess is slow: 600,000 rounds of work. It is not enough for a password manager, a disk or a wallet. Take ten words for those, or [a long password](/tools/password/).
 
 Do not change words to ones that you like better. Then the number is not true any more.
 

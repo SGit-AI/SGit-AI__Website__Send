@@ -1,7 +1,12 @@
 /* kinds/qr.mjs: a QR code. It holds the text form of the bytes, "s." and base64url, and never a link.
  * Drawn with the QR code of the Send API, read with jsQR (a copy in ../vendor). */
 import { modules, toText, fromText } from '../api.mjs'
-import '../vendor/jsqr/1.4.0/jsQR.js'                    // sets self.jsQR
+
+/** jsQR is a quarter of a megabyte, and it only reads. So no page waits for it: it comes when the page works already, or with the first picture.
+ *  A picture that is given before that waits here for it. When it does not arrive, the next picture asks once more,
+ *  with a number after the address: some browsers never ask again for a module that failed once. */
+let reader = null, tries = 0
+const ready = () => reader ??= import(`../vendor/jsqr/1.4.0/jsQR.js${tries ? `?${tries}` : ''}`).catch(() => { reader = null; tries++; fail('ELOAD') })            // sets self.jsQR
 
 const QUIET = 4                                          // the white border that readers expect, in modules
 const SIZES = [1600, 1000, 4096, 700, 500]              // the longest side, in pixels. The usual ones first
@@ -33,6 +38,7 @@ async function read(picture, { quick, brief } = {}) {
         if (longest === tried) continue                  // a small picture gives the same pixels again
         tried = longest
         if ((brief || size > 1600) && !worthIt(corners(image))) continue
+        await ready()
         for (const box of covered) cover(image, box)
         for (let got; found.length < MOST && (got = self.jsQR(image.data, image.width, image.height, { inversionAttempts: 'dontInvert' }))?.data;) {
             try { found.push(fromText(got.data)) } catch (e) { problem ??= e.code === 'EMARK' ? 'EFOREIGN' : 'EDAMAGED' }      // an old code with a link opens too
@@ -84,4 +90,4 @@ function corners({ data, width, height }) {
     return found.length
 }
 
-export default { id: 'qr', name: 'QR code', shape: 'plain', draw, read }
+export default { id: 'qr', name: 'QR code', shape: 'plain', draw, read, ready }

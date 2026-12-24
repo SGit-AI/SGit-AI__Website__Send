@@ -56,11 +56,11 @@ function kept() { made.saved = true; unsaved(false) }
 /** The same file as the backup of /keys/: locked with the words by send-keys.js. "I have a backup of my key" takes it there. */
 async function backup() {
     const mine = round, { pair, words, short } = made
-    $('save-backup').disabled = true; $('says-backup').textContent = 'Locking the backup, in this browser.'
+    $('save-backup').disabled = true; $('says-backup').textContent = 'Encrypting the backup, in this browser.'
     try {
         const sealed = await keys.backupKey({ privateKey: pair.privateKey, passphrase: words })
         if (mine !== round) return
-        save(['A backup of a key for send.sgit.ai. It is locked with words that are not in this file.', '', `Key: ${short}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
+        save(['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${short}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
             'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n'), `send-key-backup-${short.slice(7)}.txt`)
         kept(); $('says-backup').textContent = 'Saved. Look that the file is there, and that you have the words.'
     } catch { if (mine === round) $('says-backup').textContent = 'The backup could not be made. Show the private key, and save it as a file.' }
@@ -77,8 +77,8 @@ $('again').addEventListener('click', again)
 $('copy-public').addEventListener('click', () => copy(made.publicPem, $('says-public'), $('public'), 'Copied. Paste it anywhere: it is not secret.'))
 $('save-public').addEventListener('click', () => { save(made.publicPem, nameOf('public')); say($('says-public'), 'Saved.') })
 $('show').addEventListener('click', reveal)
-$('copy-private').addEventListener('click', () => copy($('private').textContent, $('says-private'), $('private'), 'Copied. It is on your clipboard, and it is not locked. Put it in a safe place, and then copy something else.'))
-$('save-private').addEventListener('click', () => { save($('private').textContent, nameOf('private')); kept(); say($('says-private'), 'Saved. The file is not locked. Look that it is there, and keep it in a safe place.') })
+$('copy-private').addEventListener('click', () => copy($('private').textContent, $('says-private'), $('private'), 'Copied. It is on your clipboard, and it is not encrypted. Put it in a safe place, and then copy something else.'))
+$('save-private').addEventListener('click', () => { save($('private').textContent, nameOf('private')); kept(); say($('says-private'), 'Saved. The file is not encrypted. Look that it is there, and keep it in a safe place.') })
 $('to-backup').addEventListener('click', () => { const on = $('backup').hidden; show($('backup'), on); $('to-backup').setAttribute('aria-expanded', String(on)) })
 $('save-backup').addEventListener('click', backup)
 leaving(clear, clear)

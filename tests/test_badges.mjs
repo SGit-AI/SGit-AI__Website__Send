@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, KEY = 'send.sgit.ai.badges', LINE = '.badge-line', SECRET = 'tulip-ladder-42', FILE = 'quarterly-tulips.txt', NAME = 'Maren Tulipfield'
 const IDS = ['first-secret', 'opened-one', 'five-secrets', 'key-holder', 'for-one-person', 'contact'], crumb = agents.find(a => a.id === 'crumb')
@@ -34,7 +34,7 @@ const day = page => page.evaluate(() => { const d = new Date(); return new Date(
 const earned = async (page, ...ids) => { today ??= await day(page); return Object.fromEntries(ids.map(i => [i, today])) }
 const only = v => { for (const s of v.sent) { assert.match(s, /^GET (http:\/\/127\.0\.0\.1:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:)/); for (const w of [SECRET, FILE, KEY, maren.print.slice(7)]) assert.ok(!s.includes(w), `${w} was sent`); assert.doesNotMatch(s.split(' ')[1], /[?#]/, 'nothing goes along in an address'); assert.match(s, / $/, 'and nothing in a body') } assert.deepEqual(v.faults, []) }
 /** Chooses Maren, or somebody else, on /send/. */
-const forKey = async (page, text, print) => { await page.check('input[name=who][value=person]'); await page.fill('#their-key', text); await says(page, '#their-key-says', new RegExp(print)) }
+const forKey = async (page, text, print) => { await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', text); await says(page, '#their-key-says', new RegExp(print)) }
 const again = async (page, text) => { await page.click('#again'); return lockSecret(page, text) }
 const later = async (page, ms) => page.clock.setFixedTime(await page.evaluate(() => Date.now()) + ms)
 /** A file on the server in memory, sent by somebody else on /send/. */
@@ -49,20 +49,20 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     test('first secret: after the picture is there, one quiet line below it, once; and only the badge and the day are kept', async () => {
         const v = await visitor(), { page } = v; await toSend(page); assert.equal(await badges(page), null, 'a visit leaves nothing'); const before = await besides(page)
         assert.equal(await page.locator(LINE).getAttribute('role'), 'status'); assert.equal(await page.innerText(LINE), '', 'the place is there before the words, so that a screen reader says them')
-        await page.check('input[name=what][value=secret]'); await page.click('#go'); await says(page, '#secret-says', /Type or paste/); assert.equal(await badges(page), null, 'a try that failed')
+        await asSecret(page); await page.click('#go'); await says(page, '#secret-says', /Type or paste/); assert.equal(await badges(page), null, 'a try that failed')
         await page.fill('#secret-text', 'x'.repeat(1501)); await page.click('#go'); assert.equal(await badges(page), null, 'too long')
-        await page.fill('#secret-text', SECRET); await page.check('input[name=who][value=passphrase]'); await page.fill('#phrase', 'easy'); await page.click('#go'); await says(page, '#phrase-note', /too easy/); assert.equal(await badges(page), null, 'a passphrase that we refuse')
-        await page.check('input[name=who][value=open]'); await lockSecret(page, SECRET); assert.match(await says(page, LINE, /New badge/), /^New badge: First secret\. You locked a secret\. See your badges$/)
+        await page.fill('#secret-text', SECRET); await choice(page, 'input[name=who][value=passphrase]'); await page.fill('#phrase', 'easy'); await page.click('#go'); await says(page, '#phrase-note', /too easy/); assert.equal(await badges(page), null, 'a passphrase that we refuse')
+        await choice(page, 'input[name=who][value=open]'); await lockSecret(page, SECRET); assert.match(await says(page, LINE, /New badge/), /^New badge: First secret\. You encrypted a secret\. See your badges$/)
         const kept = await badges(page), { first } = kept.secrets; assert.ok(Math.abs(first - Date.now()) < WAIT); assert.deepEqual(kept, { earned: await earned(page, 'first-secret'), secrets: { count: 1, first } }); assert.deepEqual(await besides(page), before)
         const [pic, line] = await Promise.all(['#result', LINE].map(s => page.locator(s).boundingBox())); assert.ok(line.y >= pic.y + pic.height, 'below the result'); assert.ok(await page.isVisible('#secret-picture')); assert.equal(await page.evaluate(() => document.activeElement.tagName), 'H2', 'the focus is on the result')
         assert.deepEqual([await page.getAttribute(LINE + ' a', 'href'), await page.getAttribute(LINE + ' a', 'target')], ['/keys/#badges', '_blank'], 'the picture is not lost')
         await page.click('#again'); assert.equal(await page.innerText(LINE), ''); await lockSecret(page, 'another'); await page.waitForTimeout(300); assert.equal(await page.innerText(LINE), '', 'once'); assert.equal((await badges(page)).secrets.count, 2); only(v)
-        assert.match(await shelf(page, 'first-secret'), /First secret\s+You locked a secret\.\s+Earned on \d+ \w+ 20\d\d/); assert.match(await page.locator('[data-badge="five-secrets"]').innerText(), /You have two so far/)
+        assert.match(await shelf(page, 'first-secret'), /First secret\s+You encrypted a secret\.\s+Earned on \d+ \w+ 20\d\d/); assert.match(await page.locator('[data-badge="five-secrets"]').innerText(), /You have two so far/)
     })
     test('five secrets: not five in one minute; one more a little later is enough, and then the count and its time are gone', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await page.clock.setFixedTime(Date.now()); await lockSecret(page, SECRET); const { first } = (await badges(page)).secrets; assert.equal(first % 60000, 0, 'a minute, and not a moment')
         for (let i = 2; i <= 6; i++) { await later(page, 9000); await again(page, `${SECRET} ${i}`) }
-        assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret'), secrets: { count: 5, first } }, 'six in 45 seconds'); await go(page, '/keys/'); await says(page, '[data-badge="five-secrets"]', /all in one minute. Lock one more a little later/)
+        assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret'), secrets: { count: 5, first } }, 'six in 45 seconds'); await go(page, '/keys/'); await says(page, '[data-badge="five-secrets"]', /all in one minute. Encrypt one more a little later/)
         await toSend(page); await page.clock.setFixedTime(first + 61000); await lockSecret(page, SECRET); await says(page, LINE, /New badge: Five secrets/); assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret', 'five-secrets') })
         await again(page, SECRET); assert.deepEqual(await badges(page), { earned: await earned(page, 'first-secret', 'five-secrets') }, 'nothing is counted any more'); only(v)
     })
@@ -73,10 +73,10 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     })
     test('for one person: a secret and a file for the key of somebody, and not for your own key', async () => {
         const v = await visitor({ token: true }), { page } = v; await go(page, '/keys/'); await makeKey(page); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const mine = await page.textContent('#receive-key')
-        await toSend(page); await page.check('input[name=who][value=person]'); await page.fill('#their-key', mine); await page.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(page, SECRET); await says(page, LINE, /First secret/); assert.ok(!(await badges(page)).earned['for-one-person'], 'your own key')
+        await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', mine); await page.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(page, SECRET); await says(page, LINE, /First secret/); assert.ok(!(await badges(page)).earned['for-one-person'], 'your own key')
         const other = await visitor({ token: true }), p = other.page; await toSend(p); await forKey(p, maren.text, maren.print); await p.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await p.click('#go'); await p.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
         await says(p, LINE, /^New badge: For one person/); assert.deepEqual(await badges(p), { earned: await earned(p, 'for-one-person') }, 'a file is no secret')
-        const third = await visitor(), q = third.page; await toSend(q); await q.check('input[name=what][value=secret]'); await q.fill('#secret-text', SECRET); await forKey(q, maren.text, maren.print); await lockSecret(q, SECRET); assert.match(await says(q, LINE, /new badges/), /^Two new badges: First secret and For one person\./)
+        const third = await visitor(), q = third.page; await toSend(q); await asSecret(q); await q.fill('#secret-text', SECRET); await forKey(q, maren.text, maren.print); await lockSecret(q, SECRET); assert.match(await says(q, LINE, /new badges/), /^Two new badges: First secret and For one person\./)
         const all = JSON.stringify((await storage(q)).local); for (const w of [SECRET, maren.print, maren.print.slice(7), maren.text.slice(3, 40)]) assert.ok(!all.includes(w), w); only(third)
     })
     test('key holder: with the backup, and not before it; and bringing a key back counts, a wrong backup does not', async () => {
@@ -88,15 +88,15 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     })
     test('opened one: a file of somebody else that was really opened; not your own, not with a wrong key, and not by coming with a link', async () => {
         const a = await visitor({ token: true }), link = await sendFile(a); assert.equal(await badges(a.page), null, 'a file with a plain link gives none')
-        await go(a.page, link); await a.page.click('#get', { timeout: WAIT }); await says(a.page, '#got', /Saved as/); assert.equal(await badges(a.page), null, 'what this browser sent itself')
+        await go(a.page, link); await a.page.click('#get', { timeout: WAIT }); await says(a.page, '#progress', /It is open/); assert.equal(await badges(a.page), null, 'what this browser sent itself')
         const b = await visitor(), { page } = b, bad = link.slice(0, -4) + (link.endsWith('AAAA') ? 'BBBA' : 'AAAA'); await go(page, bad); await page.click('#get', { timeout: WAIT }); await says(page, '#progress', /EDECRYPT|does not open|damaged/); assert.equal(await badges(page), null, 'a wrong key')
         await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); assert.equal(await badges(page), null, 'only looking'); const before = await besides(page)
         await page.click('#get'); await says(page, LINE, /^New badge: Opened one\. You opened a file that somebody sent you/); assert.deepEqual(await badges(page), { earned: await earned(page, 'opened-one') }); assert.deepEqual(await besides(page), before)
-        await page.fill('#manual', '#hello'); await page.click('#open-it'); await says(page, '#open-box', /does not know/); assert.equal(await page.innerText(LINE), '')
+        await page.evaluate(() => { location.hash = '#hello' }); await says(page, '#open-box', /does not know/); assert.ok(await page.isVisible('#manual')); assert.equal(await page.innerText(LINE), '')
     })
     test('opened one: a file out of a vault that somebody shared, when it was really read; not your own vault', async () => {
-        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
-        const take = async p => { await go(p, link); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
+        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await intoVault(page); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
+        const take = async p => { await go(p, link); await p.click('#get', { timeout: WAIT }); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
         await take(page); await page.waitForTimeout(300); assert.equal(await badges(page), null); const b = await visitor(); await take(b.page); await says(b.page, LINE, /Opened one/); assert.deepEqual(await badges(b.page), { earned: await earned(b.page, 'opened-one') })
     })
     test('contact: when you say that you compared; not by keeping one, not after "Cancel", and not from a file', async () => {
@@ -111,7 +111,7 @@ describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }
     test('the pages that say they keep nothing keep nothing: /secret/, a password from its use case, and a secret on /open/', async () => {
         for (const to of ['/secret/share/', '/use-cases/send-a-password/']) {
             const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); const before = await storage(page), words = await page.inputValue('#words')
-            await page.fill('#secret', SECRET); await page.click('#make-button'); await on('send'); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await page.click('#to-say'); assert.match(await page.innerText('#say'), /The words are only in this tab/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
+            await page.fill('#secret', SECRET); await ready(page); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await takePicture(page); assert.match(await page.innerText('#say'), /The words are only in this tab/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
             assert.deepEqual(await storage(page), before, to); await go(page, '/secret/'); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); assert.deepEqual(await storage(page), before)
             await openText(page, text); await page.waitForURL('**/secret/'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); await page.waitForTimeout(200); assert.deepEqual(await storage(page), before, 'given to /open/, opened by /secret/, and the note is gone')
             assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage).filter(k => /pass-on|badge/.test(k))), []); only(v)
@@ -173,7 +173,7 @@ describe('how it looks', { concurrency: 2, skip: skip('looks') }, () => {
         for (const [n, s] of Object.entries(STATES)) { await go(page, '/404.html'); await page.evaluate(([k, x]) => x ? localStorage.setItem(k, JSON.stringify(x)) : localStorage.removeItem(k), [KEY, s]); await go(page, '/keys/#badges'); await page.waitForSelector('#make-key', { timeout: WAIT }); await page.waitForSelector('#badges-on'); for (const d of await page.locator('#badge-part details').all()) await d.evaluate(x => { x.open = true })
             await look(page, `badges-${n}-${width}-${colorScheme}`); await wide(n, '#badge-part') }
         assert.deepEqual(await page.$$eval('#badge-part :is(button, label)', b => b.filter(x => x.checkVisibility()).map(x => x.getBoundingClientRect().height >= 24)), [true, true]); assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
-        await go(page, '/404.html'); await page.evaluate(k => localStorage.removeItem(k), KEY); await toSend(page); await page.check('input[name=what][value=secret]'); await forKey(page, crumb.publicKey, crumb.fingerprint); await lockSecret(page, SECRET); await says(page, LINE, /Two new badges/); await look(page, `badges-line-${width}-${colorScheme}`); await wide('line', LINE); assert.equal(await page.evaluate(() => document.getAnimations().length), 0); assert.deepEqual(v.faults, [])
+        await go(page, '/404.html'); await page.evaluate(k => localStorage.removeItem(k), KEY); await toSend(page); await asSecret(page); await forKey(page, crumb.publicKey, crumb.fingerprint); await lockSecret(page, SECRET); await says(page, LINE, /Two new badges/); await look(page, `badges-line-${width}-${colorScheme}`); await wide('line', LINE); assert.equal(await page.evaluate(() => document.getAnimations().length), 0); assert.deepEqual(v.faults, [])
     })
     test('with the keyboard: the switch and the button; and the words say it without the colours', async () => {
         const v = await visitor(), { page } = v; await go(page, '/404.html'); await page.evaluate(([k, x]) => localStorage.setItem(k, x), [KEY, JSON.stringify(STATES.some)]); await go(page, '/keys/'); await page.waitForSelector('#badges-on'); const text = await page.innerText('#badge-part')

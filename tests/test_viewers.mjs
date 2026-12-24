@@ -1,0 +1,304 @@
+#!/usr/bin/env node
+/* test_viewers.mjs: what /open/ shows of a file that somebody sent, beyond a picture and a text (issue 399): movies, sound, zips and the pictures in them.
+ * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, looks.
+ *   PART=media node --test tests/test_viewers.mjs */
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { crc32, deflateRawSync } from 'node:zlib'
+import { start, end, visitor, says, send, api, origin, go, look, saved, WAIT } from './browser.mjs'
+
+const PART = process.env.PART, part = name => !PART || PART === name
+before(start); after(end)
+
+/** A file on the server, as a link. */
+async function link(bytes, filename, more = {}) {
+    const { payload, keyString } = await send.lockFile({ bytes, filename }), { transferId } = await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: bytes.length, ...more })
+    return `${origin}/open/#${transferId}/${keyString}`
+}
+/** Opens a file as a person does, and waits until the page shows it. */
+async function open(page, bytes, name, more) { await go(page, await link(bytes, name, more)); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#save-file', { timeout: WAIT }) }
+
+// ---------- small files, made here ----------
+const latin = text => Buffer.from(text, 'latin1'), brand = (bytes, name) => { const b = Buffer.from(bytes); b.write(name, 8, 'latin1'); return b }
+function wav(seconds = 1) {
+    const n = 8000 * seconds, b = Buffer.alloc(44 + n, 128); b.write('RIFF', 0); b.writeUInt32LE(36 + n, 4); b.write('WAVEfmt ', 8); b.writeUInt32LE(16, 16); b.writeUInt16LE(1, 20); b.writeUInt16LE(1, 22); b.writeUInt32LE(8000, 24); b.writeUInt32LE(8000, 28); b.writeUInt16LE(1, 32); b.writeUInt16LE(8, 34); b.write('data', 36); b.writeUInt32LE(n, 40)
+    for (let i = 0; i < n; i++) b[44 + i] = 128 + 60 * Math.sin(i / 3)
+    return b
+}
+/** Silence in MP3: a frame of 128 kbit/s and 44.1 kHz has 417 bytes. */
+const mp3 = Buffer.concat(Array.from({ length: 40 }, () => Buffer.concat([Buffer.from([0xff, 0xfb, 0x90, 0]), Buffer.alloc(413)])))
+/** Silence in Opus, in OGG: three pages with their check. */
+function ogg() {
+    const page = (n, flags, at, packets) => {
+        const b = Buffer.concat([Buffer.alloc(27), Buffer.from(packets.map(p => p.length)), ...packets]); b.write('OggS', 0); b[5] = flags; b.writeUInt32LE(at, 6); b.writeUInt32LE(7, 14); b.writeUInt32LE(n, 18); b[26] = packets.length
+        let c = 0; for (const x of b) { c = (c ^ x << 24) >>> 0; for (let i = 0; i < 8; i++) c = (c & 0x80000000 ? c << 1 ^ 0x04c11db7 : c << 1) >>> 0 }
+        b.writeUInt32LE(c, 22); return b
+    }
+    const head = Buffer.from([...latin('OpusHead'), 1, 1, 0, 0, 0x80, 0xbb, 0, 0, 0, 0, 0]), tags = Buffer.concat([latin('OpusTags'), Buffer.from([4, 0, 0, 0]), latin('test'), Buffer.alloc(4)])
+    return Buffer.concat([page(0, 2, 0, [head]), page(1, 0, 0, [tags]), page(2, 4, 48000, Array(50).fill(Buffer.from([0xf8, 0xff, 0xfe])))])
+}
+/** A movie of a second or two, drawn and recorded by the browser, with a tone. */
+async function record(page, type, { picture = true, ms = 900 } = {}) {
+    await go(page, '/404.html')
+    const b64 = await page.evaluate(async ([type, picture, ms]) => {
+        const c = document.createElement('canvas'); c.width = 640; c.height = 360; const x = c.getContext('2d'), tone = new AudioContext(), to = tone.createMediaStreamDestination(), o = tone.createOscillator(); o.connect(to); o.start()
+        const draw = t => { x.fillStyle = '#0a3350'; x.fillRect(0, 0, 640, 360); x.fillStyle = '#f4c95d'; x.beginPath(); x.arc(480, 110, 46, 0, 7); x.fill(); x.fillStyle = '#17806f'; x.beginPath(); x.moveTo(0, 360); for (let i = 0; i <= 640; i += 10) x.lineTo(i, 250 + 26 * Math.sin(i / 80 + t / 300)); x.lineTo(640, 360); x.fill() }
+        const r = new MediaRecorder(new MediaStream([...picture ? c.captureStream(20).getTracks() : [], ...to.stream.getTracks()]), { mimeType: type }), parts = []; r.ondataavailable = e => parts.push(e.data)
+        draw(0); const timer = setInterval(() => draw(performance.now()), 40); r.start(); await new Promise(ok => setTimeout(ok, ms)); r.stop(); await new Promise(ok => { r.onstop = ok }); clearInterval(timer); await tone.close()
+        const bytes = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return btoa(s)
+    }, [type, picture, ms])
+    return Buffer.from(b64, 'base64')
+}
+/** A zip, by hand, so that it can lie. Each: { name, data, and what it says that is not so }. */
+function zip(files, { comment = '', count = files.length, tail } = {}) {
+    const parts = [], list = []; let at = 0
+    for (const { name, data = '', deflate = false, raw, flags = 0x800, method = deflate ? 8 : 0, crc, size, inside, from } of files) {
+        const plain = Buffer.from(data), packed = raw ?? (deflate ? deflateRawSync(plain) : plain), title = Buffer.from(name), here = Buffer.from(inside ?? name), h = Buffer.alloc(30), c = Buffer.alloc(46), check = crc ?? crc32(plain), full = size ?? plain.length
+        h.writeUInt32LE(0x04034b50, 0); h.writeUInt16LE(20, 4); h.writeUInt16LE(flags, 6); h.writeUInt16LE(method, 8); h.writeUInt32LE(check, 14); h.writeUInt32LE(packed.length, 18); h.writeUInt32LE(full, 22); h.writeUInt16LE(here.length, 26)
+        c.writeUInt32LE(0x02014b50, 0); c.writeUInt16LE(20, 6); c.writeUInt16LE(flags, 8); c.writeUInt16LE(method, 10); c.writeUInt32LE(check, 16); c.writeUInt32LE(packed.length, 20); c.writeUInt32LE(full, 24); c.writeUInt16LE(title.length, 28); c.writeUInt32LE(from ?? at, 42)
+        parts.push(h, here, packed); list.push(c, title); at += 30 + here.length + packed.length
+    }
+    const dir = Buffer.concat(list), end = Buffer.alloc(22); end.writeUInt32LE(0x06054b50, 0); end.writeUInt16LE(count, 8); end.writeUInt16LE(count, 10); end.writeUInt32LE(dir.length, 12); end.writeUInt32LE(at, 16); end.writeUInt16LE(comment.length, 20); tail?.(end)
+    return Buffer.concat([...parts, dir, end, Buffer.from(comment)])
+}
+const python = (code, input, ...args) => execFileSync('python3', ['-I', '-c', code, ...args], { input, maxBuffer: 1 << 28 })
+const GIF = Buffer.from('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw==', 'base64')
+/** What the list says: the name and what stands beside it. */
+const listed = page => page.locator('.zip-files button').evaluateAll(all => all.map(b => [b.querySelector('strong').textContent, b.querySelector('.muted').textContent]))
+const press = async (page, name) => { await page.locator('.zip-files button').filter({ has: page.locator('strong', { hasText: new RegExp(`^${name.replace(/[.()]/g, '\\$&')}$`) }) }).click(); await page.waitForSelector('#zip-one:not([hidden])', { timeout: WAIT }) }
+const VIDEO = ['video/webm;codecs=vp8,opus', 'video/mp4;codecs=vp9,opus']
+const EVIL = '<script>window.ran = 1</script><img src=x onerror="window.ran = 1"><b>bold</b>'
+
+if (part('media')) {
+    test('a movie and a sound are in the player of the browser, known by their first bytes, and nothing plays by itself', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, webm = await record(page, VIDEO[0]), mp4 = await record(page, VIDEO[1]), m4a = brand(await record(page, 'audio/mp4;codecs=opus', { picture: false }), 'M4A ')
+        for (const [bytes, name, tag, kind, type] of [[webm, 'clip.webm', 'video', 'WebM movie', 'video/webm'], [mp4, 'clip.mp4', 'video', 'MP4 movie', 'video/mp4'], [brand(mp4, 'qt  '), 'IMG 0001.MOV', 'video', 'MOV movie', 'video/quicktime'], [webm, 'no ending', 'video', 'WebM movie', 'video/webm'],
+            [m4a, 'memo.m4a', 'audio', 'M4A sound', 'audio/mp4'], [mp3, 'song.mp3', 'audio', 'MP3 sound', 'audio/mpeg'], [wav(), 'bell.wav', 'audio', 'WAV sound', 'audio/wav'], [ogg(), 'talk.ogg', 'audio', 'OGG sound', 'audio/ogg']]) {
+            await open(page, bytes, name); const at = `#open-box ${tag}`; await page.waitForSelector(at, { timeout: 5000 }).catch(() => assert.fail(`${name}: no player`))
+            const is = await page.$eval(at, x => ({ src: x.src, controls: x.controls, auto: x.autoplay, paused: x.paused, preload: x.preload, inline: x.hasAttribute('playsinline'), label: x.getAttribute('aria-label'), long: x.duration > 0, wide: x.videoWidth }))
+            assert.match(is.src, /^blob:/); assert.deepEqual([is.controls, is.auto, is.paused, is.preload, is.inline, is.long], [true, false, true, 'metadata', tag === 'video', true], name); assert.equal(is.label, `The ${tag === 'video' ? 'movie' : 'sound'} ${name}`); if (tag === 'video') assert.equal(is.wide, 640)
+            assert.match(await page.innerText('#got'), new RegExp(`\\s${kind}, `)); assert.equal(await page.locator('#lies').count(), 0, name)
+            await page.$eval(at, x => { x.muted = true; return x.play() }); await page.waitForFunction(at => document.querySelector(at).currentTime > 0, at, { timeout: 5000 })          // and it plays when the person wants it
+            assert.ok((await saved(page, () => page.click('#save-file'))).body.equals(bytes))
+            const gone = page.evaluate(([at, url]) => { window.kept = document.querySelector(at); location.hash = '#aaaaaaaaaaaa'; return url }, [at, is.src]); await gone; await page.waitForSelector('#key')
+            assert.deepEqual(await page.evaluate(async url => [window.kept.paused, window.kept.hasAttribute('src'), await fetch(url).then(() => 'there', () => 'gone')], is.src), [true, false, 'gone'], 'it stops, and its address is given back'); v.faults.length = 0
+        }
+        await v.context.close()
+    })
+    test('a sound in the box of a movie is only heard; what the browser cannot play is a name with Save', async () => {
+        const v = await visitor(), { page } = v, only = await record(page, 'audio/webm;codecs=opus', { picture: false })
+        await open(page, only, 'talk.webm'); assert.equal(await page.locator('#open-box audio').count(), 1); assert.equal(await page.locator('#open-box video').count(), 0); assert.match(await page.innerText('#open-box'), /only hear this one here[^]*WebM, only the sound, /)
+        for (const [bytes, name, kind] of [[latin('\0\0\0\x18ftypisom\0\0\0\0isommp42 and then nothing'), 'broken.mp4', 'MP4 movie'], [latin('\x1a\x45\xdf\xa3\x01\0\0\0\0\0\0\x1f\x42\x82\x84webm\0'), 'broken.webm', 'WebM movie'], [latin('RIFF\x04\0\0\0WAVE'), 'broken.wav', 'WAV sound'], [latin('ID3\x03\0\0\0\0\0\0'), 'broken.mp3', 'MP3 sound'], [latin('OggS\0\x02'), 'broken.ogg', 'OGG sound']]) {
+            await open(page, bytes, name); assert.equal(await page.locator('#open-box :is(audio, video)').count(), 0, name); assert.match(await page.innerText('#got'), new RegExp(`${kind}, which your browser cannot play, ${bytes.length} B`)); assert.match(await page.innerText('#open-box'), /only when you know who sent it/); assert.ok(await page.isVisible('#save-file'))
+        }
+        // it breaks later, in the player: the page says so there
+        await open(page, wav(), 'bell.wav'); await page.focus('#open-box audio'); await page.$eval('#open-box audio', x => x.dispatchEvent(new Event('error'))); assert.match(await page.innerText('.file-player [role=alert]'), /cannot play this/); assert.ok(await page.isVisible('#save-file'))
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a movie that lies: HTML with the name of a movie is only characters, and a picture stays a picture', async () => {
+        const v = await visitor(), { page } = v
+        for (const [name, said] of [['clip.mp4', 'a movie'], ['clip.MOV', 'a movie'], ['song.mp3', 'a sound']]) {
+            await open(page, latin(EVIL), name); assert.equal(await page.$eval('#file-text', x => x.textContent), EVIL); assert.equal(await page.locator('#open-box :is(audio, video, img, script)').count(), 0); assert.equal(await page.evaluate(() => window.ran), undefined); assert.match(await page.innerText('#lies'), new RegExp(`\\.${name.split('.')[1].toLowerCase()}, but it is not ${said}\\.`))
+            await open(page, GIF, name); assert.equal(await page.locator('img.file-picture').count(), 1); assert.match(await page.innerText('#lies'), new RegExp(`not ${said}`))
+        }
+        await open(page, wav(), 'boat.jpg'); assert.equal(await page.locator('#open-box audio').count(), 1); assert.match(await page.innerText('#lies'), /not a picture/)
+        // a text that begins like a movie or a sound stays a text
+        for (const words of ['abcdftypisom is a word', 'ID3 is a tag', 'RIFFabcdWAVE', 'OggS']) { await open(page, latin(words), 'note.txt'); assert.equal(await page.innerText('#file-text'), words) }
+        await open(page, latin('\0\0\0\x18ftypheic\0\0\0\0'), 'IMG 1.jpg'); assert.match(await page.innerText('#got'), /HEIC picture/); assert.equal(await page.locator('#lies').count(), 0)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the player loads only when there is something to play', async () => {
+        const v = await visitor(), { page } = v, loaded = () => v.sent.filter(r => /\/assets\/app\/player\.js/.test(r)).length
+        await open(page, latin('words'), 'note.txt'); assert.equal(loaded(), 0); await open(page, wav(), 'bell.wav'); assert.equal(loaded(), 1); await v.context.close()
+    })
+}
+
+if (part('back')) {
+    test('as people really do it: Back of a phone comes to the list, also with a link that opens once; the shadows of a Mac are no pictures; old names of a Windows', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, two = [{ name: 'Beach/one.gif', data: GIF }, { name: 'Beach/two.gif', data: GIF }, { name: 'Beach/._one.gif', data: 'made-up' }, { name: 'Beach/._two.gif', data: 'made-up' }]
+        await page.goto(origin + '/404.html'); const to = await link(zip(two), 'Beach.zip', { maxDownloads: 1 }); await page.goto(to); await page.click('#get', { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 2, null, { timeout: WAIT }); assert.equal(await page.locator('.zip-tile').count(), 2); assert.match(await page.innerText('#zip-helpers'), /^2 files that a program added/)
+        const large = () => page.waitForSelector('#zip-one:not([hidden]) #zip-stage img', { timeout: WAIT }), small = () => page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT }), tile = n => page.locator('.zip-tile').nth(n)
+        await tile(0).click(); await large(); await page.click('#zip-next'); await says(page, '#zip-place', /2 of 2/); await page.goBack(); await small(); assert.equal(page.url(), to); assert.ok(await tile(1).evaluate(b => b === document.activeElement))
+        await tile(0).click(); await large(); await page.click('#zip-back'); await small(); await tile(1).click(); await large(); await page.keyboard.press('Escape'); await small()
+        await page.goForward(); await small(); await tile(0).click(); await large(); await page.goBack(); await small()             // no step is left behind, and none is there twice
+        await page.goBack(); await page.waitForURL('**/404.html')
+        await open(page, zip([{ name: Buffer.from([0x53, 0xc6, 0x6f, 0x20, 0x4a, 0x6f, 0xc6, 0x6f, 0x2e, 0x74, 0x78, 0x74]), data: 'made-up', flags: 0 }]), 'old.zip'); assert.deepEqual((await listed(page)).map(([n]) => n), ['São João.txt'])
+        assert.deepEqual(v.faults.filter(f => !/404/.test(f)), []); await v.context.close()
+    })
+}
+if (part('zip')) {
+    test('a zip is a list with its folders; a press shows one file as if it had come alone, and there is a way back; Save all saves the zip', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, long = 'made-up words\n'.repeat(4000)
+        const bytes = zip([{ name: 'read me.txt', data: 'Hello Maren' }, { name: 'Plans/', data: '' }, { name: 'Plans/list.txt', data: long, deflate: true }, { name: 'Plans/Boat/bell.wav', data: wav(), deflate: true }, { name: 'Plans/Boat/dot.gif', data: GIF }, { name: 'page.html', data: EVIL }, { name: 'inner.zip', data: zip([{ name: 'x.txt', data: 'x' }]) }, { name: 'letter.docx', data: 'PK\x03\x04' }, { name: 'none.txt' }], { comment: 'made up' })
+        await open(page, bytes, 'plans.zip'); assert.match(await page.innerText('#got'), /plans\.zip\s+ZIP file with 8 files, /); assert.equal(await page.innerText('#save-file'), 'Save all'); assert.equal(await page.evaluate(() => document.activeElement.id), 'link-title')
+        assert.deepEqual(await listed(page), [['inner.zip', `${zip([{ name: 'x.txt', data: 'x' }]).length} B`], ['letter.docx', '4 B'], ['none.txt', '0 B'], ['page.html', `${EVIL.length} B`], ['read me.txt', '11 B'], ['list.txt', '54.7 KB'], ['bell.wav', '7.9 KB'], ['dot.gif', '43 B']])
+        assert.deepEqual(await page.locator('.zip summary').allInnerTexts(), ['Plans 1 file', 'Plans / Boat 2 files'])
+        const show = async name => { await press(page, name); assert.equal(await page.evaluate(() => document.activeElement.id), 'zip-name', name); assert.ok(await page.isHidden('#zip-list')); assert.ok(await page.isHidden('#save-file')); return page.innerText('#zip-stage') }
+        const back = async (name, how = () => page.click('#zip-back')) => { await how(); assert.ok(await page.isVisible('#zip-list')); assert.ok(await page.isVisible('#save-file')); assert.equal(await page.evaluate(() => document.activeElement.querySelector('strong').textContent), name); assert.equal(await page.locator('#zip-stage > *').count(), 0) }
+        assert.match(await show('read me.txt'), /Hello Maren[^]*The sender wrote this text[^]*Text, 11 B/); await back('read me.txt'); assert.match(await show('list.txt'), /made-up words[^]*only the beginning/); assert.equal(await page.innerText('#zip-name'), 'Plans/list.txt')
+        const got = await saved(page, () => page.click('#zip-save')); assert.equal(got.name, 'list.txt'); assert.equal(got.body.toString(), long); await says(page, '#zip-says', /^Saved as list\.txt/); await back('list.txt', () => page.keyboard.press('Escape'))
+        await show('bell.wav'); assert.equal(await page.locator('#zip-stage audio').count(), 1); const sound = await page.$eval('#zip-stage audio', x => { window.kept = x; return x.src }); await back('bell.wav'); assert.deepEqual(await page.evaluate(async url => [window.kept.paused, await fetch(url).then(() => 'there', () => 'gone')], sound), [true, 'gone'])
+        v.faults.length = 0; await show('dot.gif'); assert.equal(await page.locator('#zip-stage img.file-picture').count(), 1); await back('dot.gif')
+        await show('page.html'); assert.equal(await page.$eval('#file-text', x => x.textContent), EVIL); assert.equal(await page.evaluate(() => window.ran), undefined); await back('page.html')
+        assert.match(await show('inner.zip'), /ZIP file, [^]*We do not show this kind here/); assert.equal(await page.locator('.zip').count(), 1); assert.equal(await page.locator('.zip-files').count(), 3, 'a zip in a zip is no second list'); await back('inner.zip')
+        assert.match(await show('letter.docx'), /Word document/); await back('letter.docx'); assert.match(await show('none.txt'), /Empty file/); await back('none.txt')
+        const all = await saved(page, () => page.click('#save-file')); assert.equal(all.name, 'plans.zip'); assert.ok(all.body.equals(bytes)); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a zip from Python, also with old names, and one with thousands of files', async () => {
+        const v = await visitor(), { page } = v, made = python(`import io, sys, zipfile
+b = io.BytesIO()
+with zipfile.ZipFile(b, 'w', zipfile.ZIP_DEFLATED) as z:
+    z.writestr('Übersicht/straße.txt', 'hello ' * 500)
+    z.writestr('日本/海.txt', 'sea', zipfile.ZIP_STORED)
+    z.writestr('bz.txt', 'other way', zipfile.ZIP_BZIP2)
+sys.stdout.buffer.write(b.getvalue())`)
+        await open(page, made, 'python.zip'); assert.deepEqual((await listed(page)).map(x => x[0]).sort(), ['bz.txt', 'straße.txt', '海.txt'].sort()); await press(page, 'straße.txt'); assert.equal(await page.innerText('#zip-name'), 'Übersicht/straße.txt'); assert.match(await page.innerText('#file-text'), /^hello hello/); await page.click('#zip-back')
+        await press(page, 'bz.txt'); assert.match(await page.innerText('#zip-why'), /packed in a way that this page does not open/); assert.equal(await page.locator('#zip-save').count(), 0)
+        await open(page, zip([{ name: latin('M\x81nchen.txt'), data: 'old', flags: 0 }, { name: 'é.txt', data: 'new', flags: 0 }]), 'old.zip'); assert.deepEqual((await listed(page)).map(x => x[0]), ['é.txt', 'München.txt'])
+        await open(page, zip(Array.from({ length: 2300 }, (_, i) => ({ name: `Day ${i % 50}/${i}.txt`, data: String(i) }))), 'many.zip'); assert.match(await page.innerText('#got'), /ZIP file with 2,300 files/); assert.equal((await listed(page)).length, 2000); assert.match(await page.innerText('#zip-list'), /And 300 more\. Save all/); assert.equal(await page.locator('.zip details[open]').count(), 1); assert.deepEqual((await page.locator('.zip summary strong').allInnerTexts()).slice(0, 3), ['Day 0', 'Day 1', 'Day 2'])
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the previews that the original Send adds, and what a Mac or Windows leaves behind, are counted and not listed', async () => {
+        const v = await visitor(), { page } = v, added = folder => [{ name: `${folder}/_manifest.json`, data: '{"version":1}' }, { name: `${folder}/thumbnails/file-001.thumb.jpg`, data: GIF }]
+        for (const folder of ['_gallery.1d6b94eb07927c1d', '__gallery__1d6b94eb']) { await open(page, zip([{ name: 'Beach/one.txt', data: '1' }, { name: 'Beach/two.gif', data: GIF }, ...added(folder), { name: '__MACOSX/Beach/._one.txt', data: 'x' }, { name: 'Beach/.DS_Store', data: 'x' }]), 'beach.zip')
+            assert.match(await page.innerText('#got'), /ZIP file with 2 files/); assert.equal(await tiles(page).count(), 1); await page.click('#zip-other'); assert.deepEqual((await listed(page)).map(x => x[0]), ['one.txt', 'two.gif']); assert.equal(await page.innerText('#zip-helpers'), '4 files that a program added by itself are not shown. Save all has them.') }
+        // a folder that only looks like it, and a zip with nothing else, are listed
+        await open(page, zip([{ name: '_gallery.my best/a.txt', data: 'a' }, { name: 'my_gallery.1d6b/b.txt', data: 'b' }]), 'other.zip'); assert.deepEqual((await listed(page)).map(x => x[0]), ['a.txt', 'b.txt']); assert.equal(await page.locator('#zip-helpers').count(), 0)
+        await open(page, zip(added('_gallery.1d6b94eb07927c1d')), 'only.zip'); assert.match(await page.innerText('#got'), /with 2 files/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('names that go up, turn round or are there twice', async () => {
+        const v = await visitor(), { page } = v, deep = 'a/'.repeat(300) + 'deep.txt', wide = 'w'.repeat(5000) + '.txt'
+        await open(page, zip(['../../etc/passwd', '/root/x.txt', '..\\..\\windows\\y.txt', 'photo\u202egpj.exe', 'same.txt', 'same.txt', 'SAME.txt', 'same (2).txt', '..', '\u0007', deep, wide].map((name, i) => ({ name, data: `file ${i}` }))), 'names.zip')
+        const names = (await listed(page)).map(x => x[0]); for (const name of ['passwd', 'x.txt', 'y.txt', 'photogpj.exe', 'same.txt', 'same (2).txt', 'SAME (3).txt', 'same (2) (2).txt', 'file without a name', 'file without a name (2)', 'deep.txt']) assert.ok(names.includes(name), `${name}: ${names}`)
+        assert.ok(names.every(n => [...n].length <= 200 && !/[\p{Cc}\u202a-\u202e/\\]/u.test(n))); assert.deepEqual((await page.locator('.zip summary strong').allInnerTexts()).map(x => x.length).sort((a, b) => a - b), [3, 4, 7, 77])
+        await press(page, 'same (2).txt'); assert.equal(await page.innerText('#file-text'), 'file 5'); assert.equal((await saved(page, () => page.click('#zip-save'))).name, 'same (2).txt'); await page.click('#zip-back'); await press(page, 'passwd'); assert.match((await saved(page, () => page.click('#zip-save'))).name, /^passwd(\.txt)?$/)          // Chromium adds the ending of a text by itself
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a damaged check, an encrypted file, a second name, a wrong size or place: said, and not shown', async () => {
+        const v = await visitor(), { page } = v, text = 'made-up words', bad = [['crc.txt', { crc: 1 }], ['short.txt', { size: 5 }], ['long.txt', { size: 500 }], ['deflated.txt', { deflate: true, size: 5 }], ['junk.txt', { method: 8, raw: latin('\xff\xff\xff\xff'), size: 13 }], ['two.txt', { inside: 'one.txt' }], ['far.txt', { from: 4_000_000 }], ['here.txt', { from: 3 }]]
+        await open(page, zip([...bad.map(([name, set]) => ({ name, data: text, ...set })), { name: 'password.txt', data: text, flags: 0x801 }, { name: 'aes.txt', data: text, method: 99, flags: 0x801 }, { name: 'huge.txt', data: text, deflate: true, size: 500 * 1024 * 1024 }, { name: 'good.txt', data: text, deflate: true }]), 'bad.zip')
+        assert.deepEqual((await listed(page)).filter(x => /[a-z]{5}/.test(x[1])), [['aes.txt', 'encrypted'], ['huge.txt', 'too large to open here'], ['password.txt', 'encrypted']])
+        for (const [name, why] of [...bad.map(([name]) => [name, /It is damaged, or the zip does not tell the truth/]), ['password.txt', /encrypted with a password of its own/], ['aes.txt', /encrypted/], ['huge.txt', /larger than 100 MB/]]) { await press(page, name); assert.match(await page.innerText('#zip-why'), why, name); assert.equal(await page.locator('#zip-stage > *').count(), 1); assert.equal(await page.evaluate(() => document.activeElement.id), 'zip-name'); await page.click('#zip-back') }
+        await press(page, 'good.txt'); assert.equal(await page.innerText('#file-text'), text)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a zip that is none, a broken one, zip64, a part of one; the reader loads only for a zip', async () => {
+        const v = await visitor(), { page } = v, one = [{ name: 'a.txt', data: 'a' }], loaded = () => v.sent.filter(r => /\/assets\/app\/zip(-look)?\.js/.test(r)).length
+        await open(page, GIF, 'photos.zip'); assert.equal(await page.locator('img.file-picture').count(), 1); assert.match(await page.innerText('#lies'), /ends in \.zip, but it is not a zip/); await open(page, latin(EVIL), 'photos.zip'); assert.equal(await page.$eval('#file-text', x => x.textContent), EVIL); assert.equal(await page.locator('#lies').count(), 1)
+        for (const name of ['report.docx', 'book.epub', 'game.jar']) { await open(page, zip(one), name); assert.equal(await page.locator('.zip').count(), 0); assert.match(await page.innerText('#got'), /Word document|E-book|Java program/); assert.equal(await page.innerText('#save-file'), 'Save') }
+        assert.equal(loaded(), 0)
+        for (const [bytes, kind] of [[latin('PK\x03\x04 and nothing more'), 'ZIP file, damaged'], [zip(one).subarray(0, -5), 'ZIP file, damaged'], [zip(one, { count: 9 }), 'ZIP file, damaged'], [zip(one, { tail: e => e.writeUInt32LE(9e6, 16) }), 'ZIP file, damaged'], [zip(one, { tail: e => e.writeUInt32LE(0xffffffff, 16) }), 'ZIP file, too large to open here'], [zip(one, { tail: e => e.writeUInt16LE(3, 4) }), 'ZIP file, only one part of it'], [zip([]), 'ZIP file with nothing in it']]) {
+            await open(page, bytes, 'x.zip'); assert.equal(await page.locator('.zip').count(), 0); assert.ok((await page.innerText('#got')).includes(kind + ','), kind); assert.ok(await page.isVisible('#save-file')) }
+        await open(page, zip(one), 'boat.jpg'); assert.deepEqual(await listed(page), [['a.txt', '1 B']]); assert.match(await page.innerText('#lies'), /not a picture/); assert.equal(loaded() > 0, true)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+}
+
+if (part('bomb')) test('a small zip that opens to very much is cut off, and does not fill the memory', async () => {
+    const MB = 1024 * 1024, zeros = deflateRawSync(Buffer.alloc(400 * MB), { level: 9 }), v = await visitor(), { page } = v; assert.ok(zeros.length < 0.5 * MB, 'a few hundred KB')
+    // one says that it is small, one that it is as large as may be, and one tells the truth
+    const bytes = zip([{ name: 'small.txt', raw: zeros, method: 8, size: 10 }, { name: 'most.txt', raw: zeros, method: 8, size: 100 * MB }, { name: 'true.txt', raw: zeros, method: 8, size: 400 * MB }]); await open(page, bytes, 'bomb.zip')
+    // what the browser gave out in all, counted where it comes out
+    await page.evaluate(() => { window.out = 0; const read = ReadableStreamDefaultReader.prototype.read; ReadableStreamDefaultReader.prototype.read = async function () { const r = await read.call(this); window.out += r.value?.length ?? 0; return r } })
+    for (const [name, most, why] of [['small.txt', 9 * MB, /does not tell the truth/], ['most.txt', 109 * MB, /does not tell the truth/], ['true.txt', 0, /larger than 100 MB/]]) {
+        await page.evaluate(() => { window.out = 0 }); await press(page, name); assert.match(await page.innerText('#zip-why'), why); const out = await page.evaluate(() => window.out); assert.ok(out <= most, `${name}: ${out} bytes came out`); await page.click('#zip-back')
+    }
+    const pieces = await page.evaluate(async b64 => {          // and the largest piece that comes at once: that is what stands in the memory beside the buffer
+        const { readZip, unpack } = await import('/assets/app/zip.js'), bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), [small] = readZip(bytes).files, sizes = [], native = DecompressionStream
+        window.DecompressionStream = class { constructor(k) { const d = new native(k); this.writable = d.writable; this.readable = d.readable.pipeThrough(new TransformStream({ transform(x, to) { sizes.push(x.length); to.enqueue(x) } }, undefined, { highWaterMark: 0 })) } }
+        const code = await unpack(bytes, small).catch(e => e.code); window.DecompressionStream = native; return { code, largest: Math.max(...sizes), sum: sizes.reduce((a, b) => a + b, 0) }
+    }, bytes.toString('base64'))
+    assert.equal(pieces.code, 'damaged'); assert.ok(pieces.sum < 20 * MB, `${pieces.sum} bytes were made before it stopped`)
+    assert.ok(await page.isVisible('#save-file')); assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+/** Made-up photos: a sea, a sun and a boat, each in other colours. */
+async function photos(page, n, type = 'image/jpeg', wide = 1200, high = 800) {
+    await go(page, '/404.html'); const all = await page.evaluate(([n, type, W, H]) => Array.from({ length: n }, (_, i) => {
+        const c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d'), hue = (200 + i * 47) % 360, sky = x.createLinearGradient(0, 0, 0, H); sky.addColorStop(0, `hsl(${hue} 60% 38%)`); sky.addColorStop(1, `hsl(${(hue + 50) % 360} 80% 78%)`); x.fillStyle = sky; x.fillRect(0, 0, W, H)
+        x.fillStyle = '#ffe9a8'; x.beginPath(); x.arc(W * (.25 + .5 * (i % 3) / 2), H * .32, H * .09, 0, 7); x.fill()
+        for (let k = 0; k < 3; k++) { x.fillStyle = `hsl(${hue} 55% ${34 - k * 8}%)`; x.beginPath(); x.moveTo(0, H); for (let p = 0; p <= W; p += 10) x.lineTo(p, H * (.62 + k * .12) + H * .03 * Math.sin(p / (W * .08) + i + k * 2)); x.lineTo(W, H); x.fill() }
+        const b = W * (.3 + .08 * (i % 6)), w = H * .74; x.fillStyle = '#5b2f1c'; x.beginPath(); x.moveTo(b - W * .09, w); x.lineTo(b + W * .09, w); x.lineTo(b + W * .06, w + H * .06); x.lineTo(b - W * .06, w + H * .06); x.fill(); x.fillStyle = '#fff8ec'; x.beginPath(); x.moveTo(b, w - H * .01); x.lineTo(b, w - H * .3); x.lineTo(b + W * .08, w - H * .01); x.fill()
+        return c.toDataURL(type, .85).split(',')[1] }), [n, type, wide, high]); return all.map(b => Buffer.from(b, 'base64'))
+}
+const tiles = page => page.locator('.zip-tile')
+if (part('gallery')) {
+    test('pictures come first when they are half of the files; one press makes one large, and buttons, arrow keys and a finger go on', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true }), { page } = v, all = await photos(page, 5), bytes = zip([...all.map((data, i) => ({ name: `Beach/${[10, 2, 1, 3, 4][i]}.jpg`, data })), { name: 'read me.txt', data: 'words' }, { name: 'Beach/liar.png', data: EVIL }, { name: 'Beach/broken.jpg', data: all[0], crc: 1 }]); await open(page, bytes, 'beach.zip')
+        assert.deepEqual(await tiles(page).evaluateAll(all => all.map(b => b.getAttribute('aria-label'))), ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '10.jpg', 'broken.jpg', 'liar.png']); assert.ok(await page.isHidden('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See all 8 files')
+        await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 5 && document.querySelectorAll('.zip-tile--none').length === 2, null, { timeout: WAIT }); assert.equal(await page.evaluate(() => window.ran), undefined)
+        assert.ok(await page.$$eval('.zip-tile img', all => all.every(i => i.src.startsWith('blob:') && i.naturalWidth === 320 && i.naturalHeight === 320)))
+        const large = async n => { await page.waitForFunction(n => document.querySelector('#zip-name').textContent === `Beach/${n}`, n, { timeout: WAIT }); return page.$eval('#zip-stage img.file-picture', i => [i.naturalWidth, i.alt]) }, focus = () => page.evaluate(() => document.activeElement.id)
+        await tiles(page).nth(1).focus(); await page.keyboard.press('Enter'); assert.deepEqual(await large('2.jpg'), [1200, 'The picture 2.jpg']); assert.equal(await focus(), 'zip-name'); assert.equal(await page.textContent('#zip-place'), '2.jpg, picture 2 of 7')
+        const first = await page.$eval('#zip-stage img', i => i.src); await page.keyboard.press('ArrowRight'); await large('3.jpg'); assert.equal(await page.evaluate(u => fetch(u).then(() => 'there', () => 'gone'), first), 'gone'); await page.keyboard.press('ArrowLeft'); await large('2.jpg'); await page.focus('#zip-next'); await page.keyboard.press('Enter'); await large('3.jpg'); assert.equal(await focus(), 'zip-next'); await page.click('#zip-before'); await large('2.jpg')
+        await page.click('#zip-next'); await page.click('#zip-next'); await page.click('#zip-next'); await large('10.jpg')          // faster than the pictures come: none is counted twice or left out
+        const swipe = (dx, dy = 0) => page.evaluate(([dx, dy]) => { const at = document.querySelector('#zip-stage img, #zip-stage pre'), to = (type, x, y) => { const t = new Touch({ identifier: 1, target: at, clientX: x, clientY: y }); at.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] })) }; to('touchstart', 200, 300); to('touchend', 200 + dx, 300 + dy) }, [dx, dy])
+        await swipe(90); await large('4.jpg'); await swipe(-90); await large('10.jpg'); await swipe(-20); await swipe(-60, 90); await page.waitForTimeout(300); await large('10.jpg')
+        assert.ok((await saved(page, () => page.click('#zip-save'))).body.equals(all[0])); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#zip-why', { timeout: WAIT }); assert.match(await page.innerText('#zip-why'), /damaged/); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#file-text', { timeout: WAIT }); assert.match(await page.innerText('#zip-lies'), /not a picture/); await page.click('#zip-next'); await large('1.jpg')
+        await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), '1.jpg'); assert.equal(await page.innerText('#save-file'), 'Save all'); assert.ok((await saved(page, () => page.click('#save-file'))).body.equals(bytes))
+        await page.focus('#zip-other'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#zip-files')); assert.equal((await listed(page)).length, 8); assert.equal(await focus(), 'zip-other'); await press(page, '1.jpg'); assert.ok(await page.isHidden('.zip-around')); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200); await large('1.jpg'); assert.equal(await page.getAttribute('#zip-back', 'aria-label'), 'Back to the list')
+        const small = await page.$$eval('.zip-tile img', all => all.map(i => i.src)); v.faults.length = 0; await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key'); assert.deepEqual(await page.evaluate(all => Promise.all(all.map(u => fetch(u).then(() => 'there', () => 'gone'))), small), Array(5).fill('gone'))
+        await v.context.close()
+    })
+    test('with fewer pictures the list comes first, and nothing is unpacked for a picture until somebody asks', async () => {
+        const v = await visitor(), { page } = v, [one] = await photos(page, 1), loaded = () => v.sent.filter(r => /\/gallery\.js/.test(r)).length
+        await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }]), 'texts.zip'); assert.equal(await page.locator('#zip-other').count(), 0); await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }, { name: 'c.jpg', data: one }]), 'mixed.zip')
+        assert.ok(await page.isVisible('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See the pictures'); assert.equal(loaded(), 0); await page.click('#zip-other'); await page.waitForSelector('.zip-tile img', { timeout: WAIT }); assert.equal(loaded(), 1); await tiles(page).first().click(); await page.waitForSelector('#zip-stage img'); assert.ok(await page.isHidden('.zip-around'))
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('of many pictures only those near the screen are made, one after another; a very large one is not', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, few = await photos(page, 4, 'image/jpeg', 300, 200), huge = Buffer.alloc(33); Buffer.from('\x89PNG\r\n\x1a\n\0\0\0\rIHDR', 'latin1').copy(huge); huge.writeUInt32BE(30000, 16); huge.writeUInt32BE(30000, 20); huge[24] = 8; huge[25] = 2; huge.writeUInt32BE(crc32(huge.subarray(12, 29)), 29)
+        await v.context.addInitScript(() => { window.most = 0; const native = URL.createObjectURL, back = URL.revokeObjectURL, mine = new Set(); URL.createObjectURL = b => { const u = native.call(URL, b); if (b.type === 'image/jpeg') { mine.add(u); window.most = Math.max(window.most, mine.size) } return u }; URL.revokeObjectURL = u => { mine.delete(u); back.call(URL, u) } })
+        await open(page, zip([{ name: '000.png', data: huge }, ...Array.from({ length: 400 }, (_, i) => ({ name: `${i + 1}.jpg`, data: few[i % 4] }))]), 'many.zip'); await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length > 11, null, { timeout: WAIT }); await page.waitForTimeout(1000)
+        const made = await page.locator('.zip-tile img').count(); assert.ok(made < 80, `${made} were made`); assert.equal(await page.locator('.zip-tile--none').count(), 1); assert.equal(await page.evaluate(() => window.most), 1, 'one large picture at a time')
+        await tiles(page).nth(390).scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelectorAll('.zip-tile')[390].querySelector('img'), null, { timeout: WAIT }); assert.ok(await page.locator('.zip-tile img').count() < 200)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+}
+
+/** Writes a zip with our own code, in the browser. files: { path: a string or base64 of bytes }. */
+const write = (page, files) => page.evaluate(async files => {
+    const { writeZip } = await import('/assets/app/zip.js'), told = [], list = files.map(([path, b64, when]) => ({ path, file: new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x', { lastModified: when ?? Date.UTC(2026, 6, 4, 10, 20, 30) }) }))
+    const blob = await writeZip(list, { progress: (done, all) => told.push([done, all]) }), bytes = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return { told, type: blob.type, b64: btoa(s) }
+}, files.map(([path, data, when]) => [path, Buffer.from(data).toString('base64'), when]))
+if (part('writer')) {
+    test('a zip that we write is read by Python and by us, byte for byte', async () => {
+        const v = await visitor(), { page } = v, [photo] = await photos(page, 1), long = 'made-up words\n'.repeat(20_000), noise = crypto.getRandomValues(new Uint8Array(5000))
+        const files = [['Beach/one.jpg', photo], ['Beach/straße 海 🙂.txt', long], ['read me.txt', 'Hello'], ['noise.bin', noise], ['empty.txt', ''], ['same.txt', '1'], ['same.txt', '2'], ['../up.txt', 'up'], ['photo\u202egpj.exe', 'MZ'], ['.DS_Store', 'names'], ['old.txt', 'old', 0]], want = ['Beach/one.jpg', 'Beach/straße 海 🙂.txt', 'read me.txt', 'noise.bin', 'empty.txt', 'same.txt', 'same (2).txt', 'up.txt', 'photogpj.exe', 'old.txt']
+        const made = await write(page, files), bytes = Buffer.from(made.b64, 'base64'), all = files.filter(([p]) => p !== '.DS_Store'), total = all.reduce((n, [, d]) => n + Buffer.from(d).length, 0)
+        assert.equal(made.type, 'application/zip'); assert.deepEqual([made.told[0], made.told.at(-1)], [[0, total], [total, total]]); assert.ok(made.told.every(([n], i) => !i || n >= made.told[i - 1][0]))
+        const seen = JSON.parse(python(`import base64, io, json, sys, zipfile
+z = zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
+print(json.dumps({'bad': z.testzip(), 'files': [[i.filename, i.compress_type, i.date_time, base64.b64encode(z.read(i)).decode()] for i in z.infolist()]}))`, bytes).toString())
+        assert.equal(seen.bad, null); assert.deepEqual(seen.files.map(f => f[0]), want); seen.files.forEach((f, i) => assert.ok(Buffer.from(f[3], 'base64').equals(Buffer.from(all[i][1])), f[0]))
+        assert.deepEqual(seen.files.slice(0, 5).map(f => f[1]), [0, 8, 0, 0, 0], 'a photo, noise and what does not get smaller are stored'); assert.deepEqual(seen.files[0][2], [2026, 7, 4, 11, 20, 30]); assert.deepEqual(seen.files.at(-1)[2], [1980, 1, 1, 0, 0, 0]); assert.ok(bytes.length < photo.length + 10_000)
+        const ours = await page.evaluate(async b64 => { const { readZip, unpack } = await import('/assets/app/zip.js'), bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), out = []; for (const f of readZip(bytes).files) out.push([f.path, btoa(Array.from(await unpack(bytes, f), c => String.fromCharCode(c)).join(''))]); return out }, made.b64)
+        assert.deepEqual(ours.map(x => x[0]), want); ours.forEach(([p, b], i) => assert.ok(Buffer.from(b, 'base64').equals(Buffer.from(all[i][1])), p))
+        await open(page, bytes, 'ours.zip'); assert.match(await page.innerText('#got'), /ZIP file with 10 files/); await press(page, 'straße 海 🙂.txt'); assert.match(await page.innerText('#file-text'), /^made-up words/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the writer has the limits of the reader, can be stopped, and does without packing in an old browser', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/404.html'); const got = await page.evaluate(async () => {
+            const { writeZip, readZip, MOST_FILES, MOST_UNPACKED, MOST_ZIP } = await import('/assets/app/zip.js'), one = new File(['x'], 'x'), why = (list, more) => writeZip(list, more).then(() => 'made', e => [e.name === 'ZipError' ? e.code : e.name, e.path ?? ''].join(' ').trim()), read = async b => readZip(new Uint8Array(await b.arrayBuffer())).files
+            const pretend = size => ({ size, lastModified: 0, stream: () => new Blob(['x']).stream() }), stop = new AbortController(), out = { limits: [MOST_FILES, MOST_UNPACKED / 1048576, MOST_ZIP] }
+            out.all = (await read(await writeZip(Array.from({ length: MOST_FILES }, (_, i) => ({ path: `${i}.txt`, file: one }))))).length
+            out.many = await why(Array.from({ length: MOST_FILES + 1 }, (_, i) => ({ path: `${i}.txt`, file: one }))); out.large = await why([{ path: 'a/movie.mp4', file: pretend(MOST_UNPACKED + 1) }]); out.whole = await why(Array.from({ length: 21 }, (_, i) => ({ path: `${i}.mp4`, file: pretend(MOST_UNPACKED) }))); out.changed = await why([{ path: 'a.txt', file: pretend(5) }])
+            out.stopped = await why([{ path: 'a.txt', file: new File(['x'.repeat(5e6)], 'x') }, { path: 'b.txt', file: one }], { signal: stop.signal, progress: n => { if (n) stop.abort() } }); out.none = (await read(await writeZip([]))).length
+            const native = CompressionStream; delete window.CompressionStream; out.old = (await read(await writeZip([{ path: 'a.txt', file: new File(['x'.repeat(5000)], 'x') }]))).map(f => [f.method, f.size]); window.CompressionStream = native; return out
+        }); assert.deepEqual(got, { limits: [2000, 100, 2 ** 31 - 1], all: 2000, many: 'many', large: 'large a/movie.mp4', whole: 'whole', changed: 'changed a.txt', stopped: 'AbortError', none: 0, old: [[0, 5000]] }); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+}
+
+if (part('looks')) for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`a movie, a sound, the list, one file of it, the gallery and a large picture, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {
+    const v = await visitor({ colorScheme, viewport: { width, height: width === 1280 ? 800 : 844 } }), { page } = v, movie = await record(page, VIDEO[0], { ms: 400 }), all = await photos(page, 7), at = `viewers-${colorScheme}-${width}`
+    const list = zip([{ name: 'Read me first.txt', data: 'Hello Maren,\nhere is all of it for Saturday.' }, { name: 'Plans/A rather long name of a plan for the harbour, version 2.docx', data: 'PK\x03\x04' }, { name: 'Plans/budget.csv', data: 'boat;12\n' }, { name: 'Plans/Sound/bell.wav', data: wav() }, { name: 'Plans/Sound/secret.txt', data: 'x', flags: 0x801 }, { name: 'Plans/boat.jpg', data: all[0] }]), beach = zip([...all.map((data, i) => ({ name: `Beach/IMG_${i + 1}.jpg`, data })), { name: 'x'.repeat(90) + '.jpg', data: 'no picture' }])
+    const seen = () => page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 7 && document.querySelector('.zip-tile--none'), null, { timeout: WAIT })
+    for (const size of [100, 200]) {
+        const large = () => page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size), is = kind => look(page, `${at}-${size}-${kind}`)
+        await open(page, movie, 'harbour.webm'); await large(); await is('movie'); await open(page, wav(), 'bell.wav'); await large(); await is('sound')
+        await open(page, list, 'plans.zip'); await large(); await is('list'); await press(page, 'Read me first.txt'); await is('text'); await page.click('#zip-back'); await press(page, 'bell.wav'); await is('bell'); await page.click('#zip-back'); await press(page, 'secret.txt'); await is('encrypted')
+        await open(page, beach, 'beach.zip'); await large(); await seen(); await is('gallery'); await tiles(page).nth(2).click(); await page.waitForSelector('#zip-stage img'); await is('large'); await page.click('#zip-before'); await page.click('#zip-before'); await page.waitForSelector('#file-text'); await is('liar')
+    }
+    assert.deepEqual(v.faults, []); await v.context.close()
+})

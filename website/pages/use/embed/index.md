@@ -5,7 +5,7 @@ description: Put a send box, an open page, or a QR hand-over on your own site by
 
 # Embed it in your site
 
-The code that locks and unlocks is not in this site. It is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.3, and any page on any origin can import it the same way:
+The code that encrypts and decrypts is not in this site. It is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.3, and any page on any origin can import it the same way:
 
 ```html
 <script type="module">

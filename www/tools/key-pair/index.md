@@ -2,7 +2,7 @@
 
 > Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 
-*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,7 +14,7 @@ This page needs JavaScript, because it makes the keys in your browser. Switch it
 
 What is it for?
 
-**To lock and open** People lock something with your public key, and only your private key opens it. RSA, 4096 bits. This is the kind that Send uses.
+**To encrypt and open** People encrypt something with your public key, and only your private key opens it. RSA, 4096 bits. This is the kind that Send uses.
 
 **To sign** You sign with your private key, and people check it with your public key. ECDSA, P-256.
 
@@ -35,11 +35,11 @@ Save it as a file
 
 ## The private key
 
-**Only for you.** Whoever has it can open everything that was locked for you. Whoever has it can sign in your name. Nobody else may have it, and nobody needs to ask you for it.
+**Only for you.** Whoever has it can open everything that was encrypted for you. Whoever has it can sign in your name. Nobody else may have it, and nobody needs to ask you for it.
 
 Save it now. When this page closes, it is gone, and we cannot bring it back.
 
-Save it, locked with words
+Save it, encrypted with words
 Show the private key
 
 1. Write these words down, or put them in a password manager. They open the backup.
@@ -48,14 +48,14 @@ Show the private key
 
 Save the backup
 
-This is the key itself, not locked. Nobody may see your screen now.
+This is the key itself, not encrypted. Nobody may see your screen now.
 
 Copy the private key
-Save it, not locked
+Save it, not encrypted
 
 ## Use it on Send
 
-Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your open lock, a picture to give away.
+Then people can send you something that only you can open. Save the key above, encrypted with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your public key, a picture to give away.
 
 [Use it on Send](/keys/)
 
@@ -77,6 +77,6 @@ Nothing that you type or make is sent, and nothing is kept. Your browser asks be
 
 ## Do you have something for somebody else?
 
-A private key is never for somebody else. A password is: [Send it to somebody](/use-cases/send-a-password/), locked in a picture.
+A private key is never for somebody else. A password is: [Send it to somebody](/use-cases/send-a-password/), encrypted in a picture.
 
 [All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Read a key](/tools/read-a-key/)

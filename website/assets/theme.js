@@ -1,9 +1,9 @@
 // theme.js: set html[data-theme] before the first paint from this browser's choice (the key is the site's own, see
-// site.json theme_key, read from the <script> tag's data attribute or the default), else from the system; wire the
+// site.json theme_key, read from data-theme-key of the <script> tag or the default), else from the system; wire the
 // picker once the DOM is there. Served from this origin only; this file stores nothing else.
 (function () {
     'use strict'
-    var KEY = (document.currentScript && document.currentScript.getAttribute('data-key')) || 'sgit.send.ui.theme'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
     var THEMES = ['night', 'day']
     function current() {
         try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }

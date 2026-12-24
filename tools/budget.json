@@ -1,0 +1,10 @@
+{
+ "about": "The most that a page may ask for before it works, checked by tools/check.py: requests, and KB of our own files as they travel (zipped). Raise a number only on purpose, and say why in the commit.",
+ "pages": {
+  "/": { "requests": 17, "kb": 190 },
+  "/send/": { "requests": 50, "kb": 110 },
+  "/open/": { "requests": 50, "kb": 110 },
+  "/secret/": { "requests": 52, "kb": 250 },
+  "/secret/share/": { "requests": 50, "kb": 125 }
+ }
+}

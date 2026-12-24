@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.43 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.45 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -28,9 +28,9 @@ If it is not empty, the AI will name what it sees, and ask you first. That is ri
 
 - **Give it to an AI.** [Copy the prompt](#prompt), and paste it into a new, empty chat together with the picture. The AI tells you who it is.
 
-- **Send it something.** Lock a made-up secret for that agent, and give the AI the picture, or the locked text under it.
+- **Send it something.** Encrypt a made-up secret for that agent, and give the AI the picture, or the encrypted text under it.
 
-- **Get an answer.** Give the AI your own public key from [Keys](/keys/), and ask for an answer. It gives you locked text: paste it on [Open](/open/), in the browser that has your key.
+- **Get an answer.** Give the AI your own public key from [Keys](/keys/), and ask for an answer. It gives you encrypted text: paste it on [Open](/open/), in the browser that has your key.
 
 Opening needs arithmetic with very large numbers. So the AI has to be able to run a program. One that only reads and talks can explain the steps, and cannot do them.
 
@@ -44,7 +44,7 @@ Fingerprint: sha256:f83654de98b396f7
 
 Compare this: f836 54de 98b3 96f7 564c 465f 43ae 3e35
 
-**The public key of Lamp.** Give this to anybody. It locks.
+**The public key of Lamp.** Give this to anybody. It can only encrypt.
 
 to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAsvUJHvlJvx865ClnQY6rZzHgIujfAfNnLeAQMZM3pASmUTX7AAWvA3KcqpMjwGgSA4dYA53oBd7pdoneUvGh1eB1WHpsAkC83IviaaLldgPh7iCK85j6T4StgdebQvy_r694zChR0ASfjXNsjAzsBUwjPMoYTFAcHf51-iQ53GmQld2_niy9nmu1WDm6Sb2RxxI2lwbeLeg4lDHUIXFp24nvWJTJ05oOX-KfQVCOWZNhuVmdbASrx4gxbXbzFIEA50XR1Ui0Yq7uqNl_Nz3QeVhfYpT8I3FfHU0Bwtsi4oJu_y2XvkQCJm496HJeHrCJ52-BZbJn4LS0BFz23cxOzstifP1v_IdMm6zItfGsjKWKnloC23JhWiSSDcdEUuh47DlphHXWd2RDdoR8B7I5y_5sNqX-o8gRbZ553CMM-XnWxX7H_M5d0Cc2o7O9phN64SbcNyyR-nfw-cIUqYe4u-IZer9C-DZs3Tu4HVnRsTAkdz8ZjQ3a8TdbPHY7mW7QJd5PI5iYueClVo9a5ADeZGeRbIabQQJR2asMDXQpUJYJhIHj3Qm253OF0qZHVW6U9vDi2H9yLa2YjOwQ8I0Mv6nilCqRqrye4UhtMPfZ7J-aAtuSyUJfHgbho4YQM_Cl9601jDbBIjZzyctPPEb7BL5Pac2tRoOx9lVTUHj1muECAwEAAZes
 
@@ -68,7 +68,7 @@ Fingerprint: sha256:0f9ca791331dd922
 
 Compare this: 0f9c a791 331d d922 7410 86e9 75f9 aecb
 
-**The public key of Crumb.** Give this to anybody. It locks.
+**The public key of Crumb.** Give this to anybody. It can only encrypt.
 
 to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAr8YSxGmIo2s980YgEenhFIc6WmKqEL7v-gqh9aq-Vg9pQG63-wpYNZ6PCFaSTVA6o9f-7ZY6JZk5A12RHafS468di8qdB-pof1_FA64tSL_i8INH0R8dxjIqMG7YYtyBbKBNmnkmG09JiYf3ih3USbftZSEIBkEL7AzEyzE3ruUOOV927ISs6H8nmBugZILXy5yAhWnhbkqhDvcYR2du20BhzgHTT1E2eWBSBNd15Tk59eriAsMBLMXVO9lUm-RQ3GFMDnt2pTdL9REKfHjLh_BHSHa8JGKiCOphPLyS5L5dYsNaQ3dURiyR25nY7gi2FpvOD9sdyzH7i3N4zz4KMTfEX2Fa4jvpCZOyJPFd0H_rSkWS1Fee9uS9CDqkR90zi-gn0zAvTmut4BJhGyklxg23FLfgOkKCweDl4hu8uZGnC9k6OhgtNtDGYBWxiAJQ9NnVzJ2MQmwT3Mp0ctbxe-Vz6njcykINRLwsF8sn3lCv9bSW_CtT-Crolk5QlRsmFE3V6Q7eiuWSucc5k1C5RRNuyOuEv57CsNWw9EPqdpyAThAX0ONDy_TxsRKyW3son7fgyJya9nbRPsC_xUZoyb3aCosQRO0DIeaOmCvutt--_QKAjxkGX7Ykv16NQIebc9ELmCYYHG3_bA36gp3VMC0sx8RQLPtc1TwbzxSNLrMCAwEAAZQq
 
@@ -92,7 +92,7 @@ Fingerprint: sha256:f32052a8fbab5c7f
 
 Compare this: f320 52a8 fbab 5c7f 2a31 2b9f 9a3f 449c
 
-**The public key of Knot.** Give this to anybody. It locks.
+**The public key of Knot.** Give this to anybody. It can only encrypt.
 
 to.MIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEA9kFDtj-RkEqPOZ-mZPw2N2asLT1GZL6NCGkuS67qWn4n4rfZFEzYqX77DPw-2F1_3Oezc5OSKiJ4M1OeMuVTMvzWPGFqUT__cDwmEMK1bES9-k5iXx-V2FexPCRsLAWxKVjA1Z1giALqEurH2bsV9p4kSiLwdcxgDLmmYudu-KYYR14uM4PMjFan7wCLML02E1pu1XwCLVMX4RoWaOSQ-ZFLF7SvULnvAo9x_fdc-JC-HzCbKYEbmTo8BAHjpqZMOSOPIhoW5yQaE0HgBIiD_hjADDJDpMBKM0WxGt3nbnb3v3bYf2fVJVr8RoMc6bEG7b_BJIWuNXBsC2ZwBsktwLtvrdMz6L5HPJtNJRC0nGL1bM0Hd75VPS2ZXrS5_yGETl-baP332I2hN55IGljIrX64KAfgMjTixF-wkm4I7joQ1u8mBitU1XGj-TrKGze5wpScRcwvwGz1l594zVBtY9MMTURdZxMM1-o03y1-9MkN6ULcvp_tr8Os_yQ8MoBQYb6mSn_IUSo_5PkRUw-D5_z-8LvLS-ZCgcx63z-jJLeoSRRKj4a7w7jfuxks7rF8H-iXPGwM4r0cc00ftqCyVFgITcmunR-S2q0cqkvd9YlvWosuyITLeOw6R4FuHAMQRRJ5w3F9vpvwGp1Jj7l74Y9FKvJjyGuW8b9MX4ton18CAwEAAUD4
 
@@ -116,7 +116,7 @@ It works for all three: the key says which agent it is. The button also copies t
 
 ## Two small programs
 
-Each one reads a key from a picture or from text, opens a message, and locks an answer. They use no network. They are for these tests, so read them before you use them for anything else.
+Each one reads a key from a picture or from text, opens a message, and encrypts an answer. They use no network. They are for these tests, so read them before you use them for anything else.
 
 - [agent.py](/test-agents/agent.py), for Python. It needs the package `cryptography`, and `pillow` for pictures.
 
@@ -126,7 +126,7 @@ Each one reads a key from a picture or from text, opens a message, and locks an 
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt`
 
-The locked text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.
+The encrypted text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.
 
 What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as `\u{200b}`. After 4,000 characters the rest is cut, and the last line says so.
 

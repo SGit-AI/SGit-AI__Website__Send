@@ -22,6 +22,7 @@ ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
 import free
+import modules
 import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
@@ -182,6 +183,30 @@ def html_to_md(fragment):
     s = re.sub(r'[ \t]+\n', '\n', s)
     s = re.sub(r'\n{3,}', '\n\n', s)
     return s.strip() + '\n'
+
+
+# --- the script in the head ------------------------------------------------------------------------------------------
+
+STARTS = 'assets/policy.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js'          # what runs before the first paint, in this order. policy.js is always the first
+
+def start_code(website, files):
+    """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
+    text = ''.join((website / f).read_text(encoding='utf-8').rstrip('\n') + '\n;\n' for f in files)          # the semicolon: without it (function () {}()) after another one would be a call of it
+    text = re.sub(r'^[ \t]*(?://[^\n]*|/\*(?:(?!\*/).)*\*/[ \t]*)\n', '', text, flags=re.M | re.S)
+    if '</script' in text.lower() or '<!--' in text: raise SystemExit(f'{", ".join(files)}: these letters would end the script in the page')
+    return text
+
+def start_script(page, website):
+    """A browser fetched these files one after another before it painted anything. On a page with a policy they stand in the page, as one script, and the policy has the
+    hash of exactly that script. So nothing else that is inline runs. policy.js then adds the second policy, which has no hash: after it no inline script runs at all, not even this one again."""
+    lines = {f: m for f in STARTS if (m := re.search(r'<script src="/' + re.escape(f) + r'"([^>]*)></script>\n', page))}
+    if '<script src="/assets/app/google-return.js">' in page: return page          # /google/ does one thing, before all others
+    code, first = start_code(website, lines), page.index('<script src=')
+    if page[first:].startswith(tuple(f'<script src="/{f}"' for f in lines)) is False: raise SystemExit('another script stands before the ones of the head')
+    tag = f'<script{"".join(m[1] for m in lines.values())}>{code}</script>\n'
+    for m in lines.values(): page = page.replace(m[0], '', 1)
+    page = page[:first] + tag + page[first:]
+    return re.sub(r"(script-src [^;]*)", lambda m: f"{m[1]} 'sha256-{base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()}'", page, count=1)
 
 
 # --- the site --------------------------------------------------------------------------------------------------------
@@ -428,6 +453,7 @@ class Site:
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
+             'drive-photo':   'https://lh3.googleusercontent.com',  # the photo of whoever is signed in, fetched and drawn, never an <img> (Issues__Send #385)
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'}   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
@@ -459,6 +485,11 @@ class Site:
                           in Settings. That can be any https address, so this policy has to allow all of them, and
                           assets/policy.js adds a second one that names the server of this browser and the release it runs.
         `fonts: yes`      letters from this site, for a design that has its own.
+        `pictures: blob`  only /open/: it shows a picture, a movie or a sound that somebody sent, from an address that is made in this browser
+                          (issues 393 and 399). assets/app/file-look.js decides what it is, by its first bytes. A blob: address can hold nothing else there:
+                          scripts, frames and styles have rules of their own, and those do not take it.
+        `pictures: own`   the pages where a secret becomes a picture (issue 406): the card stands in an img, from an address that this browser made from bytes
+                          that our own code drew, so that it can be copied, saved and dragged like any picture. No data: address, no movie, no sound, no other site.
         `frames: designs` the home page and the other designs of it: the pop-up shows a design live, in a frame, and only those
                           pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
@@ -479,7 +510,7 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'", "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'" + {'blob': " blob:; media-src blob:", 'own': ' blob:'}.get(page['meta'].get('pictures'), ''), "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
@@ -518,10 +549,10 @@ class Site:
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
-        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = ('This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
-        return f'''<!doctype html>
+        page_html = f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
@@ -546,16 +577,19 @@ class Site:
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
 {counting}
 {page['meta'].get('head', '')}
-</head>
+{self.MODULES if '<script type="module"' in body_html else ''}</head>
 <body data-page="{html.escape(page['url'])}">
 {whole or self.frame(page, main, twin)}
 </body>
 </html>
 '''
+        return start_script(page_html, self.root / 'website') if policy else page_html
+
+    MODULES = '<!-- modules -->\n'         # build() puts one line here for each module of the page, when all of them are written
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
-        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = ('This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>
@@ -654,6 +688,9 @@ class Site:
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)
+        for page in self.pages:
+            f = out / page['out']; text = f.read_text(encoding='utf-8')
+            if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(self.count_frame(page), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')

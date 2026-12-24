@@ -40,7 +40,7 @@ export const bothSides = (print, mine, others, noun = 'secret') => h('div', { cl
 const scrambled = locked => h('p', { class: 'scrambled', 'aria-hidden': 'true' }, locked.slice(0, 110) + '…')
 /** What somebody without the key has of a secret: a piece of the locked text, as it is. */
 export const onlyLocked = sealed => [h('p', {}, h('strong', {}, 'They cannot read it.'), ' All they have is this:'), scrambled(sealed)]
-export const lockedFile = (size, bytes) => [h('p', {}, h('strong', {}, 'They cannot open it.')), h('p', {}, `All they see is a locked file${size ? ` of ${bytesLabel(size)}` : ''}. Not its name, and not what is in it.`), bytes && scrambled(btoa(String.fromCharCode(...bytes.slice(0, 90))))]
+export const lockedFile = (size, bytes) => [h('p', {}, h('strong', {}, 'They cannot open it.')), h('p', {}, `All they see is an encrypted file${size ? ` of ${bytesLabel(size)}` : ''}. Not its name, and not what is in it.`), bytes && scrambled(btoa(String.fromCharCode(...bytes.slice(0, 90))))]
 
 const text = (print, words) => h('pre', { id: 'agent-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': `What ${testAgent(print)} reads` }, words)
 /** The two sides on /send/. The button first, and what opened takes its place. open: the key in, what the agent has out. */

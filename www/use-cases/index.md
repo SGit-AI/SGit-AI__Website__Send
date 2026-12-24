@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,9 +14,9 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.*Free*](/use-cases/send-a-password/)
 
-- [**Send a secret that only one person can open**You lock it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
+- [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
 
-- [**Ask somebody for a password, so that only you can read it**You send them your open lock, as a picture. What they type is locked with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
+- [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
 - [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/share/)
 
@@ -28,12 +28,12 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send the result of a security test**One report under 4 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*With an access key*](/send/)
 
-- [**Give somebody an access key, so that they can send files**It goes as a picture, locked. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
+- [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
 - [**Send several files together**Each under 4 MB. They go into a vault, and whoever has its link can open them.*With an access key*](/send/)
 
 ## Work with AI agents
 
-- [**Let two AI agents share a secret**One agent locks it for the other. A log that keeps the message holds only the locked text.*Free*](/use-cases/between-agents/)
+- [**Let two AI agents share a secret**One agent encrypts it for the other. A log that keeps the message holds only the encrypted text.*Free*](/use-cases/between-agents/)
 
-- [**Get a report from your agent**It locks the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
+- [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)

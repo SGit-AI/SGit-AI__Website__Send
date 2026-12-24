@@ -14,7 +14,7 @@
    "name": "MSPs",
    "who": "You run IT for other companies",
    "title": "Offer it to your customers, with your name on it",
-   "lead": "Files that are locked before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
+   "lead": "Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
    "note": "You decide what you send. What has been reviewed is on our page about Security.",
    "instead": {
     "group": "own-version",
@@ -73,11 +73,11 @@
     ],
     [
      "Can you see our customers' files?",
-     "With your own server, the files go to it and not to us. They are locked in the browser before they leave, so your server stores something it cannot read. Whoever runs the pages decides which code they load, so your customers trust you for that."
+     "With your own server, the files go to it and not to us. They are encrypted in the browser before they leave, so your server stores something it cannot read. Whoever runs the pages decides which code they load, so your customers trust you for that."
     ],
     [
      "Can our customers send confidential files with it today?",
-     "You and they decide. Each file is locked in the browser before it leaves, and we never get the key. What has been reviewed is on our page about Security."
+     "You and they decide. Each file is encrypted in the browser before it leaves, and we never get the key. What has been reviewed is on our page about Security."
     ]
    ],
    "end": {
@@ -109,12 +109,12 @@
    "case": [
     {
      "title": "Type the login",
-     "text": "It is locked in your browser. Nothing is sent to us.",
+     "text": "It is encrypted in your browser. Nothing is sent to us.",
      "picture": "A field with a password in dots, and a lock"
     },
     {
      "title": "Get a picture",
-     "text": "The locked login is in the drawing: the coloured marks in the ring of Saturn are the login.",
+     "text": "The encrypted login is in the drawing: the coloured marks in the ring of Saturn are the login.",
      "picture": "The card, with a planet whose ring is made of coloured marks"
     },
     {
@@ -171,7 +171,7 @@
    "name": "People who work with AI agents",
    "who": "You run one agent or several, and they make files that somebody needs",
    "title": "Get a report from your agent, without pasting it into a chat",
-   "lead": "Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.",
+   "lead": "Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.",
    "note": "The agent that sends needs an access key. Opening needs none.",
    "button": {
     "text": "Read how an agent sends",
@@ -186,7 +186,7 @@
      "picture": "A small robot with a page, under the night sky"
     },
     {
-     "title": "It locks the file",
+     "title": "It encrypts the file",
      "text": "On its own machine, before anything leaves it.",
      "picture": "The page turns into coloured squares"
     },
@@ -248,7 +248,7 @@
      "picture": "A thick page with a red mark, and copies fading behind it"
     },
     {
-     "title": "Your browser locks it",
+     "title": "Your browser encrypts it",
      "text": "Before it leaves your machine. The server stores something it cannot read.",
      "picture": "The page turns into coloured squares"
     },
@@ -386,7 +386,7 @@
      "picture": "Pages fall into a tray that has a brand"
     },
     {
-     "title": "They are locked at once",
+     "title": "They are encrypted at once",
      "text": "In the client's browser, for you alone.",
      "picture": "The pages turn into coloured squares in the tray"
     },
@@ -439,7 +439,7 @@
    "entry": "own-server"
   },
   "send-file": {
-   "title": "Send a file, locked first",
+   "title": "Send a file, encrypted first",
    "text": "Under 4 MB with a link, or a code to scan. {{free:On our site one file is free for {life}, while there are free ones left. For more you need an access key.||On our site, sending needs an access key, which we make by hand.}}",
    "see": "https://send.sgit.ai/send/",
    "entry": "send-file"
@@ -457,7 +457,7 @@
    "entry": "end-and-stop"
   },
   "vaults": {
-   "title": "A folder that is locked",
+   "title": "A folder that is encrypted",
    "text": "Several files go into a vault, each under 4 MB. Give others a key that only reads.",
    "see": "https://send.sgit.ai/vaults/",
    "entry": "vaults"
@@ -476,7 +476,7 @@
   },
   "secret-picture": {
    "title": "A secret inside a picture",
-   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
+   "text": "Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret"
   },
@@ -488,7 +488,7 @@
   },
   "secret-end": {
    "title": "An end date for a picture",
-   "text": "After 1, 7 or 30 days our page refuses to open it. This is a help and not a lock, so change the password too.",
+   "text": "After 1, 7 or 30 days our page refuses to open it. This is a help and not a guarantee, so change the password too.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret"
   },

@@ -1,12 +1,12 @@
 ---
 title: Contacts
-description: The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their open lock, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
+description: The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 policy: []
 api: yes
 people: yes
 ---
 <h1>Contacts</h1>
-<p class="sg-lead">The people you send to, each with their public key. Then you can lock something that only they can open.</p>
+<p class="sg-lead">The people you send to, each with their public key. Then you can encrypt something that only they can open.</p>
 <p>Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make <a href="/keys/">your own key</a>. To try it, or to show it, there are <a href="#ready">agents that you can add now</a>.</p>
 
 <h2 id="add">Add somebody</h2>
@@ -32,11 +32,11 @@ people: yes
   <summary><h2>People and agents you can add now</h2></summary>
   <p>Nobody is added before you press the button.</p>
   <h3 id="ready-tests-title">For demos and for trying: three test agents</h3>
-  <p>The private keys of these three are public on purpose. So whoever shows Send can also open what was sent. Add one, and lock something for it. Then open it with an AI and our prompt, or with a small program. Both are on the page <a href="/test-agents/">Test agents</a>, with the keys.</p>
-  <p class="sg-danger"><strong>Everybody can read what you lock for them. Made-up content only.</strong></p>
+  <p>The private keys of these three are public on purpose. So whoever shows Send can also open what was sent. Add one, and encrypt something for it. Then open it with an AI and our prompt, or with a small program. Both are on the page <a href="/test-agents/">Test agents</a>, with the keys.</p>
+  <p class="sg-danger"><strong>Everybody can read what you encrypt for them. Made-up content only.</strong></p>
   <div id="ready-tests" class="ready-list"></div>
   <h3 id="ready-ours-title">Team Send: our five working agents</h3>
-  <p id="after"><strong>Nobody opens by itself what you lock for them.</strong> These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you lock, so do not wait for an answer. To see something opened, take a test agent.</p>
+  <p id="after"><strong>Nobody opens by itself what you encrypt for them.</strong> These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you encrypt, so do not wait for an answer. To see something opened, take a test agent.</p>
   <div id="ready-ours" class="ready-list"></div>
   <div id="ready-others"></div>
 </details>

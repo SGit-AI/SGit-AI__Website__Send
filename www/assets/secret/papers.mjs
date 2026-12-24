@@ -40,8 +40,8 @@ function paper(canvas, [width, height], ground) {
 
 /** What the card of a public key says. name: whose it is, or '' for "a public key". test: it is the key of a test agent. */
 const publicWords = ({ name, print, test }) => ({
-    title: name ? `Public key of ${name}` : 'A public key', who: test ? 'A test agent. Everybody can open what is sent to it.' : 'Give this to anybody. It locks something for its owner.', alarm: test,
-    how: 'Choose this picture at send.sgit.ai/contacts/', note: print, mono: true, until: test ? 'Give this to anybody. It locks, and it opens nothing. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.',
+    title: name ? `Public key of ${name}` : 'A public key', who: test ? 'A test agent. Everybody can open what is sent to it.' : 'Give this to anybody. It encrypts something for its owner.', alarm: test,
+    how: 'Choose this picture at send.sgit.ai/contacts/', note: print, mono: true, until: test ? 'Give this to anybody. It encrypts, and it opens nothing. Made-up content only.' : 'It opens nothing. The other half, the private key, is not in this picture.',
 })
 /** The body of the lock is the key itself: drawn/lock.mjs. */
 export const drawPublic = (canvas, { bytes, name = '', print, test = false }) => drawCard(canvas, { bytes, drawing: KEY_DRAWING, words: publicWords({ name, print, test }) })

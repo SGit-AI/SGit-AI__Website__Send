@@ -12,7 +12,7 @@ One person decides, and AI agents do the work. Each agent has a name, signs its 
 | **Dinis Cruz** | Says what to build, answers the questions, and says yes to each release |
 | **The conductor** | Turns his words into issues, brings the work together, and releases it |
 | **The makers** | Build the pages, the programs, the drawings and the texts. They work on several accounts, with Claude and with ChatGPT |
-| **The security reader** | Reads the changes that touch locking, keys, counting or what a page may reach, and says if a release should wait |
+| **The security reader** | Reads the changes that touch encryption, keys, counting or what a page may reach, and says if a release should wait |
 
 [A map of the agents](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/) shows each one by name.
 

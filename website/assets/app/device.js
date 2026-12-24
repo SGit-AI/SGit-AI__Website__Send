@@ -47,7 +47,7 @@ export function thisDevice({ send, ring, box }) {
         // The place for the keys is there, and empty, as soon as somebody opens this page. That alone is nothing.
         const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
         return { own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
-            own.length && ['Your own key.', ' What was locked for it opens again only with the backup file and its words.'],
+            own.length && ['Your own key.', ' What was encrypted for it opens again only with the backup file and its words.'],
             vaults && [`${count(vaults, 'key', 'keys')} of vaults.`, ' A vault key that is not written down somewhere else is a vault that is lost.'],
             n(TRANSFER) && [`The list of ${count(n(TRANSFER), 'file', 'files')} that you sent.`, ' The links go on working. After this you cannot stop them any more.'],
             n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],

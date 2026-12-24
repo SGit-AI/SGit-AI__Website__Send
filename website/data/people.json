@@ -85,7 +85,7 @@
       "id": "dinis-cruz",
       "name": "Dinis Cruz",
       "key": null,
-      "waits": "His public key. He makes the pair on /keys/ in his own browser, and gives only the public half: the picture with the open lock, or the key as text."
+      "waits": "His public key. He makes the pair on /keys/ in his own browser, and gives only the public half: the picture with the public key, or the key as text."
     },
     {
       "id": "send-website",

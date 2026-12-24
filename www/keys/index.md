@@ -2,7 +2,7 @@
 
 > Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 
-*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -30,7 +30,7 @@ Small marks for what you did on Send. They are only for you. They stay in this b
 
 What this browser keeps for them
 
-The name of each badge and the day you earned it. To count to five secrets, also how many you locked, and the time of the first one, until you lock one more than a minute later. If you switch badges off, that too. Never what was in a secret, who it was for, a key, the name of a file or an address.
+The name of each badge and the day you earned it. To count to five secrets, also how many you encrypted, and the time of the first one, until you encrypt one more than a minute later. If you switch badges off, that too. Never what was in a secret, who it was for, a key, the name of a file or an address.
 
 Some pages promise to keep nothing: [Share a secret as a picture](/secret/), [the tools](/tools/), and [Open](/open/) when it shows you a secret. So nothing that you do there earns a badge. The pages of [the use cases](/use-cases/) give none either.
 

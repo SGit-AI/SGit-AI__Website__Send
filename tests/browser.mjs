@@ -61,10 +61,19 @@ export async function says(page, at, want) {
     try { await page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.innerText), [at, want.source], { timeout: WAIT / 2 }) } catch { assert.match(await page.locator(at).first().innerText({ timeout: 1000 }).catch(() => '(not there)'), want, at) }
     return page.locator(at).first().innerText()
 }
+/** The picture that stands on /secret/share/ is the message, all the time (issue 406): waits until it is ready. */
+export const ready = page => page.waitForSelector('#card[data-state=ready]', { timeout: WAIT })
+/** Saves it there: { name, body }. The page goes on to the words to say, #say, or without a passphrase to #send. */
+export async function takePicture(page) { const got = await saved(page, () => page.click('#save-picture')); await page.waitForSelector('#say:not([hidden]), #send:not([hidden])', { timeout: WAIT }); return got }
 export const picture = (buffer, name = 'picture.png', mimeType = 'image/png') => ({ name, mimeType, buffer })
 export const agentFile = f => readFile(path.join(WWW, 'test-agents', f))
 /** What a press on a button saves. */
 export async function saved(page, press) { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+/** On /open/: presses, waits until the file is shown, and presses Save. Nothing may be saved before that (issue 393). */
+export async function openAndSave(page, press = () => page.click('#get', { timeout: WAIT })) {
+    let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file', { timeout: WAIT }); await page.waitForTimeout(200); page.off('download', count)
+    assert.equal(early, 0, 'nothing is saved before Save'); return saved(page, () => page.click('#save-file'))
+}
 /** The page does not scroll sideways, and the accessibility check finds nothing. */
 export async function look(page, name) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
@@ -79,7 +88,8 @@ export const go = async (page, to) => { await page.goto('about:blank'); await pa
 export const toSend = async (page, hash = '') => { await go(page, '/send/' + hash); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT }) }
 /** Locks a made-up secret on /send/ for the person who is chosen already, and gives the locked text: the same as is in the picture. */
 export async function lockSecret(page, text) {
-    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); return lockedText(page)
+    await another(page)
+    await asSecret(page); await page.fill('#secret-text', text); return lockedText(page)
 }
 /** Presses the button, waits for the picture and gives the locked text beside it. */
 export async function lockedText(page) {
@@ -95,3 +105,28 @@ export async function give(page, how, what, at = 'h1') {
 /** /open/ when its code runs, and then the locked text, pasted anywhere on it. */
 export async function openText(page, text) { await toOpen(page); await give(page, 'paste', text) }
 export const toOpen = async page => { await go(page, '/open/'); await page.waitForLoadState('networkidle') }
+
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+export async function choice(page, selector) {
+    const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary')
+    await page.check(selector)
+}
+/** Several files are one zip (issue 406). With an access key they can go into a vault one by one: this chooses it, when the zip is there. */
+export async function intoVault(page) { await page.waitForFunction(() => /\.zip/.test(document.querySelector('#picked').textContent), null, { timeout: WAIT }); await choice(page, 'input[name=where][value=vault]') }
+/** A result takes the place of the form (Issues__Send #385): "Send another" brings the form back. */
+export async function another(page) { if (await page.locator('#again').isVisible()) await page.click('#again') }
+/** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
+ *  begins when one is given, after "Start again" if something else was there. */
+export async function asSecret(page) {
+    if (await page.locator('#send-form[data-stage="secret"]').count()) return
+    if (await page.locator('#start-again').isVisible()) await page.click('#start-again')
+    await page.fill('#start-text', 'x'); await page.waitForSelector('#send-form[data-stage="secret"]'); await page.fill('#secret-text', '')
+}
+export async function asFile(page) { if (await page.locator('#start-again').isVisible()) await page.click('#start-again') }
+
+/** Each step that the pages count, as [step, band], in window.__steps: count.js with its count() writing down instead of sending (the counter is off on this machine). */
+export async function countSteps(context) {
+    const real = await readFile(path.join(WWW, 'assets/obs/count.js'), 'utf8')
+    const body = real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push(band === undefined ? [step] : [step, band]); return true }')
+    await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
+}

@@ -1,41 +1,61 @@
 ---
-title: Open a link or a picture
-description: Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
+title: Open an encrypted file, link or picture
+description: Open a picture with a secret in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 policy: [server, vault-files, drive]
+pictures: blob
+look: product
+first: <script src="/assets/app/open-first.js"></script>
+head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet" href="/assets/open.css">
 ---
-<h1>Open</h1>
-<p class="sg-lead">A picture, locked text or a link. It opens in your browser. It is free, with no account.</p>
-<form id="manual-form" class="sg-form">
-  <div class="give-picture">
-    <p><strong>You got a picture?</strong> Choose it here<span class="on-computer">, drop it anywhere on this page, or paste it</span>.</p>
-    <p class="row-actions"><button class="btn" type="button" id="choose-picture">Choose a picture</button><input type="file" id="open-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Choose a picture" hidden></p>
-    <p class="muted">Is it in a chat? Open the full picture there and save it. Choose the saved one here.</p>
-    <p class="muted">A QR code on our pictures only ever leads to send.<wbr>sgit.ai<wbr>/open/ or send.<wbr>sgit.ai<wbr>/secret/. If it leads anywhere else, the picture is not from us: type nothing there.</p>
+<section class="h-stage u-top o-top">
+<!-- part: hills -->
+<div class="h-wrap">
+<div class="u-words"><h1>Open what you got</h1><p class="h-lead">Somebody sent you a picture, a link or a text? Give it to this page.</p><p class="u-free">Free. No account.</p>
+<div class="o-pics" aria-hidden="true"><img loading="lazy" src="/assets/home/monarch.webp" alt="" width="520" height="650"><img loading="lazy" src="/assets/home/saturn.webp" alt="" width="720" height="900"><p>It may look like one of these</p></div></div>
+<div class="u-side"><div class="u-panel o-panel">
+<div class="o-card"><h1 id="link-title" tabindex="-1">Somebody sent you a file</h1><p id="link-words">It is encrypted. It opens in your browser.</p></div>
+<form id="manual-form" class="sg-form o-form">
+  <div class="o-drop">
+    <p class="o-big"><span class="on-computer">Drop the picture here</span><span class="on-phone">You got a picture?</span></p>
+    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif"><label class="btn" for="open-picture" id="choose-picture">Choose a picture</label></p>
+    <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone">Is it in a chat? Save it there first.</span></p>
   </div>
-  <label for="manual">You got a link or locked text? Paste it here</label>
-  <input id="manual" type="text" class="mono" placeholder="A link or locked text" autocomplete="off" aria-describedby="manual-says manual-help">
+  <label for="manual">You got a link or a text? Paste it here</label>
+  <div class="o-line"><input id="manual" type="text" class="mono" placeholder="https://send.sgit.ai/open/…" autocomplete="off" aria-describedby="manual-says manual-help"><button class="btn secondary" type="submit" id="open-it">Open</button></div>
   <p id="manual-says" class="field-says error" role="alert"></p>
-  <p class="row-actions"><button class="btn secondary" type="submit" id="open-it">Open</button></p>
-  <p id="manual-help" class="muted">You have only the address of a page? Look for a picture in the same chat, or ask for the full link. Something else? <a href="/learn/problems/">When something goes wrong</a>.</p>
 </form>
-<p id="progress" class="progress"></p>
+<canvas id="given" class="o-given" width="0" height="0" role="img" aria-label="The picture that you gave to this page" hidden></canvas>
 <div id="open-box"></div>
-<h2>What this page can open</h2>
-<p>A picture, locked text, a link, a token or a key. Your browser never sends the part of a link after the <code>#</code> to any server.</p>
+<p id="early"><button type="button" class="btn" id="get-early">Open it</button></p>
+<p id="progress" class="progress" role="status"></p>
+<p class="o-another"><button type="button" class="btn secondary" id="another" hidden>Open something else</button></p>
+<p class="o-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg> It opens in your browser. We cannot read it.</p>
+</div>
+<p id="manual-help" class="u-more">Did you get only the address of a page? Look for a picture in the same chat. <a href="/learn/problems/">When something goes wrong</a></p></div>
+</div></section>
+<section class="h-sec o-rest"><div class="h-wrap h-help"><div class="h-sec__head"><h2>Is it safe to open?</h2></div><div>
+<details><summary>Who sent it?</summary><p>We cannot say. If you are not sure, call the person that you think sent it, before you open it.</p></details>
+<details><summary>Where may a code on a picture lead?</summary><p>Only to send.<wbr>sgit.ai<wbr>/open/ or send.<wbr>sgit.ai<wbr>/secret/. If it leads anywhere else, the picture is not from us: type nothing there.</p></details>
+<details><summary>The picture does not open</summary><p>A chat may show a small copy. Open the full picture there, save it, and choose the saved one here.</p></details>
+<details id="can-open"><summary>What this page can open</summary><div class="o-all">
+<p>A picture, encrypted text, a link, a token or a key. Your browser never sends the part of a link after the <code>#</code> to any server.</p>
 <table tabindex="0" aria-label="What this page can open">
 <thead><tr><th>Looks like</th><th>It is</th><th>What happens</th></tr></thead>
 <tbody>
-<tr><td>a picture: a drawing with many small coloured marks, or a code</td><td>a secret, inside the picture</td><td>choose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from <a href="/keys/">Keys</a>. With a passphrase or no lock, this page passes it to <a href="/secret/">our page for secrets</a>, inside your browser. That page can talk to nobody</td></tr>
-<tr><td>a picture: a large key on a ticket</td><td>an access key for sending files, locked</td><td>this page asks for the words or uses your key, and then asks if this browser should keep the access key</td></tr>
-<tr><td><code>s.</code>…</td><td>the same secret, as locked text</td><td>paste all of it, and then it is as with the picture</td></tr>
+<tr><td>a picture: a drawing with many small coloured marks, or a code</td><td>a secret, inside the picture</td><td>choose it, drop it anywhere on this page or paste it. Encrypted for you alone, it opens here, with your key from <a href="/keys/">Keys</a>. With a passphrase, or for everybody, this page passes it to <a href="/secret/">our page for secrets</a>, inside your browser. That page can talk to nobody</td></tr>
+<tr><td>a picture: a large key on a ticket</td><td>an access key for sending files, encrypted</td><td>this page asks for the words or uses your key, and then asks if this browser should keep the access key</td></tr>
+<tr><td><code>s.</code>…</td><td>the same secret, as encrypted text</td><td>paste all of it, and then it is as with the picture</td></tr>
 <tr><td><code>#s.</code>…</td><td>a secret, inside a link</td><td>it opens until its end date. Our pages make no such links any more: a secret goes in a picture</td></tr>
-<tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>downloaded, decrypted here, saved with the name that was inside the ciphertext</td></tr>
-<tr><td><code>#abc123def456/s.</code>…</td><td>a transfer whose key is locked, with a passphrase or for one person</td><td>this page asks for the passphrase, or uses your key from <a href="/keys/">Keys</a>, and only then downloads</td></tr>
+<tr><td><code>#abc123def456/</code>43 characters</td><td>a transfer with its key</td><td>after you press Open it, it is opened here and shown. The name was encrypted too</td></tr>
+<tr><td><code>#abc123def456/s.</code>…</td><td>a transfer whose key is encrypted, with a passphrase or for one person</td><td>this page asks for the passphrase, or uses your key from <a href="/keys/">Keys</a>, and only then gets the file</td></tr>
 <tr><td><code>#abc123def456</code></td><td>a transfer, link only</td><td>this page asks for the key that travelled separately</td></tr>
+<tr><td><code>#g.</code>…</td><td>a file in the sender's own Google Drive</td><td>your browser gets it from Google after you press Open it. Google sees a visit from your internet address, and not the name of the file or the key</td></tr>
 <tr><td><code>#river-cloud-3847</code></td><td>a friendly token</td><td>the transfer id and the key are both derived from the token, here</td></tr>
 <tr><td><code>#sgit_public_read_…:vaultid</code></td><td>a vault's read key</td><td>opens here. Whoever has this can read everything in the vault, every version too, and change nothing; also <code>sgit clone</code>-able</td></tr>
 <tr><td><code>#sgit_private_vault_…:vaultid</code></td><td>a vault key</td><td>opens too, with a warning: it is write access and should not have travelled in a link</td></tr>
 </tbody>
 </table>
 <p>A link made on <a href="https://send.sgraph.ai">send.sgraph.ai</a> opens here too, and the other way round: the formats are the same. <a href="/learn/qr-codes/">QR codes and friendly tokens</a>.</p>
+</div></details>
+</div></div></section>
 <script type="module" src="/assets/app/open.js"></script>

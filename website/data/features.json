@@ -26,35 +26,35 @@
         },
         {
           "id": "who-passphrase",
-          "feature": "A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link",
+          "feature": "A file for whoever has the link and knows a passphrase: the key of the file is encrypted with it, and travels encrypted in the link",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "who-person",
-          "feature": "A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it",
+          "feature": "A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their browser opens it",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "secret-picture",
-          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
+          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, encrypted. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the encrypted secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried"
         },
         {
           "id": "access-card",
-          "feature": "An access key as a picture, for a person or a group: made on `/keys/access-card/`, always locked, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the locked data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key",
+          "feature": "An access key as a picture, for a person or a group: made on `/keys/access-card/`, always encrypted, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the encrypted data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key",
           "status": "trial",
           "since": "v0.1.31",
           "evidence": "`assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried"
         },
         {
           "id": "locked-text",
-          "feature": "The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser",
+          "feature": "The same encrypted secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser",
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs`"
@@ -66,7 +66,7 @@
           "evidence": "`assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_pictures.mjs`"
         },
         {
-          "feature": "An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock",
+          "feature": "An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a guarantee",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`send/send-secret.js` of the pinned release, `tests/test_lock.mjs`"
@@ -99,10 +99,10 @@
         },
         {
           "id": "google-drive-send",
-          "feature": "Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
-          "status": "coming",
+          "feature": "Send one file of up to 100 MB through your own Google Drive: encrypted here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
+          "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent"
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -168,14 +168,14 @@
           "evidence": "`assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs`"
         },
         {
-          "feature": "Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
+          "feature": "Open a file with an encrypted key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "both-sides",
-          "feature": "Both sides beside each other, for a demo: something that is locked for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose",
+          "feature": "Both sides beside each other, for a demo: something that is encrypted for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose",
           "status": "trial",
           "since": "v0.1.33",
           "evidence": "`assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331"
@@ -207,9 +207,9 @@
         {
           "id": "google-drive-open",
           "feature": "Open a link to a file in the sender's own Google Drive, with no Google account",
-          "status": "coming",
+          "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19, and waiting for the first real file"
+          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19"
         },
         {
           "feature": "Preview of images, text or markdown in the page",
@@ -223,7 +223,7 @@
       "title": "A secret as a picture",
       "features": [
         {
-          "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
+          "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",
           "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`",
@@ -255,7 +255,7 @@
           "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the locked secret itself (issue 336)",
+          "feature": "Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the encrypted secret itself (issue 336)",
           "status": "trial",
           "since": "v0.1.7",
           "evidence": "`assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs`",
@@ -315,7 +315,7 @@
       "features": [
         {
           "id": "my-key",
-          "feature": "Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
+          "feature": "Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`"
@@ -329,7 +329,7 @@
         },
         {
           "id": "people-to-add",
-          "feature": "Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is locked for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old",
+          "feature": "Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is encrypted for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old",
           "status": "trial",
           "since": "v0.1.20",
           "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`"
@@ -357,7 +357,7 @@
         },
         {
           "id": "way-device",
-          "feature": "A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the locked file yourself",
+          "feature": "A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the encrypted file yourself",
           "status": "proposed",
           "since": "",
           "evidence": "issues 69 and 70"
@@ -414,7 +414,7 @@
           "evidence": "`assets/app/keys.js`, the delete secret kept with the entry"
         },
         {
-          "feature": "Keys encrypted at rest, unlocked by a passkey",
+          "feature": "Keys encrypted at rest, opened with a passkey",
           "status": "proposed",
           "since": "",
           "evidence": "secrets.sgit.ai's design; the page says the keyring is plaintext"
@@ -446,7 +446,7 @@
         },
         {
           "id": "tool-key-pair",
-          "feature": "Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also a locked backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/`",
+          "feature": "Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also an encrypted backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/`",
           "status": "trial",
           "since": "v0.1.21",
           "evidence": "`/tools/key-pair/`, `tests/test_tools.mjs`"
@@ -471,7 +471,7 @@
           "evidence": "Issues__Send #281"
         },
         {
-          "feature": "More tools: a random token, the fingerprint of a file, QR codes, lock a text, an SSH key, a photo without its hidden data",
+          "feature": "More tools: a random token, the fingerprint of a file, QR codes, encrypt a text, an SSH key, a photo without its hidden data",
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send #304"
@@ -495,7 +495,7 @@
           "evidence": "`website/data/prompts/test-agent.md`; the steps were run by our test with no network, and not yet with other AIs, which is Issues__Send #245"
         },
         {
-          "feature": "Two small programs that open a message and lock an answer, in Python and for Node, with no network. They print a message as text from a stranger, show hidden characters as codes, stop after 4,000 characters, and read only files in the folder where they run",
+          "feature": "Two small programs that open a message and encrypt an answer, in Python and for Node, with no network. They print a message as text from a stranger, show hidden characters as codes, stop after 4,000 characters, and read only files in the folder where they run",
           "status": "trial",
           "since": "v0.1.12",
           "evidence": "`website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs`"

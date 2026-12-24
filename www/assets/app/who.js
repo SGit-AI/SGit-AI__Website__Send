@@ -5,16 +5,16 @@ import { recipientFrom } from './lock.js'
 import { inPicture, isPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
-const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the open lock that the page shows you. With it I can send you something that only you can open.`
+const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the public key that the page shows you. With it I can send you something that only you can open.`
 const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
 export const compareLine = to => h('p', {}, 'Compare this: ', h('strong', { class: 'mono compare' }, to.compare))
 
-/** What the person has to know about who can open it, for the result of /send/ and of /keys/access-card/. how: what who.read() gave. thing: what they hand over. */
-export function whoLine(how, thing = 'link') {
+/** What the person has to know about who can open it, for the result of /send/ and of /keys/access-card/. how: what who.read() gave. thing: what they hand over. under: it stands under a title that says it already. */
+export function whoLine(how, thing = 'link', { under = false } = {}) {
     if (how.opens === 'passphrase') return h('div', { class: 'sg-warn' },
-        h('p', {}, h('strong', {}, 'Now tell them the passphrase, another way.'), ` On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
+        h('p', {}, under ? '' : h('strong', {}, 'Now tell them the passphrase, another way. '), `On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
         how.made ? h('p', { class: 'words', translate: 'no' }, how.passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
         h('p', {}, 'This page does not keep it.'))
     if (how.opens === 'person' && testAgent(how.to.fingerprint)) return testWarning(how.to.fingerprint)
@@ -26,7 +26,7 @@ export function whoLine(how, thing = 'link') {
     return h('p', {}, 'Whoever has this link can open it. Give it only to the right person.')
 }
 
-export function whoCanOpen({ send, onChange }) {
+export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // onEdit: the words or the key are others now (issue 406)
     const words = $('#phrase'), shown = $('#phrase-show'), note = $('#phrase-note'), box = $('#their-key'), said = $('#their-key-says')
     const pick = $('#contact'), keepBox = $('#keep-them'), keepName = $('#keep-name'), keepSays = $('#keep-says'), picture = $('#their-picture')
     let made = '', recipient = null, latest = 0, refused = false, waiting = null, people = [], from = '', loaded = null
@@ -50,10 +50,10 @@ export function whoCanOpen({ send, onChange }) {
     // ---------- the passphrase ----------
     const easy = text => new Set(text.toLowerCase().split(' ')).size < 5 && !(text.length >= 16 && new Set(text).size >= 10)
     function look(show) { words.type = show ? 'text' : 'password'; shown.textContent = show ? 'Hide' : 'Show' }
-    function make() { made = send.friendly.randomWords(6).join(' '); words.value = made; look(true); say(words, note, '') }
+    function make() { made = send.friendly.randomWords(6).join(' '); words.value = made; look(true); say(words, note, ''); onEdit() }
     $('#phrase-make').addEventListener('click', make)
     shown.addEventListener('click', () => look(words.type === 'password'))
-    words.addEventListener('input', () => say(words, note, '', words.value && words.value !== made ? 'Words that a person chooses are easier to guess than random ones.' : ''))
+    words.addEventListener('input', () => { say(words, note, '', words.value && words.value !== made ? 'Words that a person chooses are easier to guess than random ones.' : ''); onEdit() })
 
     // ---------- one person ----------
     /** The one place where the recipient comes from: { publicKey, fingerprint, label, compare }, and for a contact also known and compared. */
@@ -63,16 +63,16 @@ export function whoCanOpen({ send, onChange }) {
         say(box, said, 'ok', test || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label ? ` of ${r.label}` : '',
             '. ', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : [compareLine(recipient), r.compared ? 'You compared it with them.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
-        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint)
+        keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint); onEdit()
     }
-    function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden') }
+    function nobody() { latest++; recipient = null; pick.value = ''; keepBox.classList.add('hidden'); onEdit() }
 
     /** The contacts come first, when there are any. Without a place to keep them, pasting a key still works. */
     async function loadPeople() {
         people = await allContacts().catch(() => [])
         pick.replaceChildren(h('option', { value: '' }, 'Choose somebody'), ...people.map(c => h('option', { value: c.fingerprint }, lookAlikes(people, c).length ? `${c.name} (${c.fingerprint})` : c.name)))
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
-        $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their open lock' : 'The picture with their open lock'
+        $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
     async function choosePerson(fingerprint) {
         nobody(); box.value = ''; say(box, said, '')
@@ -94,7 +94,7 @@ export function whoCanOpen({ send, onChange }) {
     })
     function lookAt([file, ...more]) {
         picture.value = ''
-        if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their open lock, or paste their key as text.') }
+        if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their public key, or paste their key as text.') }
         nobody(); box.value = ''; say(box, said, '', 'Looking at the picture, in this browser…')
         const mine = latest
         waiting = inPicture(file).then(found => {
@@ -133,7 +133,7 @@ export function whoCanOpen({ send, onChange }) {
         } catch (e) {
             if (mine !== latest) return
             if (e.code === 'EPRIVATE') { box.value = ''; refused = true }                   // it does not belong here, and we do not keep it
-            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their open lock.' : e.code ? e.message : 'We could not read this key.')
+            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.' : e.code ? e.message : 'We could not read this key.')
         }
     }
     box.addEventListener('input', () => { waiting = take() })
@@ -143,6 +143,11 @@ export function whoCanOpen({ send, onChange }) {
 
     return {
         opens,
+        /** The same as read(), for the picture that is made while somebody types: it says nothing and stops nobody. words: '' when they are missing or too easy. person: null when there is no key yet. */
+        now() {
+            const phrase = send.secret.tidy(words.value)
+            return opens() === 'open' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
+        },
         /** A page for one job has this answer chosen already. */
         start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },
         /** What lock.js takes. When something is missing it says so at the field, and throws an error with shown: true. */
@@ -154,7 +159,7 @@ export function whoCanOpen({ send, onChange }) {
                 return { opens: 'passphrase', passphrase: phrase, made: ours }
             }
             await waiting
-            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their open lock first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
+            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their public key first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
             return { opens: 'person', to: recipient }
         },
         /** Somebody's public key came with the person: as a note from another page, or in an old link. Gives the recipient, or null when it is damaged. */
@@ -170,6 +175,6 @@ export function whoCanOpen({ send, onChange }) {
             return waiting = choosePerson(fingerprint)
         },
         /** After a send the words are used up. The person stays, because the next thing is often for them too. */
-        clear() { if (!words.value) return; words.value = made = ''; say(words, note, '', opens() === 'passphrase' ? 'Used, and gone from this box. Make other words for the next one.' : '') },
+        clear() { if (!words.value) return; words.value = made = ''; if (opens() === 'passphrase') { make(); say(words, note, '', 'The last words were used. These are new ones, for the next one.') } },      // never an empty box behind "More choices" (issue 385)
     }
 }

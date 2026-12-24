@@ -24,7 +24,7 @@ const fail = (why, message) => { throw new GoogleError(why, message) }
 
 export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
 
-/** Opening works for everybody. Sending is tried by a few people first: this tab, once it was opened with #try-drive. */
+/** Opening always works. Sending has a switch, everybody in google-config.js; when it is off, a tab that was opened with #try-drive can still send. */
 const TRY = 'send.sgit.ai.try-drive'
 let here = false
 try { if (location.pathname === '/send/' && location.hash === '#try-drive') { sessionStorage.setItem(TRY, 'yes'); history.replaceState(null, '', location.pathname) } here = sessionStorage.getItem(TRY) === 'yes' } catch (e) { /* no storage: then not here */ }
@@ -95,7 +95,7 @@ const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', 
 /** Forget the token here and end it at Google. True when Google confirmed. */
 export async function signOut() {
     const t = token
-    token = null; ends = 0
+    token = null; ends = 0; me = null
     return t ? revoke(t) : true
 }
 
@@ -131,8 +131,23 @@ const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
 
+/** Who is signed in, for the card on the page (issue 385): { name, email, photo }. Drive's about.get works with drive.file, so no
+ *  new permission. It stays in this module's memory, as the token does: never in storage, a note, a log or an address. */
+let me = null
+const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
+export async function whoAmI() {
+    if (me) return me
+    const u = (await (await call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`)).json()).user || {}
+    return me = { name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '' }
+}
+/** The photo as a picture to draw, fetched from that one host with no cookies, no referrer and never the token. null when it fails. */
+export async function photoOf(address) {
+    if (!PHOTO.test(address || '')) return null
+    try { const r = await fetch(address, { credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' }); return r.ok ? await createImageBitmap(await r.blob()) : null } catch { return null }
+}
+
 /** What the file is called in the person's Drive. It says nothing about what is inside. */
-export const driveName = (now = new Date()) => `Send, locked file, ${now.toISOString().slice(0, 10)}`
+export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
 
 /** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there. */
 export async function put(bytes, { onProgress = () => {}, signal } = {}) {

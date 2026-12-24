@@ -1,13 +1,14 @@
 ---
-title: Send a file or a secret, locked in your browser
-description: Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.
-policy: [server, vault-files, drive, drive-sign-out]
+title: Send a file or a secret, encrypted in your browser
+description: Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. A file gets a link, and a secret becomes a picture.
+policy: [server, vault-files, drive, drive-sign-out, drive-photo]
+pictures: own
 ---
-<h1>Send a file or a secret</h1>
-<p class="sg-lead">Your browser locks it. A file gets a link, and a secret becomes a picture.</p>
+<h1>Send a file or a secret, encrypted</h1>
+<p class="sg-lead">Your browser encrypts it. A file gets a link, and a secret becomes a picture.</p>
 <!-- part: send -->
 
-<p><strong>Did you get a picture?</strong> <a href="/open/">Open it</a>: drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also <a href="/secret/share/">Share a secret</a>.</p>
+<p><strong>Did you get a picture?</strong> <a href="/open/">Open it</a>: drop it there, paste it or choose it. The drawing in it is the encrypted secret, and you can choose another one beside it. For a short password there is also <a href="/secret/share/">Share a secret</a>.</p>
 <div class="sg-note"><strong>Prefer drawings?</strong> <a href="/storyboards/">Send, as storyboards</a>: eight boards drawn in your browser, four for everyone and four for the engineer, from <a href="/storyboards/send-a-file/">Send a file. Keep the key.</a> to <a href="/storyboards/what-can-go-wrong/">What can go wrong</a>.</div>
 <h2>What happens to a file, in one table</h2>
 <table>
@@ -15,13 +16,13 @@ policy: [server, vault-files, drive, drive-sign-out]
 <tbody>
 <tr><td>The name goes inside an envelope in front of the file</td><td>this browser</td><td>nothing</td></tr>
 <tr><td>The whole thing is encrypted with AES-256-GCM under a fresh key</td><td>this browser</td><td>nothing</td></tr>
-<tr><td>For a passphrase or for one person, that key is locked too</td><td>this browser</td><td>nothing</td></tr>
+<tr><td>For a passphrase or for one person, that key is encrypted too</td><td>this browser</td><td>nothing</td></tr>
 <tr><td>The ciphertext is uploaded as one transfer, or committed into a vault</td><td>the server you chose</td><td>ciphertext, its size, a hashed sender IP, a content type hint you choose</td></tr>
-<tr><td>Or it is saved in your own Google Drive (coming)</td><td>Google</td><td>nothing: it does not pass through us</td></tr>
-<tr><td>The link is built with the key, open or locked, after the <code>#</code></td><td>this browser</td><td>nothing: browsers never send the fragment</td></tr>
+<tr><td>Or it is saved in your own Google Drive</td><td>Google</td><td>nothing: it does not pass through us</td></tr>
+<tr><td>The link is built with the key, open or encrypted, after the <code>#</code></td><td>this browser</td><td>nothing: browsers never send the fragment</td></tr>
 <tr><td>The link is drawn as a QR code</td><td>this browser</td><td>nothing</td></tr>
 </tbody>
 </table>
-<p>A secret is locked in the same way, and the locked bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. A picture that is not locked can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.</p>
-<p><a href="/learn/#who">Who can open it</a> · <a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code that locks it is <a href="https://api.send.sgit.ai/v0.1.3/README.md">api.send.sgit.ai v0.1.3</a>, pinned.</p>
+<p>A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. A picture that is not encrypted can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.</p>
+<p><a href="/learn/#who">Who can open it</a> · <a href="/learn/">How it works</a> · <a href="/learn/security/">What the server sees</a> · <a href="/learn/vaults-and-keys/">Vaults and keys</a> · the code that encrypts it is <a href="https://api.send.sgit.ai/v0.1.3/README.md">api.send.sgit.ai v0.1.3</a>, pinned.</p>
 <script type="module" src="/assets/app/send.js"></script>

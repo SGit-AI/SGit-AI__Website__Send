@@ -1,32 +1,58 @@
-# Send a file or a secret, locked in your browser
+# Send a file or a secret, encrypted in your browser
 
-> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.
+> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. A file gets a link, and a secret becomes a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Send a file or a secret
+# Send a file or a secret, encrypted
 
-Your browser locks it. A file gets a link, and a secret becomes a picture.
+Your browser encrypts it. A file gets a link, and a secret becomes a picture.
+
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+Start here
+Sign in
+Sign in with Google [I have an access key](/settings/)
+Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
+
+ Sign outStart again
 
     What do you send?
 
-A file
+Send a file
 
-A secret a password, a code, a short text
+Share a secret
 
-To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/#get-a-key). You got one as a picture? Give it to this page, below.
+      Drop or paste anything here
+      Choose a file Paste or a folder
+      A file, several files or a folder.
 
-Without a key: Send a secret Use your own Google Drive
+or type a secret
 
-      Drop a file here, or click to choose
-      Under 4 MB for each file. Several files go into a vault.
+Change
+
+    How it goes
+
+**In your own Google Drive** free, no access key
+
+**A link through Send** with an access key
+
+Sign in with Google Sign out Stop
+
+To send a file you need an access key.
+
+I have a key
+Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
+ Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
 
 It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
+
+    More choices
 
     Who can open it?
 
@@ -44,7 +70,7 @@ Tell it to them another way, on a call or in person. Not in the same chat as the
 
 Your contacts
 
-The picture with their open lock
+The picture with their public key
 
         Drop it here, paste it, or click to choose. It stays in this browser.
 
@@ -58,19 +84,17 @@ You have no contacts yet. There are [agents that you can add now](/contacts/#rea
 
         Ask them for their key
 
-They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
+They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:
 
 Copy this message
 
 A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.
 
-    More choices
-
 Our page opens it for
 
       1 day7 days30 daysno end date
 
-It is checked with the clock of their device only, so it is a help and not a lock.
+It is checked with the clock of their device only, so it is a help and not a guarantee.
 
 The link works
 
@@ -80,11 +104,11 @@ It can be downloaded
 
           as often as they likeoncefive times
 
-        Where the locked file is kept
+        Where the encrypted file is kept
 
  On the Send server, until the link ends
 
- In a vault, which keeps every version. You can add files later
+ In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip
 
  In your own Google Drive: we never have it coming
 
@@ -94,14 +118,6 @@ Which vault
 
 Name for the new vault
 
-Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.
-
-**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.
-
-For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
-
-Sign in with Google Sign out Stop
-
         How you hand it over
 
  A link, and a QR code of it
@@ -110,9 +126,19 @@ Sign in with Google Sign out Stop
 
 The Send server is set. You can change it in [Settings](/settings/).
 
-Lock and send
+Encrypt and send Share the picture Save the picture
 
-**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
+What Send can see
+
+Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+
+For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+
+Encrypted in your browser, before it leaves your device.
+
+**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the encrypted secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 
 **Prefer drawings?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
 
@@ -124,16 +150,16 @@ The name goes inside an envelope in front of the filethis browsernothing
 
 The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
 
-For a passphrase or for one person, that key is locked toothis browsernothing
+For a passphrase or for one person, that key is encrypted toothis browsernothing
 
 The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
 
-Or it is saved in your own Google Drive (coming)Googlenothing: it does not pass through us
+Or it is saved in your own Google DriveGooglenothing: it does not pass through us
 
-The link is built with the key, open or locked, after the `#`this browsernothing: browsers never send the fragment
+The link is built with the key, open or encrypted, after the `#`this browsernothing: browsers never send the fragment
 
 The link is drawn as a QR codethis browsernothing
 
-A secret is locked in the same way, and the locked bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. A picture that is not locked can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. A picture that is not encrypted can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
 
-[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that locks it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.
+[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that encrypts it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

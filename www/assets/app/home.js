@@ -1,9 +1,38 @@
-/* home.js: the home page. It opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
+/* home.js: the home page. The box at the top is the product itself (send.js, issue 385); this script opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
-import { isPicture, look, ask, about } from './picture.js'
+import { isPicture, look, ask, about, passOn } from './picture.js'
+import { entriesIn } from './ui.js'
+import { sweep } from '../secret/pass-on.mjs'
+sweep()      // a note for another page that nobody took, and that is stale now, goes
 
-const box = document.getElementById('picture'), input = document.getElementById('file'), choose = document.getElementById('choose')
+const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
+const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
+const sendInput = document.querySelector('#send-form #file')      // the box that sends, at the top of the page (issue 385)
+/** The box that sends is loaded at the first touch, or when the browser has nothing else to do, so that the first screen is as light as
+ *  before. What was dropped, chosen, pasted or typed before that stays in the box, and send.js takes it when it starts (issue 385). */
+let sendBox = null
+let boxReady = false
+const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; return m }, () => { sendBox = null })) : null
+for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
+const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
+if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
+/** The title says which journey this is, and the hero makes room for it. */
+document.addEventListener('send-stage', e => {
+    const k = e.detail; document.documentElement.dataset.stage = k
+    for (const x of document.querySelectorAll('.h-hero__w [data-start]')) x.textContent = x.dataset[k] || x.dataset.start
+    place()
+})
+/** For a secret, the picture that is sent stands where the example cards were on a wide screen, and under the field on a phone. It is the real one, all the time: send.js makes it (issue 406). */
+const hand = document.querySelector('.h-hand'), wide = matchMedia('(min-width: 900px)'), handSays = hand?.getAttribute('aria-label')
+function place() {
+    const live = document.getElementById('live'), field = document.getElementById('a-secret'); if (!live || !field || !hand) return
+    const beside = wide.matches && document.documentElement.dataset.stage === 'secret'
+    if (beside) hand.append(live); else field.after(live)
+    if (beside) { hand.removeAttribute('role'); hand.removeAttribute('aria-label') } else { hand.setAttribute('role', 'img'); hand.setAttribute('aria-label', handSays) }          // an image has nothing inside it for a screen reader
+}
+wide.addEventListener('change', place)
+document.addEventListener('send-result', () => { document.documentElement.dataset.stage = 'done'; place() })
 const TO_SEND = ['Go to the page that sends files', () => { location.href = '/send/' }]
 const another = ['Choose another picture', () => input.click()]
 
@@ -19,6 +48,7 @@ async function take(files) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
     const found = await look(files[0])
     if (mine !== latest) return
+    if (found.kind === 'secret' && await passOn(found.bytes, files[0])) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
@@ -37,12 +67,35 @@ input.addEventListener('change', () => { if (input.files.length) take([...input.
 // anywhere on the page, so that a drop beside the box does not open the file in place of the page
 const mark = on => document.documentElement.classList.toggle('h-dropping', on)
 const withFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
-document.addEventListener('dragover', e => { if (withFiles(e)) { e.preventDefault(); mark(true) } })
+/** A picture from another window may come as HTML or as our encrypted text, with no file (../secret/given.mjs). That code comes with the first drag. */
+let inside = null; const inField = e => !!e.target.closest?.('input:not([type=file]), textarea'), holds = e => withFiles(e) || !!inside?.mayHold(e.dataTransfer, inField(e))
+for (const ev of ['dragenter', 'paste']) addEventListener(ev, () => { import('../secret/given.mjs').then(m => { inside = m }, () => {}) }, { capture: true, passive: true, once: true })
+let ownDrag = false; document.getElementById('live-card')?.addEventListener('dragstart', e => { ownDrag = !e.defaultPrevented }); document.getElementById('live-card')?.addEventListener('dragend', () => { ownDrag = false })          // the picture of this page is for another one
+document.addEventListener('dragover', e => { if (!ownDrag && holds(e)) { e.preventDefault(); mark(true) } })
+async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) given([file], at); else if (got.sealed) passOn(got.sealed) }
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })
-document.addEventListener('drop', e => { mark(false); if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) take([...e.dataTransfer.files]) } })
+/** A file dropped or pasted anywhere on the page goes into the box that sends, on its first tab. Only the "Choose a picture" below looks at a picture that was sent to you. */
+function toBox(files) {
+    document.querySelector('#send-form input[name=what][value=file]').click()
+    const d = new DataTransfer(); for (const f of files) d.items.add(f)
+    sendInput.files = d.files; sendInput.dispatchEvent(new Event('change', { bubbles: true }))
+    document.getElementById('start').scrollIntoView({ block: 'nearest' })
+}
+const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) : take(files)
+document.addEventListener('drop', e => {
+    mark(false); if (ownDrag) return e.preventDefault()
+    const files = [...e.dataTransfer?.files ?? []], got = inside?.given(e.dataTransfer)
+    if (!files.some(f => f.size) && got && (got.images.length || got.sealed)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
+    if (boxReady && e.target.closest?.('#send-form .drop')) return              // the box takes it itself
+    const entries = entriesIn(e.dataTransfer)
+    if (sendInput && entries.some(x => x?.isDirectory)) { e.preventDefault(); load().then(m => m?.given(files, entries)); return document.getElementById('start').scrollIntoView({ block: 'nearest' }) }          // what is in a folder is not in `files`
+    if (withFiles(e)) { e.preventDefault(); if (files.length) given(files, e.target) }
+})
 document.addEventListener('paste', e => {
     const got = [...(e.clipboardData ? e.clipboardData.files : [])]
-    if (got.length) { e.preventDefault(); take(got) }
+    if (got.length && !e.defaultPrevented) { e.preventDefault(); given(got) }      // the box may have taken it already
+    const text = e.clipboardData?.getData('text/plain') || '', start = document.getElementById('start-text')
+    if (!got.length && !e.defaultPrevented && text.trim() && start && !e.target.closest?.('input, textarea') && !sendBox) { e.preventDefault(); start.value = text }      // send.js reads it when it starts
 })
 
 /** The drawings that a secret can go in, with invented bytes in them. When this does not load, the cards stay plain. */

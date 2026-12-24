@@ -104,7 +104,7 @@ export async function readText(input) {
     if (/-----BEGIN (RSA )?PUBLIC KEY/.test(text)) damaged()
     if (/-----BEGIN CERTIFICATE/.test(text)) fail('EKIND', 'This is a certificate. There is a public key in it, but this page reads only the key by itself.')
     if (/-----BEGIN PGP PUBLIC/.test(text)) fail('EKIND', 'This is a PGP key. This page does not read that kind.')
-    if (/(?:^|[#\s])s\.[\w-]{20}/.test(text)) fail('ENOKEY', 'This is not a key. It is something that Send locked: a secret, or the backup of a key.')
+    if (/(?:^|[#\s])s\.[\w-]{20}/.test(text)) fail('ENOKEY', 'This is not a key. It is something that Send encrypted: a secret, or the backup of a key.')
     if (/^(sha256|SHA256):[\w+/]+$/.test(text) || /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/i.test(text)) fail('ENOKEY', 'This is a fingerprint, and not a key. Paste the key, and compare the fingerprint with your eyes.')
     const bare = /^[A-Za-z0-9+/=\s_-]{60,}$/.test(text) && bareDer(text)
     return bare ? describe(bare) : fail('ENOKEY', NONE)

@@ -35,7 +35,7 @@ export function shelf(box, section) {
 
     const item = (b, day, more) => h('li', { 'data-badge': b.id, class: day ? 'badge' : 'badge badge--next' }, drawing(b),
         h('div', {}, h('h4', {}, b.name), day ? [h('p', {}, b.did), h('p', { class: 'muted' }, `Earned on ${date(day)}`)] : h('p', {}, `${b.how} `, h('a', { href: b.at[0] }, b.at[1]), '.', more && ` ${more}`)))
-    const soFar = s => !s ? '' : s.count < FIVE ? `You have ${words[s.count]} so far.` : 'You have five, all in one minute. Lock one more a little later.'
+    const soFar = s => !s ? '' : s.count < FIVE ? `You have ${words[s.count]} so far.` : 'You have five, all in one minute. Encrypt one more a little later.'
 
     function draw() {
         const now = kept()

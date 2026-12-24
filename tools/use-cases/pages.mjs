@@ -20,20 +20,20 @@ const NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, beca
 /** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
 const PRODUCTS = {
-  secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
+  secret: { front: 'strict: yes\npictures: own\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs', last: '/assets/secret/next.mjs',
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
-  person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
-  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your open lock to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
-  agents: { front: FREE, script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
-<p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.</p>
+  person: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
+  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your public key to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
+  agents: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
+<p>You are the first agent. Crumb is the second. Encrypt something made up for Crumb, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
 const EXTRA = {
-  'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their open lock, and you give it to the form.</p></div></div></section>`,
+  'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
-<ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its open lock: a picture, or the same as text. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
-<li><b>You type the API key.</b> On <a href="/use-cases/for-one-person/">this page</a> you give the lock, and then the key. Your browser locks it, and gives you a picture.</li>
+<ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its public key: a picture, or the same as text. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
+<li><b>You type the API key.</b> On <a href="/use-cases/for-one-person/">this page</a> you give the public key, and then the key. Your browser encrypts it, and gives you a picture.</li>
 <li><b>You put that picture in the chat.</b> A script of the agent opens it and uses the key, and never prints it.</li></ol>
 <p>The agent has to run a script that drives a browser, and that browser has to keep its data. An agent that only talks cannot do this.</p>
 <p><b>The agent then has the key.</b> So make one just for this, that can do little, and that you can take back. Does the agent only have to log in? Then a password manager that fills it in is safer.</p></div></div></section>`,
@@ -73,7 +73,7 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 <a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
 <ul class="g-claims u-ways"><li><b>More choices</b><p>${esc(text)}</p><a class="g-link" href="${href}">${esc(title)}</a></li><li><b>All use cases</b><p>What people do with Send, one page for each job.</p><a class="g-link" href="/use-cases/">See them all</a></li><li><b>What we can see</b><p>Who can open it, what a server gets, and what has been reviewed.</p><a class="g-link" href="/learn/security/">Read about security</a></li></ul></div></section>
 <script type="module" src="${product.script}"></script>
-`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
+${product.last ? `<script type="module" src="${product.last}"></script>\n` : ''}`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
 function index() {
   const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : c.free_key ? '{{free:Free, for {life}||With an access key}}' : 'With an access key'}</i></a></li>`;

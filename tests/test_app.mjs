@@ -13,6 +13,8 @@ import http from 'http'
 import path from 'path'
 import { execSync } from 'child_process'
 import { forThisMachine } from '../tools/serve.mjs'
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const WWW = path.join(ROOT, 'www')
@@ -85,22 +87,24 @@ try {
     await page.goto(`${origin}/send/`)
     await page.waitForSelector('#drop')
 
-    // several files go into a vault: the box for its name appears at once, and goes away again with one file
+    // several files become one zip that goes as one file (issue 406), and with an access key they can go into a vault one by one, where that is chosen
     const small = name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
     const shown = () => page.evaluate(() => ({ where: document.querySelector('input[name=where]:checked').value, name: document.querySelector('#vault-name').offsetParent !== null, expires: document.querySelector('#expires').offsetParent !== null }))
     await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)   // the page's script has run
     await page.setInputFiles('#file', [small('one.txt'), small('two.txt')])
-    let now = await shown()
-    check(now.where === 'vault' && now.name && !now.expires, 'with several files the box for the name of the vault appears at once')
+    await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); let now = await shown()
+    check(now.where === 'transfer' && !now.name, 'several files are one zip, for a link')
+    await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=where][value=vault]'); now = await shown()
+    check(now.where === 'vault' && now.name && !now.expires, 'chosen: a vault, with a box for its name')
+    await page.check('input[name=where][value=transfer]')
     await page.setInputFiles('#file', small('one.txt'))
     now = await shown()
     check(now.where === 'transfer' && !now.name && now.expires, 'with one file again the box goes away')
-    check(await page.evaluate(() => document.querySelector('#more').open), 'and "More choices" opened by itself')
-    await page.check('input[name=where][value=vault]')
+    await choice(page, 'input[name=where][value=vault]')
     await page.setInputFiles('#file', small('two.txt'))
     now = await shown()
     check(now.where === 'vault' && now.name, 'a vault the visitor chose stays chosen with one file')
-    await page.check('input[name=where][value=transfer]')
+    await choice(page, 'input[name=where][value=transfer]')
 
     // the file to send
     await page.setInputFiles('#file', { name: 'report.bin', mimeType: 'application/octet-stream', buffer: original })
@@ -115,7 +119,8 @@ try {
     // open it and compare the bytes
     await page.goto(link.replace(/^https?:\/\/[^/]+/, origin))
     await page.waitForSelector('#get', { timeout: 20000 })
-    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#get')])
+    await page.click('#get'); await page.waitForSelector('#save-file', { timeout: 30000 })
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#save-file')])
     check(download.suggestedFilename() === 'report.bin', `saved as ${download.suggestedFilename()} (the name came from the envelope)`)
     const got = fs.readFileSync(await download.path())
     check(got.equals(original), 'the bytes are the original, byte for byte')
@@ -144,7 +149,7 @@ try {
     check(/^five\.bin is 5\.00 MB\. A file has to be under 4 MB, also in a vault\. Nothing was added\.$/.test(await page.textContent('#progress')) && !batches.length, 'a file over 4 MB is stopped before anything is sent')
     await page.setInputFiles('#add-files', [three(1), three(2), three(3)]); await page.click('#add'); await page.waitForFunction(() => /Committed 3 new/.test(document.querySelector('#progress').textContent), null, { timeout: 60000 }); page.off('request', weigh)
     check(batches.length >= 3 && Math.max(...batches) < 6e6, `three files of 3 MB go in separate requests: ${batches.join(', ')} bytes`)
-    await page.goto(readLink.replace(/^https?:\/\/[^/]+/, origin))
+    await page.goto(readLink.replace(/^https?:\/\/[^/]+/, origin)); await page.click('#get')
     await page.waitForSelector('#files li', { timeout: 60000 })
     const listed = await page.$$eval('#files li .mono', els => els.map(e => e.textContent))
     check(listed.includes('/notes.md'), `the read key lists the file: ${listed.join(', ')}`)

@@ -51,7 +51,7 @@ function over({ colours: [dark, hue, glow, pale], dot, line, mix, night }) {
 
 export default {
     id: 'blossom', name: 'Blossom', by: 'ChatGPT and Claude', under, over,
-    alt: 'a cherry flower on its branch. Its five petals are made of small marks in four colours, and they are the locked message',
+    alt: 'a cherry flower on its branch. Its five petals are made of small marks in four colours, and they are the encrypted message',
     says: ['The petals are the message. Start at the top,', 'go clockwise, each from the heart outwards.'],
     patches: petals.flat(),
     moods: [

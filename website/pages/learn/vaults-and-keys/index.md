@@ -32,7 +32,7 @@ The read key is derived from the vault key one way, so a read key can never be t
 
 ## Your own key, to receive
 
-The other keys on this page open one vault or one file. [Your own key](/keys/#yours) is different: other people lock things for it, and only you open them. Your browser keeps it apart from the keyring, in a form that no page can copy out, so it is not in the export. Its only copy is the backup that you save at the moment you make it. [Who can open it](/learn/#who) explains how it is used.
+The other keys on this page open one vault or one file. [Your own key](/keys/#yours) is different: other people encrypt things for it, and only you open them. Your browser keeps it apart from the keyring, in a form that no page can copy out, so it is not in the export. Its only copy is the backup that you save at the moment you make it. [Who can open it](/learn/#who) explains how it is used.
 
 The public keys of other people are [your contacts](/contacts/). They stay in this browser too, and they are not secret. What matters is that each one is the right one, so compare the longer text with the person once. To try the whole way with nothing real, there are three [test agents](/test-agents/), with private keys that we publish on purpose.
 

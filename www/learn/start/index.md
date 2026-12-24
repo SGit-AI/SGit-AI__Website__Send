@@ -2,7 +2,7 @@
 
 > Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 
-*Source: <https://send.sgit.ai/learn/start/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/start/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,14 +19,13 @@ Nothing to install, and no account. Try it first with something made up.
 ## Share a password, inside a picture {#share}
 
 1. Open [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
-2. Choose a drawing. Its small marks will be your locked secret
+2. The picture on the page is your message now: its small marks are your encrypted secret. Choose another drawing if you like
 3. Look at the **passphrase**: six words. The other person needs them, and you tell them later
-4. Press **Make the picture**
-5. Press **Share the picture**, **Copy the picture** or **Save the picture**, and send it in any chat
-6. Press **Next: the passphrase**. Call the other person and say the six words. Do not write them in the same chat
-7. Press **I have told them**. Now this page has forgotten everything
+4. Press **Copy the picture**, **Share the picture** or **Save the picture**, and send it in any chat. You can also drag it there
+5. The page shows the six words, large. Call the other person and say them. Do not write them in the same chat
+6. Press **I have told them**. Now this page has forgotten everything
 
-**Do you want to see what they see?** Before step 6, press **Try it: open it as they will**. It opens in a new tab.
+**Do you want to see what they see?** Before step 4, open **A message to go with it**, and press **Try it: open it as they will**. It opens in a new tab.
 
 ## Open a picture that you got {#open}
 
@@ -39,11 +38,11 @@ The picture says "For one person"? Then it opens with [your key](/keys/), on [th
 
 ## Send a file {#file}
 
-A file goes through a server, locked, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
+A file goes through a server, encrypted, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
 
 1. Open [Send](/send/) and choose your file
 2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key
-3. Press **Lock and send**, then **Copy link**, and send the link. The other person opens it, with no account
+3. Press **Encrypt and send**, then **Copy link**, and send the link. The other person opens it, with no account
 
 **The link is the key.** Whoever has a link with no passphrase can open the file, so do not put it where others can read it.
 

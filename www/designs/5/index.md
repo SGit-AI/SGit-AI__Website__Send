@@ -1,8 +1,8 @@
 # Design 5, The picture
 
-> A password, locked in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of the designs for the home page of send.sgit.ai.
+> A password, encrypted in your browser and carried inside a picture. Turn through the drawings, make one, or drop the one you got. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/5/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,7 +19,7 @@ Monarch 3 of 6
 
 # Put a password in a picture
 
-Send locks a secret or a file in your browser, before it leaves you. A secret travels inside a picture. A file waits with us, and **we cannot read it**.
+Send encrypts a secret or a file in your browser, before it leaves you. A secret travels inside a picture. A file waits with us, and **we cannot read it**.
 
 [Share a secret Free, with no access key](/secret/share/)[I got a picture](#got)
 
@@ -68,7 +68,7 @@ Choose one for your secret. Press one, and the whole page wears it.
 
 A password, a code or a short text.
 
-- ### Your browser locks it
+- ### Your browser encrypts it
 
 It becomes the coloured strip under the drawing.
 
@@ -77,11 +77,11 @@ It becomes the coloured strip under the drawing.
 Another way:the passphrase
 ### You send the picture
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. The passphrase goes another way.
+We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. The passphrase goes another way.
 
 ## A file works too
 
-Too large for a picture? Your browser locks the file first, and we store something that we cannot read. They get a link, or a code to scan. Opening is free, with no account.
+Too large for a picture? Your browser encrypts the file first, and we store something that we cannot read. They get a link, or a code to scan. Opening is free, with no account.
 
 To send a file you need an access key. A file has to be under 4 MB.
 

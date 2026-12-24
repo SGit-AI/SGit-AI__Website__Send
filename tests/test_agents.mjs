@@ -109,7 +109,7 @@ describe('test agents', { concurrency: 3 }, () => {
         assert.match(await node('who', small), /damaged, or it is larger than it says/); assert.match(await node('who', half), /damaged, or it is larger than it says/); assert.match(await node('who', large), /not one that this program reads/); assert.match(await python('who', large), /This picture is too large/)
         for (const f of [small, half]) assert.match(await python('who', f), /It did not work/)
     })
-    test('the programs open what the API locks: for a person, with a passphrase and open, from text, a link, a file and broken lines', async () => {
+    test('the programs open what the API encrypts: for a person, with a passphrase and open, from text, a link, a file and broken lines', async () => {
         const text = await sealed({ opens: 'person', to: await publicOf(lamp) }), words = await sealed({ opens: 'passphrase', passphrase: 'maple otter  lémon' }), bare = await sealed({ opens: 'open' })
         const pem = await keys.privateKeyPem((await keys.importPrivateKey(lamp.privateKey, { extractable: true })).privateKey)
         for (const program of [python, node]) {
@@ -122,7 +122,7 @@ describe('test agents', { concurrency: 3 }, () => {
             const file_ = await secret.sealKey({ keyString: 'A'.repeat(43), opens: 'person', to: await publicOf(lamp) }); assert.match(await program('open', file_, lamp.privateKey), /key of a file/)
         }
     })
-    test('the API and the other program open what a program locks, and its bytes stand where the format says', async () => {
+    test('the API and the other program open what a program encrypts, and its bytes stand where the format says', async () => {
         const pem = await file(await keys.publicKeyPem(await publicOf(knot)))
         for (const [program, other] of [[python, node], [node, python]]) for (const to of [knot.publicKey, `https://send.sgit.ai/send/#${knot.publicKey}`, pem, keyPicture(knot, 'public')]) {
             const link = await program('lock', to, await answer(TEXT)), bytes = secret.fromText(link), label = secret.inspect(bytes); assert.match(link, /^s\.[\w-]+$/, 'text, and no link')
@@ -259,30 +259,30 @@ describe('test agents', { concurrency: 3 }, () => {
         await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const mine = await page.textContent('#receive-key')
         const card = await saved(page, () => page.click('#save-public-picture', { timeout: WAIT })); assert.match(card.name, /^my-public-key-[0-9a-f]{16}\.png$/); await writeFile(path.join(room, 'theirs.png'), card.body)
         assert.equal(await agent('who', 'theirs.png'), `A public key, ${(await keys.readPublicKey(mine)).fingerprint}.`)
-        await writeFile(path.join(room, 'answer.txt'), 'The bread says hello. é🙂\n'); const answer = await agent('lock', 'theirs.png', 'answer.txt'); await go(page, '/open/'); await page.fill('#manual', answer); await page.click('#manual-form [type=submit]'); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'The bread says hello. é🙂'); clean(v)
+        await writeFile(path.join(room, 'answer.txt'), 'The bread says hello. é🙂\n'); const answer = await agent('lock', 'theirs.png', 'answer.txt'); await go(page, '/open/'); await page.fill('#manual', answer); await page.click('#manual-form [type=submit]'); await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'The bread says hello. é🙂'); clean(v)
     })
     test('a message for a real person as a picture: /open/ opens it, chosen, dropped and after a chat made it smaller; /secret/ and the home page lead there', async () => {
         const v = await visitor(), { page } = v; await toSend(page, '#' + stranger.text); await says(page, '#their-key-says', new RegExp(stranger.print)); await lockSecret(page, TEXT); const png = (await saved(page, () => page.click('#save-picture'))).body
         await page.click('#copy-picture'); await says(page, '#picture-says', /Picture copied/)
         const pem = stranger.pem, own = await visitor(); await go(own.page, '/keys/'); await own.page.waitForSelector('#make-key', { timeout: WAIT }); await own.page.evaluate(async ([pem, print, text]) => { const { myKeys } = await import('/assets/app/keystore.js'), der = Uint8Array.from(atob(pem.replace(/-----.*?-----|\s/g, '')), c => c.charCodeAt(0)); await myKeys.put({ fingerprint: print, publicText: text, created: new Date().toISOString(), backup: true, privateKey: await crypto.subtle.importKey('pkcs8', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']) }) }, [pem, stranger.print, stranger.text])
-        const opened = async () => { await own.page.click('#reveal', { timeout: WAIT }); assert.equal(await own.page.innerText('#secret-text'), TEXT) }
+        const opened = async () => { await own.page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await own.page.innerText('#secret-text'), TEXT) }
         await go(own.page, '/open/'); await own.page.setInputFiles('#open-picture', picture(png)); await opened()
         const small = await own.page.evaluate(async b64 => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = 480; c.height = 600; c.getContext('2d').drawImage(i, 0, 0, 480, 600); return c.toDataURL('image/jpeg', .6).split(',')[1] }, png.toString('base64'))
         await go(own.page, '/open/'); await own.page.waitForLoadState('networkidle'); await own.page.evaluate(b64 => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.jpg', { type: 'image/jpeg' })); document.querySelector('h1').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, small); await opened()
-        await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', picture(png)); await page.click('#person-link'); await page.waitForURL('**/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', picture(png)); await says(page, '#no-key', new RegExp(stranger.print))
-        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#file', picture(png)); await page.click('text=Go to the page that opens it'); await page.waitForURL('**/open/'); clean(v); clean(own)
+        await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', picture(png)); await page.waitForURL('**/open/'); await says(page, '#no-key', new RegExp(stranger.print))
+        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#send-form #file', picture(png)); await page.waitForURL('**/open/'); await says(page, '#no-key', new RegExp(stranger.print)); clean(v); clean(own)      // into the box, and on to /open/ in a note, at once (385, 406)
     })
     test('each page says what a picture of a key is, and never opens or keeps a private one', async () => {
         const v = await visitor(), { page } = v, open = picture(await agentFile('knot/public-key.png')), warn = picture(await agentFile('knot/private-key.png'))
         await go(page, '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); for (const [f, want] of [[open, /picture of a public key, and not of a secret/], [warn, /PRIVATE key, and not of a secret[\s\S]*show it to nobody/]]) { await page.setInputFiles('#file', f); await says(page, '#open-error', want) }
         await go(page, '/open/'); await page.waitForLoadState('networkidle'); for (const [f, want] of [[open, /picture of a public key/], [warn, /PRIVATE key. We did not keep it/]]) { await page.setInputFiles('#open-picture', f); await says(page, '#open-box', want) }
         await page.setInputFiles('#open-picture', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await says(page, '#progress', /not a picture/)
-        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); for (const [f, want] of [[open, /public key[\s\S]*Go to your contacts/], [warn, /PRIVATE key[\s\S]*Go to the test agents/]]) { await page.setInputFiles('#file', f); await says(page, '#picture', want) }
-        await toSend(page); await page.setInputFiles('#file', open); await page.click('text=Lock something for them'); await says(page, '#their-key-says', new RegExp(`Everybody can read this[\\s\\S]*${knot.fingerprint}`)); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.equal(await page.inputValue('#keep-name'), 'Knot')
+        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); for (const [f, want] of [[open, /public key[\s\S]*Go to your contacts/], [warn, /PRIVATE key[\s\S]*Go to the test agents/]]) { await page.setInputFiles('#got-file', f); await says(page, '#got-picture', want) }      // the "got" box has ids of its own on the home page (#385)
+        await toSend(page); await page.setInputFiles('#file', open); await page.click('text=Encrypt something for them'); await says(page, '#their-key-says', new RegExp(`Everybody can read this[\\s\\S]*${knot.fingerprint}`)); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.equal(await page.inputValue('#keep-name'), 'Knot')
         await go(page, `/open/#${await sealed({ opens: 'person', to: await publicOf(knot) })}`); await says(page, '#no-key', /That is the key of Knot, a test agent/)
         const all = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage)); for (const where of [all, v.sent.join(), v.said.join()]) assert.ok(!where.includes(knot.privateKey.slice(8, 60))); clean(v)
     })
-    test('the programs give locked text and no address, and the largest answer comes back', async () => {
+    test('the programs give encrypted text and no address, and the largest answer comes back', async () => {
         const v = await visitor(), { page } = v; for (const program of [python, node]) { const out = (await program('lock', crumb.publicKey, await answer('w'.repeat(1500)))).trim(); assert.match(out, /^s\.[\w-]+$/); assert.equal((await secret.open(secret.fromText(out), { privateKey: await privateOf(crumb) })).text.length, 1500); await openText(page, out); await says(page, '#no-key', /That is the key of Crumb, a test agent/) } clean(v)
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {

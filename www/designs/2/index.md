@@ -2,7 +2,7 @@
 
 > A home page that asks one question at a time. Share a secret, open something you got, or send a file, in one or two taps.
 
-*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/2/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 # What do you want to do?
 
-Your browser locks a file or a secret before it leaves you. What we store, we cannot read.
+Your browser encrypts a file or a secret before it leaves you. What we store, we cannot read.
 
 [**Share a secret** *Free, no access key.*](#share)
 [**Open something I got** *Free, no account.*](#got)
@@ -20,10 +20,10 @@ Share a secret
 
 ## Who should be able to open it?
 
-You type it, and your browser locks it. It becomes a picture. You send that in any chat.
+You type it, and your browser encrypts it. It becomes a picture. You send that in any chat.
 
 [**Whoever has the picture and a passphrase** *Say the words another way.*](/secret/share/)
-[**One person, with their key** *You lock it for them.*](/use-cases/for-one-person/)
+[**One person, with their key** *You encrypt it for them.*](/use-cases/for-one-person/)
 
 Open something I got
 
@@ -47,7 +47,7 @@ Is it safe?
 
 ## We cannot read what you send.
 
-Your browser locks it first. The key to a file is in the link, after the # sign, and a browser does not send that part to any server. A secret stays inside its picture.
+Your browser encrypts it first. The key to a file is in the link, after the # sign, and a browser does not send that part to any server. A secret stays inside its picture.
 
 [**What can you see?**](#see)
 [**Who can open it?**](#who)
@@ -83,7 +83,7 @@ Choose a file, or type a secret. Nothing leaves yet.
 
 How does it work? 2 of 3
 
-## Your browser locks it.
+## Your browser encrypts it.
 
 It is scrambled on your own device. Only then does a file go to our server, and its name is scrambled too. A secret goes into a picture, and you send that yourself.
 

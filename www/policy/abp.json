@@ -35,7 +35,7 @@
     "security_reader": {
       "who": "cl-1.security.semgrep@dinis, an agent that did not make the change",
       "may": [
-        "read every change that touches locking, keys, counting or what a page may reach, before it is released",
+        "read every change that touches encryption, keys, counting or what a page may reach, before it is released",
         "say that a release should wait. The owner decides"
       ]
     }

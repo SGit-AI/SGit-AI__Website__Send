@@ -1,39 +1,39 @@
-# Send a secret that only one person can open
+# Encrypt a message with somebody's public key
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send a secret that only one person can open
 
-You lock it with their public key. Only they can open it, and there are no words to tell them.
+You encrypt it with their public key. Only they can open it, and there are no words to tell them.
 
 Free. No account, for you or for them.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Type or paste the secret under `Your secret`, at most 1,500 bytes. The page counts them.
-2. Choose somebody under `Your contacts`, or give the page the picture with their open lock: drop it, paste it or choose it. Their key as text goes under `Or their key as text`.
+2. Choose somebody under `Your contacts`, or give the page the picture with their public key: drop it, paste it or choose it. Their key as text goes under `Or their key as text`.
 3. The page shows a short text after `Compare this: `. Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.
-4. Press `Lock it and make the picture`. Then `Copy the picture` or `Save the picture`, and send it in any chat, with the message that the page writes. They open it at [Open](/open/), in the browser that has their key.
+4. The picture on the page is the message, all the time. Press `Copy the picture` or `Save the picture`, and send it in any chat, with the message that the page writes. They open it at [Open](/open/), in the browser that has their key.
 
-Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it at [Open](/open/).
+Can they not see a picture, or is it for an agent? `The encrypted text` under it is the same. They paste it at [Open](/open/).
 
 Do they have no key yet? `Ask them for their key` has a message to copy.
 
 Did you come here with an older link of somebody? Then their key is in the form already.
 
-We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. This page keeps a contact only when you ask it to.
+We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page keeps a contact only when you ask it to.
 
 ## What happens
 
-- ### 1 They give you their open lock
+- ### 1 They give you their public key
 
-A picture, or the same as text. It can only lock, so it is not secret.
+A picture, or the same as text. It can only encrypt, so it is not secret.
 
-- ### 2 You lock the secret with it
+- ### 2 You encrypt the secret with it
 
 Compare the short text with them first, so that you know the key is theirs. Then type the secret.
 
@@ -43,7 +43,7 @@ You send the picture. It opens in the browser that has their key.
 
 ## They have no key yet?
 
-They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their open lock, and you give it to the form.
+They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.
 
 ## What the other person sees
 
@@ -77,13 +77,13 @@ Their backup brings it back. Without a backup nobody can open what you sent, and
 Can I take it back?
 No. The secret is in the picture, and whoever has their key can open it. If you sent the wrong thing, change the password.
 What if they cannot see a picture?
-Under the picture is the same as locked text. They copy all of it, and paste it on the page that opens it.
+Under the picture is the same as encrypted text. They copy all of it, and paste it on the page that opens it.
 How long can it be?
 Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. For more than that, send a file.
 
 ## What next?
 
-[*The next use case***Ask somebody for a password, so that only you can read it**You send them your open lock, as a picture. What they type is locked with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+[*The next use case***Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.

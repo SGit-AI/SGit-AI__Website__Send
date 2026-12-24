@@ -53,15 +53,15 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
     test('neither page makes a request of its own beyond the counter (two notes on the live host), and both have the preview of a link', async () => {
         for (const p of [BOUNTY, FOUND]) {
             const v = await visitor(); await go(v.page, p); await v.page.waitForLoadState('networkidle'); for (const r of v.sent) assert.match(r, new RegExp(`^GET ${origin}(${p}|/assets/[\\w.-]+|/assets/obs/(config|sg-obs)\\.js) `), p)
-            const html = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:card']) assert.ok(html.includes(`"${tag}"`), p + tag); assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';/)
+            const html = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:card']) assert.ok(html.includes(`"${tag}"`), p + tag); assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-[\w+/]{43}=';/)
         }
     })
     test('the security page, the foot and Admin lead there', async () => {
         const { page } = await visitor(); for (const [from, at] of [['/learn/security/', 'main'], ['/', 'footer'], ['/admin/', 'main']]) { await go(page, from); await page.locator(`${at} a[href="${BOUNTY}"]`).first().click(); await page.waitForURL('**' + BOUNTY) }
         await page.locator('main a[href="' + FOUND + '"]').first().click(); await page.waitForURL('**' + FOUND); await page.locator('.b-empty a').click(); await page.waitForURL('**' + BOUNTY)
     })
-    test('the page does not promise that an agent opens what is locked for it: none has shown that it can', async () => {
-        const { page } = await visitor(); await go(page, BOUNTY); assert.doesNotMatch(await page.innerText('main'), /security agent[^.]*open|locked? the details|give it to that agent/i); assert.match(await page.innerText('main'), /agree with you on another way/)
+    test('the page does not promise that an agent opens what is encrypted for it: none has shown that it can', async () => {
+        const { page } = await visitor(); await go(page, BOUNTY); assert.doesNotMatch(await page.innerText('main'), /security agent[^.]*open|encrypted? the details|give it to that agent/i); assert.match(await page.innerText('main'), /agree with you on another way/)
     })
     test('security.txt is served as it is written, and the gate takes it', async () => {
         const { page } = await visitor(), r = await page.goto(origin + TXT); assert.equal(r.status(), 200); assert.match(r.headers()['content-type'], /^text\/plain/); const text = await r.text(); assert.equal(text, await readFile(path.join(ROOT, 'website/static', TXT), 'utf8'))

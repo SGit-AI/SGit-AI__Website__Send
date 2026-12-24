@@ -2,7 +2,7 @@
 
 > AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 
-*Source: <https://send.sgit.ai/policy/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/policy/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -22,7 +22,7 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 ## How a change goes live
 
 1. **An agent makes it** on a branch of its own. It cannot put it live.
-2. **Another agent reads it** when it touches locking, keys, counting, or what a page may reach, and says if it should wait.
+2. **Another agent reads it** when it touches encryption, keys, counting, or what a page may reach, and says if it should wait.
 3. **The checks run**, in a real browser. If one fails, nothing is published.
 4. **Dinis Cruz says yes** to that release, in his own words.
 5. **The release is one signed commit**, with the name of the agent. [Every version is listed](/versions/).

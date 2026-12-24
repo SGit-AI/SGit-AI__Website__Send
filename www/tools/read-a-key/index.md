@@ -2,7 +2,7 @@
 
 > Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free, in your browser. Nothing that you type or make is sent or kept, no ads.
 
-*Source: <https://send.sgit.ai/tools/read-a-key/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/read-a-key/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -22,11 +22,11 @@ Compare it with another key
 
 Choose another file or picture
 
-## Send can lock something for this key
+## Send can encrypt something for this key
 
 Then only its owner can open it. Compare the longer fingerprint with them first, on a call. This page does not hand the key over, so paste it there again.
 
-[Lock something for it](/send/)
+[Encrypt something for it](/send/)
 
 Empty both boxes
 
@@ -54,6 +54,6 @@ Nothing that you type or make is sent, and nothing is kept. [How to check that](
 
 ## Do you have a password for somebody?
 
-[Send it to somebody](/use-cases/send-a-password/), locked in a picture.
+[Send it to somebody](/use-cases/send-a-password/), encrypted in a picture.
 
 [All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)

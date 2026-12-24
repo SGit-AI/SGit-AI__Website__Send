@@ -8,6 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, send, origin, browser, start, end, visitor, says, saved, look, go, lockSecret, toSend, picture, openText } from './browser.mjs'
@@ -94,7 +95,7 @@ describe('make: a password and a passphrase', { skip: skip('make') }, () => {
     })
     test('the policy of each page is the strict one, and the browser refuses to send', async () => {
         for (const p of ['', ...TOOLS.map(t => t + '/')]) {
-            const html = await readFile(path.join(WWW, 'tools', p, 'index.html'), 'utf8'), rule = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1]; assert.match(rule, /^default-src (&#x27;|')none/); assert.doesNotMatch(rule, /connect-src|unsafe|\*/); assert.doesNotMatch(html, /<script(?![^>]*src=)(?! type="importmap")/)
+            const html = await readFile(path.join(WWW, 'tools', p, 'index.html'), 'utf8'), rule = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1]; assert.match(rule, /^default-src (&#x27;|')none/); assert.doesNotMatch(rule, /connect-src|unsafe|\*/); const inline = [...html.matchAll(/<script(?![^>]*src=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)]; assert.equal(inline.length, 1); assert.ok(rule.includes(`sha256-${createHash('sha256').update(inline[0][1]).digest('base64')}`), p)
             const { page, faults } = await visitor(); await go(page, '/tools/' + p); assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused'); assert.ok(faults.some(f => /Content Security Policy/.test(f)))
         }
     })
@@ -109,13 +110,13 @@ const derOf = pem => run('openssl', ['pkey', '-pubin', '-outform', 'DER'], pem)
 async function makePair(page, kind) { if (kind) await page.check(`input[value=${kind}]`); await page.click('#make'); await page.waitForSelector('#result:not([hidden])', { timeout: WAIT }) }
 
 describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
-    test('a key pair for encryption, with the internet off: both halves, the files, the fingerprint; openssl and sgit read it, and it opens what Send locked for it', async () => {
+    test('a key pair for encryption, with the internet off: both halves, the files, the fingerprint; openssl and sgit read it, and it opens what Send encrypted for it', async () => {
         const v = await tool('key-pair'), { page } = v; await offline(v); await makePair(page)
         const pub = await text(page, 'public'), short = await text(page, 'short'), long = await text(page, 'long'); assert.match(pub, /^-----BEGIN PUBLIC KEY-----\n/); assert.equal(await page.evaluate(() => document.activeElement.id), 'ready')
         assert.ok(!/PRIVATE KEY-----/.test(await page.content()), 'the private key is not on the page before the press'); assert.ok(await page.isHidden('#open-key'))
         const all = print(derOf(pub)); assert.equal(short, 'sha256:' + all.slice(0, 16)); assert.equal(long.replace(/ /g, ''), all.slice(0, 32)); const read = await send.keys.readPublicKey(pub); assert.equal(read.fingerprint, short); assert.equal(await send.keys.compareText(read.publicKey), long)
         await page.click('#copy-public'); await says(page, '#says-public', /^Copied/); assert.equal((await page.evaluate(() => navigator.clipboard.readText())), pub); const publicFile = await saved(page, () => page.click('#save-public')); assert.equal(publicFile.body.toString(), pub); assert.equal(publicFile.name, `public-key-${short.slice(7)}.pem`)
-        await page.click('#show'); await page.waitForSelector('#open-key:not([hidden])'); const pem = await text(page, 'private'); assert.match(pem, /^-----BEGIN PRIVATE\sKEY-----\n/); assert.equal(await heard(page, pem.slice(40, 90)), 0, 'not read aloud'); await page.click('#copy-private'); await says(page, '#says-private', /not locked/); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), pem)
+        await page.click('#show'); await page.waitForSelector('#open-key:not([hidden])'); const pem = await text(page, 'private'); assert.match(pem, /^-----BEGIN PRIVATE\sKEY-----\n/); assert.equal(await heard(page, pem.slice(40, 90)), 0, 'not read aloud'); await page.click('#copy-private'); await says(page, '#says-private', /not encrypted/); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), pem)
         const privateFile = await saved(page, () => page.click('#save-private')); assert.equal(privateFile.body.toString(), pem); await page.click('#show'); assert.equal(await text(page, 'private'), ''); await quiet(v, pem.slice(40, 90), pub.slice(40, 90))
         // openssl takes both halves, and they belong together
         assert.match(run('openssl', ['pkey', '-check', '-noout'], pem).toString(), /Key is valid/); assert.deepEqual(run('openssl', ['pkey', '-pubout', '-outform', 'DER'], pem), derOf(pub)); assert.match(run('openssl', ['pkey', '-pubin', '-text', '-noout'], pub).toString(), /4096 bit/)
@@ -130,12 +131,12 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
         }
         console.log(v.sgit ? 'sgit read the keys too' : 'sgit is not on this machine: openssl alone read the keys')
     })
-    test('the locked backup goes into /keys/, and what somebody locks on /send/ for that key opens there', async () => {
+    test('the encrypted backup goes into /keys/, and what somebody encrypts on /send/ for that key opens there', async () => {
         const v = await tool('key-pair'), { page } = v; await makePair(page); const short = await text(page, 'short'), pub = await text(page, 'public'); await page.click('#to-backup'); const words = await text(page, 'words'); assert.equal(words.split(' ').length, 8); for (const w of words.split(' ')) assert.ok(WORDS.includes(w))
         const file = await saved(page, () => page.click('#save-backup')); await says(page, '#says-backup', /^Saved/); assert.equal(file.name, `send-key-backup-${short.slice(7)}.txt`); const inside = file.body.toString(); assert.ok(inside.includes(short) && !inside.includes(words) && !words.split(' ').slice(0, 3).every(w => inside.includes(w)) && !/PRIVATE KEY/.test(inside))
         const link = page.getByRole('link', { name: 'Use it on Send' }); assert.equal(await link.getAttribute('href'), '/keys/'); await go(page, '/keys/'); assert.equal(v.leaves, 0, 'saved, so nobody asks')
         await page.getByText('I have a backup of my key').click(); await page.setInputFiles('#backup-file', { name: file.name, mimeType: 'text/plain', buffer: file.body }); await page.fill('#backup-phrase', words); await page.getByRole('button', { name: 'Bring my key back' }).click(); await says(page, '#my-key', new RegExp(short)); const receive = await page.textContent('#receive-key'); assert.ok(receive.startsWith('to.'))
-        const other = await visitor(); await toSend(other.page, '#' + receive); const locked = await lockSecret(other.page, 'tulip-ladder-42'); await openText(page, locked); await page.getByRole('button', { name: 'Show the secret' }).click({ timeout: WAIT }); await says(page, '#secret-text', /tulip-ladder-42/); assert.equal((await send.keys.readPublicKey(receive)).fingerprint, (await send.keys.readPublicKey(pub)).fingerprint)
+        const other = await visitor(); await toSend(other.page, '#' + receive); const locked = await lockSecret(other.page, 'tulip-ladder-42'); await openText(page, locked); await says(page, '#secret-text', /tulip-ladder-42/); assert.equal((await send.keys.readPublicKey(receive)).fingerprint, (await send.keys.readPublicKey(pub)).fingerprint)
     })
     test('the browser asks before an unsaved private key is lost, and not after it is saved; making another one asks too', async () => {
         const v = await tool('key-pair'), { page } = v; await page.check('input[value=sign]'); await go(page, '/tools/key-pair/'); assert.equal(v.leaves, 0, 'nothing made yet'); await page.waitForSelector('[data-tool]:not([hidden])')
@@ -181,7 +182,7 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
     test('a private key does not stay: pasted, typed or as a file it is gone at once, and only the fingerprint of its public half is shown', async () => {
         const f = await forms(), v = await tool('read-a-key'), { page } = v; await offline(v); const pkcs1 = run('openssl', ['pkey', '-traditional'], f.pem).toString(), locked = run('openssl', ['pkcs8', '-topk8', '-passout', 'pass:made-up', '-scrypt'], f.pem).toString(); assert.match(pkcs1, /BEGIN RSA PRIVATE/)
         const jwk = JSON.stringify(await crypto.subtle.exportKey('jwk', f.pair.privateKey)), bare = f.pem.replace(/-----[^-]+-----/g, '').trim(), body = f.pem.slice(200, 240), gone = async at => { assert.equal(await page.inputValue('#one-text'), '', at); const all = await page.evaluate(() => document.documentElement.outerHTML + [...document.querySelectorAll('textarea, input')].map(x => x.value).join()); assert.ok(!all.includes(body), at) }
-        for (const [name, key, half] of [['PKCS #8', f.pem, 1], ['PKCS #1', pkcs1, 1], ['the short form', await send.keys.privateKeyText(f.pair.privateKey), 1], ['base64 alone', bare, 1], ['one that is locked', locked, 0], ['a JWK', jwk, 0], ['cut', f.pem.slice(0, 900), 0]]) {
+        for (const [name, key, half] of [['PKCS #8', f.pem, 1], ['PKCS #1', pkcs1, 1], ['the short form', await send.keys.privateKeyText(f.pair.privateKey), 1], ['base64 alone', bare, 1], ['one that is encrypted', locked, 0], ['a JWK', jwk, 0], ['cut', f.pem.slice(0, 900), 0]]) {
             await page.click('#empty'); await page.focus('#one-text'); await page.evaluate(k => { const data = new DataTransfer(); data.setData('text/plain', k); const e = new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }); window.stopped = !document.querySelector('#one-text').dispatchEvent(e) }, key); assert.ok(await page.evaluate(() => window.stopped), name + ': it does not get into the box')
             await says(page, '#one-says', half ? new RegExp(`That is a PRIVATE key[\\s\\S]*Public half of a private key, RSA[\\s\\S]*${f.print}`) : /That is a PRIVATE key[\s\S]*cannot show its public half/); await gone(name)
             await page.click('#empty'); await page.fill('#one-text', key); await gone(name + ', typed'); await says(page, '#one-says', /That is a PRIVATE key/); await gone(name)
@@ -196,7 +197,7 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
     })
     test('what is not a whole key is refused in plain words, and never with a piece of it', async () => {
         const f = await forms(), { page } = await tool('read-a-key'), bytes = Buffer.from(f.der), wrap = d => `-----BEGIN PUBLIC KEY-----\n${Buffer.from(d).toString('base64')}\n-----END PUBLIC KEY-----`; const offCurve = Buffer.from(derOf(run('openssl', ['pkey', '-pubout'], run('openssl', ['genpkey', '-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256'])))); offCurve[offCurve.length - 1] ^= 1
-        for (const [given, want] of [[f.pub.slice(0, 500), /damaged or incomplete/], [wrap(bytes.subarray(0, 300)), /damaged/], [wrap(Buffer.concat([bytes, Buffer.from([0])])), /damaged/], [wrap(offCurve), /damaged/], [f.short.slice(0, -3) + 'AAA', /damaged/], [f.pub + f.pub, /more than one key/], ['a letter to my aunt', /no key in this/], [f.print, /This is a fingerprint/], [f.long, /This is a fingerprint/], ['-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----', /certificate/], ['-----BEGIN PGP PUBLIC KEY BLOCK-----', /PGP/], [send.secret.toText(await send.secret.seal({ text: 'x', passphrase: 'y', endsAt: null })), /something that Send locked/], ['{"kty":', /damaged/], ['{"a":1}', /no key/]]) { await page.fill('#one-text', given); await says(page, '#one-says', want); assert.equal(await page.locator('#one-says dl').count(), 0) }
+        for (const [given, want] of [[f.pub.slice(0, 500), /damaged or incomplete/], [wrap(bytes.subarray(0, 300)), /damaged/], [wrap(Buffer.concat([bytes, Buffer.from([0])])), /damaged/], [wrap(offCurve), /damaged/], [f.short.slice(0, -3) + 'AAA', /damaged/], [f.pub + f.pub, /more than one key/], ['a letter to my aunt', /no key in this/], [f.print, /This is a fingerprint/], [f.long, /This is a fingerprint/], ['-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----', /certificate/], ['-----BEGIN PGP PUBLIC KEY BLOCK-----', /PGP/], [send.secret.toText(await send.secret.seal({ text: 'x', passphrase: 'y', endsAt: null })), /something that Send encrypted/], ['{"kty":', /damaged/], ['{"a":1}', /no key/]]) { await page.fill('#one-text', given); await says(page, '#one-says', want); assert.equal(await page.locator('#one-says dl').count(), 0) }
         await page.setInputFiles('#one-file', { name: 'big.txt', mimeType: 'text/plain', buffer: Buffer.alloc(200000, 65) }); await says(page, '#one-says', /too large/)
     })
 })

@@ -9,7 +9,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 **You got something**
 
-- [I only got the home page, or a piece of a link or of locked text](#full-link)
+- [I only got the home page, or a piece of a link or of encrypted text](#full-link)
 - [The picture does not open](#picture)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
@@ -32,7 +32,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 ## You got something
 
-### I only got the home page, or a piece of a link or of locked text {#full-link}
+### I only got the home page, or a piece of a link or of encrypted text {#full-link}
 
 **You see** the page with nothing to open, or one of these:
 
@@ -42,7 +42,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - "This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one."
 - "This is not complete"
 
-**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Locked text is such a row too, and starts with `s.` Somebody copied only the beginning, or a chat cut the end off.
+**Why:** a full link has a `#`, and a long row of letters and digits after it. That part opens what was sent. Encrypted text is such a row too, and starts with `s.` Somebody copied only the beginning, or a chat cut the end off.
 
 **What to do:**
 
@@ -94,7 +94,7 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 - "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND"
 - "This secret is past its end date"
 
-The page says it at once, and then there is no button to download. The word in capital letters at the end is for people who write programs.
+On our page for files you see it after you press "Open it". The word in capital letters at the end is for people who write programs.
 
 **Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.
 
@@ -115,15 +115,15 @@ Without the key nobody can open the file. We do not have it.
 
 ### It is for me, and this browser does not have my key {#other-key}
 
-**You see:** "This file is locked for one person, and their key is not in this browser." For a secret it says "This secret".
+**You see:** "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".
 
-**Why:** the sender locked it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
+**Why:** the sender encrypted it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
 
 **What to do:**
 
 1. Open it in the browser where you made your key.
 2. Or bring the key back here: choose the backup file, type its words, and press "Bring my key back".
-3. Did you never make a key? Then it was locked for somebody else, or for a wrong key. Tell the sender.
+3. Did you never make a key? Then it was encrypted for somebody else, or for a wrong key. Tell the sender.
 
 If the key is gone and you have no backup, nothing can be done. Nobody can open it, and we cannot either. [Make a new key](/keys/), give the sender your new link, and ask them to send it again.
 
@@ -133,7 +133,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 
 **You see** one of these on [Send](/send/):
 
-{{free:- "For a vault, for several files together, or on another server, you need an access key of your own"
+{{free:- "For a vault, or on another server, you need an access key of your own"
 ||- "To send a file through our server you need an access key"
 }}- "To send a file you need an access key." It stands beside the button, and you cannot press the button.
 - "Your access key has a letter or a sign that cannot be right. Paste the whole key again."
@@ -173,7 +173,7 @@ To send a short text, such as a password, you need no access key. Choose "A secr
 
 **Why:** our server takes less than 4 MB for each file. A vault does not change that.
 
-**What to do:** make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files that are each under 4 MB can go together.
+**What to do:** make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip. Your own Google Drive takes up to 100 MB. With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
 
 A long film does not fit, and there is no way around it here today.
 
@@ -200,7 +200,7 @@ A long film does not fit, and there is no way around it here today.
 **A file: you can stop the link.**
 
 1. Open [Keys](/keys/) in the browser that you used.
-2. Do you want to know if somebody downloaded it? Press "Open" first, and look at "Downloads so far". Do not press the download button: it counts too.
+2. Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.
 3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
 It needs your access key in the same browser. Without it you see "Revoking needs the access key".{{free: A free file ends by itself after {life}.||}}
@@ -211,7 +211,7 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 
 **A secret: nobody can take it back.** It is in the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.
 
-**It was locked for one person, and you sent it to another:** the other person cannot open it without that key.
+**It was encrypted for one person, and you sent it to another:** the other person cannot open it without that key.
 
 ## On both sides
 
@@ -234,7 +234,7 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 3. Try another network, for example your phone in place of the network at work.
 4. Look in [Settings](/settings/), under "The server". For most people it is send.sgraph.ai.
 
-If the page shows no link after you pressed "Lock and send", there is nothing to hand over yet. Send it again.
+If the page shows no link after you pressed "Encrypt and send", there is nothing to hand over yet. Send it again.
 
 ### I cleared my browser {#cleared}
 
@@ -244,9 +244,9 @@ If the page shows no link after you pressed "Lock and send", there is nothing to
 
 **What to do:**
 
-- **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was locked for it stays locked.
+- **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was encrypted for it stays encrypted.
 - **The list of what you sent, and the keys of your vaults:** if you saved them before with "Export as JSON", choose "Import a JSON export" on [Keys](/keys/). If not, they are gone. You cannot stop those links any more, and you cannot add to those vaults.
-- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their open lock again.
+- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their public key again.
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
