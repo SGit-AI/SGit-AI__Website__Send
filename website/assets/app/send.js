@@ -152,13 +152,14 @@ function draw() {
     el.many.textContent = !tell ? '' : over ? `${many ? large.name : 'This file'} is ${bytesLabel(large.size)}. ${free ? `A free file has to be under ${free.megabytes} MB.` : 'A file has to be under 4 MB, also in a vault.'}` : free ? 'A free file goes alone. Put them in one zip file first. To send several together you need an access key of your own.' : (open ? 'Several files go into a vault. Its name is under "More choices".' : 'This works with one file at a time. Put them in one zip file first, or choose "Whoever has the link".')
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
-    for (const x of $$('[data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
+    for (const x of $$('#send-form [data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
     el.go.textContent = secret ? 'Make the picture' : 'Encrypt and send'
     const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
     $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
-    const signIn = !secret && drive && !google.signedIn()      // Google first, then the button (issue 385)
-    el.go.disabled = busy || !!noKey || signIn || (!secret && (!files.length || wrong))
+    el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
+    if (!secret && drive && !google.signedIn()) el.go.textContent = 'Sign in with Google and send'      // one press for both: the person said so with it (issue 385)
+    $('#google-what').classList.toggle('hidden', secret || !drive)
     el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
     el.free?.classList.toggle('hidden', drive || !free)
     if (secret && stageNow() === 'start') toStage('secret')      // something chose a secret already, an agent's key for example
@@ -170,7 +171,7 @@ function draw() {
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'One file of up to 100 MB.' : free ? `One file, under ${free.megabytes} MB.` : 'Under 4 MB for each file. Several files go into a vault.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it locked, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the locked file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}. SG/Send keeps the locked file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
+    $('#goes').textContent = secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it locked, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}. SG/Send keeps the locked file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) whoChosen = true }))
@@ -232,6 +233,7 @@ el.secret.addEventListener('input', count)
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
     if (busy || el.go.disabled || !secretFits()) return
+    if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
     busy = true; begun = usedFree = false; draw(); newBadges()
     el.result.classList.add('hidden')
     status(el.prog, '')
@@ -377,14 +379,17 @@ async function sendVault(picked) {
 function showResult({ link, keyLine, title, note, extra, how, sides }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
+    // Share and Copy first; the link small and cut in the middle; the QR code; Take it back behind one line (issue 385)
+    const share = navigator.share && matchMedia('(pointer: coarse)').matches && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' })
+    const short = link.length > 56 ? link.slice(0, 34) + '…' + link.slice(-16) : link
     el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
         h('div', { id: 'result-main' },
-            h('p', {}, strong('Link'), ' ', muted(note)),
-            h('p', { class: 'link' }, opened()),
-            row(copyButton(link, 'Copy link', ''), opened({ class: 'btn secondary' })),
-            keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))],
-            extra),
+            row(share || '', copyButton(link, 'Copy link', share ? 'secondary' : '')),
+            h('p', { class: 'link' }, h('a', { href: link, target: '_blank', rel: 'noopener', class: 'link-short', title: link }, short)),
+            h('p', {}, muted(note)),
+            keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))]),
         h('div', {}, h('p', {}, strong('Scan to open')), qrOf(send, link), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'))),
+        extra ? h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), extra) : '',
         sides || '',
         againRow())
     showIt(heading)

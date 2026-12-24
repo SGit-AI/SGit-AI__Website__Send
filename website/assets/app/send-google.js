@@ -87,11 +87,10 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
         status(el.prog, `Saved: ${bytesLabel(size)}, locked, in your own Google Drive. We never had it.`, 'ok')
         showResult({ link, how, keyLine: apart ? key : '', title: `${file.name} is ready to hand over`, note: 'It works until you take it back. This way has no end date and no limit on downloads.' })
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
-        $('#result-main').append(
-            h('p', {}, h('strong', {}, 'Take it back')),
+        $('#again').parentElement.before(h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'),      // behind one line, after the QR code (issue 385)
             h('p', {}, 'This stops the sharing and puts the locked file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
             h('p', {}, back), tells,
-            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. The link and the key are kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.'))
+            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. The link and the key are kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.')))
         back.addEventListener('click', async () => {
             back.disabled = true
             try {
@@ -108,5 +107,6 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
         })
     }
-    return { radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn }
+    drawTop()      // "Sign in" is in the bar from the start
+    return { radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
 }

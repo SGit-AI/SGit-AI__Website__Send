@@ -120,7 +120,7 @@ async function ready(v, file) {
     if (file) { await page.setInputFiles('#file', file); await page.waitForSelector('#send-form[data-stage="file"]') }      // the button waits for the sign-in (#385)
 }
 async function popup(v, press = '#google-sign-in') { const [p] = await Promise.all([v.page.waitForEvent('popup'), v.page.click(press)]); await p.waitForSelector('#yes'); return p }
-async function signIn(v) { const p = await popup(v); await p.click('#yes'); await v.page.waitForSelector('#google-sign-out:not(.hidden)') }
+async function signIn(v) { await v.page.click('#sign-in > summary'); const p = await popup(v, '#sign-in-google'); await p.click('#yes'); await v.page.waitForSelector('#signed-as:not(.hidden)') }      // "Sign in" in the bar of the box (#385)
 const says = (page, at, words) => page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.textContent), [at, words.source], { timeout: 15000 })
 const send = async v => { await v.page.click('#go'); await v.page.waitForSelector('#result:not(.hidden) .link a') ; return v.page.$eval('#result .link a', a => a.href) }
 const fileOf = size => ({ name: 'quarterly-tulips.bin', mimeType: 'application/octet-stream', buffer: Buffer.concat([Buffer.from('plain-words-inside '), randomBytes(size)]) })
@@ -153,8 +153,11 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
         assert.ok(await page.isChecked('input[name=via][value=google]'), 'no access key: Google is chosen already'); assert.ok(await page.isHidden('#token-notice'), 'no brown box for somebody new'); await look(page, `${at}-2-file`)
         assert.deepEqual(elsewhere(a).filter(o => o === g.base), [], 'Google is asked nothing before the press')
-        await signIn(a); await says(page, '#google-name', /Maren Tulipfield/); assert.equal(await page.innerText('#google-mail'), 'maren@example.com'); assert.ok(await page.isVisible('#signed-as')); assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-3-signed-in`)
-        const link = await send(a); assert.match(link, /#g\.[\w-]+/); await look(page, `${at}-4-link`)
+        assert.equal(await page.innerText('#go'), 'Sign in with Google and send'); assert.ok(await page.isHidden('#google-sign-in'), 'one main button')
+        const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')      // one press, then it encrypts and sends by itself
+        await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 30000 }); const link = await page.$eval('#result .link a', a => a.href); assert.match(link, /#g\.[\w-]+/); await look(page, `${at}-3-link`)
+        await page.click('#again'); await says(page, '#signed-name', /Maren Tulipfield/); assert.equal(await page.innerText('#google-mail'), 'maren@example.com'); assert.ok(await page.isVisible('#signed-as')); assert.ok(await page.isHidden('#sign-in'))
+        assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-4-signed-in`)
         const b = await visitor(g), [d] = await b.page.goto(link).then(() => b.page.waitForSelector('#get')).then(() => Promise.all([b.page.waitForEvent('download'), b.page.click('#get')])); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
     })

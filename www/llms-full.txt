@@ -107,9 +107,9 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 
 ---
 
-# Send anything, encrypted
+# Send a file or a password, encrypted
 
-Drop it, paste it or type it. Only who you send it to can read it.
+Encrypted in your browser, before it leaves your device.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -132,19 +132,13 @@ Share a secret
 
 or type a secret
 
+Change
+
     How it goes
 
-**In your own Google Drive** No access key. You sign in with Google, and only your Drive keeps the encrypted file.
+**In your own Google Drive**: free, no access key
 
-**A link through Send** With an access key. Our server keeps the encrypted file until the link ends.
-
-        What Send can see
-
-Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
-
-**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
-
-For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+**A link through Send**: with an access key
 
 Sign in with Google Sign out Stop
 
@@ -234,6 +228,14 @@ Name for the new vault
 The Send server is set. You can change it in [Settings](/settings/).
 
 Encrypt and send
+
+What Send can see
+
+Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+
+For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
 Encrypted in your browser, before it leaves your device.
 
@@ -4763,19 +4765,13 @@ Share a secret
 
 or type a secret
 
+Change
+
     How it goes
 
-**In your own Google Drive** No access key. You sign in with Google, and only your Drive keeps the encrypted file.
+**In your own Google Drive**: free, no access key
 
-**A link through Send** With an access key. Our server keeps the encrypted file until the link ends.
-
-        What Send can see
-
-Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
-
-**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
-
-For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+**A link through Send**: with an access key
 
 Sign in with Google Sign out Stop
 
@@ -4865,6 +4861,14 @@ Name for the new vault
 The Send server is set. You can change it in [Settings](/settings/).
 
 Encrypt and send
+
+What Send can see
+
+Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+
+For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
 Encrypted in your browser, before it leaves your device.
 

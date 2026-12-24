@@ -509,3 +509,21 @@ html[data-stage="secret"] .h-hand .h-preview { border-radius: 4.5% / 3.6%; box-s
 #send-form .signed-as { align-items: center; display: flex; gap: var(--sg-sp-2); margin-left: auto; }
 #send-form .signed-as canvas { border-radius: 50%; height: 28px; width: 28px; }
 #send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+
+/* step one of the review of hand-in three (#385) */
+#send-form[data-stage="file"] #drop { display: none; }
+#send-form .picked-row { align-items: center; display: flex; gap: var(--sg-sp-3); }
+#send-form .picked-row #picked { flex: 1; margin: 0; }
+#send-form .picked-row #picked li { border: 0; padding: var(--sg-sp-2) 0; }
+#send-form .change { color: var(--sg-accent); cursor: pointer; display: none; font-weight: 600; text-decoration: underline; }
+#send-form[data-stage="file"] .change { display: inline; }
+#send-form .cards label { align-items: center; padding: var(--sg-sp-2) var(--sg-sp-3); }
+#send-form #google-sign-in, #send-form #google-me { display: none !important; }
+#send-form #google-options { background: none; border: 0; margin: 0; padding: 0; }
+#send-form #google-what { margin-top: var(--sg-sp-2); }
+html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
+.h-box #result .link-short { color: var(--sg-text-muted); font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); overflow-wrap: anywhere; }
+#send-form .cards b { display: inline; }
+#send-form:not([data-stage="file"]) :is(#google-options, #google-what) { display: none !important; }
+#send-form #google-sign-out { display: none !important; }
+.h-box #result .take-back summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
