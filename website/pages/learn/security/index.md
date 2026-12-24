@@ -37,9 +37,9 @@ There is no unlocked copy on any server. A locked one is kept by whoever carries
 
 This site is static files on GitHub Pages: it has no way to receive a request body. The code that locks and unlocks, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/) stores nothing at all.
 
-## A file in your own Google Drive (coming) {#google-drive}
+## A file in your own Google Drive {#google-drive}
 
-This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it: [what has been reviewed](#review).
+[The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it: [what has been reviewed](#review).
 
 | Who | Gets |
 |---|---|
