@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, ready, takePicture, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop } from './browser.mjs'
 
 if (!existsSync(path.join(WWW, 'use-cases/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), PASSWORD = 'Harbour-Blue-42', { cases } = JSON.parse(await readFile(path.join(ROOT, 'website/data/use-cases.json'), 'utf8'))
@@ -42,10 +42,10 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         assert.equal(await page.title(), 'Send a password to somebody, send.sgit.ai'); assert.equal(await page.innerText('#secret-label'), 'The password'); assert.ok(await page.isChecked('#lock'))
         for (const decided of ['#template-box', '#days-box', '#art-picker', '.kind']) assert.ok(await page.isHidden(decided), decided + ' is decided')
         await page.fill('#secret', PASSWORD); const words = await page.inputValue('#words'); assert.equal(words.split(' ').length, 6); if (off) await page.uncheck('#lock')
-        await page.click('#make-button'); await on(page, 'send'); assert.equal(await page.evaluate(() => document.activeElement.id), 'send-title'); assert.ok(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight }), 'the next step is in sight')
-        const { body: png, name } = await saved(page, () => page.click('#save-picture')); assert.equal(name, 'send-picture.png')
-        assert.ok((await page.inputValue('#message')).startsWith(cases[0].page.chat.message.split('\n')[0]), 'the page shows the message that the product writes')
-        if (off) assert.ok(await page.isVisible('#send-open')); else { assert.equal(await page.inputValue('#message'), cases[0].page.chat.message); await page.click('#to-say'); assert.equal(await page.innerText('#say-words'), words); await page.click('#told'); await page.click('#again'); await on(page, 'make'); assert.notEqual(await page.inputValue('#words'), words) }
+        await ready(page); assert.ok((await page.inputValue('#message')).startsWith(cases[0].page.chat.message.split('\n')[0]), 'the page shows the message that the product writes')
+        if (!off) assert.equal(await page.inputValue('#message'), cases[0].page.chat.message)
+        const { body: png, name } = await takePicture(page); assert.equal(name, 'send-picture.png'); assert.equal(await page.evaluate(() => document.activeElement.textContent), off ? 'There are no words to say' : 'Now say these words to them'); assert.ok(await page.evaluate(() => { const r = document.activeElement.getBoundingClientRect(); return r.top > 60 && r.bottom < innerHeight }), 'the next step is in sight')
+        if (off) assert.ok(await page.isVisible('#send-open')); else { assert.equal(await page.innerText('#say-words'), words); await page.click('#told'); await page.click('#again'); await on(page, 'make'); assert.notEqual(await page.inputValue('#words'), words) }
         for (const to of ['/secret/', at('send-a-password')]) {
             await go(b.page, to); if (to !== '/secret/') { await on(b.page, 'make'); await b.page.click('#have-picture') }
             await on(b.page, 'open'); await b.page.setInputFiles('#file', picture(png)); await on(b.page, 'ask'); assert.equal(await b.page.isVisible('#phrase'), !off)
@@ -136,14 +136,14 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `case-${n}-${width}-${colorScheme}`)
         const twice = async n => { for (const [size, font] of [['200%', ''], ['', '"DejaVu Sans"'], ['200%', '"DejaVu Sans"']]) { await page.evaluate(([s, f]) => { document.documentElement.style.fontSize = s; document.body.style.fontFamily = f }, [size, font]); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${size} ${font}`); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.u-panel *, .u-words *')].filter(e => e.checkVisibility() && !e.closest('pre, [aria-hidden], .link-box, .qr') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.id || e.className || e.tagName)), [], `${n} ${size} ${font}`) } await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.body.style.fontFamily = '' }) }
         await go(page, '/use-cases/'); await shot('index'); await twice('index')
-        await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await page.click('#make-button'); await on(page, 'send'); await shot('password-send'); await twice('password-send'); await page.click('#to-say'); await shot('password-say'); await page.click('#told')
+        await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await ready(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await shot('password-ready'); await twice('password-ready'); await takePicture(page); await shot('password-say'); await twice('password-say'); await page.click('#told')
         await go(page, at('for-one-person') + '#' + crumb.publicKey); await page.waitForSelector('#their-print', { timeout: WAIT }); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await shot('person'); await twice('person'); await page.fill('#secret-text', PASSWORD); await result(page); await shot('person-result'); await twice('person-result')
         await go(page, at('ask-for-a-secret')); await page.waitForSelector('#make-key', { timeout: WAIT }); await shot('ask'); await twice('ask'); await page.click('#make-key'); await page.waitForSelector('#backup-words', { timeout: WAIT }); await shot('ask-backup'); await twice('ask-backup'); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#ask-message', { timeout: WAIT }); await shot('ask-message'); await twice('ask-message')
         await go(page, at('between-agents')); await page.waitForSelector('#their-print', { timeout: WAIT }); await shot('agents'); await twice('agents'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /made-up/); await shot('agents-opened'); await twice('agents-opened'); assert.deepEqual(v.faults, [])
     })
     test('with the keyboard alone, and with less motion: a password from the first field to the words', async () => {
         const { page } = await visitor({ reducedMotion: 'reduce' }), to = async id => { for (let i = 0; i < 60; i++) { if (await page.evaluate(x => document.activeElement.id === x, id)) return; await page.keyboard.press('Tab') } assert.fail('no way to #' + id) }
-        await go(page, at('send-a-password')); await on(page, 'make'); await to('secret'); await page.keyboard.type(PASSWORD); await to('make-button'); await page.keyboard.press('Enter'); await on(page, 'send'); await to('to-say'); await page.keyboard.press('Enter'); await on(page, 'say'); await to('told'); await page.keyboard.press('Enter'); await on(page, 'done')
+        await go(page, at('send-a-password')); await on(page, 'make'); await to('secret'); await page.keyboard.type(PASSWORD); await to('copy-picture'); await page.keyboard.press('Enter'); await on(page, 'say'); await to('told'); await page.keyboard.press('Enter'); await on(page, 'done')
         assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     })
 })

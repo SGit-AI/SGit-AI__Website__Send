@@ -61,6 +61,10 @@ export async function says(page, at, want) {
     try { await page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.innerText), [at, want.source], { timeout: WAIT / 2 }) } catch { assert.match(await page.locator(at).first().innerText({ timeout: 1000 }).catch(() => '(not there)'), want, at) }
     return page.locator(at).first().innerText()
 }
+/** The picture that stands on /secret/share/ is the message, all the time (issue 406): waits until it is ready. */
+export const ready = page => page.waitForSelector('#card[data-state=ready]', { timeout: WAIT })
+/** Saves it there: { name, body }. The page goes on to the words to say, #say, or without a passphrase to #send. */
+export async function takePicture(page) { const got = await saved(page, () => page.click('#save-picture')); await page.waitForSelector('#say:not([hidden]), #send:not([hidden])', { timeout: WAIT }); return got }
 export const picture = (buffer, name = 'picture.png', mimeType = 'image/png') => ({ name, mimeType, buffer })
 export const agentFile = f => readFile(path.join(WWW, 'test-agents', f))
 /** What a press on a button saves. */

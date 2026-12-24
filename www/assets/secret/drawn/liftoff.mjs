@@ -54,7 +54,7 @@ function over(b) {
 
 export default {
     id: 'liftoff', name: 'Liftoff', by: 'ChatGPT and Claude', under, over,
-    alt: 'a rocket that takes off. The fire and the cloud under it are made of small marks in four colours, and they are the locked message',
+    alt: 'a rocket that takes off. The fire and the cloud under it are made of small marks in four colours, and they are the encrypted message',
     says: ['The cloud is the message. Start under the', 'rocket, each line from left to right.'],
     patches: edges.slice(1).map((e, i) => [edges[i], e]),
     moods: [

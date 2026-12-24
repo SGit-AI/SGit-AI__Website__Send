@@ -105,7 +105,7 @@ jobs:
       fail-fast: false
       matrix:
         file: [secret]
-        part: [reading, refusing, pictures, drawings, pages, back, screens-light, screens-dark, send]
+        part: [reading, refusing, pictures, live, drawings, pages, back, screens-light, screens-dark, send]
         include:
           - { file: home, part: home }
           - { file: home, part: look }
@@ -156,6 +156,7 @@ jobs:
           - { file: badges, part: keep }
           - { file: badges, part: looks }
           - { file: secret, part: pictures, where: /use-cases/send-a-password/ }      # the same product on the page for one job
+          - { file: secret, part: live, where: /use-cases/send-a-password/ }
           - { file: secret, part: refusing, where: /use-cases/send-a-password/ }
           - { file: secret, part: reading, where: /use-cases/send-a-password/ }
           - { file: secret, part: back, where: /use-cases/send-a-password/ }

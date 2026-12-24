@@ -9,10 +9,11 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
-4. Another drawing or other colours? Press one under the picture. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
-5. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
+4. Another drawing or other colours? Press one under the passphrase. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
+5. The picture on the page is the message, all the time. It is made again a moment after every change. While the box is empty, `Example` stands on it.
+6. Press `Copy the picture` or `Save the picture`. A phone has `Share the picture` too. You can also drag the picture into a chat, or copy it with the right button of the mouse.
 
-Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it on the same page.
+Can they not see a picture, or is it for an agent? `The encrypted text` under it is the same. They paste it on the same page.
 
 `Send the picture itself.` The web address only opens our page, and holds nothing.
 
@@ -20,20 +21,20 @@ Can they not see a picture, or is it for an agent? `The locked text` under it is
 
 Two steps.
 
-1. Send the picture.
-2. Press `Next: the passphrase`. The page shows six words, or your own. Give them another way: on a call, to a number that you already had. `Do not put the words in the chat with the picture.` Then press `I have told them`.
+1. Copy, share or save the picture, and send it.
+2. The page then shows six words, or your own. Did you drag the picture, or copy it with the right button? Then press `Next: the passphrase`. Give them another way: on a call, to a number that you already had. `Do not put the words in the chat with the picture.` Then press `I have told them`.
 
 Whoever has the picture and the words can read the secret. When you close the tab, the words are gone.
 
 The Back button of the browser goes one step back. If you go to another page in the same tab, Back brings your picture and the words back for ten minutes, if your browser kept the page. After the last button they are gone.
 
-Do you want to see what they will see? Save the picture, and press `Try it: open it as they will`.
+Do you want to see what they will see? Save the picture, press `Back to the picture`, open `A message to go with it`, and press `Try it: open it as they will`.
 
 ## Passphrase off
 
 One step.
 
-1. Send the picture. Press `Done`.
+1. Copy, share or save the picture, and send it. Press `Done`.
 
 `This picture is the secret.` Anyone who has it can read it. There are no words to give.
 

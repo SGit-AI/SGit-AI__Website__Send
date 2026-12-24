@@ -8,7 +8,7 @@
  *   artwork    { drawing, mood, address } from drawn/pick.mjs. Nothing chosen: Saturn. address: with a QR code of the address where it opens
  *
  * The words are in one place, cardWords(), for the picture and for somebody who cannot see it. The sender's own name for a contact is never on it. */
-import { drawCard } from './drawn/engine.mjs'
+import { drawCard, drawing } from './drawn/engine.mjs'
 import { DRAWINGS } from './drawn/index.mjs'
 
 /** Which page of ours opens it. The words and the QR code say the same. */
@@ -31,4 +31,7 @@ export function cardAlt(what) {
     const { title, who, how, note, until } = cardWords(what), { alt, says } = DRAWINGS[what.artwork?.drawing ?? 0]
     return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
 }
-export const drawMessage = (canvas, what) => drawCard(canvas, { bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && place(what.opens) })
+const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && place(what.opens) })
+export const drawMessage = (canvas, what) => drawCard(canvas, all(what))
+/** The same work in small pieces, see drawn/softly.mjs. */
+export const messageDrawing = (canvas, what) => drawing(canvas, all(what))

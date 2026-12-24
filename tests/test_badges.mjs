@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, ready, takePicture } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, KEY = 'send.sgit.ai.badges', LINE = '.badge-line', SECRET = 'tulip-ladder-42', FILE = 'quarterly-tulips.txt', NAME = 'Maren Tulipfield'
 const IDS = ['first-secret', 'opened-one', 'five-secrets', 'key-holder', 'for-one-person', 'contact'], crumb = agents.find(a => a.id === 'crumb')
@@ -111,7 +111,7 @@ describe('what is kept, and what is not', { concurrency: 2, skip: skip('keep') }
     test('the pages that say they keep nothing keep nothing: /secret/, a password from its use case, and a secret on /open/', async () => {
         for (const to of ['/secret/share/', '/use-cases/send-a-password/']) {
             const v = await visitor(), { page } = v, on = id => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }); await go(page, to); await on('make'); const before = await storage(page), words = await page.inputValue('#words')
-            await page.fill('#secret', SECRET); await page.click('#make-button'); await on('send'); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await page.click('#to-say'); assert.match(await page.innerText('#say'), /The words are only in this tab/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
+            await page.fill('#secret', SECRET); await ready(page); await page.click('#block-box summary'); await page.waitForFunction(() => document.querySelector('#block').value); const text = await page.inputValue('#block'); await takePicture(page); assert.match(await page.innerText('#say'), /The words are only in this tab/); await page.click('#told'); assert.match(await page.innerText('#done'), /kept nothing/)
             assert.deepEqual(await storage(page), before, to); await go(page, '/secret/'); await page.click('#have-one'); await page.fill('#pasted', text); await page.click('#paste-form button'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); assert.deepEqual(await storage(page), before)
             await openText(page, text); await page.waitForURL('**/secret/'); await on('ask'); await page.fill('#phrase', words); await page.click('#ask-button'); await on('read'); await page.waitForTimeout(200); assert.deepEqual(await storage(page), before, 'given to /open/, opened by /secret/, and the note is gone')
             assert.deepEqual(await page.evaluate(() => Object.keys(sessionStorage).filter(k => /pass-on|badge/.test(k))), []); only(v)

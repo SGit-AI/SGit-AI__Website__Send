@@ -43,7 +43,7 @@ function under(b) {
 
 export default {
     id: 'helix', name: 'Double helix', by: 'ChatGPT and Claude', under,
-    alt: 'a double helix. Its two ribbons are made of small marks in four colours, and they are the locked message',
+    alt: 'a double helix. Its two ribbons are made of small marks in four colours, and they are the encrypted message',
     says: ['The ribbons are the message. Start at the top', 'left, part by part, one ribbon, then the other.'],
     patches,
     moods: [

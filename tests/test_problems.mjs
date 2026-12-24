@@ -9,7 +9,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin } from './browser.mjs'
+import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, takePicture } from './browser.mjs'
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
@@ -78,8 +78,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await page.fill('#phrase', 'Maple, otter, lemon ridge cobalt wind'); await page.click('#ask-button'); await says(page, '#read-text', /hello/)
     })
     test('a picture: a preview that is too small, and one that was cut, on both pages', async () => {
-        const a = await visitor(), { page } = a; await go(page, '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button'); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT })
-        const whole = (await saved(page, () => page.click('#save-picture'))).body, b = await visitor(), p = b.page
+        const a = await visitor(), { page } = a; await go(page, '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); const whole = (await takePicture(page)).body, b = await visitor(), p = b.page
         const change = async (longest, keep) => picture(Buffer.from(await p.evaluate(async ([b64, longest, keep]) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), k = longest / Math.max(i.width, i.height), c = document.createElement('canvas'); c.width = Math.round(i.width * k); c.height = Math.round(i.height * k * keep); const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(i, 0, 0, i.width * k, i.height * k); return c.toDataURL('image/jpeg', .7).split(',')[1] }, [whole.toString('base64'), longest, keep]), 'base64'), 'x.jpg', 'image/jpeg')
         await go(p, '/open/'); const preview = await change(100, 1), cut = await change(1000, .7), none = 'This is not one of our pictures: we found no secret in it.', maybe = 'There may be a code in this picture, but we could not read it.'
         // What is left of a cut code differs from picture to picture: sometimes a piece is seen, sometimes nothing.
