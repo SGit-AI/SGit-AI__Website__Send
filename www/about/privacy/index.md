@@ -18,11 +18,11 @@ When you open a page, your browser sends one note; when you leave it, one more. 
 
 The notes also say when one of these four steps happened, and nothing about what was in it:
 
-- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB).
+- **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
-- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
+- **A secret was made**, or **a secret was opened**. On the home page, the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
 
 ## What is not in the notes
 

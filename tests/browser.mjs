@@ -117,3 +117,10 @@ export async function asSecret(page) {
     await page.fill('#start-text', 'x'); await page.waitForSelector('#send-form[data-stage="secret"]'); await page.fill('#secret-text', '')
 }
 export async function asFile(page) { if (await page.locator('#start-again').isVisible()) await page.click('#start-again') }
+
+/** Each step that the pages count, as [step, band], in window.__steps: count.js with its count() writing down instead of sending (the counter is off on this machine). */
+export async function countSteps(context) {
+    const real = await readFile(path.join(WWW, 'assets/obs/count.js'), 'utf8')
+    const body = real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push(band === undefined ? [step] : [step, band]); return true }')
+    await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
+}

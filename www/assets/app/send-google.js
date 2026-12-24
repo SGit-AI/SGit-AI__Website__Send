@@ -5,6 +5,7 @@ import { openUrl } from './api.js'
 import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
 import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
+import { count as tally, sizeBand } from '../obs/count.js'
 
 export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
@@ -84,7 +85,8 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
         const openUrlHere = openUrl(), whole = google.googleLink({ openUrl: openUrlHere, fileId, key }), apart = hand === 'link-only'
         const link = apart ? google.googleLink({ openUrl: openUrlHere, fileId }) : whole
         const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: `${file.name}${lockedHow(how)} (in your Google Drive)`, value: `g.${fileId}/${key}`, where: 'google-drive', fileId, link, size: file.size })
-        status(el.prog, `Saved: ${bytesLabel(size)}, locked, in your own Google Drive. We never had it.`, 'ok')
+        tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
+        status(el.prog, `Saved: ${bytesLabel(size)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
         showResult({ link, how, keyLine: apart ? key : '', title: `${file.name} is ready to hand over`, note: 'It works until you take it back. This way has no end date and no limit on downloads.' })
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
         $('#again').parentElement.before(h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'),      // behind one line, after the QR code (issue 385)

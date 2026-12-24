@@ -154,16 +154,17 @@ after(async () => { await browser?.close(); server?.closeAllConnections(); serve
 describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: !!process.env.PART && process.env.PART !== 'google' }, () => {
     for (const width of [390, 1280]) test(`from the home page, ${width} px: drop a file, Google is chosen already, sign in, the card shows who, send, and another browser opens it (#385)`, async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { viewport: { width, height: 900 } }), { page } = a, at = `home-${width}`
+        const real = await readFile(path.join(WWW, 'assets/obs/count.js'), 'utf8'); await a.context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body: real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push([step, band]); return true }') }))      // the steps, written down (#385)
         await page.goto(origin + '/'); await page.waitForLoadState('networkidle'); await look(page, `${at}-1-start`)
         await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
         assert.ok(await page.isChecked('input[name=via][value=google]'), 'no access key: Google is chosen already'); assert.ok(await page.isHidden('#token-notice'), 'no brown box for somebody new'); await look(page, `${at}-2-file`)
         assert.deepEqual(elsewhere(a).filter(o => o === g.base), [], 'Google is asked nothing before the press')
         assert.equal(await page.innerText('#go'), 'Sign in with Google and send'); assert.ok(await page.isHidden('#google-sign-in'), 'one main button')
         const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')      // one press, then it encrypts and sends by itself
-        await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 30000 }); const link = await page.$eval('#result .link a', a => a.href); assert.match(link, /#g\.[\w-]+/); await look(page, `${at}-3-link`)
+        await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 30000 }); const link = await page.$eval('#result .link a', a => a.href); assert.match(link, /#g\.[\w-]+/); const steps = await page.evaluate(() => window.__steps); assert.deepEqual(steps, [['file.sent', 'under-1mb']], 'a file through Google Drive counts as the other ways'); assert.ok(!/maren|google|tulips/i.test(JSON.stringify(steps))); await look(page, `${at}-3-link`)
         await page.click('#again'); await says(page, '#signed-name', /Maren Tulipfield/); assert.equal(await page.innerText('#google-mail'), 'maren@example.com'); assert.ok(await page.isVisible('#signed-as')); assert.ok(await page.isHidden('#sign-in'))
         assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-4-signed-in`)
-        const b = await visitor(g), [d] = await b.page.goto(link).then(() => b.page.waitForSelector('#get')).then(() => Promise.all([b.page.waitForEvent('download'), b.page.click('#get')])); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
+        const b = await visitor(g); await b.page.goto(link); await b.page.waitForSelector('#get'); const d = await openAndSave(b.page); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
     })
     test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {
