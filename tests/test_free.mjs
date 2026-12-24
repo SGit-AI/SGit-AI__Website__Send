@@ -86,7 +86,7 @@ describe('with no free key in the data', { concurrency: 2 }, () => {
     })
     test('and with an access key of their own a person sends as before', async () => {
         const v = await visitor({ site: 'off', own: api.token }), { page } = v; await toSend(page); await page.setInputFiles('#file', plan); await press(page); assert.equal(await opened(await linkOf(page), plan.buffer), plan.name)
-        assert.match(await page.innerText('#result'), /It works for 7 days\.[\s\S]*You can stop it there\./); assert.ok(v.asked.every(a => a.key === api.token)); assert.equal(posts(v, '/transfers/').length, 3)
+        assert.match(await page.textContent('#result'), /It works for 7 days\.[\s\S]*You can stop it there\./); assert.ok(v.asked.every(a => a.key === api.token)); assert.equal(posts(v, '/transfers/').length, 3)
     })
 })
 
@@ -96,7 +96,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         assert.equal(await page.innerText('#free-note'), LINE); assert.ok(await page.isHidden('#token-notice')); assert.deepEqual(v.asked, [], 'nothing is asked before a file is chosen')
         assert.ok(await page.evaluate(() => !!(document.querySelector('#free-note').compareDocumentPosition(document.querySelector('#drop')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the line stands before the choice')
         await page.setInputFiles('#file', plan); await page.waitForSelector('#go:enabled'); await assert.doesNotReject(page.waitForFunction(() => document.querySelector('#goes').textContent === 'The link works for 1 day. SG/Send keeps the locked file until it ends, and cannot read it.'))
-        await page.click('#go'); const link = await linkOf(page), text = await page.innerText('#result')
+        await page.click('#go'); const link = await linkOf(page), text = await page.textContent('#result')      // how to stop it is behind one line (#385)
         assert.match(text, /It works for 1 day\./); assert.match(text, /To stop it before it ends, you need an access key of your own/); assert.doesNotMatch(text, /You can stop it there/)
         assert.equal(v.gate.uses, 1, 'the question whether there are some left counts no use, and one file counts one'); assert.equal(v.asked.filter(a => a.what.endsWith('/access-key-check')).length, 1)
         const made = JSON.parse(posts(v, '/create')[0].body), left = made.expires_at - Date.now(); assert.ok(left > 23.9 * 3600e3 && left <= 24 * 3600e3, 'the server is told one day')
@@ -113,7 +113,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
     })
     test('an access key of their own always comes first, also when it is wrong, and also when it comes while the page is open', async () => {
         const v = await visitor({ own: api.token }), { page } = v; await toSend(page); assert.ok(await page.isHidden('#free-note')); assert.ok(await page.isHidden('#token-notice')); assert.equal(await page.inputValue('#expires'), '7'); assert.equal(await page.locator('#expires option:disabled').count(), 0)
-        await page.setInputFiles('#file', plan); await press(page); await linkOf(page); assert.ok(v.asked.length === 3 && v.asked.every(a => a.key === api.token)); assert.match(await page.innerText('#result'), /You can stop it there/); assert.equal(v.gate.uses, 0)
+        await page.setInputFiles('#file', plan); await press(page); await linkOf(page); assert.ok(v.asked.length === 3 && v.asked.every(a => a.key === api.token)); assert.match(await page.textContent('#result'), /You can stop it there/); assert.equal(v.gate.uses, 0)
         const w = await visitor({ own: 'made-up-wrong-key' }); await toSend(w.page); await w.page.setInputFiles('#file', plan); await press(w.page); await says(w.page, '#progress', /^The access key is missing or wrong\. Put the right one in Settings\. EAUTH/); assert.ok(w.asked.every(a => a.key === 'made-up-wrong-key'))
         const x = await visitor(); await toSend(x.page); await x.page.setInputFiles('#file', plan); assert.equal(await x.page.inputValue('#expires'), '1')
         const tab = await x.context.newPage(); await tab.goto(SITE + '/settings/'); await tab.waitForSelector('#endpoint option', { state: 'attached' }); await tab.fill('#token', api.token); await tab.click('#settings-form [type=submit]'); await says(tab, '#progress', /this access key works/)
@@ -147,7 +147,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         await go(page, read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li', { timeout: WAIT }); assert.ok(v.asked.length && v.asked.every(a => !a.key), 'no key went with any of it'); await nowhere(v)
     })
     test('the free key belongs to our own server: another one does not get it', async () => {
-        const v = await visitor({ server: 'https://my-server.example' }), { page } = v; await toSend(page); assert.ok(await page.isHidden('#free-note')); assert.match(await page.innerText('#token-notice'), /on another server, you need an access key of your own/); await page.setInputFiles('#file', plan); assert.ok(await page.isDisabled('#go')); await page.waitForTimeout(300); assert.deepEqual(v.asked, [])
+        const v = await visitor({ server: 'https://my-server.example' }), { page } = v; await toSend(page); assert.ok(await page.isHidden('#free-note')); assert.match(await page.innerText('#token-notice'), /on another server, you need an access key of your own/); await page.setInputFiles('#file', plan); await page.check('input[name=via][value=transfer]'); assert.ok(await page.isDisabled('#go')); await page.waitForTimeout(300); assert.deepEqual(v.asked, [])      // through Send: a key of your own (#385)
     })
     test('no connection is still no connection, and a key that is not known yet stops nobody', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await v.context.route(SERVER + '/**', r => r.abort('internetdisconnected')); await page.setInputFiles('#file', plan); await press(page); await says(page, '#progress', /^No connection to the server\. Nothing was sent\. Try again\./); assert.equal(await page.innerText('#free-note'), LINE)

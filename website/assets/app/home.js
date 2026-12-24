@@ -11,7 +11,8 @@ const sendInput = document.querySelector('#send-form #file')      // the box tha
 let sendBox = null
 const load = () => sendInput ? (sendBox ??= import('./send.js').catch(() => { sendBox = null })) : null
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
-if (!navigator.connection?.saveData) { if (window.requestIdleCallback) requestIdleCallback(load, { timeout: 4000 }); else setTimeout(load, 2500) }      // whoever saves data gets it at the first touch only
+const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
+if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
 /** The title says which journey this is, and the hero makes room for it. */
 document.addEventListener('send-stage', e => {
     const k = e.detail; document.documentElement.dataset.stage = k

@@ -874,16 +874,15 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     /** The page has looked: the same look, started later, is over too. */
     const looked = page => page.evaluate(async () => { const { glance } = await import('/assets/app/picture.js'); await glance(document.querySelector('#file').files[0] ?? new File([], 'x')); await new Promise(ok => setTimeout(ok, 100)) })
     const LINE = 'Did somebody send you this picture? Open it', silent = async (page, name, bytes = 0) => { assert.equal(await said(page), LINE, name); assert.equal(await page.locator('#picture button').count(), 0, name); assert.equal((await listed(page)).length, 1, name); assert.equal(await page.isEnabled('#go'), bytes <= 4 * 1024 * 1024 - 4096, `${name}, ${bytes} bytes: only its size may stop it`) }
-    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, is recognised beside the file, goes on to /secret/, and opens when it is given once more`, async () => {
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, is recognised beside the file, goes on to /secret/ in a note, and opens there at once (#385)`, async () => {
         const a = await visitor(), { png, words } = await makePicture(a.page, k)
         const ways = { drop: page => dropAt(page, '#drop', { data: png }), choose: page => choose(page, png), paste: page => alone(async () => { await putOnClipboard(page, png); await page.keyboard.press('Control+V'); await answered(page) }) }
         for (const [way, give] of Object.entries(ways)) {
             const v = await start(), { page } = v; await give(page); await answered(page)
-            assert.match(await said(page), /This is one of our pictures[\s\S]*once more to the page that opens it: this page does not pass it on/, way); assert.equal((await listed(page)).length, 1)
-            await page.click('#picture button'); await on(page, 'open'); assert.equal(page.url(), base)
-            assert.match(await page.innerText('#notice'), /once more: the page before this one did not keep it, and did not pass it on/)
-            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note that says once more'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
-            await choose(page, png); await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
+            assert.match(await said(page), /This is one of our pictures[\s\S]*opens on its own page/, way); assert.equal((await listed(page)).length, 1)
+            await page.click('#picture button'); await page.waitForURL(base); assert.doesNotMatch(await page.innerText('main'), /once more/)      // handed over in a note: nobody gives it twice (#385)
+            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
+            await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
         }
         const { page } = await start(); await choose(page, await change(page, png, jpeg(.6, { w: 800 })), 'chat.jpg', 'image/jpeg'); await answered(page); await page.getByRole('button', { name: 'Send it as a file' }).click(); assert.equal(await said(page), ''); assert.ok(await page.isEnabled('#go')); assert.match((await listed(page)).join(), /chat\.jpg/)
         await choose(page, await change(page, png, chat), 'screen.png'); await answered(page)          // and in a screenshot of a phone
