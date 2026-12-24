@@ -89,7 +89,7 @@
     "title": "Ask for a password or an API key without putting it in the chat",
     "description": "You need a password from somebody, or your AI agent needs an API key? They type it on our page, their browser locks it, and only the one who asked can open it. Free.",
     "h1": "Ask somebody for a password, so that only you can read it",
-    "lead": "You send a picture with your open lock. Their browser locks the password with it, for you.",
+    "lead": "You send them your open lock, a picture. Only you can open what comes back.",
     "free": "Free. No account, for you or for them.",
     "product": "ask",
     "note": "Your key is made here and stays in this browser. For the answer: the chat or e-mail service that carries the picture keeps it locked, and cannot read it.",

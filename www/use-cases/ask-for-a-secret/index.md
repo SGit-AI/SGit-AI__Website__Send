@@ -8,7 +8,7 @@
 
 # Ask somebody for a password, so that only you can read it
 
-You send a picture with your open lock. Their browser locks the password with it, for you.
+You send them your open lock, a picture. Only you can open what comes back.
 
 Free. No account, for you or for them.
 
