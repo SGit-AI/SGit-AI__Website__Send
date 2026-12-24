@@ -84,7 +84,7 @@ export async function lookAt(bytes, name, { inside = false } = {}) {
     if (text !== null) return {
         node: h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file' }, text.slice(0, SHOWN).replace(/[\ud800-\udbff]$/, '')),
         kind: /^(txt|text|)$/.test(ends(name)) ? 'Text' : `.${ends(name)} file, shown as text`, type: 'text/plain', short: text.length > SHOWN, lies: lie(name, null), close() {} }
-    if (!inside && isZip(bytes) && !IN_ZIP[ends(name)]) return { type: 'application/zip', lies: lie(name, 'a zip'), ...(await import('./zip-look.js')).zipLook(bytes, name, lookAt) }
+    if (!inside && isZip(bytes) && !IN_ZIP[ends(name)]) return { type: 'application/zip', lies: lie(name, 'a zip'), ...await (await import('./zip-look.js')).zipLook(bytes, name, lookAt) }
     const kind = kindOf(bytes, name)
     return { node: null, kind, type: 'application/octet-stream', lies: lie(name, / picture$/.test(kind) ? 'a picture' : isZip(bytes) ? 'a zip' : null), close() {} }
 }

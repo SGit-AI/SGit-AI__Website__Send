@@ -117,6 +117,8 @@ jobs:
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
           - { file: viewers, part: zip }
           - { file: viewers, part: bomb }
+          - { file: viewers, part: gallery }
+          - { file: viewers, part: looks }
           - { file: free, part: free }
           - { file: contacts, part: contacts }
           - { file: agents, part: agents }
