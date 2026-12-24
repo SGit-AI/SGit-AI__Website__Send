@@ -4,7 +4,12 @@ export { h, saveAs } from '../app/ui.js'
 export const $ = id => document.getElementById(id)
 export const show = (el, on) => { el.hidden = !on }
 /** The same words twice in a row are said twice: a screen reader hears only a change. */
-export const say = (el, text) => { el.textContent = ''; if (text) setTimeout(() => { el.textContent = text }, 30) }
+const announcements = new WeakMap()
+export const say = (el, text) => {
+    clearTimeout(announcements.get(el)); announcements.delete(el)
+    el.textContent = ''
+    if (text) announcements.set(el, setTimeout(() => { announcements.delete(el); el.textContent = text }, 30))
+}
 
 /** Copies, and says so in `status`. When the browser does not allow it, the text on the page is marked, to copy by hand. */
 export async function copy(text, status, from, done = 'Copied. It stays on your clipboard until you copy something else.') {
