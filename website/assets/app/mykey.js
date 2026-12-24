@@ -79,7 +79,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                 backup()
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
-        box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key, once. The half that locks becomes a picture that you give away. The half that opens stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
+        box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
             row(go), progress, restore('I have a backup of my key'))
     }
 

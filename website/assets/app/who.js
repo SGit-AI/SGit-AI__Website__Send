@@ -86,6 +86,7 @@ export function whoCanOpen({ send, onChange }) {
 
     /** The picture of their key: chosen, dropped, or pasted anywhere on the page. A picture of a private one is not kept, as a pasted text is not. */
     fileDrop($('#their-picture-button'), picture, lookAt)
+    setTimeout(() => { if (picture.files.length) lookAt([...picture.files]) })            // on a slow phone it can be chosen before this code is here
     document.addEventListener('paste', e => {
         const files = [...e.clipboardData?.files ?? []], file = $('input[name=what]:checked')?.value === 'file'
         if (opens() !== 'person' || !files.length || (file && !e.target.closest?.('#who-person'))) return           // a picture may be the file that is sent

@@ -49,3 +49,9 @@ test('a link to receive from before still opens, on /send/ and on the page for o
     const pair = await send.keys.makeKeyPair(), key = await send.keys.publicKeyText(pair.publicKey), print = await send.keys.fingerprint(pair.publicKey)
     for (const at of ['/send/', ONE]) { const v = await visitor(); await go(v.page, `${at}#${key}`); await says(v.page, '#their-key-says', new RegExp(print)); assert.deepEqual(v.faults, []); await v.context.close() }
 })
+test('a picture that is chosen before the code of the page is there is looked at too', async () => {
+    const a = await person(), b = await visitor(), { page } = b; let let_go; const wait = new Promise(ok => { let_go = ok })
+    await page.route('**/assets/app/send.js', async route => { await wait; await route.fallback() })
+    await page.goto(origin + ONE, { waitUntil: 'commit' }); await page.waitForSelector('#their-picture', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#their-picture', picture(a.lock.body)); let_go()
+    await page.waitForSelector('#their-print', { timeout: WAIT }); assert.deepEqual(b.faults, [])
+})

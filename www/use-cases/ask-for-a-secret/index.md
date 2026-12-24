@@ -8,7 +8,7 @@
 
 # Ask somebody for a password, so that only you can read it
 
-You send them your open lock, a picture. Only you can open what comes back.
+You send them an open lock. Only you can open the answer.
 
 Free. No account, for you or for them.
 
