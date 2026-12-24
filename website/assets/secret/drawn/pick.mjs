@@ -24,10 +24,13 @@ export function mountPicker(root, drawings = DRAWINGS, { swatches = false, addre
         const ctx = canvas.getContext('2d'), n = canvas.width; ctx.fillStyle = ground ?? (night ? colours[0] : colours[3]); ctx.fillRect(0, 0, n, n)
         ctx.fillStyle = colours[1]; ctx.fillRect(n / 2, 0, n / 2, n / 2); ctx.fillStyle = colours[2]; ctx.fillRect(n / 2, n / 2, n / 2, n / 2)
     }
-    const show = () => { drawing.all.forEach(({ canvas }, i) => drawArt(canvas, { drawing: drawings[i], mood: mood.now() })); mood.all.forEach(({ words, dots }, i) => { const m = drawings[drawing.now()].moods[i]; words.textContent = m.name; if (dots) paint(dots, m) }) }
+    /** One small picture in each frame, so that the page can answer in between. A new choice starts again, and what was not drawn yet for the old one is left out. */
+    let turn = 0
+    const oneByOne = jobs => { const mine = ++turn, next = () => { if (mine !== turn || !jobs.length) return; jobs.shift()(); requestAnimationFrame(next) }; requestAnimationFrame(next) }
+    const show = () => { const now = mood.now(); if (!alone) oneByOne(drawing.all.map(({ canvas }, i) => () => drawArt(canvas, { drawing: drawings[i], mood: now }))); mood.all.forEach(({ words, dots }, i) => { const m = drawings[drawing.now()].moods[i]; words.textContent = m.name; if (dots) paint(dots, m) }) }
     const address = el('input', { type: 'checkbox', name: 'address', autocomplete: 'off' })
     if (!alone) { const label = el('label', { className: 'with-address' }); label.append(address, ' Add a QR code with the address where it opens'); addressIn.append(label) }
-    if (alone) mood.all.forEach(({ canvas }, i) => drawArt(canvas, { drawing: drawings[0], mood: i }))
+    if (alone) oneByOne(mood.all.map(({ canvas }, i) => () => drawArt(canvas, { drawing: drawings[0], mood: i })))
     root.addEventListener('change', show); show()
     return () => ({ drawing: drawing.now(), mood: mood.now(), address: address.checked })
 }

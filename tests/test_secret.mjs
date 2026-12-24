@@ -216,7 +216,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const a = await visitor(), b = await visitor()
         for (const v of [a, b]) {
             await v.page.goto(base); await on(v.page, 'open'); if (!AWAY) assert.match(await v.page.innerText('.sealed'), /when this page is open, turn off your internet\. It still makes and opens pictures/)
-            await v.page.waitForSelector('.art-grid label', { state: 'attached' }); await v.context.setOffline(true); v.sent.length = 0
+            await v.page.waitForSelector('.art-grid label', { state: 'attached' }); await v.page.waitForFunction(() => self.jsQR); await v.context.setOffline(true); v.sent.length = 0
         }
         assert.equal(await a.context.newPage().then(p => p.goto(base).then(() => 'loads', () => 'does not load')), 'does not load', 'the network is really off'); a.sent.length = 0; a.faults.length = 0
         await a.page.click(TO_MAKE)

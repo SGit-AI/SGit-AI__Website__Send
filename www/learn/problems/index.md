@@ -96,7 +96,7 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 - "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND"
 - "This secret is past its end date"
 
-The page says it at once, and then there is no button to download. The word in capital letters at the end is for people who write programs.
+On our page for files you see it after you press "Open it". The word in capital letters at the end is for people who write programs.
 
 **Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.
 
@@ -117,7 +117,7 @@ Without the key nobody can open the file. We do not have it.
 
 ### It is for me, and this browser does not have my key {#other-key}
 
-**You see:** "This file is locked for one person, and their key is not in this browser." For a secret it says "This secret".
+**You see:** "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".
 
 **Why:** the sender locked it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
 
@@ -189,7 +189,7 @@ A long film does not fit, and there is no way around it here today.
 **A file: you can stop the link.**
 
 1. Open [Keys](/keys/) in the browser that you used.
-2. Do you want to know if somebody downloaded it? Press "Open" first, and look at "Downloads so far". Do not press the download button: it counts too.
+2. Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.
 3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
 It needs your access key in the same browser. Without it you see "Revoking needs the access key".

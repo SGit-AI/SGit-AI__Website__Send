@@ -52,7 +52,7 @@ describe('/open/', { concurrency: 2, skip: skip('open') }, () => {
     })
     test('a file for Crumb opens too, and both sides are there', async () => {
         const a = await visitor({ token: true }); await sendFile(a.page, { name: 'menu.txt', mimeType: 'text/plain', buffer: Buffer.from(TEXT) }); const link = new URL(await a.page.$eval('#result .link a', x => x.href)), v = await visitor(PHONE), { page } = v; await go(page, link.pathname + link.hash); await page.waitForSelector('#open-as', { timeout: WAIT })
-        const got = await saved(page, () => page.click('#open-as')); assert.equal(got.name, 'menu.txt'); assert.equal(String(got.body), TEXT); await says(page, '#agent-side', /menu\.txt[\s\S]*it is saved/); await says(page, '#others-side', /a locked file of/); await oneGlance(page); await look(page, 'demo-open-file'); assert.deepEqual(v.faults, [])
+        await page.click('#open-as'); await says(page, '#agent-text, #file-text', /Bread/); const got = await saved(page, () => page.click('#save-agent-file')); assert.equal(got.name, 'menu.txt'); assert.equal(String(got.body), TEXT); await says(page, '#agent-side', /menu\.txt[\s\S]*Bread/); await says(page, '#others-side', /a locked file of/); await oneGlance(page); await look(page, 'demo-open-file'); assert.deepEqual(v.faults, [])
     })
 })
 describe('the keys', { concurrency: 2, skip: skip('keys') }, () => {

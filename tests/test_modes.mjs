@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WAIT, api, origin, start, end, visitor, says, saved, go, toSend, toOpen, lockSecret } from './browser.mjs'
+import { ROOT, WAIT, api, origin, start, end, visitor, says, saved, openAndSave, go, toSend, toOpen, lockSecret } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, json = async f => JSON.parse(await readFile(path.join(ROOT, 'website/data', f), 'utf8'))
 const modes = await json('modes.json'), features = await json('features.json'), status = Object.fromEntries(features.sections.flatMap(s => s.features).filter(f => f.id).map(f => [f.id, f.status]))
@@ -53,12 +53,12 @@ describe('the way that is live, in the browser', { skip: skip('live') }, () => {
         'sent-list': async () => await listed(page) === 1,
         'other-device': async () => await listed((await visitor({ token: true })).page) > 0,
         secret: async () => { const other = await visitor(), before = api.log.length; await toSend(other.page); assert.ok((await lockSecret(other.page, 'made-up words')).length > 40); assert.ok(!other.sent.some(r => r.includes('made-up words'))); return api.log.length === before },
-        'file-link': async () => { const other = await visitor(); await go(other.page, link.replace(/^https?:\/\/[^/]+/, origin)); await other.page.waitForSelector('#get', { timeout: WAIT }); const got = await saved(other.page, () => other.page.click('#get')); return got.name === 'made-up.bin' && got.body.equals(file('', 3000).buffer) },
+        'file-link': async () => { const other = await visitor(); await go(other.page, link.replace(/^https?:\/\/[^/]+/, origin)); const got = await openAndSave(other.page); return got.name === 'made-up.bin' && got.body.equals(file('', 3000).buffer) },
         'one-person': async () => { await toSend(page); await page.setInputFiles('#file', file('a.bin', 10)); return page.isEnabled('input[name=who][value=person]') },
         largest: async () => { const big = Number(/^(\d+) MB$/.exec(said('largest').is)[1]) * 1024 * 1024, stops = async size => { const other = await visitor({ token: true }); await toSend(other.page); await other.page.setInputFiles('#file', file('big.bin', size)); await other.page.click('#go').catch(() => {}); await other.page.waitForSelector('#result:not(.hidden) .link a, #progress.error, #picked .error, #many-note:not(.hidden)', { timeout: WAIT }); return !await other.page.locator('#result .link a').count() }
             return !await stops(big - 64 * 1024) && await stops(big + 1) ? said('largest').is : 'another size' },
         end: async () => { await toSend(page); return await page.locator('#expires option').count() > 1 && await page.locator('#downloads option').count() > 1 },
-        'take-back': async () => { await listed(page); await page.locator('#keys li', { hasText: 'made-up.bin' }).locator('[data-revoke]').click(); await says(page, '#progress', /Revoked made-up\.bin/); await toOpen(page); await go(page, link.replace(/^https?:\/\/[^/]+/, origin)); await says(page, '#progress', /\w/); return await page.locator('#get').count() === 0 },
+        'take-back': async () => { await listed(page); await page.locator('#keys li', { hasText: 'made-up.bin' }).locator('[data-revoke]').click(); await says(page, '#progress', /Revoked made-up\.bin/); await toOpen(page); await go(page, link.replace(/^https?:\/\/[^/]+/, origin)); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#progress.error', { timeout: WAIT }); return await page.locator('#get').count() === 0 },
         vaults: async () => { const other = await visitor({ token: true }); await go(other.page, '/vaults/'); await other.page.waitForSelector('#create'); await other.page.fill('#new-name', 'Made up'); await other.page.click('#create'); await other.page.waitForSelector('#vault-box .link a', { timeout: WAIT }); return api.vaults().length > 0 },
     }
     test('the service and Google are live today, and every feature of the service has a trial here; those of Google are in test_google.mjs', () => { assert.deepEqual(live, ['google', 'service']); assert.deepEqual(Object.keys(tried).sort(), modes.features.map(f => f.id).sort()) })

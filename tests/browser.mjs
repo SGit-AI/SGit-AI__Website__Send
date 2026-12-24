@@ -65,6 +65,11 @@ export const picture = (buffer, name = 'picture.png', mimeType = 'image/png') =>
 export const agentFile = f => readFile(path.join(WWW, 'test-agents', f))
 /** What a press on a button saves. */
 export async function saved(page, press) { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+/** On /open/: presses, waits until the file is shown, and presses Save. Nothing may be saved before that (issue 393). */
+export async function openAndSave(page, press = () => page.click('#get', { timeout: WAIT })) {
+    let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file', { timeout: WAIT }); await page.waitForTimeout(200); page.off('download', count)
+    assert.equal(early, 0, 'nothing is saved before Save'); return saved(page, () => page.click('#save-file'))
+}
 /** The page does not scroll sideways, and the accessibility check finds nothing. */
 export async function look(page, name) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')

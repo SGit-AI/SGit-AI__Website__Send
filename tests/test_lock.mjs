@@ -100,6 +100,11 @@ async function make(v, what, how, { days, own } = {}) {
     return { link, words }
 }
 const go = async (page, link) => { await page.goto('about:blank'); await page.goto(link) }
+/** On /open/: presses, waits until the file is shown, and saves it. Nothing may be saved before (issue 393). */
+async function openAndSave(page, press = () => page.click('#get')) {
+    let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file', { timeout: WAIT }); await page.waitForTimeout(200); page.off('download', count); assert.equal(early, 0, 'nothing is saved before Save')
+    return saved(page, () => page.click('#save-file'))
+}
 /** The file as it is saved, by pressing `press`. */
 async function saved(page, press) {
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()])
@@ -149,14 +154,14 @@ describe('who can open it', { concurrency: 4 }, () => {
     test('a file, whoever has the link: as before', async () => {
         const a = await visitor({ token: true }), { link } = await make(a, 'file', 'open'), b = await visitor()
         assert.match(link, /\/open\/#[a-z0-9]{12}\/[\w-]{43}$/); assert.match(await a.page.innerText('#result'), /Whoever has this link can open it/)
-        await go(b.page, link); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
+        await go(b.page, link); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
         for (const v of [a, b]) { for (const h of [NAME, link.slice(-43)]) assert.ok(!v.sent.join().includes(h)); assert.deepEqual(v.faults, []) }
     })
     test('no new links in the form word-word-1234, and one that was made before still opens: with its link, and typed in (issue 281)', async () => {
         const a = await visitor({ token: true }), { page } = a; await toSend(page); assert.deepEqual(await page.$$eval('input[name=how]', all => all.map(x => x.value)), ['link', 'link-only'])
         const old = 'river-cloud-3847', b = await visitor(); { const { payload } = await send.lockFile({ bytes: new Uint8Array(BYTES), filename: NAME, friendlyToken: old }); await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: BYTES.length, friendlyToken: old, maxDownloads: 0 }) }
-        await go(b.page, `${origin}/open/#${old}`); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
-        await go(b.page, `${origin}/open/`); await b.page.fill('#manual', old); await b.page.click('#manual-form [type=submit]'); await b.page.waitForSelector('#get', { timeout: WAIT }); await saved(b.page, () => b.page.click('#get'))
+        await go(b.page, `${origin}/open/#${old}`); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
+        await go(b.page, `${origin}/open/`); await b.page.fill('#manual', old); await b.page.click('#manual-form [type=submit]'); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
         for (const p of ['/', '/send/', '/for/ai-agents/']) { await page.goto(origin + p); assert.doesNotMatch(await page.evaluate(() => document.body.textContent + document.querySelector('meta[name=description]').content), /river-cloud|on the phone|words (that )?you can say|words to say/, p) }
     })
     test('a file, with a passphrase: opens in another browser, a wrong one is asked for again and uses up no download', async () => {
@@ -169,21 +174,21 @@ describe('who can open it', { concurrency: 4 }, () => {
         await page.click('#unlock button'); assert.match(await page.innerText('#unlock-says'), /Type the passphrase/)
         await page.fill('#unlock-phrase', 'maple otter'); await page.click('#unlock button'); await page.waitForFunction(() => /did not open/.test(document.querySelector('#unlock-says').textContent), null, { timeout: WAIT })
         assert.ok(!api.log.some(l => l.includes(`/download/${id}`)), 'nothing was downloaded')
-        await page.fill('#unlock-phrase', ` ${words[0].toUpperCase()}${words.slice(1).replace(' ', ',  ')} `); await saved(page, () => page.click('#unlock button'))
+        await page.fill('#unlock-phrase', ` ${words[0].toUpperCase()}${words.slice(1).replace(' ', ',  ')} `); await openAndSave(page, () => page.click('#unlock button'))
         await quiet(b, null, NAME, words, words.split(' ').slice(0, 3).join(' '))
     })
     test('a file, for one person: opens where the key is, and nowhere else until the backup is brought back', async () => {
         const a = await visitor({ token: true }), { link } = await make(a, 'file', mine.link)
         assert.match(await a.page.innerText('#result'), new RegExp(`Only the owner of the key ${mine.print} can open it`)); assert.ok(await a.page.isVisible('#result .qr--large svg'))
         await quiet(a, link); await onlySender(a, link, `for the key ${mine.print}`, { privateKey: mine.privateKey })
-        const p = await owner.context.newPage(); await go(p, link); await p.waitForSelector('#get-row:not(.hidden)', { timeout: WAIT }); await saved(p, () => p.click('#get')); await p.close()
+        const p = await owner.context.newPage(); await go(p, link); await p.waitForSelector('#get-row:not(.hidden)', { timeout: WAIT }); await openAndSave(p); await p.close()
         const b = await visitor(), { page } = b
         await go(page, link); await page.waitForSelector('#no-key', { timeout: WAIT }); assert.match(await page.innerText('#no-key'), new RegExp(`not in this browser[\\s\\S]*${mine.print}`)); assert.ok(!await page.isVisible('#get'))
         await restore(page, Buffer.from('hello'), 'x'); assert.match(await says(page, '#backup-says'), /not a backup/)
         await restore(page, mine.backup, 'six other words'); await page.waitForFunction(() => /did not open/.test(document.querySelector('#backup-says').textContent), null, { timeout: WAIT })
         await restore(page, mine.backup.subarray(0, 2000), mine.words); await page.waitForFunction(() => /damaged/.test(document.querySelector('#backup-says').textContent), null, { timeout: WAIT })
         await restore(page, other.backup, PHRASE); await page.waitForFunction(() => /another key/.test(document.querySelector('#backup-says').textContent), null, { timeout: WAIT })
-        await saved(page, () => restore(page, mine.backup, mine.words))
+        await openAndSave(page, () => restore(page, mine.backup, mine.words))
         await quiet(b, null, NAME, mine.words, mine.short.slice(8, 200))
         await go(page, link); await page.waitForSelector('#get-row:not(.hidden)', { timeout: WAIT })                    // and now the key is in this browser too
     })

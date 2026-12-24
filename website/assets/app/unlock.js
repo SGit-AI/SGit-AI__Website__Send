@@ -63,7 +63,7 @@ function withPassphrase({ send, box, noun, open }) {
             }
         }
         box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
-            h('p', {}, `This ${noun} is locked with a passphrase. The person who sent it has the words.`),
+            h('p', {}, `This ${noun} is encrypted with a passphrase. The person who sent it has the words.`),
             h('label', { for: 'unlock-phrase' }, 'Passphrase'), field, out,
             h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'The words stay in this browser.'))))
         field.focus({ preventScroll: true })
@@ -77,7 +77,7 @@ async function withKey({ send, box, sealed, noun, open, to }) {
         const place = h('div', { class: 'restore' }), agent = testAgent(to)          // a test agent has no backup to bring back
         box.replaceChildren(
             h('div', { class: 'sg-warn', id: 'no-key' },
-                h('p', {}, h('strong', {}, `This ${noun} is locked for one person, and their key is not in this browser.`)),
+                h('p', {}, h('strong', {}, `This ${noun} is encrypted for one person, and their key is not in this browser.`)),
                 h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.', agent && ` That is the key of ${agent}, a test agent.`),
                 !agent && [h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open it there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),

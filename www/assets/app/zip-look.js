@@ -1,0 +1,83 @@
+/* zip-look.js: a zip that somebody sent, as a list on the page (issue 399). It loads only when such a file is there. zip.js reads the list and unpacks
+ * one file at a time, after the press and not before. The file is then shown as if it had come alone, by the same lookAt: known by its first
+ * bytes, and nothing in it runs. A zip in a zip is only a file with Save. When half of the files or more are pictures, they come first: gallery.js. */
+import { h, bytesLabel, button } from './ui.js'
+import { readZip, unpack, MOST_UNPACKED } from './zip.js'
+import { notesOf, ends } from './file-look.js'
+import { larger, saveRow } from './open-file.js'
+
+const OPEN_ALL = 40                                            // with more files than this, only the first folder is unfolded
+const NO_LIST = { damaged: 'damaged', large: 'too large to open here', parts: 'only one part of it' }
+const STUCK = {
+    encrypted: ['encrypted', 'It is encrypted with a password of its own, and this page does not open that.'],
+    method: ['cannot be opened here', 'It is packed in a way that this page does not open.'],
+    large: ['too large to open here', `It is larger than ${MOST_UNPACKED / 1024 / 1024} MB, and this page does not unpack more than that.`],
+    damaged: ['damaged', 'It is damaged, or the zip does not tell the truth about it. So we do not show it.'],
+    browser: ['cannot be opened here', 'Your browser could not open it.'] }
+const PICTURE = /^(png|jpe?g|webp|gif)$/, SWIPE = 50             // a file that may be a picture, and how far a finger has to go
+const inOrder = new Intl.Collator('en', { numeric: true }).compare
+const files = n => `${n.toLocaleString('en-GB')} ${n === 1 ? 'file' : 'files'}`
+
+/** The same as lookAt gives, for a whole zip: { node, kind, all, close }. all: true, because Save gives everything. */
+export async function zipLook(bytes, name, lookAt) {
+    let zip; try { zip = readZip(bytes) } catch (e) { if (e.name !== 'ZipError') throw e; return { node: null, kind: `ZIP file, ${NO_LIST[e.code] ?? 'damaged'}`, close() {} } }
+    const all = zip.files.map(f => ({ ...f, folder: f.path.slice(0, -f.name.length - 1) })).sort((a, b) => inOrder(a.folder, b.folder) || inOrder(a.name, b.name))
+    const count = all.length + zip.more, kind = count ? `ZIP file with ${files(count)}` : 'ZIP file with nothing in it', pictures = all.filter(f => !f.stuck && PICTURE.test(ends(f.name)))
+    if (!count) return { node: null, kind, all: true, empty: true, close() {} }
+
+    let turn = 0, shown = null, from = null, small = null, at = -1        // turn: a slow file says nothing any more when another one was asked for. from: the button that opened this one. at: which picture, or -1 when it came from the list
+    const says = h('p', { class: 'progress', id: 'zip-says', role: 'status' }), say = (text, bad) => { says.textContent = text; says.className = `progress${bad ? ' error' : ''}` }
+    const title = h('h2', { id: 'zip-name', tabindex: '-1' }), stage = h('div', { id: 'zip-stage' }), back = button('Back', goBack, 'secondary', { id: 'zip-back' })
+    const place = h('span', { id: 'zip-place', role: 'status' }), around = h('span', { class: 'zip-around' }, button('‹', () => step(-1), 'secondary', { id: 'zip-before', 'aria-label': 'Previous picture' }), place, button('›', () => step(1), 'secondary', { id: 'zip-next', 'aria-label': 'Next picture' }))
+    const one = h('div', { id: 'zip-one', hidden: true }, h('p', { class: 'row-actions' }, back, around), title, stage)
+    const list = h('div', { id: 'zip-files' }, listOf(all, show), zip.more > 0 && h('p', { class: 'muted' }, `And ${zip.more.toLocaleString('en-GB')} more. Save all to see them.`)), grid = h('div', { id: 'zip-pictures', hidden: true })
+    const other = button('', () => see(grid.hidden), 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, pictures.length > 0 && h('p', { class: 'row-actions' }, other), grid, list,
+        zip.helpers > 0 && h('p', { class: 'muted', id: 'zip-helpers' }, `${files(zip.helpers)} that a program added by itself ${zip.helpers === 1 ? 'is' : 'are'} not shown. Save all has ${zip.helpers === 1 ? 'it' : 'them'}.`))
+    const node = h('div', { class: 'zip', id: 'zip' }, both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
+
+    /** The pictures, or the list. Unpacks nothing by itself: the gallery asks for what is near the screen. */
+    async function see(large) {
+        if (large && !small) try { const { gallery } = await import('./gallery.js'); small ??= gallery(pictures, (f, most) => unpack(bytes, f, most), show); grid.replaceChildren(small.node) } catch { return say('The pictures did not load. Try again.', true) }
+        grid.hidden = !large; list.hidden = large; other.textContent = large ? (count > pictures.length ? `See all ${files(count)}` : 'See the list') : 'See the pictures'
+    }
+    async function show(file, opener) {
+        const mine = ++turn, first = one.hidden, slow = setTimeout(() => { if (mine === turn) say(`Opening ${file.name}…`) }, 400)
+        let data, look, why
+        try { data = await unpack(bytes, file); if (mine === turn) look = await lookAt(data, file.name, { inside: true }) } catch (e) { why = STUCK[e.name === 'ZipError' ? e.code : 'browser'] }
+        clearTimeout(slow)
+        if (mine !== turn) return look?.close()
+        const lost = !first && stage.contains(document.activeElement)
+        put(); shown = look ?? null; from = opener; at = small?.buttons.indexOf(opener) ?? -1; title.textContent = file.path; say('')
+        back.setAttribute('aria-label', at < 0 ? 'Back to the list' : 'Back to the pictures'); around.hidden = at < 0 || pictures.length < 2
+        place.replaceChildren(...at < 0 ? [] : [h('span', { class: 'o-hide' }, `${file.name}, picture `), `${at + 1} of ${pictures.length}`])
+        const { near, after } = look ? notesOf(look, 'zip-lies') : {}
+        stage.append(...(look ? [look.node?.tagName === 'IMG' ? larger(look.node) : look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
+            : [h('p', { class: 'sg-warn', id: 'zip-why' }, `${why[1]} Go back and save all, and open the zip on your device.`)]).filter(Boolean))
+        both.hidden = true; one.hidden = false
+        if (first || lost) title.focus({ preventScroll: true })
+        if (first) one.scrollIntoView({ block: 'nearest' })
+    }
+    /** The next picture, or the one before. After the last comes the first. A fast second press counts from the one that was asked for, and not from the one that still stands there. */
+    let asked = -1, wanted = 0
+    function step(by) { if (at < 0 || pictures.length < 2) return; wanted = ((turn === asked ? wanted : at) + by + pictures.length) % pictures.length; show(pictures[wanted], small.buttons[wanted]); asked = turn }
+    function goBack() { if (one.hidden) return; turn++; put(); say(''); at = -1; one.hidden = true; both.hidden = false; from?.focus() }
+    const keys = e => {
+        if (one.hidden || !one.isConnected || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target === document.body || one.contains(e.target))) return
+        if (e.key === 'Escape') goBack(); else if (/^Arrow(Left|Right)$/.test(e.key) && at >= 0 && !e.target.closest('audio, video, pre')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1) }
+    }
+    document.addEventListener('keydown', keys)
+    let finger = null                                          // one finger, over a picture that is not made larger with two
+    stage.addEventListener('touchstart', e => { const t = e.touches; finger = t.length === 1 && at >= 0 && (visualViewport?.scale ?? 1) < 1.05 && e.target.closest('.file-picture') ? [t[0].clientX, t[0].clientY] : null }, { passive: true })
+    stage.addEventListener('touchend', e => { if (!finger || stage.querySelector('.file-larger--wide[aria-pressed=true]')) return;     // a larger one is moved with the finger
+        const [x, y] = finger, t = e.changedTouches[0], dx = t.clientX - x; finger = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) step(dx > 0 ? -1 : 1) })
+
+    await see(pictures.length > 0 && pictures.length * 2 >= count)
+    return { node, kind, all: true, close() { turn++; put(); small?.close(); document.removeEventListener('keydown', keys) } }
+}
+
+/** The files, below the folder that they are in. A folder is folded when there are many files. */
+function listOf(all, show) {
+    const folders = new Map(); for (const f of all) { folders.has(f.folder) || folders.set(f.folder, []); folders.get(f.folder).push(f) }
+    const rows = list => h('ul', { class: 'zip-files' }, list.map(f => { const b = h('button', { type: 'button', onclick: () => show(f, b) }, h('span', { class: 'zip-end', 'aria-hidden': 'true' }, ends(f.name).slice(0, 4) || '?'), h('strong', {}, f.name), h('span', { class: 'muted' }, f.stuck ? STUCK[f.stuck][0] : bytesLabel(f.size))); return h('li', {}, b) }))
+    return [...folders].map(([folder, list], i) => folder ? h('details', { open: !i || all.length <= OPEN_ALL }, h('summary', {}, h('strong', {}, folder.replaceAll('/', ' / ')), ' ', h('span', { class: 'muted' }, files(list.length))), rows(list)) : rows(list))
+}

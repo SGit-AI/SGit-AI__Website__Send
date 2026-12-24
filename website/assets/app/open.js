@@ -1,30 +1,56 @@
-/* open.js: open whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
- * a file in the sender's own Google Drive (open-google.js), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
+/* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text
+ * (issues 387 and 393; the look is by cl-2.send.conductor). It opens whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
+ * a file in the sender's own Google Drive (open-google.js; open-file.js has the card of every file), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
  * passphrase or with the private key of this person. A secret is taken here too: from a picture, from a block of text, or from an old link, which nobody
  * can make any more (issue 299). An access key in a picture is asked about by access-take.js (issue 343). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
  * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
-import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
+import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
-import { bothSides, onlyLocked, lockedFile, agentFile } from './as-agent.js'
+import { bothSides, onlyLocked } from './as-agent.js'
 import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
+import { openFile } from './open-file.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
-const send = await loadApi()
+const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
+const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
 const cfg = settings(send)
-const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form: $('#manual-form') }
+const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form }
+/** What the page is about when it is in the address: one card and nothing beside it. For everything else, the box for a new one stays. */
+const LINKS = ['transfer', 'friendly', 'read-key', 'vault-key']
+/** The two forms of the page: about one link, or for whatever somebody has. */
+const about1 = on => document.documentElement.classList.toggle('o-link', on)
+/** The title and the sentence of the card. Gives the title. */
+const head = (title, words) => { $('#link-title').textContent = title; $('#link-words').textContent = words; $('#link-words').hidden = !words; return $('#link-title') }
+
+/** The picture that was given stands large in the box while it is read and opened. It is drawn here, and goes with the next one. */
+const chosen = $('#open-picture')                          // its label is the button, so it opens with no script
+const given = $('#given'), another = $('#another'); let drawn = 0
+another.addEventListener('click', () => { round++; forget(); showGiven(); newBadges(); el.box.replaceChildren(); status(el.prog, ''); history.replaceState(null, '', location.pathname); chosen.focus() })
+async function showGiven(file) {
+    const mine = ++drawn; given.hidden = another.hidden = true; given.width = given.height = 0; el.form.classList.remove('o-has')
+    if (!file) return
+    const picture = await createImageBitmap(file).catch(() => null)
+    if (!picture || mine !== drawn) return picture?.close()
+    const k = Math.min(1, 900 / picture.width); given.width = Math.round(picture.width * k); given.height = Math.round(picture.height * k)
+    given.getContext('2d').drawImage(picture, 0, 0, given.width, given.height); picture.close(); given.hidden = another.hidden = false; el.form.classList.add('o-has')
+}
 const newBadges = quietLine(el.box)
 /** A badge for a file that somebody sent. What this browser sent itself does not count. Never for a secret: there this page says that it keeps nothing. */
 const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(own)) newBadges(earn('opened-one')) }
+/** What a person means: a link from a chat often has a full stop or a bracket at its end, or words around it. No link of ours ends in such a sign, but for "g.", a link to Google with nothing after it. */
+const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].replace(/(?:%[0-9a-f]{2}|[^\w-])+$/i, ''); return link === '#g' ? '#g.' : link }
 let round = 0                                              // a slow answer for an earlier link says nothing any more
-let forget = () => {}                                      // takes an opened secret out of the page and out of memory
+let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
+let pressed = false                                        // the next link was pasted here, and the person pressed Open
+let before = { pressed: early.dataset.pressed === 'yes', focus: early.contains(document.activeElement) }; early.remove()          // for the link that the page came with, and for no other one
 addEventListener('pagehide', () => forget())
 /** What one link may say on the page: nothing, once another one was opened after it. */
 const voice = current => ({ say: (text, kind) => { if (current()) status(el.prog, text, kind) }, fail: err => { if (current()) failed(el.prog, err) } })
@@ -33,11 +59,11 @@ const missing = text => { $('#manual-says').textContent = text; if (text) { el.m
 el.manual.addEventListener('input', () => missing(''))
 el.form.addEventListener('submit', e => {
     e.preventDefault()
-    const typed = el.manual.value.trim(), part = typed.replace(/^.*#/, ''), sealed = lockedText(typed)
+    const typed = el.manual.value.trim(), part = typed.includes('#') ? tidy(typed).slice(1) : typed, sealed = lockedText(typed)
     if (sealed) return give(sealed)
-    if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link or locked text first.')       // and an answer that is open already stays
+    if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link or encrypted text first.')       // and an answer that is open already stays
     if (!typed.includes('#') && /^(https?:|send\.sg)/i.test(typed)) return missing('This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.')
-    const before = location.hash; location.hash = '#' + part
+    pressed = true; const before = location.hash; location.hash = '#' + part
     if (location.hash === before) run()                    // the same link again. Any other one is a hashchange, and that runs it
 })
 window.addEventListener('hashchange', () => run())
@@ -56,11 +82,10 @@ function lockedText(text) {
 function give(sealed) { el.manual.value = ''; history.replaceState(null, '', location.pathname); run(sealed) }
 
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
-const chosen = $('#open-picture')
-$('#choose-picture').addEventListener('click', () => chosen.click())
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
 chosen.addEventListener('change', fromInput)
-document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) e.preventDefault() })
+document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) { e.preventDefault(); document.body.classList.add('o-dropping') } })
+for (const over of ['dragleave', 'drop']) document.addEventListener(over, () => document.body.classList.remove('o-dropping'))
 document.addEventListener('drop', e => { if (e.dataTransfer?.files.length && !e.target.closest('input[type=file]')) { e.preventDefault(); picture([...e.dataTransfer.files]) } })
 document.addEventListener('paste', e => {
     const files = [...e.clipboardData?.files ?? []], sealed = files.length || e.target.closest?.('input, textarea') ? null : lockedText(e.clipboardData?.getData('text/plain') ?? '')
@@ -68,17 +93,19 @@ document.addEventListener('paste', e => {
 })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
+else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
+delete form.dataset.pressed
 
 async function picture(files) {
     const mine = ++round, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
-    missing(''); forget()
+    missing(''); forget(); about1(false); showGiven()
     el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
-    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and locked text.')
-    status(el.prog, 'Reading the picture, in this browser…')
+    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and encrypted text.')
+    status(el.prog, 'Reading the picture, in this browser…'); showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     let found
-    try { found = await inPicture(files[0]) } catch (e) { return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { if (mine === round) showGiven(); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return
     status(el.prog, '')
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
@@ -88,13 +115,18 @@ async function picture(files) {
 
 /** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. */
 async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text') {
-    const mine = ++round, current = () => mine === round, { fail } = voice(current)
-    const parsed = send.link.parseFragment(from)
-    missing(''); forget()
+    const mine = ++round, current = () => mine === round, { fail } = voice(current), now = pressed || before.pressed, was = before
+    if (noun === 'link') from = tidy(from)
+    const parsed = send.link.parseFragment(from), google = parseGoogleLink(from)          // the API does not know a link to Google
+    pressed = false; before = {}; missing(''); forget()
+    if (noun !== 'picture') showGiven()
+    about1(!!google || LINKS.includes(parsed.kind) || (parsed.kind === 'secret' && noun === 'link'))
+    el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const google = parseGoogleLink(from)          // the API does not know this kind
-    if (google) return openGoogle({ send, el, link: google, current, unlocked: () => openedFile(e => e.fileId === google.fileId, current) }).catch(fail)
+    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed, focus: was.focus }
+    if (google) return openGoogle({ ...card, pressed: false, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
+        broken: () => about1(false), opened: () => { tally('share.opened', 'file'); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
@@ -104,9 +136,16 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     }
     if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) el.box.replaceChildren(); fail(err) })
     try {
-        if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, current)
-        else await vault(parsed, current)
-    } catch (err) { fail(err) }
+        if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, card)
+        else if (now) { head('Somebody sent you files', ''); await vault(parsed, current) }
+        else {
+            head('Somebody sent you files', 'They are encrypted. They open in your browser.')
+            const press = button('Open it', () => { press.disabled = true; vault(parsed, current).catch(err => { fail(err); press.disabled = false }) }, '', { id: 'get' })
+            el.box.replaceChildren(row(press)); if (was.focus) press.focus()
+        }
+    } catch (err) { cannot(err) }
+    /** The link itself is damaged, so there is nothing to press: the box for a new one comes back. */
+    function cannot(err) { if (current() && err.code === 'EDAMAGED') { about1(false); el.box.replaceChildren() } fail(err) }
 }
 
 /** A secret: hidden until it is asked for, and nothing of it is kept. One that needs no key goes on to the page that can talk to nobody. */
@@ -117,7 +156,8 @@ async function secret(sealed, noun, current) {
         status(el.prog, 'It opens on our page for secrets, which can talk to nobody. Going there…')
         location.href = '/secret/'; return
     }
-    if (!ended) el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, person ? 'It is locked for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
+    head('Somebody sent you a secret', '')
+    if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
     const { got, as } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
@@ -126,7 +166,7 @@ async function secret(sealed, noun, current) {
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     let open = false
     const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
-    forget = () => { forget = () => {}; text = ''; shown.textContent = ''; el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
+    forget = () => { forget = () => {}; text = ''; shown.textContent = ''; showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
     show(!!as)                                              // what a test agent gets is no secret, and somebody is showing how it works
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
     el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.']),
@@ -141,61 +181,40 @@ function over(info) {
     return ended || info.status === 'exhausted' || (info.max_downloads > 0 && info.download_count >= info.max_downloads) ? 'EGONE' : null
 }
 
-async function transfer(parsed, current) {
-    const { say, fail } = voice(current), progress = step => say(step === 'download' ? 'Downloading ciphertext…' : 'Decrypting in this browser…')
-    const api = new send.SendTransfers({ endpoint: cfg.endpoint })
-    const id = parsed.kind === 'friendly' ? await send.friendly.deriveTransferId(parsed.token) : parsed.transferId
-    status(el.prog, 'Asking the server what it has (not the name, it does not know it)…')
-    const info = await api.info(id)
-    if (!current()) return
-    status(el.prog, '')
-    const locked = !!parsed.sealedKey, needsKey = parsed.kind === 'transfer' && !parsed.key && !locked
-    let key = parsed.key, agent = null                     // the test agent whose key opened it, for a demo
-    const field = h('input', { id: 'key', type: 'text', class: 'mono', placeholder: '43 characters', autocomplete: 'off' }), place = h('div', { id: 'unlock' }), done = h('div', { id: 'got' })
-    const get = button('Download and decrypt', fetchIt, '', { id: 'get' }), fact = (name, value, more) => [h('dt', {}, name), h('dd', more, value)]
-    const getRow = h('p', { class: 'row-actions' + (locked ? ' hidden' : ''), id: 'get-row' }, get, ' ', h('span', { class: 'muted' }, 'Counts as one download. Decryption happens here; the server never sees the key.'))
-    const who = h('p', { class: 'muted' }, 'We cannot say who sent this. Open a file only when you know who sent it.'), ended = over(info)
-    const offer = ended ? [] : [...(needsKey ? [h('label', { for: 'key' }, 'The key, which travelled separately'), field] : []), place, getRow, who, done]
-    el.box.replaceChildren(h('h2', {}, `An encrypted ${parsed.kind === 'friendly' ? 'file behind a friendly token' : 'file'}`),
-        h('dl', { class: 'kv' }, fact('Transfer', id, { class: 'mono' }),
-            fact('Ciphertext', bytesLabel(info.encrypted_size || info.file_size_bytes || 0) + (info.file_size_bytes ? ` (plaintext ${bytesLabel(info.file_size_bytes)})` : '')),
-            fact('Downloads so far', `${info.download_count ?? '?'}${info.max_downloads ? ` of ${info.max_downloads}` : ''}`),
-            fact('Server', new URL(cfg.endpoint).host)),
-        ...offer)
-    if (ended) return fail({ code: ended })
-    async function fetchIt() {
-        get.disabled = true
-        try {
-            const keyString = needsKey ? field.value.trim() : key
-            const got = await api.receive(parsed.kind === 'friendly' ? { friendlyToken: parsed.token, onProgress: progress } : { transferId: id, keyString, onProgress: progress })
-            const name = got.filename || `${id}.bin`, save = () => saveAs(got.bytes, name)
-            tally('share.opened', 'file')
-            say(`Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
-            save()
-            if (agent) done.replaceChildren(bothSides(agent, agentFile(name, got.bytes, h('p', {}, 'It is open, and it is saved.'), true), lockedFile(info.encrypted_size), 'file'))
-            else done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
-            openedFile(e => e.transferId === id, current)
-        } catch (err) { fail(err); get.disabled = false }
-    }
-    if (locked) {
-        // The key is opened before the file is asked for, so that a wrong passphrase does not use up a download.
-        const { keyString, asked, as } = await unlockKeyPart({ send, box: place, keyPart: parsed.sealedKey })
-        if (!current()) return
-        key = keyString; agent = as
-        getRow.classList.remove('hidden')
-        if (asked) await fetchIt()
-        if (agent && done.children.length) { getRow.classList.add('hidden'); done.scrollIntoView({ block: 'nearest' }) }
-        else if (!asked) place.replaceChildren(h('p', { class: 'sg-note' }, 'This file is locked for one person, and the key is in this browser.'))
-    }
+/** A file on our server. The server is asked first if the link still opens something: what it says costs no download. */
+async function transfer(parsed, card) {
+    const { say } = voice(card.current), api = new send.SendTransfers({ endpoint: cfg.endpoint }), friendly = parsed.kind === 'friendly' ? { friendlyToken: parsed.token } : null
+    const id = friendly ? await send.friendly.deriveTransferId(parsed.token) : parsed.transferId
+    // Who sent it can ask how often it was opened, and that counts as nothing. Nobody else is offered this.
+    const often = button('Was it opened?', async () => {
+        try { const i = await api.info(id), ended = over(i); if (ended === 'ENOTFOUND') throw { code: ended }; say(`Downloads so far: ${i.download_count ?? '?'}${i.max_downloads ? ` of ${i.max_downloads}` : ''}.`) } catch (e) { voice(card.current).fail(e) }
+    }, 'secondary', { id: 'how-often' })
+    let locked = null, last = false                        // fetched once, also when the first key was wrong: a link may open only one time
+    return openFile({
+        ...card, keyPart: parsed.sealedKey || parsed.key, bare: !!friendly, more: cfg.ring.list().some(e => e.transferId === id) && often, fallback: `${id}.bin`,
+        noKey: () => failed(el.prog, { code: 'EKEY' }), gone: e => ['EGONE', 'ENOTFOUND'].includes(e.code),
+        async get(key) {
+            if (!friendly && !/^[\w-]{43}$/.test(key)) throw { code: 'EKEY' }        // before it costs a download
+            let got
+            say('Getting it…')
+            if (!locked) {
+                const info = await api.info(id), ended = over(info)
+                if (ended) throw { code: ended }
+                last = info.max_downloads > 0 && (info.download_count ?? 0) + 1 >= info.max_downloads
+                if (friendly) { got = await api.receive(friendly); got.size = info.encrypted_size } else locked = await api.download(id).catch(e => { throw last && noAnswer(e) ? Object.assign(new Error('The connection broke. This link opens only once, so it may be used up now. Try again, and if it has ended, ask the sender to send it once more.'), { code: 'ESERVER' }) : e })
+            }
+            say('Opening it in this browser…')
+            return { ...got ?? { ...await send.openFile(locked, key), size: locked.length }, last }
+        },
+        opened: () => { tally('share.opened', 'file'); openedFile(e => e.transferId === id, card.current) } })
 }
 
 async function vault(parsed, current) {
     const { say, fail } = voice(current)
-    say('Loading the vault library and deriving keys (about a second)…')
+    say('Getting the list…')
     await send.vault.ready()
     const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
     const v = parsed.kind === 'read-key' ? await send.vault.openReadOnly(sg, parsed.credential) : await send.vault.openVault(sg, parsed.credential)
-    say('Listing files…')
     const files = await send.vault.listAll(v)
     tally('share.opened', 'vault')
     if (!current()) return
@@ -211,10 +230,13 @@ async function vault(parsed, current) {
         try { saveAs(new Uint8Array(await send.vault.readFile(v, f.folder, f.name)), f.name); openedFile(e => e.vaultId === v.vaultId, current) } catch (err) { fail(err) }
         b.disabled = false
     }); return b }
+    const title = head('Somebody sent you files', '')
     el.box.replaceChildren(
         h('h2', {}, v.name || 'A vault', ' ', h('span', { class: `sg-status ${v.writable ? 'sg-status-proposed' : 'sg-status-shipped'}` }, v.writable ? 'vault key: read and write' : 'read key: read only')),
         h('dl', { class: 'kv' }, h('dt', {}, 'Vault'), h('dd', { class: 'mono' }, v.vaultId), h('dt', {}, 'Files'), h('dd', {}, files.length), h('dt', {}, 'Clone it'), h('dd', { class: 'mono' }, `sgit clone ${parsed.credential}`)),
         v.writable ? h('p', { class: 'sg-danger' }, 'This link carries a ', h('strong', {}, 'vault key'), ', which can change the vault. If it reached you by a channel others can read, the owner should rotate it. Share the read key instead.') : '',
         h('ul', { class: 'list', id: 'files' }, files.length ? files.map(f => h('li', {}, h('span', { class: 'mono' }, f.path), ' ', muted(bytesLabel(f.size || 0)), ' ', take(f))) : h('li', { class: 'muted' }, 'No files yet.')),
         row(already ? muted('Already in your keys.') : keep, h('a', { class: 'btn secondary', href: '/vaults/' }, 'Open in Vaults')))
+    status(el.prog, `They are open: ${files.length === 1 ? 'one file' : `${files.length} files`}.`, 'ok')
+    title.focus({ preventScroll: true })
 }

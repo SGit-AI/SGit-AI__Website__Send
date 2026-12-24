@@ -127,7 +127,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
         const dated = /^(articles\/|versions\/|about\/(corrections|brief)\/)/, said = []        // what was written on its day stays as it was
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !dated.test(f))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/x-sgraph-access-token|SGRAPH_ACCESS_TOKEN/g, ''); assert.doesNotMatch(t, /access[ -]tokens?/i, f); if (/still calls? it a token/.test(t)) said.push(f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !dated.test(f))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<script[^>]*>[^]*?<\/script>/g, '').replace(/x-sgraph-access-token|SGRAPH_ACCESS_TOKEN/g, ''); assert.doesNotMatch(t, /access[ -]tokens?/i, f); if (/still calls? it a token/.test(t)) said.push(f) }
         assert.deepEqual(said.sort(), ['use/index.html', 'use/index.md'])
         for (const f of ['index.html', 'send/index.html', 'settings/index.html']) for (const [, href, words] of (await readFile(path.join(WWW, f), 'utf8')).matchAll(/<a [^>]*href="(\/use\/pricing\/[^"]*)"[^>]*>(.*?)<\/a>/g)) if (/how to get|request a key/i.test(words)) assert.equal(href, '/use/pricing/#get-a-key', f)
     })

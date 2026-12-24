@@ -55,7 +55,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Who found what](/learn/security/found/index.md): The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
-- [Open a link or a picture](/open/index.md): Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
+- [Open an encrypted file, link or picture](/open/index.md): Open a picture with a secret in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open a picture you got](/secret/index.md): Open a picture with a secret in it, or send one. It is opened and sealed in your browser, and the address of the page carries nothing.
 - [What next, after a secret](/secret/done/index.md): What to do after you shared or opened a secret on send.sgit.ai, and the one thing this page counts.
@@ -3842,7 +3842,7 @@ If nobody has the words any more, nothing can be done. The page does not keep th
 - "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND"
 - "This secret is past its end date"
 
-The page says it at once, and then there is no button to download. The word in capital letters at the end is for people who write programs.
+On our page for files you see it after you press "Open it". The word in capital letters at the end is for people who write programs.
 
 **Why:** the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.
 
@@ -3863,7 +3863,7 @@ Without the key nobody can open the file. We do not have it.
 
 ### It is for me, and this browser does not have my key {#other-key}
 
-**You see:** "This file is locked for one person, and their key is not in this browser." For a secret it says "This secret".
+**You see:** "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".
 
 **Why:** the sender locked it for one key. A key lives in the browser where it was made. This is another browser, another device, or a browser that was cleared.
 
@@ -3935,7 +3935,7 @@ A long film does not fit, and there is no way around it here today.
 **A file: you can stop the link.**
 
 1. Open [Keys](/keys/) in the browser that you used.
-2. Do you want to know if somebody downloaded it? Press "Open" first, and look at "Downloads so far". Do not press the download button: it counts too.
+2. Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.
 3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
 It needs your access key in the same browser. Without it you see "Revoking needs the access key".
@@ -4467,51 +4467,76 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 
 ==============================================================================
 
-# Open a link or a picture
+# Open an encrypted file, link or picture
 
-> Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
+> Open a picture with a secret in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 
 *Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Open
+# Open what you got
 
-A picture, locked text or a link. It opens in your browser. It is free, with no account.
+Somebody sent you a picture, a link or a text? Give it to this page.
 
-**You got a picture?** Choose it here, drop it anywhere on this page, or paste it.
+Free. No account.
+
+It may look like one of these
+
+# Somebody sent you a file
+
+It is encrypted. It opens in your browser.
+
+Drop the picture hereYou got a picture?
 
 Choose a picture
 
-Is it in a chat? Open the full picture there and save it. Choose the saved one here.
+or paste itIs it in a chat? Save it there first.
 
-A QR code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/. If it leads anywhere else, the picture is not from us: type nothing there.
-
-You got a link or locked text? Paste it here
+You got a link or a text? Paste it here
 
 Open
 
-You have only the address of a page? Look for a picture in the same chat, or ask for the full link. Something else? [When something goes wrong](/learn/problems/).
+Open it
 
-## What this page can open
+Open something else
 
-A picture, locked text, a link, a token or a key. Your browser never sends the part of a link after the `#` to any server.
+ It opens in your browser. We cannot read it.
+
+Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
+
+## Is it safe to open?
+
+Who sent it?
+We cannot say. If you are not sure, call the person that you think sent it, before you open it.
+
+Where may a code on a picture lead?
+Only to send.sgit.ai/open/ or send.sgit.ai/secret/. If it leads anywhere else, the picture is not from us: type nothing there.
+
+The picture does not open
+A chat may show a small copy. Open the full picture there, save it, and choose the saved one here.
+
+What this page can open
+
+A picture, encrypted text, a link, a token or a key. Your browser never sends the part of a link after the `#` to any server.
 
 Looks likeIt isWhat happens
 
-a picture: a drawing with many small coloured marks, or a codea secret, inside the picturechoose it, drop it anywhere on this page or paste it. Locked for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase or no lock, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
+a picture: a drawing with many small coloured marks, or a codea secret, inside the picturechoose it, drop it anywhere on this page or paste it. Encrypted for you alone, it opens here, with your key from [Keys](/keys/). With a passphrase, or for everybody, this page passes it to [our page for secrets](/secret/), inside your browser. That page can talk to nobody
 
-a picture: a large key on a ticketan access key for sending files, lockedthis page asks for the words or uses your key, and then asks if this browser should keep the access key
+a picture: a large key on a ticketan access key for sending files, encryptedthis page asks for the words or uses your key, and then asks if this browser should keep the access key
 
-`s.`…the same secret, as locked textpaste all of it, and then it is as with the picture
+`s.`…the same secret, as encrypted textpaste all of it, and then it is as with the picture
 
 `#s.`…a secret, inside a linkit opens until its end date. Our pages make no such links any more: a secret goes in a picture
 
-`#abc123def456/`43 charactersa transfer with its keydownloaded, decrypted here, saved with the name that was inside the ciphertext
+`#abc123def456/`43 charactersa transfer with its keyafter you press Open it, it is opened here and shown. The name was encrypted too
 
-`#abc123def456/s.`…a transfer whose key is locked, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then downloads
+`#abc123def456/s.`…a transfer whose key is encrypted, with a passphrase or for one personthis page asks for the passphrase, or uses your key from [Keys](/keys/), and only then gets the file
 
 `#abc123def456`a transfer, link onlythis page asks for the key that travelled separately
+
+`#g.`…a file in the sender's own Google Driveyour browser gets it from Google after you press Open it. Google sees a visit from your internet address, and not the name of the file or the key
 
 `#river-cloud-3847`a friendly tokenthe transfer id and the key are both derived from the token, here
 

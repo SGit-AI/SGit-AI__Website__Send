@@ -7,6 +7,7 @@
  * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { existsSync } from 'node:fs'
@@ -57,10 +58,10 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         await page.goto(SITE + '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); assert.deepEqual(await page.locator('#endpoint option').allInnerTexts(), ['send.sgraph.ai (the hosted service)', 'dev.send.sgraph.ai (development)', 'another host'])
         await page.fill('#token', api.token); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /send\.sgraph\.ai answers/)
         await page.goto(SITE + '/send/'); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go'); await page.waitForSelector('#result .link a')
-        const link = await page.getAttribute('#result .link a', 'href'); await page.goto('about:blank'); await page.goto(link); await page.waitForSelector('#get'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.ok((await readFile(await d.path())).equals(bytes))
+        const link = await page.getAttribute('#result .link a', 'href'); await page.goto('about:blank'); await page.goto(link); await page.click('#get'); await page.waitForSelector('#save-file'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes))
         await page.goto(SITE + '/keys/'); await page.click('[data-revoke]'); await says(page, '#progress', /the server deleted it/)
         await page.goto(SITE + '/vaults/'); await page.waitForSelector('#vault-list li'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: 30000 }); const read = await page.getAttribute('#vault-box .link a', 'href')
-        await page.goto('about:blank'); await page.goto(read); await page.waitForSelector('#files li', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.violations), undefined)
+        await page.goto('about:blank'); await page.goto(read); await page.click('#get'); await page.waitForSelector('#files li', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.violations), undefined)
         assert.deepEqual(v.faults.filter(f => !/status of 404/.test(f)), [])
     })
     for (const p of ALL) test(`/${p}: a script from somewhere else does not run, nor an inline one, nor a handler, and markup from a string is refused`, async () => {
@@ -77,6 +78,31 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const allowed = async (v, p) => { await v.page.goto(`${SITE}/${p}/`); return v.page.evaluate(async all => { const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, [SERVER + '/x', drive, out, files, other, machine]) }
         const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [], 'use-cases/send-a-password': [], 'use-cases/for-one-person': [], 'use-cases/ask-for-a-secret': [], 'use-cases/between-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
+    })
+    test('the one script that stands in a page is our own files, and the policy names its hash and opens nothing else', async () => {
+        const hash = t => `'sha256-${createHash('sha256').update(t).digest('base64')}'`, inline = t => [...t.matchAll(/<script(?![^>]*\bsrc=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)].map(m => m[1])
+        for (const p of ALL.filter(p => p !== 'google')) {
+            const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'), rule = /script-src ([^;"]*)/.exec(text)[1].split(' '), [code, ...more] = inline(text), table = /<script type="importmap">([^]*?)<\/script>/.exec(text)
+            assert.deepEqual(more, [], p); assert.deepEqual(rule.filter(x => /^'/.test(x)).sort(), ["'self'", hash(code), ...table ? [hash(table[1])] : []].sort(), p); assert.ok(rule.every(x => /^'/.test(x) || x === `${pin.host}/${pin.release}/`), p)
+            assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /unsafe|strict-dynamic|nonce/, p); assert.equal(/SEND_CODE/.test(code), TALK.includes(p), p + ': the second policy is in it')
+        }
+    })
+    test('a script in the page with one letter changed does not run, the same script does not run a second time beside the second policy, and that policy still holds', async () => {
+        for (const p of TALK) {
+            const bad = await visitor({ html: t => t.replace("var KEY = (document", "var  KEY = (document") }); await bad.page.goto(`${SITE}/${p}/`, { waitUntil: 'load' }); assert.deepEqual(await bad.page.evaluate(() => [typeof window.SEND_CODE, document.documentElement.dataset.theme ?? null, window.violations.some(x => /^script-src/.test(x))]), ['undefined', null, true], p); await bad.context.close()
+            const v = await visitor({ html: t => { const [all, , code] = /<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>([^]*?)<\/script>/.exec(t); return t.replace('</body>', () => `${all.replace('<script', '<script data-twice="yes"')}</body>`) } }), { page } = v
+            await page.addInitScript(() => { window.times = 0; const define = Object.defineProperty; Object.defineProperty = (o, k, d) => { if (k === 'SEND_CODE') window.times++; return define(o, k, d) } })
+            await page.goto(`${SITE}/${p}/`, { waitUntil: 'load' }); assert.equal(await page.evaluate(() => window.times), 1, p)
+            const second = await page.evaluate(() => [...document.querySelectorAll('meta[http-equiv=Content-Security-Policy]')].map(m => m.content)[1]); assert.match(second, new RegExp(`^script-src 'self' ${pin.host}/${pin.release}/; connect-src ${SERVER} `), p); assert.doesNotMatch(second, /sha256|unsafe/, p); await v.context.close()
+        }
+    })
+    test('only /open/ can show a picture, a movie or a sound from an address inside the browser (issues 393 and 399), and only as that', async () => {
+        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' ? "'self' blob:" : "'self'", p); assert.equal(/media-src ([^;]*);/.exec(rule)?.[1], p === 'open' ? 'blob:' : undefined, p); assert.equal(rule.split('blob:').length, p === 'open' ? 3 : 1, p) }
+        const v = await visitor(), { page } = v; await page.goto(SITE + '/open/'); assert.deepEqual(await page.evaluate(async () => {
+            const url = (text, type) => URL.createObjectURL(new Blob([text], { type })), out = {}
+            const add = (tag, set) => new Promise(ok => { const x = document.createElement(tag); x.onload = () => ok('shown'); x.onerror = () => ok('refused'); try { Object.assign(x, set) } catch { return ok('refused') } document.body.append(x); setTimeout(() => ok('refused'), 500) }), refused = async f => { window.violations = []; await f(); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length > 0 }
+            out.frame = await refused(() => add('iframe', { src: url('<b>x</b>', 'text/html') })); out.style = await refused(() => add('link', { rel: 'stylesheet', href: url('p{}', 'text/css') })); out.module = await import(url('window.ran = 1', 'text/javascript')).then(() => 'taken', () => 'refused'); return out
+        }), { frame: true, style: true, module: 'refused' })
     })
     test('the pop-up of the designs (issue 339): the home page can show its own designs and no other page, and a page for files, secrets or keys shows none', async () => {
         const v = await visitor(), { page } = v, frames = p => page.evaluate(async p => { window.violations = []; const f = document.createElement('iframe'); f.src = p; document.body.append(f); await new Promise(ok => { f.onload = ok; setTimeout(ok, 3000) }); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length ? 'refused' : 'shown' }, p)
