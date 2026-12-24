@@ -255,11 +255,17 @@
           "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Two drawings to choose from, in three sets of colours; each of them carries the locked secret itself. Four more are planned (issue 336)",
+          "feature": "Three drawings to choose from, in three sets of colours; each of them carries the locked secret itself. Three more are planned (issue 336)",
           "status": "trial",
           "since": "v0.1.7",
           "evidence": "`assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs`",
           "id": "secret-art"
+        },
+        {
+          "feature": "A QR code beside the drawing, if the sender chooses it: only the address of the page that opens it, `/open/` or `/secret/`",
+          "status": "trial",
+          "since": "v0.1.36",
+          "evidence": "`assets/secret/drawn/address.mjs`, `tests/test_drawn.mjs`"
         },
         {
           "feature": "More templates",

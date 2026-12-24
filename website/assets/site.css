@@ -356,6 +356,7 @@ details.under { display: block; }
 .art-picker label { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); cursor: pointer; font-size: var(--sg-fs-small); min-width: 0; overflow-wrap: anywhere; padding: 4px 4px 6px; }
 .art-picker .pick { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); }
 .art-picker .pick label { align-items: center; display: flex; gap: 4px; min-height: 40px; padding: 4px 10px; }
+.art-picker .with-address { align-items: center; display: flex; gap: 8px; min-height: 44px; padding: 4px 10px; }
 .art-picker label:has(:checked) { background: var(--sg-accent-subtle); border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); }
 .art-picker label:focus-within { outline: 2px solid var(--sg-accent); outline-offset: 1px; }
 .art-picker input { accent-color: var(--sg-accent); margin: 0 3px; vertical-align: middle; }

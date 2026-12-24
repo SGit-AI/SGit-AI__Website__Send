@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.36",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "a QR code that says where to open a picture, and Send as an icon on a phone",
+      "notes": "When you choose a drawing for a secret, you can add a QR code. It holds only the address of the page that opens it: the locked secret is in the drawing, as before. The same address now stands in plain words on every picture, for somebody who wants to type it. Nobody gets the code without choosing it. And Send can stand as an icon on the first screen of a phone, with /use/phone/ to say how."
+    },
+    {
       "version": "v0.1.35",
       "date": "2026-12-24",
       "kind": "feature",

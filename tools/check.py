@@ -59,7 +59,11 @@ PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '0a8246200ca57050aaeb840a20e3ca3ab9c52ed3a5e749845561658e26f4481a',
             '2b3483e3a2494abb565f471e01b7e3c84d4eaf6d66d8e7bc133435e308c11121',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9'}
+            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9',
+            # the icon for a phone, 180, 192 and 512 pixels: assets/icon.svg on a full square. Phones take no SVG
+            '8ee6251260c974501241291f9793d891801a2f635d09f7ce485f5773e5dbc1ae',
+            '0ac0afe4792da13ed880bba4bf9c640eb42b19a680c8e7b1d01f25ab421fab4d',
+            'e0b89b71ea55810bd3361fcc7c41328a6dfbb2d5f3843ed25010895237bd0067'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed

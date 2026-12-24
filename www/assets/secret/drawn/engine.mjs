@@ -1,6 +1,6 @@
 /* engine.mjs: a card where the drawing IS the message (issue 336). The locked bytes are the marks in the ring, in the wings: there is no code beside it.
  *
- *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name
+ *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name. address: 'open' or 'secret', with that QR code of address.mjs
  *   drawArt(canvas, { drawing, mood })                  the drawing alone, small, with made-up bytes, to choose from
  *   readCards(picture)                                  { width, height, data } as ImageData. Gives { found: [bytes, ...], status: 'ok', 'none', 'damaged' or 'refused' }
  *
@@ -15,6 +15,7 @@
 import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
 import { rowsOf, howMany } from './marks.mjs'
 import { ALL } from './index.mjs'
+import { drawAddress, BOX } from './address.mjs'
 
 export const W = 1600, H = 2000, SCALE = .75                                // the plan. The picture is 1200 x 1500, and the reader takes any size
 export const CORNERS = [[100, 410], [1500, 410], [1500, 1600], [100, 1600]], UNIT = 11      // a corner mark is 7 units wide: 1 light, 1 dark, 3 light, 1 dark, 1 light
@@ -69,7 +70,7 @@ function art(ctx, d, mood, bytes, small) {
     return { b, size, marks }
 }
 
-export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
+export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0, address = false }) {
     const d = typeof drawing === 'object' ? drawing : ALL[drawing]
     canvas.width = W * SCALE; canvas.height = H * SCALE
     const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(SCALE, SCALE)
@@ -79,16 +80,21 @@ export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
 
     for (const [x, y] of CORNERS) for (const [r, c] of [[4.7, dark], [3.5, light], [2.5, dark], [1.5, colours[2]]]) dot(x, y, r * UNIT, c)
 
-    const L = 100, WIDE = W - 2 * L; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
+    const L = 100, WIDE = W - 2 * L, LOW = address ? BOX.x - L - 24 : WIDE; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
     for (const x of [L, L + 38]) { ctx.beginPath(); for (const [a, b] of [[0, 0], [25, 0], [50, 28], [25, 56], [0, 56], [25, 28]]) ctx.lineTo(x + a, 60 + b); ctx.fill() }
     line(words.brand ?? 'SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
-    d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
-    line(words.how, L, 1856, WIDE, 54, strong, 700); line(words.note, L, 1912, WIDE, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, WIDE, 34, ink)
+    if (address) { drawAddress(ctx, address); narrow(d.says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
+    line(words.how, L, 1856, LOW, 54, strong, 700); line(words.note, L, 1912, LOW, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, LOW, 34, ink)
     flatten(ctx, canvas)
     return { size, marks }
+}
+/** Words in so many lines, about equally long. */
+function narrow(text, count) {
+    const lines = ['']; for (const word of text.split(' ')) { if (lines.length < count && lines.at(-1).length + word.length / 2 > text.length / count) lines.push(''); lines.push(`${lines.pop()} ${word}`.trim()) }
+    return lines
 }
 /** Steps of 16 in each colour. Nobody sees them, and the file is much smaller. */
 function flatten(ctx, { width, height }) {

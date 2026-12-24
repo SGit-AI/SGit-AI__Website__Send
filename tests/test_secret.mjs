@@ -375,7 +375,7 @@ describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') },
         const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
         for (const [more, want] of [[{ gmail: true }, [/A Gmail password for you/, /It asks for the words\. The sender has them/]], [{ off: true }, [/A secret for you/, /Whoever has this can read it/]]]) {
             const { words } = await makePicture(page, more), said = (await page.evaluate(() => window.said)).join(' '), alt = await page.getAttribute('#card', 'aria-label')
-            for (const text of [said, alt]) { for (const w of [...want, /choose it at send\.sgit\.ai\/secret\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
+            for (const text of [said, alt]) { for (const w of [...want, /Open this picture at send\.sgit\.ai\/secret\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
         }
     })
 })
