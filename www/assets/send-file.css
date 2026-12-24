@@ -82,3 +82,5 @@
 #open-card > .row-actions, #open-card > .sg-danger { margin: var(--sg-sp-3) 0; }
 @media (max-width: 759px) { #open-card .swap-name { order: -1; } #open-card .swap-side > .row-actions .btn { width: 100%; } }
 @media (max-width: 759px) { #open-card .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
+#open-card .swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
+@media (max-width: 759px) { #open-card .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */

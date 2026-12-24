@@ -19,13 +19,20 @@ sgit is installed, that `sgit pki verify` accepts a signature made here.
 key that signs; its first 16 bytes, as 32 hex characters in groups of four. Two people read it to each other once. Its 16 bytes are
 also the card's **id**, which answers and signed records name.
 
-**One text to compare after a swap, for the two of them:** SHA-256 of `"send.sgit.ai pair v1\n"`, then the two card ids, the smaller
-first; its first 16 bytes as 32 hex characters in groups of four. **Why:** the text of one card is only on the other person's screen
-(Ben sees Ana's, Ana sees Ben's; his own is on no screen of his), so reading one to each other proves one direction at most, and
-people do not know which to read. The pair text is the same on both screens, and one comparison proves both directions. A person in
-the middle, with a card of his own towards each side, makes Ana and Ben see two different texts. It is shown once both cards are known
-(for the one who answers from "Answer with my key" on, for the asker when the answer is dropped), and only then is there an "It is
-the same" button. The text of one card stays in the details and on /contacts/.
+**One number to compare after a swap, for the two of them** (security, on #410): SHA-256 of `"send.sgit.ai pair v1\n"`, then for each
+card, the one with the smaller id first, the SPKI of its key that encrypts and the SPKI of its key that signs; its first 16 bytes (128
+bits) as one decimal number, filled with zeros to 40 digits and shown in 8 groups of 5, nothing cut off. Digits, because people read it
+aloud, and letters such as b, d and e are heard wrongly. 128 bits because somebody in the middle chooses both of his cards: 64 bits would
+take him hours, and 96 are within reach of a determined person. Each side computes the ids and the number itself, from the keys that it
+imported, never from an id or a text in a card or an answer.
+
+**Why one number:** the text of one card is only on the other person's screen (Ben sees Ana's, Ana sees Ben's; his own is on no screen of
+his), so reading one to each other proves one direction at most, and people do not know which to read. The number is the same on both
+screens, and one comparison proves that **these two cards are each other's, with nobody in between**. A person in the middle, with a
+card of his own towards each side, makes Ana and Ben see two different numbers (a test). It stands there only when both cards are held
+(for the one who answers from "Answer with my key" on, for the asker when the answer is dropped), it replaces the text of one card
+there, and only then is there an "It is the same" button. The number that came back in a signed message still means only "the keys
+belong together".
 
 ## The card, version 2
 

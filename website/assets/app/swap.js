@@ -55,8 +55,8 @@ function screen(place, { step, role, title, intro }, ...rest) {
 }
 /** The picture on the left, and on the right first its buttons (as on the page after a file), then the rest. */
 const beside = (made, ids, says, ...side) => h('div', { class: 'two hand-out swap-two' }, h('div', { class: 'as-picture swap-picture', id: 'swap-picture' }, made.canvas), h('div', { class: 'swap-side' }, ...handOut(made, says, ids), says, ...side))
-/** What the two compare: one text for the two of them over both cards, once both are known (key-card.mjs pairCompare), with how, and one
- *  press when it is the same. Before that only the text of their card, in the details. keep(): the contact, kept now if it is not yet.
+/** What the two compare: one number for the two of them over the keys of both cards, once both are held (key-card.mjs pairCompare), with how,
+ *  and one press when it is the same. It replaces the text of one card; before it, only that text, in the details. keep(): the contact, kept now if it is not yet.
  *  done(): the line that says who it is changes with it. */
 async function compareBox({ read, me = null, keep, done = () => {} }) {
     const single = h('details', { class: 'swap-one-card' }, h('summary', {}, 'The text of their card alone'), h('p', { class: 'mono' }, read.compare))
@@ -65,8 +65,10 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
         same.disabled = true
         try { const c = await keep(); await markCompared(await contacts.get(c.fingerprint)); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
-    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, await kc.pairCompare(me.id, read.id))),
-        h('p', {}, 'Read it to each other on a call. You both see the same text.'), row(same), says, single)
+    const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
+    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.map(g => h('span', {}, g)))),
+        h('p', {}, 'Read it to each other on a call. You both see the same number.'), row(same), says,
+        h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
 }
 
 /** 1. Your key as a picture. box: where it goes. */

@@ -62,11 +62,17 @@ function cleanName(name) {
 }
 const cleanMailbox = m => { if (typeof m !== 'string' || !/^[\x21-\x7e]{1,150}$/.test(m)) refuse('damaged'); return m }
 
-/** What two people compare after a swap: one text for the two of them, over both card ids, the smaller first. Both screens show the same,
- *  and one comparison proves both directions. A person in the middle, with a card of his own towards each side, gives two different texts. */
-export async function pairCompare(idA, idB) {
-    const [low, high] = [idA, idB].sort((a, b) => { for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0 })
-    const d = await sha256(join(encode(DOMAIN.pair), low, high)); return hex(d.subarray(0, 16)).match(/.{4}/g).join(' ')
+/** What two people compare after a swap: one number for the two of them, 128 bits as 40 digits in 8 groups of 5, read aloud with no
+ *  letters to hear wrongly. It hashes the keys, not the ids: "send.sgit.ai pair v1\n", then for each card, the one with the smaller id
+ *  first, the SPKI of its key that encrypts and the SPKI of its key that signs (security, on #410). a, b: what readCard gave, so that
+ *  each side works from the keys that it imported itself, never from an id or a text in a card. It proves that these two cards are each
+ *  other's, with nobody in between; a person in the middle, with a card of his own towards each side, gives two different numbers. */
+export async function pairCompare(a, b) {
+    const less = (x, y) => { for (let i = 0; i < 16; i++) if (x.id[i] !== y.id[i]) return x.id[i] < y.id[i]; return false }
+    const [first, second] = less(b, a) ? [b, a] : [a, b]
+    const d = await sha256(join(encode(DOMAIN.pair), first.encSpki, first.signSpki, second.encSpki, second.signSpki))
+    const n = d.subarray(0, 16).reduce((acc, byte) => (acc << 8n) | BigInt(byte), 0n)
+    return n.toString().padStart(40, '0').match(/.{5}/g)
 }
 
 // ---------------------------------------------------------------------------------------------------------- the card
