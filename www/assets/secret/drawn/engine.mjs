@@ -107,9 +107,15 @@ export function drawArt(canvas, { drawing = 0, mood = 0, bytes = 40 }) {
 
 // --- reading ------------------------------------------------------------------------------------------------------------------------
 
+/** The colour of a place, between the four pixels around it. This runs millions of times for a damaged picture, so it is written out, and makes one small array. */
 function sampler({ width, height, data }) {
-    const pixel = (x, y, c) => data[(Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))) * 4 + c]
-    return (x, y) => { const l = Math.floor(x - .5), t = Math.floor(y - .5), a = x - .5 - l, b = y - .5 - t; return [0, 1, 2].map(c => (pixel(l, t, c) * (1 - a) + pixel(l + 1, t, c) * a) * (1 - b) + (pixel(l, t + 1, c) * (1 - a) + pixel(l + 1, t + 1, c) * a) * b) }
+    const right = width - 1, foot = height - 1
+    return (x, y) => {
+        const l = Math.floor(x - .5), t = Math.floor(y - .5), a = x - .5 - l, b = y - .5 - t, c = 1 - a, d = 1 - b
+        const w = Math.min(right, Math.max(0, l)), e = Math.min(right, Math.max(0, l + 1)), n = Math.min(foot, Math.max(0, t)) * width, s = Math.min(foot, Math.max(0, t + 1)) * width
+        const i = (n + w) * 4, j = (n + e) * 4, k = (s + w) * 4, m = (s + e) * 4
+        return [(data[i] * c + data[j] * a) * d + (data[k] * c + data[m] * a) * b, (data[i + 1] * c + data[j + 1] * a) * d + (data[k + 1] * c + data[m + 1] * a) * b, (data[i + 2] * c + data[j + 2] * a) * d + (data[k + 2] * c + data[m + 2] * a) * b]
+    }
 }
 /** Places that look like a corner mark along a row, and along the column through its middle too. */
 function corners({ width, height, data }, late) {
@@ -154,7 +160,8 @@ function frames(found) {
     return all.sort((a, b) => b.n - a.n).slice(0, 12)
 }
 
-const nearest = (c, means) => { let best = 0, least = Infinity; means.forEach((k, i) => { const d = difference(c, k); if (d < least) { least = d; best = i } }); return best }
+const nearest = (c, means) => { let best = 0, least = Infinity; for (let i = 0; i < means.length; i++) { const d = difference(c, means[i]); if (d < least) { least = d; best = i } } return best }
+const AROUND = [0, .1, -.1, 0, 0], ACROSS = [0, 0, 0, .1, -.1]                // the five places near the middle of a mark, along its row and across it
 /** The bytes, if they can be read. Four corner marks in their places are a card of ours, so without bytes it is damaged. */
 function readFrame(colour, marks, late) {
     const place = projection(marks.map(p => [p.x, p.y])); if (!place) return { status: 'damaged' }
@@ -163,7 +170,11 @@ function readFrame(colour, marks, late) {
     /** The mean colours of the first marks of a plan, each from five places near its middle. */
     const look = ({ rows }, most) => {
         const seen = []
-        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) { const s = [0, 0, 0]; for (const [a, b] of [[0, 0], [.1, 0], [-.1, 0], [0, .1], [0, -.1]]) { const c = colour(...place(...at(j + .5 + a, .5 + b))); s[0] += c[0] / 5; s[1] += c[1] / 5; s[2] += c[2] / 5 } seen.push(s) }
+        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) {
+            let red = 0, green = 0, blue = 0
+            for (let k = 0; k < 5; k++) { const on = at(j + .5 + AROUND[k], .5 + ACROSS[k]), to = place(on[0], on[1]), c = colour(to[0], to[1]); red += c[0] / 5; green += c[1] / 5; blue += c[2] / 5 }
+            seen.push([red, green, blue])
+        }
         return seen
     }
     // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.

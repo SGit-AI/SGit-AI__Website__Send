@@ -35,11 +35,14 @@ export function rowsOf(patches, size) {
         for (let r = 0; r < count; r++) {
             const long = [0]; for (let i = 1; i <= last; i++) long.push(long[i - 1] + far(on(i - 1, (r + .5) / count), on(i, (r + .5) / count)))
             const n = Math.max(1, Math.floor(long[last] / size + .5))
+            let lo = 0                                                          // where the last one was: a reader asks for one mark after the other
             rows.push({ n, at(j, s) {
-                const want = long[last] * j / n; let lo = 0, hi = last - 1
-                while (lo < hi) { const m = lo + hi + 1 >> 1; if (long[m] <= want) lo = m; else hi = m - 1 }
-                const f = (want - long[lo]) / (long[lo + 1] - long[lo]), p = on(lo, (r + s) / count), q = on(lo + 1, (r + s) / count)
-                return [p[0] + (q[0] - p[0]) * f, p[1] + (q[1] - p[1]) * f]
+                const want = long[last] * j / n, v = (r + s) / count
+                while (lo > 0 && long[lo] > want) lo--
+                while (lo < last - 1 && long[lo + 1] <= want) lo++
+                const f = (want - long[lo]) / (long[lo + 1] - long[lo]), a = A[lo], b = B[lo], c = A[lo + 1], d = B[lo + 1]
+                const x = a[0] + (b[0] - a[0]) * v, y = a[1] + (b[1] - a[1]) * v, z = c[0] + (d[0] - c[0]) * v, w = c[1] + (d[1] - c[1]) * v
+                return [x + (z - x) * f, y + (w - y) * f]
             } })
         }
     }
