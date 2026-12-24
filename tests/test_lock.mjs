@@ -210,7 +210,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.match(link, /^s\.[\w-]+$/); assert.ok(a.sent.every(s => s.startsWith('GET '))); await quiet(a, link, TEXT, 'tulip-ladder-42')
         const p = await owner.context.newPage(); await paste(p, link)
         assert.equal(await shown(p), TEXT); assert.equal(await p.evaluate(() => document.querySelectorAll('#secret-text *').length), 0, 'text, and not markup')
-        await p.click('#copy-secret'); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), TEXT)
+        await p.click('#copy-secret'); await p.waitForFunction(() => document.querySelector('#copy-secret').textContent === 'Copied', null, { timeout: WAIT }); assert.equal(await p.evaluate(() => navigator.clipboard.readText()), TEXT)
         await p.click('#reveal'); assert.equal(await p.innerText('#secret-text'), 'Hidden')
         await p.click('#close-secret'); assert.ok(!(await p.content()).includes('tulip-ladder')); await quiet({ ...owner, page: p }, null, 'tulip-ladder-42')
         await paste(p, link); await shown(p); await p.evaluate(() => dispatchEvent(new Event('pagehide'))); assert.ok(!(await p.content()).includes('tulip-ladder')); await p.close()
