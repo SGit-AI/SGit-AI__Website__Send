@@ -8,16 +8,38 @@ import * as google from './google.js'
 
 export function googleWay({ send, cfg, el, showResult }) {
     const radio = $('input[name=where][value=google]')
-    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), stop = $('#google-stop'), says = $('#google-says')
+    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), stop = $('#google-stop'), says = $('#google-says'), card = $('#google-me')
     let stopper = null
     if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') }
 
+    /** Signed in: photo, name and e-mail, from this page's memory. If the photo or the call fails, the first letter, and the sending goes on. */
+    let shown = '', me = null
+    async function showMe() {
+        const on = google.isSignedIn(); card.classList.toggle('hidden', !on); if (!on) { shown = ''; return }
+        if (shown) return; shown = 'asking'
+        const who = me = await google.whoAmI().catch(() => ({ name: '', email: '', photo: '' })), canvas = $('#google-photo'), x = canvas.getContext('2d')
+        $('#google-name').textContent = who.name || 'Signed in with Google'; $('#google-mail').textContent = who.email; shown = 'yes'
+        const photo = await google.photoOf(who.photo)
+        x.clearRect(0, 0, canvas.width, canvas.height)
+        if (photo) x.drawImage(photo, 0, 0, canvas.width, canvas.height)
+        else { x.fillStyle = getComputedStyle(card).getPropertyValue('--sg-accent') || 'teal'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#fff'; x.font = '600 48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((who.name || who.email || 'G').slice(0, 1).toUpperCase(), 48, 52) }
+    }
+    /** "Sign in" at the top of the box: Google first, and an access key. Signed in, who it is, and Sign out. All of it only while Google is switched on. */
+    const top = $('#sign-in'), as = $('#signed-as')
+    function drawTop(who) {
+        const on = google.isSignedIn(), can = google.canSend()
+        top.classList.toggle('hidden', !can || on); as.classList.toggle('hidden', !can || !on)
+        if (who) { $('#signed-name').textContent = who.name || who.email || 'Signed in with Google'; const from = $('#google-photo'), to = $('#signed-photo'); to.getContext('2d').drawImage(from, 0, 0, to.width, to.height) }
+    }
+    $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
+    $('#signed-out').addEventListener('click', () => out.click())
     function draw(text, kind = '') {
         const on = google.isSignedIn()
+        showMe().then(() => drawTop(on && shown === 'yes' ? me : null)); drawTop()
         button.classList.toggle('hidden', on)
         out.classList.toggle('hidden', !on || !!stopper)
         stop.classList.toggle('hidden', !stopper)
-        status(says, text ?? (on ? 'You are signed in with Google, for this page only.' : 'Google opens in a small window. We keep the sign-in only while this page is open.'), kind)
+        status(says, text ?? (on ? '' : 'Google opens in a small window. We keep the sign-in only while this page is open.'), kind)
     }
 
     async function signIn() {
@@ -41,7 +63,7 @@ export function googleWay({ send, cfg, el, showResult }) {
 
     async function sendIt(file, how, hand) {
         if (file.size > google.MAX_BYTES) throw new Error(`This way takes files of up to ${bytesLabel(google.MAX_BYTES)} for now, and this one is ${bytesLabel(file.size)}.`)
-        if (!google.isSignedIn()) { draw(); $('#more').open = true; button.focus(); throw new Error('Sign in with Google first, under "More choices".') }
+        if (!google.isSignedIn()) { draw(); button.focus(); throw new Error('Sign in with Google first.') }
         stopper = new AbortController(); draw()
         try {
             status(el.prog, 'Locking the file in this browser…')
@@ -86,5 +108,5 @@ export function googleWay({ send, cfg, el, showResult }) {
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
         })
     }
-    return { radio, show, send: sendIt }
+    return { radio, show, send: sendIt, canSend: google.canSend }
 }

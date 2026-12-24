@@ -12,16 +12,40 @@ Your browser encrypts it. A file gets a link, and a secret becomes a picture.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
+Start here
+Sign in
+Sign in with Google [I have an access key](/settings/)
+Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
+
+ Sign outStart again
+
     What do you send?
 
 Send a file
 
 Share a secret
 
-      Drop your file here
-      Choose a file
-      or paste it
+      Drop or paste anything here
+      Choose a file Paste
       Under 4 MB for each file. Several files go into a vault.
+
+or type a secret
+
+    How it goes
+
+**In your own Google Drive** No access key. You sign in with Google, and only your Drive keeps the encrypted file.
+
+**A link through Send** With an access key. Our server keeps the encrypted file until the link ends.
+
+        What Send can see
+
+Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+
+For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+
+Sign in with Google Sign out Stop
 
 To send a file you need an access key.
 
@@ -100,14 +124,6 @@ Which vault
 
 Name for the new vault
 
-Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.
-
-**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.
-
-For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
-
-Sign in with Google Sign out Stop
-
         How you hand it over
 
  A link, and a QR code of it
@@ -118,7 +134,7 @@ The Send server is set. You can change it in [Settings](/settings/).
 
 Encrypt and send
 
-Encrypted in your browser first. We cannot read it.
+Encrypted in your browser, before it leaves your device.
 
 **Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 

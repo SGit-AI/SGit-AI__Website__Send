@@ -62,6 +62,7 @@ async function pretendGoogle(o = {}) {
             r.writeHead(200, { 'content-type': 'text/html', 'cross-origin-opener-policy': o.cut ? 'same-origin' : 'unsafe-none' })
             return r.end(`<!doctype html><title>Pretend Google</title><a id="yes" href="${yes.replace(/&/g, '&amp;')}">Agree</a> <a id="no" href="${back({ error: 'access_denied' }).replace(/&/g, '&amp;')}">Cancel</a>`)
         }
+        if (u.pathname === '/drive/about') { assert.equal(u.searchParams.get('fields'), 'user(displayName,emailAddress,photoLink)'); return g.tokens.has(bearer) ? answer(200, { user: { displayName: 'Maren Tulipfield', emailAddress: 'maren@example.com', photoLink: o.photo ?? '' } }) : no(401, 'authError') }      // who is signed in, for the card (#385)
         if (u.pathname === '/revoke') { const t = new URLSearchParams(String(body)).get('token'); g.tokens.delete(t); g.revoked.push(t); return answer(200, {}) }
         if (session) {
             const m = /^bytes (?:(\d+)-(\d+)|\*)\/(\d+)$/.exec(q.headers['content-range'] || ''); assert.ok(m && !bearer)
@@ -146,6 +147,17 @@ before(async () => {
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); for (const f of cleanup) f() })
 
 describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: !!process.env.PART && process.env.PART !== 'google' }, () => {
+    for (const width of [390, 1280]) test(`from the home page, ${width} px: drop a file, Google is chosen already, sign in, the card shows who, send, and another browser opens it (#385)`, async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { viewport: { width, height: 900 } }), { page } = a, at = `home-${width}`
+        await page.goto(origin + '/'); await page.waitForLoadState('networkidle'); await look(page, `${at}-1-start`)
+        await page.setInputFiles('#send-form #file', file); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: 30000 })
+        assert.ok(await page.isChecked('input[name=via][value=google]'), 'no access key: Google is chosen already'); assert.ok(await page.isHidden('#token-notice'), 'no brown box for somebody new'); await look(page, `${at}-2-file`)
+        assert.deepEqual(elsewhere(a).filter(o => o === g.base), [], 'Google is asked nothing before the press')
+        await signIn(a); await says(page, '#google-name', /Maren Tulipfield/); assert.equal(await page.innerText('#google-mail'), 'maren@example.com'); assert.ok(await page.isVisible('#signed-as')); assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-3-signed-in`)
+        const link = await send(a); assert.match(link, /#g\.[\w-]+/); await look(page, `${at}-4-link`)
+        const b = await visitor(g), [d] = await b.page.goto(link).then(() => b.page.waitForSelector('#get')).then(() => Promise.all([b.page.waitForEvent('download'), b.page.click('#get')])); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
+        assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
+    })
     test('the whole way: sign in, a lost connection, the link, another browser with no account, the same bytes and name, and take back', async () => {
         const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), drops: 2, cut: true }), a = await visitor(g)
         await ready(a, file); assert.deepEqual(elsewhere(a), [], 'nothing goes to Google before the person asks')
