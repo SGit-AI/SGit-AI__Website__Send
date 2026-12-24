@@ -10,7 +10,7 @@ function make() {
     $('made').textContent = password(length(), sets); say($('says'), '')
     $('bits').textContent = s.bits; $('why').textContent = s.why; $('use').textContent = s.use; $('strength').dataset.level = s.level
 }
-function clear() { $('made').textContent = '' }
+function clear() { $('made').textContent = ''; say($('says'), '') }
 
 for (const b of boxes) b.addEventListener('change', () => {
     if (chosen().length) return make()

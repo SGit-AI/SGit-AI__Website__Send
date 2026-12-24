@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27; one small file with the free access key: 2026-12-23, v0.1.28; an access key as a picture: 2026-12-23, v0.1.31",
+  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27; one small file with the free access key: 2026-12-23, v0.1.28; an access key as a picture: 2026-12-23, v0.1.31; both sides for a demo, This device, and the addresses with no #: 2026-12-23, v0.1.33",
   "sections": [
     {
       "title": "Sending",
@@ -40,7 +40,7 @@
         },
         {
           "id": "secret-picture",
-          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn, or the wings of a butterfly. The sender can take the other one. We measured both down to 640 pixels on the longest side, at JPEG quality 70",
+          "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
@@ -174,6 +174,13 @@
           "evidence": "`assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`; no security review yet"
         },
         {
+          "id": "both-sides",
+          "feature": "Both sides beside each other, for a demo: something that is locked for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose",
+          "status": "trial",
+          "since": "v0.1.33",
+          "evidence": "`assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331; no security review yet"
+        },
+        {
           "feature": "Open such a picture on `/open/`: chosen, dropped or pasted. The other pages lead there",
           "status": "trial",
           "since": "v0.1.12",
@@ -235,17 +242,30 @@
           "evidence": "`tests/test_secret.mjs`, in Chromium only; no other page promises this"
         },
         {
+          "id": "share-address",
+          "feature": "`/secret/share/` is the form to share a secret, and `/secret/` is the place to open a picture. Two doors at the top go from one to the other, also with no internet. The old address `/secret/#share` goes on to it",
+          "status": "trial",
+          "since": "v0.1.33",
+          "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`; `tools/hashes.py` in the gate, which knows every # that the site uses; issue 299"
+        },
+        {
           "feature": "The home page looks at one picture in the browser first; `/send/` lists it at once, looks beside that, and asks only when it read one of ours. One of ours goes on to `/secret/`, where the person gives it once more",
           "status": "trial",
           "since": "v0.1.6",
           "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Two drawings to choose from, in three sets of colours; each of them carries the locked secret itself. Four more are planned (issue 336)",
+          "feature": "Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the locked secret itself (issue 336)",
           "status": "trial",
           "since": "v0.1.7",
           "evidence": "`assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs`",
           "id": "secret-art"
+        },
+        {
+          "feature": "A QR code beside the drawing, if the sender chooses it: only the address of the page that opens it, `/open/` or `/secret/`",
+          "status": "trial",
+          "since": "v0.1.36",
+          "evidence": "`assets/secret/drawn/address.mjs`, `tests/test_drawn.mjs`"
         },
         {
           "feature": "More templates",
@@ -302,7 +322,7 @@
       "features": [
         {
           "id": "my-key",
-          "feature": "Your own key, made in this browser: a link to receive, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
+          "feature": "Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet"
@@ -329,6 +349,27 @@
           "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
         },
         {
+          "id": "keys-elsewhere",
+          "feature": "The same keys and the same list on another device by themselves, kept in your own Google Drive",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issue 74. Today the keyring is exported and imported as a file"
+        },
+        {
+          "id": "way-tab",
+          "feature": "A way to use Send that keeps nothing in the browser at all: refresh, and it is gone",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issue 67"
+        },
+        {
+          "id": "way-device",
+          "feature": "A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the locked file yourself",
+          "status": "proposed",
+          "since": "",
+          "evidence": "issues 69 and 70"
+        },
+        {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",
           "status": "proposed",
           "evidence": "Issues__Send #242; today, one file that you carry yourself"
@@ -346,10 +387,18 @@
           "evidence": "its public key works as the recipient; the page takes only the backups that it made"
         },
         {
+          "id": "keyring",
           "feature": "The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/keys.js`"
+        },
+        {
+          "id": "this-device",
+          "feature": "This device: one button on `/keys/` that removes everything of Send from this browser, whatever its name, after it said what will be gone and offered a copy. It looks again, says when something is left, and says what it cannot remove",
+          "status": "trial",
+          "since": "v0.1.33",
+          "evidence": "`assets/app/device.js`, `tests/test_device.mjs`; issue 71; no security review yet. Not tried in Safari and Firefox"
         },
         {
           "id": "badges",
@@ -365,6 +414,7 @@
           "evidence": "a message does not say who made it, and the page that opens a secret keeps nothing, so no page can honestly know it"
         },
         {
+          "id": "take-back",
           "feature": "Revoke a transfer sent from this device; it is marked as stopped in the list",
           "status": "shipped",
           "since": "v0.1.0",
@@ -677,6 +727,35 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`/about/reality/`, `tools/sitekit.py`"
+        }
+      ]
+    },
+    {
+      "title": "Counting",
+      "features": [
+        {
+          "feature": "Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
+          "status": "proposed",
+          "since": "v0.1.34",
+          "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
+        },
+        {
+          "feature": "A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once",
+          "status": "proposed",
+          "since": "v0.1.34",
+          "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"
+        },
+        {
+          "feature": "Returning devices (#201), where a visit came from (#202), country",
+          "status": "absent",
+          "since": "",
+          "evidence": "not sent; `assets/obs/config.js` has visitor and country off"
+        },
+        {
+          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut",
+          "status": "proposed",
+          "since": "v0.1.38",
+          "evidence": "`assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206)"
         }
       ]
     }

@@ -20,7 +20,7 @@ const nameOf = half => `${half}-key-${made.short.slice(7)}.pem`
 function clear() {
     round++; made = null; unsaved(false)
     for (const id of ['public', 'private', 'words', 'short', 'long', 'making']) $(id).textContent = ''
-    for (const id of ['says-public', 'says-private', 'says-backup']) $(id).textContent = ''
+    for (const id of ['says-public', 'says-private', 'says-backup']) say($(id), '')
     for (const id of ['result', 'backup', 'open-key']) show($(id), false)
     show($('choose'), true); $('make').disabled = false; $('show').textContent = 'Show the private key'; $('show').setAttribute('aria-expanded', 'false')
 }
@@ -48,7 +48,7 @@ async function reveal() {
     const on = $('open-key').hidden, mine = round
     const pem = on ? await keys.privateKeyPem(made.pair.privateKey) : ''
     if (mine !== round) return
-    $('private').textContent = pem; $('says-private').textContent = ''; show($('open-key'), on)
+    $('private').textContent = pem; say($('says-private'), ''); show($('open-key'), on)
     $('show').textContent = on ? 'Hide the private key' : 'Show the private key'; $('show').setAttribute('aria-expanded', String(on))
 }
 function kept() { made.saved = true; unsaved(false) }

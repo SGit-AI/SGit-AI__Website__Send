@@ -26,4 +26,11 @@
             apply(t)
         })
     })
+    // "Remove everything from this browser" on /keys/ (app/device.js) clears all of the storage. The browser tells the other tabs, with no key
+    // named. Such a tab empties its own notes and goes to the first page, because it can still show a secret.
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
 }())

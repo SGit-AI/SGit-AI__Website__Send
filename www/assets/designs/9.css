@@ -1,0 +1,46 @@
+/* 9.css: design 9, Departures, by account B (cl-2.send.conductor@dinis), Issues__Send #347, from issues/send-347/work/cl-2/1-departures.html (5d74bf6). */
+/* Every colour of this design has a name here (tools/good.py, named_colours). */
+:root{--d9-c1:#0009;--d9-c2:#0000;--d9-c3:#000a;--d9-c4:#000}
+@font-face{font-family:Board;font-weight:600;src:url(/assets/designs/fonts/barlow-condensed-latin-600.woff2)}
+@font-face{font-family:Board;font-weight:700;src:url(/assets/designs/fonts/barlow-condensed-latin-700.woff2)}
+@font-face{font-family:Hall;font-weight:400;src:url(/assets/designs/fonts/barlow-latin-400.woff2)}
+@font-face{font-family:Hall;font-weight:600;src:url(/assets/designs/fonts/barlow-latin-600.woff2)}
+:root{color-scheme:light dark;--hall:#e9e4d8;--ink:#191a1b;--soft:#514e47;--line:#bdb6a5;--card:#fbf8f0;--sign:#ffce1f;--on:#191a1b;--link:#7a3a00;
+--case:#0e0f10;--flap:#212326;--word:#f8f2e2;--m0:#34383d;--m1:#e4572e;--m2:#ffce1f;--m3:#f8f2e2}
+@media(prefers-color-scheme:dark){:root{--hall:#17191b;--ink:#f4efe2;--soft:#bdb8ab;--line:#3d4146;--card:#212427;--link:#ffce1f;--case:#08090a}}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;background:var(--hall);color:var(--ink);font:400 1.0625rem/1.5 Hall,system-ui,sans-serif}
+.w{max-width:1180px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}h1,h2,h3{font-family:Board,Impact,sans-serif;font-weight:700;line-height:1.02;margin:0;text-wrap:balance}h2{font-size:clamp(2.3rem,6vw,4rem)}h3{font-size:1.65rem}p{margin:0}a{color:var(--link)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--m1);outline-offset:3px;border-radius:3px}
+header .w{display:flex;align-items:center;gap:10px 22px;padding-top:14px;padding-bottom:14px;flex-wrap:wrap}header b{font:700 1.7rem/1 Board,sans-serif;margin-right:auto}header a{color:inherit;font-weight:600;text-decoration:none;padding:8px 0}header a:hover{text-decoration:underline}
+.board{background:var(--case);border-radius:10px;padding:clamp(8px,1.5vw,18px);box-shadow:0 18px 40px -18px var(--d9-c1)}
+.rows{display:grid;gap:clamp(3px,.5vw,6px)}.row{display:grid;grid-template-columns:repeat(var(--n),1fr);gap:clamp(2px,.35vw,4px)}
+.f{aspect-ratio:.7;background:linear-gradient(var(--d9-c2) 49%,var(--d9-c3) 49% 51.500%,var(--d9-c2) 51.500%),var(--flap);color:var(--word);border-radius:3px;display:grid;place-items:center;font:700 calc(min(100vw,1180px)/var(--n)*var(--z,.9))/1 Board,Impact,sans-serif;overflow:hidden}
+.k0{background-color:var(--m0)}.k1{background-color:var(--m1)}.k2{background-color:var(--m2)}.k3{background-color:var(--m3)}
+.f.turn{animation:t .09s linear}@keyframes t{from{transform:scaleY(.25)}}
+.wide{display:none}@media(min-width:760px){.wide{display:grid}.slim{display:none!important}}
+.go{display:flex;flex-wrap:wrap;gap:12px}.b{display:inline-flex;align-items:center;min-height:52px;padding:8px 22px;border-radius:6px;font:700 1.45rem/1.1 Board,sans-serif;text-decoration:none;background:var(--sign);color:var(--on)}.b.q{background:none;color:var(--ink);box-shadow:inset 0 0 0 2.500px var(--ink)}.b:hover{filter:brightness(1.07);text-decoration:underline}
+.under{display:grid;gap:28px 48px;padding-top:28px;padding-bottom:64px}@media(min-width:900px){.under{grid-template-columns:1.2fr 1fr}}.lead{font-size:1.3rem;line-height:1.4;margin-bottom:20px}.small{font-size:1rem;color:var(--soft);margin-top:16px}
+.got{background:var(--card);border-radius:10px;padding:22px 24px;border-top:8px solid var(--sign)}.got p{margin:8px 0 16px}
+section{padding:clamp(48px,7vw,84px) 0}.alt{background:var(--card)}.sub{font-size:1.2rem;max-width:42em;margin:14px 0 34px}
+.sign{display:inline-grid;place-items:center;min-width:72px;height:72px;padding:0 12px;background:var(--sign);color:var(--on);border-radius:8px;font:700 3.1rem/1 Board,sans-serif}
+.three{display:grid;gap:30px;list-style:none;margin:36px 0 0;padding:0}@media(min-width:800px){.three{grid-template-columns:repeat(3,1fr);gap:44px}}.three h3{margin:16px 0 6px}
+.pics{display:grid;gap:32px 48px;align-items:center}@media(min-width:900px){.pics{grid-template-columns:1fr 1.15fr}}.pair{display:grid;grid-template-columns:1fr 1fr;gap:clamp(10px,2vw,22px);margin:0}.pair img{width:100%;height:auto;border-radius:8px;display:block}.pair figcaption{grid-column:1/-1;font-size:1rem;color:var(--soft)}
+table{width:100%;border-collapse:collapse;margin-top:30px}th,td{text-align:left;vertical-align:top;padding:16px 18px 16px 0;border-top:2px solid var(--line)}thead th{border:0;font-size:1rem;color:var(--soft);font-weight:600;padding:0 0 8px}tbody th{font:700 1.6rem/1.1 Board,sans-serif;width:36%}td:last-child{padding-right:0}
+@media(max-width:640px){thead{position:absolute;clip-path:inset(50%)}tbody th{display:block;width:auto;padding-bottom:4px}tbody td{display:block;border:0;padding:0 0 16px}}
+.sides{display:grid;gap:26px;margin-top:30px}@media(min-width:900px){.sides{grid-template-columns:1fr 1fr}}.sides h3{margin-bottom:12px}.sides .f{--z:.5}@media(min-width:900px){.sides .f{--z:.27}}.lists{display:grid;gap:24px;margin-top:34px}@media(min-width:700px){.lists{grid-template-columns:1fr 1fr}}ul{margin:10px 0 0;padding-left:1.2em}ul li+li{margin-top:6px}
+.exits{display:grid;gap:14px;margin-top:32px}.exit{display:grid;grid-template-columns:auto 1fr;gap:6px 22px;background:var(--sign);color:var(--on);border-radius:10px;padding:20px 24px;align-items:start}.exit .l{font:700 4rem/.85 Board,sans-serif;grid-row:1/4}.exit a{color:inherit;font-weight:600;margin-right:18px}
+.tick{display:grid;gap:22px;margin-top:32px}@media(min-width:860px){.tick{grid-template-columns:repeat(3,1fr)}}.t{background:var(--card);padding:24px 26px;-webkit-mask:radial-gradient(circle 13px at 0 96px,var(--d9-c2) 98%,var(--d9-c4)) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 96px,var(--d9-c2) 98%,var(--d9-c4)) 100%/51% 100% no-repeat;mask:radial-gradient(circle 13px at 0 96px,var(--d9-c2) 98%,var(--d9-c4)) 0/51% 100% no-repeat,radial-gradient(circle 13px at 100% 96px,var(--d9-c2) 98%,var(--d9-c4)) 100%/51% 100% no-repeat;border-radius:8px}.t .p{font:700 2.5rem/1 Board,sans-serif;margin:4px 0 0;height:66px;border-bottom:2px dashed var(--line);margin-bottom:18px}
+details{border-top:2px solid var(--line)}details:last-of-type{border-bottom:2px solid var(--line)}summary{font:700 1.5rem/1.2 Board,sans-serif;padding:16px 0;cursor:pointer}details p{padding:0 0 18px;max-width:44em}
+footer{padding:30px 0 50px;color:var(--soft)}@media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important}}
+
+/* The inline styles of the page, as classes (Issues__Send #347): the policy of the site allows no style attribute. One id in front, and no !important, so that they rank as the
+   inline styles did: above the page's other rules, and below its !important ones (the narrow screens). */
+#main .d9-s1{display:block}
+#main .d9-s2{font-size:2rem}
+#main .d9-s3{margin-bottom:18px}
+#main .d9-s4{margin-bottom:24px}
+#main .d9-s5{margin-bottom:0}
+#main .d9-s6{position:absolute;clip-path:inset(50%)}
+#main .d9-s7{margin-top:28px;max-width:46em}
+#main .d9-s8{margin-bottom:14px}
+#main .d9-s9{margin-bottom:26px}

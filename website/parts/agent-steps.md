@@ -13,19 +13,19 @@ Is one of them missing? Stop, and ask the person you work for. Without a profile
 - It takes no screenshot, trace or video while they are on the page.
 - It catches every error, and prints only the name of the step. Browser tools like to repeat what was typed.
 
-The link to receive, the picture and the locked text may be in a log. The first can only lock. The second opens only with the key of the receiver.
+The public key, the picture and the locked text may be in a log. The first can only lock. The second opens only with the key of the receiver.
 
 ### The receiver: make a key, once
 
-1. Open `https://send.sgit.ai/use-cases/ask-for-a-secret/`. Is `#receive-link` there already? Then you have a key: go on with step 5.
+1. Open `https://send.sgit.ai/use-cases/ask-for-a-secret/`. Is `#receive-key` there already? Then you have a key: go on with step 5.
 2. Press `#make-key`, and wait until `#backup-words` is there.
 3. Read the text of `#backup-words` into a variable, and put it where you keep secrets.
 4. Press `#save-backup`. The browser downloads the backup as a file. Keep it in another place than the words. Only now is the key kept in this browser.
-5. Wait for `#receive-link`. Its text is your link to receive. Give it to the sender, and say what `#my-key .compare` shows.
+5. Wait for `#receive-key`. Its text is your public key: it starts with `to.` and is one long line. It is in a part of the page that is closed, so read its `textContent`. Give it to the sender, and say what `#my-key .compare` shows. The same key as a picture: press `#save-public-picture`.
 
 ### The sender: lock the secret
 
-1. Open the link that the receiver gave you, and wait until `#their-key-says .compare` is there. If the link is damaged, `#to-notice` says so.
+1. Open `https://send.sgit.ai/use-cases/for-one-person/`. Fill `#their-key` with the public key that the receiver gave you, or give its picture to the file field `#their-picture`. Wait until `#their-key-says .compare` is there. If the key is damaged, `#their-key-says` says so.
 2. Compare its text with what the receiver told you, by another road if you have one. Is it not the same? Stop: the key may be from somebody else.
 3. Fill `#secret-text` with the secret, at most 1,500 bytes. `#secret-count` counts them.
 4. Press `#go`, and wait for `#result #locked-text`. If it failed, `#secret-says` or `#progress` says why.

@@ -38,7 +38,7 @@
      ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."],
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a lock: if it matters, change the password too."]
     ],
-    "more": ["/secret/#share", "Share a secret with every choice", "1, 7 or 30 days, two drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
     "next": "for-one-person"
    }
   },
@@ -56,7 +56,7 @@
     "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. This page keeps a contact only when you ask it to.",
     "steps_title": "What happens",
     "steps": [
-     ["They give you their key", "A link, a picture or a text. This key can only lock, so it is not secret.", "a person gives an open lock to another person"],
+     ["They give you their open lock", "A picture, or the same as text. It can only lock, so it is not secret.", "a person gives an open lock to another person"],
      ["You lock the secret with it", "Compare the short text with them first, so that you know the key is theirs. Then type the secret.", "a secret turns into the picture with the planet Saturn, with a closed lock"],
      ["Only they can open it", "You send the picture. It opens in the browser that has their key.", "a person opens the lock with a key, and another person cannot"]
     ],
@@ -67,7 +67,7 @@
     "does": [
      ["They give the picture to our page", "In the browser where they made their key. They drop it, paste it or choose it, and type nothing."],
      ["It stays hidden at first", "The page says that it is open, and shows the secret when they press a button."],
-     ["They copy it", "The page keeps nothing. The picture opens it again with their key, until its end date."]
+     ["They copy it", "The picture opens it again with their key, until its end date."]
     ],
     "questions": [
      ["Do I need a key too?", "No. You need only theirs."],
@@ -84,41 +84,43 @@
   {
    "id": "ask-for-a-secret", "group": "secret", "entry": ["my-key", "secret-picture"], "free": true,
    "name": "Ask somebody for a password, so that only you can read it",
-   "text": "You send them a link. What they type there is locked for you, before it leaves their browser.",
+   "text": "You send them your open lock, as a picture. What they type is locked with it, before it leaves their browser.",
    "page": {
-    "title": "Ask somebody for a password, so that only you can read it",
-    "description": "Need a password or a code from somebody? Send them your link. They type it there, their browser locks it, and only you can open the answer. Free, no account.",
+    "title": "Ask for a password or an API key without putting it in the chat",
+    "description": "You need a password from somebody, or your AI agent needs an API key? They type it on our page, their browser locks it, and only the one who asked can open it. Free.",
     "h1": "Ask somebody for a password, so that only you can read it",
-    "lead": "They open your link and type it in. Their browser locks it for you.",
+    "lead": "You send them an open lock. Only you can open the answer.",
     "free": "Free. No account, for you or for them.",
     "product": "ask",
     "note": "Your key is made here and stays in this browser. For the answer: the chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
     "steps_title": "What happens",
     "steps": [
-     ["You make your link", "Your browser makes a key, once. The link holds the half that locks. The half that opens stays with you.", "a person with a key asks for a password"],
-     ["They type the password", "They open your link and type it in. Their browser locks it with your key.", "a field with a password in dots, and a lock"],
+     ["You make your open lock", "Your browser makes a key, once. The picture holds the half that locks. The half that opens stays with you.", "a person with a key asks for a password"],
+     ["They type the password", "They give your picture to our page and type it in. Their browser locks it with your key.", "a field with a password in dots, and a lock"],
      ["Only you can open it", "They send you back a picture. Open it in the browser where you made your key.", "a key opens the lock, and the password can be read"]
     ],
     "other_title": "What the other person sees",
-    "other_lead": "Your message, with your link in it. The page writes it for you.",
-    "chat": { "message": "Send me the password here. Only I can open it.\nhttps://send.sgit.ai/use-cases/for-one-person/#to.MIICIjAN…", "answer": { "picture": "message", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nUse the browser that has your key." } },
+    "other_lead": "Your picture and this message. The page writes both for you.",
+    "chat": { "picture": "lock", "message": "Please send me the password, so that only I can open it.\nSave this picture: it is my open lock. Then choose it on this page:\nhttps://send.sgit.ai/use-cases/for-one-person/", "answer": { "picture": "message", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nUse the browser that has your key." } },
     "does": [
-     ["They open your link", "The page knows already that it is for you. They need no account and no key."],
+     ["They give your picture to our page", "They drop it, paste it or choose it. They need no account and no key."],
      ["They type the password", "Their browser locks it, and gives them a picture."],
      ["They send you that picture", "In the same chat, if they like. It opens only with your key."]
     ],
     "questions": [
      ["What is the backup for?", "Your key is only in this browser, and we have no copy. If the browser loses it one day, the file and its words bring it back. Saving it takes a moment, and you do it once."],
-     ["Can I use the same link again?", "Yes, and for everybody. What each of them sends you opens only with your key."],
-     ["May others see my link?", "Yes. It can lock, and it cannot open. But somebody who can change your messages could put their own link in its place. If it matters, read the short text under your link to the other person on a call."],
+     ["Can I use the same picture again?", "Yes, and for everybody. What each of them sends you opens only with your key."],
+     ["May others see my picture?", "Yes. It can lock, and it cannot open. But somebody who can change your messages could put their own lock in its place. If it matters, read the short text under your picture to the other person on a call."],
+     ["What if they cannot see a picture?", "Under your picture is the same key as text. They paste it on the page in place of the picture."],
      ["Where do I open the answer?", "On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first."]
     ],
+    "extra": "agent-asks",
     "more": ["/keys/", "Your key and the keyring", "The same key, your other keys, and the backup."],
     "next": "between-agents"
    }
   },
   {
-   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/#share",
+   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/share/",
    "name": "Give a guest the Wi-Fi password",
    "text": "Type it, choose how many days it opens, and send the picture. They copy the password from the page."
   },
@@ -157,12 +159,13 @@
     "h1": "Let two AI agents share a secret",
     "lead": "One agent locks it with the key of the other. What stands in a chat or a log is locked.",
     "free": "Free. No account and no access key.",
+    "when": "Does your agent only have to log in? Then a password manager that fills it in is safer: the agent need not see the password. Use this page when one agent has to pass something to another, or to you.",
     "product": "agents",
     "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
     "steps_title": "What happens",
     "steps": [
      ["The receiver makes a key", "It gives the other agent the half that locks. The half that opens stays in its own browser.", "one small robot gives an open lock to another"],
-     ["The sender locks the secret", "It opens the link of the receiver, puts the secret in, and gets a picture back, or locked text.", "a small robot and a secret that is now the picture with the planet Saturn, with a closed lock"],
+     ["The sender locks the secret", "It gives the page that key and the secret, and gets a picture back, or locked text.", "a small robot and a secret that is now the picture with the planet Saturn, with a closed lock"],
      ["The receiver opens it", "It uses the password at once, and writes only one word in its log: opened.", "a small robot with a key, and a log that says opened"]
     ],
     "extra": "agent-steps",

@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -170,7 +170,7 @@ A long film does not fit, and there is no way around it here today.
 
 **You see:** "This is too long for a picture. Make it shorter, or send it as a file."
 
-**Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/#share). A plain letter takes 1. A letter like é, or an emoji, takes more.
+**Why:** a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on [Send](/send/), and for 240 on [the page with the drawings](/secret/share/). A plain letter takes 1. A letter like é, or an emoji, takes more.
 
 **What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
 
@@ -235,7 +235,7 @@ If the page shows no link after you pressed "Lock and send", there is nothing to
 
 - **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was locked for it stays locked.
 - **The list of what you sent, and the keys of your vaults:** if you saved them before with "Export as JSON", choose "Import a JSON export" on [Keys](/keys/). If not, they are gone. You cannot stop those links any more, and you cannot add to those vaults.
-- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for their link again.
+- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their open lock again.
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.

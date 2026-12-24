@@ -74,6 +74,26 @@ export const TABS = [
     "by": "Claude",
     "new": true,
     "made": "New, a proposal, by Claude"
+   },
+   {
+    "n": 9,
+    "name": "Departures",
+    "href": "/designs/9/",
+    "line": "For somebody in a hurry, with a file to send now. A railway board: each flap is a mark first, and then it turns into a letter.",
+    "alt": "Design 9: a railway board with split flaps. Some flaps are coloured marks, the others say: send a file, locked before it leaves you.",
+    "by": "Claude",
+    "new": true,
+    "made": "New, a proposal, by Claude"
+   },
+   {
+    "n": 10,
+    "name": "Lights on",
+    "href": "/designs/10/",
+    "line": "For somebody who finds security cold, and would stay for a story. An apartment house at night: each window is a mark, lit or dark.",
+    "alt": "Design 10: a house at night with coloured windows, a cat in one of them, and the headline in the sky above.",
+    "by": "Claude",
+    "new": true,
+    "made": "New, a proposal, by Claude"
    }
   ]
  }

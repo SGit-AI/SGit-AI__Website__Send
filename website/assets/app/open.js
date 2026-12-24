@@ -5,12 +5,16 @@
  * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
+import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
+import { bothSides, onlyLocked, lockedFile, agentFile } from './as-agent.js'
+import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
+import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
@@ -37,9 +41,11 @@ el.form.addEventListener('submit', e => {
     if (location.hash === before) run()                    // the same link again. Any other one is a hashchange, and that runs it
 })
 window.addEventListener('hashchange', () => run())
-window.addEventListener('pageshow', e => { if (e.persisted) takeNote() })
-takeNote()                                                 // one that /secret/ never came to read
-run()
+/** An old link for one person that was pasted on /secret/ comes as a note. One that /secret/ never came to read is only removed. */
+const passed = () => takeNote(['person'])?.sealed
+window.addEventListener('pageshow', e => { const sealed = e.persisted && passed(); if (sealed) run(sealed, 'link') })
+const sealedNote = passed()
+if (sealedNote && location.hash.length < 2) run(sealedNote, 'link'); else run()
 
 /** The locked text of a secret, with other words around it or not, or null. The locked key of a file looks like it, and is a link. */
 function lockedText(text) {
@@ -91,7 +97,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     if (google) return openGoogle({ send, el, link: google, current, unlocked: () => openedFile(e => e.fileId === google.fileId, current) }).catch(fail)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
-    if (parsed.kind === 'recipient') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is somebody\'s link to receive. With it you can ', h('a', { href: `/send/#${parsed.to}` }, 'send them something'), ' that only they can open.'))
+    if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
     if (parsed.kind === 'private-key') {
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))
@@ -112,17 +118,19 @@ async function secret(sealed, noun, current) {
         location.href = '/secret/'; return
     }
     if (!ended) el.box.replaceChildren(h('h2', {}, 'Someone sent you a secret'), h('p', {}, person ? 'It is locked for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
-    const { got } = await unlockSecret({ send, box: place, sealed })
+    const { got, as } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
+    tally('secret.opened')
     let text = got.text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     let open = false
     const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
-    show(false)
-    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.'), shown,
-        row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' })),
+    show(!!as)                                              // what a test agent gets is no secret, and somebody is showing how it works
+    const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
+    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.']),
+        ...as ? [bothSides(as, [shown, ways], onlyLocked(sealed))] : [shown, ways],
         h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
 }
 
@@ -142,7 +150,7 @@ async function transfer(parsed, current) {
     if (!current()) return
     status(el.prog, '')
     const locked = !!parsed.sealedKey, needsKey = parsed.kind === 'transfer' && !parsed.key && !locked
-    let key = parsed.key
+    let key = parsed.key, agent = null                     // the test agent whose key opened it, for a demo
     const field = h('input', { id: 'key', type: 'text', class: 'mono', placeholder: '43 characters', autocomplete: 'off' }), place = h('div', { id: 'unlock' }), done = h('div', { id: 'got' })
     const get = button('Download and decrypt', fetchIt, '', { id: 'get' }), fact = (name, value, more) => [h('dt', {}, name), h('dd', more, value)]
     const getRow = h('p', { class: 'row-actions' + (locked ? ' hidden' : ''), id: 'get-row' }, get, ' ', h('span', { class: 'muted' }, 'Counts as one download. Decryption happens here; the server never sees the key.'))
@@ -161,20 +169,23 @@ async function transfer(parsed, current) {
             const keyString = needsKey ? field.value.trim() : key
             const got = await api.receive(parsed.kind === 'friendly' ? { friendlyToken: parsed.token, onProgress: progress } : { transferId: id, keyString, onProgress: progress })
             const name = got.filename || `${id}.bin`, save = () => saveAs(got.bytes, name)
+            tally('share.opened', 'file')
             say(`Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
             save()
-            done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
+            if (agent) done.replaceChildren(bothSides(agent, agentFile(name, got.bytes, h('p', {}, 'It is open, and it is saved.'), true), lockedFile(info.encrypted_size), 'file'))
+            else done.replaceChildren(h('p', { class: 'sg-note' }, 'Saved as ', h('span', { class: 'mono' }, name), '. The file name was inside the ciphertext: the server never had it. ', button('Save again', save, 'secondary', { id: 'save-again' })))
             openedFile(e => e.transferId === id, current)
         } catch (err) { fail(err); get.disabled = false }
     }
     if (locked) {
         // The key is opened before the file is asked for, so that a wrong passphrase does not use up a download.
-        const { keyString, asked } = await unlockKeyPart({ send, box: place, keyPart: parsed.sealedKey })
+        const { keyString, asked, as } = await unlockKeyPart({ send, box: place, keyPart: parsed.sealedKey })
         if (!current()) return
-        key = keyString
+        key = keyString; agent = as
         getRow.classList.remove('hidden')
         if (asked) await fetchIt()
-        else place.replaceChildren(h('p', { class: 'sg-note' }, 'This file is locked for one person, and the key is in this browser.'))
+        if (agent && done.children.length) { getRow.classList.add('hidden'); done.scrollIntoView({ block: 'nearest' }) }
+        else if (!asked) place.replaceChildren(h('p', { class: 'sg-note' }, 'This file is locked for one person, and the key is in this browser.'))
     }
 }
 
@@ -186,6 +197,7 @@ async function vault(parsed, current) {
     const v = parsed.kind === 'read-key' ? await send.vault.openReadOnly(sg, parsed.credential) : await send.vault.openVault(sg, parsed.credential)
     say('Listing files…')
     const files = await send.vault.listAll(v)
+    tally('share.opened', 'vault')
     if (!current()) return
     say('')
     const already = cfg.ring.list().some(e => e.value === parsed.credential)

@@ -22,7 +22,7 @@ async function lab() {
     const v = await visitor(); await go(v.page, '/404.html')
     await v.page.evaluate(async () => {
         const [E, { ALL }, { drawMessage }, { toPng }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/index', 'message-card', 'drawn/png', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
-        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Choose this picture at send.sgit.ai/open/', note: 'Locked for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
+        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Locked for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
         window.lab = {
             E, ALL, drawMessage, toPng, canvas, random: n => Uint8Array.from({ length: n }, () => Math.random() * 256), same: (a, b) => !!a?.length && a.length === b.length && b.every((v, i) => v === a[i]),
@@ -58,6 +58,22 @@ describe('every drawing holds the locked data, and a chat may squeeze it', { con
         }, [i, mood, made])
         assert.deepEqual(wrong, []); assert.ok(size < 320000, `${size} bytes`); assert.deepEqual(v.faults, [])
         if (process.env.KEEP && !mood && DRAWINGS.includes(d)) await writeFile(path.join(process.env.KEEP, `${d.id}.jpg`), Buffer.from(await v.page.evaluate(async ([i, b]) => { const c = lab.card(b, lab.ALL[i], 0); return lab.put(c, 960, 1200, 0, 0, 960).toDataURL('image/jpeg', .85).split(',')[1] }, [i, await toLamp('Hello Lamp. The lighthouse is made of paper, and the sea is made up too. What do you see from up there?')]), 'base64'))
+    })
+    test('with the QR code of the address: it holds the page that the words name, and nothing else, and the secret is still read, also at 640 pixels', async () => {
+        const { CODES, BOX } = await import('../website/assets/secret/drawn/address.mjs'), { cardWords } = await import('../website/assets/secret/message-card.mjs')
+        assert.deepEqual(Object.values(CODES).map(c => c.address), ['https://send.sgit.ai/open/', 'https://send.sgit.ai/secret/'])
+        for (const { address, ecc, rows } of Object.values(CODES)) { const code = send.qr.modules(address, { ecc }); assert.deepEqual(rows, Array.from({ length: code.size }, (_, r) => parseInt(Array.from({ length: code.size }, (_, c) => code.dark(r, c) ? 1 : 0).join(''), 2))) }
+        assert.ok(BOX.x + BOX.side <= 1500 && BOX.y + BOX.side <= 1970 && BOX.y > 1680)
+        const v = await lab(), seen = await v.page.evaluate(async count => {
+            const { drawMessage, canvas, put, read, same, random } = lab, out = []; await import('/assets/secret/vendor/jsqr/1.4.0/jsQR.js')
+            for (let drawing = 0; drawing < count; drawing++) for (const [mood, opens] of ['person', 'passphrase', 'open'].entries()) for (const wide of [1200, 640]) {
+                const [c] = canvas(1, 1), b = random(500); drawMessage(c, { bytes: b, opens, print: 'sha256:f83654de98b396f7', until: 'Our page opens it until 29 December 2026', artwork: { drawing, mood, address: true } })
+                const small = put(c, wide, wide * 1.25, 0, 0, wide), i = small.getContext('2d').getImageData(0, 0, small.width, small.height)
+                out.push([opens, same(await read(small), b), self.jsQR(i.data, i.width, i.height)?.data])
+            }
+            return out
+        }, DRAWINGS.length)
+        for (const [opens, read, address] of seen) { assert.ok(read); assert.equal(cardWords({ opens, until: 'x' }).how, `Open this picture at ${address.replace('https://', '')}`) } assert.equal(seen.length, DRAWINGS.length * 6); assert.deepEqual(v.faults, [])
     })
     test('a short secret is read at 320 pixels wide; turned, cut at the edges, without colour, twice squeezed, and with a sticker on it too', async () => {
         const v = await lab(), wrong = await v.page.evaluate(async () => {
@@ -118,7 +134,7 @@ describe('the pages', { concurrency: 1, skip: skip('pages') }, () => {
     test('no picture that a page makes has a block of code below a drawing: the reader of strips and the reader of QR codes find nothing in it', async () => {
         const v = await visitor(), { page } = v, others = png => page.evaluate(async b64 => { const [{ loadPicture }, { default: strip }, { default: qr }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/strip.mjs'), import('/assets/secret/kinds/qr.mjs')]), p = await loadPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })), look = k => { try { return k.read(p).length ?? 0 } catch (e) { return e.code } }; return [look(strip), await qr.read(p).then(x => x.length, () => 0)] }, png.toString('base64'))
         await toSend(page); await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'made up'); await page.check('input[name=who][value=passphrase]'); await lockedText(page); const one = (await saved(page, () => page.click('#save-picture'))).body; assert.deepEqual(await others(one), [0, 0])
-        await go(page, '/secret/#share'); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'made up'); await page.locator('#art-picker [name=artwork]').nth(1).check(); await page.locator('#art-picker [name=mood]').nth(1).check(); await page.click('#make-button'); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT }); assert.match(await page.getAttribute('#card', 'aria-label'), /butterfly with open wings[\s\S]*Right side first/); assert.deepEqual(await others((await saved(page, () => page.click('#save-picture'))).body), [0, 0])
+        await go(page, '/secret/share/'); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'made up'); await page.locator('#art-picker [name=artwork]').nth(1).check(); await page.locator('#art-picker [name=mood]').nth(1).check(); await page.click('#make-button'); await page.waitForSelector('#send:not([hidden])', { timeout: WAIT }); assert.match(await page.getAttribute('#card', 'aria-label'), /butterfly with open wings[\s\S]*Right side first/); assert.deepEqual(await others((await saved(page, () => page.click('#save-picture'))).body), [0, 0])
         await go(page, '/keys/'); await page.click('#make-key'); await page.locator('#save-backup').waitFor({ timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.click('#public-picture'); const card = await saved(page, () => page.click('#save-public-picture')); assert.deepEqual(await others(card.body), [0, 0]); assert.match(await page.locator('.as-picture canvas').getAttribute('aria-label'), /Give this to anybody[\s\S]*Start above the face/); assert.deepEqual(v.faults, [])
     })
     test('the choice shows only drawings that carry the data, and the names of their colours; the arrow keys work, light and dark, at 390 pixels', async () => {

@@ -2,7 +2,7 @@
 
 > The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, locked. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/8/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/8/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@
 
 Type a password, and get a picture. The pattern in the picture is your password, locked in your browser. Send it in any chat. With a passphrase, nobody can undo it without the words.
 
-[Share a secret](/secret/#share)[Send a file](/send/)
+[Share a secret](/secret/share/)[Send a file](/send/)
 
 A secret is free, with no account. To send a file you need an access key: [ask us by email](/use/pricing/#get-a-key).
 
@@ -48,7 +48,7 @@ The butterfly
 
 You choose one of these two. The jumper is only on this page. All of these are examples, and hold nothing.
 
-[Put a password in a picture](/secret/#share)
+[Put a password in a picture](/secret/share/)
 
 ## You stay in charge of what you sent
 
@@ -114,7 +114,7 @@ This site is on GitHub, which sees your internet address, as every host does.
 - ### You hand over logins
 
 Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.
-[Put a login in a picture](/secret/#share)[More about logins](/for/handing-over-logins/)
+[Put a login in a picture](/secret/share/)[More about logins](/for/handing-over-logins/)
 
 - ### You work with AI agents
 

@@ -1,13 +1,14 @@
-/* mykey.js: "Your key" on /keys/, and on the page for asking somebody for a secret (ask.js). Make a key in this browser, save a backup of it once, and give people the link to receive.
+/* mykey.js: "Your key" on /keys/, and on the page for asking somebody for a secret (ask.js). Make a key in this browser, save a backup of it once, and give people the picture with the open lock: their half of it.
  *
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
  * is the same key in a form that no page can take out again. The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
-import { h, saveAs, copy, errorText, status, qrOf } from './ui.js'
+import { h, saveAs, copy, errorText, status } from './ui.js'
 import { myKeys } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
-import { offerPicture } from './paper.js'
+import { showPicture } from './paper.js'
+import { goTo } from '../for.js'
 
 const LOSE = 'Without a backup, clearing this browser loses the key, and nobody can open what was locked for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.'
 const AGAIN = 'If this browser ever loses the key, the backup brings it back. We have no copy. Safari can clear it when you do not use a site for 7 days.'
@@ -15,9 +16,10 @@ const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
 /** saved: called when a key is in this browser and its backup was saved, or was used to bring it back.
- *  job: for a page about one job (issue 303), { link, message }: the page that the link to receive opens, and the words that go with the link. */
+ *  job: for a page about one job (issue 303), { page, message }: the page where the other person gives the picture, and the words that go with it.
+ *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {} }) {
-    const receiveLink = text => `${location.origin}${job.link ?? '/send/'}#${text}`
+    const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
     const failed = e => status(progress, errorText(e), 'error')
@@ -44,18 +46,17 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     }
 
     function newest(k) {
-        const link = receiveLink(k.publicText), copyIt = button(job.message ? 'secondary' : '', 'Copy your link', () => copy(link, copyIt), { id: 'copy-receive' })
-        const message = job.message && h('textarea', { id: 'ask-message', rows: 5, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = `${job.message}\n${link}`
+        const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
+        const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
+        if (message) message.value = `${job.message}\nSave this picture: it is my open lock. Then choose it on this page:\n${address}`
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
-            message && [h('h3', {}, 'Send this message'), message, row(copyAll), h('p', {}, 'It is not secret. The same message works for everybody that you want to ask.')],
-            h('h3', {}, 'Your link to receive'),
-            h('p', {}, 'Give this link to people. With it they can send you something that only you can open. It is not secret.'),
-            h('div', { class: 'two' },
-                h('div', {}, h('p', { class: 'mono link-box', id: 'receive-link', tabindex: '0', role: 'region', 'aria-label': 'Your link to receive' }, link), row(copyIt, h('a', { class: 'btn secondary', href: link }, 'Try it: send yourself something')), facts(k)),
-                h('div', {}, qrOf(send, link))),
-            offerPicture({ label: 'Make a picture of your public key', id: 'public-picture', after: 'Give it to people, or to an AI that has to lock an answer for you. It is not secret.',
-                make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
+            h('h3', {}, message ? '1. Send them your open lock' : 'Your open lock'),
+            h('p', {}, message ? 'It is this picture. It can only lock, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only lock, so it is not secret.'),
+            showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
+            message && [h('h3', {}, '2. Send this message with it'), message, row(copyAll)],
+            h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only lock too.'),
+                h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
+            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k),
             compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
             h('p', { class: 'muted' }, job.message ? `Open the answer in this browser: your key is here. ${AGAIN}` : LOSE),
             remove(k))
@@ -78,7 +79,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                 backup()
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
-        box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key, once. The half that locks goes into your link. The half that opens stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a link with the other half.'),
+        box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
             row(go), progress, restore('I have a backup of my key'))
     }
 

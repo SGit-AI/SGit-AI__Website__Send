@@ -7,9 +7,10 @@
  * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { readFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
+import { execSync, spawnSync } from 'node:child_process'
 import http from 'node:http'
 import path from 'node:path'
 import { TYPES, page as localPage } from '../tools/serve.mjs'
@@ -22,7 +23,7 @@ if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned releas
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'admin/requests', 'secret', 'google', 'contacts', 'test-agents', ...['send-a-password', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c), 'learn/security/bounty', 'learn/security/found'], CORS = { 'access-control-allow-origin': '*' }
+const TALK = ['send', 'open', 'keys', 'settings', 'vaults'], ALL = ['', ...TALK, 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', ...['send-a-password', 'for-one-person', 'ask-for-a-secret', 'between-agents'].map(c => 'use-cases/' + c), 'learn/security/bounty', 'learn/security/found'], CORS = { 'access-control-allow-origin': '*' }
 let api, local, here, browser
 
 /** change: a file of the API by its path, and what to do with its text. html: what to do with a page. */
@@ -31,6 +32,7 @@ async function visitor({ change = {}, html = x => x, storage = {}, ...options } 
     context.on('request', r => v.asked.push(r.url()))
     context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
     await context.route('**/*', r => r.abort())
+    await context.route('https://dev.send.sgraph.ai/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))   // the counter's sealed notes (Issues__Send #206), answered here: none leaves the machine
     await context.route(FAR + '/**', r => { v.stranger++; return r.fulfill({ contentType: 'text/javascript', headers: CORS, body: 'window.ran = "the script of a stranger"' }) })
     await context.route(SITE + '/**', async r => { const f = path.join(WWW, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); if (!existsSync(f)) return r.fulfill({ status: 404 }); const body = await readFile(f); return r.fulfill({ contentType: TYPES[path.extname(f)] ?? 'text/plain', body: f.endsWith('.html') ? html(String(body)) : body }) })
     await context.route(pin.host + '/**', async r => { const [, release, name] = /^\/(v[^/]+)\/(.*)$/.exec(new URL(r.request().url()).pathname) ?? [], f = path.join(RELEASE, name ?? ''); if (!name || !existsSync(f)) return r.fulfill({ status: 404 }); const text = await readFile(f, 'utf8'); return r.fulfill({ contentType: 'text/javascript', headers: CORS, body: release === pin.release && change[name] ? change[name](text) : text }) })
@@ -78,7 +80,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
     })
     test('the pop-up of the designs (issue 339): the home page can show its own designs and no other page, and a page for files, secrets or keys shows none', async () => {
         const v = await visitor(), { page } = v, frames = p => page.evaluate(async p => { window.violations = []; const f = document.createElement('iframe'); f.src = p; document.body.append(f); await new Promise(ok => { f.onload = ok; setTimeout(ok, 3000) }); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length ? 'refused' : 'shown' }, p)
-        for (const p of ALL.filter(p => p)) { const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /frame-src/, p) }
+        for (const p of ALL.filter(p => p)) { const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /frame-src (?!https:\/\/send\.sgit\.ai\/count\/;)/, p) }   // a closed page may frame its counting page and nothing else (Issues__Send #206)
         await page.goto(SITE + '/'); for (const p of ['/index.html', '/designs/2/', '/designs/5/', '/designs/8/']) assert.equal(await frames(p), 'shown', p); for (const p of ['/', '/designs/', '/learn/', '/send/', '/keys/', FAR + '/']) assert.equal(await frames(p), 'refused', p); assert.equal(v.stranger, 0)
         await page.goto(SITE + '/send/'); assert.equal(await frames('/designs/2/'), 'refused')
         for (const [p, what] of [['/', 'iframe'], ['/designs/4/', 'iframe'], ['/designs/7/', 'iframe'], ['/send/', '.view img'], ['/keys/', '.view img']]) { await page.goto(SITE + p); await page.locator('[data-designs]').click(); await page.locator('dialog li button').nth(2).click(); await page.locator('dialog ' + what).waitFor(); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => window.violations), undefined, p) }
@@ -86,11 +88,18 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
     })
 })
 
+test('tools/hashes.py finds a # in an address that is not in its list, in the code and on a page (issue 299)', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'hashes-')); try {
+        for (const [f, text] of [['website/assets/new.js', "location.hash = 'x'"], ['website/assets/colour.js', "const c = '#' + [1].join()"], ['www/index.html', '<h2 id="here"></h2><a href="#here">x</a><a href="/secret/#share">x</a>'], ['www/secret/index.html', '']]) { await mkdir(path.dirname(path.join(dir, f)), { recursive: true }); await writeFile(path.join(dir, f), text) }
+        const r = spawnSync('python3', [path.join(ROOT, 'tools/hashes.py'), dir, '--check'], { encoding: 'utf8' }); assert.equal(r.status, 1, r.stderr); assert.deepEqual(r.stdout.trim().split('\n').map(l => l.split(':')[0]), ['website/assets/new.js', '/']); assert.match(r.stdout, /links to \/secret\/#share/)
+    } finally { await rm(dir, { recursive: true }) }
+})
+
 describe('where the code comes from', { concurrency: 3 }, () => {
     test('an address that is not ours is refused: the released code runs, a banner says so, and Settings does not take it', async () => {
         for (const bad of [FAR, FAR + '/v0.1.3', 'https://api.send.sgit.ai.stranger.example/v0.1.3', 'https://api.send.sgit.ai@stranger.example/v0.1.3', 'http://api.send.sgit.ai/v0.1.3', 'https://api.send.sgit.ai/', 'https://api.send.sgit.ai/v0.1.3/../x', 'https://api.send.sgit.ai/v0.1.3?x', 'javascript:alert(1)', 'http://localhost:8788/v0.1.3', 'http://127.0.0.1:8788/v0.1.3']) {
             const v = await visitor({ storage: { 'send.sgit.ai.api-base': bad } }); await v.page.goto(SITE + '/open/'); await banner(v.page).waitFor(); assert.match(await banner(v.page).innerText(), /an address that we do not accept. We ignored it/, bad); await says(v.page, 'body', /What this page can open/)
-            assert.ok(v.asked.every(u => u.startsWith(SITE) || u.startsWith(`${pin.host}/${pin.release}/`)), bad); assert.deepEqual(v.faults, []); await v.context.close()
+            assert.ok(v.asked.every(u => u.startsWith(SITE) || u.startsWith(`${pin.host}/${pin.release}/`) || u.startsWith('https://dev.send.sgraph.ai/api/vault/append/')), bad)   // the last: the counter's sealed notes (Issues__Send #206); assert.deepEqual(v.faults, []); await v.context.close()
         }
         const { page } = await visitor(); await page.goto(SITE + '/settings/'); await page.waitForFunction(() => document.querySelector('#loaded').textContent); await page.fill('#api-base', FAR + '/v0.1.3'); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /Nothing was saved/); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.api-base')), null)
         await page.fill('#api-base', ''); await page.selectOption('#endpoint', 'custom'); await page.fill('#custom', 'http://my-server.example'); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /has to start with https/)

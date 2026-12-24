@@ -1,6 +1,6 @@
 ---
 title: Make a key pair: a public key and a private key
-description: Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.
+description: Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 look: product
 strict: yes
 api: yes
@@ -52,7 +52,7 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css">
 </div>
 </div>
 <div class="t-next" data-for="lock"><h2>Use it on Send</h2>
-<p>Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your link to receive.</p>
+<p>Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your open lock, a picture to give away.</p>
 <p><a class="btn" href="/keys/" target="_blank" rel="noopener">Use it on Send</a></p></div>
 <div class="t-next" data-for="sign" hidden><h2>What now?</h2>
 <p>Send does not use keys for signing. This pair works with programs that read PEM files, such as openssl.</p></div>
@@ -64,7 +64,7 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css">
 <p>Your browser makes both keys, with its own random numbers. We write them as text in the usual form, PEM: <code>PUBLIC KEY</code> and <code>PRIVATE KEY</code> (PKCS #8). openssl reads them, and the RSA pair is of the kind that sgit makes.</p>
 <p>The fingerprint is a short name for the pair, made from the public key with SHA-256. Is it the right key? Compare the longer one, on a call.</p>
 <p>This page makes no SSH key and no PGP key. For SSH, <code>ssh-keygen</code> on your own computer does it.</p>
-<p>Nothing is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. <a href="/tools/#check">How to check that nothing is sent</a></p></section>
+<p>Nothing that you type or make is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. <a href="/tools/#check">How to check that nothing you make is sent</a></p></section>
 <section class="t-how"><h2>Do you have something for somebody else?</h2>
 <p>A private key is never for somebody else. A password is: <a href="/use-cases/send-a-password/">Send it to somebody</a>, locked in a picture.</p></section>
 <nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/password/">Make a password</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/read-a-key/">Read a key</a></nav>

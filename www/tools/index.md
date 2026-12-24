@@ -2,7 +2,7 @@
 
 > A password generator, a passphrase generator, a tool that makes a public and a private key, and one that reads a key and its fingerprint. Free, in your browser, with no ads, no tracking and no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,14 +18,14 @@ What do you want to do?
 
 - [**Read a key** What is it, what is its fingerprint, and are these two the same?](/tools/read-a-key/)
 
-- [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/#share)
+- [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
-## Made in your browser. Nothing is sent, nothing is kept, no ads.
+## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
 
 You do not have to believe that. Check it:
 
 - **Switch off the internet.** Open a tool, and then switch the internet off. Everything on the page still works. Copy what you made, close the page, and switch the internet on again.
 
-- **Look at the source.** At the top of each of these pages stands a rule for your browser, `Content-Security-Policy`. It begins with `default-src 'none'`. The page may load its own code, its style and its pictures from our two addresses, and your browser refuses every other connection.
+- **Look at the source.** At the top of each of these pages stands a rule for your browser, `Content-Security-Policy`. It begins with `default-src 'none'`. The page may load its own code, its style and its pictures from our two addresses, and one small frame of ours that counts the visit, which cannot read the page. Your browser refuses every other connection.
 
-We do not count who comes here. GitHub hosts this site and its code, and sees your internet address, as every host does.
+One note says that the page was opened and left. It holds which page, and nothing that you type or make. GitHub hosts this site and its code, and sees your internet address, as every host does.

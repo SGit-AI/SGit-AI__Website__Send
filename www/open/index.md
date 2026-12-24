@@ -2,7 +2,7 @@
 
 > Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -17,6 +17,8 @@ Beta: no outside security review yet.
 Choose a picture
 
 Is it in a chat? Open the full picture there and save it. Choose the saved one here.
+
+A QR code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/. If it leads anywhere else, the picture is not from us: type nothing there.
 
 You got a link or locked text? Paste it here
 

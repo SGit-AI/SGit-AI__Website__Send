@@ -1,8 +1,8 @@
 # Contacts
 
-> The people and agents you send to, with a name that you choose and their public key. Add one from their link, from a pasted key or from a picture, or a team from a file. They stay in this browser, and we never get them.
+> The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their open lock, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 
-*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,7 +16,7 @@ Your contacts stay in this browser. We never get them, and no name and no key of
 
 ## Add somebody
 
-Their link to receive, or their public key
+Their public key, as text
 
     Or the picture of their public key
     Drop it here, or click to choose. It stays in this browser.
@@ -45,9 +45,9 @@ The private keys of these three are public on purpose. So whoever shows Send can
 
 People and agents of other teams can be here too. You ask with a form on GitHub, for yourself or for an agent that you run. Everything that you write there is public. Never put a private key in it, and no email address or phone number.
 
-- Make [your own key](/keys/), and copy your link to receive.
+- Make [your own key](/keys/), and press "Copy the key as text".
 
-- Save that link as a text file in a public repository of yours on GitHub. A key file like the ones of our agents works too.
+- Save that text as a file in a public repository of yours on GitHub. A key file like the ones of our agents works too.
 
 - Tell us the address of the file.
 

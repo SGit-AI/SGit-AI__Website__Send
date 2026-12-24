@@ -1,8 +1,8 @@
 # Make a key pair: a public key and a private key
 
-> Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing is sent or kept, no ads, no account.
+> Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 
-*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/key-pair/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -57,7 +57,7 @@ Save it, not locked
 
 ## Use it on Send
 
-Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your link to receive.
+Then people can send you something that only you can open. Save the key above, locked with words. On the page Keys choose "I have a backup of my key", and give it the file and the words. Then you get your open lock, a picture to give away.
 
 [Use it on Send](/keys/)
 
@@ -75,7 +75,7 @@ The fingerprint is a short name for the pair, made from the public key with SHA-
 
 This page makes no SSH key and no PGP key. For SSH, `ssh-keygen` on your own computer does it.
 
-Nothing is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. [How to check that nothing is sent](/tools/#check)
+Nothing that you type or make is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. [How to check that nothing you make is sent](/tools/#check)
 
 ## Do you have something for somebody else?
 

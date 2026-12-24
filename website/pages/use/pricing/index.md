@@ -6,7 +6,7 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 # Prices
 
 - **Opening is free.** You need no account and no access key.
-- **Sending a secret is free,** as [a picture with a drawing](/secret/#share), or [for one person](/use-cases/for-one-person/). You need no access key.
+- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
 - **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file needs an access key.**}}
 

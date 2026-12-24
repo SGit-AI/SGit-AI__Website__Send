@@ -19,8 +19,10 @@ What it checks, each of which has caught a real defect somewhere in the estate (
   9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
  10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
  11. who found what, and /.well-known/security.txt by RFC 9116, which fails 30 days before it ends: tools/bounty.py --check
- 12. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
- 13. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 12. every # in an address that the code or a page uses is in tools/hashes.json: tools/hashes.py --check
+ 13. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
+ 14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
+ 15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
 import hashlib
@@ -57,7 +59,11 @@ PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '0a8246200ca57050aaeb840a20e3ca3ab9c52ed3a5e749845561658e26f4481a',
             '2b3483e3a2494abb565f471e01b7e3c84d4eaf6d66d8e7bc133435e308c11121',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9'}
+            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9',
+            # the icon for a phone, 180, 192 and 512 pixels: assets/icon.svg on a full square. Phones take no SVG
+            '8ee6251260c974501241291f9793d891801a2f635d09f7ce485f5773e5dbc1ae',
+            '0ac0afe4792da13ed880bba4bf9c640eb42b19a680c8e7b1d01f25ab421fab4d',
+            'e0b89b71ea55810bd3361fcc7c41328a6dfbb2d5f3843ed25010895237bd0067'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed
@@ -223,13 +229,14 @@ class Gate:
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
-            only = ['https://oauth2.googleapis.com'] if back else ['https:']
-            if rule['default-src'] != ["'none'"] or rule.get('connect-src', only) != only or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if not back and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
+            notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
+            if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def storyboards_pin(self):
@@ -304,11 +311,44 @@ class Gate:
         self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
         self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
 
+    NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
+
+    def obs_pin(self):
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.4.0, byte for byte. Pages that hold keys or secrets, and
+        strict ones, load nothing of it; a counted page with a policy names the note address in it."""
+        print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
+        want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
+        got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
+        conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
+        endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
+        if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
+        quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
+        for page in WWW.rglob('*.html'):
+            rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
+            loads = 'src="/assets/obs/sg-obs.js"' in text
+            silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
+            if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
+            if silent and rel.endswith('index.html'):               # a closed page counts through its frame only, and keeps connect-src shut (group B)
+                policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text)
+                rules = {r.split()[0]: r.split()[1:] for r in html.unescape(policy.group(1)).split('; ')} if policy else {}
+                frame = re.search(r'<script src="/assets/obs/frame.js" data-count="(/count/[a-z0-9-]+\.htm)" data-host="send\.sgit\.ai" defer></script>', text)
+                if not policy or 'connect-src' in rules or rules.get('frame-src') != ['https://send.sgit.ai/count/']: self.fail(f'{rel}: a closed page must reach nothing, and may frame /count/ only')
+                if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
+        for f in sorted((WWW / 'count').glob('*.htm')):
+            t = f.read_text(encoding='utf-8')
+            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+            if f'content="{want}"' not in t.replace('&#x27;', "'") or t.count('<script') != 2: self.fail(f'count/{f.name}: the frame must reach the note host only, with the counter and its config')
+            if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp' not in text and 'connect-src https:' not in text:
+                self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
+
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.versions()
+        self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
+        self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

@@ -66,7 +66,7 @@ before(async () => {
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     const strip = await readFile(path.join(WWW, 'assets/secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
-    const { page, context } = await visitor(); await page.goto(origin + '/secret/#share'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button')
+    const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42'); await page.click('#make-button')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
 })
 after(async () => { await browser?.close(); server?.close() })
@@ -100,7 +100,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
         const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
-        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/#share'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/share/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
         const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)
@@ -135,7 +135,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
         const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
         for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here, 'api.send.sgit.ai'].sort(), p); assert.deepEqual(await from('/learn/security/'), [here])
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what locks and unlocks is code from api\.send\.sgit\.ai v[\d.]+, pinned; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), f === 'secret/index.html', f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what locks and unlocks is code from api\.send\.sgit\.ai v[\d.]+, pinned; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
     })
     test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
         const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
@@ -177,7 +177,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         // The one answer on the home page that says it in full, word for word, and nowhere else but in the designs that tell all of the home page.
         const answer = /Can I use it for confidential files today\?\s*It is a beta, and nobody outside the project has reviewed its security yet\. You decide what you send\. How it works is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
         for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
-            let t = await words(f); if (/^(designs\/[678]\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            let t = await words(f); if (/^(designs\/([6-9]|10)\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
@@ -218,7 +218,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         }
     })
     test('the menu and the foot lead straight to sharing a secret', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/#share"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/#share"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
+        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
     })
     test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
@@ -264,7 +264,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
 
 // Issue 284. Large text is set in two ways: on the page, as in the inspector, and as the setting of the browser, which a page has to respect.
 describe('size: twice the text, and everything still fits', { concurrency: 3, skip: skip('size') }, () => {
-    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/secret/share/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
     const LETTERS = ['', '"DejaVu Sans"'], top = page => page.evaluate(() => document.querySelector('.sg-header').getBoundingClientRect().height)
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`no page is wider than the screen, normal and double text, ${colorScheme}, ${width} px`, async () => {
         const { page } = await visitor({ colorScheme, viewport: { width, height: width === 390 ? 844 : 800 } }), bad = []
@@ -298,7 +298,7 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
 })
 
 describe('designs: the home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
-    const MUST = ['/secret/#share', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
+    const MUST = ['/secret/share/', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
     for (const n of [2, 3, 4, 5, 6, 7, 8]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
         const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
         for (const width of [320, 390, 768, 1280]) {
@@ -312,7 +312,7 @@ describe('designs: the home pages that do the same', { concurrency: 3, skip: ski
         assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
     })
     test('the page that compares them, and the way there from the menu', async () => {
-        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 3)
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 5)
         await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })

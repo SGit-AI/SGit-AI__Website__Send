@@ -1,0 +1,59 @@
+# Your first five minutes with Send
+
+> Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
+
+*Source: <https://send.sgit.ai/learn/start/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Your first five minutes
+
+Nothing to install, and no account. Try it first with something made up.
+
+| You want to | Go to | You need |
+|---|---|---|
+| **Share a password** or a short secret | [Share a secret](/secret/share/) | nothing |
+| **Open a picture** that you got | [Open a picture](/secret/) | the picture, and the words if it asks |
+| **Send a file** | [Send](/send/) | an access key, see below |
+
+## Share a password, inside a picture {#share}
+
+1. Open [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
+2. Choose a drawing. Its small marks will be your locked secret
+3. Look at the **passphrase**: six words. The other person needs them, and you tell them later
+4. Press **Make the picture**
+5. Press **Share the picture**, **Copy the picture** or **Save the picture**, and send it in any chat
+6. Press **Next: the passphrase**. Call the other person and say the six words. Do not write them in the same chat
+7. Press **I have told them**. Now this page has forgotten everything
+
+**Do you want to see what they see?** Before step 6, press **Try it: open it as they will**. It opens in a new tab.
+
+## Open a picture that you got {#open}
+
+1. In your chat, open the picture in full size and save it
+2. Open [our page](/secret/), and press **Choose a picture**
+3. It asks for a passphrase? Call the person who sent it. They have the words
+4. Press **Open**. Copy the secret to a safe place, for example a password manager
+
+The picture says "For one person"? Then it opens with [your key](/keys/), on [the open page](/open/).
+
+## Send a file {#file}
+
+A file goes through a server, locked, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
+
+1. Open [Send](/send/) and choose your file
+2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key
+3. Press **Lock and send**, then **Copy link**, and send the link. The other person opens it, with no account
+
+**The link is the key.** Whoever has a link with no passphrase can open the file, so do not put it where others can read it.
+
+## When it does not work {#help}
+
+[When something goes wrong](/learn/problems/) has the words that you may see, and what to do. One thing to try first: if a chat made the picture very small, ask for it again as a file.
+
+## And then {#next}
+
+- **For one person, with no passphrase to say:** [your own key](/keys/) and [your contacts](/contacts/)
+- **For an AI agent:** [Two agents, one secret](/use-cases/between-agents/)
+- **How it works, and what we see:** [How it works](/learn/) and [Security](/learn/security/)
+- **An icon on your phone:** [three taps](/use/phone/)

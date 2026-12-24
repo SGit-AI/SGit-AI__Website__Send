@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of the designs that you can choose from.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -17,7 +17,7 @@ We carry it.
 
 Your browser locks a file or a secret before it leaves you. What we store is something that we cannot read.
 
-[Share a secret](/secret/#share)[I got something](/open/)
+[Share a secret](/secret/share/)[I got something](/open/)
 
 Sharing a secret is free, with no access key.
 
@@ -35,7 +35,7 @@ Choose a picture
 
 Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the locked secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
 
-[Share a secret](/secret/#share) Free, with no access key.
+[Share a secret](/secret/share/) Free, with no access key.
 
 ### 2 Files
 
@@ -136,7 +136,7 @@ Each file has to be under 4 MB. Several files go into a vault.
 
 Yes. It can send a file to you, or to another agent, and nobody pastes it into a chat. There is a page for [Agents](/use/agents/).
 
-*P.S.* The best way to understand a post office is to post something small. [Share a secret](/secret/#share)
+*P.S.* The best way to understand a post office is to post something small. [Share a secret](/secret/share/)
 
 ## Contents
 

@@ -20,7 +20,7 @@
 .u-panel .btn.danger { background: none; border-color: var(--sg-danger); color: var(--sg-danger); }
 .u-panel .btn.danger:hover { background: var(--sg-danger-subtle); }
 .u-panel .sealed { max-width: none; }
-.u-panel .sealed #make > h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }    /* the title of the page says it */
+.u-panel .sealed #make h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }    /* the title of the page says it */
 .u-panel .result { background: none; border: 0; padding: 0; }
 .u-panel .card { background: none; border: 0; padding: 0; }
 .u-panel .kv { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
@@ -39,7 +39,7 @@
     .u-panel { padding: 26px 30px; }
     .u-top { overflow: clip; }
 }
-@media (min-width: 560px) { .u-panel :is(.sealed .two, .hand-out) { grid-template-columns: 200px minmax(0, 1fr); } }
+@media (min-width: 560px) { .u-panel .hand-out { grid-template-columns: 200px minmax(0, 1fr); } }
 @media (max-width: 480px) { .u-top .h-wrap { gap: 18px; padding-left: 12px; padding-right: 12px; padding-top: 18px; } .u-words { gap: 10px; padding: 0 8px; } .u-panel { padding: 14px 16px; } }
 /* what the other person gets, and does */
 .u-other { display: grid; gap: 32px; }
@@ -77,5 +77,6 @@
 .u-text ol { list-style: decimal; }
 .u-text ul { list-style: disc; }
 .u-text li { margin: 6px 0; }
+.u-gap > :is(p, ul, ol) { margin-bottom: 0; }
 .u-text h3 { margin: 32px 0 10px; }
 .u-text pre { margin: 0 0 16px; overflow-wrap: anywhere; white-space: pre-wrap; }

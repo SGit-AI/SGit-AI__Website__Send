@@ -2,7 +2,7 @@
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -17,7 +17,7 @@ Beta: no outside security review yet.
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Type or paste the secret under `Your secret`, at most 1,500 bytes. The page counts them.
-2. Choose somebody under `Your contacts`, or give the page their key: paste it or their link under `Their key, or their link to receive`, or press `Or a picture of their key`.
+2. Choose somebody under `Your contacts`, or give the page the picture with their open lock: drop it, paste it or choose it. Their key as text goes under `Or their key as text`.
 3. The page shows a short text after `Compare this: `. Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.
 4. Press `Lock it and make the picture`. Then `Copy the picture` or `Save the picture`, and send it in any chat, with the message that the page writes. They open it at [Open](/open/), in the browser that has their key.
 
@@ -25,15 +25,15 @@ Can they not see a picture, or is it for an agent? `The locked text` under it is
 
 Do they have no key yet? `Ask them for their key` has a message to copy.
 
-Did you come here with somebody's link? Then their key is in the form already.
+Did you come here with an older link of somebody? Then their key is in the form already.
 
 We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. This page keeps a contact only when you ask it to.
 
 ## What happens
 
-- ### 1 They give you their key
+- ### 1 They give you their open lock
 
-A link, a picture or a text. This key can only lock, so it is not secret.
+A picture, or the same as text. It can only lock, so it is not secret.
 
 - ### 2 You lock the secret with it
 
@@ -45,7 +45,7 @@ You send the picture. It opens in the browser that has their key.
 
 ## They have no key yet?
 
-They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a link, and you put that link in the form.
+They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their open lock, and you give it to the form.
 
 ## What the other person sees
 
@@ -66,7 +66,7 @@ The page says that it is open, and shows the secret when they press a button.
 
 - 3
 **They copy it**
-The page keeps nothing. The picture opens it again with their key, until its end date.
+The picture opens it again with their key, until its end date.
 
 ## Questions
 
@@ -85,7 +85,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Ask somebody for a password, so that only you can read it**You send them a link. What they type there is locked for you, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+[*The next use case***Ask somebody for a password, so that only you can read it**You send them your open lock, as a picture. What they type is locked with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.

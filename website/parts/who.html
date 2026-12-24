@@ -8,9 +8,13 @@
     <div id="who-person" class="under hidden">
       <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
         <select id="contact" aria-describedby="their-key-says"></select></div>
-      <label for="their-key" id="their-key-label">Their key, or their link to receive</label>
-      <textarea id="their-key" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
-      <p><button type="button" class="btn secondary" id="their-picture-button">Or a picture of their key</button><input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="A picture of their key" hidden></p>
+      <p id="their-lock-label" class="as-label">The picture with their open lock</p>
+      <div id="their-picture-button" class="drop drop--low" tabindex="0" role="button" aria-labelledby="their-lock-label their-lock-hint">
+        <input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="The picture with their open lock" tabindex="-1">
+        <span class="hint" id="their-lock-hint">Drop it here, paste it, or click to choose. It stays in this browser.</span>
+      </div>
+      <label for="their-key">Or their key as text</label>
+      <textarea id="their-key" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
       <div id="their-key-says" class="field-says" role="status"></div>
       <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
         <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
@@ -18,7 +22,7 @@
       <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
       <details>
         <summary>Ask them for their key</summary>
-        <p>They make it once, in their own browser, and the page gives them a link for you. Send them this:</p>
+        <p>They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:</p>
         <textarea id="ask-text" rows="4" readonly aria-label="A message that asks for their key"></textarea>
         <p class="row-actions"><button type="button" class="btn secondary" id="ask-copy">Copy this message</button></p>
         <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>

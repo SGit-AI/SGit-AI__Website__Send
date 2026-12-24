@@ -44,7 +44,7 @@
         },
         {
           "title": "A secret as a picture",
-          "href": "/secret/#share"
+          "href": "/secret/share/"
         },
         {
           "title": "Vaults",
@@ -82,6 +82,10 @@
       "title": "How it works",
       "href": "/learn/",
       "items": [
+        {
+          "title": "Your first five minutes",
+          "href": "/learn/start/"
+        },
         {
           "title": "How it works",
           "href": "/learn/"
@@ -225,11 +229,15 @@
         },
         {
           "title": "A secret as a picture",
-          "href": "/secret/#share"
+          "href": "/secret/share/"
         },
         {
           "title": "Open what you got",
           "href": "/open/"
+        },
+        {
+          "title": "An icon on your phone",
+          "href": "/use/phone/"
         },
         {
           "title": "Vaults",
@@ -256,6 +264,10 @@
     {
       "title": "Understand it",
       "items": [
+        {
+          "title": "Your first five minutes",
+          "href": "/learn/start/"
+        },
         {
           "title": "How it works",
           "href": "/learn/"

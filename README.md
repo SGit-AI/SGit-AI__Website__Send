@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.32.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.41.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -31,6 +31,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
+- **The steps of `/secret/` and Back** (issue 373). Each step is an entry in the history of the browser, with `{ step }` in its state and nothing else. What a sender makes is in `mine` in `secret.mjs`, in memory only, and off the page while they are
+  away. It goes with the last button, with a new secret, when the page unloads, and after ten minutes away from the steps of a sender. What somebody received is in `held`, and goes when they leave. The two pages have `look: product` and `.sealed.stage`; a page for one job has `.sealed.job`. `PART=back` tests it.
 - **The drawing is the message** (issue 336). `secret/drawn/engine.mjs` draws and reads every card, `marks.mjs` says where the marks are, and each drawing is one file. To add one: write a file like
   `monarch.mjs`, add a line to `DRAWINGS` in `index.mjs`, run `node tools/drawings.mjs` for the two programs of the agents, and then `tests/test_drawn.mjs`, which takes every drawing in the list.
   A drawing that is in the list never changes its patches, and never goes away: the pictures that people have must open.
@@ -38,7 +40,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   `secret/pass-on.mjs`. `secret/access-card.mjs` has the words on it and what is locked in it, and `drawn/access.mjs` the drawing, for this and nothing else. It is never made without a lock, and never taken for another server than the one of this browser.
 - **The pictures of the home page** are real ones: `node tools/home-pictures.mjs` draws them into `website/assets/home/`, and then `node tools/preview.mjs` the picture for a chat.
 - **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
-  shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. `forgetEverything()` is for issue 71.
+  shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. "This device" on the same page (`device.js`, issue 71) takes everything out of the browser, whatever its name, so a new entry needs nothing there but words.
+- **For a demo** (issue 331), `app/as-agent.js` opens what is locked for one of the three test agents, and shows both sides. No other private key can come in there.
+- **No #** (issue 299): `tools/hashes.json` lists every # in an address that is left and what takes its place, and `tools/hashes.py --check` fails for a new one. A page hands something to another one of ours with `secret/pass-on.mjs`.
 - **Tools** are `/tools/` and one page for each tool, with their modules in `website/assets/tools/`. Each page has `strict: yes`, stores nothing, and works with the
   internet off. `chance.mjs` makes the random numbers and counts the strength, and `read.mjs` reads keys. To add a tool: a page with `data-tool="<name>"` and `assets/tools/<name>.mjs`.
 - **The use cases** are `/use-cases/`, one page for each job with the product on it. A product that stands on more than one page is one file in
@@ -47,6 +51,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **When something goes wrong** is `/learn/problems/`. It quotes the messages of the pages word for word, and `ui.js` leads there from an error: the sentence comes first, and its code stands after it, small, because this page and agents look for it. Change both together: `tests/test_problems.mjs` fails when they differ.
 - **A weakness that somebody finds:** `/learn/security/bounty/` says how to tell us, and `/learn/security/found/` who found what, made from [`website/data/findings.json`](website/data/findings.json) by `tools/bounty.py`.
   Only what is repaired is in that file. `/.well-known/security.txt` is `website/static/.well-known/security.txt`: the gate checks it by RFC 9116, and fails 30 days before its end. Then read it again and give `Expires` a new day.
+- **The four ways to use Send:** [`website/data/modes.json`](website/data/modes.json) says for each one what it keeps, what it needs, and which features it has, or why not. What exists is in `features.json` alone. `tools/modes.py` checks it, and shows it as a table.
 - **The content** is markdown in `website/pages/` with front matter; `www/` is what `python3 tools/build.py` writes and
   is committed; every page has a markdown twin and a place in `/llms.txt`.
 - **What is real:** [`website/data/features.json`](website/data/features.json), rendered at `/about/reality/`. If it
@@ -67,7 +72,11 @@ node --test tests/test_free.mjs        # a small file with the free access key o
 node --test tests/test_open.mjs        # /open/ asks once for one link, a slow answer says nothing about the link after it, and an opened secret goes away
 node --test tests/test_drawn.mjs       # each drawing in each colour set, read back after a chat made it smaller; the old pictures; and pictures from strangers. PART (chat, old, strangers, pages)
 node --test tests/test_access.mjs      # an access key as a picture: made, taken on each page, refused from strangers, and the key in no address; PART=make, take, strangers or looks, and AXE
+node --test tests/test_demo.mjs        # both sides for a demo, and no way in for any other private key; PART=send, open or keys, and AXE
+node --test tests/test_device.mjs      # everything is removed from the browser, looked at from outside; AXE
+node --test tests/test_modes.mjs       # the way that is live does in a browser what website/data/modes.json says, and what the check of that file refuses; PART=data or live
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
+node --test tests/test_openlock.mjs    # a person asks with the picture of their public key, and no page holds an address with a key in it; old links still open; AXE and SHOTS
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE

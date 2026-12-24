@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ Freelancers, small web agencies, and the person who does IT for everybody else
 
 Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-[Put a login in a picture](/secret/#share)
+[Put a login in a picture](/secret/share/)
 
 It is free. You need no account and no access key.
 
@@ -81,7 +81,7 @@ The person who gets a file needs no account and pays nothing.
 [See it: Nobody has to join](/open/)
 
 - **Choose the drawing**
-Two drawings to choose from, in three sets of colours.
+Seven drawings to choose from, each in three sets of colours.
 [See it: Choose the drawing](/secret/)
 
 ## Questions you may have
@@ -101,6 +101,6 @@ You decide. It is a beta, and our page about Security says what has been reviewe
 
 Type one, and send it to somebody you work with.
 
-[Put a login in a picture](/secret/#share)
+[Put a login in a picture](/secret/share/)
 
 More: [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)

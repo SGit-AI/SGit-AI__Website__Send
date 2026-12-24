@@ -13,7 +13,7 @@ function make() {
     made = randomWords(words()); draw()
     $('bits').textContent = s.bits; $('why').textContent = s.why; $('use').textContent = s.use; $('strength').dataset.level = s.level
 }
-function clear() { made = []; $('made').textContent = '' }
+function clear() { made = []; $('made').textContent = ''; say($('says'), '') }
 
 for (const b of document.querySelectorAll('input[name=between]')) b.addEventListener('change', draw)      // the same words, and no word of the list starts with another, so nothing between them loses nothing
 $('another').addEventListener('click', make)

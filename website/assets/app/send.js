@@ -11,15 +11,18 @@ import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.j
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
+import { FOR } from '../for.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
 import { makePicture, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
+import { demoSecret, demoFile } from './as-agent.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
+import { count as tally, sizeBand } from '../obs/count.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
@@ -230,6 +233,7 @@ async function makeSecret(how) {
     const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png' }
     const made = await makePicture(card).catch(e => ({ wrong: e }))
     el.secret.value = ''; count()
+    tally('secret.made')
     status(el.prog, 'Locked in this browser. We got nothing.', 'ok')
 
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : 'Your picture is ready. Now send it')
@@ -237,6 +241,8 @@ async function makeSecret(how) {
     message.value = `I sent you a secret as a ${made.wrong ? 'block of locked text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' })
+    const sides = name && demoSecret(send, print, sealed, made)              // for a test agent only
+    if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The locked text'), text, row(copyButton(sealed, 'Copy the locked text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture')           // the picture first, and then the words
     el.result.replaceChildren(heading, words ? '' : line,
@@ -248,6 +254,7 @@ async function makeSecret(how) {
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
                 h('p', { class: 'muted' }, endsAt ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of their device.` : 'It has no end date.', ' Nobody can take it back. This page kept no copy.'))),
         words ? line : '',
+        sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())
     showIt(heading)
@@ -265,6 +272,7 @@ async function sendTransfer(file, how, hand) {
         maxDownloads: Number($('#downloads').value), expiresAt: days ? Date.now() + days * 86400e3 : 0, revocable: true, onProgress,
     })
     if (free) { el.free.className = 'sg-note'; el.free.textContent = freeLine }          // there are some again
+    tally('file.sent', sizeBand(file.size))
     status(el.prog, `Sent: ${bytesLabel(locked.payload.length)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     const base = openUrl()
     let link, keyLine = ''
@@ -272,7 +280,7 @@ async function sendTransfer(file, how, hand) {
     else link = send.link.transferLink({ openUrl: base, transferId: r.transferId, key: locked.keyPart })
     // The keyring is plain text. For a locked key it holds what the link holds, and never the bare key.
     cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
-    showResult({ link, keyLine, how, title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
+    showResult({ link, keyLine, how, sides: how.to && testAgent(how.to.fingerprint) && demoFile(send, how.to.fingerprint, locked), title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
 }
 
 async function sendVault(picked) {
@@ -300,6 +308,7 @@ async function sendVault(picked) {
     const w = await writeAll(send, vault, picked)
     status(el.prog, 'Publishing with compare-and-swap…')
     const p = await send.vault.publish(vault)
+    tally('file.sent', sizeBand(picked.reduce((n, f) => n + f.size, 0)))
     status(el.prog, `Committed ${w.added} new and ${w.updated} updated file(s) to "${label}"${p.merged ? ', merged with what another device had published' : ''}.`, 'ok')
     const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
     showResult({ link, keyLine: '', title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',
@@ -307,7 +316,7 @@ async function sendVault(picked) {
 }
 
 /** A file or a vault, with its link. how: who can open it. Without it, for a vault for example, `note` has to say that. */
-function showResult({ link, keyLine, title, note, extra, how }) {
+function showResult({ link, keyLine, title, note, extra, how, sides }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
     el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
@@ -318,6 +327,7 @@ function showResult({ link, keyLine, title, note, extra, how }) {
             keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))],
             extra),
         h('div', {}, h('p', {}, strong('Scan to open')), qrOf(send, link), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'))),
+        sides || '',
         againRow())
     showIt(heading)
 }
@@ -327,21 +337,22 @@ function againRow() {
 }
 function showIt(heading) { el.result.classList.remove('hidden'); heading.focus() }
 
-// ---------- arriving with somebody's link to receive: #to.… ----------
+// ---------- arriving with somebody's public key: as a note from another page, or in an old link to receive, #to.… ----------
 async function arrive() {
-    if (job.to) return who.choose(job.to)
-    let wanted = null
+    let wanted = null, note = null      // both notes are taken away first, whichever is used, so that neither is left for a later visit
     try { wanted = sessionStorage.getItem('send.sgit.ai.contact'); sessionStorage.removeItem('send.sgit.ai.contact') } catch { /* no storage */ }     // from "Send to them" on /contacts/, and not in the address
+    try { note = sessionStorage.getItem(FOR); sessionStorage.removeItem(FOR) } catch { /* no storage */ }
+    if (job.to) return who.choose(job.to)
     if (wanted) { if (await who.contact(wanted)) return $('#who-person').scrollIntoView({ block: 'center' }) }
-    const at = send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }
+    const at = note ? { kind: 'recipient', to: note } : send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }
     if (at.kind === 'private-key') {
         history.replaceState(null, '', location.pathname)
-        return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for their link to receive.')
+        return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for the picture with their open lock.')
     }
     if (at.kind !== 'recipient') return
     const to = await who.choose(at.to)
     if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
-    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s link to receive. What you send now can be opened only by them.' : 'This link to receive is damaged or incomplete. Ask the person to send the whole link again.')
+    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s key. What you send now can be opened only by them.' : 'This link is damaged or incomplete. Ask the person for the picture with their open lock.')
 }
 addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */

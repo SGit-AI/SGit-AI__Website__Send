@@ -1,6 +1,69 @@
 {
   "versions": [
     {
+      "version": "v0.1.41",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "the picture of your open lock in place of a link to receive",
+      "notes": "To get a secret that only you can open, you now give the picture of your open lock, not a link with your key in it (issue 299, step 2). Your key page shows the picture at once, with buttons to copy and save it, and the key as text below it. On Send and on the page for one person, a place for the picture comes first: drop it, paste it or choose it. The message to ask for a secret carries the picture. The test agents hand their key to the next page inside the browser, read once and then gone. A link from before still opens, and nobody can make a new one. By account B."
+    },
+    {
+      "version": "v0.1.40",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "a seventh drawing, a command that uses a secret without printing it, and when a password manager is safer",
+      "notes": "New: a page for the first five minutes, /learn/start/, that goes step by step through sharing a password, opening a picture and sending a file. Balloon is the seventh drawing: a hot-air balloon whose pieces of cloth are the locked message, in three sets of colours (issue 336). The two programs for agents can run a command with the opened secret in a variable of its own, named SEND_ and capital letters, with no shell, and take the secret out of what the command prints (issue 363); it is a help against accidents, not a wall. The page for agents says when a password manager that fills in a login is safer, and the page to ask for a secret shows how to give an AI agent an API key without putting it in the chat (issue 362). The drawing, the command and those words are by account B."
+    },
+    {
+      "version": "v0.1.39",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "sharing a secret looks like the rest of the site, and Back goes back",
+      "notes": "The two pages for a secret have the look of the home page: the drawing is large, it changes while you write, and the few choices that most people need are on the first screen. The Back button of the browser goes one step back, with what was there. After a visit to another page it brings back what you had made, for ten minutes, unless you pressed the last button. It is only in the memory of the tab, and a secret that you received is still gone when you leave. A link opens your picture as the other person will see it, in a new tab (issue 373)."
+    },
+    {
+      "version": "v0.1.38",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "every page counts its visits, and nothing that you do there",
+      "notes": "The pages that counted nothing now count that they were opened and left: Keys, Settings, the designs, the bug bounty, Google, test agents and ours, with the note address as the only addition to their policy. The pages that can reach no server stay so: the secret pages, Contacts, the tools and four use cases. They count through a small sealed frame of ours at /count/, which cannot read the page and is given nothing; it is not made when the counting is paused, or with Do Not Track or Global Privacy Control. Nothing that is typed, chosen or made on any of these pages is counted. The sentences that said these pages count nothing now say what they count."
+    },
+    {
+      "version": "v0.1.37",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "six drawings to choose from: a rocket, a cherry flower and a double helix are new",
+      "notes": "A secret can now go in six drawings, each in three sets of colours: Saturn, Monarch, Alpine, and new are Liftoff, where the cloud under the rocket is the message, Blossom, where the petals are, and Double helix, where the two ribbons are. The home page shows each of the six once. Pictures from before open as they did (issue 336)."
+    },
+    {
+      "version": "v0.1.36",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "a QR code that says where to open a picture, and Send as an icon on a phone",
+      "notes": "When you choose a drawing for a secret, you can add a QR code. It holds only the address of the page that opens it: the locked secret is in the drawing, as before. The same address now stands in plain words on every picture, for somebody who wants to type it. Nobody gets the code without choosing it. And Send can stand as an icon on the first screen of a phone, with /use/phone/ to say how."
+    },
+    {
+      "version": "v0.1.35",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "two more designs of the home page, Alpine, and three repairs",
+      "notes": "The pop-up of the designs has two new proposals by account B: 9, Departures, a railway board whose flaps turn from marks into letters, and 10, Lights on, a house at night where each window is a mark. Neither asks another server for anything, and neither counts a visit. A new drawing, Alpine, where the lake is the message (issue 336), and a damaged picture is refused in about half of the time. Who it is for shows both choices on the first screen of a phone (issue 352). In the tools, a message that was cleared does not come back (issue 314)."
+    },
+    {
+      "version": "v0.1.34",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "the site counts page views and four steps, and says so",
+      "notes": "Most pages send short notes, sealed in the browser and readable only by us: which page, which site you came from, the kind of screen, how long, and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened). No cookies, no country and no number that lasts between visits. Keys, Contacts, Settings, the secret pages, the tools, the use cases, the bug bounty, the designs and our own pages count nothing, and a page inside a frame counts nothing. The secret pages can still send nothing: their last button leaves one word in the tab, and /secret/done/ counts it once. /about/privacy/ says what each note holds, shows every note a page sent, and has a switch to pause it. Do Not Track and Global Privacy Control turn it off."
+    },
+    {
+      "version": "v0.1.33",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "both sides of Send in one browser, one button that removes everything, and /secret/share/ in place of an address with a #",
+      "notes": "For Dinis's demos (issue 331): when you lock something for a test agent, you see both sides beside each other, in one browser. One press on Open it as Crumb shows what Crumb has, and beside it is what everybody else has: the picture, or a locked file with no name. It works on Send, on the pages of the use cases and on Open, for a secret and for a file. Only the keys of the three test agents can do that. They are public on purpose, they load after the press, and they are not kept. At the end of Keys there is This device (issue 71): one button that removes everything of Send from this browser. It says what will be gone, offers a copy, looks again afterwards, and says what it cannot remove. Dinis: \"We should not be using hashes for anything\" (issue 299). This is the first step: Share a secret has an address of its own, /secret/share/, and all our links go there. The old address goes on to it. Two doors, Send a secret and Open a picture you got, stand at the top of both pages. An old link for one person that you paste on /secret/ goes on to Open inside your browser, and not in an address. The gate knows every # that is left, so that no new one comes in. Links to a heading stay until that is decided. The four ways to use Send are written down as data, website/data/modes.json (issue 63), and a test tries the one that is live. These pieces come from cl-2.send.conductor."
+    },
+    {
       "version": "v0.1.32",
       "date": "2026-12-23",
       "kind": "feature",

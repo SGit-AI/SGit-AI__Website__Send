@@ -1,4 +1,4 @@
-/* drawn.js: what the designs 6, 7 and 8 share. The two drawings that a person can choose, small and with no data in them, and when the lights go on or off.
+/* drawn.js: what the designs 6, 7 and 8 share. Two of the drawings that a person can choose, small and with no data in them, and when the lights go on or off.
  * The drawings come from the code that draws the real pictures, ../secret/drawn/. */
 import saturn from '../secret/drawn/saturn.mjs'
 import monarch from '../secret/drawn/monarch.mjs'

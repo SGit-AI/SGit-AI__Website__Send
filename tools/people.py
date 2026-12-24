@@ -10,7 +10,7 @@
 An entry with a key is on the page: { id, name, kind, team, agent, line, published: { repository, branch, path, commit }, fingerprint, key }.
 kind is "person" or "agent". The file is in a public repository of its owner, and it is one of two:
   - a path that ends in .json: a key file like ours, with a status. agent is then the name in that file
-  - any other path: the text "to.…", or the link to receive that /keys/ gives, and nothing else. Then there is no field agent
+  - any other path: the text "to.…", as /keys/ gives it, or an older link to receive, and nothing else. Then there is no field agent
 To add one, write all but the commit, the fingerprint and the key, and run this. Only on the request of the person, or of whoever runs the
 agent. To take one off, delete the entry. An entry with "key": null is prepared and is not on the page: { id, name, key, waits }, and
 waits says for what. Nobody makes a key here: it comes from the file that its owner published, or it is not there.

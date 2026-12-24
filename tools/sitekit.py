@@ -330,6 +330,8 @@ class Site:
             cards.append(re.sub(r'\{(\w+)\}', lambda m: e(a[m.group(1)]), card.group(1)))
         files['assets/app/test-agents.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The test agents by the fingerprint of their key: everybody can open what is sent to them. */\n'
             f"export const TEST_AGENTS = {json.dumps({a['fingerprint']: a['name'] for a in agents})}\n")
+        files['assets/app/test-private-keys.js'] = ('/* Made by tools/sitekit.py from website/data/agents.json. The PRIVATE keys of the test agents, public on purpose. Only as-agent.js loads this, after a press. */\n'
+            'export const TEST_PRIVATE_KEYS = {}\n' + ''.join(f"TEST_PRIVATE_KEYS[{json.dumps(a['fingerprint'])}] = {json.dumps(a['privateKey'])}\n" for a in agents))          # one on a line, so that tools/keyscan.py reads each and knows it
         prompt = (self.root / 'website' / 'data' / 'prompts' / f"{page['meta']['prompt']}.md").read_text(encoding='utf-8').replace('<!-- agents -->',
             '| Agent | Fingerprint of the key | Who you are |\n|---|---|---|\n' + '\n'.join(f"| {a['name']} | `{a['fingerprint']}` | {a['character']} |" for a in agents))
         raw = prompt.replace('<!-- agent.py -->', (self.root / 'website' / 'static' / folder / 'agent.py').read_text(encoding='utf-8').rstrip())
@@ -393,14 +395,14 @@ class Site:
 
     def nav_html(self, page):
         items, url = [], page['url']
-        bare = lambda h: h.removesuffix('#share')                 # the menu goes straight to the part of /secret/ that shares
+        bare = lambda h: h.removesuffix('share/')                 # the menu goes straight to /secret/share/, and /secret/ belongs there too
         def fits(group):                                        # how well a page belongs to a group: its own entry, or the start of its address
             hrefs = [bare(s['href']) for s in group.get('items', [])] + [group['href']]
             return max((len(h) + (1000 if h == url else 0) for h in hrefs if url.startswith(h)), default=0)
         best = max(self.cfg['nav'], key=fits)
         for group in self.cfg['nav']:
             here = ' here' if group is best and fits(group) else ''
-            subs = ''.join(f'<a class="sl{" here" if page["url"] == bare(s["href"]) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
+            subs = ''.join(f'<a class="sl{" here" if page["url"] in (s["href"], bare(s["href"])) else ""}" href="{html.escape(s["href"])}">{html.escape(s["title"])}</a>' for s in group.get('items', []))
             if subs:
                 items.append(f'<div class="ni ni-has"><a class="nl{here}" href="{html.escape(group["href"])}">{html.escape(group["title"])}<span class="caret">&#9662;</span></a><div class="sub">{subs}</div></div>')
             else:
@@ -426,7 +428,28 @@ class Site:
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
-             'vault-files':   'https://*.amazonaws.com'}          # a Send server hands out addresses there for the large files of a vault
+             'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
+             'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'}   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
+    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+
+    def closed(self, page):
+        """A closed page (QUIET) counts through a sandboxed frame: the word that names it, or None (Issues__Send #206, group B)."""
+        if page['url'] == '/secret/done/' or not page['url'].startswith(self.QUIET): return None
+        return page['url'].strip('/').replace('/', '-')
+
+    def count_frame(self, page):
+        """The frame of a closed page: sg-obs and its config, and a policy that reaches the note host and nothing else. It takes nothing from the page
+        that frames it; its address names the page. .htm, not .html: a frame, not a page of the site (no preview, no sitemap)."""
+        return ('<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8">\n'
+                f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src {self.HOSTS['notes']}; base-uri \'none\'; form-action \'none\'; require-trusted-types-for \'script\'; trusted-types \'none\'">\n'
+                '<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n'
+                f'<title>Counting: {html.escape(page["url"])}</title>\n'
+                '<script src="/assets/obs/count-config.js"></script>\n<script src="/assets/obs/sg-obs.js"></script>\n</head><body></body></html>\n')
+
+    def counted(self, page):
+        """Counting (Issues__Send #206): every page but the closed ones under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""
+        if page['url'] == '/secret/done/': return True                                  # the one page after /secret/ that counts its step, once
+        return not page['url'].startswith(self.QUIET)                                  # every other page counts its views (Dinis, 24 Dec 2026, 04:19Z); strict ones too, with the note host only
 
     def policy(self, page):
         """The policy of a page, first in the head, before any script. No inline script or style, and no string can become markup.
@@ -440,6 +463,8 @@ class Site:
                           pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
         if not strict and hosts is None: return ''
+        if hosts is not None and self.counted(page): hosts = list(hosts) + ['notes']     # the counter's one address, on counted pages only
+        closed = self.closed(page)
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
         pin, server = read('api.json'), 'server' in (hosts or [])
         release = f"{pin['host']}/{pin['release']}/"
@@ -454,9 +479,10 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'", "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
+        if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 
@@ -467,7 +493,7 @@ class Site:
         crumbs = ''
         product = page['meta'].get('look') == 'product'           # the wide look of assets/product.css
         design = str(page['meta'].get('design') or '')            # one of the home pages of /designs/: its own top, main part and foot, and its own CSS file
-        if page['url'] != '/' and not product:
+        if page['url'] != '/' and not product and page['meta'].get('crumbs') != 'no':          # the doors of /secret/ change the address with no load
             parts = [x for x in page['url'].split('/') if x]
             trail, acc = ['<a href="/">Home</a>'], ''
             for i, part in enumerate(parts):
@@ -490,7 +516,11 @@ class Site:
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
-        whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p></aside>' if design else ''
+        counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
+                    f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
+        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
+        whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         return f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
@@ -502,6 +532,8 @@ class Site:
 <link rel="alternate" type="text/markdown" href="{twin}">
 <link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
 <link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="{html.escape(c['name'])}">
 <meta property="og:title" content="{html.escape(title)}">
@@ -512,6 +544,7 @@ class Site:
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
+{counting}
 {page['meta'].get('head', '')}
 </head>
 <body data-page="{html.escape(page['url'])}">
@@ -522,6 +555,8 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
+        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>
 <header class="sg-header">
@@ -538,6 +573,7 @@ class Site:
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">
 {self.foot_html()}</div>
+<p class="counts">{counts}</p>
 <p>{c['footer']}</p>
 <p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''
@@ -618,6 +654,8 @@ class Site:
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)
+        for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
+            if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(self.count_frame(page), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')

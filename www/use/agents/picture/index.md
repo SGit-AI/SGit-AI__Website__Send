@@ -2,7 +2,7 @@
 
 > The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
 
-*Source: <https://send.sgit.ai/use/agents/picture/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/picture/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -27,7 +27,7 @@ The names below, such as `#secret`, are the ids on the page. We keep them: a tes
 
 ## Send
 
-1. Open `https://send.sgit.ai/secret/#share`, and wait until `#make` is visible.
+1. Open `https://send.sgit.ai/secret/share/`, and wait until `#make` is visible.
 2. Fill `#secret` with the password, at most 240 bytes. Leave the switch `#lock` on.
 3. Read the value of `#words` into a variable now. These six words open the picture, and the page empties the field in the next step.
 4. Press `#make-button`, and wait until `#send` is visible. If it failed, `#secret-error` or `#make-error` says why.

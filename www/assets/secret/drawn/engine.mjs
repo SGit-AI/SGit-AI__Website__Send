@@ -1,6 +1,6 @@
 /* engine.mjs: a card where the drawing IS the message (issue 336). The locked bytes are the marks in the ring, in the wings: there is no code beside it.
  *
- *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name
+ *   drawCard(canvas, { bytes, words, drawing, mood })   draws it. words = { title, who, alarm, how, note, until }, see ../message-card.mjs, and brand and site for a copy of Send with another name. address: 'open' or 'secret', with that QR code of address.mjs
  *   drawArt(canvas, { drawing, mood })                  the drawing alone, small, with made-up bytes, to choose from
  *   readCards(picture)                                  { width, height, data } as ImageData. Gives { found: [bytes, ...], status: 'ok', 'none', 'damaged' or 'refused' }
  *
@@ -15,6 +15,7 @@
 import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
 import { rowsOf, howMany } from './marks.mjs'
 import { ALL } from './index.mjs'
+import { drawAddress, BOX } from './address.mjs'
 
 export const W = 1600, H = 2000, SCALE = .75                                // the plan. The picture is 1200 x 1500, and the reader takes any size
 export const CORNERS = [[100, 410], [1500, 410], [1500, 1600], [100, 1600]], UNIT = 11      // a corner mark is 7 units wide: 1 light, 1 dark, 3 light, 1 dark, 1 light
@@ -69,7 +70,7 @@ function art(ctx, d, mood, bytes, small) {
     return { b, size, marks }
 }
 
-export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
+export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0, address = false }) {
     const d = typeof drawing === 'object' ? drawing : ALL[drawing]
     canvas.width = W * SCALE; canvas.height = H * SCALE
     const ctx = canvas.getContext('2d', { willReadFrequently: true }); ctx.scale(SCALE, SCALE)
@@ -79,16 +80,21 @@ export function drawCard(canvas, { bytes, words, drawing = 0, mood = 0 }) {
 
     for (const [x, y] of CORNERS) for (const [r, c] of [[4.7, dark], [3.5, light], [2.5, dark], [1.5, colours[2]]]) dot(x, y, r * UNIT, c)
 
-    const L = 100, WIDE = W - 2 * L; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
+    const L = 100, WIDE = W - 2 * L, LOW = address ? BOX.x - L - 24 : WIDE; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
     for (const x of [L, L + 38]) { ctx.beginPath(); for (const [a, b] of [[0, 0], [25, 0], [50, 28], [25, 56], [0, 56], [25, 28]]) ctx.lineTo(x + a, 60 + b); ctx.fill() }
     line(words.brand ?? 'SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
-    d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
-    line(words.how, L, 1856, WIDE, 54, strong, 700); line(words.note, L, 1912, WIDE, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, WIDE, 34, ink)
+    if (address) { drawAddress(ctx, address); narrow(d.says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
+    line(words.how, L, 1856, LOW, 54, strong, 700); line(words.note, L, 1912, LOW, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, LOW, 34, ink)
     flatten(ctx, canvas)
     return { size, marks }
+}
+/** Words in so many lines, about equally long. */
+function narrow(text, count) {
+    const lines = ['']; for (const word of text.split(' ')) { if (lines.length < count && lines.at(-1).length + word.length / 2 > text.length / count) lines.push(''); lines.push(`${lines.pop()} ${word}`.trim()) }
+    return lines
 }
 /** Steps of 16 in each colour. Nobody sees them, and the file is much smaller. */
 function flatten(ctx, { width, height }) {
@@ -107,9 +113,15 @@ export function drawArt(canvas, { drawing = 0, mood = 0, bytes = 40 }) {
 
 // --- reading ------------------------------------------------------------------------------------------------------------------------
 
+/** The colour of a place, between the four pixels around it. This runs millions of times for a damaged picture, so it is written out, and makes one small array. */
 function sampler({ width, height, data }) {
-    const pixel = (x, y, c) => data[(Math.min(height - 1, Math.max(0, y)) * width + Math.min(width - 1, Math.max(0, x))) * 4 + c]
-    return (x, y) => { const l = Math.floor(x - .5), t = Math.floor(y - .5), a = x - .5 - l, b = y - .5 - t; return [0, 1, 2].map(c => (pixel(l, t, c) * (1 - a) + pixel(l + 1, t, c) * a) * (1 - b) + (pixel(l, t + 1, c) * (1 - a) + pixel(l + 1, t + 1, c) * a) * b) }
+    const right = width - 1, foot = height - 1
+    return (x, y) => {
+        const l = Math.floor(x - .5), t = Math.floor(y - .5), a = x - .5 - l, b = y - .5 - t, c = 1 - a, d = 1 - b
+        const w = Math.min(right, Math.max(0, l)), e = Math.min(right, Math.max(0, l + 1)), n = Math.min(foot, Math.max(0, t)) * width, s = Math.min(foot, Math.max(0, t + 1)) * width
+        const i = (n + w) * 4, j = (n + e) * 4, k = (s + w) * 4, m = (s + e) * 4
+        return [(data[i] * c + data[j] * a) * d + (data[k] * c + data[m] * a) * b, (data[i + 1] * c + data[j + 1] * a) * d + (data[k + 1] * c + data[m + 1] * a) * b, (data[i + 2] * c + data[j + 2] * a) * d + (data[k + 2] * c + data[m + 2] * a) * b]
+    }
 }
 /** Places that look like a corner mark along a row, and along the column through its middle too. */
 function corners({ width, height, data }, late) {
@@ -154,7 +166,8 @@ function frames(found) {
     return all.sort((a, b) => b.n - a.n).slice(0, 12)
 }
 
-const nearest = (c, means) => { let best = 0, least = Infinity; means.forEach((k, i) => { const d = difference(c, k); if (d < least) { least = d; best = i } }); return best }
+const nearest = (c, means) => { let best = 0, least = Infinity; for (let i = 0; i < means.length; i++) { const d = difference(c, means[i]); if (d < least) { least = d; best = i } } return best }
+const AROUND = [0, .1, -.1, 0, 0], ACROSS = [0, 0, 0, .1, -.1]                // the five places near the middle of a mark, along its row and across it
 /** The bytes, if they can be read. Four corner marks in their places are a card of ours, so without bytes it is damaged. */
 function readFrame(colour, marks, late) {
     const place = projection(marks.map(p => [p.x, p.y])); if (!place) return { status: 'damaged' }
@@ -163,7 +176,11 @@ function readFrame(colour, marks, late) {
     /** The mean colours of the first marks of a plan, each from five places near its middle. */
     const look = ({ rows }, most) => {
         const seen = []
-        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) { const s = [0, 0, 0]; for (const [a, b] of [[0, 0], [.1, 0], [-.1, 0], [0, .1], [0, -.1]]) { const c = colour(...place(...at(j + .5 + a, .5 + b))); s[0] += c[0] / 5; s[1] += c[1] / 5; s[2] += c[2] / 5 } seen.push(s) }
+        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) {
+            let red = 0, green = 0, blue = 0
+            for (let k = 0; k < 5; k++) { const on = at(j + .5 + AROUND[k], .5 + ACROSS[k]), to = place(on[0], on[1]), c = colour(to[0], to[1]); red += c[0] / 5; green += c[1] / 5; blue += c[2] / 5 }
+            seen.push([red, green, blue])
+        }
         return seen
     }
     // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.

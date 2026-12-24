@@ -105,21 +105,29 @@ jobs:
       fail-fast: false
       matrix:
         file: [secret]
-        part: [reading, refusing, pictures, drawings, pages, screens-light, screens-dark, send]
+        part: [reading, refusing, pictures, drawings, pages, back, screens-light, screens-dark, send]
         include:
           - { file: home, part: home }
           - { file: home, part: look }
           - { file: home, part: size }
           - { file: designs, part: designs }
           - { file: lock, part: lock }
+          - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
           - { file: open, part: open }
           - { file: free, part: free }
           - { file: contacts, part: contacts }
           - { file: agents, part: agents }
           - { file: google, part: google }
           - { file: policy, part: policy }
+          - { file: obs, part: counting }      # what send.sgit.ai counts (Issues__Send #206); no note leaves the runner
           - { file: problems, part: problems }
           - { file: bounty, part: bounty }
+          - { file: demo, part: send }
+          - { file: demo, part: open }
+          - { file: demo, part: keys }
+          - { file: device, part: device }
+          - { file: modes, part: data }
+          - { file: modes, part: live }
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }
@@ -143,6 +151,7 @@ jobs:
           - { file: secret, part: pictures, where: /use-cases/send-a-password/ }      # the same product on the page for one job
           - { file: secret, part: refusing, where: /use-cases/send-a-password/ }
           - { file: secret, part: reading, where: /use-cases/send-a-password/ }
+          - { file: secret, part: back, where: /use-cases/send-a-password/ }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

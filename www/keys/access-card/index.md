@@ -2,7 +2,7 @@
 
 > Put an access key in a picture, locked with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the locked key.
 
-*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -46,9 +46,11 @@ Tell it to them another way, on a call or in person. Not in the same chat as the
 
 Your contacts
 
-Their key, or their link to receive
+The picture with their open lock
 
-Or a picture of their key
+        Drop it here, paste it, or click to choose. It stays in this browser.
+
+Or their key as text
 
 Keep them as a contact, with this name
 
@@ -58,7 +60,7 @@ You have no contacts yet. There are [agents that you can add now](/contacts/#rea
 
         Ask them for their key
 
-They make it once, in their own browser, and the page gives them a link for you. Send them this:
+They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
 
 Copy this message
 
