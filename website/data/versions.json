@@ -5,7 +5,7 @@
       "date": "2026-12-24",
       "kind": "feature",
       "title": "a file inside a picture: up to 20 MB, with no account and no server",
-      "notes": "Choose a file of up to 20 MB, and \"In a picture\". Your browser encrypts it and draws it into a picture that you send in any chat or e-mail, as a file and not as a photo. The other person drops the picture on our home page and tells it your six words. No server has the file or its key. A picture that a chat made smaller has lost its file, and a changed one is refused (issue 280). After a file is chosen the box has fewer words (385). When you gave a picture of a file away and choose another protection after it, the page says that the first picture still opens the file, and the browser asks before a sending is lost (418)."
+      "notes": "Choose a file of up to 20 MB, and \"In a picture\". Your browser encrypts it and draws it into a picture that you send in any chat or e-mail, as a file and not as a photo. The other person drops the picture on our home page and tells it your six words. No server has the file or its key. A picture that a chat made smaller has lost its file, and a changed one is refused (issue 280). After a file is chosen the box has fewer words (385). When you gave a picture of a file away and choose another protection after it, the page says that the first picture still opens the file, and the browser asks before a sending is lost (418). And \"Save the picture\" for a password on the home page works again: since v0.1.45 it said \"Not saved\"."
     },
     {
       "version": "v0.1.47",

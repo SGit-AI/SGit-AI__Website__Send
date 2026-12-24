@@ -25,6 +25,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
  16. people read "encrypted", and not "locked": tools/words.py (issue 386)
  17. the pages that say what sending a file needs name both ways, the person's own Google Drive and an access key (issue 420)
+ 18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
 """
 import base64
 import gzip
@@ -304,6 +305,15 @@ class Gate:
             m = re.search(r'&lt;/?(span|div|a|p|b|strong|em|code|br)\b.{0,40}', words)
             if m: self.fail(f'{rel}: shows code as text: {m.group(0)}')
 
+    def imported(self):
+        print('== every helper of ui.js that is called is imported')
+        app = ROOT / 'website' / 'assets' / 'app'; names = re.findall(r'^export (?:async )?(?:const|function) (\w+)', (app / 'ui.js').read_text(encoding='utf-8'), re.M)
+        for f in sorted(app.glob('*.js')):
+            if f.name == 'ui.js': continue
+            code = re.sub(r"/\*.*?\*/|(?<=\s)//[^\n]*|'(?:\\.|[^'\\\n])*'", ' ', f.read_text(encoding='utf-8'), flags=re.S); known = set(re.findall(r'\w+', ' '.join(re.findall(r'^import\b[^\n]*', code, re.M))))
+            for n in names:
+                if n not in known and re.search(rf'(?<![\w.$]){n}\(', code) and not re.search(rf'\b(?:function|const|let|var)\s+{n}\b|[{{,]\s*{n}\b[^()]*\}}\s*=|[({{,]\s*{n}\s*[,}})]', code): self.fail(f'app/{f.name}: calls {n}() of ui.js and does not import it')
+
     def two_ways(self):
         print('== the two ways to send a file')
         for rel in ('use/pricing/index.html', 'use/pricing/index.md', 'learn/start/index.html', 'learn/start/index.md'):
@@ -395,7 +405,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.two_ways(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

@@ -93,6 +93,13 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
         }
     })
+    test('"Save the picture" beside it saves the picture of a secret at once, and what was saved opens', async () => {
+        for (const width of [1280, 390]) {
+            const v = await visitor({ viewport: { width, height: 844 }, acceptDownloads: true }), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); const words = await page.innerText('#words-line b')
+            const [file] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#live-save')]); assert.equal(file.suggestedFilename(), 'send-secret.png'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#picture-says'), /^Picture saved\./)
+            const o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', await file.path().then(async f => ({ name: 'x.png', mimeType: 'image/png', buffer: await readFile(f) }))); await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'made-up'); await v.context.close(); await o.context.close()
+        }
+    })
     test('"Sign in" stands beside "Start here" from the start, on a phone too; a note that nobody took goes at the next load when it is stale (#385)', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('#sign-in > summary')); assert.equal(await page.innerText('#stage-title'), 'Start here')
         const key = 'send.sgit.ai.pass-on', put = n => page.evaluate(([k, n]) => sessionStorage.setItem(k, n), [key, n]), left = () => page.evaluate(k => sessionStorage.getItem(k), key)
