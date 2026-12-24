@@ -48,6 +48,8 @@
     <p id="words-line" class="words-line hidden" translate="no"></p>
     <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
+  <!-- the picture that is sent, all the time while somebody types: ../assets/secret/live.mjs -->
+  <div id="live" class="live hidden"><img id="live-card" alt="" width="1200" height="1500"><p class="live-says" id="live-says"></p></div>
 
   <details id="more" class="more">
     <summary>More choices</summary>
@@ -97,7 +99,7 @@
     </div>
   </details>
 
-  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <span class="muted" id="goes"></span></p>
+  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
   <p id="progress" class="progress" role="status"></p>
   <div id="google-what" class="hidden"><details class="g-what"><summary>What Send can see</summary>
         <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>

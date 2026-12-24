@@ -126,7 +126,7 @@ Name for the new vault
 
 The Send server is set. You can change it in [Settings](/settings/).
 
-Encrypt and send
+Encrypt and send Share the picture Save the picture
 
 What Send can see
 

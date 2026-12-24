@@ -9,29 +9,35 @@ const CHANGES = 'Your browser changes pictures, so this one would not open. A pr
 
 const CARDS = { drawPublic: () => import('../secret/papers.mjs'), drawMessage: () => import('../secret/message-card.mjs'), drawAccess: () => import('../secret/access-card.mjs') }
 /** what: { which: one of CARDS, bytes, text, ...what the drawing needs, filename }, where text is a key and bytes are a sealed
- *  secret. They write their own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open. */
-export async function makePicture({ which, text, filename, ...what }) {
+ *  secret. They write their own alt. Gives { canvas, file }, or an error with code EPICTURE when the picture would not open.
+ *  image: the page may show an <img> of its own (`pictures: own`, tools/sitekit.py), and then canvas is one: a person can copy it with the right button and drag it to another window. */
+export async function makePicture({ which, text, filename, image, ...what }) {
     const [papers, { toBytes }, { toPng }, { inPicture }] = await Promise.all([CARDS[which](), import('../secret/carry.mjs'), import('../secret/drawn/png.mjs'), import('./picture.js')])
     const canvas = h('canvas', { role: 'img', 'aria-label': papers.cardAlt(what) }), bytes = what.bytes ?? toBytes(text)
     papers[which](canvas, { ...what, bytes })
     const file = new File([await toPng(canvas)], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
     if (!back || back.bytes.length !== bytes.length || back.bytes.some((b, i) => b !== bytes[i])) throw Object.assign(new Error(CHANGES), { code: 'EPICTURE' })
-    return { canvas, file }
+    return image ? { canvas: await asImage(file, papers.cardAlt(what)), file, bytes: new Uint8Array(await file.arrayBuffer()) } : { canvas, file }
+}
+/** The file as an <img>, at its full size. */
+export async function asImage(file, alt) {
+    const url = URL.createObjectURL(file), img = h('img', { src: url, alt, 'aria-label': alt }); await img.decode()
+    img.addEventListener('gone', () => URL.revokeObjectURL(url)); return img
 }
 
 /** The ways out for a picture: share it on a phone, copy it, save it, or drag it. says: the place for what happened. It is always made.file that goes out: a
- *  picture can get another drawing. */
-export function handOut(made, says, ids = {}) {
+ *  picture can get another drawing. out(): it went out, in one of these ways. made.block: the encrypted text, which a drag takes along for another page of ours. */
+export function handOut(made, says, ids = {}, out = () => {}) {
     const touch = matchMedia('(pointer: coarse)').matches, share = touch && !!navigator.canShare?.({ files: [made.file] }), can = !!(navigator.clipboard?.write && window.ClipboardItem)
-    dragOut(made.canvas, () => made.file)
+    made.drag = () => dragOut(made.canvas, () => made.file, { more: () => made.bytes && made.block ? made : null, done: out }); made.drag()
     return [row(
         share && button('Share the picture', async () => {
-            try { await navigator.share({ files: [made.file] }); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
+            try { await navigator.share({ files: [made.file] }); out(); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }
         }, '', { id: ids.share }),
         can && button('Copy the picture', async () => {
-            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
+            try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); out(); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
         }, share ? 'secondary' : '', { id: ids.copy }),
-        button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
+        button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); out(); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
         matchMedia('(hover: hover) and (pointer: fine)').matches && h('p', { class: 'muted' }, 'Or drag the picture into the chat.')]      // only with a mouse (issue 385)
 }
 
@@ -52,7 +58,7 @@ export function otherDrawings(made, what, says, buttons, drawings) {
         try {
             const next = await makePicture({ ...what, artwork: chosen() })
             if (mine !== latest) return
-            next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); Object.assign(made, next); what.redrawn?.(); dragOut(made.canvas, () => made.file)
+            next.canvas.id = made.canvas.id; made.canvas.replaceWith(next.canvas); made.canvas.dispatchEvent(new Event('gone')); Object.assign(made, next); what.redrawn?.(); made.drag()
             status(says, drawings ? 'The picture has the other colours now. It holds the same key.' : 'The picture has the other drawing now. It holds the same secret.', 'ok')
         } catch { if (mine === latest) status(says, 'That one could not be drawn. You still have the picture from before.', 'error') }
         if (mine === latest) wait(false)

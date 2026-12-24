@@ -98,7 +98,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         }
     })
     test('only /open/ can show a picture, a movie or a sound from an address inside the browser (issues 393 and 399), and only as that; the pages where a secret becomes a picture show that picture, and nothing else (issue 406)', async () => {
-        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = ['secret', 'secret/share', 'use-cases/send-a-password'].includes(p)          // the picture that they made themselves (issue 406)
+        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = ['', 'send', 'secret', 'secret/share', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/between-agents'].includes(p)          // the picture that they made themselves (issue 406)
             assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' || own ? "'self' blob:" : "'self'", p); assert.equal(/media-src ([^;]*);/.exec(rule)?.[1], p === 'open' ? 'blob:' : undefined, p); assert.equal(rule.split('blob:').length, p === 'open' ? 3 : own ? 2 : 1, p) }
         const v = await visitor(), { page } = v; await page.goto(SITE + '/open/'); assert.deepEqual(await page.evaluate(async () => {
             const url = (text, type) => URL.createObjectURL(new Blob([text], { type })), out = {}

@@ -20,11 +20,11 @@ const NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, beca
 /** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
 const PRODUCTS = {
-  secret: { front: 'strict: yes\npictures: own\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
+  secret: { front: 'strict: yes\npictures: own\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs', last: '/assets/secret/next.mjs',
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
-  person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
+  person: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
   ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your open lock to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
-  agents: { front: FREE, script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
+  agents: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
 <p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
@@ -73,7 +73,7 @@ ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head">
 <a class="u-next" href="${address(next)}">${small(next)}<span><i>The next use case</i><b>${esc(next.name)}</b>${esc(next.text)}</span></a>
 <ul class="g-claims u-ways"><li><b>More choices</b><p>${esc(text)}</p><a class="g-link" href="${href}">${esc(title)}</a></li><li><b>All use cases</b><p>What people do with Send, one page for each job.</p><a class="g-link" href="/use-cases/">See them all</a></li><li><b>What we can see</b><p>Who can open it, what a server gets, and what has been reviewed.</p><a class="g-link" href="/learn/security/">Read about security</a></li></ul></div></section>
 <script type="module" src="${product.script}"></script>
-`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
+${product.last ? `<script type="module" src="${product.last}"></script>\n` : ''}`.replace(/<section class="h-sec"/g, (s) => (n++ % 2 ? '<section class="h-sec h-sec--soft"' : s));
 }
 function index() {
   const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : c.free_key ? '{{free:Free, for {life}||With an access key}}' : 'With an access key'}</i></a></li>`;

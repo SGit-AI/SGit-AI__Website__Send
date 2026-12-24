@@ -1,7 +1,7 @@
 /* home.js: the home page. The box at the top is the product itself (send.js, issue 385); this script opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
-import { isPicture, look, ask, about } from './picture.js'
+import { isPicture, look, ask, about, passOn } from './picture.js'
 import { sweep } from '../secret/pass-on.mjs'
 sweep()      // a note for another page that nobody took, and that is stale now, goes
 
@@ -19,21 +19,18 @@ if (!navigator.connection?.saveData) { if (document.readyState === 'complete') l
 document.addEventListener('send-stage', e => {
     const k = e.detail; document.documentElement.dataset.stage = k
     for (const x of document.querySelectorAll('.h-hero__w [data-start]')) x.textContent = x.dataset[k] || x.dataset.start
-    if (k === 'secret') preview()
+    place()
 })
-/** For a secret, the drawing that it goes in stands where the example cards were, and changes with what is typed. Its marks are made up: the real ones
- *  are the encrypted secret, made when the button is pressed. */
-let drawn = null, again = 0
-function preview() {
-    const hand = document.querySelector('.h-hand'), text = document.getElementById('secret-text'); if (!hand || !text) return
-    let c = hand.querySelector('.h-preview'); if (!c) { c = document.createElement('canvas'); c.className = 'h-preview'; c.width = 640; c.height = 540; c.setAttribute('aria-hidden', 'true'); const tag = document.createElement('span'); tag.className = 'h-example'; tag.textContent = 'Example: the picture is made when you press the button'; hand.append(c, tag); text.addEventListener('input', () => { clearTimeout(again); again = setTimeout(paint, 120) }) }      // never mistaken for the real one (issue 406)
-    paint()
+/** For a secret, the picture that is sent stands where the example cards were on a wide screen, and under the field on a phone. It is the real one, all the time: send.js makes it (issue 406). */
+const hand = document.querySelector('.h-hand'), wide = matchMedia('(min-width: 900px)'), handSays = hand?.getAttribute('aria-label')
+function place() {
+    const live = document.getElementById('live'), field = document.getElementById('a-secret'); if (!live || !field || !hand) return
+    const beside = wide.matches && document.documentElement.dataset.stage === 'secret'
+    if (beside) hand.append(live); else field.after(live)
+    if (beside) { hand.removeAttribute('role'); hand.removeAttribute('aria-label') } else { hand.setAttribute('role', 'img'); hand.setAttribute('aria-label', handSays) }          // an image has nothing inside it for a screen reader
 }
-async function paint() {
-    const c = document.querySelector('.h-hand .h-preview'), text = document.getElementById('secret-text'); if (!c || !text) return
-    drawn ??= import('../secret/drawn/engine.mjs'); const { drawArt } = await drawn
-    drawArt(c, { drawing: 0, mood: 0, bytes: Math.max(40, Math.min(1500, new TextEncoder().encode(text.value).length + 60)) })
-}
+wide.addEventListener('change', place)
+document.addEventListener('send-result', () => { document.documentElement.dataset.stage = 'done'; place() })
 const TO_SEND = ['Go to the page that sends files', () => { location.href = '/send/' }]
 const another = ['Choose another picture', () => input.click()]
 
@@ -49,6 +46,7 @@ async function take(files) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
     const found = await look(files[0])
     if (mine !== latest) return
+    if (found.kind === 'secret' && await passOn(found.bytes, files[0])) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
@@ -67,7 +65,12 @@ input.addEventListener('change', () => { if (input.files.length) take([...input.
 // anywhere on the page, so that a drop beside the box does not open the file in place of the page
 const mark = on => document.documentElement.classList.toggle('h-dropping', on)
 const withFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
-document.addEventListener('dragover', e => { if (withFiles(e)) { e.preventDefault(); mark(true) } })
+/** A picture from another window may come as HTML or as our encrypted text, with no file (../secret/given.mjs). That code comes with the first drag. */
+let inside = null; const inField = e => !!e.target.closest?.('input:not([type=file]), textarea'), holds = e => withFiles(e) || !!inside?.mayHold(e.dataTransfer, inField(e))
+for (const ev of ['dragenter', 'paste']) addEventListener(ev, () => { import('../secret/given.mjs').then(m => { inside = m }, () => {}) }, { capture: true, passive: true, once: true })
+let ownDrag = false; document.getElementById('live-card')?.addEventListener('dragstart', e => { ownDrag = !e.defaultPrevented }); document.getElementById('live-card')?.addEventListener('dragend', () => { ownDrag = false })          // the picture of this page is for another one
+document.addEventListener('dragover', e => { if (!ownDrag && holds(e)) { e.preventDefault(); mark(true) } })
+async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) given([file], at); else if (got.sealed) passOn(got.sealed) }
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })
 /** A file dropped or pasted anywhere on the page goes into the box that sends, on its first tab. Only the "Choose a picture" below looks at a picture that was sent to you. */
 function toBox(files) {
@@ -77,7 +80,13 @@ function toBox(files) {
     document.getElementById('start').scrollIntoView({ block: 'nearest' })
 }
 const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) : take(files)
-document.addEventListener('drop', e => { mark(false); if (e.target.closest?.('#send-form .drop')) return; if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) given([...e.dataTransfer.files], e.target) } })
+document.addEventListener('drop', e => {
+    mark(false); if (ownDrag) return e.preventDefault()
+    const files = [...e.dataTransfer?.files ?? []], got = inside?.given(e.dataTransfer)
+    if (!files.some(f => f.size) && got && (got.images.length || got.sealed)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
+    if (e.target.closest?.('#send-form .drop')) return                          // the box takes it itself
+    if (withFiles(e)) { e.preventDefault(); if (files.length) given(files, e.target) }
+})
 document.addEventListener('paste', e => {
     const got = [...(e.clipboardData ? e.clipboardData.files : [])]
     if (got.length && !e.defaultPrevented) { e.preventDefault(); given(got) }      // the box may have taken it already

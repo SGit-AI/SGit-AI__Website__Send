@@ -10,13 +10,13 @@
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
-import { isPicture, glance, ask, about } from './picture.js'
+import { isPicture, glance, ask, about, passOn } from './picture.js'
 import { takeNote } from '../for.js'
 import { leaveNote } from '../secret/pass-on.mjs'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
-import { makePicture, handOut, otherDrawings } from './paper.js'
+import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
 import { demoSecret, demoFile } from './as-agent.js'
@@ -51,12 +51,14 @@ const TITLES = { start: 'Start here', file: 'Send a file', secret: 'Share a secr
 /** start: only the box. file, secret: that journey and nothing of the others. open: what was given is ours, and opens elsewhere. */
 function toStage(to) {
     if (!el.form.dataset) return
+    if (!job.what) if (to === 'secret') $('#more').before($('#go-row')); else $('#more').after($('#go-row'))          // the field, the picture and the main button near each other (issue 406)
+    if (to === 'secret' && !job.what) wakeUp()
     el.form.dataset.stage = to; $('#stage-title').textContent = TITLES[to]; startAgain.classList.toggle('hidden', to === 'start')
     document.dispatchEvent(new CustomEvent('send-stage', { detail: to }))
 }
 const stageNow = () => el.form.dataset.stage
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult, redraw: () => draw() }), more = $('#more')
+const who = whoCanOpen({ send, onChange: draw, onEdit: () => { if (what() === 'secret') draw() } }), google = googleWay({ send, cfg, el, showResult, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
 
@@ -101,6 +103,7 @@ async function lookAt(file, mine, before) {
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
     if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
+    else if (found.kind === 'secret' && $('#got') && await (async () => { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page. Going there', []); return passOn(found.bytes, file) })()) return true          // on the home page nobody has to press anything more: there the picture and the secret are at once (issue 406)
     else if (found.kind === 'secret') { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page, which keeps nothing.', [['Open it', () => handOver(send.secret.toText(found.bytes), 'picture', found.forOne, go)], ['Send it as a file', () => { close(); toStage('file') }]]) }
     else { el.input.value = ''; list([]); ask(el.picture, text, [go, ['Choose another file', () => el.input.click()]]) }      // a private key is not sent as a file
     return true
@@ -154,7 +157,8 @@ function draw() {
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     for (const x of $$('#send-form [data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
-    el.go.textContent = secret ? 'Make the picture' : 'Encrypt and send'
+    el.go.textContent = secret ? canCopy ? 'Copy the picture' : 'Save the picture' : 'Encrypt and send'
+    $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
     const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
     $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
@@ -208,6 +212,7 @@ pasteButton.addEventListener('click', async e => {
 })
 /** Start again: everything goes, and only the box is there. */
 function begin() {
+    counted = false; live?.clear(); if (waking) liveBox.classList.remove('hidden')
     newBadges(); files = []; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
     const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
@@ -234,11 +239,42 @@ function count() {
     el.secretSays.dataset.long = over > 0 ? 'yes' : 'no'
     return over
 }
-el.secret.addEventListener('input', count)
+el.secret.addEventListener('input', () => { wakeUp(); count(); feed() })
+
+// ---------- the picture is the message, all the time while somebody types (issue 406) ----------
+const canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), canShare = matchMedia('(pointer: coarse)').matches && !!navigator.canShare?.({ files: [new File([], 'send-secret.png', { type: 'image/png' })] })
+const liveBox = $('#live'), liveSays = $('#live-says'), KIND = { id: 'drawn', shape: 'drawn' }, ART = { drawing: 0, mood: 0 }
+const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'Choose better words for the passphrase', person: 'Choose the person first', error: 'There is no picture' }
+let live = null, waking = null, counted = false
+/** The code that makes it comes when somebody begins with a secret, and not with the page. A page for one job begins with the first touch of its form. */
+function wake() {
+    if (liveBox.dataset.on !== 'yes') { liveBox.dataset.on = 'yes'; if (job.what) $('#go-row').before(liveBox); liveBox.classList.remove('hidden') }
+    return waking ??= import('../secret/live.mjs').then(m => {
+        live = m.keepCard({ image: $('#live-card'), limit: ROOM, name: 'send-secret.png', changed: state => { liveSays.textContent = SAYS[state] ?? '' }, taken: (card, way) => { if (way === 'drag') hand('drag') } }); feed(true); return live
+    }).catch(e => { waking = null; liveBox.classList.add('hidden'); throw e })
+}
+function wakeUp() { if (what() === 'secret' && !el.form.classList.contains('hidden')) wake().catch(() => {}) }
+/** What stands in the form now. */
+const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now() })
+function feed(soon) { if (live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
+if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
+/** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
+const out = () => { if (!counted) { counted = true; tally('secret.made') } }
+/** What starts in the press itself, because some browsers only allow it there. The picture may still be on its way: then a promise goes in. */
+function start(way) {
+    const card = live?.now() ? Promise.resolve(live.now()) : wake().then(l => l.ready()), file = live?.now()?.file; card.catch(() => {})
+    const go = { copy: () => { const f = file ?? card.then(c => c.file); f.catch?.(() => {}); return navigator.clipboard.write([new ClipboardItem({ 'image/png': f })]) }, share: async () => navigator.share({ files: [file ?? (await card).file] }), save: async () => { const f = file ?? (await card).file; saveAs(f, f.name, 'image/png') }, drag: async () => {} }[way]
+    const done = go().then(() => ({ ok: true }), error => ({ error })); return { way, card, done }
+}
+let way = null                                             // the press that goes on now
+function hand(to) { if (busy) return; way = to; el.form.requestSubmit() }
+$('#live-share').addEventListener('click', () => hand('share')); $('#live-save').addEventListener('click', () => hand('save'))
 
 el.form.addEventListener('submit', async e => {
     e.preventDefault()
+    const to = way ?? (canCopy ? 'copy' : 'save'); way = null
     if (busy || el.go.disabled || !secretFits()) return
+    const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
     busy = true; begun = usedFree = false; draw(); newBadges()
     el.result.classList.add('hidden')
@@ -255,7 +291,7 @@ el.form.addEventListener('submit', async e => {
         const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link or link-only
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
-        if (secret) await makeSecret(how)
+        if (secret) { if (await makeSecret(how, gone) === false) return }
         else if (where === 'google') await google.send(files[0], how, hand)
         else if (where === 'transfer') await sendTransfer(files[0], how, hand)
         else await sendVault(files)
@@ -292,31 +328,35 @@ const MESSAGE = {
     person: 'Use the browser that has your key.',
 }
 /** A secret is in its picture, so nothing is uploaded, and nothing is kept: not in your keys, and not in this page. It is in no address either. */
-async function makeSecret(how) {
+async function makeSecret(how, gone) {
     const days = Number($('#secret-days').value), endsAt = days ? new Date(Date.now() + days * 86400e3) : null, { opens } = how
-    status(el.prog, 'Locking it in this browser…')
-    const sealed = await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE(opens)
-    const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png' }
-    const made = await makePicture(card).catch(e => ({ wrong: e }))
-    el.secret.value = ''; count()
-    tally('secret.made')
+    status(el.prog, 'Making the picture, in this browser…')
+    const kept = await gone?.card?.catch?.(() => null), went = await gone?.done          // no card: this browser changes pictures, or our code did not come. Then it goes as text
+    if (kept && went?.error?.name === 'AbortError') { status(el.prog, 'Nothing was shared.'); return false }
+    if (kept?.words) how = { ...how, passphrase: kept.words }
+    const sealed = kept?.block ?? await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE(opens)
+    const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png', image: true }
+    const made = await (kept ? asImage(kept.file, kept.alt).then(canvas => ({ canvas, file: kept.file, bytes: kept.bytes })) : makePicture(card)).catch(e => ({ wrong: e })); made.block = sealed
+    el.secret.value = ''; count(); live?.clear(); liveBox.classList.add('hidden')
+    if (went?.ok) out()
     status(el.prog, '')
 
-    const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : 'Your picture is ready. Now send it')
+    const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : opens === 'passphrase' ? 'Now say these words to them' : opens === 'open' ? 'There are no words to say' : 'Now send it to them')
+    if (kept) status(says, went?.ok ? { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.', drag: 'You dragged the picture out of this page.' }[gone.way] : gone.way === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : gone.way === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', went?.ok ? 'ok' : 'error')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
     message.value = `I sent you a secret as a ${made.wrong ? 'block of locked text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
-    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' })
+    const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
     const sides = name && demoSecret(send, print, sealed, made)              // for a test agent only
     if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The locked text'), text, row(copyButton(sealed, 'Copy the locked text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
-    const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture')           // the picture first, and then the words
-    el.result.replaceChildren(heading, words ? '' : line,
+    asText[2].firstChild.addEventListener('click', out)
+    const words = opens === 'passphrase', line = whoLine(how, made.wrong ? 'text' : 'picture', { under: !made.wrong })           // the picture first, and then the words
+    el.result.replaceChildren(made.canvas ? says : '', heading, line,
         made.wrong ? h('div', { class: 'as-text' }, h('p', { class: 'sg-warn', id: 'no-picture' }, made.wrong.code === 'EPICTURE' ? made.wrong.message : 'The picture could not be made in this browser.', ' Send this text, or try another browser.'), asText) : '',
         h('div', { class: 'two hand-out' }, made.canvas && h('div', { class: 'as-picture' }, made.canvas, otherDrawings(made, card, says, ways[0])),
             h('div', { id: 'result-main' },
-                made.canvas && [...ways, says],
-                words ? line : '',      // the six words before the message to go with it (issue 385)
+                made.canvas && ways,
                 h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, page)),
                 h('label', { for: 'message' }, 'A message to go with it'), message, row(copyButton(message.value, 'Copy the message', 'secondary', { id: 'copy-message' })),
                 h('details', { class: 'how-long' }, h('summary', {}, 'How long it works'), h('p', { class: 'muted' }, endsAt ? `Our page opens it until ${endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of their device.` : 'It has no end date.', ' Nobody can take it back. This page kept no copy.')))),
@@ -404,7 +444,7 @@ function againRow() {
     const again = () => { begin(); (job.what ? el.secret : $('#drop')).focus() }      // the same as Start again; the person who was chosen stays (issue 385)
     return h('p', {}, button('Send another', again, 'secondary', { id: 'again' }))
 }
-function showIt(heading) { $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
+function showIt(heading) { document.dispatchEvent(new CustomEvent('send-result')); $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
 
 // ---------- arriving with somebody's public key: as a note from another page, or in an old link to receive, #to.… ----------
 async function arrive() {
