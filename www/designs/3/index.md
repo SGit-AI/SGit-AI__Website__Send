@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of the designs that you can choose from.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

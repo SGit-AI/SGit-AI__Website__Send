@@ -5,6 +5,7 @@
  * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
+import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { bothSides, onlyLocked, lockedFile, agentFile } from './as-agent.js'
 import { testAgent } from './people.js'
@@ -96,7 +97,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     if (google) return openGoogle({ send, el, link: google, current, unlocked: () => openedFile(e => e.fileId === google.fileId, current) }).catch(fail)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
-    if (parsed.kind === 'recipient') return el.box.replaceChildren(h('p', { class: 'sg-note' }, 'This is somebody\'s link to receive. With it you can ', h('a', { href: `/send/#${parsed.to}` }, 'send them something'), ' that only they can open.'))
+    if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
     if (parsed.kind === 'private-key') {
         history.replaceState(null, '', location.pathname); el.manual.value = ''
         return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'That was a private key. It is only for its owner, and it is not a link to open. We took it out of the address and kept nothing.'))

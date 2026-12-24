@@ -60,17 +60,13 @@ export function otherDrawings(made, what, says, buttons, drawings) {
     return box
 }
 
-/** A button that makes the picture of a public key. label: the words on it. make: () => what makePicture takes. */
-export function offerPicture({ label, id, make, after = '' }) {
-    const place = h('div', { class: 'as-picture' }), says = h('p', { class: 'progress', role: 'status' })
-    const go = button(label, async () => {
-        go.disabled = true; status(says, 'Making the picture, in this browser…')
-        try {
-            const made = await makePicture(make()), ways = handOut(made, says, { save: 'save-' + id, copy: 'copy-' + id })
-            place.replaceChildren(made.canvas, ...ways.filter(Boolean), says, after && h('p', { class: 'muted' }, after))
-            status(says, 'The picture is ready. We read it back, and it holds the whole of it.', 'ok'); place.querySelector('button').focus({ preventScroll: true })
-        } catch (e) { go.disabled = false; status(says, e.code === 'EPICTURE' ? `${CHANGES} Use the link.` : 'The picture could not be made in this browser. Use the link.', 'error') }
-    }, 'secondary', { id })
-    place.append(row(go), says)
+/** The picture of a public key, made at once. make: () => what makePicture takes. When it cannot be made, the key as text is on the page too. */
+export function showPicture({ id, make }) {
+    const says = h('p', { class: 'progress', role: 'status' }), place = h('div', { class: 'as-picture', id }, says)
+    status(says, 'Making the picture, in this browser…')
+    makePicture(make()).then(made => {
+        place.replaceChildren(made.canvas, ...handOut(made, says, { share: 'share-' + id, save: 'save-' + id, copy: 'copy-' + id }).filter(Boolean), says)
+        status(says, '')
+    }).catch(e => status(says, `${e.code === 'EPICTURE' ? CHANGES : 'The picture could not be made in this browser.'} Use the text below.`, 'error'))
     return place
 }

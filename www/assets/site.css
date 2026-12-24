@@ -112,7 +112,7 @@ main { min-width: 0; overflow-wrap: break-word; }
 
 /* app controls (the send.sgit.ai app shares this file) */
 .sg-form { display: grid; gap: var(--sg-sp-3); }
-.sg-form label { color: var(--sg-text-heading); font-size: var(--sg-fs-small); font-weight: 600; }
+.sg-form :is(label, .as-label) { color: var(--sg-text-heading); font-size: var(--sg-fs-small); font-weight: 600; }
 input[type=text], input[type=url], input[type=password], input[type=number], textarea, select { background: var(--sg-bg-secondary); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); color: var(--sg-text); font: inherit; padding: var(--sg-sp-2) var(--sg-sp-3); width: 100%; }
 textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-height: 6em; }
 .btn { background: var(--sg-accent); border: 1px solid var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); cursor: pointer; font: inherit; font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-4); }
@@ -122,6 +122,7 @@ textarea { font-family: var(--sg-font-mono); font-size: var(--sg-fs-small); min-
 .btn.secondary:hover { background: var(--sg-bg-surface); }
 .btn.danger { background: none; border-color: var(--sg-danger); color: var(--sg-danger); }
 .row-actions { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); align-items: center; }
+details + .row-actions { margin-top: var(--sg-sp-3); }
 .drop { align-items: center; border: 2px dashed var(--sg-border); border-radius: var(--sg-radius); cursor: pointer; display: flex; flex-direction: column; gap: var(--sg-sp-2); justify-content: center; min-height: 160px; padding: var(--sg-sp-5); text-align: center; transition: border-color var(--sg-transition-fast), background var(--sg-transition-fast); }
 .drop:hover, .drop.over { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
 .drop input { display: none; }

@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.40.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.41.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -76,6 +76,7 @@ node --test tests/test_demo.mjs        # both sides for a demo, and no way in fo
 node --test tests/test_device.mjs      # everything is removed from the browser, looked at from outside; AXE
 node --test tests/test_modes.mjs       # the way that is live does in a browser what website/data/modes.json says, and what the check of that file refuses; PART=data or live
 node --test tests/test_pictures.mjs    # a secret is only ever a picture or a block of text: no way to a link, the round trips, the count, and old links; the same PART (ways, cards, pass, looks) and AXE
+node --test tests/test_openlock.mjs    # a person asks with the picture of their public key, and no page holds an address with a key in it; old links still open; AXE and SHOTS
 node --test tests/test_contacts.mjs     # the contacts, and that nothing about them leaves the browser; the same AXE
 node --test tests/test_agents.mjs       # the test agents, their pictures, the two programs, the gate and the round trip; needs Python with cryptography and pillow; the same AXE
 node --test tests/test_home.mjs        # the home page, /admin/, the menu, every link and every preview; the same PART and AXE

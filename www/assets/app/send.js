@@ -11,6 +11,7 @@ import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.j
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
+import { FOR } from '../for.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -336,21 +337,22 @@ function againRow() {
 }
 function showIt(heading) { el.result.classList.remove('hidden'); heading.focus() }
 
-// ---------- arriving with somebody's link to receive: #to.… ----------
+// ---------- arriving with somebody's public key: as a note from another page, or in an old link to receive, #to.… ----------
 async function arrive() {
-    if (job.to) return who.choose(job.to)
-    let wanted = null
+    let wanted = null, note = null      // both notes are taken away first, whichever is used, so that neither is left for a later visit
     try { wanted = sessionStorage.getItem('send.sgit.ai.contact'); sessionStorage.removeItem('send.sgit.ai.contact') } catch { /* no storage */ }     // from "Send to them" on /contacts/, and not in the address
+    try { note = sessionStorage.getItem(FOR); sessionStorage.removeItem(FOR) } catch { /* no storage */ }
+    if (job.to) return who.choose(job.to)
     if (wanted) { if (await who.contact(wanted)) return $('#who-person').scrollIntoView({ block: 'center' }) }
-    const at = send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }
+    const at = note ? { kind: 'recipient', to: note } : send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }
     if (at.kind === 'private-key') {
         history.replaceState(null, '', location.pathname)
-        return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for their link to receive.')
+        return tell('That link had a private key in it. We took it out of the address and kept nothing. A private key is only for its owner. Ask for the picture with their open lock.')
     }
     if (at.kind !== 'recipient') return
     const to = await who.choose(at.to)
     if (to && testAgent(to.fingerprint)) { $('input[name=what][value=secret]').checked = true; draw() }          // what works with no access key
-    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s link to receive. What you send now can be opened only by them.' : 'This link to receive is damaged or incomplete. Ask the person to send the whole link again.')
+    tell(to && testAgent(to.fingerprint) ? `You came here to send something to ${testAgent(to.fingerprint)}, a test agent. Everybody can read it. Made-up content only.` : to ? 'You came here with somebody\'s key. What you send now can be opened only by them.' : 'This link is damaged or incomplete. Ask the person for the picture with their open lock.')
 }
 addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */

@@ -28,7 +28,7 @@ for page in ids:
         path, frag = html.unescape(a).split('#', 1)
         if path.startswith('http'): continue
         path = path or page
-        kind = 'to a place on a page' if frag in ids.get(path, ()) else 'test-agent' if frag.startswith('to.') else None
+        kind = 'to a place on a page' if frag in ids.get(path, ()) else None
         if kind: links[kind] += 1
         else: bad.append(f'{page}: links to {path}#{frag[:30]}, which is no place there and is not in tools/hashes.json')
 

@@ -246,7 +246,7 @@ If the page shows no link after you pressed "Lock and send", there is nothing to
 
 - **Your own key:** on [Keys](/keys/), choose "I have a backup of my key". You need the backup file and its words. Without a backup the key is gone, and what was locked for it stays locked.
 - **The list of what you sent, and the keys of your vaults:** if you saved them before with "Export as JSON", choose "Import a JSON export" on [Keys](/keys/). If not, they are gone. You cannot stop those links any more, and you cannot add to those vaults.
-- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for their link again.
+- **Your contacts:** if you saved them as a file, bring them back on [Contacts](/contacts/). If not, ask each person for the picture with their open lock again.
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.

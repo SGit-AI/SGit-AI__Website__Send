@@ -17,7 +17,7 @@ const newBadges = quietLine(el.list)
 const OURS = 'Send', KIND = { person: 'A person', agent: 'An agent' }
 const day = iso => String(iso).slice(0, 10)
 const field = (out, kind, ...what) => { out.replaceChildren(...what.flat().filter(Boolean)); out.className = 'field-says ' + kind }
-const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the public key, for their link, or for the picture with the open lock.'
+const PRIVATE = 'That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the picture with the open lock, or for the public key as text.'
 
 /** What to say when the name has another key already: both keys, and the two ways on. again(instead, both) tries it again. */
 const conflict = (e, r, name, hint, again, more = {}) => [...changedKey(e, r.fingerprint), h('p', {}, hint), keepBoth(name, () => again(null, true)),

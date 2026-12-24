@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.41",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "the picture of your open lock in place of a link to receive",
+      "notes": "To get a secret that only you can open, you now give the picture of your open lock, not a link with your key in it (issue 299, step 2). Your key page shows the picture at once, with buttons to copy and save it, and the key as text below it. On Send and on the page for one person, a place for the picture comes first: drop it, paste it or choose it. The message to ask for a secret carries the picture. The test agents hand their key to the next page inside the browser, read once and then gone. A link from before still opens, and nobody can make a new one. By account B."
+    },
+    {
       "version": "v0.1.40",
       "date": "2026-12-24",
       "kind": "feature",

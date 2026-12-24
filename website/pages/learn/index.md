@@ -38,7 +38,7 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 | One person, with their key | the key, locked to their public key | the link or the picture, and the browser that has their private key |
 
 - **A passphrase** protects the link or the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
-- **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a lock that they give to everybody, as a link to receive. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was locked for them stays locked.
+- **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a lock that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was locked for them stays locked.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
 - **It does not say who sent it.** Everybody who has somebody's public half can lock something for them.
 

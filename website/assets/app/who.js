@@ -1,11 +1,11 @@
 /* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
-import { $, $$, h, copy } from './ui.js'
+import { $, $$, h, copy, fileDrop } from './ui.js'
 import { recipientFrom } from './lock.js'
-import { inPicture, unread } from './picture.js'
+import { inPicture, isPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
-const ASK = page => `Please open ${page} and make your key there. Then send me the link that the page shows you. With it I can send you something that only you can open.`
+const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the open lock that the page shows you. With it I can send you something that only you can open.`
 const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
@@ -72,7 +72,7 @@ export function whoCanOpen({ send, onChange }) {
         people = await allContacts().catch(() => [])
         pick.replaceChildren(h('option', { value: '' }, 'Choose somebody'), ...people.map(c => h('option', { value: c.fingerprint }, lookAlikes(people, c).length ? `${c.name} (${c.fingerprint})` : c.name)))
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
-        $('#their-key-label').textContent = people.length ? 'Or somebody else: their key, or their link to receive' : 'Their key, or their link to receive'
+        $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their open lock' : 'The picture with their open lock'
     }
     async function choosePerson(fingerprint) {
         nobody(); box.value = ''; say(box, said, '')
@@ -84,11 +84,16 @@ export function whoCanOpen({ send, onChange }) {
     }
     pick.addEventListener('change', () => { waiting = choosePerson(pick.value) })
 
-    /** The picture of their key. A picture of a private one is dropped, as a pasted one is. */
-    $('#their-picture-button').addEventListener('click', () => picture.click())
-    picture.addEventListener('change', () => {
-        const [file] = picture.files; picture.value = ''
-        if (!file) return
+    /** The picture of their key: chosen, dropped, or pasted anywhere on the page. A picture of a private one is not kept, as a pasted text is not. */
+    fileDrop($('#their-picture-button'), picture, lookAt)
+    document.addEventListener('paste', e => {
+        const files = [...e.clipboardData?.files ?? []], file = $('input[name=what]:checked')?.value === 'file'
+        if (opens() !== 'person' || !files.length || (file && !e.target.closest?.('#who-person'))) return           // a picture may be the file that is sent
+        e.preventDefault(); e.stopImmediatePropagation(); lookAt(files)
+    })
+    function lookAt([file, ...more]) {
+        picture.value = ''
+        if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their open lock, or paste their key as text.') }
         nobody(); box.value = ''; say(box, said, '', 'Looking at the picture, in this browser…')
         const mine = latest
         waiting = inPicture(file).then(found => {
@@ -96,7 +101,7 @@ export function whoCanOpen({ send, onChange }) {
             if (found.kind === 'public-key') { box.value = found.text; return take('a picture') }
             say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
         }, e => { if (mine === latest) say(box, said, 'error', unread(e, 'no key')) })
-    })
+    }
 
     async function keepThem(both = false) {
         if (!recipient || recipient.known) return
@@ -127,7 +132,7 @@ export function whoCanOpen({ send, onChange }) {
         } catch (e) {
             if (mine !== latest) return
             if (e.code === 'EPRIVATE') { box.value = ''; refused = true }                   // it does not belong here, and we do not keep it
-            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the public key, or for their link.' : e.code ? e.message : 'We could not read this key.')
+            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their open lock.' : e.code ? e.message : 'We could not read this key.')
         }
     }
     box.addEventListener('input', () => { waiting = take() })
@@ -148,10 +153,10 @@ export function whoCanOpen({ send, onChange }) {
                 return { opens: 'passphrase', passphrase: phrase, made: ours }
             }
             await waiting
-            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Paste their key or their link first. If you do not have it, ask them for it.'); stop(box) }
+            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their open lock first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
             return { opens: 'person', to: recipient }
         },
-        /** Somebody's link brought a person here: #to.… Gives the recipient, or null when the link is damaged. */
+        /** Somebody's public key came with the person: as a note from another page, or in an old link. Gives the recipient, or null when it is damaged. */
         async choose(text) {
             $('input[name=who][value=person]').checked = true
             box.value = text; draw(); await (waiting = take())

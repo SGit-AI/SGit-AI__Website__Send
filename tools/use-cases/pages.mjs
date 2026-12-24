@@ -6,7 +6,7 @@
 // set it up for the job; secret.mjs, send.js and ask.js say which there are.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STEPS, SMALL, picture, message } from './draw.mjs';
+import { STEPS, SMALL, picture, message, lockCard } from './draw.mjs';
 const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
@@ -23,18 +23,18 @@ const PRODUCTS = {
   secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
   person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
-  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-link="/use-cases/for-one-person/" data-message="Send me the password here. Only I can open it.">\n<h2>Your link to ask with</h2>\n${BETA}\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
+  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your open lock to ask with</h2>\n${BETA}\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
   agents: { front: FREE, script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
 <p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
 const EXTRA = {
-  'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a link, and you put that link in the form.</p></div></div></section>`,
+  'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their open lock, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
-<ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its link. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
-<li><b>You open that link and type the API key.</b> Your browser locks it, and gives you a picture.</li>
-<li><b>You put the picture in the chat.</b> A script of the agent opens it and uses the key, and never prints it.</li></ol>
+<ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its open lock: a picture, or the same as text. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
+<li><b>You type the API key.</b> On <a href="/use-cases/for-one-person/">this page</a> you give the lock, and then the key. Your browser locks it, and gives you a picture.</li>
+<li><b>You put that picture in the chat.</b> A script of the agent opens it and uses the key, and never prints it.</li></ol>
 <p>The agent has to run a script that drives a browser, and that browser has to keep its data. An agent that only talks cannot do this.</p>
 <p><b>The agent then has the key.</b> So make one just for this, that can do little, and that you can take back. Does the agent only have to log in? Then a password manager that fills it in is safer.</p></div></div></section>`,
   'agent-steps': () => `<section class="h-sec" id="steps"><div class="h-wrap"><div class="h-sec__head"><h2>The steps, for your agents</h2><p class="h-lead">Give both agents the address of this page. The <a href="/use-cases/between-agents/index.md">text version</a> has all that they need.</p></div>
@@ -42,8 +42,8 @@ const EXTRA = {
 <!-- part: agent-steps -->
 </div></div></section>`,
 };
-/** picture: 'card' for the one of /secret/, 'message' for the one of /send/, and answer: { picture, message } from the other person. */
-const PIC = { card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
+/** picture: 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
+const PIC = { lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/\n/g, '<br>');

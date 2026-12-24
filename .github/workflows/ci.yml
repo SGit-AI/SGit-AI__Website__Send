@@ -112,6 +112,7 @@ jobs:
           - { file: home, part: size }
           - { file: designs, part: designs }
           - { file: lock, part: lock }
+          - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
           - { file: open, part: open }
           - { file: free, part: free }
           - { file: contacts, part: contacts }

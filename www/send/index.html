@@ -45,7 +45,7 @@
 <nav class="site" aria-label="Site">
 <div class="row">
 <a class="brand" href="/">send<span>.sgit.ai</span></a>
-<a class="sg-badge ver" href="/versions/" data-version="v0.1.40" title="released 2026-12-24">v0.1.40 <b>beta</b></a>
+<a class="sg-badge ver" href="/versions/" data-version="v0.1.41" title="released 2026-12-24">v0.1.41 <b>beta</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items"><div class="ni ni-has"><a class="nl here" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl here" href="/send/">Send a file or a secret</a><a class="sl" href="/use-cases/">Use cases, one page for each job</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples: a page, curl, Python</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
 </div>
@@ -108,9 +108,13 @@
     <div id="who-person" class="under hidden">
       <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
         <select id="contact" aria-describedby="their-key-says"></select></div>
-      <label for="their-key" id="their-key-label">Their key, or their link to receive</label>
-      <textarea id="their-key" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
-      <p><button type="button" class="btn secondary" id="their-picture-button">Or a picture of their key</button><input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="A picture of their key" hidden></p>
+      <p id="their-lock-label" class="as-label">The picture with their open lock</p>
+      <div id="their-picture-button" class="drop drop--low" tabindex="0" role="button" aria-labelledby="their-lock-label their-lock-hint">
+        <input type="file" id="their-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="The picture with their open lock" tabindex="-1">
+        <span class="hint" id="their-lock-hint">Drop it here, paste it, or click to choose. It stays in this browser.</span>
+      </div>
+      <label for="their-key">Or their key as text</label>
+      <textarea id="their-key" rows="2" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="their-key-says"></textarea>
       <div id="their-key-says" class="field-says" role="status"></div>
       <div id="keep-them" class="hidden"><label for="keep-name">Keep them as a contact, with this name</label>
         <div class="row-actions"><input id="keep-name" type="text" class="short" maxlength="60" autocomplete="off" aria-describedby="keep-says"> <button type="button" class="btn secondary" id="keep-button">Keep them</button></div>
@@ -118,7 +122,7 @@
       <p id="no-contacts" class="muted">You have no contacts yet. There are <a href="/contacts/#ready">agents that you can add now</a>, and test agents to try it with nothing real. Your contacts stay in this browser.</p>
       <details>
         <summary>Ask them for their key</summary>
-        <p>They make it once, in their own browser, and the page gives them a link for you. Send them this:</p>
+        <p>They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:</p>
         <textarea id="ask-text" rows="4" readonly aria-label="A message that asks for their key"></textarea>
         <p class="row-actions"><button type="button" class="btn secondary" id="ask-copy">Copy this message</button></p>
         <p>A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.</p>

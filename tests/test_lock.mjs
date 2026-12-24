@@ -112,9 +112,9 @@ before(async () => {
     await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT })
     const words = await page.innerText('#backup-words')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-backup')])
-    const backup = await readFile(await d.path()); await page.waitForSelector('#receive-link', { timeout: WAIT })
+    const backup = await readFile(await d.path()); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
     const whole = await send.keys.restoreKey(send.link.findSecret(backup.toString()), { passphrase: words, extractable: true })
-    mine = { words, backup, name: d.suggestedFilename(), link: await page.innerText('#receive-link'), print: whole.fingerprint, privateKey: whole.privateKey, short: await send.keys.privateKeyText(whole.privateKey), pem: await send.keys.privateKeyPem(whole.privateKey) }
+    mine = { words, backup, name: d.suggestedFilename(), link: `${origin}/send/#${await page.textContent('#receive-key')}`, print: whole.fingerprint, privateKey: whole.privateKey, short: await send.keys.privateKeyText(whole.privateKey), pem: await send.keys.privateKeyPem(whole.privateKey) }
     const o = await pair
     other = { privateKey: o.privateKey, print: await send.keys.fingerprint(o.publicKey), pem: await send.keys.publicKeyPem(o.publicKey), text: await send.keys.publicKeyText(o.publicKey), backup: Buffer.from(await send.keys.backupKey({ privateKey: o.privateKey, passphrase: PHRASE })) }
 }, { timeout: WAIT })
@@ -222,19 +222,19 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.match(await give('hello'), /no public key/); assert.match(await give(other.text.slice(0, 300)), /damaged/); assert.equal(await page.getAttribute('#their-key', 'aria-invalid'), 'true')
         for (const x of [mine.pem, mine.short, `${origin}/send/#${mine.short}`]) { assert.match(await give(x), /That was a private key[\s\S]*kept nothing/); assert.equal(await page.inputValue('#their-key'), '') }
         await page.getByLabel('A secret').check(); await page.fill('#secret-text', 'x'); await page.click('#go'); await page.waitForTimeout(200); assert.ok(!await page.isVisible('#result'))
-        await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Paste their key or their link first/)
+        await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Give this page the picture with their open lock first/)
         await page.click('#who-person summary'); await page.click('#ask-copy'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/keys\/ and make your key there/)
         await quiet(v, null, mine.short.slice(8, 200), mine.pem.slice(40, 90))
     })
-    test('somebody\'s link to receive opens the send page with them in it; damaged or private, it says so', async () => {
+    test('an old link to receive still opens the send page with them in it; damaged or private, it says so', async () => {
         const v = await visitor(), { page } = v
         await go(page, mine.link); await page.waitForSelector('#their-print', { timeout: WAIT }); assert.equal(await page.innerText('#their-print'), mine.print)
         assert.match(await page.innerText('#to-notice'), /can be opened only by them/); assert.ok(await page.isChecked('input[name=who][value=person]'))
-        await go(page, mine.link.slice(0, -5)); assert.match(await says(page, '#to-notice'), /damaged or incomplete/)
+        await go(page, mine.link.slice(0, -5)); assert.match(await says(page, '#to-notice'), /This link is damaged or incomplete/)
         await toSend(page, `#${mine.short}`); assert.match(await says(page, '#to-notice'), /private key in it/); assert.ok(!page.url().includes('#'))
         await go(page, `${origin}/open/#${mine.short}`); assert.match(await says(page, '#open-box'), /That was a private key/); assert.ok(!page.url().includes('#')); assert.ok(!(await page.content()).includes(mine.short.slice(0, 60)))
         await go(page, `${origin}/open/#some.thing/that-holds-a-key-perhaps`); assert.match(await says(page, '#open-box'), /does not know that link/); assert.ok(!(await page.innerText('main')).includes('that-holds'), 'no part of the link is shown')
-        await go(page, mine.link.replace('/send/', '/open/')); await page.click('#open-box a'); await page.waitForSelector('#their-print', { timeout: WAIT })
+        await go(page, mine.link.replace('/send/', '/open/')); await page.click('#send-to-them'); await page.waitForSelector('#their-print', { timeout: WAIT }); assert.equal(page.url(), origin + '/send/', 'the key goes on as a note, and not in the address')
         await quiet(v, null, mine.short.slice(8, 200))
     })
     test('a passphrase that is easy to guess is refused, one of your own is taken, and it is not repeated on the page', async () => {
@@ -268,7 +268,7 @@ describe('who can open it', { concurrency: 4 }, () => {
 describe('your key, on /keys/', { concurrency: 4 }, () => {
     test('the private half is kept in a form that nothing can take out, the backup is locked, and nothing was sent', async () => {
         const { page } = owner
-        assert.match(mine.name, /^send-key-backup-[0-9a-f]{16}\.txt$/); assert.equal(mine.link.split('#')[0], origin + '/send/')
+        assert.match(mine.name, /^send-key-backup-[0-9a-f]{16}\.txt$/); assert.equal(await page.locator('#my-key a[href*="#"], #my-key .qr').count(), 0)
         assert.equal((await send.keys.readPublicKey(mine.link)).fingerprint, mine.print); assert.ok((await page.innerText('#my-key')).includes(mine.print))
         assert.ok((await page.innerText('#my-key')).includes('Compare this: ' + await send.keys.compareText((await send.keys.readPublicKey(mine.link)).publicKey))); assert.match(await page.innerText('#my-key'), /Safari does it when you do not use a site for 7 days/)
         const kept = await page.evaluate(async () => {
@@ -283,9 +283,9 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
     })
     test('bring it back in another browser, delete it with a confirm, and saying no keeps it', async () => {
         const v = await visitor({ accept: false }), { page } = v; await page.goto(origin + '/keys/'); await page.click('#my-key summary', { timeout: WAIT })
-        await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-link', { timeout: WAIT }); assert.equal(await page.innerText('#receive-link'), mine.link)
-        await page.click('[data-delete]'); await page.waitForFunction(() => document.querySelector('#receive-link')); assert.match(v.asked, new RegExp(mine.print))
-        await page.reload(); await page.waitForSelector('#receive-link', { timeout: WAIT })
+        await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); assert.equal(await page.textContent('#receive-key'), mine.link.split('#')[1])
+        await page.click('[data-delete]'); await page.waitForFunction(() => document.querySelector('#receive-key')); assert.match(v.asked, new RegExp(mine.print))
+        await page.reload(); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
         page.removeAllListeners('dialog'); page.on('dialog', d => d.accept()); await page.click('[data-delete]'); await page.waitForSelector('#make-key', { timeout: WAIT })
         await page.reload(); await page.waitForSelector('#make-key', { timeout: WAIT }); await quiet(v, null, mine.words)
     })
@@ -293,7 +293,7 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         const empty = await visitor(), { page } = empty; await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); assert.equal(await page.innerText('#kept'), 'This browser keeps no keys for you yet.')
         assert.ok((await page.locator('#kept').boundingBox()).y < (await page.locator('#yours').boundingBox()).y); for (const hidden of ['#clear', '#export', '#about-ring', '#keys h3']) assert.equal(await page.locator(hidden + ':visible').count(), 0, hidden)
         assert.doesNotMatch(await page.innerText('main'), /Forget|\(0\)|none/); assert.match(await page.innerText('#keys'), /The keyring is empty/); assert.ok(await page.isVisible('label[for=import]'))
-        await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-link', { timeout: WAIT }); assert.ok(await page.isHidden('#kept')); assert.ok(await page.isHidden('#clear'), 'a key of your own is not in the keyring')
+        await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); assert.ok(await page.isHidden('#kept')); assert.ok(await page.isHidden('#clear'), 'a key of your own is not in the keyring')
         const full = (await visitor({ token: true })).page; await full.goto(origin + '/keys/'); await full.waitForSelector('#make-key', { timeout: WAIT }); assert.ok(await full.isHidden('#kept')); for (const shown of ['#clear', '#export', '#about-ring']) assert.ok(await full.isVisible(shown), shown)
         assert.deepEqual(await full.locator('#keys h3').allInnerTexts(), ['Access keys (1)']); await full.click('#clear'); await full.waitForSelector('#kept:not(.hidden)'); assert.ok(await full.isHidden('#clear')); assert.deepEqual([...empty.faults], [])
     })
@@ -311,7 +311,7 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         await make(v, 'file', mine.link); await look('5-person-result'); await toSend(page, '#' + mine.link.split('#')[1]); await page.waitForSelector('#their-print'); await page.click('#who-person summary'); await look('6-person')
         const to = (await send.keys.readPublicKey(mine.link)).publicKey, link = `${origin}/open/#${send.secret.toText(await send.secret.seal({ text: TEXT, opens: 'person', to, endsAt: null }))}`
         await go(page, link); await page.waitForSelector('#no-key', { timeout: WAIT }); await look('7-no-key')
-        await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await look('8-keys'); await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-link', { timeout: WAIT }); await look('9-my-key')
+        await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await look('8-keys'); await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); await look('9-my-key')
         await go(page, link); await shown(page); await look('10-open')
         const { link: locked } = await make(v, 'file', 'passphrase'); await go(page, locked); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look('11-ask')
         if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.waitForSelector('#backup-words', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }

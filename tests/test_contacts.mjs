@@ -135,7 +135,7 @@ describe('contacts', { concurrency: 3 }, () => {
             await new Promise(ok => { const t = db.transaction('mine', 'readwrite'); t.objectStore('mine').put({ fingerprint: print, privateKey, publicText: text, created: '2026-12-22T10:00:00.000Z', backup: true }); t.oncomplete = ok }); db.close()
         }, [maren.privatePem, maren.print, maren.text])
         await open(v); await added(page, second.text, 'Otis'); assert.equal(await page.evaluate(async () => (await indexedDB.databases())[0].version), 2)
-        await go(page, '/keys/'); await page.waitForSelector('#receive-link', { timeout: WAIT }); assert.equal(await page.innerText('#receive-link'), `${origin}/send/#${maren.text}`)
+        await go(page, '/keys/'); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); assert.equal(await page.textContent('#receive-key'), maren.text)
         const link = `${origin}/open/#${send.secret.toText(await send.secret.seal({ text: 'tulip-ladder-42', opens: 'person', to: maren.publicKey, endsAt: null }))}`
         await go(page, link); await page.click('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'tulip-ladder-42'); clean(v)
     })
@@ -148,7 +148,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.fill('#their-key', maren.pem); await says(page, '#their-key-says', new RegExp(`of ${NAME}`))                     // a pasted key of a contact is known
         await open(v); await page.click('button:text("We compared it")'); await says(page, '.person', /Yes, on/); await page.click('.person button:text("Send to them")'); await says(page, '#their-key-says', new RegExp(`of ${NAME}[\\s\\S]*You compared it with them`)); assert.equal(page.url(), origin + '/send/', 'nothing about them is in the address'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         const link = await lockSecret(page, 'made up'); assert.ok(!(await page.innerText('#result')).includes('not compared')); assert.equal((await send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey })).text, 'made up')
-        assert.deepEqual(await page.locator('#contact option').allInnerTexts(), ['Choose somebody', NAME]); await page.selectOption('#contact', ''); await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'x'); await page.click('#go'); await says(page, '#their-key-says', /Paste their key or their link first/)
+        assert.deepEqual(await page.locator('#contact option').allInnerTexts(), ['Choose somebody', NAME]); await page.selectOption('#contact', ''); await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'x'); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their open lock first/)
         await page.reload(); await page.waitForFunction(() => document.querySelector('#ask-text').value, null, { timeout: WAIT }); assert.ok(await page.isChecked('input[name=who][value=open]'), 'only once'); clean(v)
     })
     test('no name and no key of a contact is in any request, in the address, in storage as text or in the console; and /contacts/ can make no request at all', async () => {

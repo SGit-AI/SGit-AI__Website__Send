@@ -322,7 +322,7 @@
       "features": [
         {
           "id": "my-key",
-          "feature": "Your own key, made in this browser: a link to receive, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
+          "feature": "Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet"
