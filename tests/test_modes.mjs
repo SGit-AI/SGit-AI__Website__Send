@@ -9,6 +9,7 @@ import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WAIT, api, origin, start, end, visitor, says, saved, openAndSave, go, toSend, toOpen, lockSecret } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, json = async f => JSON.parse(await readFile(path.join(ROOT, 'website/data', f), 'utf8'))
 const modes = await json('modes.json'), features = await json('features.json'), status = Object.fromEntries(features.sections.flatMap(s => s.features).filter(f => f.id).map(f => [f.id, f.status]))
@@ -43,7 +44,7 @@ describe('the way that is live, in the browser', { skip: skip('live') }, () => {
     let v, page, link
     before(async () => {
         await start(); v = await visitor({ token: true }); ({ page } = v)
-        await toSend(page); await page.setInputFiles('#file', file('made-up.bin', 3000)); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); link = await page.$eval('#result .link a', a => a.href)
+        await toSend(page); await page.setInputFiles('#file', file('made-up.bin', 3000)); await page.click('#go'); link = await oldLink(page)
     }, { timeout: WAIT }); after(end)
     const listed = async p => { await go(p, '/keys/'); await p.waitForFunction(() => document.querySelector('#keys')?.children.length, null, { timeout: WAIT }); return p.locator('#keys li', { hasText: 'made-up.bin' }).count() }
     /** What is true in the browser, for each feature: true, false, or the size. */
@@ -55,7 +56,7 @@ describe('the way that is live, in the browser', { skip: skip('live') }, () => {
         secret: async () => { const other = await visitor(), before = api.log.length; await toSend(other.page); assert.ok((await lockSecret(other.page, 'made-up words')).length > 40); assert.ok(!other.sent.some(r => r.includes('made-up words'))); return api.log.length === before },
         'file-link': async () => { const other = await visitor(); await go(other.page, link.replace(/^https?:\/\/[^/]+/, origin)); const got = await openAndSave(other.page); return got.name === 'made-up.bin' && got.body.equals(file('', 3000).buffer) },
         'one-person': async () => { await toSend(page); await page.setInputFiles('#file', file('a.bin', 10)); return page.isEnabled('input[name=who][value=person]') },
-        largest: async () => { const big = Number(/^(\d+) MB$/.exec(said('largest').is)[1]) * 1024 * 1024, stops = async size => { const other = await visitor({ token: true }); await toSend(other.page); await other.page.setInputFiles('#file', file('big.bin', size)); await other.page.click('#go').catch(() => {}); await other.page.waitForSelector('#result:not(.hidden) .link a, #progress.error, #picked .error, #many-note:not(.hidden)', { timeout: WAIT }); return !await other.page.locator('#result .link a').count() }
+        largest: async () => { const big = Number(/^(\d+) MB$/.exec(said('largest').is)[1]) * 1024 * 1024, stops = async size => { const other = await visitor({ token: true }); await toSend(other.page); await other.page.setInputFiles('#file', file('big.bin', size)); await other.page.click('#go').catch(() => {}); await other.page.waitForSelector('#result:not(.hidden) :is(.link a, #file-card), #progress.error, #picked .error, #many-note:not(.hidden)', { timeout: WAIT }); return !await other.page.locator('#result :is(.link a, #file-card)').count() }
             return !await stops(big - 64 * 1024) && await stops(big + 1) ? said('largest').is : 'another size' },
         end: async () => { await toSend(page); return await page.locator('#expires option').count() > 1 && await page.locator('#downloads option').count() > 1 },
         'take-back': async () => { await listed(page); await page.locator('#keys li', { hasText: 'made-up.bin' }).locator('[data-revoke]').click(); await says(page, '#progress', /Revoked made-up\.bin/); await toOpen(page); await go(page, link.replace(/^https?:\/\/[^/]+/, origin)); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#progress.error', { timeout: WAIT }); return await page.locator('#get').count() === 0 },

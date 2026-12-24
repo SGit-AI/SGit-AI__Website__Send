@@ -81,7 +81,7 @@ if (part('media')) {
             assert.match(await page.innerText('#got'), new RegExp(`\\s${kind}, `)); assert.equal(await page.locator('#lies').count(), 0, name)
             await page.$eval(at, x => { x.muted = true; return x.play() }); await page.waitForFunction(at => document.querySelector(at).currentTime > 0, at, { timeout: 5000 })          // and it plays when the person wants it
             assert.ok((await saved(page, () => page.click('#save-file'))).body.equals(bytes))
-            const gone = page.evaluate(([at, url]) => { window.kept = document.querySelector(at); location.hash = '#aaaaaaaaaaaa'; return url }, [at, is.src]); await gone; await page.waitForSelector('#key')
+            const gone = page.evaluate(([at, url]) => { window.kept = document.querySelector(at); location.hash = '#aaaaaaaaaaaa'; return url }, [at, is.src]); await gone; await page.waitForSelector('#key', { state: 'attached' })
             assert.deepEqual(await page.evaluate(async url => [window.kept.paused, window.kept.hasAttribute('src'), await fetch(url).then(() => 'there', () => 'gone')], is.src), [true, false, 'gone'], 'it stops, and its address is given back'); v.faults.length = 0
         }
         await v.context.close()
@@ -239,7 +239,7 @@ if (part('gallery')) {
         assert.ok((await saved(page, () => page.click('#zip-save'))).body.equals(all[0])); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#zip-why', { timeout: WAIT }); assert.match(await page.innerText('#zip-why'), /damaged/); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#file-text', { timeout: WAIT }); assert.match(await page.innerText('#zip-lies'), /not a picture/); await page.click('#zip-next'); await large('1.jpg')
         await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), '1.jpg'); assert.equal(await page.innerText('#save-file'), 'Save all'); assert.ok((await saved(page, () => page.click('#save-file'))).body.equals(bytes))
         await page.focus('#zip-other'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#zip-files')); assert.equal((await listed(page)).length, 8); assert.equal(await focus(), 'zip-other'); await press(page, '1.jpg'); assert.ok(await page.isHidden('.zip-around')); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200); await large('1.jpg'); assert.equal(await page.getAttribute('#zip-back', 'aria-label'), 'Back to the list')
-        const small = await page.$$eval('.zip-tile img', all => all.map(i => i.src)); v.faults.length = 0; await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key'); assert.deepEqual(await page.evaluate(all => Promise.all(all.map(u => fetch(u).then(() => 'there', () => 'gone'))), small), Array(5).fill('gone'))
+        const small = await page.$$eval('.zip-tile img', all => all.map(i => i.src)); v.faults.length = 0; await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key', { state: 'attached' }); assert.deepEqual(await page.evaluate(all => Promise.all(all.map(u => fetch(u).then(() => 'there', () => 'gone'))), small), Array(5).fill('gone'))
         await v.context.close()
     })
     test('with fewer pictures the list comes first, and nothing is unpacked for a picture until somebody asks', async () => {

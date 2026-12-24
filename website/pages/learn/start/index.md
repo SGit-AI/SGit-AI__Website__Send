@@ -38,10 +38,10 @@ The picture says "For one person"? Then it opens with [your key](/keys/), on [th
 A file goes through a server, encrypted, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
 
 1. Open [Send](/send/) and choose your file
-2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key
-3. Press **Encrypt and send**, then **Copy link**, and send the link. The other person opens it, with no account
+2. Say who can open it: whoever has the picture, whoever knows a passphrase, or one person with their key
+3. Press **Encrypt and send**, then **Copy the picture**, and send it in any chat. The other person drops it on [Open](/open/), with no account
 
-**The link is the key.** Whoever has a link with no passphrase can open the file, so do not put it where others can read it.
+**The picture is the key.** Whoever has a picture with no passphrase can open the file, so do not put it where others can see it. The page can also give you a link and a picture, for two different chats: only both together open the file.
 
 ## When it does not work {#help}
 

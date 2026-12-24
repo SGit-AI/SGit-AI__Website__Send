@@ -10,6 +10,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
@@ -52,7 +53,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         const sealed = await send.secret.sealKey({ keyString: a.key, opens: 'passphrase', passphrase: PHRASE }); await go(page, `${origin}/open/#${a.id}/${sealed.slice(0, -6)}`); await told(page, '#progress', 'The key in this link is damaged or incomplete, so nothing was opened.', 'full-link')
         const secret = send.secret.toText(await send.secret.seal({ text: 'x', opens: 'passphrase', passphrase: PHRASE, endsAt: null })); await go(page, `/secret/#${secret.slice(0, -6)}`); await told(page, '#paste', 'This is not complete', 'full-link', false)
         await go(page, `/open/#${secret.slice(0, -6)}`); await told(page, '#progress', 'This secret is damaged or incomplete. Copy all of it again, or ask the sender for a new one.', 'full-link')
-        await go(page, `/open/#${a.id}`); await told(page, '#open-box', 'The key, which travelled separately', 'key', false)
+        await go(page, `/open/#${a.id}`); await page.click('#key-as-text > summary'); await told(page, '#open-box', 'The key, which travelled separately', 'key', false); await told(page, '#link-title', 'Now drop the picture with the key here', 'key', false); await page.click('#ask-state'); await says(page, '#file-state', /encrypted\./)
         await page.click('#get'); await told(page, '#progress', 'This link has no key in it. Paste the key that you got apart from it. EKEY', 'key')
         await page.fill('#key', 'A'.repeat(43)); await page.click('#get'); await told(page, '#progress', 'This key does not open the file. EDECRYPT', 'key'); assert.equal(a.key.length, 43)
     })
@@ -109,16 +110,16 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await asSecret(page); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
     })
     test('a lost link is in Keys and in Vaults; one that is stopped says so; without the access key it cannot be stopped', async () => {
-        const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
+        const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); const link = await oldLink(page)
         await go(page, '/keys/'); await told(page, '#keys', 'Transfers sent', 'lost-link', false); const [tab] = await Promise.all([v.context.waitForEvent('page'), page.locator('#keys a', { hasText: 'Open' }).click()]); await tab.click('#how-often', { timeout: WAIT }); assert.equal(tab.url(), link); await told(tab, '#progress', 'Downloads so far', 'wrong-person', false)
         const kept = page.locator('#keys li', { hasText: 'plan.txt' }), clip = () => page.evaluate(() => navigator.clipboard.readText()); await kept.getByRole('button', { name: 'Copy link' }).click(); assert.equal(await clip(), link); assert.equal(await kept.getByRole('button', { name: 'Copy key' }).count(), 0)
         const b = await visitor(), file = await saved(page, () => page.click('#export')); await go(b.page, '/keys/'); await told(b.page, '#kept', 'This browser keeps no keys for you yet.', 'cleared', false); await b.page.setInputFiles('#import', { name: file.name, mimeType: 'application/json', buffer: file.body }); await says(b.page, '#keys', /plan\.txt/)
         await b.page.locator('#keys li', { hasText: 'test' }).locator('[data-remove]').click(); await b.page.click('[data-revoke]'); await told(b.page, '#progress', 'Revoking needs the access key', 'wrong-person', false)
         await page.click('[data-revoke]'); await told(page, '#progress', 'the server deleted it', 'wrong-person', false); await go(tab, link); await tab.click('#get', { timeout: WAIT }); await told(tab, '#progress', NO_FILE, 'ended')
         const stopped = `stopped on ${new Date().toLocaleDateString('en-GB', { dateStyle: 'long', timeZone: 'Europe/London' })}`; for (const again of [false, true]) { if (again) await go(page, '/keys/'); assert.match(await kept.innerText(), new RegExp(stopped)); assert.equal(await kept.locator('a, [data-revoke]').count(), 0); assert.equal(await kept.getByRole('button', { name: /Copy/ }).count(), 0) }
-        await look(page, 'problems-stopped'); await toSend(page); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=how][value=link-only]'); await page.setInputFiles('#file', { ...small, name: 'apart.txt' }); await page.click('#go'); await page.waitForSelector('#key-apart', { timeout: WAIT }); const key = await page.innerText('#key-apart'), bare = await page.getAttribute('#result .link a', 'href')
+        await look(page, 'problems-stopped'); await toSend(page); await page.setInputFiles('#file', { ...small, name: 'apart.txt' }); await page.click('#go'); await page.waitForSelector('#address-link', { state: 'attached', timeout: WAIT }); const bare = await page.textContent('#address-link'), key = (await page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries[0].value)).split('/')[1]
         await go(page, '/keys/'); const two = page.locator('#keys li', { hasText: 'apart.txt' }); await two.getByRole('button', { name: 'Copy link' }).click(); assert.equal(await clip(), bare); assert.ok(!bare.includes(key)); await two.getByRole('button', { name: 'Copy key' }).click(); assert.equal(await clip(), key)
-        await toSend(page); await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await intoVault(page); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const shared = await page.getAttribute('#result .link a', 'href')
+        await toSend(page); await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await intoVault(page); await page.click('#go'); const shared = await oldLink(page)
         await go(page, '/vaults/'); await page.locator('#vault-list li', { hasNotText: '(read)' }).getByRole('button', { name: 'Open' }).click(); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.locator('#vault-box').getByRole('button', { name: 'Copy link' }).click(); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), shared)
     })
     test('a message for me in a browser without my key', async () => {

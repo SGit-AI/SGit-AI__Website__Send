@@ -281,6 +281,7 @@ const copyBlock = () => hand(async card => { $('block').value = (live.now() ?? a
 const UNKNOWN = {
     ESERVER: 'It has a limit on how often it opens, and this page cannot count. Nothing was opened.',
     ECONTENT: 'It holds something that this page cannot show.',
+    EFILECARD: 'It holds the key of a file, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.',
     ECARD: 'It holds an access key for sending files, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.',
 }
 /** What went wrong with a picture, and what to do next. */
@@ -291,6 +292,7 @@ const PROBLEMS = {
     EDAMAGED: ['There may be a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can encrypt something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
+    EFILE: ['This picture opens a file, and not a secret to read.', 'Go to the page Open on this site, and choose the picture there.'],
     EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
@@ -337,7 +339,11 @@ async function take(files, beside) {
     picture?.close()
     if (turn !== round) return
     if (code) return problem(code)
-    const { kind, sealed } = whatIs(bytes); if (kind !== 'access-key') return receive(bytes)
+    const { kind, sealed } = whatIs(bytes); if (!['access-key', 'file'].includes(kind)) return receive(bytes)
+    if (kind === 'file') {                                   // the key of a file that somebody sent (issue 418). This page can fetch nothing, so /open/ does it
+        if (!leaveNote(toText(sealed), kind, small($('given')))) return problem('EFILE')
+        say('open-status', 'This picture opens a file. That is on another page, because this one can talk to nobody. Going there'); location.href = '/open/'; return
+    }
     if (!leaveNote(toText(sealed), kind)) return problem('EACCESS')              // this page can talk to nobody and keeps nothing, so Settings asks what to do with it
     say('open-status', 'This is an access key for sending files. It opens in Settings, because this page can talk to nobody. Going there'); location.href = '/settings/'
 }
@@ -398,7 +404,7 @@ async function openNow(options) {
     try { got = await open(sealed) } catch (e) { error = e }
     if (turn !== round) return
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
-    if (got?.template === 'access-key') error = { code: 'ECARD' }
+    if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
     if (error) return refuse(error, noun)
     go('read', options); held.text = got.text; drawSecret(got, false, noun)
 }
@@ -427,7 +433,7 @@ async function openIt(event) {
         say('ask-button', 'Try again')
         return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
     }
-    if (got?.template === 'access-key') error = { code: 'ECARD' }
+    if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
     if (error) return refuse(error, noun)
     go('read'); held.text = got.text
     drawSecret(got, true, noun)

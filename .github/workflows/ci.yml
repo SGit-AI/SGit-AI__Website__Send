@@ -121,6 +121,12 @@ jobs:
           - { file: viewers, part: gallery }
           - { file: viewers, part: writer }
           - { file: viewers, part: looks }
+          - { file: file, part: look }      # a file is seen, sent, stopped, and handed over as a picture (Issues__Send #418)
+          - { file: file, part: going }
+          - { file: file, part: ways }
+          - { file: file, part: open }
+          - { file: file, part: strangers }
+          - { file: file, part: looks }
           - { file: speed, part: speed }      # a page works soon after it is painted
           - { file: free, part: free }
           - { file: contacts, part: contacts }

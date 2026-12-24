@@ -14,6 +14,7 @@ export async function openGoogle({ send, el, link: { fileId, key }, current, bro
     return openFile({
         send, el, current, ...card, keyPart: key, fallback: 'file.bin',
         words: 'It is encrypted, in the sender\'s own Google Drive. It opens in your browser.',
+        state: !key && (async () => { const { size } = await google.about(fileId); return `It is there${size ? `, ${bytesLabel(size)}` : ''}, encrypted.` }),
         noKey: () => status(el.prog, 'Type or paste the key first. The sender has it.', 'error'),
         async get(keyString) {
             status(el.prog, 'Getting it from Google…')

@@ -1,6 +1,6 @@
 # Send an encrypted file or password | Send
 
-> Your browser encrypts the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
+> Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
 *Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -8,7 +8,7 @@
 
 # Send a file, a folder or a password, encrypted
 
-Files get a link. A password gets a picture.
+You get a picture that you can send in any chat. It opens what you sent.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -37,9 +37,9 @@ Change
 
 **In your own Google Drive** free, no access key
 
-**A link through Send** with an access key
+**Through Send** with an access key
 
-Sign in with Google Sign out Stop
+Sign in with Google Sign out
 
 To send a file you need an access key.
 
@@ -56,9 +56,9 @@ It becomes a picture, and your browser makes it. The picture has room for 1,500 
 
     Who can open it?
 
-Whoever has the link the simplest way
+Whoever has the picture the simplest way. Phones often keep pictures from a chat in the gallery and its backup
 
-Whoever has the link and a passphrase you tell them the words another way
+Whoever has the picture and a passphrase you tell them the words another way
 
 One person, with their key nobody else can open it, not even you
 
@@ -66,7 +66,7 @@ The passphrase
 
 Hide Make other words
 
-Tell it to them another way, on a call or in person. Not in the same chat as the link.
+Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
 
 Your contacts
 
@@ -96,7 +96,7 @@ Our page opens it for
 
 It is checked with the clock of their device only, so it is a help and not a guarantee.
 
-The link works
+It works
 
           for 1 dayfor 7 daysfor 30 dayswith no end date
 
@@ -106,7 +106,7 @@ It can be downloaded
 
         Where the encrypted file is kept
 
- On the Send server, until the link ends
+ On the Send server, until it ends
 
  In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip
 
@@ -118,15 +118,11 @@ Which vault
 
 Name for the new vault
 
-        How you hand it over
-
- A link, and a QR code of it
-
- A link, and its key apart from it
-
 The Send server is set. You can change it in [Settings](/settings/).
 
 Encrypt and send Share the picture Save the picture
+
+Cancel
 
 What Send can see
 
@@ -134,12 +130,12 @@ Your browser encrypts the file, then saves it in your Google Drive. Google holds
 
 **What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
 
-For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
 Encrypted in your browser, before it leaves your device.
 
 **Did somebody send you something?**
-Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.
+Open the link, or paste it. A picture from Send? Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Choose a picture
 
@@ -157,7 +153,7 @@ The file and its name are scrambled on your own device. Only then does it go to 
 
 - ### 3Hand over the key
 
-Send the link, or show the code. That is what opens it.
+Send the picture in any chat. That is what opens it.
 
 ## A password, inside a picture
 
@@ -196,7 +192,7 @@ All of this is on the site today.
 
 - ### Hand it over your way
 
-A link, or a square code to scan. Or the link and its key by two different ways.
+One picture that opens the file. Or a link in one chat, and a picture with the key in another.
 
 - ### It ends when you say
 
@@ -236,7 +232,7 @@ See you on Friday.
 
 - What is in the file, or its name
 - The key that opens it
-- Who you sent the link to
+- Who you sent it to
 
 ### The server can see
 
@@ -270,7 +266,7 @@ The person who gets a file does not pay, and does not sign up.
 
 ### Open a file
 **Free**
-For everybody. A link or a code is enough.
+For everybody. The picture or a link is enough.
 [Open what I got](/open/)
 
 ### Send a file
@@ -288,14 +284,14 @@ The code is open. Run the server yourself, and point this site at it. There is n
 More answers are on the page [How it works](/learn/).
 
 Does the other person need an account?
-No. They open the link, or scan the code. Opening is free.
+No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
-No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
+No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.
 How large can a file be?
 Under 4 MB through Send, and up to 100 MB in your own Google Drive. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
-I lost the link. Can you find it for me?
+I lost the picture. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
 ## Send your first one

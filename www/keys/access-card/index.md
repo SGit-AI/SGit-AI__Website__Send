@@ -40,7 +40,7 @@ The passphrase
 
 Hide Make other words
 
-Tell it to them another way, on a call or in person. Not in the same chat as the link.
+Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
 
 Your contacts
 

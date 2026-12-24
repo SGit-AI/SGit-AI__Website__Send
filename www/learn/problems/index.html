@@ -56,7 +56,7 @@
 <p><strong>You got something</strong></p>
 <ul><li><a href="#full-link">I only got the home page, or a piece of a link or of encrypted text</a></li><li><a href="#picture">The picture does not open</a></li><li><a href="#passphrase">The passphrase does not open it</a></li><li><a href="#ended">The link ended, or was used up</a></li><li><a href="#key">It asks for a key, or the key is wrong</a></li><li><a href="#other-key">It is for me, and this browser does not have my key</a></li></ul>
 <p><strong>You send something</strong></p>
-<ul><li><a href="#access-key">The access key is missing or wrong</a></li><li><a href="#too-large">The file is too large</a></li><li><a href="#too-long">The text is too long for a picture</a></li><li><a href="#lost-link">I lost the link</a></li><li><a href="#wrong-person">I sent it to the wrong person</a></li></ul>
+<ul><li><a href="#access-key">The access key is missing or wrong</a></li><li><a href="#too-large">The file is too large</a></li><li><a href="#too-long">The text is too long for a picture</a></li><li><a href="#lost-link">I lost the picture or the link</a></li><li><a href="#wrong-person">I sent it to the wrong person</a></li></ul>
 <p><strong>On both sides</strong></p>
 <ul><li><a href="#connection">No connection</a></li><li><a href="#cleared">I cleared my browser</a></li></ul>
 <h2 id="you-got-something">You got something</h2>
@@ -88,10 +88,10 @@
 <p><strong>Why:</strong> the sender chooses for how long a link works, and how often the file can be downloaded. If it was once, the first download used it up. The sender can also stop a link. And the server finds nothing when the first part of a link has a mistake in it.</p>
 <p><strong>What to do:</strong> copy the link once more from the message. If you see the same again, ask the sender to send it again.</p>
 <h3 id="key">It asks for a key, or the key is wrong</h3>
-<p><strong>You see</strong> a box with "The key, which travelled separately", or one of these:</p>
-<ul><li>"This link has no key in it. Paste the key that you got apart from it. EKEY"</li><li>"This key does not open the file. EDECRYPT"</li></ul>
-<p><strong>Why:</strong> the sender gave you the link in one place and the key in another. Or the end of the link was lost, and the key was in it.</p>
-<p><strong>What to do:</strong> look for a second message with 43 letters and digits. Copy all of it into the box. If there is none, ask the sender for the key.</p>
+<p><strong>You see</strong> "Now drop the picture with the key here", a box with "The key, which travelled separately", or one of these:</p>
+<ul><li>"This picture is the key of another file. Look for the one that belongs to this link."</li><li>"This link has no key in it. Paste the key that you got apart from it. EKEY"</li><li>"This key does not open the file. EDECRYPT"</li></ul>
+<p><strong>Why:</strong> the sender gave you the link in one place, and the key in another: as a picture, or as text. Or the end of the link was lost, and the key was in it.</p>
+<p><strong>What to do:</strong> look in your other chats and in your e-mail for a picture that says "The key to a file". Save it, and drop it on the page of the link. Or look for 43 letters and digits, and copy all of them into the box under "I got the key as text". If there is neither, ask the sender.</p>
 <p>Without the key nobody can open the file. We do not have it.</p>
 <h3 id="other-key">It is for me, and this browser does not have my key</h3>
 <p><strong>You see:</strong> "This file is encrypted for one person, and their key is not in this browser." For a secret it says "This secret".</p>
@@ -118,13 +118,13 @@
 <p><strong>You see:</strong> "This is too long for a picture. Make it shorter, or send it as a file."</p>
 <p><strong>Why:</strong> a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on <a href="/send/">Send</a>, and for 240 on <a href="/secret/share/">the page with the drawings</a>. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
 <p><strong>What to do:</strong> make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.</p>
-<h3 id="lost-link">I lost the link</h3>
-<p><strong>You sent a file:</strong> open <a href="/keys/">Keys</a> in the browser that you used. Under "Transfers sent", press "Open" beside the file. The address of the page that opens is the link. Or press "Copy link" beside it. Did you hand over the key apart from the link? Then there is "Copy key" too.</p>
+<h3 id="lost-link">I lost the picture or the link</h3>
+<p><strong>You sent a file:</strong> open <a href="/keys/">Keys</a> in the browser that you used. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".</p>
 <p><strong>You sent several files, in a vault:</strong> open <a href="/vaults/">Vaults</a> in that browser. Press "Open", and then "Copy link".</p>
 <p><strong>You sent a secret:</strong> our page kept no copy. If the picture is not in your chat, make a new one.</p>
 <p><strong>Somebody sent it to you:</strong> ask them for it. We cannot look it up.</p>
 <h3 id="wrong-person">I sent it to the wrong person</h3>
-<p><strong>A file: you can stop the link.</strong></p>
+<p><strong>A file: you can stop it.</strong></p>
 <ol><li>Open <a href="/keys/">Keys</a> in the browser that you used.</li><li>Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.</li><li>Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".</li></ol>
 <p>It needs your access key in the same browser. Without it you see "Revoking needs the access key".</p>
 <p><strong>What that does not undo:</strong> whoever downloaded the file before still has it. We cannot take it back from them.</p>

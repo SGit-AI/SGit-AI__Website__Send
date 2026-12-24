@@ -24,24 +24,31 @@ export function saveRow({ bytes, file, type, say, label = 'Save', ids = ['save-f
  *  part (a friendly token). noKey: says that the key is missing. get: fetches and opens it with a key: { bytes, filename, size, last }, where size is what was fetched and last
  *  is true when the link does not open again. gone: does this error mean that the link opens nothing any more? keep: takes a function that puts the file away.
  *  pressed: the person pressed the button before our code was here, so it goes on by itself. focus: the keyboard was on that button.
+ *  as: the test agent whose key opened a picture with this file in it, for a demo. keyPicture: takes the files that somebody chose as the picture with the key (issue 418).
+ *  state: says how the file is, for a link without its key, after a press: a server is asked nothing before one.
  *  opened: called when it was really opened. more: something quiet below the button, or nothing. */
-export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus }) {
+export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state }) {
     const sealed = keyPart && send.link.parseKeyPart(keyPart)?.sealedKey, needsKey = !keyPart && !bare
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') openIt() } }), place = h('div', { id: 'unlock' })
     const press = button('Open it', openIt, '', { id: 'get' }), pressRow = row(press)
-    let key = null, agent = null                               // agent: the test agent whose key opened it, for a demo
+    let key = null, agent = agentBefore ?? null                               // agent: the test agent whose key opened it, for a demo
     pressRow.id = 'get-row'; pressRow.classList.toggle('hidden', !!sealed)
     head(TITLE, sealed ? '' : words)                           // with a locked key, unlock.js says what it needs
-    el.box.replaceChildren(...[...needsKey ? [h('label', { for: 'key' }, 'The key, which travelled separately'), field] : [], needsWho && h('h2', { class: 'o-hide' }, WHO), place, pressRow, more].filter(Boolean))
+    if (needsKey) return askKey()
+    el.box.replaceChildren(...[needsWho && h('h2', { class: 'o-hide' }, WHO), place, pressRow, more].filter(Boolean))
 
+    /** The link has only the address of the file: a picture brings the key (issue 418). */
+    async function askKey() { (await import('./file-key.js')).askKey({ el, head, current, words, field, place, pressRow, more, keyPicture, state, gone, focus: pressed || focus }) }
     async function openIt() {
         const typed = field.value.trim().replace(/^.*\//, '')        // the whole link, or the slash too, is what people copy
         if (press.disabled) return
         if (needsKey && !typed) { noKey(); field.focus(); return }
         press.disabled = true
         try {
-            const got = await fetched(needsKey ? typed : key)
+            let use = needsKey ? typed : key
+            if (needsKey && send.link.parseKeyPart(typed)?.sealedKey) { const open = await unlockKeyPart({ send, box: place, keyPart: typed }); if (!current()) return; use = open.keyString; agent = open.as ?? agent }          // the key as text can be encrypted too
+            const got = await fetched(use)
             if (!current()) return
             const name = plainName(got.filename), look = await lookAt(got.bytes, name)
             if (!current()) return look.close()
@@ -75,10 +82,10 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' })
     }
 
-    if (!keyPart) { if (pressed && !needsKey) await openIt(); else if (pressed) field.focus(); else if (focus) press.focus(); return }
+    if (!keyPart) { if (pressed) await openIt(); else if (focus) press.focus(); return }
     const { keyString, asked, as } = await unlockKeyPart({ send, box: place, keyPart })
     if (!current()) return
-    key = keyString; agent = as ?? null
+    key = keyString; agent = as ?? agent
     if (sealed) head(TITLE, asked ? words : 'It is encrypted for you. It opens in your browser.')
     pressRow.classList.remove('hidden')
     if (asked || pressed) await openIt()                       // the press was the one that opened the key, or it came before our code

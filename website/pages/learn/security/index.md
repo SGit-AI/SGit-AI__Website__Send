@@ -46,7 +46,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 | We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
 | Google | The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
 | Send, in your browser | One permission, to the files that Send made. With it, Send cannot see the rest of your Drive. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
-| Anyone with the link | The encrypted file. Only the key opens it |
+| Anyone with the link, or with the address in the picture | The encrypted file. Only the key opens it |
 
 The sign-in is kept in the memory of the page, never in storage, and it ends within the hour. Signing out ends it at once. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 

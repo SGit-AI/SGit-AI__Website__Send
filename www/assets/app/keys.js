@@ -6,11 +6,12 @@ import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
 import { quietLine, shelf } from './badge-shelf.js'
 import { thisDevice } from './device.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
 const ring = new send.Keyring()
 const K = send.KEYRING_KINDS
-const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'the link, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
+const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'where each one is, its key, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }
 let mine                                                                    // how many keys of their own; not known until the browser said it
 render()
@@ -47,7 +48,7 @@ function entry(e) {
     const apart = e.link && !e.link.endsWith(e.value) && e.value.split('/')[1]
     const copies = e.revoked ? [] : e.link ? [copyButton(e.link, 'Copy link'), apart && copyButton(apart, 'Copy key')] : [copyButton(e.value, 'Copy')]
     return h('li', {}, h('strong', {}, e.label), ' ', e.revoked && [h('span', { class: 'sg-status sg-status-absent' }, `stopped on ${new Date(e.revoked).toLocaleDateString('en-GB', { dateStyle: 'long' })}`), ' '], h('span', { class: 'muted' }, when + (e.endpoint ? ' · ' + new URL(e.endpoint).host : '')), h('br'), value, ' ',
-        h('span', { class: 'row-actions' }, reveal, copies, e.link && !e.revoked && h('a', { class: 'btn secondary', href: e.link, target: '_blank', rel: 'noopener' }, 'Open'), e.deleteSecret && stop, forget))
+        h('span', { class: 'row-actions' }, reveal, copies, e.link && !e.revoked && (apart ? button('Open', () => { if (leaveNote(e.value, 'own')) location.href = '/open/'; else open(e.link, '_blank', 'noopener') }) : h('a', { class: 'btn secondary', href: e.link, target: '_blank', rel: 'noopener' }, 'Open')), e.deleteSecret && stop, forget))
 }
 
 async function revoke(e, pressed) {

@@ -115,7 +115,7 @@ test('with a link the page is one card; one press shows the picture; nothing is 
         const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes)); assert.match(await page.innerText('#progress'), /^Saved as/)
         assert.equal(await page.getAttribute('.send-one a', 'href'), '/send/'); assert.ok(v.sent.slice(from).every(r => !r.includes(key)) && v.said.every(s => !s.includes(key)), 'the key is in no request and in no log')
         const blob = await page.$eval('img.file-picture', i => i.src), taken = () => page.evaluate(u => new Promise(ok => { const i = new Image(); i.onload = () => ok('there'); i.onerror = () => ok('gone'); i.src = u }), blob); assert.equal(await taken(), 'there'); v.sent.length = 0
-        await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key'); assert.equal(await taken(), 'gone', 'the address of the picture is given back'); v.faults.length = 0
+        await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key', { state: 'attached' }); assert.equal(await taken(), 'gone', 'the address of the picture is given back'); v.faults.length = 0
     }
     await v.context.close()
 })
@@ -158,14 +158,14 @@ test('every kind of link: nothing is asked before the press, and then the file i
     for (const [hash, how] of Object.entries({
         [`${a.id}/${a.key}`]: press, [word]: press, [`${a.id}/${await sealed({ opens: 'person', to: pair.publicKey })}`]: press,
         [`${a.id}/${await sealed({ opens: 'passphrase', passphrase: PHRASE })}`]: async () => { await page.fill('#unlock-phrase', PHRASE); await page.keyboard.press('Enter') },
-        [a.id]: async () => { await page.fill('#key', a.key); await page.keyboard.press('Enter') } })) {
-        await go(page, '/open/#' + hash); await page.waitForSelector('#get:visible, #unlock-phrase', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], hash.slice(0, 20)); assert.equal(await title(page), 'Somebody sent you a file'); assert.ok(await page.isHidden('#manual'))
+        [a.id]: async () => { await page.click('#key-as-text > summary'); await page.fill('#key', a.key); await page.keyboard.press('Enter') } })) {
+        await go(page, '/open/#' + hash); await page.waitForSelector('#get:visible, #unlock-phrase, #ask-state', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], hash.slice(0, 20)); assert.equal(await title(page), hash === a.id ? 'Now drop the picture with the key here' : 'Somebody sent you a file'); assert.ok(await page.isHidden('#manual'))
         const got = await openAndSave(page, how); assert.equal(got.name, 'plan.txt'); assert.ok(got.body.equals(bytes)); assert.equal(await page.innerText('#file-text'), 'made-up words'); v.sent.length = 0
     }
     await go(page, '/open/#' + vault); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), []); await page.click('#get'); await page.waitForSelector('#files li', { timeout: WAIT }); assert.match(await page.innerText('#files'), /in-the-vault\.txt/)
     assert.equal(await page.locator('#how-often').count(), 0)
     // a link for one opening: a wrong key does not use it up, because what was fetched is kept for the next try
-    const once = await store(bytes, 'once.txt', { maxDownloads: 1 }); await go(page, '/open/#' + once.id); await page.fill('#key', 'A'.repeat(43), { timeout: WAIT }); await page.click('#get'); await says(page, '#progress', /does not open the file/); await page.fill('#key', once.key); await page.click('#get'); await says(page, '#last-time', /does not open again/)
+    const once = await store(bytes, 'once.txt', { maxDownloads: 1 }); await go(page, '/open/#' + once.id); await page.click('#key-as-text > summary', { timeout: WAIT }); await page.fill('#key', 'A'.repeat(43), { timeout: WAIT }); await page.click('#get'); await says(page, '#progress', /does not open the file/); await page.fill('#key', once.key); await page.click('#get'); await says(page, '#last-time', /does not open again/)
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
@@ -196,7 +196,7 @@ test('as people really do it: a link with a full stop or words around it, a whol
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, r = await put(new TextEncoder().encode('made up'), 'a.txt'), opens = async () => { await page.click('#get'); await page.waitForSelector('#save-file', { timeout: WAIT }) }
     for (const end of ['.', ',', ')', '>', '\u2026', '%20']) { await go(page, link(r) + end); await opens() }
     await go(page, '/open/'); await page.fill('#manual', `Here is the file: ${link(r)}. See you!`); await page.click('#open-it'); await page.waitForSelector('#save-file, #get', { timeout: WAIT }); if (await page.locator('#get').count()) await opens()
-    for (const key of [link(r), ` /${r.keyString} `, r.keyString]) { await go(page, `${origin}/open/#${r.transferId}`); await page.fill('#key', key); await opens() }
+    for (const key of [link(r), ` /${r.keyString} `, r.keyString]) { await go(page, `${origin}/open/#${r.transferId}`); await page.click('#key-as-text > summary', { timeout: WAIT }); await page.fill('#key', key); await opens() }
     const tall = Uint8Array.from(atob(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1170; c.height = 2532; c.getContext('2d').fillRect(9, 9, 99, 99); return c.toDataURL('image/png').split(',')[1] })), c => c.charCodeAt(0))
     await go(page, link(await put(tall, 'screen.png'))); await opens(); const wide = () => page.locator('.file-picture').evaluate(e => e.getBoundingClientRect().width), before = await wide()
     await page.locator('.file-larger').focus(); await page.keyboard.press('Enter'); assert.ok(await wide() > before * 1.3, `${before} is not made larger`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.click('.file-larger'); assert.equal(await wide(), before)

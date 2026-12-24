@@ -362,6 +362,7 @@ def read(x):
 def mark(b):  # what a picture holds: a key starts with its mark, a message does not
     for m in (&#x27;to&#x27;, &#x27;private&#x27;):
         if b.startswith(m.encode() + b&#x27;.&#x27;): return m, b[len(m) + 1:]
+    if b.startswith(b&#x27;file.&#x27;): raise ValueError(&#x27;This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.&#x27;)
     return &#x27;s&#x27;, b
 
 def sort(m, b):

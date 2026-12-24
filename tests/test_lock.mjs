@@ -15,6 +15,7 @@ import { existsSync } from 'node:fs'
 import { execSync, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
+import { oldLink } from './old-link.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 /** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
@@ -75,7 +76,7 @@ async function onlySender(v, link, how, opener) {
     const [e] = JSON.parse(await v.page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1'))).entries; assert.equal(e.label, `${NAME} (${how})`)
     for (const all of [v.sent.join(), v.said.join(), link]) assert.ok(!all.includes(NAME))
 }
-const result = async page => { await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); return page.getAttribute('#result .link a', 'href') }
+const result = async page => oldLink(page)
 /** The locked text beside the picture of a secret. A secret has no link (issue 299); the pictures are in test_pictures.mjs. */
 const textOf = async page => { await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#result .link').count(), 0); return page.inputValue('#locked-text') }
 /** Gives the text to /open/ or /secret/, pasted anywhere on the page. */
@@ -146,20 +147,20 @@ describe('who can open it', { concurrency: 4 }, () => {
     })
     test('the simplest path is there first: a file, for whoever has the link, and no other choice is asked for', async () => {
         const { page } = await visitor(); await toSend(page)
-        assert.deepEqual(await page.evaluate(() => ['what', 'who', 'how', 'where'].map(n => document.querySelector(`input[name=${n}]:checked`).value)), ['file', 'open', 'link', 'transfer'])
-        for (const id of ['#a-secret', '#who-passphrase', '#who-person', '#secret-options', '#where-box', '#vault-options', 'input[name=how]']) assert.ok(!await page.locator(id).first().isVisible(), id)
+        assert.deepEqual(await page.evaluate(() => ['what', 'who', 'where'].map(n => document.querySelector(`input[name=${n}]:checked`).value)), ['file', 'open', 'transfer'])
+        for (const id of ['#a-secret', '#who-passphrase', '#who-person', '#secret-options', '#where-box', '#vault-options']) assert.ok(!await page.locator(id).first().isVisible(), id)
         assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)'); await page.setInputFiles('#file', file); assert.ok(await page.isChecked('input[name=via][value=google]'), 'no key: Google is chosen (#385)'); await page.check('input[name=via][value=transfer]'); assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isDisabled('#go'))
         assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Share a secret instead/); assert.ok(await page.isVisible('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))      // one sentence, then what works now (#385)
         assert.ok(!await page.isVisible('#token-notice')); assert.ok(!await page.isVisible('#where-box')); assert.ok(await page.isEnabled('#go'))
     })
-    test('a file, whoever has the link: as before', async () => {
+    test('a file, whoever has the picture, and the link from before (#418)', async () => {
         const a = await visitor({ token: true }), { link } = await make(a, 'file', 'open'), b = await visitor()
-        assert.match(link, /\/open\/#[a-z0-9]{12}\/[\w-]{43}$/); assert.match(await a.page.innerText('#result'), /Whoever has this link can open it/)
+        assert.match(link, /\/open\/#[a-z0-9]{12}\/[\w-]{43}$/); assert.match(await a.page.innerText('#result'), /Whoever has this picture can open the file/)
         await go(b.page, link); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
         for (const v of [a, b]) { for (const h of [NAME, link.slice(-43)]) assert.ok(!v.sent.join().includes(h)); assert.deepEqual(v.faults, []) }
     })
     test('no new links in the form word-word-1234, and one that was made before still opens: with its link, and typed in (issue 281)', async () => {
-        const a = await visitor({ token: true }), { page } = a; await toSend(page); assert.deepEqual(await page.$$eval('input[name=how]', all => all.map(x => x.value)), ['link', 'link-only'])
+        const a = await visitor({ token: true }), { page } = a; await toSend(page); assert.equal(await page.locator('input[name=how]').count(), 0, 'how it is handed over is chosen after the sending (#418)')
         const old = 'river-cloud-3847', b = await visitor(); { const { payload } = await send.lockFile({ bytes: new Uint8Array(BYTES), filename: NAME, friendlyToken: old }); await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: BYTES.length, friendlyToken: old, maxDownloads: 0 }) }
         await go(b.page, `${origin}/open/#${old}`); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
         await go(b.page, `${origin}/open/`); await b.page.fill('#manual', old); await b.page.click('#manual-form [type=submit]'); await b.page.waitForSelector('#get', { timeout: WAIT }); await openAndSave(b.page)
@@ -274,8 +275,8 @@ describe('who can open it', { concurrency: 4 }, () => {
     })
     test('a folder can still go into a vault, file by file and with its subfolders, for somebody with an access key who chooses that', async () => {
         const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), top = await mkdtemp(path.join(tmpdir(), 'send-')), at = path.join(top, 'Papers'); await mkdir(path.join(at, 'b/deep'), { recursive: true }); await writeFile(path.join(at, 'a.txt'), 'a'); await writeFile(path.join(at, 'b/deep/c.txt'), 'made up')
-        const { page } = await visitor({ token: true }), b = await visitor(); await toSend(page); await page.setInputFiles('#folder', at); await page.waitForFunction(() => /Papers\.zip 2 files/.test(document.querySelector('#picked').textContent)); await choice(page, 'input[name=where][value=vault]'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 60000 })
-        await b.page.goto(await page.getAttribute('#result .link a', 'href')); await b.page.click('#get'); await b.page.waitForSelector('#files li', { timeout: 60000 }); const list = await b.page.innerText('#files'); assert.match(list, /Papers\/a\.txt/); assert.match(list, /Papers\/b\/deep\/c\.txt/); await rm(top, { recursive: true })
+        const { page } = await visitor({ token: true }), b = await visitor(); await toSend(page); await page.setInputFiles('#folder', at); await page.waitForFunction(() => /Papers\.zip 2 files/.test(document.querySelector('#picked').textContent)); await choice(page, 'input[name=where][value=vault]'); await page.click('#go'); await oldLink(page)
+        await b.page.goto(await oldLink(page)); await b.page.click('#get'); await b.page.waitForSelector('#files li', { timeout: 60000 }); const list = await b.page.innerText('#files'); assert.match(list, /Papers\/a\.txt/); assert.match(list, /Papers\/b\/deep\/c\.txt/); await rm(top, { recursive: true })
     })
     test('a key that sgit made is the recipient, and the file opens with it', { skip: spawnSync('python3', ['-c', 'from sgit_ai.crypto.PKI__Crypto import PKI__Crypto']).status === 0 ? false : 'sgit is not installed' }, async () => {
         const r = spawnSync('python3', ['-c', 'import json\nfrom sgit_ai.crypto.PKI__Crypto import PKI__Crypto as P\np = P(); k, u = p.generate_encryption_key_pair()\nprint(json.dumps(dict(private=p.export_private_key_pem(k), bundle=dict(v=1, encrypt=p.export_public_key_pem(u), fingerprint=p.compute_fingerprint(u)))))'], { encoding: 'utf8' }), sgit = JSON.parse(r.stdout)
