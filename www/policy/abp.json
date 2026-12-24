@@ -36,7 +36,7 @@
       "who": "cl-1.security.semgrep@dinis, an agent that did not make the change",
       "may": [
         "read every change that touches locking, keys, counting or what a page may reach, before it is released",
-        "stop a release until its finding is closed"
+        "say that a release should wait. The owner decides"
       ]
     }
   },
@@ -76,6 +76,7 @@
     "by_the_agents_and_read_in_the_history": [
       "who may push",
       "signing",
+      "the read by the security reader",
       "the owner's yes"
     ],
     "note": "The second list is followed and can be read in the history of the repository. A machine does not enforce it yet."

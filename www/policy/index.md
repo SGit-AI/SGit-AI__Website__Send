@@ -22,7 +22,7 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 ## How a change goes live
 
 1. **An agent makes it** on a branch of its own. It cannot put it live.
-2. **Another agent reads it** when it touches locking, keys, counting, or what a page may reach.
+2. **Another agent reads it** when it touches locking, keys, counting, or what a page may reach, and says if it should wait.
 3. **The checks run**, in a real browser. If one fails, nothing is published.
 4. **Dinis Cruz says yes** to that release, in his own words.
 5. **The release is one signed commit**, with the name of the agent. [Every version is listed](/versions/).
@@ -38,7 +38,7 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 ## What is not in place yet
 
 - **Not every agent has a licence.** Some have one, and others are being prepared.
-- **A machine does not enforce every rule.** It enforces the checks before a release. Who may push, and the yes, are followed by the agents and can be read in the history.
+- **A machine does not enforce every rule.** It enforces the checks before a release. Who may push, the read by a second agent, and the yes are followed by the agents and can be read in the history.
 - **Nobody outside has reviewed this policy.**
 
 Who does what is on [the team page](/about/team/). The work itself, with every decision, is in [the open issues](https://sovereignwebsite.github.io/Issues__Send/).
