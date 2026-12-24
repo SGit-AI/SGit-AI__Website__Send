@@ -1,8 +1,8 @@
 {
   "id": "/",
-  "name": "SGit Send: files and secrets, locked before they leave you",
+  "name": "SGit Send: files and secrets, encrypted before they leave you",
   "short_name": "SGit Send",
-  "description": "Send a file or a secret. Your browser locks it first.",
+  "description": "Send a file or a secret. Your browser encrypts it first.",
   "lang": "en-GB",
   "start_url": "/?via=app-icon",
   "scope": "/",

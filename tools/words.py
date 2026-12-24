@@ -7,7 +7,7 @@
 Names in the code stay (lock.js, #locked-text, `agent.py lock`), and so do dated pages. A drawing of a lock may be called a lock: see KEEP."""
 import os, re, sys
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-WHERE = ('website/pages', 'website/parts', 'website/data', 'website/assets/app', 'website/assets/secret', 'website/assets/tools', 'website/assets/designs', 'website/static', 'website/site.json', 'tools/groups', 'tools/use-cases', 'tools/preview.mjs', 'tools/home-pictures.mjs')
+WHERE = ('website/pages', 'website/parts', 'website/data', 'website/assets/app', 'website/assets/secret', 'website/assets/tools', 'website/assets/designs', 'website/static', 'website/assets/app.webmanifest', 'website/site.json', 'tools/groups', 'tools/use-cases', 'tools/preview.mjs', 'tools/home-pictures.mjs')
 DATED = re.compile(r'/articles/|/corrections/|versions\.json$|findings\.json$|static/(storyboards|articles)|/kinds/(jsqr|qr)|/vendor/')
 OLD = re.compile(r'(?i)(?<![\w#$/.\-])(un|pad)?lock(s|ed|ing)?(?![\w$/\-]|\.\w|\()')
 # What a drawing shows, and a lock that is really one: these words stay.
