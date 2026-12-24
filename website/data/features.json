@@ -734,7 +734,7 @@
           "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
         },
         {
-          "feature": "Pages that hold keys or secrets, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once",
+          "feature": "Keys, Contacts, Settings, the secret pages, the tools, the use cases, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once",
           "status": "proposed",
           "since": "v0.1.34",
           "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"

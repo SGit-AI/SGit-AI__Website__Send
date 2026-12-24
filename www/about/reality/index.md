@@ -174,7 +174,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | proposed | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
-| Pages that hold keys or secrets, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once | proposed | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
+| Keys, Contacts, Settings, the secret pages, the tools, the use cases, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once | proposed | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | Returning devices (#201), where a visit came from (#202), country | absent |  | not sent; `assets/obs/config.js` has visitor and country off |
 
 **Counted, not remembered:** 9 absent, 3 coming, 26 proposed, 38 shipped, 31 trial.

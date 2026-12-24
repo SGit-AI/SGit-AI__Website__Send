@@ -12,7 +12,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. The pages where you handle keys or secrets (Keys, Contacts, Settings, the secret pages, the tools and the use cases), the designs and our own pages send none. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. These pages send none: Keys, Contacts, Settings, the secret pages, the tools, the use cases, the designs and our own pages. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 ## Four steps
 
@@ -30,7 +30,7 @@ No name, email, account, internet address or number that lasts from one visit to
 
 ## Where the notes go
 
-Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai. Nobody but us can open it. We never see your internet address (the vault host does, as any site your browser talks to does), and no other company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
+Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
 ## See it, or switch it off
 
