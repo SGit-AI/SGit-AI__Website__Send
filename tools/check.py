@@ -346,15 +346,19 @@ class Gate:
     NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
 
     def obs_pin(self):
-        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.4.0, byte for byte. Pages that hold keys or secrets, and
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.0, byte for byte. Pages that hold keys or secrets, and
         strict ones, load nothing of it; a counted page with a policy names the note address in it."""
         print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
-        want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
+        want = '489d40f89d71b2a8423a54479fb537fe5404d935832cf3268f3be7848cf579a2'   # Site__Template__Observability client/SHA256SUMS, v1.6.0
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
+        about = (ROOT / 'website' / 'pages' / 'about' / 'privacy' / 'index.html').read_text(encoding='utf-8')
+        setting = lambda name: re.search(rf'"{name}": "?([a-z0-9-]+)', conf).group(1)
+        if setting('visitor') != 'true' or f'for up to {setting("visitor_days")} days' not in about: self.fail('the visitor number: assets/obs/config.js and /about/privacy/ do not say the same')
+        if setting('identity') != 'off' or setting('country') != 'false': self.fail('assets/obs/config.js counts an identity or a country, and /about/privacy/ says that it does not')
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
-        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.0 ({got[:16]})')
         quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
             rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')

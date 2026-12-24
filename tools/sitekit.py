@@ -547,7 +547,7 @@ class Site:
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
-        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = ('This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         page_html = f'''<!doctype html>
@@ -587,7 +587,7 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
-        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+        counts = ('This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>

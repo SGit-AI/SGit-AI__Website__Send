@@ -14,7 +14,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
 - [What needs a human](/about/needs/index.md): The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
-- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. What each note holds, who can read it, and the switch to turn it off.
+- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 - [Reality, what exists](/about/reality/index.md): The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 - [The team](/about/team/index.md): Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 - [Admin](/admin/index.md): The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
