@@ -80,7 +80,7 @@ export const toSend = async (page, hash = '') => { await go(page, '/send/' + has
 /** Locks a made-up secret on /send/ for the person who is chosen already, and gives the locked text: the same as is in the picture. */
 export async function lockSecret(page, text) {
     await another(page)
-    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); return lockedText(page)
+    await asSecret(page); await page.fill('#secret-text', text); return lockedText(page)
 }
 /** Presses the button, waits for the picture and gives the locked text beside it. */
 export async function lockedText(page) {
@@ -104,3 +104,11 @@ export async function choice(page, selector) {
 }
 /** A result takes the place of the form (Issues__Send #385): "Send another" brings the form back. */
 export async function another(page) { if (await page.locator('#again').isVisible()) await page.click('#again') }
+/** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
+ *  begins when one is given, after "Start again" if something else was there. */
+export async function asSecret(page) {
+    if (await page.locator('#send-form[data-stage="secret"]').count()) return
+    if (await page.locator('#start-again').isVisible()) await page.click('#start-again')
+    await page.fill('#start-text', 'x'); await page.waitForSelector('#send-form[data-stage="secret"]'); await page.fill('#secret-text', '')
+}
+export async function asFile(page) { if (await page.locator('#start-again').isVisible()) await page.click('#start-again') }

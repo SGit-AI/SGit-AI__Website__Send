@@ -55,7 +55,7 @@ function toStage(to) {
 }
 const stageNow = () => el.form.dataset.stage
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult }), more = $('#more')
+const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
 
@@ -157,7 +157,8 @@ function draw() {
     const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
     $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
-    el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
+    const signIn = !secret && drive && !google.signedIn()      // Google first, then the button (issue 385)
+    el.go.disabled = busy || !!noKey || signIn || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
     el.free?.classList.toggle('hidden', drive || !free)
     const words = secret && who.opens() === 'passphrase' && $('#phrase').value, wl = $('#words-line')      // the six words stand with the secret, before the button (issue 385)
@@ -206,6 +207,7 @@ function begin() {
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = picked => take(picked), typed = text => fromStart(text)
+$$('input[name=via]').forEach(r => r.addEventListener('change', () => { (r.value === 'google' ? google.radio : transfer).checked = true; movedFrom = null; draw() }))      // the cards choose the place (issue 385)
 const toSecret = () => { const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change')); toStage('secret'); el.secret.focus() }
 $('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; movedFrom = null; more.open = true; draw(); $('#google-sign-in').focus() })

@@ -9,7 +9,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin } from './browser.mjs'
+import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile } from './browser.mjs'
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
@@ -99,14 +99,14 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     test('an access key that is missing or wrong, and a file that is too large', async () => {
         const v = await visitor(), { page } = v, wrong = 'The access key is missing or wrong. Put the right one in Settings. EAUTH', off = async words => { assert.ok(await page.isDisabled('#go')); await told(page, '#goes', words, 'access-key', false); assert.equal(await page.getAttribute('#goes a', 'href'), '/settings/'); assert.equal(await page.getAttribute('#go', 'aria-describedby'), 'goes') }
         await toSend(page); await told(page, '#token-notice', FREE ? 'For a vault, for several files together, or on another server, you need an access key of your own' : 'To send a file you need an access key', 'access-key', false) ; await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await off('To send a file you need an access key.')      // one sentence (#385)
-        await page.check('input[name=what][value=secret]'); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. The chat or e-mail service that carries the picture keeps it locked/) ; await page.check('input[name=what][value=file]')      // a secret has six words unless chosen otherwise (#385)
+        await asSecret(page); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. The chat or e-mail service that carries the picture keeps it locked/) ; await asFile(page)      // a secret has six words unless chosen otherwise (#385)
         // The key is put in, in another tab: the file is still here, and the button works.
         const other = await v.context.newPage(); await setKey(other, api.token); await other.close(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /plan\.txt/)
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')
         await page.setInputFiles('#file', [small, { ...small, name: 'two.txt' }]); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')                   // the vault library has words of its own for this
         await page.evaluate(base => { const k = 'send.sgit.ai.keyring.v1', d = JSON.parse(localStorage.getItem(k)); d.entries.find(e => e.endpoint === base).value = 'made up é'; localStorage.setItem(k, JSON.stringify(d)) }, api.base); await toSend(page); await page.setInputFiles('#file', small); await off('Your access key has a letter or a sign that cannot be right. Paste the whole key again.')      // kept by an older version
         await page.setInputFiles('#file', { ...small, buffer: Buffer.alloc(5e6) }); await told(page, '#many-note', 'This file is 4.77 MB. A file has to be under 4 MB, also in a vault.', 'too-large'); assert.ok(await page.isDisabled('#go'))
-        await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
+        await asSecret(page); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
     })
     test('a lost link is in Keys and in Vaults; one that is stopped says so; without the access key it cannot be stopped', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')

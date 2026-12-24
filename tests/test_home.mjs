@@ -81,7 +81,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     test('a file that is not a picture, or several files, dropped or pasted anywhere: it goes into the box that sends, stays chosen, and nothing is sent (#385)', async () => {
         const v = await open(), { page } = v
         for (const files of [[text], [text, ours]]) { await drop(page, 'main', ...files); await page.waitForFunction(n => [...document.querySelectorAll('#picked li')].length === n, files.length) }
-        await page.click('#send-form label:has(input[value=secret])'); await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
+        await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
         assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the file is on the screen'); await quiet(v, text, ours)
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
@@ -99,12 +99,12 @@ describe('home: what you give to the home page, and where it sends you', { concu
         assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 70000)      // the box that sends is on it (#385)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
-        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, encrypted')
+        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send anything, encrypted')      // one box (#385)
         assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
-    test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('#send-form .tabs-row'), /^Send a file\s*Share a secret$/);assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)      // the two tabs (#385)
-        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
+    test('the first screen asks for no access key: it is asked for after a file, and only for the way that needs it (#385)', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('#stage-title'), 'Start here'); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
+        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
@@ -113,7 +113,6 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.evaluate(() => { document.body.style.letterSpacing = '.06em' })
         const shifted = await at('#got a'); assert.ok(shifted.width > open.width && shifted.y + shifted.height < 844, 'with wide letters: ' + JSON.stringify(shifted)); await page.reload()
         await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
-        assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file [^.]*\. For more, request a key by email\./ : /^To send a file you need an access key\. Request a key by email\. We make each one by hand\./); await page.click('.h-hero .h-note a'); await page.waitForURL('**/use/pricing/#get-a-key')
     })
     test('the steps fill their row, three of them on the home page and four on the pages for groups', async () => {
         const { page } = await visitor({ viewport: { width: 1280, height: 800 } }); for (const [p, n] of [['/', 3], ['/for/ai-agents/', 4]]) { await page.goto(origin + p); const [count, gap, rows] = await page.evaluate(() => { const l = document.querySelector('.h-steps'), all = [...l.children]; return [all.length, l.getBoundingClientRect().right - all.at(-1).getBoundingClientRect().right, new Set(all.map(x => x.getBoundingClientRect().top)).size] }); assert.deepEqual([count, rows], [n, 1], p); assert.ok(Math.abs(gap) < 2, `${p} ${gap}`) }

@@ -9,7 +9,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice } from './browser.mjs'
+import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice, asSecret } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), { secret, keys } = send
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', WORDS = 'maple otter lemon ridge cobalt wind', DAY = 864e5, on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
@@ -32,7 +32,7 @@ async function owner() {
 }
 /** Fills in the form of /send/, up to the button. Gives the words of the passphrase, or null. */
 async function fill(page, opens, text = TEXT) {
-    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); await choice(page, `input[name=who][value=${opens}]`)      // under "More choices" (#385)
+    await asSecret(page); await page.fill('#secret-text', text); await choice(page, `input[name=who][value=${opens}]`)      // under "More choices" (#385)
     if (opens === 'person') { await page.fill('#their-key', me.publicText); await says(page, '#their-key-says', new RegExp(me.print)) }
     return opens === 'passphrase' ? page.inputValue('#phrase') : null
 }
@@ -177,7 +177,7 @@ describe('it opens, however it is given', { concurrency: 3, skip: skip('ways') }
     })
     test('the count goes along, too long is said before the button is pressed, and the largest one fits', async () => {
         for (const to of ['/send/', `/use-cases/for-one-person/#${me.publicText}`]) {
-            const v = await visitor(), { page } = v; if (to === '/send/') { await toSend(page); await page.check('input[name=what][value=secret]'); await choice(page, 'input[name=who][value=open]') } else { await go(page, to); await page.waitForSelector('#their-print', { timeout: WAIT }) }      // a secret has six words unless chosen otherwise (#385)
+            const v = await visitor(), { page } = v; if (to === '/send/') { await toSend(page); await asSecret(page); await choice(page, 'input[name=who][value=open]') } else { await go(page, to); await page.waitForSelector('#their-print', { timeout: WAIT }) }      // a secret has six words unless chosen otherwise (#385)
             const count = () => page.innerText('#secret-count'), type = t => page.fill('#secret-text', t)
             assert.equal(await count(), '0 of 1,500 bytes'); assert.match(await page.innerText('#secret-note'), /room for 1,500 bytes/)
             await type('é🙂a'); assert.equal(await count(), '7 of 1,500 bytes'); await type('w'.repeat(1500)); assert.equal(await count(), '1,500 of 1,500 bytes'); assert.equal(await page.innerText('#secret-says'), '')
@@ -255,7 +255,7 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
             await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.body.style.fontFamily = '' })
         }
         for (const opens of ALL) { await toSend(page); await fill(page, opens); if (opens === 'person') await shot('form'); await lockedText(page); await shot('result-' + opens); if (opens === 'open') { await page.click('#drawings summary'); await page.waitForSelector('#drawings [name=mood]'); await shot('drawings');  await page.click('.as-text summary'); await shot('text') } }
-        await toSend(page); await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', 'w'.repeat(1600)); await shot('too-long')
+        await toSend(page); await asSecret(page); await page.fill('#secret-text', 'w'.repeat(1600)); await shot('too-long')
         await toOpen(page); await shot('open'); for (const opens of ALL) { await openText(page, await sealed(opens)); if (opens === 'person') await page.waitForSelector('#no-key', { timeout: WAIT }); else await on(page, 'ask'); await shot('open-' + opens) }
         await go(page, '/secret/share/'); await on(page, 'make'); await page.fill('#secret', TEXT); await page.uncheck('#lock'); await page.click('#make-button'); await on(page, 'send'); await page.click('#block-box summary'); await shot('secret-text'); assert.deepEqual(v.faults, [])
     })

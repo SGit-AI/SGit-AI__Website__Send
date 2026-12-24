@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, KEY = 'send.sgit.ai.badges', LINE = '.badge-line', SECRET = 'tulip-ladder-42', FILE = 'quarterly-tulips.txt', NAME = 'Maren Tulipfield'
 const IDS = ['first-secret', 'opened-one', 'five-secrets', 'key-holder', 'for-one-person', 'contact'], crumb = agents.find(a => a.id === 'crumb')
@@ -49,7 +49,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     test('first secret: after the picture is there, one quiet line below it, once; and only the badge and the day are kept', async () => {
         const v = await visitor(), { page } = v; await toSend(page); assert.equal(await badges(page), null, 'a visit leaves nothing'); const before = await besides(page)
         assert.equal(await page.locator(LINE).getAttribute('role'), 'status'); assert.equal(await page.innerText(LINE), '', 'the place is there before the words, so that a screen reader says them')
-        await page.check('input[name=what][value=secret]'); await page.click('#go'); await says(page, '#secret-says', /Type or paste/); assert.equal(await badges(page), null, 'a try that failed')
+        await asSecret(page); await page.click('#go'); await says(page, '#secret-says', /Type or paste/); assert.equal(await badges(page), null, 'a try that failed')
         await page.fill('#secret-text', 'x'.repeat(1501)); await page.click('#go'); assert.equal(await badges(page), null, 'too long')
         await page.fill('#secret-text', SECRET); await choice(page, 'input[name=who][value=passphrase]'); await page.fill('#phrase', 'easy'); await page.click('#go'); await says(page, '#phrase-note', /too easy/); assert.equal(await badges(page), null, 'a passphrase that we refuse')
         await choice(page, 'input[name=who][value=open]'); await lockSecret(page, SECRET); assert.match(await says(page, LINE, /New badge/), /^New badge: First secret\. You locked a secret\. See your badges$/)
@@ -76,7 +76,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', mine); await page.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(page, SECRET); await says(page, LINE, /First secret/); assert.ok(!(await badges(page)).earned['for-one-person'], 'your own key')
         const other = await visitor({ token: true }), p = other.page; await toSend(p); await forKey(p, maren.text, maren.print); await p.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await p.click('#go'); await p.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
         await says(p, LINE, /^New badge: For one person/); assert.deepEqual(await badges(p), { earned: await earned(p, 'for-one-person') }, 'a file is no secret')
-        const third = await visitor(), q = third.page; await toSend(q); await q.check('input[name=what][value=secret]'); await q.fill('#secret-text', SECRET); await forKey(q, maren.text, maren.print); await lockSecret(q, SECRET); assert.match(await says(q, LINE, /new badges/), /^Two new badges: First secret and For one person\./)
+        const third = await visitor(), q = third.page; await toSend(q); await asSecret(q); await q.fill('#secret-text', SECRET); await forKey(q, maren.text, maren.print); await lockSecret(q, SECRET); assert.match(await says(q, LINE, /new badges/), /^Two new badges: First secret and For one person\./)
         const all = JSON.stringify((await storage(q)).local); for (const w of [SECRET, maren.print, maren.print.slice(7), maren.text.slice(3, 40)]) assert.ok(!all.includes(w), w); only(third)
     })
     test('key holder: with the backup, and not before it; and bringing a key back counts, a wrong backup does not', async () => {
@@ -173,7 +173,7 @@ describe('how it looks', { concurrency: 2, skip: skip('looks') }, () => {
         for (const [n, s] of Object.entries(STATES)) { await go(page, '/404.html'); await page.evaluate(([k, x]) => x ? localStorage.setItem(k, JSON.stringify(x)) : localStorage.removeItem(k), [KEY, s]); await go(page, '/keys/#badges'); await page.waitForSelector('#make-key', { timeout: WAIT }); await page.waitForSelector('#badges-on'); for (const d of await page.locator('#badge-part details').all()) await d.evaluate(x => { x.open = true })
             await look(page, `badges-${n}-${width}-${colorScheme}`); await wide(n, '#badge-part') }
         assert.deepEqual(await page.$$eval('#badge-part :is(button, label)', b => b.filter(x => x.checkVisibility()).map(x => x.getBoundingClientRect().height >= 24)), [true, true]); assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
-        await go(page, '/404.html'); await page.evaluate(k => localStorage.removeItem(k), KEY); await toSend(page); await page.check('input[name=what][value=secret]'); await forKey(page, crumb.publicKey, crumb.fingerprint); await lockSecret(page, SECRET); await says(page, LINE, /Two new badges/); await look(page, `badges-line-${width}-${colorScheme}`); await wide('line', LINE); assert.equal(await page.evaluate(() => document.getAnimations().length), 0); assert.deepEqual(v.faults, [])
+        await go(page, '/404.html'); await page.evaluate(k => localStorage.removeItem(k), KEY); await toSend(page); await asSecret(page); await forKey(page, crumb.publicKey, crumb.fingerprint); await lockSecret(page, SECRET); await says(page, LINE, /Two new badges/); await look(page, `badges-line-${width}-${colorScheme}`); await wide('line', LINE); assert.equal(await page.evaluate(() => document.getAnimations().length), 0); assert.deepEqual(v.faults, [])
     })
     test('with the keyboard: the switch and the button; and the words say it without the colours', async () => {
         const v = await visitor(), { page } = v; await go(page, '/404.html'); await page.evaluate(([k, x]) => localStorage.setItem(k, x), [KEY, JSON.stringify(STATES.some)]); await go(page, '/keys/'); await page.waitForSelector('#badges-on'); const text = await page.innerText('#badge-part')

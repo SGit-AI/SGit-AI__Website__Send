@@ -6,7 +6,7 @@ import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
 import { lockFile, lockedHow } from './lock.js'
 import * as google from './google.js'
 
-export function googleWay({ send, cfg, el, showResult }) {
+export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), stop = $('#google-stop'), says = $('#google-says'), card = $('#google-me')
     let stopper = null
@@ -44,13 +44,13 @@ export function googleWay({ send, cfg, el, showResult }) {
 
     async function signIn() {
         draw('Waiting for the Google window…')
-        try { await google.signIn({ onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok') }
+        try { await google.signIn({ onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
         catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
     }
     button.addEventListener('click', () => signIn().catch(() => {}))
     out.addEventListener('click', async () => {
         const ended = await google.signOut()
-        draw(ended ? 'Signed out. The sign-in has ended at Google too.' : 'Signed out here. Google did not confirm it, so the sign-in ends there by itself within the hour.')
+        redraw(); draw(ended ? 'Signed out. The sign-in has ended at Google too.' : 'Signed out here. Google did not confirm it, so the sign-in ends there by itself within the hour.')      // the box first, then what Google said
     })
     stop.addEventListener('click', () => stopper && stopper.abort())
 
@@ -108,5 +108,5 @@ export function googleWay({ send, cfg, el, showResult }) {
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
         })
     }
-    return { radio, show, send: sendIt, canSend: google.canSend }
+    return { radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn }
 }
