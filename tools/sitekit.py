@@ -185,6 +185,30 @@ def html_to_md(fragment):
     return s.strip() + '\n'
 
 
+# --- the script in the head ------------------------------------------------------------------------------------------
+
+STARTS = 'assets/policy.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js'          # what runs before the first paint, in this order. policy.js is always the first
+
+def start_code(website, files):
+    """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
+    text = ''.join((website / f).read_text(encoding='utf-8').rstrip('\n') + '\n;\n' for f in files)          # the semicolon: without it (function () {}()) after another one would be a call of it
+    text = re.sub(r'^[ \t]*(?://[^\n]*|/\*(?:(?!\*/).)*\*/[ \t]*)\n', '', text, flags=re.M | re.S)
+    if '</script' in text or '<!--' in text: raise SystemExit(f'{", ".join(files)}: these letters would end the script in the page')
+    return text
+
+def start_script(page, website):
+    """A browser fetched these files one after another before it painted anything. On a page with a policy they stand in the page, as one script, and the policy has the
+    hash of exactly that script. So nothing else that is inline runs. policy.js then adds the second policy, which has no hash: after it no inline script runs at all, not even this one again."""
+    lines = {f: m for f in STARTS if (m := re.search(r'<script src="/' + re.escape(f) + r'"([^>]*)></script>\n', page))}
+    if '<script src="/assets/app/google-return.js">' in page: return page          # /google/ does one thing, before all others
+    code, first = start_code(website, lines), page.index('<script src=')
+    if page[first:].startswith(tuple(f'<script src="/{f}"' for f in lines)) is False: raise SystemExit('another script stands before the ones of the head')
+    tag = f'<script{"".join(m[1] for m in lines.values())}>{code}</script>\n'
+    for m in lines.values(): page = page.replace(m[0], '', 1)
+    page = page[:first] + tag + page[first:]
+    return re.sub(r"(script-src [^;]*)", lambda m: f"{m[1]} 'sha256-{base64.b64encode(hashlib.sha256(code.encode()).digest()).decode()}'", page, count=1)
+
+
 # --- the site --------------------------------------------------------------------------------------------------------
 
 class Site:
@@ -525,7 +549,7 @@ class Site:
         counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
-        return f'''<!doctype html>
+        page_html = f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
@@ -556,6 +580,7 @@ class Site:
 </body>
 </html>
 '''
+        return start_script(page_html, self.root / 'website') if policy else page_html
 
     MODULES = '<!-- modules -->\n'         # build() puts one line here for each module of the page, when all of them are written
 

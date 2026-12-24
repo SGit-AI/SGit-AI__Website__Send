@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1SFuMmjQeRbxwpnC0STyde6qNgYZyt5NMNBh7otC4/s='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test agents, send.sgit.ai</title>
 <meta name="description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
@@ -27,8 +27,89 @@
 <meta name="twitter:description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, locked before it leaves you. An evening in the hills, and two pictures with a secret locked in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/assets/theme.js"></script>
+<script data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10">(function () {
+    'use strict'
+    var tag = document.currentScript, KEY = tag.getAttribute('data-key'), OTHERS = tag.getAttribute('data-others').split(' '), root = document.documentElement
+    function picked() { try { var v = localStorage.getItem(KEY); return OTHERS.indexOf(v) >= 0 ? v : '' } catch (e) { return '' } }
+    function on(what, f) { window.addEventListener(what, f, true) }                  // before the page itself hears of it
+    function plain(e) { return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey }
+    var frame = window.frameElement                                                 // null, also in a frame of somebody else
+
+    if (frame && frame.hasAttribute('data-design')) {
+        root.classList.add('d-shown')
+        var tell = function (what) { frame.dispatchEvent(new CustomEvent('design', { detail: what })) }
+        var stop = function (e) { e.preventDefault(); e.stopImmediatePropagation() }
+        on('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href], #choose, [type=file]')
+            if (a && !/^#/.test(a.getAttribute('href') || '')) { stop(e); tell('link') }
+        })
+        on('auxclick', function (e) { if (e.target.closest && e.target.closest('a[href]')) stop(e) })
+        on('dragover', stop)
+        on('drop', function (e) { stop(e); tell('link') })
+        on('paste', function (e) { if (e.clipboardData && e.clipboardData.files.length) stop(e) })
+        on('keydown', function (e) {
+            var what = { ArrowLeft: 'back', ArrowRight: 'next', Escape: 'out' }[e.key]
+            if (what && plain(e) && !e.target.closest('input, textarea, select')) { stop(e); tell(what) }
+        })
+        return
+    }
+
+    if (location.pathname === '/' && !location.hash && picked()) {
+        root.style.display = 'none'                                                 // nothing of this page is seen on the way
+        location.replace('/designs/' + picked() + '/' + location.search)
+        return
+    }
+    function usual() { document.querySelectorAll('a[data-design="1"]').forEach(function (a) { a.href = picked() ? '/index.html' : '/' }) }
+    document.addEventListener('DOMContentLoaded', function () {
+        usual()
+        document.querySelectorAll('a[data-designs]').forEach(function (a) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog') })
+    })
+    window.addEventListener('design-picked', usual)
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-designs]')
+        if (!a || !plain(e) || e.button) return
+        e.preventDefault()
+        import('/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+    })
+    document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
+        var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')
+        if (a) { e.preventDefault(); a.click() }
+    })
+}())
+;
+(function () {
+    'use strict'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
+    var THEMES = ['night', 'day']
+    function current() {
+        try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night'
+    }
+    function apply(t) {
+        document.documentElement.setAttribute('data-theme', t)
+        var buttons = document.querySelectorAll('[data-theme-pick]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
+    }
+    apply(current())
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
+    document.addEventListener('DOMContentLoaded', function () {
+        apply(current())
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-theme-pick]')
+            if (!b) return
+            var t = b.getAttribute('data-theme-pick')
+            try { localStorage.setItem(KEY, t) } catch (err) { /* no storage */ }
+            apply(t)
+        })
+    })
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
+}())
+;
+</script>
 <link rel="stylesheet" href="/assets/themes.css">
 <link rel="stylesheet" href="/assets/site.css">
 <script src="/assets/nav.js" defer></script>

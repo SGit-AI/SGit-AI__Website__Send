@@ -7,6 +7,7 @@
  * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { existsSync } from 'node:fs'
@@ -77,6 +78,23 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const allowed = async (v, p) => { await v.page.goto(`${SITE}/${p}/`); return v.page.evaluate(async all => { const yes = []; for (const u of all) { window.violations = []; await fetch(u).catch(() => {}); await new Promise(ok => setTimeout(ok, 60)); if (!window.violations.length) yes.push(u) } return yes }, [SERVER + '/x', drive, out, files, other, machine]) }
         const v = await visitor(); for (const [p, want] of Object.entries({ send: [SERVER + '/x', drive, out, files], open: [SERVER + '/x', drive, files], vaults: [SERVER + '/x', files], keys: [SERVER + '/x'], settings: [SERVER + '/x'], secret: [], admin: [], contacts: [], 'test-agents': [], 'use-cases/send-a-password': [], 'use-cases/for-one-person': [], 'use-cases/ask-for-a-secret': [], 'use-cases/between-agents': [] })) assert.deepEqual(await allowed(v, p), want, p)
         const own = await visitor({ storage: { 'send.sgit.ai.endpoint': 'https://my-server.example', 'send.sgit.ai.keyring.v1': JSON.stringify({ version: 1, entries: [{ id: 'a', kind: 'send-access-token', value: 'made-up', label: 'x', endpoint: SERVER }] }) } }); assert.deepEqual(await allowed(own, 'settings'), [other]); assert.deepEqual(await allowed(own, 'keys'), [SERVER + '/x', other], 'and on /keys/ to a server that it has an access key for')
+    })
+    test('the one script that stands in a page is our own files, and the policy names its hash and opens nothing else', async () => {
+        const hash = t => `'sha256-${createHash('sha256').update(t).digest('base64')}'`, inline = t => [...t.matchAll(/<script(?![^>]*\bsrc=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)].map(m => m[1])
+        for (const p of ALL.filter(p => p !== 'google')) {
+            const text = await readFile(path.join(WWW, p, 'index.html'), 'utf8'), rule = /script-src ([^;"]*)/.exec(text)[1].split(' '), [code, ...more] = inline(text), table = /<script type="importmap">([^]*?)<\/script>/.exec(text)
+            assert.deepEqual(more, [], p); assert.deepEqual(rule.filter(x => /^'/.test(x)).sort(), ["'self'", hash(code), ...table ? [hash(table[1])] : []].sort(), p); assert.ok(rule.every(x => /^'/.test(x) || x === `${pin.host}/${pin.release}/`), p)
+            assert.doesNotMatch(text.match(/<meta http-equiv[^>]*>/)[0], /unsafe|strict-dynamic|nonce/, p); assert.equal(/SEND_CODE/.test(code), TALK.includes(p), p + ': the second policy is in it')
+        }
+    })
+    test('a script in the page with one letter changed does not run, the same script does not run a second time beside the second policy, and that policy still holds', async () => {
+        for (const p of TALK) {
+            const bad = await visitor({ html: t => t.replace("var KEY = (document", "var  KEY = (document") }); await bad.page.goto(`${SITE}/${p}/`, { waitUntil: 'load' }); assert.deepEqual(await bad.page.evaluate(() => [typeof window.SEND_CODE, document.documentElement.dataset.theme ?? null, window.violations.some(x => /^script-src/.test(x))]), ['undefined', null, true], p); await bad.context.close()
+            const v = await visitor({ html: t => { const [all, , code] = /<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>([^]*?)<\/script>/.exec(t); return t.replace('</body>', () => `${all.replace('<script', '<script data-twice="yes"')}</body>`) } }), { page } = v
+            await page.addInitScript(() => { window.times = 0; const define = Object.defineProperty; Object.defineProperty = (o, k, d) => { if (k === 'SEND_CODE') window.times++; return define(o, k, d) } })
+            await page.goto(`${SITE}/${p}/`, { waitUntil: 'load' }); assert.equal(await page.evaluate(() => window.times), 1, p)
+            const second = await page.evaluate(() => [...document.querySelectorAll('meta[http-equiv=Content-Security-Policy]')].map(m => m.content)[1]); assert.match(second, new RegExp(`^script-src 'self' ${pin.host}/${pin.release}/; connect-src ${SERVER} `), p); assert.doesNotMatch(second, /sha256|unsafe/, p); await v.context.close()
+        }
     })
     test('only /open/ can show a picture from an address inside the browser (issue 393), and only as a picture', async () => {
         for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' ? "'self' blob:" : "'self'", p); assert.equal(rule.split('blob:').length, p === 'open' ? 2 : 1, p) }

@@ -38,6 +38,7 @@ from pathlib import Path
 import free
 import keyscan
 import modules
+import sitekit
 
 ROOT = Path(__file__).resolve().parents[1]
 WWW  = ROOT / 'www'
@@ -228,17 +229,23 @@ class Gate:
                 allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'")
                 want = {prefix + p: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for p, e in manifest['entries'].items() if p.endswith(('.js', '.mjs')) and not p.startswith('tests/')}
                 if json.loads(table.group(1)) != {'integrity': want}: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
-                if text.index('type="importmap"') > text.index('src='): self.fail(f'{rel}: a script loads before the hashes of the API')
+                if text.index('type="importmap"') > text.index(' src='): self.fail(f'{rel}: a script loads before the hashes of the API')
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
+            inline = [(m[1], m[2]) for m in re.finditer(r'<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>(.*?)</script>', text, re.S)]          # one script stands in the page, and it is our own files: sitekit.py start_script()
+            ours = [f for f in sitekit.STARTS if inline and sitekit.start_code(ROOT / 'website', [f]) in inline[0][1]]
+            if inline:
+                if len(inline) > 1 or inline[0][1] != sitekit.start_code(ROOT / 'website', ours) or 'assets/theme.js' not in ours: self.fail(f'{rel}: the script in the page is not the files that it is made of')
+                allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(inline[0][1].encode()).digest()).decode() + "'")
+                if not (text.index('http-equiv="Content-Security-Policy"') < (text.index('type="importmap"') if table else text.index('<script')) <= text.index(inline[0][1]) < text.index(' src=')): self.fail(f'{rel}: the script in the page is not the first one after the policy and the hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
             only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            if not back and not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
-            if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
+            if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
         for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
