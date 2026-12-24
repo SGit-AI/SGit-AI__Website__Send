@@ -122,6 +122,13 @@ describe('a file in a picture, in the box that sends', () => {
 })
 
 describe('sizes, Cancel and looks', () => {
+    test('a hand choice of "whoever has it", made for Google, says before the picture is made what it means there (security, round 48)', async () => {
+        const w = await visitor({ viewport: { width: 390, height: 844 } }), { page } = w; await choosePicture(page, Buffer.from('made up')); const goes = () => page.innerText('#goes')
+        assert.equal(await page.inputValue('input[name=who]:checked'), 'passphrase'); assert.match(await goes(), /nothing leaves this browser/)
+        await page.check('input[name=via][value=google]'); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=passphrase]'); await page.check('input[name=who][value=open]'); await page.check('input[name=via][value=picture]')
+        assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), /Anyone who has the picture can open the file, for ever\. It cannot be taken back/); assert.ok(await page.isVisible('#goes'))
+        await page.check('input[name=who][value=passphrase]'); assert.match(await goes(), /nothing leaves this browser/); assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('a file over 20 MB is told, and the button waits', async () => {
         const w = await visitor(); await choosePicture(w.page, Buffer.alloc(21 * MB))
         assert.match(await w.page.innerText('#many-note'), /A picture takes up to 20 MB/); assert.equal(await w.page.locator('#go').isDisabled(), true); await w.context.close()

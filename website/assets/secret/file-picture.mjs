@@ -99,7 +99,7 @@ export async function makePixels({ keyPart = '', payload, width = null, draw = 2
                 const X = (p / 3) | 0, c = p - X * 3, z = 52.9829189 * ((0.06711056 * (X + c * 37) + 0.00583715 * (Y + c * 17)) % 1) % 1      // dithering, so that two bits look soft
                 rgb[o + p] = Math.max(0, Math.min(most, Math.floor((row[p] - step / 2) / step + z))) << (8 - draw)
             }
-            const noise = crypto.getRandomValues(row)      // random bits under the drawing: where the file ends cannot be seen, nor how large it is
+            const noise = crypto.getRandomValues(row)      // random bits under the drawing, so that no line shows where the file ends. Its length is no secret: the header has it
             for (let p = 0; p < line; p++) rgb[o + p] |= noise[p] & low
         }
         if (Y % 64 === 0) drew(Y / rows); await breathe()
