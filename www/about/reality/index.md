@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -61,7 +61,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | With `/secret/` open and the internet off, it still makes, saves and opens a picture | trial | v0.1.13 | `tests/test_secret.mjs`, in Chromium only; no other page promises this |
 | `/secret/share/` is the form to share a secret, and `/secret/` is the place to open a picture. Two doors at the top go from one to the other, also with no internet. The old address `/secret/#share` goes on to it | trial | v0.1.33 | `assets/secret/secret.mjs`, `tests/test_secret.mjs`; `tools/hashes.py` in the gate, which knows every # that the site uses; issue 299 |
 | The home page looks at one picture in the browser first; `/send/` lists it at once, looks beside that, and asks only when it read one of ours. One of ours goes on to `/secret/`, where the person gives it once more | trial | v0.1.6 | `assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs` |
-| Six drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom and Double helix. Each of them carries the locked secret itself (issue 336) | trial | v0.1.7 | `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs` |
+| Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the locked secret itself (issue 336) | trial | v0.1.7 | `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs` |
 | A QR code beside the drawing, if the sender chooses it: only the address of the page that opens it, `/open/` or `/secret/` | trial | v0.1.36 | `assets/secret/drawn/address.mjs`, `tests/test_drawn.mjs` |
 | More templates | proposed |  | Issues__Send 167, 171 |
 | Real and confidential secrets, after our own security review | proposed |  | Issues__Send #173 |

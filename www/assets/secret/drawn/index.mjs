@@ -17,11 +17,12 @@ import alpine from './alpine.mjs'
 import liftoff from './liftoff.mjs'
 import blossom from './blossom.mjs'
 import helix from './helix.mjs'
+import balloon from './balloon.mjs'
 import lock from './lock.mjs'
 import access from './access.mjs'
 
 /** To choose from, for a secret or a message. The first is the usual one. */
-export const DRAWINGS = [saturn, monarch, alpine, liftoff, blossom, helix]
+export const DRAWINGS = [saturn, monarch, alpine, liftoff, blossom, helix, balloon]
 /** For the picture of a public key, and for nothing else, so that nobody mixes them up. */
 export const KEY_DRAWING = lock
 /** For the picture of an access key, and for nothing else (issue 343). */

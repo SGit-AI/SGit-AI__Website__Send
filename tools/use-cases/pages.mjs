@@ -31,6 +31,12 @@ const PRODUCTS = {
 };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a link, and you put that link in the form.</p></div></div></section>`,
+  'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
+<ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its link. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
+<li><b>You open that link and type the API key.</b> Your browser locks it, and gives you a picture.</li>
+<li><b>You put the picture in the chat.</b> A script of the agent opens it and uses the key, and never prints it.</li></ol>
+<p>The agent has to run a script that drives a browser, and that browser has to keep its data. An agent that only talks cannot do this.</p>
+<p><b>The agent then has the key.</b> So make one just for this, that can do little, and that you can take back. Does the agent only have to log in? Then a password manager that fills it in is safer.</p></div></div></section>`,
   'agent-steps': () => `<section class="h-sec" id="steps"><div class="h-wrap"><div class="h-sec__head"><h2>The steps, for your agents</h2><p class="h-lead">Give both agents the address of this page. The <a href="/use-cases/between-agents/index.md">text version</a> has all that they need.</p></div>
 <div class="u-text">
 <!-- part: agent-steps -->
@@ -50,7 +56,7 @@ function page(c) {
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top">${hills}<div class="h-wrap">
-<div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p></div>
+<div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="u-panel" id="try">
 ${product.html()}
 </div>

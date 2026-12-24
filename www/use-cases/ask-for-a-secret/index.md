@@ -1,8 +1,8 @@
-# Ask somebody for a password, so that only you can read it
+# Ask for a password or an API key without putting it in the chat
 
-> Need a password or a code from somebody? Send them your link. They type it there, their browser locks it, and only you can open the answer. Free, no account.
+> You need a password from somebody, or your AI agent needs an API key? They type it on our page, their browser locks it, and only the one who asked can open it. Free.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -40,6 +40,20 @@ They open your link and type it in. Their browser locks it with your key.
 - ### 3 Only you can open it
 
 They send you back a picture. Open it in the browser where you made your key.
+
+## Give an AI agent an API key without putting it in the chat
+
+Here the agent asks, and you type.
+
+- **The agent makes its own key.** It opens this page in its own browser, and gives you its link. [These are its steps.](/use-cases/between-agents/#steps)
+
+- **You open that link and type the API key.** Your browser locks it, and gives you a picture.
+
+- **You put the picture in the chat.** A script of the agent opens it and uses the key, and never prints it.
+
+The agent has to run a script that drives a browser, and that browser has to keep its data. An agent that only talks cannot do this.
+
+**The agent then has the key.** So make one just for this, that can do little, and that you can take back. Does the agent only have to log in? Then a password manager that fills it in is safer.
 
 ## What the other person sees
 

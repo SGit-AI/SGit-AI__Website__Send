@@ -38,7 +38,7 @@
      ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."],
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a lock: if it matters, change the password too."]
     ],
-    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, six drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
     "next": "for-one-person"
    }
   },
@@ -86,8 +86,8 @@
    "name": "Ask somebody for a password, so that only you can read it",
    "text": "You send them a link. What they type there is locked for you, before it leaves their browser.",
    "page": {
-    "title": "Ask somebody for a password, so that only you can read it",
-    "description": "Need a password or a code from somebody? Send them your link. They type it there, their browser locks it, and only you can open the answer. Free, no account.",
+    "title": "Ask for a password or an API key without putting it in the chat",
+    "description": "You need a password from somebody, or your AI agent needs an API key? They type it on our page, their browser locks it, and only the one who asked can open it. Free.",
     "h1": "Ask somebody for a password, so that only you can read it",
     "lead": "They open your link and type it in. Their browser locks it for you.",
     "free": "Free. No account, for you or for them.",
@@ -113,6 +113,7 @@
      ["May others see my link?", "Yes. It can lock, and it cannot open. But somebody who can change your messages could put their own link in its place. If it matters, read the short text under your link to the other person on a call."],
      ["Where do I open the answer?", "On our page send.sgit.ai/open/, in the browser where you made your key: drop the picture there, or choose it. In another browser, bring your key back from the backup first."]
     ],
+    "extra": "agent-asks",
     "more": ["/keys/", "Your key and the keyring", "The same key, your other keys, and the backup."],
     "next": "between-agents"
    }
@@ -157,6 +158,7 @@
     "h1": "Let two AI agents share a secret",
     "lead": "One agent locks it with the key of the other. What stands in a chat or a log is locked.",
     "free": "Free. No account and no access key.",
+    "when": "Does your agent only have to log in? Then a password manager that fills it in is safer: the agent need not see the password. Use this page when one agent has to pass something to another, or to you.",
     "product": "agents",
     "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.",
     "steps_title": "What happens",

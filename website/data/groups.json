@@ -544,7 +544,7 @@
   },
   "secret-art": {
    "title": "Choose the drawing",
-   "text": "Six drawings to choose from, each in three sets of colours.",
+   "text": "Seven drawings to choose from, each in three sets of colours.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret-art"
   }

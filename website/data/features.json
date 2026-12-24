@@ -255,7 +255,7 @@
           "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
         },
         {
-          "feature": "Six drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom and Double helix. Each of them carries the locked secret itself (issue 336)",
+          "feature": "Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the locked secret itself (issue 336)",
           "status": "trial",
           "since": "v0.1.7",
           "evidence": "`assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs`",

@@ -77,5 +77,6 @@
 .u-text ol { list-style: decimal; }
 .u-text ul { list-style: disc; }
 .u-text li { margin: 6px 0; }
+.u-gap > :is(p, ul, ol) { margin-bottom: 0; }
 .u-text h3 { margin: 32px 0 10px; }
 .u-text pre { margin: 0 0 16px; overflow-wrap: anywhere; white-space: pre-wrap; }

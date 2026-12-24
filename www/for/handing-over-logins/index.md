@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -81,7 +81,7 @@ The person who gets a file needs no account and pays nothing.
 [See it: Nobody has to join](/open/)
 
 - **Choose the drawing**
-Six drawings to choose from, each in three sets of colours.
+Seven drawings to choose from, each in three sets of colours.
 [See it: Choose the drawing](/secret/)
 
 ## Questions you may have

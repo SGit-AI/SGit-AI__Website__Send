@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.40",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "a seventh drawing, a command that uses a secret without printing it, and when a password manager is safer",
+      "notes": "Balloon is the seventh drawing: a hot-air balloon whose pieces of cloth are the locked message, in three sets of colours (issue 336). The two programs for agents can run a command with the opened secret in a variable of its own, named SEND_ and capital letters, with no shell, and take the secret out of what the command prints (issue 363); it is a help against accidents, not a wall. The page for agents says when a password manager that fills in a login is safer, and the page to ask for a secret shows how to give an AI agent an API key without putting it in the chat (issue 362). By account B."
+    },
+    {
       "version": "v0.1.39",
       "date": "2026-12-24",
       "kind": "feature",
