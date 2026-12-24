@@ -4,7 +4,7 @@
 import { h, bytesLabel, saveAs, button, row, status, failed } from './ui.js'
 import { unlockKeyPart } from './unlock.js'
 import { bothSides, lockedFile, agentFile } from './as-agent.js'
-import { lookAt, plainName } from './file-look.js'
+import { lookAt, notesOf, plainName } from './file-look.js'
 
 const TITLE = 'Somebody sent you a file', WORDS = 'It is encrypted. It opens in your browser.', WHO = 'Who can open it'        // WHO is for a screen reader, above the two sides of a demo
 
@@ -46,16 +46,14 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         let can = false; try { can = !!navigator.canShare?.({ files: files() }) } catch { /* it cannot */ }
         keep(look.close)
         const title = head('Here it is', '')
-        const note = text => h('p', { class: 'muted' }, text), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
+        const says = notesOf(look), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
         el.box.replaceChildren(...[
             look.node && !agent && look.node,
-            look.node?.id === 'file-text' && note('The sender wrote this text, not us.'),
-            look.short && note('This is only the beginning. Save the file to read all of it.'),
+            ...says.near,
             agent && h('h2', { class: 'o-hide' }, WHO),
             agent ? bothSides(agent, agentFile(file, bytes, look.node), lockedFile(size), 'file')
                 : h('p', { id: 'got', class: look.node ? 'file-name' : 'file-name file-name--large' }, h('strong', {}, file), h('span', { class: 'muted' }, `${look.kind}, ${bytesLabel(bytes.length)}`)),
-            look.lies && h('p', { class: 'sg-warn', id: 'lies' }, `Its name ends in .${look.lies}, but it is not a picture. Be careful with it.`),
-            !look.node && note('We do not show this kind here. Open it on your device only when you know who sent it.'),
+            ...says.after,
             once,
             !agent && row(button('Save', () => { saveAs(bytes, file, look.type); say(`Saved as ${file}.`) }, '', { id: 'save-file' }), can && button('Share', share, 'secondary', { id: 'share-file' })),
             h('p', { class: 'send-one' }, h('a', { href: '/send/', target: '_blank', rel: 'noopener' }, 'Send one yourself')),          // a new tab: what stands here would be lost

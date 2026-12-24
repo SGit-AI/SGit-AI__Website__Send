@@ -46,7 +46,7 @@
 html:not(.o-link) .o-card, .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-rest, .o-given-only) { display: none; }
 .o-link .o-top .h-wrap { align-content: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: calc(100svh - 66px); padding-bottom: 56px; padding-top: 28px; }
 .o-link .o-top .u-side { max-width: 36rem; min-width: 0; width: 100%; }
-.o-link .o-top .u-side:has(.demo, .file-picture, #file-text, #files) { max-width: 52rem; }
+.o-link .o-top .u-side:has(.demo, .file-picture, .file-video, #file-text, #files) { max-width: 52rem; }
 .o-link .o-panel { padding: clamp(22px, 5vw, 44px); }
 .o-top .o-card h1 { color: var(--sg-text-heading); font-size: min(11vw, clamp(1.8rem, 1.3rem + 2.2vw, 2.7rem)); scroll-margin-top: 90px; }
 .o-card h1:focus { outline: none; }
@@ -66,6 +66,10 @@ html:not(.o-link) .o-card, .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-r
 .o-link .o-panel #open-box:has(.send-one, #files) ~ .progress.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }      /* the card shows it. A screen reader hears it */
 .file-picture { background: var(--sg-bg-secondary); border-radius: 14px; display: block; height: auto; margin: 0 auto 14px; max-height: 58svh; max-width: 100%; width: auto; }
 .side .file-picture { max-height: 40svh; }
+.file-player { margin: 0 0 14px; }
+.file-video { background: var(--sg-bg-secondary); border-radius: 14px; display: block; margin: 0 auto; max-height: 58svh; max-width: 100%; }
+.file-audio { display: block; min-width: 0; width: 100%; }
+.file-player > p { margin: 10px 0 0; }
 .o-panel #file-text { font-size: 1.1rem; font-weight: 400; line-height: 1.55; margin: 0 0 14px; max-height: 55svh; overflow: auto; unicode-bidi: isolate; }
 .o-panel .file-name { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0 0 14px; overflow-wrap: anywhere; }
 .file-name strong { color: var(--sg-text-heading); min-width: 0; }
