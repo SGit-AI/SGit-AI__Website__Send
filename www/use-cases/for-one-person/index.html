@@ -193,13 +193,15 @@
     <label id="drop" class="drop" for="file" tabindex="0">
       <input id="file" type="file" multiple>
       <span class="big">Drop or paste anything here</span>
-      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary hidden" id="paste-button">Paste</button></span>
-      <span class="hint" id="drop-hint">Under 4 MB for each file. Several files go into a vault.</span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary hidden" id="paste-button">Paste</button> <button type="button" class="link hidden" id="choose-folder">or a folder</button></span>
+      <span class="hint" id="drop-hint">A file, several files or a folder.</span>
     </label>
+    <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
     <p id="paste-says" class="field-says" role="status"></p>
     <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
       <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
+    <div id="several" class="several hidden"></div>
     <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
       <label><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, no access key</small></span></label>
       <label><input type="radio" name="via" value="transfer"><span><b>A link through Send</b> <small>with an access key</small></span></label>
@@ -285,7 +287,7 @@
         <legend>Where the locked file is kept</legend>
         <div class="choice">
           <label><input type="radio" name="where" value="transfer" checked> On the Send server, until the link ends</label>
-          <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later</label>
+          <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
           <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
         </div>
         <p id="vault-why" class="muted hidden">A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.</p>

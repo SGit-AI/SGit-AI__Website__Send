@@ -1,0 +1,48 @@
+/* several.js: a folder, or several files, on their way into one zip (issue 406). It loads when somebody gives more than one file, and zip.js with it, so no page waits for them.
+ *
+ *   itemsOf(entries)          what was dropped, from webkitGetAsEntry: [{ path, file }], with everything in the folders, and the paths kept
+ *   itemsPicked(files)        what was chosen: files, or a folder whose files say where in it they are
+ *   nameOf(items)             the name of the only folder, or "files"
+ *   tidy(items)               without what a Mac or Windows leaves in a folder, as writeZip does it
+ *   why(items)                why this cannot go in one zip, in words with the number, or ''. It is asked before anything is made
+ *   makeZip(items, name, how) one File. how: { progress(done, all), signal }, see zip.js
+ *
+ * Nothing is sent here, and nothing is read but what the person gave. */
+import { writeZip, leftBehind, MOST_FILES, MOST_UNPACKED, MOST_ZIP } from './zip.js'
+import { bytesLabel } from './ui.js'
+
+/** A folder gives at most a hundred of its files at a time, so it is asked until there are no more. */
+async function inFolder(folder) {
+    const reader = folder.createReader(), all = []
+    for (let some; (some = await new Promise((ok, no) => reader.readEntries(ok, no))).length;) all.push(...some)
+    return all
+}
+export async function itemsOf(entries) {
+    const out = [], todo = [...entries]
+    for (let entry; (entry = todo.shift());) {
+        if (entry.isDirectory) todo.unshift(...await inFolder(entry)); else out.push({ path: entry.fullPath.replace(/^\/+/, ''), file: await new Promise((ok, no) => entry.file(ok, no)) })
+        if (out.length > 3 * MOST_FILES) break                                  // more than anybody can send: why() says so, and nobody waits for the rest
+    }
+    return out
+}
+export const itemsPicked = files => files.map(file => ({ path: file.webkitRelativePath || file.name, file }))
+export const tidy = items => items.filter(({ path }) => !leftBehind(path))
+export function nameOf(items) {
+    const tops = new Set(items.map(({ path }) => path.includes('/') ? path.split('/')[0] : '')), [top] = tops
+    return tops.size === 1 && top ? top : 'files'
+}
+const number = n => n.toLocaleString('en-GB'), sum = items => items.reduce((n, { file }) => n + file.size, 0)
+export const label = items => `${number(items.length)} ${items.length === 1 ? 'file' : 'files'}, ${bytesLabel(sum(items))}`
+export function why(items) {
+    const large = items.find(({ file }) => file.size > MOST_UNPACKED)
+    return items.length > MOST_FILES ? `These are ${items.length > 3 * MOST_FILES ? 'more than ' : ''}${number(Math.min(items.length, 3 * MOST_FILES))} files. ${number(MOST_FILES)} can go together at most, so send them in parts.`
+        : large ? `${large.path} is ${bytesLabel(large.file.size)}. One file can have ${bytesLabel(MOST_UNPACKED)} at most.`
+        : sum(items) > MOST_ZIP ? `Together they are ${bytesLabel(sum(items))}. That is too much for one zip, so send them in parts.` : ''
+}
+export async function makeZip(items, name, how) {
+    try { return new File([await writeZip(items, how)], `${name}.zip`, { type: 'application/zip', lastModified: Date.now() }) } catch (e) {
+        if (e.name === 'AbortError' || e.code) throw e
+        for (const { path, file } of items) if (await file.slice(0, 1).arrayBuffer().then(() => false, () => true)) throw Object.assign(new Error('not read'), { code: 'unread', path })          // which one it was
+        throw e
+    }
+}

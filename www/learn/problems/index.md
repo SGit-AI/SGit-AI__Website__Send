@@ -162,7 +162,7 @@ To send a short text, such as a password, you need no access key. Choose "A secr
 
 **Why:** our server takes less than 4 MB for each file. A vault does not change that.
 
-**What to do:** make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files that are each under 4 MB can go together.
+**What to do:** make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip. Your own Google Drive takes up to 100 MB. With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
 
 A long film does not fit, and there is no way around it here today.
 

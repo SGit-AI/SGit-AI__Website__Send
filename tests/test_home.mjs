@@ -105,7 +105,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
     test('a file that is not a picture, or several files, dropped or pasted anywhere: it goes into the box that sends, stays chosen, and nothing is sent (#385)', async () => {
         const v = await open(), { page } = v
-        for (const files of [[text], [text, ours]]) { await drop(page, 'main', ...files); await page.waitForFunction(n => [...document.querySelectorAll('#picked li')].length === n, files.length) }
+        for (const [files, name] of [[[text], 'notes.txt'], [[text, ours], 'files.zip']]) { await drop(page, 'main', ...files); await page.waitForFunction(n => document.querySelector('#picked').textContent.includes(n), name) }          // several become one zip (issue 406)
         await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
         assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the file is on the screen'); await quiet(v, text, ours)
     })
@@ -124,7 +124,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 80000)      // the one box with Google in it, and the head script of the speed work (#385)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
-        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file or a password, encrypted')      // one box (#385)
+        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, a folder or a password, encrypted')      // one box (#385)
         assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('the first screen asks for no access key: it is asked for after a file, and only for the way that needs it (#385)', async () => {

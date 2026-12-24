@@ -8,7 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, KEY = 'send.sgit.ai.badges', LINE = '.badge-line', SECRET = 'tulip-ladder-42', FILE = 'quarterly-tulips.txt', NAME = 'Maren Tulipfield'
 const IDS = ['first-secret', 'opened-one', 'five-secrets', 'key-holder', 'for-one-person', 'contact'], crumb = agents.find(a => a.id === 'crumb')
@@ -95,7 +95,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         await page.evaluate(() => { location.hash = '#hello' }); await says(page, '#open-box', /does not know/); assert.ok(await page.isVisible('#manual')); assert.equal(await page.innerText(LINE), '')
     })
     test('opened one: a file out of a vault that somebody shared, when it was really read; not your own vault', async () => {
-        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
+        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await intoVault(page); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
         const take = async p => { await go(p, link); await p.click('#get', { timeout: WAIT }); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
         await take(page); await page.waitForTimeout(300); assert.equal(await badges(page), null); const b = await visitor(); await take(b.page); await says(b.page, LINE, /Opened one/); assert.deepEqual(await badges(b.page), { earned: await earned(b.page, 'opened-one') })
     })

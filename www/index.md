@@ -6,9 +6,9 @@
 
 ---
 
-# Send a file or a password, encrypted
+# Send a file, a folder or a password, encrypted
 
-A file gets a link. A password gets a picture.
+Files get a link. A password gets a picture.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -26,8 +26,8 @@ Send a file
 Share a secret
 
       Drop or paste anything here
-      Choose a file Paste
-      Under 4 MB for each file. Several files go into a vault.
+      Choose a file Paste or a folder
+      A file, several files or a folder.
 
 or type a secret
 
@@ -108,7 +108,7 @@ It can be downloaded
 
  On the Send server, until the link ends
 
- In a vault, which keeps every version. You can add files later
+ In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip
 
  In your own Google Drive: we never have it coming
 
@@ -292,7 +292,7 @@ No. They open the link, or scan the code. Opening is free.
 Can you read what I send?
 No. The key is in the link, after the # sign, and a browser does not send that part to any server. Anybody who gets the whole link can open the file, so send it to the right person.
 How large can a file be?
-Under 4 MB for each file. Several files go into a vault.
+Under 4 MB through Send, and up to 100 MB in your own Google Drive. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?

@@ -87,17 +87,19 @@ try {
     await page.goto(`${origin}/send/`)
     await page.waitForSelector('#drop')
 
-    // several files go into a vault: the box for its name appears at once, and goes away again with one file
+    // several files become one zip that goes as one file (issue 406), and with an access key they can go into a vault one by one, where that is chosen
     const small = name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })
     const shown = () => page.evaluate(() => ({ where: document.querySelector('input[name=where]:checked').value, name: document.querySelector('#vault-name').offsetParent !== null, expires: document.querySelector('#expires').offsetParent !== null }))
     await page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)   // the page's script has run
     await page.setInputFiles('#file', [small('one.txt'), small('two.txt')])
-    let now = await shown()
-    check(now.where === 'vault' && now.name && !now.expires, 'with several files the box for the name of the vault appears at once')
+    await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); let now = await shown()
+    check(now.where === 'transfer' && !now.name, 'several files are one zip, for a link')
+    await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=where][value=vault]'); now = await shown()
+    check(now.where === 'vault' && now.name && !now.expires, 'chosen: a vault, with a box for its name')
+    await page.check('input[name=where][value=transfer]')
     await page.setInputFiles('#file', small('one.txt'))
     now = await shown()
     check(now.where === 'transfer' && !now.name && now.expires, 'with one file again the box goes away')
-    check(await page.evaluate(() => document.querySelector('#more').open), 'and "More choices" opened by itself')
     await choice(page, 'input[name=where][value=vault]')
     await page.setInputFiles('#file', small('two.txt'))
     now = await shown()

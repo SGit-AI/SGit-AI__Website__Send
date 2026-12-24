@@ -87,13 +87,16 @@ export function failed(el, e, text = WORDED.has(e?.code) ? e.message : sentenceO
 /** Did the server give no answer at all? */
 export const noAnswer = e => codeOf(e) === 'ENETWORK'
 
+/** What was dropped, as entries: only so does a page see what is in a folder. To call in the event itself, because it is empty afterwards. null in it: a browser that has no such thing. */
+export const entriesIn = data => [...data?.items ?? []].filter(i => i.kind === 'file').map(i => i.webkitGetAsEntry?.() ?? null)
+
 export function fileDrop(zone, input, onFiles) {
     if (zone.tagName !== 'LABEL') zone.addEventListener('click', () => input.click())      // a label for the input opens it by itself, also before the code is there
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click() } })
     input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]) })
     for (const ev of ['dragenter', 'dragover']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over') })
     for (const ev of ['dragleave', 'drop']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over') })
-    zone.addEventListener('drop', e => { if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files]) })
+    zone.addEventListener('drop', e => { if (e.dataTransfer.files.length) onFiles([...e.dataTransfer.files], entriesIn(e.dataTransfer)) })
     document.addEventListener('dragover', e => e.preventDefault())
     document.addEventListener('drop', e => e.preventDefault())
 }

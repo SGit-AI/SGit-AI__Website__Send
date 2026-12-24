@@ -554,3 +554,13 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 @media (max-width: 600px) { #send-form .drop-row #paste-button { width: 100%; } }          /* as wide as the button above it */
 #result h2 + .sg-warn { margin-top: var(--sg-sp-3); }
 @media (max-width: 899px) { #send-form[data-stage="secret"] #secret-text { height: 3.6em; } html[data-stage="secret"] .h-hero .h-lead { display: none; } .live { width: min(230px, 27svh); } }
+
+/* a folder, or several files: one zip, and what is in it (issue 406) */
+#send-form #choose-folder { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; font-weight: 600; min-height: 2.9rem; padding: 0 var(--sg-sp-2); text-decoration: underline; }
+#send-form .several { margin: var(--sg-sp-2) 0; }
+#send-form .several p { margin: 0 0 var(--sg-sp-2); }
+#send-form .several-bar { align-items: center; display: flex; gap: var(--sg-sp-3); }
+#send-form .several progress { accent-color: var(--sg-accent); flex: 1; min-width: 0; }
+#send-form .several summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
+#send-form .several ul { margin: var(--sg-sp-2) 0 0; max-height: 14rem; overflow: auto; }
+#send-form .several li { overflow-wrap: anywhere; }

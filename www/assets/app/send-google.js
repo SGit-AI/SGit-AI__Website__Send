@@ -110,5 +110,5 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
         })
     }
     drawTop()      // "Sign in" is in the bar from the start
-    return { radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
+    return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
 }

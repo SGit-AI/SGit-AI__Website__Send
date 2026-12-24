@@ -111,6 +111,8 @@ export async function choice(page, selector) {
     const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary')
     await page.check(selector)
 }
+/** Several files are one zip (issue 406). With an access key they can go into a vault one by one: this chooses it, when the zip is there. */
+export async function intoVault(page) { await page.waitForFunction(() => /\.zip/.test(document.querySelector('#picked').textContent), null, { timeout: WAIT }); await choice(page, 'input[name=where][value=vault]') }
 /** A result takes the place of the form (Issues__Send #385): "Send another" brings the form back. */
 export async function another(page) { if (await page.locator('#again').isVisible()) await page.click('#again') }
 /** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file

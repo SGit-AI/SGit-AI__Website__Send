@@ -26,8 +26,8 @@ Send a file
 Share a secret
 
       Drop or paste anything here
-      Choose a file Paste
-      Under 4 MB for each file. Several files go into a vault.
+      Choose a file Paste or a folder
+      A file, several files or a folder.
 
 or type a secret
 
@@ -108,7 +108,7 @@ It can be downloaded
 
  On the Send server, until the link ends
 
- In a vault, which keeps every version. You can add files later
+ In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip
 
  In your own Google Drive: we never have it coming
 

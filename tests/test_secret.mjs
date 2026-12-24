@@ -1111,7 +1111,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     test('every other file, and several at once, are listed at once as before, and a slow look at a picture does not come back', async () => {
         const v = await start(), { page } = v, text = { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }, image = { name: 'b.png', mimeType: 'image/png', buffer: Buffer.from('b') }
         await page.setInputFiles('#file', text); assert.equal((await listed(page)).length, 1); assert.equal(await said(page), '')
-        await page.setInputFiles('#file', [text, image]); assert.equal((await listed(page)).length, 2); assert.equal(await said(page), '')
+        await page.setInputFiles('#file', [text, image]); await page.waitForFunction(() => /files\.zip 2 files, 2 B/.test(document.querySelector('#picked').innerText)); assert.equal((await listed(page)).length, 1); assert.deepEqual(await page.locator('#several li .mono').allTextContents(), ['a.txt', 'b.png']); assert.equal(await said(page), '')
         let let_go; const held = new Promise(ok => { let_go = ok }); await v.context.route('**/assets/secret/picture.mjs', async r => { await held; return r.fallback() })
         await page.setInputFiles('#file', image); assert.match((await listed(page)).join(), /b\.png/); await page.setInputFiles('#file', text)
         const done = page.waitForResponse('**/kinds/qr.mjs').catch(() => {}); let_go(); await done; await page.evaluate(() => import('/assets/secret/kinds/index.mjs')); await page.evaluate(() => new Promise(ok => setTimeout(ok, 50)))

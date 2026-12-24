@@ -107,11 +107,13 @@ const PACKED = /\.(png|jpe?g|webp|gif|heic|heif|avif|mp4|m4v|mov|webm|mkv|mp3|m4
 /** What a Mac or Windows leaves in a folder. It is not sent: nobody wants it, and it can tell the names of files that are not in the folder any more. */
 const LEFT_BEHIND = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$|^__MACOSX\//i
 
+export const leftBehind = path => LEFT_BEHIND.test(cleanPath(path))
+
 /** Makes one zip, a Blob, from many files. Nothing is sent. files: [{ path, file }], path with its folders ("Beach/one.jpg"), file a File or a Blob. progress: called with
  *  (bytes done, bytes in all). signal: of an AbortController, to stop. It throws a ZipError: 'many' over MOST_FILES, 'large' for a file over MOST_UNPACKED, 'whole' over
  *  MOST_ZIP, 'changed' when a file is no longer as it was when it was chosen. For large and changed, path says which. An empty folder is not in the zip. */
 export async function writeZip(files, { progress = () => {}, signal } = {}) {
-    const once = onlyOnce(), all = files.map(({ path, file }) => ({ path: cleanPath(path) || 'file without a name', file })).filter(f => !LEFT_BEHIND.test(f.path)).map(f => ({ ...f, path: once(f.path) }))
+    const once = onlyOnce(), all = files.map(({ path, file }) => ({ path: cleanPath(path) || 'file without a name', file })).filter(f => !leftBehind(f.path)).map(f => ({ ...f, path: once(f.path) }))
     if (all.length > MOST_FILES) no('many')
     const large = all.find(f => f.file.size > MOST_UNPACKED); if (large) no('large', large.path)
     const total = all.reduce((sum, f) => sum + f.file.size, 0); if (total > MOST_ZIP) no('whole')

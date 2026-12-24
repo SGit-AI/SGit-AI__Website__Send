@@ -10,21 +10,22 @@ export const most = send => send.DIRECT_UPLOAD_LIMIT - 4096
 /** The first file that is too large, or undefined. limit: when it is lower than that, for a free file. */
 export const tooLarge = (send, files, limit = Infinity) => files.find(f => f.size > Math.min(limit, most(send)))
 
-/** Files in groups that each fit into one request, in the order they were chosen. */
+/** files: [{ path, file }], path with its folders. In groups that each fit into one request, in the order they were chosen. */
 export function groups(files, limit) {
     const out = []
     let size = 0
     for (const f of files) {
-        if (!out.length || size + f.size > limit) { out.push([]); size = 0 }
-        out.at(-1).push(f); size += f.size
+        if (!out.length || size + f.file.size > limit) { out.push([]); size = 0 }
+        out.at(-1).push(f); size += f.file.size
     }
     return out
 }
 
+/** files: such pairs, or only files. */
 export async function writeAll(send, vault, files) {
     const done = { added: 0, updated: 0 }
-    for (const group of groups(files, most(send))) {
-        const w = await send.vault.writeFiles(vault, await Promise.all(group.map(async f => ({ folder: '/', name: f.name, data: new Uint8Array(await f.arrayBuffer()) }))))
+    for (const group of groups(files.map(f => f.file ? f : { path: f.name, file: f }), most(send))) {
+        const w = await send.vault.writeFiles(vault, await Promise.all(group.map(async ({ path, file }) => ({ folder: '/' + path.split('/').slice(0, -1).join('/'), name: path.split('/').at(-1), data: new Uint8Array(await file.arrayBuffer()) }))))
         done.added += w.added; done.updated += w.updated
     }
     return done

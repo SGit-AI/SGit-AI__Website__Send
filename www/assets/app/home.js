@@ -2,6 +2,7 @@
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about, passOn } from './picture.js'
+import { entriesIn } from './ui.js'
 import { sweep } from '../secret/pass-on.mjs'
 sweep()      // a note for another page that nobody took, and that is stale now, goes
 
@@ -11,7 +12,8 @@ const sendInput = document.querySelector('#send-form #file')      // the box tha
 /** The box that sends is loaded at the first touch, or when the browser has nothing else to do, so that the first screen is as light as
  *  before. What was dropped, chosen, pasted or typed before that stays in the box, and send.js takes it when it starts (issue 385). */
 let sendBox = null
-const load = () => sendInput ? (sendBox ??= import('./send.js').catch(() => { sendBox = null })) : null
+let boxReady = false
+const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; return m }, () => { sendBox = null })) : null
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
 if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
@@ -84,7 +86,9 @@ document.addEventListener('drop', e => {
     mark(false); if (ownDrag) return e.preventDefault()
     const files = [...e.dataTransfer?.files ?? []], got = inside?.given(e.dataTransfer)
     if (!files.some(f => f.size) && got && (got.images.length || got.sealed)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
-    if (e.target.closest?.('#send-form .drop')) return                          // the box takes it itself
+    if (boxReady && e.target.closest?.('#send-form .drop')) return              // the box takes it itself
+    const entries = entriesIn(e.dataTransfer)
+    if (sendInput && entries.some(x => x?.isDirectory)) { e.preventDefault(); load().then(m => m?.given(files, entries)); return document.getElementById('start').scrollIntoView({ block: 'nearest' }) }          // what is in a folder is not in `files`
     if (withFiles(e)) { e.preventDefault(); if (files.length) given(files, e.target) }
 })
 document.addEventListener('paste', e => {

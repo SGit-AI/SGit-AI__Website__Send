@@ -267,11 +267,15 @@ describe('who can open it', { concurrency: 4 }, () => {
         await page.fill('#secret-text', 'x'); await choice(page, 'input[name=who][value=open]'); await page.selectOption('#secret-days', '0'); await page.click('#go'); const text = await textOf(page)
         assert.match(await page.textContent('#result'), /no end date/); assert.equal((await send.secret.open(send.secret.fromText(text))).endsAt, null)
     })
-    test('several files, or a vault, go with a link only: the page says so, and goes back when the choice does', async () => {
+    test('several files are one zip for every way to open it; a vault goes with a link only, and is left when another way is chosen', async () => {
         const { page } = await visitor({ token: true }); await toSend(page); await page.setInputFiles('#file', [file, { ...file, name: 'two.bin' }])
-        assert.ok(await page.isChecked('input[name=where][value=vault]')); await choice(page, 'input[name=who][value=person]')
-        assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#many-note'), /one file at a time/); assert.ok(await page.isDisabled('input[name=where][value=vault]'))
-        await choice(page, 'input[name=who][value=open]'); assert.ok(await page.isEnabled('#go')); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.match(await page.innerText('#many-note'), /go into a vault/)
+        await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); assert.ok(await page.isEnabled('#go')); await choice(page, 'input[name=where][value=vault]'); assert.match(await page.innerText('#many-note'), /go into the vault one by one/); assert.ok(await page.isEnabled('#go'))
+        await choice(page, 'input[name=who][value=passphrase]'); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.ok(await page.isDisabled('input[name=where][value=vault]')); assert.ok(await page.isEnabled('#go')); assert.ok(await page.isHidden('#many-note'))
+    })
+    test('a folder can still go into a vault, file by file and with its subfolders, for somebody with an access key who chooses that', async () => {
+        const { mkdtemp, mkdir, writeFile, rm } = await import('node:fs/promises'), { tmpdir } = await import('node:os'), top = await mkdtemp(path.join(tmpdir(), 'send-')), at = path.join(top, 'Papers'); await mkdir(path.join(at, 'b/deep'), { recursive: true }); await writeFile(path.join(at, 'a.txt'), 'a'); await writeFile(path.join(at, 'b/deep/c.txt'), 'made up')
+        const { page } = await visitor({ token: true }), b = await visitor(); await toSend(page); await page.setInputFiles('#folder', at); await page.waitForFunction(() => /Papers\.zip 2 files/.test(document.querySelector('#picked').textContent)); await choice(page, 'input[name=where][value=vault]'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 60000 })
+        await b.page.goto(await page.getAttribute('#result .link a', 'href')); await b.page.click('#get'); await b.page.waitForSelector('#files li', { timeout: 60000 }); const list = await b.page.innerText('#files'); assert.match(list, /Papers\/a\.txt/); assert.match(list, /Papers\/b\/deep\/c\.txt/); await rm(top, { recursive: true })
     })
     test('a key that sgit made is the recipient, and the file opens with it', { skip: spawnSync('python3', ['-c', 'from sgit_ai.crypto.PKI__Crypto import PKI__Crypto']).status === 0 ? false : 'sgit is not installed' }, async () => {
         const r = spawnSync('python3', ['-c', 'import json\nfrom sgit_ai.crypto.PKI__Crypto import PKI__Crypto as P\np = P(); k, u = p.generate_encryption_key_pair()\nprint(json.dumps(dict(private=p.export_private_key_pem(k), bundle=dict(v=1, encrypt=p.export_public_key_pem(u), fingerprint=p.compute_fingerprint(u)))))'], { encoding: 'utf8' }), sgit = JSON.parse(r.stdout)

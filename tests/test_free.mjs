@@ -80,7 +80,7 @@ describe('with no free key in the data', { concurrency: 2 }, () => {
         assert.equal(await page.locator('#free-note').count(), 0); assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)')
         await page.setInputFiles('#file', plan); await page.check('input[name=via][value=transfer]'); assert.match(await page.innerText('#token-notice'),      // with no key Google is chosen; through our server a key is asked for (#385)
              /^To send a file you need an access key\.\s+I have a key\s+Share a secret instead/); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
-        await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.ok(await page.isDisabled('#go'))
+        await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.ok(await page.isDisabled('#go'))
         await page.waitForTimeout(300); assert.deepEqual(v.asked, []); assert.deepEqual(v.faults, [])
         assert.match(await file('off', 'assets/app/free.js'), /export const FREE = null\n$/)
     })
@@ -135,7 +135,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
     test('a free file is one file, under 4 MB, for one day, and not for a vault', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await page.click('#more > summary')
         assert.equal(await page.inputValue('#expires'), '1'); assert.deepEqual(await page.locator('#expires option:disabled').evaluateAll(o => o.map(x => x.value)), ['7', '30', '0']); assert.ok(await page.isDisabled('input[name=where][value=vault]')); assert.equal(await page.innerText('#vault-why'), 'A vault needs an access key of your own.')
-        await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); assert.ok(await page.isDisabled('#go')); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.match(await page.innerText('#many-note'), /^A free file goes alone\. Put them in one zip file first\. To send several together you need an access key of your own\.$/)
+        await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); assert.ok(await page.isEnabled('#go'), 'one zip is one file (issue 406)'); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.ok(await page.isHidden('#many-note'))
         await page.setInputFiles('#file', big('large.bin', 4 * MB)); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#many-note'), /^This file is 4\.00 MB\. A free file has to be under 4 MB\. What you can do$/)
         await page.setInputFiles('#file', big('fits.bin', 4 * MB - 5000)); await press(page); await linkOf(page); assert.equal(v.gate.uses, 1)
         const s = await visitor({ site: 'small' }); await toSend(s.page); assert.equal(await s.page.innerText('#free-note'), 'Free, with no access key: one file, under 1 MB, for 7 days.'); assert.deepEqual(await s.page.locator('#expires option:disabled').evaluateAll(o => o.map(x => x.value)), ['30', '0'])
