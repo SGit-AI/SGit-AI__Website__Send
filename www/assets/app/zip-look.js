@@ -31,7 +31,8 @@ export async function zipLook(bytes, name, lookAt) {
     const place = h('span', { id: 'zip-place', role: 'status' }), around = h('span', { class: 'zip-around' }, button('‹', () => step(-1), 'secondary', { id: 'zip-before', 'aria-label': 'Previous picture' }), place, button('›', () => step(1), 'secondary', { id: 'zip-next', 'aria-label': 'Next picture' }))
     const one = h('div', { id: 'zip-one', hidden: true }, h('p', { class: 'row-actions' }, back, around), title, stage)
     const list = h('div', { id: 'zip-files' }, listOf(all, show), zip.more > 0 && h('p', { class: 'muted' }, `And ${zip.more.toLocaleString('en-GB')} more. Save all to see them.`)), grid = h('div', { id: 'zip-pictures', hidden: true })
-    const other = button('', () => see(grid.hidden), 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, pictures.length > 0 && h('p', { class: 'row-actions' }, other), grid, list)
+    const other = button('', () => see(grid.hidden), 'secondary', { id: 'zip-other' }), both = h('div', { id: 'zip-list' }, pictures.length > 0 && h('p', { class: 'row-actions' }, other), grid, list,
+        zip.helpers > 0 && h('p', { class: 'muted', id: 'zip-helpers' }, `${files(zip.helpers)} that a program added by itself ${zip.helpers === 1 ? 'is' : 'are'} not shown. Save all has ${zip.helpers === 1 ? 'it' : 'them'}.`))
     const node = h('div', { class: 'zip', id: 'zip' }, both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
 
     /** The pictures, or the list. Unpacks nothing by itself: the gallery asks for what is near the screen. */

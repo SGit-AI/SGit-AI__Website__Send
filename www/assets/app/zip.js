@@ -43,8 +43,11 @@ const letters = (bytes, utf8) => {
     try { return new TextDecoder('utf-8', { fatal: !utf8 }).decode(bytes) } catch { return Array.from(bytes, b => b < 128 ? String.fromCharCode(b) : OLD[b - 128]).join('') }      // many programs write UTF-8 and do not say so
 }
 
-/** The list of a zip: { files, more }. files: { path, name, size, stuck } for each, in the order of the zip. stuck: why it cannot be opened, or ''. more: how many are not
- *  in the list, because there are too many. bytes: the whole zip, a Uint8Array. */
+/** Files that no person put in: the previews that the original Send adds to a zip (_gallery.<hash>/ and __gallery__<hash>/), and what a Mac or Windows leaves in a folder. */
+const HELPER = /^(_gallery(\.[0-9a-f]+)?|__gallery__[0-9a-f]*|__MACOSX)\/|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i
+
+/** The list of a zip: { files, more, helpers }. files: { path, name, size, stuck } for each, in the order of the zip. stuck: why it cannot be opened, or ''. more: how many are not
+ *  in the list, because there are too many. helpers: how many are left out because no person put them in. When there is nothing else, they are the list. bytes: the whole zip, a Uint8Array. */
 export function readZip(bytes) {
     const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.length), u16 = at => view.getUint16(at, true), u32 = at => view.getUint32(at, true)
     let end = bytes.length - 22
@@ -54,7 +57,7 @@ export function readZip(bytes) {
     if (count === 0xffff || size === 0xffffffff || begin === 0xffffffff) no('large')                                     // zip64
     if (u16(end + 4) || u16(end + 6) || u16(end + 8) !== count) no('parts')
     if (begin + size > end) no('damaged')
-    const files = [], once = onlyOnce(); let more = 0, at = begin
+    let files = [], more = 0, at = begin; const helpers = [], once = onlyOnce()
     for (let i = 0; i < count; i++) {
         if (at + 46 > begin + size || u32(at) !== 0x02014b50) no('damaged')
         const flags = u16(at + 8), method = u16(at + 10), crc = u32(at + 16), packed = u32(at + 20), full = u32(at + 24), long = u16(at + 28), from = u32(at + 42), raw = bytes.subarray(at + 46, at + 46 + long)
@@ -62,11 +65,12 @@ export function readZip(bytes) {
         if (at > begin + size) no('damaged')
         const path = letters(raw, flags & 0x800)
         if (/[/\\]$/.test(path)) continue                      // a folder by itself. The path of each file says in which it is
-        if (files.length === MOST_FILES) { more++; continue }
-        const clean = once(cleanPath(path) || 'file without a name')
-        files.push({ path: clean, name: clean.replace(/^.*\//s, ''), size: full, stuck: flags & 0x2041 || method === 99 ? 'encrypted' : method && method !== 8 ? 'method' : full > MOST_UNPACKED || packed === 0xffffffff || from === 0xffffffff ? 'large' : '', raw, crc, packed, method, from, begin })
+        const tidy = cleanPath(path) || 'file without a name', helper = HELPER.test(tidy), to = helper ? helpers : files
+        if (to.length === MOST_FILES) { if (!helper) more++; continue }
+        const clean = once(tidy)
+        to.push({ path: clean, name: clean.replace(/^.*\//s, ''), size: full, stuck: flags & 0x2041 || method === 99 ? 'encrypted' : method && method !== 8 ? 'method' : full > MOST_UNPACKED || packed === 0xffffffff || from === 0xffffffff ? 'large' : '', raw, crc, packed, method, from, begin })
     }
-    return { files, more }
+    return files.length ? { files, more, helpers: helpers.length } : { files: helpers, more: 0, helpers: 0 }
 }
 
 /** The bytes of one file of the list. most: stop when it is larger than this. */

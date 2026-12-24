@@ -146,6 +146,14 @@ sys.stdout.buffer.write(b.getvalue())`)
         await open(page, zip(Array.from({ length: 2300 }, (_, i) => ({ name: `Day ${i % 50}/${i}.txt`, data: String(i) }))), 'many.zip'); assert.match(await page.innerText('#got'), /ZIP file with 2,300 files/); assert.equal((await listed(page)).length, 2000); assert.match(await page.innerText('#zip-list'), /And 300 more\. Save all/); assert.equal(await page.locator('.zip details[open]').count(), 1); assert.deepEqual((await page.locator('.zip summary strong').allInnerTexts()).slice(0, 3), ['Day 0', 'Day 1', 'Day 2'])
         assert.deepEqual(v.faults, []); await v.context.close()
     })
+    test('the previews that the original Send adds, and what a Mac or Windows leaves behind, are counted and not listed', async () => {
+        const v = await visitor(), { page } = v, added = folder => [{ name: `${folder}/_manifest.json`, data: '{"version":1}' }, { name: `${folder}/thumbnails/file-001.thumb.jpg`, data: GIF }]
+        for (const folder of ['_gallery.1d6b94eb07927c1d', '__gallery__1d6b94eb']) { await open(page, zip([{ name: 'Beach/one.txt', data: '1' }, { name: 'Beach/two.gif', data: GIF }, ...added(folder), { name: '__MACOSX/Beach/._one.txt', data: 'x' }, { name: 'Beach/.DS_Store', data: 'x' }]), 'beach.zip')
+            assert.match(await page.innerText('#got'), /ZIP file with 2 files/); assert.equal(await tiles(page).count(), 1); await page.click('#zip-other'); assert.deepEqual((await listed(page)).map(x => x[0]), ['one.txt', 'two.gif']); assert.equal(await page.innerText('#zip-helpers'), '4 files that a program added by itself are not shown. Save all has them.') }
+        // a folder that only looks like it, and a zip with nothing else, are listed
+        await open(page, zip([{ name: '_gallery.my best/a.txt', data: 'a' }, { name: 'my_gallery.1d6b/b.txt', data: 'b' }]), 'other.zip'); assert.deepEqual((await listed(page)).map(x => x[0]), ['a.txt', 'b.txt']); assert.equal(await page.locator('#zip-helpers').count(), 0)
+        await open(page, zip(added('_gallery.1d6b94eb07927c1d')), 'only.zip'); assert.match(await page.innerText('#got'), /with 2 files/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('names that go up, turn round or are there twice', async () => {
         const v = await visitor(), { page } = v, deep = 'a/'.repeat(300) + 'deep.txt', wide = 'w'.repeat(5000) + '.txt'
         await open(page, zip(['../../etc/passwd', '/root/x.txt', '..\\..\\windows\\y.txt', 'photo\u202egpj.exe', 'same.txt', 'same.txt', 'SAME.txt', 'same (2).txt', '..', '\u0007', deep, wide].map((name, i) => ({ name, data: `file ${i}` }))), 'names.zip')
