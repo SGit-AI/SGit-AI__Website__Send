@@ -28,7 +28,7 @@ test('no page that gives a public key holds an address with the key in it, and t
     }
     const t = await visitor(); await go(t.page, '/test-agents/'); await noAddress(t.page, '/test-agents/'); await t.context.close()
 })
-test('the picture of an open lock is chosen, dropped or pasted, and each time only its owner can open the secret', async () => {
+test('the picture of a public key is chosen, dropped or pasted, and each time only its owner can open the secret', async () => {
     const a = await person(), file = { buffer: a.lock.body, mimeType: 'image/png' }
     for (const [way, how] of Object.entries({ choose: p => p.setInputFiles('#their-picture', picture(a.lock.body)), drop: p => give(p, 'drop', file, '#their-picture-button'), paste: p => give(p, 'paste', file) })) {
         const b = await visitor(), { page } = b; await go(page, ONE); await page.waitForLoadState('networkidle'); await how(page)

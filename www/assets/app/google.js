@@ -147,7 +147,7 @@ export async function photoOf(address) {
 }
 
 /** What the file is called in the person's Drive. It says nothing about what is inside. */
-export const driveName = (now = new Date()) => `Send, locked file, ${now.toISOString().slice(0, 10)}`
+export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
 
 /** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there. */
 export async function put(bytes, { onProgress = () => {}, signal } = {}) {

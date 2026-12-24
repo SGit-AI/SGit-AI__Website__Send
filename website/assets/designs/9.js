@@ -6,6 +6,6 @@ function board(el,sets,letters=true){ for(const [cls,n,lines] of sets){ const ro
 function put(f,c){ if(c==='~'||c==='*'){ f.className='f k'+(f.dataset.m??=mark()); f.textContent='' } else { f.className='f'; f.textContent=c===' '?'':c } }
 function arrive(el){ if(calm)return; const fs=[...el.querySelectorAll('.f')].filter(f=>f.offsetParent&&f.dataset.c!=='~'); fs.forEach((f,i)=>{ let left=6+Math.floor(i*.32+Math.random()*5); const go=()=>{ if(left--){ f.className='f k'+mark(); f.textContent=''; void f.offsetWidth; f.classList.add('turn'); setTimeout(go,75) } else { put(f,f.dataset.c); f.classList.add('turn') } }; go() }) }
 const $=id=>document.getElementById(id)
-board($('big'),[['wide',20,['~~~~~~~~~~~~~~~~~~~~','SEND A FILE,~~~~~~~~','LOCKED BEFORE~~~~~~~','IT LEAVES YOU~~~~~~~']],['slim',13,['~~~~~~~~~~~~~','SEND A FILE,~','LOCKED BEFORE','IT LEAVES YOU','~~~~~~~~~~~~~']]])
+board($('big'),[['wide',20,['~~~~~~~~~~~~~~~~~~~~','SEND A FILE,~~~~~~~~','ENCRYPTED BEFORE~~~~','IT LEAVES YOU~~~~~~~']],['slim',13,['SEND A FILE,~','ENCRYPTED~~~~','BEFORE IT~~~~','LEAVES YOU~~~','~~~~~~~~~~~~~']]])
 const T=['HELLO MAREN.    ','THE DOOR CODE   ','IS 4071.        ','SEE YOU ON      ','FRIDAY.         ']; board($('you'),[['',16,T]]); board($('we'),[['',16,T.map(()=>'')]])
 arrive($('big')); new IntersectionObserver((e,o)=>{ if(e[0].isIntersecting){ o.disconnect(); arrive($('you')) } },{threshold:.4}).observe($('you'))

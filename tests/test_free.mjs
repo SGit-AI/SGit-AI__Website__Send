@@ -95,7 +95,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         const v = await visitor(), { page } = v; await toSend(page)
         assert.equal(await page.innerText('#free-note'), LINE); assert.ok(await page.isHidden('#token-notice')); assert.deepEqual(v.asked, [], 'nothing is asked before a file is chosen')
         assert.ok(await page.evaluate(() => !!(document.querySelector('#free-note').compareDocumentPosition(document.querySelector('#drop')) & Node.DOCUMENT_POSITION_FOLLOWING)), 'the line stands before the choice')
-        await page.setInputFiles('#file', plan); await page.waitForSelector('#go:enabled'); await assert.doesNotReject(page.waitForFunction(() => document.querySelector('#goes').textContent === 'The link works for 1 day. SG/Send keeps the locked file until it ends, and cannot read it.'))
+        await page.setInputFiles('#file', plan); await page.waitForSelector('#go:enabled'); await assert.doesNotReject(page.waitForFunction(() => document.querySelector('#goes').textContent === 'The link works for 1 day. SG/Send keeps the encrypted file until it ends, and cannot read it.'))
         await page.click('#go'); const link = await linkOf(page), text = await page.textContent('#result')      // how to stop it is behind one line (#385)
         assert.match(text, /It works for 1 day\./); assert.match(text, /To stop it before it ends, you need an access key of your own/); assert.doesNotMatch(text, /You can stop it there/)
         assert.equal(v.gate.uses, 1, 'the question whether there are some left counts no use, and one file counts one'); assert.equal(v.asked.filter(a => a.what.endsWith('/access-key-check')).length, 1)

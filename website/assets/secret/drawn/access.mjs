@@ -40,7 +40,7 @@ function over({ colours: [dark, copper, gold, cream], night, ink, ground, mix, d
 
 export default {
     id: 'access', name: 'Key', by: 'Claude', under, over,
-    alt: 'a large key on a ticket. The small marks of its round part, its stem and its teeth, in four colours, are the locked access key',
+    alt: 'a large key on a ticket. The small marks of its round part, its stem and its teeth, in four colours, are the encrypted access key',
     says: ['The key is the data. Start above the arrows,', 'go clockwise, inside out, then to the teeth.'],
     patches: [[arc(t => round(HOLE, t), TOP, TOP + TAU, 8), arc(t => round(RIM, t), TOP, TOP + TAU, 8)], ...lobes, ...STEM.map(([u, w]) => block(u, w, -HALF, HALF)), ...TEETH.map(([u, w, z]) => block(u, w, HALF + 20, z))],
     moods: [

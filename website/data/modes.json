@@ -3,11 +3,11 @@
   "modes": [
     { "id": "tab", "name": "This tab", "entry": "way-tab", "keeps": "Nothing is stored.", "lasts": "Refresh the page, and it is gone.", "needs": "Nothing." },
     { "id": "device", "name": "This device", "entry": "way-device", "keeps": "Your keys and your list, in this browser.", "lasts": "They survive a restart.", "needs": "A computer that you trust." },
-    { "id": "google", "name": "Google", "entry": "google-drive-send", "keeps": "The locked file, in your own Google Drive.", "lasts": "Until you remove it.", "needs": "A Google account." },
-    { "id": "service", "name": "SG/Send service", "entry": "send-file", "keeps": "The locked file, with us. Your keys, in this browser.", "lasts": "Until the end date that you choose, or until you stop it.", "needs": "An access key for files. What is free needs no key." }
+    { "id": "google", "name": "Google", "entry": "google-drive-send", "keeps": "The encrypted file, in your own Google Drive.", "lasts": "Until you remove it.", "needs": "A Google account." },
+    { "id": "service", "name": "SG/Send service", "entry": "send-file", "keeps": "The encrypted file, with us. Your keys, in this browser.", "lasts": "Until the end date that you choose, or until you stop it.", "needs": "An access key for files. What is free needs no key." }
   ],
   "features": [
-    { "id": "lock-here", "name": "Lock and open in the browser", "entry": "send-file", "tab": true, "device": true, "google": true, "service": true },
+    { "id": "lock-here", "name": "Encrypt and open in the browser", "entry": "send-file", "tab": true, "device": true, "google": true, "service": true },
     { "id": "survives-refresh", "name": "Survives a refresh", "entry": "keyring",
       "tab": { "on": false, "why": "This way keeps nothing, so that nothing is left behind." }, "device": true, "google": true, "service": true },
     { "id": "sent-list", "name": "A list of what you sent", "entry": "keyring",
@@ -19,8 +19,8 @@
       "service": { "on": false, "why": "Your keys stay in this browser. You can export them as a file, and import that on the other device." } },
     { "id": "secret", "name": "Send a secret, and no server gets it", "entry": "secret-picture", "tab": true, "device": true, "google": true, "service": true },
     { "id": "file-link", "name": "Send a file as a link", "entry": "send-file",
-      "tab": { "on": false, "why": "No server has the file, so there is no link to it. Save the locked file, and pass it on yourself." },
-      "device": { "on": false, "why": "No server has the file, so there is no link to it. Save the locked file, and pass it on yourself." },
+      "tab": { "on": false, "why": "No server has the file, so there is no link to it. Save the encrypted file, and pass it on yourself." },
+      "device": { "on": false, "why": "No server has the file, so there is no link to it. Save the encrypted file, and pass it on yourself." },
       "google": { "on": true, "entry": "google-drive-send" }, "service": true },
     { "id": "one-person", "name": "Send a file that only one person can open", "entry": "who-person",
       "tab": { "on": false, "why": "No server has the file, so there is no link to give to that person. A secret for one person works." },

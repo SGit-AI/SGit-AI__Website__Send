@@ -1,5 +1,5 @@
 ---
-title: How it works
+title: "How it works: your file is encrypted in your browser"
 description: What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 ---
 
@@ -34,23 +34,23 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 | Who | What is in the link or the picture | What they need |
 |---|---|---|
 | Whoever has it | the key itself | the link or the picture |
-| Whoever has it and knows the passphrase | the key, locked with the passphrase | the link or the picture, and the words, which you tell them another way |
-| One person, with their key | the key, locked to their public key | the link or the picture, and the browser that has their private key |
+| Whoever has it and knows the passphrase | the key, encrypted with the passphrase | the link or the picture, and the words, which you tell them another way |
+| One person, with their key | the key, encrypted to their public key | the link or the picture, and the browser that has their private key |
 
 - **A passphrase** protects the link or the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
-- **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a lock that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was locked for them stays locked.
+- **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
-- **It does not say who sent it.** Everybody who has somebody's public half can lock something for them.
+- **It does not say who sent it.** Everybody who has somebody's public half can encrypt something for them.
 
 ## Sending a secret
 
-A secret is short, so it fits in a picture. Your browser locks it, and draws a picture from the locked secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste.
+A secret is short, so it fits in a picture. Your browser encrypts it, and draws a picture from the encrypted secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as encrypted text to paste.
 
 A picture from the send page has room for 1,500 bytes, about 1,500 plain letters. For more than that, send a file. Links with a secret in them that were made before 23 December 2026 still open, until their end date.
 
-An access key for sending files can go in a picture too: [Give somebody an access key](/keys/access-card/). It is always locked, and our page asks before a browser keeps it.
+An access key for sending files can go in a picture too: [Give somebody an access key](/keys/access-card/). It is always encrypted, and our page asks before a browser keeps it.
 
-Nobody can take a secret back. You can choose an end date, and our page refuses after it. It is checked with the clock of the device that opens it and with nothing else, so it is a help and not a lock.
+Nobody can take a secret back. You can choose an end date, and our page refuses after it. It is checked with the clock of the device that opens it and with nothing else, so it is a help and not a guarantee.
 
 ## Sending into a vault instead
 
@@ -62,11 +62,11 @@ Steps 1 to 3 are the same, per file. Instead of one transfer, the files are comm
 |---|---|---|
 | A link with the key | `#id/key`, a 43-character random key | a link in a message; a QR code on a screen |
 | A friendly token | `river-cloud-3847`: the id and the key both derive from it | opening what was sent before 23 December 2026. The Send page makes no new ones |
-| A link with a locked key | `#id/s.…`: the key, locked with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
+| A link with an encrypted key | `#id/s.…`: the key, encrypted with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
 | A link and a key, separately | `#id` by one channel, the key by another | when one channel alone should not be enough |
 
 [QR codes and friendly tokens](/learn/qr-codes/) explains the trade each makes.
 
 ## What runs where
 
-The pages are this site's. The code that locks and unlocks is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.3, pinned by address, with a manifest of every file's hash copied into this repository and checked by the gate. The server is whichever SG/Send host you choose in [Settings](/settings/): the hosted one at `send.sgraph.ai`, your own, or [one in memory on your laptop](/use/#local).
+The pages are this site's. The code that encrypts and decrypts is [api.send.sgit.ai](https://api.send.sgit.ai) v0.1.3, pinned by address, with a manifest of every file's hash copied into this repository and checked by the gate. The server is whichever SG/Send host you choose in [Settings](/settings/): the hosted one at `send.sgraph.ai`, your own, or [one in memory on your laptop](/use/#local).

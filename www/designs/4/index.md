@@ -2,7 +2,7 @@
 
 > Type made-up words and see, live, what a server would get: AES-256-GCM made by your own browser. Then the exact facts about Send, and how to check them.
 
-*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/4/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,9 +10,9 @@
 [How it works](/learn/)[Security](/learn/security/)[Prices](/use/pricing/)[Agents](/use/agents/)[Code on GitHub](https://github.com/SGit-AI/SGit-AI__Website__Send)
 [All pages](#index)
 
-# Your browser locks it. We store something that we cannot read.
+# Your browser encrypts it. We store something that we cannot read.
 
-Send a file, or a secret such as a password. It is locked on your own device, before it leaves. Type below, and look.
+Send a file, or a secret such as a password. It is encrypted on your own device, before it leaves. Type below, and look.
 
 - [**Share a secret**Free, no access keyS](/secret/share/)
 
@@ -59,7 +59,7 @@ It stays on this side. For a file, the product puts it in the link, after the # 
 
 IV, used once12
 
-Your words, locked41
+Your words, encrypted41
 
 Tag, shows damage16
 
@@ -74,7 +74,7 @@ Files loaded with the page-
 
 **This page made no request with your words.** See it for yourself: open the network tab of your browser (F12), empty it, and type. The count stays at 0 until you give this page a picture. Then it loads our own scripts that look at pictures. Nothing that you type is stored.
 
-**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture is locked inside the picture, and you send the picture yourself. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
+**This is a demonstration,** with the browser's own Web Crypto. It is not the file format of the product. The product uses its own pinned code: [api.send.sgit.ai](https://api.send.sgit.ai). A secret as a picture is encrypted inside the picture, and you send the picture yourself. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
 ## Did somebody send you a picture with a secret?
 
@@ -86,7 +86,7 @@ Choose a picture
 
 It seesIn what form
 
-Sizeof the locked file: 28 bytes more than went in
+Sizeof the encrypted file: 28 bytes more than went in
 
 Timewhen it was uploaded
 
@@ -100,9 +100,9 @@ Kind of fileonly if you choose to say it
 
 It does not seeBecause
 
-What is in the fileit is locked before it leaves
+What is in the fileit is encrypted before it leaves
 
-The name of the fileit is locked together with the file
+The name of the fileit is encrypted together with the file
 
 The key that opens itit is in the link, after the #, and a browser sends that part to no server
 
@@ -134,7 +134,7 @@ If it is not on [the public list of what exists](/about/reality/), it does not e
 
 - Read [the script of this demonstration](/assets/designs/4.js). It is one short file.
 
-## The code that locks is pinned to one release
+## The code that encrypts is pinned to one release
 
 Releasev0.1.3
 

@@ -21,6 +21,6 @@ await page.setContent(`<!doctype html><style>
 .words{position:absolute;left:68px;top:0;bottom:0;width:570px;display:grid;align-content:center;gap:28px}
 h1{font-size:64px;line-height:1.05;letter-spacing:-.035em;font-weight:800;text-wrap:balance}p{font-size:34px;font-weight:800;letter-spacing:-.03em}p span{color:#5CD6C4}
 </style>${svg('<svg width="0"')}${svg('<svg class="h-scene"')}<div class="dark"></div>${await image('monarch', 'width:330px;left:640px;top:150px;transform:rotate(-9deg)')}${await image('saturn', 'width:412px;left:756px;top:52px;transform:rotate(4deg)')}
-<div class="words"><p>send<span>.sgit.ai</span></p><h1>Send a file or a secret, locked before it leaves you</h1></div>`)
+<div class="words"><p>send<span>.sgit.ai</span></p><h1>Send a file or a secret, encrypted before it leaves you</h1></div>`)
 await page.screenshot({ path: path.join(ROOT, 'website/assets/preview.jpg'), type: 'jpeg', quality: 84 })
 await browser.close()

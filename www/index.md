@@ -1,8 +1,8 @@
-# Send an encrypted file, locked in your browser | Send
+# Send an encrypted file or password | Send
 
-> Your browser locks the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
+> Your browser encrypts the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -70,7 +70,7 @@ Tell it to them another way, on a call or in person. Not in the same chat as the
 
 Your contacts
 
-The picture with their open lock
+The picture with their public key
 
         Drop it here, paste it, or click to choose. It stays in this browser.
 
@@ -84,7 +84,7 @@ You have no contacts yet. There are [agents that you can add now](/contacts/#rea
 
         Ask them for their key
 
-They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
+They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:
 
 Copy this message
 
@@ -94,7 +94,7 @@ Our page opens it for
 
       1 day7 days30 daysno end date
 
-It is checked with the clock of their device only, so it is a help and not a lock.
+It is checked with the clock of their device only, so it is a help and not a guarantee.
 
 The link works
 
@@ -104,7 +104,7 @@ It can be downloaded
 
           as often as they likeoncefive times
 
-        Where the locked file is kept
+        Where the encrypted file is kept
 
  On the Send server, until the link ends
 
@@ -151,7 +151,7 @@ The words, on a call:**maple river candle orbit velvet stone**
 
 Drop it on the page, or pick it from your phone. Nothing leaves yet.
 
-- ### 2Your browser locks it
+- ### 2Your browser encrypts it
 
 The file and its name are scrambled on your own device. Only then does it go to our server.
 
@@ -161,7 +161,7 @@ Send the link, or show the code. That is what opens it.
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the locked secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
+Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
 [Put a password in a picture](/secret/share/)
 These are six of the seven drawings that you can choose from, and each comes in three sets of colours. These cards hold nothing. The two at the top of this page are real: save one, and [open it](/secret/) with the words beside it.
@@ -220,7 +220,7 @@ The code is open. Run the server yourself, and point this site at it.
 
 ## We cannot read it. Here is what that looks like
 
-The same made-up letter, before and after your browser locks it.
+The same made-up letter, before and after your browser encrypts it.
 
 ### What you and your friend see
 
@@ -254,7 +254,7 @@ See you on Friday.
 
 - **You work with AI agents**Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.[Read the page for agents](/use/agents/)[More for people who work with agents](/for/ai-agents/)
 
-- **You test other people's security**How do you send a pen test report? Start with our code: it is open, so you can see how a file is locked.[Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
+- **You test other people's security**How do you send a pen test report? Start with our code: it is open, so you can see how a file is encrypted.[Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 For MSPs: you run IT for other companies
 
@@ -294,7 +294,7 @@ No. The key is in the link, after the # sign, and a browser does not send that p
 How large can a file be?
 Under 4 MB through Send, and up to 100 MB in your own Google Drive. Several files or a folder go as one zip.
 Can I use it for confidential files today?
-You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
+You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 

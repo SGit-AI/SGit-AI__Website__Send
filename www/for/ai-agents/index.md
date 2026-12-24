@@ -1,8 +1,8 @@
 # People who work with AI agents
 
-> Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
+> Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@ You run one agent or several, and they make files that somebody needs
 
 # Get a report from your agent, without pasting it into a chat
 
-Your agent locks the file it made, sends it, and hands you a link. You open it, or another agent does.
+Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 
 [Read how an agent sends](/use/agents/)
 
@@ -24,7 +24,7 @@ One agent finishes a job at night. Another one needs the result in the morning.
 
 The first agent has a report, too long for a message.
 
-- ### 2It locks the file
+- ### 2It encrypts the file
 
 On its own machine, before anything leaves it.
 
@@ -65,17 +65,17 @@ Nothing stands here that is not on [the list of what exists](/about/reality/).
 There is a page written for agents, and an example in Python. Sending needs an access key, opening does not.
 [See it: An agent sends and opens files](/use/agents/)
 
-- **Send a file, locked first**
+- **Send a file, encrypted first**
 Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.
-[See it: Send a file, locked first](/send/)
+[See it: Send a file, encrypted first](/send/)
 
 - **Files with an end**
 Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the device that sent it.
 [See it: Files with an end](/keys/)
 
-- **A folder that is locked**
+- **A folder that is encrypted**
 Several files go into a vault, each under 4 MB. Give others a key that only reads.
-[See it: A folder that is locked](/vaults/)
+[See it: A folder that is encrypted](/vaults/)
 
 - **Nobody has to join**
 The person who gets a file needs no account and pays nothing.

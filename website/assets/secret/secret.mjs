@@ -289,7 +289,7 @@ const PROBLEMS = {
     ESMALL: ['This picture is very small, so we could not read it.', 'Open it large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
     EFOREIGN: ['This picture has a QR code, but it is not one of ours.', 'Look for the picture that says "send.sgit.ai", and choose that one.'],
     EDAMAGED: ['There may be a code in this picture, but we could not read it.', 'A part may be missing, or the picture may be too small. Open the picture large in your chat, save it, and choose it here. If that does not help, ask the sender to send it again, as a file if the chat can do that.'],
-    EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can lock something for its owner. Give it to the page that sends, or keep it in your contacts.'],
+    EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can encrypt something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
     EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],

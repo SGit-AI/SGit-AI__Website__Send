@@ -239,7 +239,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.match(await give('hello'), /no public key/); assert.match(await give(other.text.slice(0, 300)), /damaged/); assert.equal(await page.getAttribute('#their-key', 'aria-invalid'), 'true')
         for (const x of [mine.pem, mine.short, `${origin}/send/#${mine.short}`]) { assert.match(await give(x), /That was a private key[\s\S]*kept nothing/); assert.equal(await page.inputValue('#their-key'), '') }
         await asSecret(page); await page.fill('#secret-text', 'x'); await page.click('#go'); await page.waitForTimeout(200); assert.ok(!await page.isVisible('#result'))
-        await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Give this page the picture with their open lock first/)
+        await give('hello'); await page.fill('#their-key', ''); await page.click('#go'); assert.match(await says(page, '#their-key-says'), /Give this page the picture with their public key first/)
         await page.click('#who-person summary'); await page.click('#ask-copy'); assert.match(await page.evaluate(() => navigator.clipboard.readText()), /\/keys\/ and make your key there/)
         await quiet(v, null, mine.short.slice(8, 200), mine.pem.slice(40, 90))
     })
@@ -287,7 +287,7 @@ describe('who can open it', { concurrency: 4 }, () => {
 })
 
 describe('your key, on /keys/', { concurrency: 4 }, () => {
-    test('the private half is kept in a form that nothing can take out, the backup is locked, and nothing was sent', async () => {
+    test('the private half is kept in a form that nothing can take out, the backup is encrypted, and nothing was sent', async () => {
         const { page } = owner
         assert.match(mine.name, /^send-key-backup-[0-9a-f]{16}\.txt$/); assert.equal(await page.locator('#my-key a[href*="#"], #my-key .qr').count(), 0)
         assert.equal((await send.keys.readPublicKey(mine.link)).fingerprint, mine.print); assert.ok((await page.innerText('#my-key')).includes(mine.print))

@@ -2,7 +2,7 @@
 
 > Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 
-*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/settings/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -20,7 +20,7 @@ You look after access keys? [Give somebody one as a picture](/keys/access-card/)
 
 ## The server
 
-The server that keeps the locked files
+The server that keeps the encrypted files
 
 Most people leave this as it is. The hosted one is `send.sgraph.ai`; [you can run your own](https://sgit.ai/deploy/), or [one on this machine](/use/#local), with a copy of this site on the same machine. Each server has its own access key.
 

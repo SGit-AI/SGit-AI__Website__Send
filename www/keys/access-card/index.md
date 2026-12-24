@@ -1,8 +1,8 @@
 # Give somebody an access key as a picture
 
-> Put an access key in a picture, locked with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the locked key.
+> Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 
-*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -44,7 +44,7 @@ Tell it to them another way, on a call or in person. Not in the same chat as the
 
 Your contacts
 
-The picture with their open lock
+The picture with their public key
 
         Drop it here, paste it, or click to choose. It stays in this browser.
 
@@ -58,7 +58,7 @@ You have no contacts yet. There are [agents that you can add now](/contacts/#rea
 
         Ask them for their key
 
-They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
+They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:
 
 Copy this message
 
@@ -80,6 +80,6 @@ Make the picture It is made in this browser.
 
 - **The end date is for the picture only.** The access key works until its uses are gone, or until you end it on the server. This page cannot end a key.
 
-- **Who keeps what:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. This page asks the server once if the key works.
+- **Who keeps what:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page asks the server once if the key works.
 
 - The key is nowhere on the picture as text. The page that opens it never shows it either, only its last letters.

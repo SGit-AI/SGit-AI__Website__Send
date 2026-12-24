@@ -2,15 +2,15 @@
 
 > A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
 
-*Source: <https://send.sgit.ai/designs/9/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/9/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 **Send**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
 
-# Send a file, locked before it leaves you
+# Send a file, encrypted before it leaves you
 
-Your browser locks it first, so we store something that we cannot read. A file gets a link. A password gets a picture.
+Your browser encrypts it first, so we store something that we cannot read. A file gets a link. A password gets a picture.
 
 [Send a file](/send/)[Share a secret](/secret/)
 
@@ -29,7 +29,7 @@ Open the link, or paste it. A picture with a secret in it? Choose it, or drop it
 Drop it on the page, or pick it from your phone. Nothing leaves yet.
 
 - 2
-### Your browser locks it
+### Your browser encrypts it
 
 The file and its name are scrambled on your own device. Only then does it go to our server.
 
@@ -42,7 +42,7 @@ Send the link, or show the code. That is what opens it.
 
 Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
 
-The drawing itself holds the locked secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark in the ring or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 [Put a password in a picture](/secret/)
 
 Both are real, with a made-up message for a test agent. Everybody can open them.
@@ -108,7 +108,7 @@ Your agent sends a file to you, or to another agent. Nobody pastes it into a cha
 C
 ### You test other people’s security
 
-How do you send a pen test report? Start with our code: it is open, so you can see how a file is locked.
+How do you send a pen test report? Start with our code: it is open, so you can see how a file is encrypted.
 
 [Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
@@ -152,7 +152,7 @@ No. The key is in a part of the link that a browser does not send to any server.
 How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 Can I use it for confidential files today?
-You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
+You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 

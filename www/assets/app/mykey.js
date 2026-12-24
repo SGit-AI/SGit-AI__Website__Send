@@ -10,7 +10,7 @@ import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
 import { goTo } from '../for.js'
 
-const LOSE = 'Without a backup, clearing this browser loses the key, and nobody can open what was locked for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.'
+const LOSE = 'Without a backup, clearing this browser loses the key, and nobody can open what was encrypted for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.'
 const AGAIN = 'If this browser ever loses the key, the backup brings it back. We have no copy. Safari can clear it when you do not use a site for 7 days.'
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
@@ -48,13 +48,13 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     function newest(k) {
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = `${job.message}\nSave this picture: it is my open lock. Then choose it on this page:\n${address}`
+        if (message) message.value = `${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address}`
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
-            h('h3', {}, message ? '1. Send them your open lock' : 'Your open lock'),
-            h('p', {}, message ? 'It is this picture. It can only lock, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only lock, so it is not secret.'),
+            h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
+            h('p', {}, message ? 'It is this picture. It can only encrypt, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only encrypt, so it is not secret.'),
             showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
             message && [h('h3', {}, '2. Send this message with it'), message, row(copyAll)],
-            h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only lock too.'),
+            h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
             row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k),
             compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
@@ -63,7 +63,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     }
 
     const remove = k => row(button('danger', 'Delete this key', async () => {
-        const after = 'What was locked for it opens again only if you bring the key back from your backup.'
+        const after = 'What was encrypted for it opens again only if you bring the key back from your backup.'
         if (!confirm(`Delete the key ${k.fingerprint} from this browser?\n\n${after}`)) return
         await myKeys.remove(k.fingerprint)
         await draw()
@@ -88,10 +88,10 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         const title = h('h3', { tabindex: '-1' }, 'Your key is made. Now save a backup')
         const save = button('', 'Save the backup', async () => {
             save.disabled = true
-            status(progress, 'Locking the backup in this browser…')
+            status(progress, 'Encrypting the backup in this browser…')
             try {
                 const sealed = await send.keys.backupKey({ privateKey: making.pair.privateKey, passphrase: making.words })
-                const text = ['A backup of a key for send.sgit.ai. It is locked with words that are not in this file.', '', `Key: ${making.print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
+                const text = ['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${making.print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
                     'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n')
                 saveAs(new TextEncoder().encode(text), `send-key-backup-${making.print.slice(7)}.txt`, 'text/plain')
                 await keep()

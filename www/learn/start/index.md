@@ -2,7 +2,7 @@
 
 > Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 
-*Source: <https://send.sgit.ai/learn/start/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/start/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -38,7 +38,7 @@ The picture says "For one person"? Then it opens with [your key](/keys/), on [th
 
 ## Send a file {#file}
 
-A file goes through a server, locked, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
+A file goes through a server, encrypted, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
 
 1. Open [Send](/send/) and choose your file
 2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key

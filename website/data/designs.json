@@ -32,7 +32,7 @@
      "name": "Workbench",
      "href": "/designs/4/",
      "line": "For somebody technical, who believes what they can see working.",
-     "alt": "Design 4: words on the left, and the same words locked on the right."
+     "alt": "Design 4: words on the left, and the same words encrypted on the right."
     },
     {
      "n": 5,
@@ -55,7 +55,7 @@
      "name": "Psst",
      "href": "/designs/7/",
      "line": "For somebody with a password in their hand, who wants to pass it on now. The words get quieter on the way down.",
-     "alt": "Design 7: the word Psst, very large, made of small marks on pink. It says: Got a password to pass on? Lock it first.",
+     "alt": "Design 7: the word Psst, very large, made of small marks on pink. It says: Got a password to pass on? Encrypt it first.",
      "by": "Claude",
      "new": true
     },
@@ -73,7 +73,7 @@
      "name": "Departures",
      "href": "/designs/9/",
      "line": "For somebody in a hurry, with a file to send now. A railway board: each flap is a mark first, and then it turns into a letter.",
-     "alt": "Design 9: a railway board with split flaps. Some flaps are coloured marks, the others say: send a file, locked before it leaves you.",
+     "alt": "Design 9: a railway board with split flaps. Some flaps are coloured marks, the others say: send a file, encrypted before it leaves you.",
      "by": "Claude",
      "new": true
     },

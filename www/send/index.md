@@ -1,8 +1,8 @@
-# Send a file or a secret, locked in your browser
+# Send a file or a secret, encrypted in your browser
 
-> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.
+> Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. A file gets a link, and a secret becomes a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -70,7 +70,7 @@ Tell it to them another way, on a call or in person. Not in the same chat as the
 
 Your contacts
 
-The picture with their open lock
+The picture with their public key
 
         Drop it here, paste it, or click to choose. It stays in this browser.
 
@@ -84,7 +84,7 @@ You have no contacts yet. There are [agents that you can add now](/contacts/#rea
 
         Ask them for their key
 
-They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
+They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:
 
 Copy this message
 
@@ -94,7 +94,7 @@ Our page opens it for
 
       1 day7 days30 daysno end date
 
-It is checked with the clock of their device only, so it is a help and not a lock.
+It is checked with the clock of their device only, so it is a help and not a guarantee.
 
 The link works
 
@@ -104,7 +104,7 @@ It can be downloaded
 
           as often as they likeoncefive times
 
-        Where the locked file is kept
+        Where the encrypted file is kept
 
  On the Send server, until the link ends
 
@@ -138,7 +138,7 @@ For one file of up to 100 MB. Anyone with the link can fetch the encrypted file,
 
 Encrypted in your browser, before it leaves your device.
 
-**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
+**Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the encrypted secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 
 **Prefer drawings?** [Send, as storyboards](/storyboards/): eight boards drawn in your browser, four for everyone and four for the engineer, from [Send a file. Keep the key.](/storyboards/send-a-file/) to [What can go wrong](/storyboards/what-can-go-wrong/).
 
@@ -150,16 +150,16 @@ The name goes inside an envelope in front of the filethis browsernothing
 
 The whole thing is encrypted with AES-256-GCM under a fresh keythis browsernothing
 
-For a passphrase or for one person, that key is locked toothis browsernothing
+For a passphrase or for one person, that key is encrypted toothis browsernothing
 
 The ciphertext is uploaded as one transfer, or committed into a vaultthe server you choseciphertext, its size, a hashed sender IP, a content type hint you choose
 
 Or it is saved in your own Google DriveGooglenothing: it does not pass through us
 
-The link is built with the key, open or locked, after the `#`this browsernothing: browsers never send the fragment
+The link is built with the key, open or encrypted, after the `#`this browsernothing: browsers never send the fragment
 
 The link is drawn as a QR codethis browsernothing
 
-A secret is locked in the same way, and the locked bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. A picture that is not locked can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
+A secret is encrypted in the same way, and the encrypted bytes are in the picture. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. A picture that is not encrypted can be read by whoever has it, the chat too. We make no link with a secret in it, because a link stays in the history of a browser.
 
-[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that locks it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.
+[Who can open it](/learn/#who) · [How it works](/learn/) · [What the server sees](/learn/security/) · [Vaults and keys](/learn/vaults-and-keys/) · the code that encrypts it is [api.send.sgit.ai v0.1.3](https://api.send.sgit.ai/v0.1.3/README.md), pinned.

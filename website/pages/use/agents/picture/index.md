@@ -32,7 +32,7 @@ The names below, such as `#secret`, are the ids on the page. We keep them: a tes
 6. Check it: open the file in a new browser, as below, and compare. Print only "same" or "not the same".
 7. Send the picture by one road, and the words by the other. Write them nowhere else. You cannot call? Ask the person you work for to say the words.
 
-You cannot take a picture back. After 7 days our page does not open it any more. This is a help, not a lock.
+You cannot take a picture back. After 7 days our page does not open it any more. This is a help, not a guarantee.
 
 ## Open
 

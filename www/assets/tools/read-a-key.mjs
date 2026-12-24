@@ -34,7 +34,7 @@ async function take(box, work) {
     box.key = key && { ...key, half: isHalf }
     const { short, long } = key ? await prints(key.der) : {}
     if (mine !== box.round) return
-    draw(box, isHalf && h('p', { class: 't-msg' }, h('strong', {}, 'That is a PRIVATE key. '), 'We took it out, and kept nothing of it. It belongs to one person, and nobody else may have it. ', key ? 'Below is its public half, which is not secret.' : 'We cannot show its public half: it is locked, damaged, or of a kind that this page does not read.'),
+    draw(box, isHalf && h('p', { class: 't-msg' }, h('strong', {}, 'That is a PRIVATE key. '), 'We took it out, and kept nothing of it. It belongs to one person, and nobody else may have it. ', key ? 'Below is its public half, which is not secret.' : 'We cannot show its public half: it is encrypted, damaged, or of a kind that this page does not read.'),
         key && h('dl', {}, line('Kind', `${isHalf ? 'Public half of a private key' : 'Public key'}, ${key.kind}`), line('Size', key.size), line('Fingerprint', short, true), line('Longer, to compare on a call', long, true), line('As SSH writes it', key.ssh, true)))
 }
 const takePrivate = (box, given) => { box.took = true; field(box).value = ''; $(`${box.id}-file`).value = ''; return take(box, async () => ({ half: await publicHalf(given) })) }
@@ -54,7 +54,7 @@ async function fromPicture(file) {
     try { picture = await loadPicture(file) } catch { fail('This picture could not be read. Take a screenshot of it, and choose that.') }
     try {
         const bytes = await readPicture(picture).catch(() => null)
-        if (bytes) { const { kind, text } = whatIs(bytes); return kind === 'access-key' ? fail('This is an access key for sending files, and it is locked. Settings opens it.') : kind === 'secret' ? fail('There is a secret in this picture, and not a key. The page Share a secret opens it.') : text }
+        if (bytes) { const { kind, text } = whatIs(bytes); return kind === 'access-key' ? fail('This is an access key for sending files, and it is encrypted. Settings opens it.') : kind === 'secret' ? fail('There is a secret in this picture, and not a key. The page Share a secret opens it.') : text }
         await allHere().catch(() => fail('A part of this page did not arrive, so we could not read this picture. Load the page again.'))
         for (const size of [1600, 1000]) { const image = picture.pixels(size), got = self.jsQR(image.data, image.width, image.height); if (got?.data) return got.data }      // jsQR comes with kinds/qr.mjs
         return fail('There is no key in this picture that we can read. Is it small or cut off? Then ask for the key as text.')

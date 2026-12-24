@@ -39,7 +39,7 @@ before(start, { timeout: WAIT }); after(end)
 describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }, () => {
     for (const off of [false, true]) test(`send a password, ${off ? 'without' : 'with'} the passphrase: a picture is made on the page, opens on /secret/ and here, and nothing is sent or kept`, async () => {
         const a = await visitor(), { page } = a, b = await visitor(); await go(page, at('send-a-password')); await on(page, 'make')
-        assert.equal(await page.title(), 'Send a password to somebody, send.sgit.ai'); assert.equal(await page.innerText('#secret-label'), 'The password'); assert.ok(await page.isChecked('#lock'))
+        assert.equal(await page.title(), 'Send a password securely, to a client or anybody else, send.sgit.ai'); assert.equal(await page.innerText('#secret-label'), 'The password'); assert.ok(await page.isChecked('#lock'))
         for (const decided of ['#template-box', '#days-box', '#art-picker', '.kind']) assert.ok(await page.isHidden(decided), decided + ' is decided')
         await page.fill('#secret', PASSWORD); const words = await page.inputValue('#words'); assert.equal(words.split(' ').length, 6); if (off) await page.uncheck('#lock')
         await ready(page); assert.ok((await page.inputValue('#message')).startsWith(cases[0].page.chat.message.split('\n')[0]), 'the page shows the message that the product writes')
@@ -68,7 +68,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
     test('for one person: their key pasted, as a picture, as a link and from the contacts; the picture and the text open with it, and a wrong key says so', async () => {
         const v = await visitor(), { page } = v; await go(page, at('for-one-person')); await page.waitForSelector('#who-person:not(.hidden)', { timeout: WAIT })
         for (const decided of ['#what-box', '#a-file', '#who-box .tiles', '#who-box legend', '#where-box']) assert.ok(await page.isHidden(decided), decided + ' is decided')
-        await page.click('#go'); await says(page, '#secret-says', /Type or paste your secret first/); await page.fill('#secret-text', PASSWORD); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their open lock first/)
+        await page.click('#go'); await says(page, '#secret-says', /Type or paste your secret first/); await page.fill('#secret-text', PASSWORD); await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/)
         await page.fill('#their-key', crumb.publicKey.slice(0, -9)); await says(page, '#their-key-says', /damaged|incomplete|not/); await page.fill('#their-key', crumb.privateKey); await says(page, '#their-key-says', /That was a private key/); assert.equal(await page.inputValue('#their-key'), '')
         await page.setInputFiles('#their-picture', picture(await agentFile('crumb/public-key.png'))); await says(page, '#their-key-says', new RegExp(crumb.fingerprint))
         await page.fill('#keep-name', 'Mira'); await page.click('#keep-button'); await says(page, '#their-key-says', /of Mira/)
@@ -77,7 +77,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         await page.click('#again'); assert.equal(await page.evaluate(() => document.activeElement.id), 'secret-text'); await go(page, at('for-one-person')); await page.waitForSelector('#contact-row:not(.hidden)', { timeout: WAIT }); await page.selectOption('#contact', { label: 'Mira' }); await page.fill('#secret-text', 'the second'); assert.equal(await opened(await result(page)), 'the second')
         await go(page, at('for-one-person') + '#' + crumb.publicKey); await says(page, '#their-key-says', /of Mira/); assert.match(await page.inputValue('#ask-text'), /Please open .*\/keys\/ and make your key there/); await quiet(v, PASSWORD, crumb.privateKey.slice(8, 200))
     })
-    test('between agents: a person locks something for Crumb and sees it opened, and the warning is there before', async () => {
+    test('between agents: a person encrypts something for Crumb and sees it opened, and the warning is there before', async () => {
         const v = await visitor(), { page } = v; await go(page, at('between-agents')); await says(page, '#their-key-says', /Everybody can read this\. Made-up content only/); assert.equal(await page.locator('#open-as').count(), 0); assert.match(await page.inputValue('#secret-text'), /made-up/)
         for (const decided of ['#their-key', '#contact-row', '#no-contacts', '#their-picture-button', '#keep-them']) assert.ok(await page.isHidden(decided), decided + ' is decided')
         await page.fill('#secret-text', 'tulip-ladder-42 <b>x</b>'); await result(page); await page.click('#open-as'); await says(page, '#agent-text', /tulip-ladder-42 <b>x<\/b>/); await says(page, '#others-side', /cannot read it/); await quiet(v, 'tulip-ladder-42')

@@ -21,21 +21,21 @@ description: Who can open what you send, what the server can see, what it cannot
 | When it was uploaded, and how many times it was downloaded | The file name: it is inside the ciphertext |
 | A hash of the sender's IP, salted daily | The decryption key: it is in the link's fragment |
 | The `content_type_hint` the sender chose | The vault key or the passphrase; it stores a hash of the write key and compares |
-| Your access key, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is locked |
+| Your access key, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is encrypted |
 
 The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
 
-## Who keeps the locked data {#who-keeps}
+## Who keeps the encrypted data {#who-keeps}
 
-There is no unlocked copy on any server. A locked one is kept by whoever carries it:
+There is no unencrypted copy on any server. An encrypted one is kept by whoever carries it:
 
-- **A secret or an access key as a picture:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.
-- **A file on the Send page:** SG/Send keeps the locked file until it ends, and cannot read it.
-- **A file through your own Google Drive:** your Google Drive keeps the locked file until you remove it, and Google cannot read it.
+- **A secret or an access key as a picture:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.
+- **A file on the Send page:** SG/Send keeps the encrypted file until it ends, and cannot read it.
+- **A file through your own Google Drive:** your Google Drive keeps the encrypted file until you remove it, and Google cannot read it.
 
 ## This site
 
-This site is static files on GitHub Pages: it has no way to receive a request body. The code that locks and unlocks, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/) stores nothing at all.
+This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/) stores nothing at all.
 
 ## A file in your own Google Drive {#google-drive}
 
@@ -44,15 +44,15 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 | Who | Gets |
 |---|---|
 | We | Nothing: no file, no name, no key, no sign-in. Your browser talks to Google itself |
-| Google | The locked file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
+| Google | The encrypted file, its size and the date, in your Drive under a name that says nothing about it. It also sees who fetches it: their internet address and the time |
 | Send, in your browser | One permission, to the files that Send made. With it, Send cannot see the rest of your Drive. It asks Google for your name, email address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes |
-| Anyone with the link | The locked file. Only the key opens it |
+| Anyone with the link | The encrypted file. Only the key opens it |
 
 The sign-in is kept in the memory of the page, never in storage, and it ends within the hour. Signing out ends it at once. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 
 ## Two secrets that must not be confused
 
-The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as [a picture](/keys/access-card/), locked. Whoever has the picture and the words can send with the key, and the end date of the picture does not end the key. A page takes a key from a picture only for the server that you use already, and only after you say yes. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values.{{free: The free access key of [Send](/send/) is ours. It is in the code of the page, so everybody can have it. It lets somebody send one small file, and it opens nothing.||}} Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
+The **access key** says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as [a picture](/keys/access-card/), encrypted. Whoever has the picture and the words can send with the key, and the end date of the picture does not end the key. A page takes a key from a picture only for the server that you use already, and only after you say yes. The **decryption key** says who may read. It goes in the link after `#` or by a second channel, and never reaches any server. They are unrelated values.{{free: The free access key of [Send](/send/) is ours. It is in the code of the page, so everybody can have it. It lets somebody send one small file, and it opens nothing.||}} Confusing them does not throw an error, which is why it is the first thing on [the quick start](https://api.send.sgit.ai/start/).
 
 ## A passphrase, and one person's key
 
@@ -61,14 +61,14 @@ The **access key** says who may upload. It goes in a request header to the serve
 | What | Where it is | Who could open it all the same |
 |---|---|---|
 | The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
-| The private half of a person's key | in their browser's storage, in a form that no page can copy out, and in their backup, locked with eight words | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs, but not take it away |
-| The public half | in the picture with the open lock | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
+| The private half of a person's key | in their browser's storage, in a form that no page can copy out, and in their backup, encrypted with eight words | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs, but not take it away |
+| The public half | in the picture with the public key | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 **To compare the fingerprint:** call the person on a number that you know. Compare the whole fingerprint together. If it differs, stop.
 
 The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link or a picture for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
 
-Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is locked for them is not secret at all.
+Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is encrypted for them is not secret at all.
 
 ## What a friendly token costs
 

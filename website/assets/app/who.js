@@ -5,7 +5,7 @@ import { recipientFrom } from './lock.js'
 import { inPicture, isPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
-const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the open lock that the page shows you. With it I can send you something that only you can open.`
+const ASK = page => `Please open ${page} and make your key there. Then send me the picture with the public key that the page shows you. With it I can send you something that only you can open.`
 const EASY = 'This is too easy to guess. Somebody who gets what you send can let a program try millions. Use the words that we make.'
 
 /** The longer text that two people compare. compare is a part of who.js's recipient: { publicKey, fingerprint, label, compare }. */
@@ -72,7 +72,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         people = await allContacts().catch(() => [])
         pick.replaceChildren(h('option', { value: '' }, 'Choose somebody'), ...people.map(c => h('option', { value: c.fingerprint }, lookAlikes(people, c).length ? `${c.name} (${c.fingerprint})` : c.name)))
         $('#contact-row').classList.toggle('hidden', !people.length); $('#no-contacts').classList.toggle('hidden', !!people.length)
-        $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their open lock' : 'The picture with their open lock'
+        $('#their-lock-label').textContent = people.length ? 'Or somebody else: the picture with their public key' : 'The picture with their public key'
     }
     async function choosePerson(fingerprint) {
         nobody(); box.value = ''; say(box, said, '')
@@ -94,7 +94,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     })
     function lookAt([file, ...more]) {
         picture.value = ''
-        if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their open lock, or paste their key as text.') }
+        if (more.length || !isPicture(file)) { nobody(); box.value = ''; return say(box, said, 'error', more.length ? 'That was more than one file. Choose one picture.' : 'That is not a picture. Choose the picture with their public key, or paste their key as text.') }
         nobody(); box.value = ''; say(box, said, '', 'Looking at the picture, in this browser…')
         const mine = latest
         waiting = inPicture(file).then(found => {
@@ -133,7 +133,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         } catch (e) {
             if (mine !== latest) return
             if (e.code === 'EPRIVATE') { box.value = ''; refused = true }                   // it does not belong here, and we do not keep it
-            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their open lock.' : e.code ? e.message : 'We could not read this key.')
+            say(box, said, 'error', e.code === 'EPRIVATE' ? 'That was a private key. We took it out of the box and kept nothing. A private key is only for its owner. Ask for the picture with their public key.' : e.code ? e.message : 'We could not read this key.')
         }
     }
     box.addEventListener('input', () => { waiting = take() })
@@ -159,7 +159,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
                 return { opens: 'passphrase', passphrase: phrase, made: ours }
             }
             await waiting
-            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their open lock first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
+            if (!recipient) { if (!said.textContent) say(box, said, 'error', 'Give this page the picture with their public key first, or their key as text. If you do not have it, ask them for it.'); stop(box) }
             return { opens: 'person', to: recipient }
         },
         /** Somebody's public key came with the person: as a note from another page, or in an old link. Gives the recipient, or null when it is damaged. */

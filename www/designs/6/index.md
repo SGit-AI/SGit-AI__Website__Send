@@ -1,8 +1,8 @@
 # Design 6, The whale
 
-> You dive along the body of one long whale, made of small marks. Your browser locks a password or a file before it leaves you. One of the designs for the home page of send.sgit.ai.
+> You dive along the body of one long whale, made of small marks. Your browser encrypts a password or a file before it leaves you. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 # Send it deep.
 
-Your browser locks a password or a file before it leaves you. On the way, nobody can read it without the key.
+Your browser encrypts a password or a file before it leaves you. On the way, nobody can read it without the key.
 
 [Share a secret](/secret/share/)[Send a file](/send/)
 
@@ -26,9 +26,9 @@ Drop it on the page, or pick it from your phone. Nothing leaves yet.
 
 - 2
 
-### Your browser locks it
+### Your browser encrypts it
 
-The file and its name are scrambled on your own device. Only then does it go. SG/Send keeps it, or your Google Drive, and it is locked.
+The file and its name are scrambled on your own device. Only then does it go. SG/Send keeps it, or your Google Drive, and it is encrypted.
 
 - 3
 
@@ -40,7 +40,7 @@ Send the link, or show the code to scan. That is what opens it.
 
 Type a password, and get a picture. Send it in any chat, and say the passphrase another way.
 
-The drawing itself holds the locked secret: each small mark is a piece of it. We get nothing. The chat or e-mail service that carries it keeps it locked, and cannot read it.
+The drawing itself holds the encrypted secret: each small mark is a piece of it. We get nothing. The chat or e-mail service that carries it keeps it encrypted, and cannot read it.
 
 Saturn
 
@@ -78,7 +78,7 @@ The code is open. Run the server yourself, and point this site at it.
 
 ## We cannot read it. Here is what that looks like
 
-The same made-up letter, before and after your browser locks it.
+The same made-up letter, before and after your browser encrypts it.
 
 ### What you and your friend see
 
@@ -123,7 +123,7 @@ Your agent sends a file to you, or to another agent. Nobody pastes it into a cha
 
 - ### You test other people's security
 
-How do you send a pen test report? Start with our code: it is open, so you can see how a file is locked.
+How do you send a pen test report? Start with our code: it is open, so you can see how a file is encrypted.
 [Check our code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 - ### You run IT for other companies
@@ -157,7 +157,7 @@ How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 
 Can I use it for confidential files today?
-You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
+You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.

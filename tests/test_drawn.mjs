@@ -22,7 +22,7 @@ async function lab() {
     const v = await visitor(); await go(v.page, '/404.html')
     await v.page.evaluate(async () => {
         const [E, { ALL }, { drawMessage }, { toPng }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/index', 'message-card', 'drawn/png', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
-        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Locked for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
+        const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Encrypted for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
         window.lab = {
             E, ALL, drawMessage, toPng, canvas, random: n => Uint8Array.from({ length: n }, () => Math.random() * 256), same: (a, b) => !!a?.length && a.length === b.length && b.every((v, i) => v === a[i]),
@@ -36,7 +36,7 @@ async function lab() {
     return v
 }
 
-describe('every drawing holds the locked data, and a chat may squeeze it', { concurrency: 2, skip: skip('chat') }, () => {
+describe('every drawing holds the encrypted data, and a chat may squeeze it', { concurrency: 2, skip: skip('chat') }, () => {
     test('the plan of each drawing: room for the longest message, away from the corner marks, inside the picture, words and three sets of colours', () => {
         assert.deepEqual([DRAWINGS[0].id, KEY_DRAWING.id, ACCESS_DRAWING.id, new Set(ALL.map(d => d.id)).size], ['saturn', 'lock', 'access', ALL.length])
         for (const d of ALL) {

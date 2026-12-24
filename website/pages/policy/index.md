@@ -19,7 +19,7 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 ## How a change goes live
 
 1. **An agent makes it** on a branch of its own. It cannot put it live.
-2. **Another agent reads it** when it touches locking, keys, counting, or what a page may reach, and says if it should wait.
+2. **Another agent reads it** when it touches encryption, keys, counting, or what a page may reach, and says if it should wait.
 3. **The checks run**, in a real browser. If one fails, nothing is published.
 4. **Dinis Cruz says yes** to that release, in his own words.
 5. **The release is one signed commit**, with the name of the agent. [Every version is listed](/versions/).

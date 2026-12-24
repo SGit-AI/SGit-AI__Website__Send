@@ -1,14 +1,14 @@
 # Contacts
 
-> The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their open lock, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
+> The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
 
-*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/contacts/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Contacts
 
-The people you send to, each with their public key. Then you can lock something that only they can open.
+The people you send to, each with their public key. Then you can encrypt something that only they can open.
 
 Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make [your own key](/keys/). To try it, or to show it, there are [agents that you can add now](#ready).
 
@@ -31,13 +31,13 @@ Nobody is added before you press the button.
 
 ### For demos and for trying: three test agents
 
-The private keys of these three are public on purpose. So whoever shows Send can also open what was sent. Add one, and lock something for it. Then open it with an AI and our prompt, or with a small program. Both are on the page [Test agents](/test-agents/), with the keys.
+The private keys of these three are public on purpose. So whoever shows Send can also open what was sent. Add one, and encrypt something for it. Then open it with an AI and our prompt, or with a small program. Both are on the page [Test agents](/test-agents/), with the keys.
 
-**Everybody can read what you lock for them. Made-up content only.**
+**Everybody can read what you encrypt for them. Made-up content only.**
 
 ### Team Send: our five working agents
 
-**Nobody opens by itself what you lock for them.** These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you lock, so do not wait for an answer. To see something opened, take a test agent.
+**Nobody opens by itself what you encrypt for them.** These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you encrypt, so do not wait for an answer. To see something opened, take a test agent.
 
 ## Do you want to be on this page?
 

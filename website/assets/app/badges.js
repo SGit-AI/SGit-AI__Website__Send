@@ -4,15 +4,15 @@
  * There is no badge for "sent to a test agent and opened its answer". A message does not say who made it, the private keys of the test
  * agents are public, and the page that opens a secret promises to keep nothing. So no page can honestly know it. */
 export const BADGES = [
-    { id: 'first-secret', name: 'First secret', did: 'You locked a secret.', how: 'Lock a secret on', at: ['/send/', 'Send'],
+    { id: 'first-secret', name: 'First secret', did: 'You encrypted a secret.', how: 'Encrypt a secret on', at: ['/send/', 'Send'],
         lines: ['M14 18h20v14H14z', 'M14 18l10 8 10-8'] },
     { id: 'opened-one', name: 'Opened one', did: 'You opened a file that somebody sent you.', how: 'Open a file that somebody sent you, on', at: ['/open/', 'Open'],
         lines: ['M14 22l10-8 10 8v12H14z', 'M14 22l10 7 10-7'] },
-    { id: 'five-secrets', name: 'Five secrets', did: 'You locked five secrets, and not all in one minute.', how: 'Lock five secrets, not all in one minute, on', at: ['/send/', 'Send'],
+    { id: 'five-secrets', name: 'Five secrets', did: 'You encrypted five secrets, and not all in one minute.', how: 'Encrypt five secrets, not all in one minute, on', at: ['/send/', 'Send'],
         dots: [[17, 17], [31, 17], [24, 24], [17, 31], [31, 31]] },
     { id: 'key-holder', name: 'Key holder', did: 'You have your own key, and a backup of it.', how: 'Make your key and save the backup. Bringing it back from a backup counts too. It is under', at: ['#yours', 'Your key'],
         lines: ['M13 24a5 5 0 1 0 10 0a5 5 0 1 0-10 0', 'M23 24h12v5', 'M30 24v4'] },
-    { id: 'for-one-person', name: 'For one person', did: 'You locked something for the key of somebody else.', how: 'Choose "One person, with their key" on', at: ['/send/', 'Send'],
+    { id: 'for-one-person', name: 'For one person', did: 'You encrypted something for the key of somebody else.', how: 'Choose "One person, with their key" on', at: ['/send/', 'Send'],
         lines: ['M20 17.5a4 4 0 1 0 8 0a4 4 0 1 0-8 0', 'M15 34c0-6 4-9 9-9s9 3 9 9z'] },
     { id: 'contact', name: 'Contact', did: 'You compared a key with somebody.', how: 'Compare the key of a contact with them, on a call or in person, and say so in', at: ['/contacts/', 'your contacts'],
         lines: ['M13 19a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M28 19a3.5 3.5 0 1 0 7 0a3.5 3.5 0 1 0-7 0', 'M11 33c0-5 2-7 5.5-7s5.5 2 5.5 7', 'M26 33c0-5 2-7 5.5-7s5.5 2 5.5 7'] },

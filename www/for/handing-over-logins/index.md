@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,11 +24,11 @@ You built a site for a client. Now they need the login.
 
 - ### 1Type the login
 
-It is locked in your browser. Nothing is sent to us.
+It is encrypted in your browser. Nothing is sent to us.
 
 - ### 2Get a picture
 
-The locked login is in the drawing: the coloured marks in the ring of Saturn are the login.
+The encrypted login is in the drawing: the coloured marks in the ring of Saturn are the login.
 
 - ### 3Send one, say the other
 
@@ -65,7 +65,7 @@ Monday, 21 December
 Nothing stands here that is not on [the list of what exists](/about/reality/).
 
 - **A secret inside a picture**
-Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
+Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 [See it: A secret inside a picture](/secret/)
 
 - **Words that open it**
@@ -73,7 +73,7 @@ The page suggests a passphrase. You say it on a call, and never in the same chat
 [See it: Words that open it](/secret/)
 
 - **An end date for a picture**
-After 1, 7 or 30 days our page refuses to open it. This is a help and not a lock, so change the password too.
+After 1, 7 or 30 days our page refuses to open it. This is a help and not a guarantee, so change the password too.
 [See it: An end date for a picture](/secret/)
 
 - **Nobody has to join**

@@ -22,7 +22,7 @@ export async function takeAccess({ send, box, sealed, current = () => true, kept
     let label
     try { label = send.secret.inspect(sealed) } catch { return stop('This picture was changed on the way, or a newer version of our page made it. Load this page again, and try once more. If that does not help: ', FRESH) }
     if (label.ended) return stop(`This picture ended on ${when(label.endsAt)}, and our pages do not open it any more. That says nothing about the access key in it: it can still work. `, FRESH)
-    if (label.opens === 'open') return stop('It is not locked, so everybody who saw this picture has the key. Our pages make no such pictures. ', FRESH)
+    if (label.opens === 'open') return stop('It is not encrypted, so everybody who saw this picture has the key. Our pages make no such pictures. ', FRESH)
 
     const place = h('div', { id: 'unlock' })
     show('This is an access key for sending files', h('p', {}, 'With it, this browser can send files. Not sure who it is from? Call the person you think sent it, before you open it.'), place)
@@ -52,7 +52,7 @@ export async function takeAccess({ send, box, sealed, current = () => true, kept
             other ? h('p', {}, 'The one that you have ends in ', letters(other), '. The new one ends in ', letters(key), '. Both are for ', host(server), ', and a browser uses one key for each server. Which one do you want?')
                 : h('p', {}, 'It is an access key for sending files. It is for the server ', host(server), ', and it ends in ', letters(key), '.'),
             h('ul', {},
-                h('li', {}, 'Whoever gave it to you can see how much was sent with it, and can end it at any time. What you send stays locked for them.'),
+                h('li', {}, 'Whoever gave it to you can see how much was sent with it, and can end it at any time. What you send stays encrypted for them.'),
                 h('li', {}, 'The name and the line on the picture are the maker\'s own words. We did not check them.'),
                 other && h('li', {}, '“Use the new one” takes your own key out of this browser. ', h('a', { href: '/keys/', target: '_blank', rel: 'noopener' }, 'Keep a copy first'), '.')),
             h('p', {}, 'Keep it only if you know who gave it to you.'), row(yes, no), says)

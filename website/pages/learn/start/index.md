@@ -35,7 +35,7 @@ The picture says "For one person"? Then it opens with [your key](/keys/), on [th
 
 ## Send a file {#file}
 
-A file goes through a server, locked, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
+A file goes through a server, encrypted, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
 
 1. Open [Send](/send/) and choose your file
 2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key

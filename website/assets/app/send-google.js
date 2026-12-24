@@ -67,14 +67,14 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
         if (!google.isSignedIn()) { draw(); button.focus(); throw new Error('Sign in with Google first.') }
         stopper = new AbortController(); draw()
         try {
-            status(el.prog, 'Locking the file in this browser…')
+            status(el.prog, 'Encrypting the file in this browser…')
             const locked = await lockFile(send, file, how)
-            const { fileId, name } = await google.put(locked.payload, { signal: stopper.signal, onProgress: (n, all, lost) => status(el.prog, lost ? 'The connection was lost. Carrying on from where it stopped…' : `Saving the locked file in your Drive: ${Math.floor(100 * n / all)}%`) })
+            const { fileId, name } = await google.put(locked.payload, { signal: stopper.signal, onProgress: (n, all, lost) => status(el.prog, lost ? 'The connection was lost. Carrying on from where it stopped…' : `Saving the encrypted file in your Drive: ${Math.floor(100 * n / all)}%`) })
             stopper = null; draw()
-            status(el.prog, 'Letting anyone with the link fetch the locked file…')
+            status(el.prog, 'Letting anyone with the link fetch the encrypted file…')
             try { await google.share(fileId) } catch (e) {
                 const { binned } = await google.remove(fileId).catch(() => ({}))
-                throw new Error(`${e.message} ${binned ? 'We put the locked file in the bin of your Drive.' : `The locked file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)
+                throw new Error(`${e.message} ${binned ? 'We put the encrypted file in the bin of your Drive.' : `The encrypted file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)
             }
             done({ file, name, fileId, key: locked.keyPart, how, hand, size: locked.payload.length })
         } finally { stopper = null; draw() }
@@ -90,7 +90,7 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
         showResult({ link, how, keyLine: apart ? key : '', title: `${file.name} is ready to hand over`, note: 'It works until you take it back. This way has no end date and no limit on downloads.' })
         const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
         $('#again').parentElement.before(h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'),      // behind one line, after the QR code (issue 385)
-            h('p', {}, 'This stops the sharing and puts the locked file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
+            h('p', {}, 'This stops the sharing and puts the encrypted file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
             h('p', {}, back), tells,
             h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. The link and the key are kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.')))
         back.addEventListener('click', async () => {
@@ -103,7 +103,7 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
                 cfg.ring.update(entry.id, { label: `${file.name} (taken back)`, revoked: new Date().toISOString(), link: null })
                 el.result.replaceChildren(
                     h('h2', {}, 'Taken back'),
-                    h('p', {}, `The link to ${file.name} does not open any more. ${gone ? 'The locked file was not in your Drive any more.' : binned ? 'The locked file is in the bin of your Google Drive.' : `We could not put the locked file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
+                    h('p', {}, `The link to ${file.name} does not open any more. ${gone ? 'The encrypted file was not in your Drive any more.' : binned ? 'The encrypted file is in the bin of your Google Drive.' : `We could not put the encrypted file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
                     h('p', { class: 'muted' }, 'Google can take a moment to stop everywhere.'))
                 status(el.prog, ''); el.go.disabled = false; document.getElementById('send-form').classList.remove('hidden'); draw()      // the form comes back under it (#385)
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }

@@ -18,6 +18,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **A secret is never in a link** (issue 299). `/send/` and `/secret/` make a picture, and the same as a block of text (`s.…`) with no address in front of it. `paper.js`
   draws and hands out the picture of `/send/`, `secret/message-card.mjs` has the words of the card, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
   and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.
+- **We say "encrypted", and not "locked"** (issue 386). `python3 tools/words.py` finds an old word in what people read, and the gate runs it. `--fix` changes what its rules know. Names in the code stay.
 - **Contacts** are the public keys of other people, in this browser only: `people.js` has the rules, `keystore.js` the place, and `contacts.js` the page.
   Who the page offers is [`website/data/people.json`](website/data/people.json): people and agents, by team, each on their own request. `python3 tools/people.py` reads every key again
   from the public repository of its owner. **Run it before each release**: it stops when a key changed or ended. A file of somebody else is only a list to choose from (`teamIn`).

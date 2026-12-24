@@ -22,7 +22,7 @@ export function cardWords({ opens = 'person', print = '', name = '', title, unti
         who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.',
         alarm: !!name || opens === 'open',
         how: `Open this picture at send.sgit.ai/${place(opens)}/`,
-        note: person ? `Locked for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
+        note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
         until: `${until.replace(/\.$/, '')}. Beta.`,
     }
 }

@@ -2,7 +2,7 @@
 
 > The home page of send.sgit.ai as a printed leaflet. You seal the envelope in your browser, we carry it, and we cannot read it. One of the designs that you can choose from.
 
-*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/3/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,7 +15,7 @@ The post office that cannot read your post
 We carry it.
 *We cannot read it.*
 
-Your browser locks a file or a secret before it leaves you. What we store is something that we cannot read.
+Your browser encrypts a file or a secret before it leaves you. What we store is something that we cannot read.
 
 [Share a secret](/secret/share/)[I got something](/open/)
 
@@ -33,7 +33,7 @@ Choose a picture
 
 ### 1 Secrets
 
-Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the locked secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it.
+Type a password, and get a picture. Send the picture in any chat, and tell the passphrase another way. The drawing itself holds the encrypted secret. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
 [Share a secret](/secret/share/) Free, with no access key.
 
@@ -92,11 +92,11 @@ The same letter to Maren, as our server gets it.
 - The key that opens it.
 - Who you sent the link to. The address stays empty.
 
-A secret does not even pass through here. It is locked inside its picture, and you send the picture yourself.
+A secret does not even pass through here. It is encrypted inside its picture, and you send the picture yourself.
 
 ### 4 Your friend opens it
 
-They open the link, or scan the code. Their own browser unlocks the envelope, and there is your letter.
+They open the link, or scan the code. Their own browser opens the envelope, and there is your letter.
 
 They pay nothing, and they need no account. Anybody who has the whole link can open it, so give it to the right person.
 
@@ -143,7 +143,7 @@ Yes. It can send a file to you, or to another agent, and nobody pastes it into a
 - [Send a file](/send/)with an access key
 - [Open what you got](/open/)free, with no account
 - [How it works](/learn/)the longer explanation
-- [Security](/learn/security/)what is locked, and how
+- [Security](/learn/security/)what is encrypted, and how
 - [Prices](/use/pricing/)and how to get an access key
 - [Agents](/use/agents/)for software that sends
 - [Code](https://github.com/SGit-AI/SGit-AI__Website__Send)open, on GitHub

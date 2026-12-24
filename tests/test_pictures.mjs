@@ -89,7 +89,7 @@ async function opened(page, opens, words, want = TEXT) {
 
 describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, () => {
     // One at a time: the browsers of this test share one clipboard.
-    for (const opens of ALL) test(`/send/, ${opens}: a picture, a plain address, a message and the locked text, and whatever is pressed there is no link`, async () => {
+    for (const opens of ALL) test(`/send/, ${opens}: a picture, a plain address, a message and the encrypted text, and whatever is pressed there is no link`, async () => {
         const v = await visitor(), { page } = v; await toSend(page); const words = await fill(page, opens); assert.equal(await page.innerText('#go'), 'Copy the picture'); assert.doesNotMatch(await page.innerText('#who-box .tiles'), /link/)      // fewer words, and who can open it is under "More choices" (#385)
         const text = await lockedText(page); assert.match(text, /^s\.[\w-]+$/); assert.equal(await page.inputValue('#secret-text'), ''); assert.ok(await page.isVisible('#secret-picture')); assert.ok(await page.isHidden('#locked-text'), 'behind a press')
         assert.equal(await page.innerText('#opens-at'), where(opens)); const message = await page.inputValue('#message'); assert.ok(message.includes(where(opens) + '\n')); assert.ok(!message.includes('#'))
@@ -126,9 +126,9 @@ describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, (
         const phone = await visitor({ hasTouch: true, isMobile: true, viewport: { width: 390, height: 844 } }), p = phone.page; await phone.context.addInitScript(() => { navigator.canShare = () => true; navigator.share = async x => { window.shared = { files: x.files.map(f => f.type), rest: Object.keys(x).filter(k => k !== 'files') } } })
         await toSend(p); await fill(p, 'open'); await lockedText(p); await p.click('#share-picture'); await says(p, '#picture-says', /Picture shared/); assert.deepEqual(await p.evaluate(() => window.shared), { files: ['image/png'], rest: [] }); assert.doesNotMatch(await p.innerText('#result-main'), /drag the picture/)
     })
-    test('a browser that changes pictures gives no picture and still no link: the locked text, which opens', async () => {
+    test('a browser that changes pictures gives no picture and still no link: the encrypted text, which opens', async () => {
         const v = await visitor(), { page } = v; await v.context.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.getImageData; CanvasRenderingContext2D.prototype.getImageData = function (...a) { const got = f.apply(this, a); got.data.fill(90, got.data.length >> 2, got.data.length >> 1); return got } })
-        await toSend(page); await fill(page, 'open'); await page.click('#go'); await says(page, '#no-picture', /changes pictures/); assert.ok(await page.isVisible('#locked-text')); assert.equal(await page.locator('#secret-picture, #save-picture').count(), 0); const text = await page.inputValue('#locked-text'); await noLink(page, text, 'no picture'); assert.match(await page.inputValue('#message'), /locked text/)
+        await toSend(page); await fill(page, 'open'); await page.click('#go'); await says(page, '#no-picture', /changes pictures/); assert.ok(await page.isVisible('#locked-text')); assert.equal(await page.locator('#secret-picture, #save-picture').count(), 0); const text = await page.inputValue('#locked-text'); await noLink(page, text, 'no picture'); assert.match(await page.inputValue('#message'), /encrypted text/)
         const o = await visitor(); await openText(o.page, text); await opened(o.page, 'open')
     })
 })
@@ -146,7 +146,7 @@ describe('it opens, however it is given', { concurrency: 3, skip: skip('ways') }
         else for (const way of ['choose', 'drop', 'paste']) { await go(page, '/secret/'); await on(page, 'open'); if (way === 'choose') await page.setInputFiles('#file', small); else await give(page, way, small, 'footer'); await readStrict(page, words, long) }
         await quiet(v, 'A longer one', words)
     })
-    test('the locked text: pasted anywhere, in the box, over several lines and with words around it; a piece of it says so', async () => {
+    test('the encrypted text: pasted anywhere, in the box, over several lines and with words around it; a piece of it says so', async () => {
         const v = await owner(), { page } = v
         for (const opens of ALL) {
             const text = await sealed(opens), words = opens === 'passphrase' && WORDS, wrapped = `Hello, this is for you.\n\n${text.replace(/.{64}/g, '$&\n')}\n\nSee you.`

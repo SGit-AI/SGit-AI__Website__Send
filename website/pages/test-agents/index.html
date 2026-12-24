@@ -18,8 +18,8 @@ prompt: test-agent
 <ol class="steps">
 <li><strong>Take an agent.</strong> Save the yellow picture of one agent below. It is the private key.</li>
 <li><strong>Give it to an AI.</strong> <a href="#prompt">Copy the prompt</a>, and paste it into a new, empty chat together with the picture. The AI tells you who it is.</li>
-<li><strong>Send it something.</strong> Lock a made-up secret for that agent, and give the AI the picture, or the locked text under it.</li>
-<li><strong>Get an answer.</strong> Give the AI your own public key from <a href="/keys/">Keys</a>, and ask for an answer. It gives you locked text: paste it on <a href="/open/">Open</a>, in the browser that has your key.</li>
+<li><strong>Send it something.</strong> Encrypt a made-up secret for that agent, and give the AI the picture, or the encrypted text under it.</li>
+<li><strong>Get an answer.</strong> Give the AI your own public key from <a href="/keys/">Keys</a>, and ask for an answer. It gives you encrypted text: paste it on <a href="/open/">Open</a>, in the browser that has your key.</li>
 </ol>
 <p>Opening needs arithmetic with very large numbers. So the AI has to be able to run a program. One that only reads and talks can explain the steps, and cannot do them.</p>
 
@@ -33,7 +33,7 @@ prompt: test-agent
 <div class="two">
 <figure class="agent-key agent-key--public">
 <img src="/test-agents/{id}/public-key.png" width="1200" height="1500" loading="lazy" alt="The public key of {name}: a light, upright card with an open lock that smiles. The body of the lock is made of small coloured marks, and they are the key. It says: Give this to anybody.">
-<figcaption><strong>The public key of {name}.</strong> Give this to anybody. It locks.</figcaption>
+<figcaption><strong>The public key of {name}.</strong> Give this to anybody. It can only encrypt.</figcaption>
 <p class="mono link-box" id="{id}-public" tabindex="0" role="region" aria-label="The public key of {name}, as text">{publicKey}</p>
 <p class="row-actions"><button class="btn" type="button" data-copy="{id}-public">Copy the public key of {name}</button> <a class="btn secondary" href="/test-agents/{id}/public-key.png" download="{id}-public-key.png">Save the public picture of {name}</a></p>
 <p class="muted">Raw: <a href="/test-agents/{id}/public-key.txt">{id}/public-key.txt</a></p>
@@ -62,7 +62,7 @@ prompt: test-agent
 <pre id="prompt-raw" tabindex="0" role="region" aria-label="All that the button copies"><!-- prompt raw --></pre></details>
 
 <h2 id="programs">Two small programs</h2>
-<p>Each one reads a key from a picture or from text, opens a message, and locks an answer. They use no network. They are for these tests, so read them before you use them for anything else.</p>
+<p>Each one reads a key from a picture or from text, opens a message, and encrypts an answer. They use no network. They are for these tests, so read them before you use them for anything else.</p>
 <ul>
 <li><a href="/test-agents/agent.py">agent.py</a>, for Python. It needs the package <code>cryptography</code>, and <code>pillow</code> for pictures.</li>
 <li><a href="/test-agents/agent.mjs">agent.mjs</a>, for Node 20 or newer, with no packages. It reads pictures only as PNG.</li>
@@ -70,7 +70,7 @@ prompt: test-agent
 <pre tabindex="0" role="region" aria-label="How to run the program"><code>python3 agent.py who  crumb-PRIVATE-key-for-testing.png
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt</code></pre>
-<p>The locked text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
+<p>The encrypted text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
 <p>What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as <code>\u{200b}</code>. After 4,000 characters the rest is cut, and the last line says so.</p>
 <p>Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.</p>
 

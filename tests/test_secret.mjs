@@ -1077,7 +1077,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         const v = await start(), { page } = v, key = which => readFile(path.join(WWW, `test-agents/crumb/${which}-key.png`))
         await choose(page, await key('private')); await answered(page); assert.match(await said(page), /PRIVATE key. We did not keep it/); assert.deepEqual(await listed(page), []); assert.ok(await page.isDisabled('#go')); assert.equal(await page.evaluate(() => document.querySelector('#file').files.length), 0)
         await choose(page, await key('public')); await answered(page); assert.match(await said(page), /picture of a public key/); assert.equal((await listed(page)).length, 1)
-        await page.getByRole('button', { name: 'Lock something for them' }).click(); assert.deepEqual(await listed(page), []); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.deepEqual(v.faults, [])
+        await page.getByRole('button', { name: 'Encrypt something for them' }).click(); assert.deepEqual(await listed(page), []); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.deepEqual(v.faults, [])
     })
     test('pressing the button while it looks: a private key does not go out, and a look that hangs does not hold the file back', async () => {
         for (const [name, hang, want] of [['private', false, /PRIVATE key/], ['public', true, /access key|EAUTH|server/]]) {

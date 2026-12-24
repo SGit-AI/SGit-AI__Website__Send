@@ -47,7 +47,7 @@ const faults = v => v.faults.filter(f => !/status of 40[14]/.test(f))
 const unseen = async (page, key) => assert.ok(!await page.evaluate(k => document.documentElement.outerHTML.includes(k) || [...document.querySelectorAll('input, textarea')].some(x => x.value.includes(k)), key))
 
 describe('make', { concurrency: 1, skip: skip('make') }, () => {
-    test('what is locked: a version, a server and a key, and everything else is refused', () => {
+    test('what is encrypted: a version, a server and a key, and everything else is refused', () => {
         const key = 'made-up-key-1234', server = 'https://send.example', ok = { text: pack({ server, key }), template: TEMPLATE }; assert.deepEqual(unpack(ok), { server, key })
         const code = x => { try { unpack({ ...ok, ...x }); return 'taken' } catch (e) { return e.code } }
         assert.equal(code({ template: '' }), 'ECARD'); assert.equal(code({ template: 'key' }), 'ECARD'); assert.equal(code({ text: `2\n${server}\n${key}\nmore` }), 'ECARDNEW')
@@ -110,7 +110,7 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         const v = await visitor(), { page } = v, f = await card(v)
         for (const name of ['open', 'settings']) for (const how of ['drop', 'paste']) { await PAGES[name].open(page); await give(page, how, f); await says(page, PAGES[name].box, /This is an access key for sending files/) }
         await PAGES.send.open(page); await give(page, 'paste', f); await says(page, '#access', /This is an access key/); await PAGES.send.open(page); await give(page, 'drop', f, '#drop'); await says(page, '#access', /This is an access key/); assert.ok(await page.isHidden('#picked'))
-        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, locked in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');await page.waitForURL('**/settings/')      // the box "Did somebody send you something?" has ids of its own on the home page (#385)
+        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, encrypted in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');await page.waitForURL('**/settings/')      // the box "Did somebody send you something?" has ids of its own on the home page (#385)
         await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#key-picture', f); await says(page, '#add-says', /access key for sending files, and not the key of a person/); assert.deepEqual(await tokens(page), [])
     })
 })
@@ -122,9 +122,9 @@ describe('strangers', { concurrency: 1, skip: skip('strangers') }, () => {
         }
         assert.ok(!v.sent.some(s => s.split(' ')[1].includes('evil.example')))
     })
-    test('ended, not locked, changed, from a newer page, another content in it, and markup in place of a key', async () => {
+    test('ended, not encrypted, changed, from a newer page, another content in it, and markup in place of a key', async () => {
         const v = await visitor(), { page } = v, now = Date.now(), says1 = async (more, want, words = false) => { const f = await card(v, more); await PAGES.open.open(page); await PAGES.open.give(page, f); if (words) await unlock(page); await says(page, '#open-box', want); assert.match(await page.innerText('#open-box'), /Nothing was kept/); assert.equal(await page.locator('#access-yes').count(), 0); assert.deepEqual(await tokens(page), []) }
-        await says1({ endsAt: new Date(now - DAY), now: now - 2 * DAY }, /This picture ended on[\s\S]*it can still work/); await says1({ opens: 'open' }, /It is not locked/); await says1({ change: b => { b[40] ^= 1; return b } }, /changed on the way, or a newer version/)
+        await says1({ endsAt: new Date(now - DAY), now: now - 2 * DAY }, /This picture ended on[\s\S]*it can still work/); await says1({ opens: 'open' }, /It is not encrypted/); await says1({ change: b => { b[40] ^= 1; return b } }, /changed on the way, or a newer version/)
         await says1({ text: `2\n${api.base}\n${api.token}` }, /A newer version of our page/, true); await says1({ text: 'only words', template: '' }, /not an access key that our pages make/, true); await says1({ text: `1\n${api.base}\n<img src=x onerror=alert(1)>` }, /not an access key that our pages make/, true); assert.equal(await page.locator('#open-box img').count(), 0); assert.deepEqual(v.faults, [])
     })
     test('an access key in the picture of a normal secret: /secret/ does not show it, and neither does /open/ for one person', async () => {

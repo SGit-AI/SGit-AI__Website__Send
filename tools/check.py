@@ -23,6 +23,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  13. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
  14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 16. people read "encrypted", and not "locked": tools/words.py (issue 386)
 """
 import base64
 import gzip
@@ -59,10 +60,10 @@ PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f3205
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
-            '0a8246200ca57050aaeb840a20e3ca3ab9c52ed3a5e749845561658e26f4481a',
-            '2b3483e3a2494abb565f471e01b7e3c84d4eaf6d66d8e7bc133435e308c11121',
+            '9f6385a26227ce648695bd7d6a0bee4a80a3e8485bbbdaa1c0fef5a1e4b416e5',
+            'eb3292df71caba2eaeaaa6c4c91a2a6d0d1788f5568c84ea95b205ff693b2ae8',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'a57a7d49af266976b74e168a9eb8b02eb711c370b28cc2f0f88eeb4c363500e9',
+            'bac6b22b060492f61f488781f6eb129d56e9c1d8f89d08c73ad6f22682c4b009',
             # the icon for a phone, 180, 192 and 512 pixels: assets/icon.svg on a full square. Phones take no SVG
             '8ee6251260c974501241291f9793d891801a2f635d09f7ce485f5773e5dbc1ae',
             '0ac0afe4792da13ed880bba4bf9c640eb42b19a680c8e7b1d01f25ab421fab4d',
@@ -384,6 +385,7 @@ class Gate:
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
+        self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
         self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
