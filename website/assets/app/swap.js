@@ -10,7 +10,7 @@
 import { h, button, row, status, copyButton, saveAs } from './ui.js'
 import { myKeys, contacts } from './keystore.js'
 import { makePicture, handOut } from './paper.js'
-import { keepContact } from './people.js'
+import { keepContact, markCompared } from './people.js'
 import { recipientFrom } from './lock.js'
 import { styled } from './send-look.js'
 import * as kc from '../secret/key-card.mjs'
@@ -22,7 +22,6 @@ export const madeUpName = () => `${pick(FIRST)} ${pick(SECOND)}`
 const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
-const compareLine = text => h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, text))
 /** The private halves in a form that can be written down, only in this tab and only until a backup is saved: { fingerprint, enc, sign }. */
 let fresh = null
 addEventListener('pagehide', () => { fresh = null })
@@ -46,29 +45,48 @@ export async function mine(send) {
 }
 const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await send.keys.readPublicKey(entry.publicText)).publicKey, signing: { publicKey: entry.signingPublic, privateKey: entry.signingKey }, name })
 
+/** Where one is, in one small line, and the title of the box. role: 'asker' (1 your key, 2 their answer, 3 write) or 'answerer'. */
+const STEPS = { asker: ['Your key', 'Their answer', 'Write to them'], answerer: ['Their key', 'Your answer', 'Write to them'] }
+function screen(place, { step, role, title, intro }, ...rest) {
+    const stage = document.querySelector('#stage-title'); if (stage) stage.textContent = 'Swap keys'
+    place.replaceChildren(h('ol', { class: 'swap-steps', 'aria-label': 'Where you are' }, ...STEPS[role].map((t, i) => h('li', i + 1 === step ? { class: 'now', 'aria-current': 'step' } : {}, `${i + 1} ${t}`))),
+        h('h2', { tabindex: '-1', id: 'swap-title' }, title), intro ? h('p', { class: 'swap-intro' }, intro) : '', ...rest)
+    place.querySelector('#swap-title').focus()
+}
+/** The picture on the left, and on the right first its buttons (as on the page after a file), then the rest. */
+const beside = (made, ids, says, ...side) => h('div', { class: 'two hand-out swap-two' }, h('div', { class: 'as-picture swap-picture', id: 'swap-picture' }, made.canvas), h('div', { class: 'swap-side' }, ...handOut(made, says, ids), says, ...side))
+/** The text to compare, how, and one press when it is the same. keep(): the contact, kept now if it is not yet. */
+function compareBox({ read, keep }) {
+    const says = h('p', { class: 'progress', role: 'status' }), same = button('It is the same', async () => {
+        same.disabled = true
+        try { const c = await keep(); await markCompared(await contacts.get(c.fingerprint)); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
+    }, 'secondary', { id: 'swap-same' })
+    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, read.compare)), h('p', {}, 'Read it to each other on a call. Both see the same.'), row(same), says)
+}
+
 /** 1. Your key as a picture. box: where it goes. */
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
-    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), pic = h('div', { class: 'swap-picture', id: 'swap-picture' })
-    box.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your key, as a picture'), says); status(says, 'Making your key, in this browser…')
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
+    screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
-    const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
+    const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) pic.replaceChildren(made.canvas, ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
         const wanted = name.value.trim(); if (!wanted || wanted === k.name) return
-        try { const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
+        try { const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
+    const nameBox = h('div', { class: 'swap-name' }, h('label', { for: 'swap-name' }, 'Your name'), name, offer ? row(offer) : '', h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
+    const messageBox = h('div', { class: 'swap-message' }, h('p', {}, message), row(copyButton(message, 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
-    box.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your key, as a picture'), h('p', {}, 'Send it to them. When their answer comes, drop it here.'),
-        h('div', { class: 'two swap-two' }, pic, h('div', {}, h('label', { for: 'swap-name' }, 'Your name'), name, offer ? row(offer) : '', h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'),
-            says, h('p', {}, message), row(copyButton(message, 'Copy the message', 'secondary', { id: 'copy-swap-message' })))))
-    await draw(); box.querySelector('#swap-title').focus()
+    screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
+    await draw()
 }
 
 /** Keeps them as a contact: their key that encrypts as today, their card beside it, and the number of the round trip. both: the person saw the warning about another contact with this name. */
@@ -110,19 +128,18 @@ export async function cardGiven({ send, bytes, place }) {
     await styled()
     let read; try { read = await kc.readCard(bytes) } catch (e) { place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, e.message)); return }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn } = await about(read)
+    let kept = null; const keep = async () => kept ??= await keepAs(send, read, bytes, {}, !!other)
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; status(says, 'Making the answer, in this browser…')
         try {
             const k = await mine(send), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
+            kept = await keepAs(send, read, bytes, { expect: b64(ask) }, !!other)          // one press answers and keeps them
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }); status(says, '')
-            const keep = button(`Keep ${read.name}`, async () => { keep.disabled = true; try { await keepAs(send, read, bytes, { expect: b64(ask) }, !!other); keep.replaceWith(h('p', { id: 'swap-kept' }, `Kept in your contacts: calls themselves ${read.name}, not compared yet.`)) } catch (e) { status(says, e.message, 'error'); keep.disabled = false } }, '', { id: 'swap-keep' })
-            place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your answer, with your key'), h('p', {}, `Send this picture back to them. It is encrypted for their key, and it carries yours.`),
-                h('div', { class: 'two swap-two' }, h('div', { class: 'swap-picture' }, made.canvas, ...handOut(made, says, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' })),
-                    h('div', {}, h('p', {}, h('strong', {}, title)), warn || '', compareLine(read.compare), row(keep), says, backupLine(send))))
-            place.querySelector('#swap-title').focus()
+            screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, h('strong', {}, title)), warn || '', h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), compareBox({ read, keep }), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
     }, '', { id: 'swap-answer' })
-    place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, title), warn || '', h('p', {}, 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.'), compareLine(read.compare), row(answer), says)
+    screen(place, { step: 1, role: 'answerer', title, intro: 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', row(answer), says, compareBox({ read, keep }))
 }
 
 /** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no
@@ -133,8 +150,8 @@ export async function answerOld({ send, text, place }) {
     try {
         const { publicKey } = await send.keys.readPublicKey(text), to = { encSpki: new Uint8Array(await crypto.subtle.exportKey('spki', publicKey)), encryptKey: publicKey }
         const k = await mine(send), { bytes: ans } = await kc.makeAnswer({ send, mine: fromB64(k.card), to }), made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true })
-        status(says, ''); place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, 'Your answer, with your key'), h('p', {}, 'Send this picture back to them. It is encrypted for their key, and it carries yours. Their picture is of an older kind, so it has no name: keep it on the page of your contacts.'),
-            h('div', { class: 'swap-picture' }, made.canvas, ...handOut(made, says, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' })), says, backupLine(send))
+        status(says, ''); screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours. Their picture is of an older kind, with no name: keep it on the page of your contacts.' },
+            beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, backupLine(send)))
     } catch (e) { status(says, e.message, 'error') }
 }
 
@@ -151,10 +168,10 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
     } catch (e) { wrong = e.message }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, wrong))
     const { title, other, warn } = await about(got.card), name = got.card.name
+    let kept = null; const keep = async () => kept ??= await keepAs(send, got.card, got.bytes, { echo: b64(got.ask) }, !!other)
     const go = button(`Keep ${name} and write to them`, async () => {
         go.disabled = true
-        try { const c = await keepAs(send, got.card, got.bytes, { echo: b64(got.ask) }, !!other); sendTo(c.publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
+        try { sendTo((await keep()).publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    place.replaceChildren(h('h2', { tabindex: '-1', id: 'swap-title' }, title), warn || '', h('p', {}, 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.'), compareLine(got.card.compare), row(go), says, backupLine(send))
-    place.querySelector('#swap-title').focus()
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.' }, warn || '', row(go), says, compareBox({ read: got.card, keep }), backupLine(send))
 }

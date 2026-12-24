@@ -65,6 +65,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         took = Date.now(); const { page } = ana
         await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
         assert.match(await page.inputValue('#swap-name'), /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'a made-up name of two words, nobody typed one')
+        assert.equal(await page.innerText('#stage-title'), 'Swap keys'); assert.equal(await page.innerText('.swap-steps .now'), '1 Your key')
         await page.fill('#swap-name', 'Ana Made-Up'); await page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT })
         await shot(page, '1280-1-card'); await checkAxe(page, 'the card')
         card = await saved(page, '#save-card')
@@ -75,7 +76,8 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet')
         assert.match(await page.innerText('.swap-compare'), /^To compare: ([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
         await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
-        await page.click('#swap-keep'); await page.waitForSelector('#swap-kept', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer')
+        await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT })          // they read the text to each other on a call
         assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap')
         await shot(page, '1280-3-answer'); await checkAxe(page, 'the answer')
         answer = await saved(page, '#save-answer')
@@ -91,11 +93,12 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
         secret = await saved(page, '#live-save')
     })
-    test('Ben opens it: "From somebody who calls themselves Ana Made-Up, not compared yet", and the secret', async () => {
+    test('Ben opens it: "From Ana Made-Up, compared" (he pressed "It is the same"), and the secret', async () => {
         const { page } = ben
         await home(page); await give(page, 'send-secret.png', secret)
         await page.waitForSelector('#signed-by', { timeout: WAIT })
-        assert.match(await page.innerText('#signed-by'), /^From somebody who calls themselves Ana Made-Up, not compared yet\./)
+        assert.match(await page.innerText('#signed-by'), /^From Ana Made-Up, compared\./, 'Ben compared, so the name comes from his contact')
+        assert.match(await page.locator('#signed-by details').textContent(), /Your key opened it, in this browser/)
         assert.equal(await page.innerText('#secret-text'), SECRET)
         took = Date.now() - took; console.log(`# the loop took ${(took / 1000).toFixed(1)} s, with no name typed by Ben, no words written down and no backup saved`)
         await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')

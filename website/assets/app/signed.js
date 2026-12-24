@@ -53,11 +53,11 @@ export async function unwrap(send, sealedText) {
 }
 
 /** The line above an opened secret, in words. h: ui.js's h. */
-export function fromLine(h, s) {
+export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
     const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts.' : `Not signed. ${s.problem ?? ''}`
-    return h('div', { id: 'signed-by', class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
-        (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
+        (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
             s.state === 'compared' ? 'You compared the key with them.' : 'Compare the text on their card with them, on a call or in person, to be sure that it is them.')))
 }
