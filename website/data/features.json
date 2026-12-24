@@ -723,6 +723,29 @@
           "evidence": "`/about/reality/`, `tools/sitekit.py`"
         }
       ]
+    },
+    {
+      "title": "Counting",
+      "features": [
+        {
+          "feature": "Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
+          "status": "proposed",
+          "since": "v0.1.34",
+          "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
+        },
+        {
+          "feature": "Pages that hold keys or secrets, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once",
+          "status": "proposed",
+          "since": "v0.1.34",
+          "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"
+        },
+        {
+          "feature": "Returning devices (#201), where a visit came from (#202), country",
+          "status": "absent",
+          "since": "",
+          "evidence": "not sent; `assets/obs/config.js` has visitor and country off"
+        }
+      ]
     }
   ]
 }

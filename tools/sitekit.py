@@ -428,7 +428,14 @@ class Site:
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
-             'vault-files':   'https://*.amazonaws.com'}          # a Send server hands out addresses there for the large files of a vault
+             'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
+             'notes':         'https://dev.send.sgraph.ai'}       # the sealed notes of the counting (Issues__Send #206), on counted pages only
+    QUIET = ('/admin/', '/keys/', '/contacts/', '/settings/', '/secret/', '/test-agents/', '/google/', '/tools/', '/designs/', '/use-cases/')   # pages that hold keys or secrets, or are ours: they count nothing
+
+    def counted(self, page):
+        """Counting (Issues__Send #206): every page but the strict ones and those under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""
+        if page['url'] == '/secret/done/': return True                                  # the one page after /secret/ that counts its step, once
+        return page['meta'].get('strict') != 'yes' and not page['url'].startswith(self.QUIET)
 
     def policy(self, page):
         """The policy of a page, first in the head, before any script. No inline script or style, and no string can become markup.
@@ -442,6 +449,7 @@ class Site:
                           pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
         if not strict and hosts is None: return ''
+        if hosts is not None and self.counted(page): hosts = list(hosts) + ['notes']     # the counter's one address, on counted pages only
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
         pin, server = read('api.json'), 'server' in (hosts or [])
         release = f"{pin['host']}/{pin['release']}/"
@@ -492,7 +500,10 @@ class Site:
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
-        whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p></aside>' if design else ''
+        counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else '')
+        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts nothing. Other pages of this site count page views and four steps, without cookies: <a href="/about/privacy/">what they count</a>.')
+        whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         return f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
@@ -514,6 +525,7 @@ class Site:
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
+{counting}
 {page['meta'].get('head', '')}
 </head>
 <body data-page="{html.escape(page['url'])}">
@@ -524,6 +536,8 @@ class Site:
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
+        counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
+                  'This page counts nothing. Other pages of this site count page views and four steps, without cookies: <a href="/about/privacy/">what they count</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>
 <header class="sg-header">
@@ -540,6 +554,7 @@ class Site:
 <footer class="sg-footer"><div class="sg-foot">
 <div class="sg-foot__cols">
 {self.foot_html()}</div>
+<p class="counts">{counts}</p>
 <p>{c['footer']}</p>
 <p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''

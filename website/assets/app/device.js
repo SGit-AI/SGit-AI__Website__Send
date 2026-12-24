@@ -52,7 +52,7 @@ export function thisDevice({ send, ring, box }) {
             n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],
             people.length && [`${count(people.length, 'contact', 'contacts')}.`, ''],
             badges && [`${count(badges, 'badge', 'badges')}.`, ''],
-            ['Settings:', ' the server, the colours of the page, the design that you chose for the home page, and small notes of ours.'],
+            ['Settings:', ' the server, the colours of the page, the design that you chose for the home page, small notes of ours, and the pause of the page counting if you paused it.'],
         ].filter(Boolean) }
     }
     const says = h('p', { class: 'progress', role: 'status', id: 'device-says' }), place = h('div', { id: 'device-ask' })

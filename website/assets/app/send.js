@@ -21,6 +21,7 @@ import { demoSecret, demoFile } from './as-agent.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
+import { count as tally, sizeBand } from '../obs/count.js'
 
 const send = await loadApi()
 const cfg = settings(send), job = document.querySelector('.job')?.dataset ?? {}
@@ -231,6 +232,7 @@ async function makeSecret(how) {
     const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png' }
     const made = await makePicture(card).catch(e => ({ wrong: e }))
     el.secret.value = ''; count()
+    tally('secret.made')
     status(el.prog, 'Locked in this browser. We got nothing.', 'ok')
 
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : 'Your picture is ready. Now send it')
@@ -269,6 +271,7 @@ async function sendTransfer(file, how, hand) {
         maxDownloads: Number($('#downloads').value), expiresAt: days ? Date.now() + days * 86400e3 : 0, revocable: true, onProgress,
     })
     if (free) { el.free.className = 'sg-note'; el.free.textContent = freeLine }          // there are some again
+    tally('file.sent', sizeBand(file.size))
     status(el.prog, `Sent: ${bytesLabel(locked.payload.length)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     const base = openUrl()
     let link, keyLine = ''
@@ -304,6 +307,7 @@ async function sendVault(picked) {
     const w = await writeAll(send, vault, picked)
     status(el.prog, 'Publishing with compare-and-swap…')
     const p = await send.vault.publish(vault)
+    tally('file.sent', sizeBand(picked.reduce((n, f) => n + f.size, 0)))
     status(el.prog, `Committed ${w.added} new and ${w.updated} updated file(s) to "${label}"${p.merged ? ', merged with what another device had published' : ''}.`, 'ok')
     const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
     showResult({ link, keyLine: '', title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',

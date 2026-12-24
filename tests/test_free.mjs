@@ -33,6 +33,7 @@ async function visitor({ site = 'on', gate = { left: 5, uses: 0 }, own = '', ser
     const v = { context, gate, asked: [], faults: [] }
     context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/status of 40[14]/.test(m.text())) v.faults.push(m.text()) }) })
     await context.route('**/*', r => r.abort())
+    await context.route('https://dev.send.sgraph.ai/**', r => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }))   // the counter's sealed notes (Issues__Send #206), answered here: none leaves the machine
     await context.route(SITE + '/**', async r => { const f = path.join(folder, site, new URL(r.request().url()).pathname.replace(/\/$/, '/index.html')); return existsSync(f) ? r.fulfill({ contentType: TYPES[path.extname(f)] ?? 'text/plain', body: await readFile(f) }) : r.fulfill({ status: 404 }) })
     await context.route(HOST + '/**', async r => { const f = path.join(RELEASE, new URL(r.request().url()).pathname); return f.startsWith(RELEASE) && existsSync(f) ? r.fulfill({ contentType: 'text/javascript', headers: CORS, body: await readFile(f) }) : r.fulfill({ status: 404 }) })
     await context.route(server + '/**', async r => {

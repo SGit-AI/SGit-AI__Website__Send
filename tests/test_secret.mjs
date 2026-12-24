@@ -547,7 +547,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto('about:blank'); await openLink(page, link, words); await on(page, 'read')
         assert.equal(await page.textContent('#read-text'), text)
         assert.equal(await page.locator('#read-text *').count(), 0)
-        assert.deepEqual(await page.locator('#read a').evaluateAll(a => a.map(x => [x.href, x.rel])), [['https://mail.google.com/', 'noopener noreferrer'], ['https://myaccount.google.com/', 'noopener noreferrer']])
+        assert.deepEqual(await page.locator('#read a:not(#next-opened)').evaluateAll(a => a.map(x => [x.href, x.rel])), [['https://mail.google.com/', 'noopener noreferrer'], ['https://myaccount.google.com/', 'noopener noreferrer']])
         await clean(v, text)
     })
     test('the longest text works, one more is refused, also counted in bytes', async () => {
