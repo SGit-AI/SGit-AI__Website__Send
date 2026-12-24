@@ -43,6 +43,8 @@ export async function loadPicture(file, { longest } = {}) {
     const { width, height } = bitmap
     return {
         width, height, close: () => bitmap.close(),
+        /** On a canvas of the page, for the person to see. */
+        show(canvas, longest) { const k = Math.min(1, longest / Math.max(width, height)); canvas.width = Math.max(1, Math.round(width * k)); canvas.height = Math.max(1, Math.round(height * k)); const ctx = canvas.getContext('2d'); ctx.imageSmoothingQuality = 'high'; ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height) },
         pixels(longest) {
             const k = Math.min(1, longest / Math.max(width, height)), canvas = document.createElement('canvas')
             canvas.width = Math.max(1, Math.round(width * k)); canvas.height = Math.max(1, Math.round(height * k))

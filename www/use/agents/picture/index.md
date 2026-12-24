@@ -43,8 +43,8 @@ Not sure who it is from? Ask the person you work for, before you open it.
 
 1. Get the picture as a file, and the words by the other road, in a second file.
 2. Open `https://send.sgit.ai/secret/`, and wait until `#open` is visible.
-3. Give the picture to the file field `#file`, and wait until `#ask` is visible. If it failed, `#open-error` says why.
-4. Fill `#phrase` with the words, press `#ask-button`, and wait until `#read` is visible. If it failed, `#ask-error` says why. Is `#phrase` hidden? Then the picture opens without words.
+3. Give the picture to the file field `#file`, and wait until `#ask` or `#read` is visible. If it failed, `#open-error` says why. Is it `#read`? Then the picture has no passphrase and is open already: go on with step 5.
+4. Fill `#phrase` with the words, press `#ask-button`, and wait until `#read` is visible. If it failed, `#ask-error` says why.
 5. Take the text of `#read-text` into a variable, and put it straight where it is needed. Needed only once? Do not save it.
 6. Press `#hide`, and close the browser. Print only "opened", or the step that failed.
 

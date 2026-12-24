@@ -99,7 +99,8 @@ async function saved(page, press) {
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()])
     assert.equal(d.suggestedFilename(), NAME); assert.ok((await readFile(await d.path())).equals(BYTES), 'the bytes are the original')
 }
-const shown = async page => { await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#secret-text'), 'Hidden'); await page.click('#reveal'); return page.innerText('#secret-text') }
+/** The secret is there at once, with a button that hides it (issue 406). */
+const shown = async page => { await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#reveal'), 'Hide'); return page.innerText('#secret-text') }
 const has = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
 const restore = async (page, buffer, words) => { await page.setInputFiles('#backup-file', { name: 'backup.txt', mimeType: 'text/plain', buffer }); await page.fill('#backup-phrase', words); await page.click('.ask button[type=submit]') }
 
@@ -189,11 +190,11 @@ describe('who can open it', { concurrency: 4 }, () => {
             assert.match(badge, /^\{"earned":\{"first-secret":"20\d\d-\d\d-\d\d"\},"secrets":\{"count":1,"first":\d{13}\}\}$/); assert.equal(await stored(a.page), before, 'beside the badge, the page that made it keeps nothing')
             await quiet(a, link, TEXT, 'tulip-ladder-42', ...(words ? [words] : [])); assert.ok(!(await a.page.content()).includes('tulip-ladder'))
             const b = await visitor(), { page } = b
-            await paste(page, link, '/secret/'); await has(page, 'ask'); if (words) await page.fill('#phrase', words); await page.click('#ask-button'); await has(page, 'read'); assert.equal(await page.innerText('#read-text'), TEXT)
+            await paste(page, link, '/secret/'); if (words) { await has(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button') } await has(page, 'read'); assert.equal(await page.innerText('#read-text'), TEXT)
             await quiet(b, null, 'tulip-ladder-42', ...(words ? [words] : []))
         }
     })
-    test('a secret, for one person: opens on /open/ with the key, hidden until asked, and a new visit shows nothing of it', async () => {
+    test('a secret, for one person: opens on /open/ with the key, at once, Hide hides it, and a new visit shows nothing of it', async () => {
         const a = await visitor(), { link } = await make(a, 'secret', mine.link)
         assert.match(link, /^s\.[\w-]+$/); assert.ok(a.sent.every(s => s.startsWith('GET '))); await quiet(a, link, TEXT, 'tulip-ladder-42')
         const p = await owner.context.newPage(); await paste(p, link)

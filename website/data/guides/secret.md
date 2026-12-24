@@ -42,8 +42,9 @@ One step.
 
 1. Save the picture from the chat, in full size.
 2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
-3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** press `Show the secret`.
-4. The text is on the page. `Hide` takes it off the screen. When you leave the page or go back, it is gone from it.
+   On a computer you can also drop it anywhere on that page, or paste it. A picture that stands in another window can be dragged over.
+3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** the text is there at once.
+4. The text is on the page, beside the picture. `Hide` takes it off the screen. When you leave the page or go back, it is gone from it.
 
 `The code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/.` If a code leads anywhere else, the picture is not from us: type nothing there.
 

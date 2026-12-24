@@ -4,7 +4,7 @@
  *
  * Serves www/ on a local port. Requests for https://api.send.sgit.ai/<release>/ are answered from the pinned release in
  * SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs.
- * PART=reading, refusing, pictures, live, drawings, pages, back, screens-light, screens-dark or send runs one part, so that they can run at the same time.
+ * PART=reading, refusing, pictures, live, given, drawings, pages, back, screens-light, screens-dark or send runs one part, so that they can run at the same time.
  * WHERE=/use-cases/send-a-password/ runs the parts reading, refusing and pictures on that page, which has the same product on it (issue 303). It starts with
  * the form, so each visit first presses the button that leads to the first screen of /secret/; and it has decided for a drawing.
  * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
@@ -73,7 +73,7 @@ async function visitor(options = {}) {
     return v
 }
 const seen = new Map()
-const OPEN_STEP = 'ask'                                  // where a picture with no passphrase leads
+const OPEN_STEP = 'read'                                 // where a picture with no passphrase leads
 const on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
 /** From one half of the page to the other: the two doors at the top of /secret/, and a button on a page for one job. */
 const TO_MAKE = AWAY ? '#to-make' : '#doors a[href="/secret/share/"]', TO_OPEN = AWAY ? '#have-picture' : '#doors a[href="/secret/"]'
@@ -141,13 +141,12 @@ async function change(page, png, { width, height, x = 0, y = 0, w, h, type = 'im
     return Buffer.from(b64, 'base64')
 }
 async function unlock(page, words, text) {
-    await on(page, 'ask'); if (words) await page.fill('#phrase', words)
-    await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), text)
+    if (words) { await on(page, 'ask'); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase', 'the field for the words has the focus'); await page.fill('#phrase', words); await page.click('#ask-button') }
+    await on(page, 'read'); assert.equal(await page.textContent('#read-text'), text)
 }
 async function openLink(page, link, words) {
-    await page.goto(link); await on(page, 'ask')
-    if (words) await page.fill('#phrase', words)
-    await page.click('#ask-button')
+    await page.goto(link); if (!words) return                  // with no passphrase it opens at once
+    await on(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button')
 }
 /** No part of any of these was sent, nothing was kept, no host was asked but ours and the API's, and the page had no errors. */
 async function clean(v, ...hidden) {
@@ -194,8 +193,8 @@ describe('reading: what chats do to a picture', { concurrency: 6, skip: skip('re
         const a = await visitor(), b = await visitor(), { png, words } = await makePicture(a.page, { ...what, ...k }), bad = []
         await b.page.goto(base)
         for (const [way, how] of Object.entries(WAYS)) {
-            await choose(b.page, await change(b.page, png, how), 'x'); await b.page.waitForFunction(() => !document.getElementById('ask').hidden || document.getElementById('open-error').textContent, null, { timeout: WAIT })
-            if (!await b.page.isVisible('#ask')) bad.push(`${way}: ${await b.page.innerText('#open-error')}`)
+            await choose(b.page, await change(b.page, png, how), 'x'); await b.page.waitForFunction(() => !document.getElementById('ask').hidden || !document.getElementById('read').hidden || document.getElementById('open-error').textContent, null, { timeout: WAIT })
+            if (!await b.page.isVisible(what.off ? '#read' : '#ask')) bad.push(`${way}: ${await b.page.innerText('#open-error')}`)
             await comeBack(b.page)
         }
         assert.deepEqual(bad, [])
@@ -544,10 +543,9 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         assert.match(await a.page.innerText('#lock-off'), /^Anyone who has the picture can read this\. The picture is the whole secret, and it stays in chats, photo libraries and their backups\./)
         const { png } = await makePicture(a.page, { off: true })
         assert.match(await a.page.innerText('#send-open'), /This picture is the secret/); assert.ok(await a.page.isHidden('#say'))
-        await b.page.goto(base); await choose(b.page, png); await on(b.page, 'ask')
-        assert.match(await b.page.innerText('#ask-open'), /Anyone else who has this picture can read it too/)
-        assert.ok(!(await body(b.page)).includes('tulip')); await b.page.click('#ask-button'); await on(b.page, 'read')
-        assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42')
+        await b.page.goto(base); await choose(b.page, png); await on(b.page, 'read')
+        assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42'); assert.equal(await b.page.innerText('#read-open'), 'Anyone else who has this picture can read it too.'); assert.ok(await b.page.isVisible('#given'))
+        await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'Hidden'); assert.ok(!(await body(b.page)).includes('tulip')); await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), 'tulip-ladder-42')
         await a.page.click('#lock-it'); await on(a.page, 'make'); assert.ok(await a.page.isChecked('#lock')); await save(a.page); assert.ok(await a.page.isVisible('#say'))
         await clean(b, 'tulip-ladder-42', 's.E')
     })
@@ -587,7 +585,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         const quill = await visitor(), b = quill.page; await b.goto(base); await on(b, 'open'); await b.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: Buffer.from('not a picture') }); await b.waitForSelector('#open-error p')
         await b.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: png }); await on(b, 'ask'); await b.fill('#phrase', 'other words'); await b.click('#ask-button'); await on(b, 'ask-error')
         await b.fill('#phrase', words); await b.click('#ask-button'); await on(b, 'read'); assert.equal(await b.textContent('#read-text'), password); await b.click('#hide'); assert.ok(!(await b.innerText('body')).includes(password)); await clean(quill, password, words)
-        const { png: bare } = await makePicture((await visitor()).page, { off: true, text: password }), c = (await visitor()).page; await c.goto(base); await choose(c, bare); await on(c, 'ask'); assert.ok(await c.isHidden('#phrase')); await c.click('#ask-button'); await on(c, 'read'); assert.equal(await c.textContent('#read-text'), password)
+        const { png: bare } = await makePicture((await visitor()).page, { off: true, text: password }), c = (await visitor()).page; await c.goto(base); await choose(c, bare); await on(c, 'read'); assert.equal(await c.textContent('#read-text'), password)
         for (const f of ['use/agents/index.md', 'secret/index.md', 'for/ai-agents/index.md']) assert.ok((await readFile(path.join(WWW, f), 'utf8')).includes('/use/agents/picture/'), f + ' leads to it')
         assert.match(await readFile(path.join(WWW, 'for/ai-agents/index.md'), 'utf8'), /Can it pass a password or an API key\?\s*Yes, inside a picture\. We have a page with the steps/)
     })
@@ -597,13 +595,13 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
             await page.goto('about:blank'); await page.goto(forge(link, change)); await on(page, 'unknown'); assert.match(await page.innerText('#unknown'), say)
         }
     })
-    test('a secret for one person is not opened here: the page says so, and leads to /open/. Only a link from before goes along, still locked', async () => {
+    test('a secret for one person is not opened here: the page says so, and leads to /open/. A text and a link from before wait for a press, and a picture goes on at once (tests/test_pictures.mjs)', async () => {
         const v = await visitor(), { page } = v
         for (const way of ['pasted', 'link']) {
             await page.goto('about:blank'); await page.goto(way === 'link' ? base + '#' + FOR_ONE : base)
             if (way === 'pasted') { await page.click('#have-one'); await page.fill('#pasted', `For you: ${FOR_ONE}`); await page.click('#paste-form button') }
             await on(page, 'person'); assert.match(await page.innerText('#person'), /only with that person's key[\s\S]*Nothing was opened/)
-            assert.equal(await page.getAttribute('#person-link', 'href'), '/open/'); assert.match(await page.innerText('#person-next'), way === 'link' ? /goes along, still locked, inside your browser/ : /Paste the text once more there/); assert.ok(!page.url().includes('#'))
+            assert.equal(await page.getAttribute('#person-link', 'href'), '/open/'); assert.match(await page.innerText('#person-next'), way === 'link' ? /goes along, still encrypted, inside your browser/ : /Paste the text once more there/); assert.ok(!page.url().includes('#'))
         }
         assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
         await page.click('#person-link'); await page.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(page.url(), home + 'open/'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'the note is gone at once')
@@ -626,8 +624,8 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     test('a second link in the same tab replaces the first', async () => {
         const { page } = await visitor(), one = await makeLink(page, { off: true }), two = await makeLink(page, { text: 'second-one', off: true })
         await page.goto('about:blank'); await openLink(page, one.link); await on(page, 'read')
-        await page.goto(two.link); await on(page, 'ask'); assert.ok(!(await body(page)).includes('tulip')); assert.equal(page.url(), base)
-        await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), 'second-one')
+        await page.goto(two.link); await page.waitForFunction(() => document.getElementById('read-text').textContent === 'second-one'); assert.ok(!(await body(page)).includes('tulip')); assert.equal(page.url(), base)
+        assert.equal(await page.textContent('#read-text'), 'second-one')
     })
     test('keyboard only, for both people, and the focus can be seen', async () => {
         const { page } = await visitor(), id = () => page.evaluate(() => document.activeElement.id)
@@ -637,7 +635,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         const words = await page.inputValue('#words'); await live(page); const back = async to => { for (let i = 0; i < 9; i++) { await page.keyboard.press('Shift+Tab'); if (await id() === to) return } assert.fail('no way back to ' + to) }; await tab('words'); if (!AWAY) { await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('ArrowRight'); assert.ok(await page.getByRole('radio', { name: 'Monarch' }).isChecked()); assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement.parentElement).outlineStyle), 'none', 'the radio button cannot be seen, so its picture shows the focus') } await back('save-picture');
         const [d] = await Promise.all([page.waitForEvent('download'), page.keyboard.press('Enter')]), png = await readFile(await d.path())
         await on(page, 'say'); await tab('told'); await page.keyboard.press('Enter'); await on(page, 'done')
-        await page.goto('about:blank'); await page.goto(base); await on(page, 'open'); await tab('choose'); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]); await ch.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await on(page, 'ask'); await tab('phrase'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read')
+        await page.goto('about:blank'); await page.goto(base); await on(page, 'open'); await tab('choose'); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]); await ch.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await on(page, 'ask'); assert.equal(await id(), 'phrase'); assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read')
         assert.equal(await page.textContent('#read-text'), 'kept-by-keys'); await tab('hide'); await page.keyboard.press('Enter'); assert.equal(await page.textContent('#read-text'), 'Hidden')
     })
     test('empty and weak answers get a clear message', async () => {
@@ -733,7 +731,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto('about:blank'); await page.goto(cut); await on(page, 'paste'); assert.match(await page.innerText('#paste'), /A part of it was lost[\s\S]*You did nothing wrong\. Go back to the message[\s\S]*ask the person who sent it/)
         await page.fill('#pasted', cut); await page.click('#paste-form button'); assert.match(await message(), /^This is still not the whole of it/)
         await page.click('#to-open'); await page.click('#have-one'); assert.ok(await page.isHidden('#paste-damaged')); await page.fill('#pasted', cut); await page.click('#paste-form button'); assert.match(await message(), /^A part of it was lost/)
-        await page.fill('#pasted', link); await page.click('#paste-form button'); await on(page, 'ask')
+        await page.fill('#pasted', link); await page.click('#paste-form button'); await on(page, 'read')
     })
     test('inside another page it shows nothing but a message', async () => {
         const { context, page } = await visitor(); await context.route('**/frame.html', r => r.fulfill({ contentType: 'text/html', body: '<iframe src="/secret/"></iframe>' }))
@@ -917,6 +915,62 @@ describe('live: what stands on the page is the message (issue 406)', { concurren
         const v = await visitor(), { page } = v, b = await visitor(); await sender(page); await page.waitForFunction(() => self.jsQR); await v.context.setOffline(true); v.sent.length = 0; const words = await page.inputValue('#words'); for (const text of ['one', 'two']) { await put(page, text); await opens(b.page, await standing(page), words, text) } assert.deepEqual(v.sent, []); assert.deepEqual(v.faults, [])
     })
 })
+describe('given: a picture from another window, and what one sees then (issue 406)', { concurrency: 3, skip: skip('given') }, () => {
+    const TEXT = 'tulip-ladder-42', OWN = 'application/x-send-encrypted'
+    /** What Chromium really takes along when a person drags the picture on this page: pressed and moved with the mouse, and held before it leaves the page. */
+    async function drag(v) {
+        const cdp = await v.context.newCDPSession(v.page); await cdp.send('Input.setInterceptDrags', { enabled: true }); const got = new Promise(ok => cdp.once('Input.dragIntercepted', e => ok(e.data)))
+        await v.page.locator('#card').scrollIntoViewIfNeeded(); const b = await v.page.locator('#card').boundingBox(), mouse = (type, d) => cdp.send('Input.dispatchMouseEvent', { type, x: b.x + 60 + d, y: b.y + 60 + d, button: 'left', buttons: 1, clickCount: 1 }).catch(() => {})
+        await mouse('mousePressed', 0); for (let i = 1; i < 6; i++) mouse('mouseMoved', 12 * i); const data = await got; await cdp.send('Input.setInterceptDrags', { enabled: false }); return data
+    }
+    /** And lets it go on another page, as the browser does. over: what to look at while it is above the page. */
+    async function letGo(v, data, over = async () => {}) { const cdp = await v.context.newCDPSession(v.page), at = { x: 200, y: 300, data: { dragOperationsMask: 1, ...data } }; for (const type of ['dragEnter', 'dragOver']) await cdp.send('Input.dispatchDragEvent', { type, ...at }); await over(); await cdp.send('Input.dispatchDragEvent', { type: 'drop', ...at }) }
+    const item = (mimeType, data) => ({ mimeType, data }), html = x => ({ items: [item('text/html', x)] }), shows = (page, what) => page.waitForFunction(t => document.getElementById('read-text').textContent === t, what, { timeout: WAIT })
+    /** On the page that opens. */
+    const reader = async (options = {}) => { const v = await visitor({ viewport: { width: 1280, height: 800 }, ...options }); await v.page.goto(base); await on(v.page, 'open'); return v }
+    async function ready(off = true, text = TEXT) { const v = await visitor(); await sender(v.page); if (off) await v.page.uncheck('#lock'); await v.page.fill('#secret', text); const words = await v.page.inputValue('#words'); await live(v.page); return { v, words } }
+
+    test('dragged with the mouse from one window to another: the whole page takes it, the secret is there with no press, the picture beside it, and the examples are gone', async () => {
+        const { v: a } = await ready(), b = await reader(); await a.page.evaluate(() => document.getElementById('card').addEventListener('dragstart', e => { window.dragged = { types: [...e.dataTransfer.types], files: [...e.dataTransfer.files].map(f => [f.type, f.size > 5000]) } }))
+        const data = await drag(a), kinds = data.items.map(i => i.mimeType); assert.ok(kinds.includes('text/html') && kinds.includes(OWN) && !kinds.includes('text/plain'), kinds.join()); assert.deepEqual((await a.page.evaluate(() => window.dragged)).files, [['image/png', true]], 'and the picture itself, as a file'); assert.match(data.items.find(i => i.mimeType === 'downloadurl').data, /^image\/png:send-picture\.png:blob:/); assert.match(data.items.find(i => i.mimeType === OWN).data, /^s\.[\w-]+$/)
+        await letGo(b, data, async () => { await b.page.waitForSelector('body.dropping'); assert.match(await b.page.evaluate(() => getComputedStyle(document.body, '::after').content), /Drop the picture here/) })
+        await on(b.page, 'read'); await shows(b.page, TEXT); assert.ok(await b.page.isVisible('#given')); assert.equal(await b.page.locator('.h-hand:visible').count(), 0); assert.equal(await b.page.locator('body.dropping').count(), 0)
+        if (!AWAY) { const p = await b.page.locator('#given').boundingBox(), t = await b.page.locator('#read-text').boundingBox(); assert.ok(p.x + p.width < t.x && p.height > 500 && p.y >= 0 && p.y + p.height <= 800 && t.y + t.height < 800, JSON.stringify([p, t])) }
+        assert.match(await b.page.innerText('#read'), /Anyone else who has this picture can read it too\. Not sure who it is from\?/); await b.page.click('#hide'); assert.ok(!(await body(b.page)).includes('tulip')); assert.equal(await b.page.textContent('#read-text'), 'Hidden'); await b.page.click('#hide'); assert.equal(await b.page.textContent('#read-text'), TEXT)
+        await clean(b, TEXT); await b.page.evaluate(() => dispatchEvent(new Event('pagehide'))); assert.equal(await b.page.evaluate(() => document.getElementById('given').width), 0)
+    })
+    test('each part of what is dragged is enough by itself: the file, the picture in the HTML, its address in this browser, and the encrypted text', async () => {
+        const { v: a, words } = await ready(false), data = await drag(a), only = t => ({ items: data.items.filter(i => i.mimeType === t) }), png = await standing(a.page)
+        for (const [name, give] of [['HTML', b => letGo(b, only('text/html'))], ['encrypted text', b => letGo(b, only(OWN))], ['file', b => drop(b.page, { data: png })],
+            ['an address in this browser', async b => letGo(b, html(`<p>Hello</p><img alt="x" src='${await b.page.evaluate(b64 => URL.createObjectURL(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type: 'image/png' })), png.toString('base64'))}'>`))]]) {
+            const b = await reader(); await give(b); await unlock(b.page, words, TEXT); assert.equal(await b.page.isVisible('#given'), name !== 'encrypted text', name); await clean(b, TEXT, words); await b.context.close()
+        }
+        const other = await ready(true, 'the file comes first'), file = await standing(other.v.page), b = await reader(); await b.page.evaluate(([b64, items]) => { const d = new DataTransfer(); d.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })); for (const i of items) d.setData(i.mimeType, i.data); document.body.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, [file.toString('base64'), data.items]); await shows(b.page, 'the file comes first')
+        // the first two in one: HTML before the text
+        const c = await reader(), mixed = await drag(other.v); await letGo(c, { items: [...only(OWN).items, ...mixed.items.filter(i => i.mimeType === 'text/html')] }); await shows(c.page, 'the file comes first')
+    })
+    test('pasted: a file, and the picture in the HTML, also with the box for text in the middle', async () => {
+        const { v: a } = await ready(), data = await drag(a), paste = (page, at, x) => page.evaluate(([at, x]) => { const d = new DataTransfer(); d.setData('text/html', x); document.querySelector(at).dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }, [at, x]), x = data.items.find(i => i.mimeType === 'text/html').data
+        const b = await reader(); await paste(b.page, 'body', x); await shows(b.page, TEXT); const c = await reader(); await c.page.click('#have-one'); await paste(c.page, '#pasted', x); await shows(c.page, TEXT); await clean(c, TEXT)
+    })
+    test('HTML from a stranger never becomes a part of the page, and the address of a server in it is never asked for', async () => {
+        const { v: a } = await ready(), data = await drag(a), good = /src="([^"]+)/.exec(data.items.find(i => i.mimeType === 'text/html').data)[1], b = await reader(), { page } = b, asked = []; await b.context.route('**/evil/**', r => { asked.push(r.request().url()); return r.abort() }); const count = () => page.evaluate(() => document.querySelectorAll('*').length), was = await count(); b.sent.length = 0
+        for (const x of [`<img src="${home}evil/a.png">`, `<img src="https://example.com/evil/a.png" srcset="${home}evil/b.png 2x">`, `<img src="//example.com/evil/a.png">`, '<img src="blob:https://example.com/2f1c0b7e-0000-4000-8000-000000000000">', '<img src="data:image/svg+xml;base64,PHN2Zz48L3N2Zz4=">', '<img src="data:text/html;base64,PGI+">', `<a href="${good}">x</a>`, `<style>@import url(${home}evil/c.css)</style><iframe src="${home}evil/d"></iframe><script>window.bad = 1</script><img src=x onerror="window.bad = 1">`]) {
+            await page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); await letGo(b, html(x)); await page.waitForSelector('#open-error p'); assert.match(await page.innerText('#open-error'), /no picture in that[\s\S]*Nothing was opened/); assert.ok(await page.isHidden('#given'))
+        }
+        await page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); assert.equal(await count(), was); assert.deepEqual(asked, []); assert.deepEqual(b.sent.filter(s => !/jsQR|blob:/.test(s)), [])
+        await letGo(b, html(`<script>window.bad = 1</script><b id="stranger">x</b><img src="${home}evil/a.png" onerror="window.bad = 1"><img onload="window.bad = 1" src="${good}">`)); await shows(page, TEXT); assert.equal(await page.evaluate(() => window.bad ?? null), null); assert.equal(await page.locator('#stranger').count(), 0); assert.deepEqual(asked, [])
+    })
+    test('with a passphrase: the picture and the field for the words, with the focus in it, and then the secret beside the picture. A picture that is not ours stands there too, with what is wrong', async () => {
+        const { v: a, words } = await ready(false), png = await standing(a.page), b = await reader(), { page } = b; await drop(page, { data: png }); await on(page, 'ask'); assert.ok(await page.isVisible('#given')); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase'); assert.equal(await page.locator('.h-hand:visible').count(), 0)
+        await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), TEXT); assert.ok(await page.isVisible('#given'))
+        await drop(page, { data: await change(page, png, { also: 'hole' }) }); await page.waitForSelector('#open-error p'); assert.ok(await page.isVisible('#given')); assert.equal(await page.textContent('#read-text'), ''); await drop(page, { data: Buffer.from('x'), name: 'a.txt', type: 'text/plain' }); await page.getByText('This file is not a picture.').waitFor(); assert.ok(await page.isHidden('#given')); if (!AWAY) assert.ok(await page.locator('.h-hand').isVisible(), 'the examples are back')
+    })
+    test('after a drop in another window the page of the sender goes on to the words; a drag that nobody took changes nothing, and the page does not take its own picture', async () => {
+        const { v, words } = await ready(false), { page } = v, end = effect => page.evaluate(effect => { const d = new DataTransfer(), c = document.getElementById('card'); c.dispatchEvent(new DragEvent('dragstart', { dataTransfer: d, bubbles: true, cancelable: true })); const over = new DragEvent('dragover', { dataTransfer: d, bubbles: true, cancelable: true }); document.body.dispatchEvent(over); const e = new DragEvent('dragend', { bubbles: true }); Object.defineProperty(e, 'dataTransfer', { value: { dropEffect: effect } }); c.dispatchEvent(e); return over.defaultPrevented || document.body.classList.contains('dropping') }, effect)
+        assert.equal(await end('none'), false); assert.ok(await page.isVisible('#make')); await end('copy'); await on(page, 'say'); assert.equal(await page.textContent('#say-words'), words); assert.match(await page.innerText('#say-status'), /You dragged the picture out of this page/); assert.deepEqual(v.faults, [])
+    })
+})
 for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorScheme}`, { concurrency: 3, skip: skip('screens-' + colorScheme) }, () => {
     for (const width of [390, 820, 1280])
         test(`every screen, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
@@ -935,7 +989,7 @@ for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorSche
             const { png, words } = await makePicture(page, { text: 'W'.repeat(LIMIT), gmail: true }), { link } = await makeLink(page); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-gmail.png'), png); await look('3-say'); await drop(page, { data: png }); await look('2-notice'); await page.click('#back-link'); await live(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await look('2-ready'); await page.click('#to-say'); await page.click('#told'); await look('done')
             await fresh(base); await choose(page, png); await on(page, 'ask'); await look('4-ask'); await page.fill('#phrase', 'x'); await page.click('#ask-button'); await page.waitForSelector('#ask-error:not([hidden])'); await look('W1-wrong')
             await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); await look('5-read')
-            const off = await makePicture(page, { off: true, qr: true }); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-open.png'), off.png); await look('B-send'); await page.click('#open-done'); await look('B-done'); await fresh(base); await choose(page, off.png); await on(page, 'ask'); await look('C-ask')
+            const off = await makePicture(page, { off: true, qr: true }); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, 'card-open.png'), off.png); await look('B-send'); await page.click('#open-done'); await look('B-done'); await fresh(base); await choose(page, off.png); await on(page, 'read'); await look('C-read')
             await fresh(forge(link, b => { b[1] = 1 })); await on(page, 'ended'); await look('W2-ended')
             await fresh(link.slice(0, -5)); await on(page, 'paste'); await look('W3-damaged')
             await fresh(forge(link, b => { b[0] = 0x22 })); await on(page, 'unknown'); await look('W4-unknown'); await fresh(base + '#' + FOR_ONE); await on(page, 'person'); await look('W5-person')

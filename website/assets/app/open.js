@@ -17,7 +17,8 @@ import { isPicture, inPicture, unread, ask, about } from './picture.js'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
-import { leaveNote, takeNote } from '../secret/pass-on.mjs'
+import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
+import { given as inside, filesIn, fromData, mayHold } from '../secret/given.mjs'
 
 const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
 const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
@@ -68,10 +69,12 @@ el.form.addEventListener('submit', e => {
 })
 window.addEventListener('hashchange', () => run())
 /** An old link for one person that was pasted on /secret/ comes as a note. One that /secret/ never came to read is only removed. */
-const passed = () => takeNote(['person'])?.sealed
-window.addEventListener('pageshow', e => { const sealed = e.persisted && passed(); if (sealed) run(sealed, 'link') })
-const sealedNote = passed()
-if (sealedNote && location.hash.length < 2) run(sealedNote, 'link'); else run()
+/** And the picture of one that was given to /secret/, small, so that it stands here too. */
+const passed = () => takeNote(['person'])
+const fromNote = ({ sealed, picture }) => { const file = picture && fromData(picture); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
+window.addEventListener('pageshow', e => { const note = e.persisted && passed(); if (note) fromNote(note) })
+const note = passed()
+if (note && location.hash.length < 2) fromNote(note); else run()
 
 /** The locked text of a secret, with other words around it or not, or null. The locked key of a file looks like it, and is a link. */
 function lockedText(text) {
@@ -84,12 +87,15 @@ function give(sealed) { el.manual.value = ''; history.replaceState(null, '', loc
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
 chosen.addEventListener('change', fromInput)
-document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) { e.preventDefault(); document.body.classList.add('o-dropping') } })
+const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
+document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
 for (const over of ['dragleave', 'drop']) document.addEventListener(over, () => document.body.classList.remove('o-dropping'))
-document.addEventListener('drop', e => { if (e.dataTransfer?.files.length && !e.target.closest('input[type=file]')) { e.preventDefault(); picture([...e.dataTransfer.files]) } })
+document.addEventListener('drop', e => { if (mayHold(e.dataTransfer, field(e)) && !(e.dataTransfer.files.length && e.target.closest('input[type=file]'))) { e.preventDefault(); takeGiven(inside(e.dataTransfer)) } })
+/** See ../secret/given.mjs. */
+async function takeGiven(got) { const files = await filesIn(got), sealed = got.sealed || lockedText(got.text); if (files.length) picture(files); else if (sealed) give(sealed); else { status(el.prog, 'There was no picture in that. Save the picture, and choose the saved one.', 'error') } }
 document.addEventListener('paste', e => {
-    const files = [...e.clipboardData?.files ?? []], sealed = files.length || e.target.closest?.('input, textarea') ? null : lockedText(e.clipboardData?.getData('text/plain') ?? '')
-    if (files.length) { e.preventDefault(); picture(files) } else if (sealed) { e.preventDefault(); give(sealed) }
+    const got = inside(e.clipboardData)
+    if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && lockedText(got.text)) { e.preventDefault(); takeGiven(got) }
 })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
@@ -148,10 +154,10 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     function cannot(err) { if (current() && err.code === 'EDAMAGED') { about1(false); el.box.replaceChildren() } fail(err) }
 }
 
-/** A secret: hidden until it is asked for, and nothing of it is kept. One that needs no key goes on to the page that can talk to nobody. */
+/** A secret: shown at once, because whoever gave the picture wants to read it (Dinis, 24 December 2026). Hide takes it off the screen, and nothing of it is kept. One that needs no key goes on to the page that can talk to nobody. */
 async function secret(sealed, noun, current) {
     const place = h('div', { id: 'unlock' }), { opens, ended } = send.secret.inspect(send.secret.fromText(sealed)), person = opens === 'person'
-    if (!person && !ended && leaveNote(sealed, noun)) {
+    if (!person && !ended && leaveNote(sealed, noun, noun === 'picture' && small(given))) {
         history.replaceState(null, '', location.pathname)       // an old link is not in the history either
         status(el.prog, 'It opens on our page for secrets, which can talk to nobody. Going there…')
         location.href = '/secret/'; return
@@ -167,9 +173,9 @@ async function secret(sealed, noun, current) {
     let open = false
     const reveal = button('', () => show(!open), '', { id: 'reveal' }), show = on => { open = on; shown.textContent = on ? text : 'Hidden'; reveal.textContent = on ? 'Hide' : 'Show the secret' }
     forget = () => { forget = () => {}; text = ''; shown.textContent = ''; showGiven(); el.box.replaceChildren(h('p', { class: 'sg-note' }, 'Closed. This page kept nothing. What you got still opens it, until its end date.')) }
-    show(!!as)                                              // what a test agent gets is no secret, and somebody is showing how it works
+    show(true)
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
-    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too. ' : '', 'It is hidden until you ask for it.']),
+    el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too.' : '']),
         ...as ? [bothSides(as, [shown, ways], onlyLocked(sealed))] : [shown, ways],
         h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
 }

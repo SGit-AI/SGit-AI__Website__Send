@@ -96,7 +96,7 @@ describe('a picture from before still opens', { concurrency: 1, skip: skip('old'
     test('a drawing above a strip, the lake, a QR code, and the picture of a public key', async () => {
         const v = await visitor(), { page } = v
         for (const [name, words] of [['send-open-saturn'], ['send-passphrase-blossom', WORDS], ['secret-open-alpine'], ['secret-passphrase-lake', WORDS], ['secret-passphrase-qr', WORDS]]) {
-            await go(page, '/secret/'); await on(page, 'open'); await page.setInputFiles('#file', await old(name)); await on(page, 'ask'); if (words) await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.equal(await page.textContent('#read-text'), TEXT, name)
+            await go(page, '/secret/'); await on(page, 'open'); await page.setInputFiles('#file', await old(name)); if (words) { await on(page, 'ask'); await page.fill('#phrase', words); await page.click('#ask-button') } await on(page, 'read'); assert.equal(await page.textContent('#read-text'), TEXT, name)
         }
         for (const name of ['send-person-monarch', 'send-person-helix']) { await toOpen(page); await page.setInputFiles('#open-picture', await old(name)); await says(page, '#no-key', new RegExp(lamp.fingerprint)) }
         await toOpen(page); await page.setInputFiles('#open-picture', await old('key-public')); await says(page, '#open-box', /picture of a public key/)

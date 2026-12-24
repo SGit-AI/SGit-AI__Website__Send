@@ -8,7 +8,7 @@
  * It sends nothing and stores nothing. What it holds is in two places in the memory of the tab, and nowhere else (issue 373):
  *   mine    what a sender makes: the text, the words and the picture that they took. `live` has the picture that stands on the page, see live.mjs. Both go with "Done", with "I have told them", with a new secret, when the page unloads,
  *           and when the sender was away from these steps for ten minutes. So Back can bring it back
- *   held    what somebody received. It goes when they leave the page, or go on to another secret. The opened text goes already when they go back a step
+ *   held    what somebody received, and #given on the page: the picture that they gave. It goes when they leave the page, or go on to another secret. The opened text goes already when they go back a step
  * Each step is an entry in the history of the browser, with the name of the step in its state and nothing else: { step: 'send' }.
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
  */
@@ -19,7 +19,8 @@ import { loadPicture } from './picture.mjs'
 import { keepCard, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
 import { whatIs } from './carry.mjs'
-import { takeNote, leaveNote, FROM, AGAIN } from './pass-on.mjs'
+import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
+import { given, filesIn, fromData, mayHold } from './given.mjs'
 
 const WORD_COUNT = 6
 const AWAY = 10 * 60000                                 // so long Back brings back what a sender made, after they left these steps
@@ -67,7 +68,7 @@ function display(name, { focus = true } = {}) {
     leaveStep(); now = name; round++
     for (const s of SCREENS) show($(s), s === name)
     box.dataset.step = name
-    say('notice', ''); show($('unsure'), ['open', 'ask'].includes(name))
+    say('notice', ''); show($('unsure'), ['open', 'ask'].includes(name)); showGiven()
     if (doors) {                                             // both addresses have the same page, so a door opens here, also with no internet
         show(doors, ['open', 'make', 'paste'].includes(name))
         for (const a of doors.children) if (a.pathname === place(name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current')
@@ -76,7 +77,7 @@ function display(name, { focus = true } = {}) {
     enterStep()
     const title = $(name).querySelector('h1, h2')
     if (focus || !job.first) document.title = `${title.textContent}, send.sgit.ai`
-    if (focus) { toTop(); title.focus({ preventScroll: true }) }
+    if (focus) { toTop(); (name === 'ask' && held.opens === 'passphrase' ? $('phrase') : title).focus({ preventScroll: true }) }          // the words are the one thing to do there
 }
 /** A step that somebody takes. It is an entry in the history, but not the first step, the same one again, or one that is there `instead` of the last. */
 function go(name, options = {}) {
@@ -86,11 +87,11 @@ function go(name, options = {}) {
 }
 /** Back or Forward in the browser. When what a step had is gone, the nearest one that is there. */
 function shown(step, options) {
-    delete held.text                                         // it needs the words again
+    delete held.text; reading = false                        // it needs the words again
     if (MAKER.includes(step)) {
         const has = { make: 'text' in mine, send: mine.made, say: mine.made?.words, done: mine.kept }[step]
         if (has) display(step, options); else if ('text' in mine) display('make', options); else start({ ...options, instead: true })
-    } else if (['ask', 'read'].includes(step) && held.sealed) display('ask', options)
+    } else if (['ask', 'read'].includes(step) && held.sealed) { if (held.opens === 'open') openNow({ ...options, instead: true }); else display('ask', options) }
     else if (step === 'paste') { drawPaste(false); display('paste', options) }
     else { show($('open-who'), true); display('open', options) }
 }
@@ -120,10 +121,17 @@ function clearMine() {
     leaveStep(); live.clear(); mine = {}; round++; left = 0; clearTimeout(timer); removeEventListener('beforeunload', warn)
     $('message').value = ''; for (const id of ['done-kept', 'send-until']) $(id).replaceChildren()
 }
-/** Lets go of all that somebody received. */
-function clearReceived() {
+/** The picture that somebody gave stands where the examples are: while it is read, when it is opened, and also when it is not one of ours. */
+let reading = false                                      // the first step is about that picture, and not about the next one
+function showGiven() {
+    const on = $('given').width > 0 && (['ask', 'read', 'ended', 'unknown', 'person'].includes(now) || now === 'open' && reading)
+    show($('given'), on); if (on) box.dataset.given = 'yes'; else delete box.dataset.given
+}
+/** Lets go of all that somebody received. keep: but not of the picture, because the next step is about it. */
+function clearReceived({ keep = false } = {}) {
     held = {}; round++
-    for (const id of ['read-text', 'read-label', 'steps', 'open-error', 'ask-open', 'ask-until', 'read-until', 'paste-damaged']) $(id).replaceChildren()
+    if (!keep) { reading = false; $('given').width = $('given').height = 0; showGiven() }
+    for (const id of ['read-text', 'read-label', 'steps', 'open-error', 'ask-until', 'read-until', 'read-open', 'paste-damaged']) $(id).replaceChildren()
     for (const id of ['phrase', 'pasted', 'file']) $(id).value = ''
     for (const id of ['read-steps', 'paste-damaged']) show($(id), false)
     busy($('ask-button'), false)
@@ -167,7 +175,7 @@ const FORM = () => ({ text: $('secret').value, words: $('lock').checked ? $('wor
 const live = keepCard({ image: $('card'), changed: drawCard, taken: (card, how) => how === 'drag' ? took(card, 'You dragged the picture out of this page.') : hold(card) })
 /** What is in the form goes into the picture. A key waits for a pause, and a switch or another choice does not. */
 const feed = soon => { if (now === 'make') live.set(FORM(), { soon }) }
-const SAYS = { example: 'An example. Type your secret above.', making: 'Making it', ready: 'Ready. This picture is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', error: 'There is no picture' }
+const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', error: 'There is no picture' }
 /** What the page says about the picture, and what goes with it. Nothing of a draft is announced: a screen reader would talk through every pause. */
 function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
@@ -298,7 +306,7 @@ const PROBLEMS = {
     EDENIED: ['Your browser did not let us paste.', 'Save the picture, and choose it here.'],
 }
 function problem(code) {
-    clearReceived(); go('open')
+    clearReceived({ keep: true }); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
     a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
     b.append(Object.assign(document.createElement('a'), { href: '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
@@ -314,16 +322,17 @@ function busySending() {
     say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); toTop()
     return true
 }
-/** Files that were dropped, pasted or chosen: one way in for all three. */
-async function take(files) {
+/** Files that were dropped, pasted or chosen: one way in for all three. beside: the encrypted text that came beside a picture of ours, when there is no file. */
+async function take(files, beside) {
     if (busySending()) return
+    if (!files.length && beside) { openStart({ focus: false }); try { return receive(fromText(beside)) } catch { /* it was changed on the way */ } }
     if (!files.length) return problem('EEMPTY')
     if (files.length > 1) return problem('EMANY')
-    openStart({ focus: false }); say('open-status', 'Reading the picture')
+    openStart({ focus: false }); say('open-status', 'Reading the picture'); reading = true
     const turn = round
     await new Promise(ok => setTimeout(ok, 30))                 // so that the line above is on the screen
     let bytes, code, picture
-    try { picture = await loadPicture(files[0]); bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
+    try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
     if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
     picture?.close()
     if (turn !== round) return
@@ -332,6 +341,8 @@ async function take(files) {
     if (!leaveNote(toText(sealed), kind)) return problem('EACCESS')              // this page can talk to nobody and keeps nothing, so Settings asks what to do with it
     say('open-status', 'This is an access key for sending files. It opens in Settings, because this page can talk to nobody. Going there'); location.href = '/settings/'
 }
+/** What a drop or a paste had in it, see given.mjs. */
+async function takeGiven(got) { const files = await filesIn(got); if (files.length || got.sealed || !got.text) take(files, got.sealed); else takeText(got.text) }
 /** Text that was pasted or dropped outside a box: an old link or block of text, or nothing of ours. */
 function takeText(text) {
     if (busySending()) return
@@ -351,11 +362,11 @@ async function pasteButton() {
 function drawPaste(damaged, again) {
     say('paste-title', damaged ? 'This is not complete' : 'Open a secret')
     say('paste-damaged', !damaged ? '' : again ? 'This is still not the whole of it. Nothing was opened.' : 'A part of it was lost on the way. Nothing was opened.')
-    say('paste-help', damaged ? 'You did nothing wrong. Go back to the message, and copy all of the locked text or the whole link. Then paste it here. If that does not help, ask the person who sent it to send it again.' : 'Paste the locked text that you got, or a link from before. It stays in your browser.')
+    say('paste-help', damaged ? 'You did nothing wrong. Go back to the message, and copy all of the encrypted text or the whole link. Then paste it here. If that does not help, ask the person who sent it to send it again.' : 'Paste the encrypted text that you got, or a link from before. It stays in your browser.')
 }
 function refuse(e, noun) {
     const again = !$('paste').hidden && !$('paste-damaged').hidden
-    clearReceived()
+    clearReceived({ keep: noun === 'picture' })
     if (e.code === 'EENDED') { say('ended-on', when(e.endsAt)); return go('ended') }
     if (noun === 'picture' && e.code === 'EDAMAGED') return problem('EDAMAGED')
     if (e.code === 'EDAMAGED' || e.code === 'EMARK') { drawPaste(true, again); return go('paste') }
@@ -370,29 +381,40 @@ function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./
         sealed = typeof input !== 'string' ? input : find(input); label = inspect(sealed)
         if (label.ended) throw { code: 'EENDED', endsAt: label.endsAt }
     } catch (e) { return refuse(e, noun) }
-    clearReceived()
-    if (label.opens === 'person') {                          // it needs a key, and this page keeps none. Only an old link goes along, as a note and never in an address
+    clearReceived({ keep: noun === 'picture' })
+    if (label.opens === 'person') {                          // it needs a key, and this page keeps none. A picture goes on to the page that has it, at once; an old link after a press. As a note, and never in an address
+        if (noun === 'picture' && navigator.onLine && leaveNote(toText(sealed), 'person', small($('given')))) { go('open', { focus: false }); say('open-status', 'This one is for one person. It opens on the page that has your key. Going there'); location.href = '/open/'; return }
         if (noun === 'link') held = { pass: toText(sealed) }
-        say('person-next', { link: 'Nothing was opened here. The secret goes along, still locked, inside your browser.', picture: 'Nothing was opened here. Choose the picture once more there: this page did not keep it.', text: 'Nothing was opened here. Paste the text once more there: this page did not keep it.' }[noun])
+        say('person-next', { link: 'Nothing was opened here. The secret goes along, still encrypted, inside your browser.', picture: 'Nothing was opened here. Choose the picture once more there: this page did not keep it.', text: 'Nothing was opened here. Paste the text once more there: this page did not keep it.' }[noun])
         return go('person')
     }
     held = { sealed, noun, opens: label.opens, endsAt: label.endsAt }
+    if (label.opens === 'open') return openNow()
     go('ask')
+}
+/** With no passphrase there is nothing to ask: whoever has it can read it, so it is there at once (Dinis, 24 December 2026). Hide takes it off the screen. */
+async function openNow(options) {
+    const { sealed, noun } = held, turn = round; let got, error
+    try { got = await open(sealed) } catch (e) { error = e }
+    if (turn !== round) return
+    if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
+    if (got?.template === 'access-key') error = { code: 'ECARD' }
+    if (error) return refuse(error, noun)
+    go('read', options); held.text = got.text; drawSecret(got, false, noun)
 }
 function drawAsk() {
     const { noun, opens, endsAt } = held, locked = opens === 'passphrase'
     say('ask-until', endsAt ? `Our page opens this ${noun} until ${when(endsAt)}, your time.` : '')
-    show($('ask-words'), locked); say('ask-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
-    say('ask-button', locked ? 'Open' : 'Show the secret')
+    show($('ask-words'), locked); show($('ask-button'), locked); say('ask-button', 'Open')
 }
 async function openIt(event) {
     event.preventDefault()
     if ($('ask-button').disabled) return
-    const locked = held.opens === 'passphrase', turn = round
-    if (locked && !tidy($('phrase').value)) return wrong('phrase', 'ask-error', 'Type the passphrase. The sender has it.')
+    const turn = round
+    if (!tidy($('phrase').value)) return wrong('phrase', 'ask-error', 'Type the passphrase. The sender has it.')
     right('phrase', 'ask-error'); busy($('ask-button'), true, 'Opening')
     // Exactly as typed first, so that a passphrase the sender made up keeps its full strength. We never say which one worked.
-    const { sealed, noun } = held, typed = $('phrase').value, tries = locked ? [...new Set([tidy(typed), plain(typed)])].filter(Boolean) : [undefined]
+    const { sealed, noun } = held, typed = $('phrase').value, tries = [...new Set([tidy(typed), plain(typed)])].filter(Boolean)
     let got, error
     for (const passphrase of tries) {
         error = undefined
@@ -402,14 +424,13 @@ async function openIt(event) {
     }
     busy($('ask-button'), false)
     if (error?.code === 'EOPEN') {
-        if (!locked) return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`)
         say('ask-button', 'Try again')
         return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
     }
     if (got?.template === 'access-key') error = { code: 'ECARD' }
     if (error) return refuse(error, noun)
     go('read'); held.text = got.text
-    drawSecret(got, locked, noun)
+    drawSecret(got, true, noun)
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
     const t = TEMPLATES.find(x => x.id === id) ?? TEMPLATES[0]
@@ -419,7 +440,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         li.append(...parts.map(p => { if (typeof p === 'string') return p; const a = document.createElement('a'); Object.assign(a, { href: p.href, textContent: p.text, target: '_blank', rel: 'noopener noreferrer' }); return a }))
         return li
     }))
-    show($('read-steps'), t.steps.length > 0)
+    show($('read-steps'), t.steps.length > 0); say('read-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
     say('read-until', `Save it where you keep passwords. Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
@@ -488,6 +509,11 @@ function arrive(options) {
     if (hash === '#share') { if (!busySending()) start() }                 // a link from before v0.1.33, and it goes on to /secret/share/
     else if (hash.length > 1) receive(hash); else if (options) begin(options)
 }
+/** The small picture that /open/ passed on with the note. */
+async function showNote(address) {
+    const file = address && fromData(address), turn = held.sealed; if (!file || !turn) return
+    try { const picture = await loadPicture(file); if (held.sealed === turn) { picture.show($('given'), 900); showGiven() } picture.close() } catch { /* then without it */ }
+}
 say('limit', `Up to ${LIMIT} bytes, so that the picture stays easy to read. A plain letter takes 1. A letter like é, or an emoji, takes more.`)
 history.replaceState(null, ''); history.scrollRestoration = 'manual'       // a reload starts clean
 const note = takeNote([...FROM, AGAIN])                 // from another page of ours, and gone from the storage now, whatever happens next
@@ -495,26 +521,25 @@ if (window.top !== window.self) show($('framed'), true)
 else {
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
-    else receive(note.sealed, note.noun)
+    else { receive(note.sealed, note.noun); showNote(note.picture) }
     show($('paste-button'), !!navigator.clipboard?.read)
-    const files = data => [...data?.files ?? []], field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
+    const field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     /** A file may be dropped anywhere. Text in a box is left to the browser. */
-    const ours = e => e.dataTransfer?.types.includes('Files') || !field(e)
+    const ours = e => !ownDrag && (mayHold(e.dataTransfer, true) || !field(e))
+    let ownDrag = false; $('card').addEventListener('dragstart', e => { ownDrag = !e.defaultPrevented }); $('card').addEventListener('dragend', () => { ownDrag = false })          // the picture of this page is for another one
     const lit = on => document.body.classList.toggle('dropping', on)
-    addEventListener('dragover', e => { if (ours(e)) { e.preventDefault(); lit(true) } })
+    addEventListener('dragover', e => { if (ours(e)) { e.preventDefault(); if (mayHold(e.dataTransfer)) e.dataTransfer.dropEffect = 'copy'; lit(true) } })
     addEventListener('dragleave', e => { if (!e.relatedTarget) lit(false) })
     addEventListener('drop', e => {
         lit(false)
         if (!ours(e)) return
         e.preventDefault()
-        const got = files(e.dataTransfer), text = e.dataTransfer?.getData('text/plain')
-        if (got.length || !text) take(got); else takeText(text)
+        takeGiven(given(e.dataTransfer))
     })
     addEventListener('paste', e => {
-        const got = files(e.clipboardData), text = e.clipboardData?.getData('text/plain') ?? ''
-        if (field(e) && (text || !got.length)) return
-        e.preventDefault()
-        if (got.length || !text) take(got); else takeText(text)
+        const got = given(e.clipboardData)
+        if (field(e) && (got.text || !(got.files.length || got.images.length || got.sealed))) return
+        e.preventDefault(); takeGiven(got)
     })
     addEventListener('hashchange', () => arrive())      // a second link, opened in the same tab
     addEventListener('popstate', e => {

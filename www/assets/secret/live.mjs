@@ -114,7 +114,7 @@ export function keepCard({ image, changed = () => {}, taken = () => {}, pause = 
     const old = () => Math.abs(Date.now() - card.at) >= OLD
 
     image.addEventListener('contextmenu', e => { if (state === 'making') e.preventDefault(); else if (state === 'ready') taken(card, 'menu') })
-    dragOut(image, () => state === 'ready' ? card.file : null, () => { if (card) taken(card, 'drag') })
+    dragOut(image, () => state === 'ready' ? card.file : null, { more: () => card, done: () => { if (card) taken(card, 'drag') } })
     return {
         state: () => state,
         set(next, { soon = false } = {}) {
