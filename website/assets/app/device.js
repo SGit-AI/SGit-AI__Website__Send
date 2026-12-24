@@ -42,6 +42,7 @@ export async function removeAll() {
 /** Puts the button on the page. ring: the keyring. */
 export function thisDevice({ send, ring, box }) {
     const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
+    const paused = () => { try { return localStorage.getItem('sg.obs.off') === '1' } catch { return false } }      // the pause of assets/obs/sg-obs.js goes with everything else (Issues__Send #206)
     async function facts() {
         // The place for the keys is there, and empty, as soon as somebody opens this page. That alone is nothing.
         const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
@@ -52,6 +53,7 @@ export function thisDevice({ send, ring, box }) {
             n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],
             people.length && [`${count(people.length, 'contact', 'contacts')}.`, ''],
             badges && [`${count(badges, 'badge', 'badges')}.`, ''],
+            paused() && ['The pause of the counting.', ' Pages count again, until you pause it once more on What this site counts (/about/privacy/).'],
             ['Settings:', ' the server, the colours of the page, the design that you chose for the home page, and small notes of ours.'],
         ].filter(Boolean) }
     }

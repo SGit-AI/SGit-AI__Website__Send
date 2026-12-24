@@ -13,6 +13,7 @@ import { openGoogle } from './open-google.js'
 import { isPicture, inPicture, unread, ask, about } from './picture.js'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
+import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
@@ -119,6 +120,7 @@ async function secret(sealed, noun, current) {
     const { got, as } = await unlockSecret({ send, box: place, sealed })
     if (!current()) return
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
+    tally('secret.opened')
     let text = got.text
     const shown = h('pre', { id: 'secret-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The secret' })
     let open = false
@@ -166,6 +168,7 @@ async function transfer(parsed, current) {
             const keyString = needsKey ? field.value.trim() : key
             const got = await api.receive(parsed.kind === 'friendly' ? { friendlyToken: parsed.token, onProgress: progress } : { transferId: id, keyString, onProgress: progress })
             const name = got.filename || `${id}.bin`, save = () => saveAs(got.bytes, name)
+            tally('share.opened', 'file')
             say(`Decrypted ${bytesLabel(got.bytes.length)}: ${got.filename || 'a file with no name in its envelope'}.`, 'ok')
             save()
             if (agent) done.replaceChildren(bothSides(agent, agentFile(name, got.bytes, h('p', {}, 'It is open, and it is saved.'), true), lockedFile(info.encrypted_size), 'file'))
@@ -193,6 +196,7 @@ async function vault(parsed, current) {
     const v = parsed.kind === 'read-key' ? await send.vault.openReadOnly(sg, parsed.credential) : await send.vault.openVault(sg, parsed.credential)
     say('Listing files…')
     const files = await send.vault.listAll(v)
+    tally('share.opened', 'vault')
     if (!current()) return
     say('')
     const already = cfg.ring.list().some(e => e.value === parsed.credential)

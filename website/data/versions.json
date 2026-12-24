@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.34",
+      "date": "2026-12-23",
+      "kind": "feature",
+      "title": "the site counts page views and four steps, and says so",
+      "notes": "Most pages send short notes, sealed in the browser and readable only by us: which page, which site you came from, the kind of screen, how long, and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened). No cookies, no country and no number that lasts between visits. The pages that hold keys or secrets (Keys, Contacts, Settings, the secret pages, the tools, the use cases and the bug bounty pages), the designs and our own pages count nothing, and a page inside a frame counts nothing. The secret pages can still send nothing: their last button leaves one word in the tab, and /secret/done/ counts it once. /about/privacy/ says what each note holds, shows every note a page sent, and has a switch to pause it. Do Not Track and Global Privacy Control turn it off."
+    },
+    {
       "version": "v0.1.33",
       "date": "2026-12-23",
       "kind": "feature",

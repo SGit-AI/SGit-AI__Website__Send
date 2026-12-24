@@ -118,6 +118,7 @@ jobs:
           - { file: agents, part: agents }
           - { file: google, part: google }
           - { file: policy, part: policy }
+          - { file: obs, part: counting }      # what send.sgit.ai counts (Issues__Send #206); no note leaves the runner
           - { file: problems, part: problems }
           - { file: bounty, part: bounty }
           - { file: demo, part: send }

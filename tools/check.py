@@ -226,8 +226,9 @@ class Gate:
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
             only = ['https://oauth2.googleapis.com'] if back else ['https:']
-            if rule['default-src'] != ["'none'"] or rule.get('connect-src', only) != only or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if not back and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
+            if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
@@ -306,13 +307,29 @@ class Gate:
         self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
         self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
 
+    def obs_pin(self):
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.4.0, byte for byte. Pages that hold keys or secrets, and
+        strict ones, load nothing of it; a counted page with a policy names the note address in it."""
+        print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
+        want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
+        got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
+        quiet = ('admin/', 'keys/', 'contacts/', 'settings/', 'secret/', 'test-agents/', 'google/', 'tools/', 'designs/', 'use-cases/', 'learn/security/bounty/', 'learn/security/found/')
+        for page in WWW.rglob('*.html'):
+            rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
+            loads = 'src="/assets/obs/sg-obs.js"' in text
+            silent = (rel.startswith(quiet) and rel != 'secret/done/index.html') or '<meta name="referrer" content="no-referrer">' in text
+            if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
+            if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai' not in text and 'connect-src https:' not in text:
+                self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
+
     def run(self):
         self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
         self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

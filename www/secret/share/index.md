@@ -2,7 +2,7 @@
 
 > Send one secret as a picture. It is sealed in your browser, and the address that you send with it carries nothing.
 
-*Source: <https://send.sgit.ai/secret/share/> · send.sgit.ai v0.1.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/share/> · send.sgit.ai v0.1.34 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -49,4 +49,4 @@ One step.
 
 After the end date our page refuses. This is a help, not a lock.
 
-The text is in the picture only. Nothing is sent to us. `This page keeps nothing and counts nothing.` A picture that you save stays on your device until you remove it.
+The text is in the picture only. Nothing is sent to us. `This page counts nothing, and keeps nothing but one word: its last button, "What to do next", leaves "made" or "opened" in this tab for the next page, which counts it once and deletes it.` A picture that you save stays on your device until you remove it.
