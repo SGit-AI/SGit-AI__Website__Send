@@ -19,9 +19,10 @@ import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
-const send = await loadApi()
+const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
+const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
 const cfg = settings(send)
-const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form: $('#manual-form') }
+const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form }
 /** What the page is about when it is in the address: one card and nothing beside it. For everything else, the box for a new one stays. */
 const LINKS = ['transfer', 'friendly', 'read-key', 'vault-key']
 /** The two forms of the page: about one link, or for whatever somebody has. */
@@ -30,8 +31,9 @@ const about1 = on => document.documentElement.classList.toggle('o-link', on)
 const head = (title, words) => { $('#link-title').textContent = title; $('#link-words').textContent = words; $('#link-words').hidden = !words; return $('#link-title') }
 
 /** The picture that was given stands large in the box while it is read and opened. It is drawn here, and goes with the next one. */
+const chosen = $('#open-picture')                          // its label is the button, so it opens with no script
 const given = $('#given'), another = $('#another'); let drawn = 0
-another.addEventListener('click', () => { round++; forget(); showGiven(); newBadges(); el.box.replaceChildren(); status(el.prog, ''); history.replaceState(null, '', location.pathname); $('#choose-picture').focus() })
+another.addEventListener('click', () => { round++; forget(); showGiven(); newBadges(); el.box.replaceChildren(); status(el.prog, ''); history.replaceState(null, '', location.pathname); chosen.focus() })
 async function showGiven(file) {
     const mine = ++drawn; given.hidden = another.hidden = true; given.width = given.height = 0; el.form.classList.remove('o-has')
     if (!file) return
@@ -46,6 +48,7 @@ const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(ow
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
+let before = { pressed: early.dataset.pressed === 'yes', focus: early.contains(document.activeElement) }; early.remove()          // for the link that the page came with, and for no other one
 addEventListener('pagehide', () => forget())
 /** What one link may say on the page: nothing, once another one was opened after it. */
 const voice = current => ({ say: (text, kind) => { if (current()) status(el.prog, text, kind) }, fail: err => { if (current()) failed(el.prog, err) } })
@@ -77,8 +80,6 @@ function lockedText(text) {
 function give(sealed) { el.manual.value = ''; history.replaceState(null, '', location.pathname); run(sealed) }
 
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
-const chosen = $('#open-picture')
-$('#choose-picture').addEventListener('click', () => chosen.click())
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
 chosen.addEventListener('change', fromInput)
 document.addEventListener('dragover', e => { if ([...e.dataTransfer?.types ?? []].includes('Files')) { e.preventDefault(); document.body.classList.add('o-dropping') } })
@@ -90,6 +91,8 @@ document.addEventListener('paste', e => {
 })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
+else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
+delete form.dataset.pressed
 
 async function picture(files) {
     const mine = ++round, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
@@ -110,16 +113,17 @@ async function picture(files) {
 
 /** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. */
 async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text') {
-    const mine = ++round, current = () => mine === round, { fail } = voice(current), now = pressed
+    const mine = ++round, current = () => mine === round, { fail } = voice(current), now = pressed || before.pressed, was = before
     const parsed = send.link.parseFragment(from), google = parseGoogleLink(from)          // the API does not know a link to Google
-    pressed = false; missing(''); forget()
+    pressed = false; before = {}; missing(''); forget()
     if (noun !== 'picture') showGiven()
     about1(!!google || LINKS.includes(parsed.kind) || (parsed.kind === 'secret' && noun === 'link'))
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const card = { send, el, head, current, keep: f => { forget = f } }
-    if (google) return openGoogle({ ...card, link: google, broken: () => about1(false), opened: () => openedFile(e => e.fileId === google.fileId, current) }).catch(cannot)
+    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed, focus: was.focus }
+    if (google) return openGoogle({ ...card, pressed: false, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
+        broken: () => about1(false), opened: () => openedFile(e => e.fileId === google.fileId, current) }).catch(cannot)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
@@ -134,7 +138,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
         else {
             head('Somebody sent you files', 'They are encrypted. They open in your browser.')
             const press = button('Open it', () => { press.disabled = true; vault(parsed, current).catch(err => { fail(err); press.disabled = false }) }, '', { id: 'get' })
-            el.box.replaceChildren(row(press))
+            el.box.replaceChildren(row(press)); if (was.focus) press.focus()
         }
     } catch (err) { cannot(err) }
     /** The link itself is damaged, so there is nothing to press: the box for a new one comes back. */

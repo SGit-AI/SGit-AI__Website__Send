@@ -8,7 +8,7 @@ import { spawnSync } from 'node:child_process'
 import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { start, end, browser, api, ROOT, WWW, WAIT, picture } from './browser.mjs'
+import { start, end, send, browser, api, ROOT, WWW, WAIT, picture } from './browser.mjs'
 import { TYPES } from '../tools/serve.mjs'
 
 const SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', NOTES = 'https://dev.send.sgraph.ai', CORS = { 'access-control-allow-origin': '*' }
@@ -80,4 +80,49 @@ test('the gate finds a module that is not named, one too much, a wrong hash, and
         assert.match(await gate(whole.replace(/(modulepreload[^>]*integrity="sha256-)..../, '$1AAAA')), /with the hash of the pinned release/)
         assert.match(await gate(whole.replace('</main>', Array.from({ length: 9 }, (_, i) => `<img src="/assets/designs/${i + 1}.webp">`).join('') + '</main>')), /requests before it works.*KB before it works/)
     } finally { await rm(dir, { recursive: true }) }
+})
+
+const slow = hold => visit({ hold: u => /\/app\/(?!open-first)[\w-]+\.js$/.test(u) ? hold() : null })          // everything but the page itself, its look and the first script
+const store = async () => { const r = await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).send({ bytes: Buffer.from('made-up words'), filename: 'plan.txt' }); return `${SITE}/open/#${r.transferId}/${r.keyString}` }
+const talked = v => v.asked.filter(u => u.startsWith(SERVER))
+const waits = page => page.waitForFunction(() => /^One moment/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT })
+
+test('/open/: a press 200 ms after the page is painted opens the file chooser, by finger and by keyboard, also when no other code has come', async () => {
+    const v = await slow(() => new Promise(() => {})), { page } = v; let opened = 0; page.on('filechooser', () => { opened++ }); const opens = async press => { const was = opened; await press(); for (let i = 0; i < 30 && opened === was; i++) await page.waitForTimeout(100); assert.equal(opened, was + 1, 'the file chooser opens') }
+    page.goto(SITE + '/open/').catch(() => {}); await painted(page); await page.waitForTimeout(200)
+    await opens(() => page.tap('#choose-picture'))
+    await page.focus('#manual'); await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'open-picture')
+    assert.notEqual(await page.evaluate(() => getComputedStyle(document.querySelector('#choose-picture')).outlineStyle), 'none', 'where the keyboard is can be seen')
+    for (const key of ['Enter', 'Space']) await opens(() => page.keyboard.press(key))
+    assert.equal(await page.getByRole('button', { name: 'Choose a picture' }).count(), 1); await v.context.close()
+})
+test('/open/: a picture that was chosen, or a link that was pasted, before the code is there is opened when it comes', async () => {
+    const link = await store()
+    for (const way of ['picture', 'link']) {
+        const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(SITE + '/open/').catch(() => {}); await painted(page)
+        if (way === 'picture') await page.setInputFiles('#open-picture', picture(await readFile(path.join(ROOT, 'tests/old-pictures/key-public.jpg')), 'x.jpg', 'image/jpeg')); else { await page.fill('#manual', link); await page.tap('#open-it') }
+        await waits(page); await page.waitForTimeout(300); gate.go()
+        if (way === 'picture') await page.waitForFunction(() => /picture of a public key/.test(document.querySelector('#open-box').innerText), null, { timeout: WAIT })
+        else { await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(talked(v), [], 'a pasted link still asks first'); assert.equal(await page.innerText('#progress'), '') }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})
+test('/open/ with a link: the button is there with the page, one press is kept and done, and without a press nothing is asked of the server', async () => {
+    const link = await store()
+    for (const pressed of [true, false]) {
+        const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(link).catch(() => {}); await painted(page); const was = await page.locator('#get-early').boundingBox()
+        if (pressed) { await page.tap('#get-early'); await waits(page); assert.equal(await page.innerText('#get-early'), 'Opening') } else await page.focus('#get-early')
+        await page.waitForTimeout(300); assert.deepEqual(talked(v), []); gate.go()
+        if (pressed) { await page.waitForSelector('#save-file', { timeout: WAIT }); assert.equal(await page.innerText('#file-text'), 'made-up words'); assert.equal(talked(v).filter(u => u.includes('/download/')).length, 1) }
+        else { await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(talked(v), []); assert.equal(await page.evaluate(() => document.activeElement.id), 'get', 'the keyboard stays on the button'); const is = await page.locator('#get').boundingBox(); assert.ok(Math.abs(is.y - was.y) < 2 && Math.abs(is.height - was.height) < 2, `the button does not jump: ${JSON.stringify([was, is])}`) }
+        assert.equal(await page.locator('#get-early').count(), 0); assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})
+test('/open/ with a link: an early press is for that link and no other, it does not go to Google, and when the code does not arrive the page says so', async () => {
+    const link = await store(), key = link.split('/').at(-1)
+    for (const [to, then] of [[`${SITE}/open/#g.1${'A'.repeat(32)}/${key}`], [link, link.replace(/#\w+/, '#abcabcabcabc')]]) {
+        const gate = until(), v = await slow(() => gate.wait), { page } = v; page.goto(to).catch(() => {}); await painted(page); await page.tap('#get-early'); if (then) await page.evaluate(h => { location.hash = h }, new URL(then).hash)
+        gate.go(); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(400); assert.deepEqual(v.asked.filter(u => u.startsWith(SERVER) || u.includes('google')&& !u.startsWith(SITE)), []); await v.context.close()
+    }
+    const v = await slow(() => 'gone'), { page } = v; await page.goto(link); await page.waitForFunction(() => /did not arrive, so nothing was opened/.test(document.querySelector('#progress').innerText), null, { timeout: WAIT }); assert.equal(await page.locator('#get-early').count(), 0); await v.context.close()
 })

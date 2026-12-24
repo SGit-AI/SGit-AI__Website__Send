@@ -16,6 +16,10 @@
 .o-dropping .o-panel { outline: 3px solid var(--sg-glow); outline-offset: 4px; }
 .o-big { color: var(--sg-text-heading); font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
 .o-panel .o-drop .btn { border-radius: 14px; font-size: 1.12rem; font-weight: 700; min-height: 56px; padding: 12px 30px; }
+/* The box for a file lies unseen beside its label. The browser opens it from the label with no script, and it takes the keyboard. */
+.o-file { height: 1px; opacity: 0; overflow: hidden; position: absolute; width: 1px; }
+.o-panel .o-drop label.btn { color: var(--sg-on-accent); margin: 0; }
+.o-file:focus-visible + .btn { outline: 3px solid var(--sg-accent); outline-offset: 3px; }
 .o-form label { margin-top: 4px; }
 .o-line { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; }
 .o-panel .o-line input { margin: 0; min-height: 48px; width: 100%; }
@@ -43,7 +47,7 @@
 .o-rest .o-all p { padding: 0 0 14px; }
 
 /* ---------- with a link: one card, and nothing beside it ---------- */
-html:not(.o-link) .o-card, .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-rest, .o-given-only) { display: none; }
+html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-rest, .o-given-only) { display: none; }
 .o-link .o-top .h-wrap { align-content: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: calc(100svh - 66px); padding-bottom: 56px; padding-top: 28px; }
 .o-link .o-top .u-side { max-width: 36rem; min-width: 0; width: 100%; }
 .o-link .o-top .u-side:has(.demo, .file-picture, #file-text, #files) { max-width: 52rem; }
@@ -52,10 +56,11 @@ html:not(.o-link) .o-card, .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-r
 .o-card h1:focus { outline: none; }
 .o-card p { color: var(--sg-text-muted); font-size: 1.2rem; line-height: 1.45; margin: 12px 0 0; }
 .o-link .o-panel #open-box:not(:empty) { margin-top: 22px; }
-.o-link .o-panel :is(#get, #save-file, #share-file, #unlock .btn) { border-radius: 14px; border-width: 2px; font-size: 1.15rem; font-weight: 700; min-height: 58px; padding: 12px 30px; }
-.o-link .o-panel :is(#get, #unlock > .ask .btn) { width: 100%; }
+.o-link .o-panel :is(#get, #get-early, #save-file, #share-file, #unlock .btn) { border-radius: 14px; border-width: 2px; font-size: 1.15rem; font-weight: 700; min-height: 58px; padding: 12px 30px; }
+.o-link .o-panel :is(#get, #get-early, #unlock > .ask .btn) { width: 100%; }
 .o-panel > .badge-line:not(:empty) { font-size: .95rem; margin: 14px 0 0; }
 .o-link .o-panel #get-row { margin: 0; }
+.o-link .o-panel #early { margin-top: 22px; }          /* where #open-box puts the real one */
 .o-panel #unlock:empty { display: none; }
 .o-panel #unlock-phrase { font-size: 1.15rem; min-height: 54px; }
 .o-hide { clip-path: inset(50%); height: 1px; margin: 0 !important; overflow: hidden; position: absolute; width: 1px; }
