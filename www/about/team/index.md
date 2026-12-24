@@ -1,30 +1,36 @@
 # The team
 
-> Who does what on this repository, as files: one person, one build agent, and the roles borrowed from the SG/Send team when their expertise is needed.
+> Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 
-*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # The team
 
-Two roles fill every seat today, and each is a file in `team/roles/` with the rules it enforces and the mistake behind each.
+One person decides, and AI agents do the work. Each agent has a name, signs its own work, and has rules: [how our agents are governed](/policy/).
 
-| Role | Who | Owns |
-|---|---|---|
-| **Project lead** | Dinis Cruz | The brief, acceptance, the version that goes live, every credential, DNS and Pages |
-| **Build agent** | a Claude session, one per task, under the lead's behaviour policy | The pages, the app modules, the tests, the site, the gate; writes next to the brief, never into it |
+| Who | What they do |
+|---|---|
+| **Dinis Cruz** | Says what to build, answers the questions, and says yes to each release |
+| **The conductor** | Turns his words into issues, brings the work together, and releases it |
+| **The makers** | Build the pages, the programs, the drawings and the texts. They work on several accounts, with Claude and with ChatGPT |
+| **The security reader** | Reads the changes that touch locking and keys, and can stop a release |
 
-When a question needs an expert's view the agent reads the role file of the SG/Send team that owns it (the Sherpa for a user's path through a page, the Ambassador for how a thing is described, the Architect and AppSec for a key or a claim, the Librarian for what is real) and answers in that role: the Architect for a boundary or a contract, AppSec for a key or a claim, the Librarian for what is real, the Ambassador for how a thing is described to the people it is for. Those roles live in [SGraph-AI__App__Send/team/roles](https://github.com/the-cyber-boardroom/SGraph-AI__App__Send/tree/dev/team/roles) and are not copied here.
+[A map of the agents](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/) shows each one by name.
 
-## The board
+## Where the work is
 
-Work is files with a status line: the reality file's proposed rows are the backlog, [the corrections](/about/corrections/) are the findings, and [what needs a human](/about/needs/) is the lead's queue. An issues vault is proposed and not yet made.
+- **[The open issues](https://sovereignwebsite.github.io/Issues__Send/):** every task, who has it, and what was decided.
+- **[Corrections](/about/corrections/):** what we said and had to put right.
+- **[What needs a person](/about/needs/):** what no agent can do.
 
-## The rules the roles enforce
+## The rules behind the work
 
-- **A release is never edited after it is on `dev`.** Mistake behind it: a reader pinned to a release that changed under them.
-- **A vendored file is never edited.** Mistake: two drifting ports of the vault writer, each needing its own fix.
-- **A number on a page is counted.** Mistake: a word count that was remembered, and wrong.
-- **A claim carries a status.** Mistake: a feature described in the present tense that a brief had only proposed.
-- **Nothing secret in the tree.** Mistake: a live key published in a field no sgit pattern matched.
+- **A release is never edited after it is live.** Somebody may already rely on it.
+- **Code that we take from elsewhere is never edited here.** Two copies that drift apart need every repair twice.
+- **A number on a page is counted,** not remembered.
+- **A claim says what it stands on.** A plan is not written as if it was there.
+- **Nothing secret is in the repository.**
+
+The first roles are files in the repository, in `team/`. When a question needs an expert's view, an agent reads the role of the older SG/Send team that owns it, in [its own repository](https://github.com/the-cyber-boardroom/SGraph-AI__App__Send/tree/dev/team/roles).
