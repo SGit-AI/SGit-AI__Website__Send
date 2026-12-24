@@ -5,14 +5,14 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, lockedText, picture, give, agents, send } from './browser.mjs'
+import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, lockedText, picture, give, agents, send, asFile } from './browser.mjs'
 
 const TEXT = 'Bread at noon. Made up.', crumb = agents.find(a => a.id === 'crumb'), KEYS = /test-private-keys\.js/, skip = part => !!process.env.PART && process.env.PART !== part
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' }
 before(start, { timeout: WAIT }); after(end)
 const loaded = v => v.sent.filter(r => KEYS.test(r)).length
 const toAgent = async (page, agent) => { await toSend(page, '#' + agent.publicKey); await page.waitForSelector('#their-print', { timeout: WAIT }) }
-const sendFile = async (page, file) => { await toAgent(page, crumb); await page.check('input[name=what][value=file]'); await page.setInputFiles('#file', file); await page.click('#go'); await page.waitForSelector('#both-sides', { timeout: WAIT }) }
+const sendFile = async (page, file) => { await toAgent(page, crumb); await asFile(page); await page.setInputFiles('#file', file); await page.click('#go'); await page.waitForSelector('#both-sides', { timeout: WAIT }) }
 const kept = page => page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); return myKeys.list() })
 /** Both sides are on the screen together, under the bar at the top. */
 const oneGlance = async page => { await page.waitForTimeout(300); assert.ok(await page.evaluate(() => { const r = document.querySelector('.sides').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight && r.height < innerHeight - 70 }), 'both sides at one glance') }

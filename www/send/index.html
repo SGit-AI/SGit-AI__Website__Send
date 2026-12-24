@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types send-vault">
 <script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
-<script src="/assets/policy.js" data-api="https://api.send.sgit.ai/v0.1.3/" data-server="https://send.sgraph.ai" data-connect="https://*.amazonaws.com https://www.googleapis.com https://oauth2.googleapis.com https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp"></script>
+<script src="/assets/policy.js" data-api="https://api.send.sgit.ai/v0.1.3/" data-server="https://send.sgraph.ai" data-connect="https://*.amazonaws.com https://www.googleapis.com https://oauth2.googleapis.com https://lh3.googleusercontent.com https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp"></script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Send a file or a secret, locked in your browser, send.sgit.ai</title>
 <meta name="description" content="Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser locks it first. A file gets a link, and a secret becomes a picture.">
@@ -54,41 +54,64 @@
 <nav class="sg-crumbs" aria-label="Breadcrumb"><a href="/">Home</a> / Send a file or a secret, locked in your browser</nav>
 <div class="sg-page">
 <main id="main" tabindex="-1">
-<h1>Send a file or a secret</h1>
-<p class="sg-lead">Your browser locks it. A file gets a link, and a secret becomes a picture.</p>
+<h1>Send a file or a secret, encrypted</h1>
+<p class="sg-lead">Your browser encrypts it. A file gets a link, and a secret becomes a picture.</p>
 <div id="to-notice" class="sg-note hidden" role="status"></div>
+<noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
 
-<form id="send-form" class="sg-form" autocomplete="off" novalidate>
-  <fieldset id="what-box">
-    <legend>What do you send?</legend>
-    <div class="tiles tiles--two">
-      <label><input type="radio" name="what" value="file" checked><span>A file</span></label>
-      <label><input type="radio" name="what" value="secret"><span>A secret <small>a password, a code, a short text</small></span></label>
+<form id="send-form" class="sg-form" autocomplete="off" novalidate data-stage="start" data-empty="yes">
+  <div class="stage-bar"><p class="stage-title" id="stage-title">Start here</p><details id="sign-in" class="sign-in hidden"><summary>Sign in</summary><div class="sign-menu"><button type="button" class="btn" id="sign-in-google">Sign in with Google</button> <a class="btn secondary" href="/settings/">I have an access key</a><p class="muted">Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.</p></div></details><span id="signed-as" class="signed-as hidden"><canvas id="signed-photo" width="64" height="64" aria-hidden="true"></canvas><span id="signed-name"></span> <button type="button" class="link" id="signed-out">Sign out</button></span><button type="button" class="link hidden" id="start-again">Start again</button></div>
+  <fieldset id="what-box" class="tabs hidden">
+    <legend class="tabs-legend">What do you send?</legend>
+    <div class="tabs-row">
+      <label><input type="radio" name="what" value="file" checked><span>Send a file</span></label>
+      <label><input type="radio" name="what" value="secret"><span>Share a secret</span></label>
     </div>
   </fieldset>
 
   <div id="a-file">
-    <div id="token-notice" class="sg-warn hidden">
-      <p>To send a file through our server you need an access key: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>. You got one as a picture? Give it to this page, below.</p>
-      <p class="row-actions">Without a key: <button type="button" class="btn secondary" id="try-secret">Send a secret</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button></p>
-    </div>
-    <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
+    <label id="drop" class="drop" for="file" tabindex="0">
       <input id="file" type="file" multiple>
-      <span class="big">Drop a file here, or click to choose</span>
+      <span class="big">Drop or paste anything here</span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary hidden" id="paste-button">Paste</button></span>
       <span class="hint" id="drop-hint">Under 4 MB for each file. Several files go into a vault.</span>
-    </div>
+    </label>
+    <p id="paste-says" class="field-says" role="status"></p>
+    <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
+      <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
     <ul id="picked" class="list hidden"></ul>
+    <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
+      <label><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>No access key. You sign in with Google, and only your Drive keeps the encrypted file.</small></span></label>
+      <label><input type="radio" name="via" value="transfer"><span><b>A link through Send</b> <small>With an access key. Our server keeps the encrypted file until the link ends.</small></span></label>
+    </fieldset>
+    <div id="google-options" class="card hidden">
+        <div id="google-me" class="g-me hidden"><canvas id="google-photo" width="96" height="96" aria-hidden="true"></canvas><span><b id="google-name"></b> <small id="google-mail"></small></span></div>
+        <details class="g-what"><summary>What Send can see</summary>
+        <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>
+        <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.</p>
+        <p>For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
+        <p id="google-says" class="progress" role="status"></p>
+      </div>
+    <div id="token-notice" class="sg-warn hidden">
+      <p>To send a file you need an access key.</p>
+      <div class="row-actions"><details class="have-key"><summary class="btn secondary">I have a key</summary><p>Put it in <a href="/settings/">Settings</a>. Did you get it as a picture? Choose it here, as you chose the file.</p></details> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
+    </div>
     <p id="many-note" class="muted hidden" role="status"></p>
     <div id="picture" role="status"></div>
+    <div id="open-card" class="hidden" role="status"></div>
     <div id="access" class="result hidden"></div>
   </div>
   <div id="a-secret" class="hidden">
-    <div class="counted"><label for="secret-text">Your secret</label> <span id="secret-count" class="muted">0 of 1,500 bytes</span></div>
-    <textarea id="secret-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
     <p id="secret-says" class="field-says error" role="alert"></p>
-    <p id="secret-note" class="muted">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+    <p id="words-line" class="words-line hidden" translate="no"></p>
+    <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
 
+  <details id="more" class="more">
+    <summary>More choices</summary>
   <fieldset id="who-box">
     <legend>Who can open it?</legend>
     <div class="tiles">
@@ -128,9 +151,6 @@
       </details>
     </div>
   </fieldset>
-
-  <details id="more" class="more">
-    <summary>More choices</summary>
     <div id="secret-options" class="hidden">
       <label for="secret-days">Our page opens it for</label>
       <select id="secret-days" aria-describedby="secret-end"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">no end date</option></select>
@@ -156,13 +176,6 @@
         <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
         <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
       </div>
-      <div id="google-options" class="card hidden">
-        <p>Your browser locks the file, then saves it in your Google Drive. Google holds the locked file. We never have it.</p>
-        <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this.</p>
-        <p>For one file of up to 100 MB. Anyone with the link can fetch the locked file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p>
-        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
-        <p id="google-says" class="progress" role="status"></p>
-      </div>
       <fieldset id="hand-over">
         <legend>How you hand it over</legend>
         <div class="choice">
@@ -174,8 +187,9 @@
     </div>
   </details>
 
-  <p class="row-actions"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Lock and send</button> <span class="muted" id="goes"></span></p>
+  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <span class="muted" id="goes"></span></p>
   <p id="progress" class="progress" role="status"></p>
+  <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser, before it leaves your device.</p>
 </form>
 
 <div id="result" class="result hidden"></div>

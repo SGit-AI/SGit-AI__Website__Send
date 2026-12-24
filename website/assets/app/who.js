@@ -170,6 +170,6 @@ export function whoCanOpen({ send, onChange }) {
             return waiting = choosePerson(fingerprint)
         },
         /** After a send the words are used up. The person stays, because the next thing is often for them too. */
-        clear() { if (!words.value) return; words.value = made = ''; say(words, note, '', opens() === 'passphrase' ? 'Used, and gone from this box. Make other words for the next one.' : '') },
+        clear() { if (!words.value) return; words.value = made = ''; if (opens() === 'passphrase') { make(); say(words, note, '', 'The last words were used. These are new ones, for the next one.') } },      // never an empty box behind "More choices" (issue 385)
     }
 }

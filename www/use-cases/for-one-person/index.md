@@ -17,7 +17,7 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 1. Type or paste the secret under `Your secret`, at most 1,500 bytes. The page counts them.
 2. Choose somebody under `Your contacts`, or give the page the picture with their open lock: drop it, paste it or choose it. Their key as text goes under `Or their key as text`.
 3. The page shows a short text after `Compare this: `. Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.
-4. Press `Lock it and make the picture`. Then `Copy the picture` or `Save the picture`, and send it in any chat, with the message that the page writes. They open it at [Open](/open/), in the browser that has their key.
+4. Press `Make the picture`. Then `Copy the picture` or `Save the picture`, and send it in any chat, with the message that the page writes. They open it at [Open](/open/), in the browser that has their key.
 
 Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it at [Open](/open/).
 

@@ -223,7 +223,7 @@ It needs your access key in the same browser. Without it you see "Revoking needs
 3. Try another network, for example your phone in place of the network at work.
 4. Look in [Settings](/settings/), under "The server". For most people it is send.sgraph.ai.
 
-If the page shows no link after you pressed "Lock and send", there is nothing to hand over yet. Send it again.
+If the page shows no link after you pressed "Encrypt and send", there is nothing to hand over yet. Send it again.
 
 ### I cleared my browser {#cleared}
 

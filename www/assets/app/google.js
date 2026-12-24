@@ -95,7 +95,7 @@ const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', 
 /** Forget the token here and end it at Google. True when Google confirmed. */
 export async function signOut() {
     const t = token
-    token = null; ends = 0
+    token = null; ends = 0; me = null
     return t ? revoke(t) : true
 }
 
@@ -130,6 +130,21 @@ const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'applicat
 const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
+
+/** Who is signed in, for the card on the page (issue 385): { name, email, photo }. Drive's about.get works with drive.file, so no
+ *  new permission. It stays in this module's memory, as the token does: never in storage, a note, a log or an address. */
+let me = null
+const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
+export async function whoAmI() {
+    if (me) return me
+    const u = (await (await call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`)).json()).user || {}
+    return me = { name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '' }
+}
+/** The photo as a picture to draw, fetched from that one host with no cookies, no referrer and never the token. null when it fails. */
+export async function photoOf(address) {
+    if (!PHOTO.test(address || '')) return null
+    try { const r = await fetch(address, { credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' }); return r.ok ? await createImageBitmap(await r.blob()) : null } catch { return null }
+}
 
 /** What the file is called in the person's Drive. It says nothing about what is inside. */
 export const driveName = (now = new Date()) => `Send, locked file, ${now.toISOString().slice(0, 10)}`

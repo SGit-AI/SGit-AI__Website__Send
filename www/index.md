@@ -6,13 +6,135 @@
 
 ---
 
-# Send a file, locked before it leaves you
+# Send anything, encrypted
 
-Your browser locks it first, so we store something that we cannot read. A file gets a link. A password gets a picture.
+Drop it, paste it or type it. Only who you send it to can read it.
 
-[Send a file](/send/)[Share a secret](/secret/share/)
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
-To send a file you need an access key. [Request a key by email](/use/pricing/#get-a-key). We make each one by hand. Opening is free, with no account.
+Start here
+Sign in
+Sign in with Google [I have an access key](/settings/)
+Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
+
+ Sign outStart again
+
+    What do you send?
+
+Send a file
+
+Share a secret
+
+      Drop or paste anything here
+      Choose a file Paste
+      Under 4 MB for each file. Several files go into a vault.
+
+or type a secret
+
+    How it goes
+
+**In your own Google Drive** No access key. You sign in with Google, and only your Drive keeps the encrypted file.
+
+**A link through Send** With an access key. Our server keeps the encrypted file until the link ends.
+
+        What Send can see
+
+Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.
+
+**What Send can see in your Drive:** only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.
+
+For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
+
+Sign in with Google Sign out Stop
+
+To send a file you need an access key.
+
+I have a key
+Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
+ Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+
+Your secret
+ 0 of 1,500 bytes
+
+It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
+
+    More choices
+
+    Who can open it?
+
+Whoever has the link the simplest way
+
+Whoever has the link and a passphrase you tell them the words another way
+
+One person, with their key nobody else can open it, not even you
+
+The passphrase
+
+Hide Make other words
+
+Tell it to them another way, on a call or in person. Not in the same chat as the link.
+
+Your contacts
+
+The picture with their open lock
+
+        Drop it here, paste it, or click to choose. It stays in this browser.
+
+Or their key as text
+
+Keep them as a contact, with this name
+
+ Keep them
+
+You have no contacts yet. There are [agents that you can add now](/contacts/#ready), and test agents to try it with nothing real. Your contacts stay in this browser.
+
+        Ask them for their key
+
+They make it once, in their own browser, and the page gives them a picture for you: their open lock. Send them this:
+
+Copy this message
+
+A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.
+
+Our page opens it for
+
+      1 day7 days30 daysno end date
+
+It is checked with the clock of their device only, so it is a help and not a lock.
+
+The link works
+
+          for 1 dayfor 7 daysfor 30 dayswith no end date
+
+It can be downloaded
+
+          as often as they likeoncefive times
+
+        Where the locked file is kept
+
+ On the Send server, until the link ends
+
+ In a vault, which keeps every version. You can add files later
+
+ In your own Google Drive: we never have it coming
+
+A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.
+
+Which vault
+
+Name for the new vault
+
+        How you hand it over
+
+ A link, and a QR code of it
+
+ A link, and its key apart from it
+
+The Send server is set. You can change it in [Settings](/settings/).
+
+Encrypt and send
+
+Encrypted in your browser, before it leaves your device.
 
 **Did somebody send you something?**
 Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.

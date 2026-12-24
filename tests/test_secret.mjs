@@ -21,6 +21,8 @@ import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
@@ -943,8 +945,8 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
             const { glance } = await import('/assets/app/picture.js'); await glance(i.files[0]); return { size: b.size, atOnce, looks, kept, read }
         })
         assert.ok(r.size > 15e6, String(r.size)); assert.match(r.atOnce, /beach\.jpg [\d.]+ MB/); assert.ok(r.looks.length && r.looks.every(n => n <= 1600), r.looks.join()); assert.ok(r.kept.every(n => n <= 1600), r.kept.join()); assert.ok(r.read <= 256 * 1024, 'the photo is not read whole: ' + r.read)
-        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB, also in a vault\. What you can do$/); assert.ok(await page.isDisabled('#go')); await page.locator('#more').evaluate(d => { d.open = true }); await page.check('input[name=where][value=vault]'); assert.ok(await page.isDisabled('#go'), 'a vault does not take it either (issue 277)'); await page.check('input[name=where][value=transfer]')
-        await page.check('input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB/); assert.ok(await page.isDisabled('#go')); await page.check('input[name=who][value=open]'); assert.ok(await page.isDisabled('#go'))
+        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB, also in a vault\. What you can do$/); assert.ok(await page.isDisabled('#go')); await page.locator('#more').evaluate(d => { d.open = true }); await choice(page, 'input[name=where][value=vault]'); assert.ok(await page.isDisabled('#go'), 'a vault does not take it either (issue 277)'); await choice(page, 'input[name=where][value=transfer]')
+        await choice(page, 'input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB/); assert.ok(await page.isDisabled('#go')); await choice(page, 'input[name=who][value=open]'); assert.ok(await page.isDisabled('#go'))
         await choose(page, Buffer.from('x'), 'small.txt', 'text/plain'); assert.ok(await page.isHidden('#many-note')); assert.ok(await page.isChecked('input[name=where][value=transfer]'))
     })
     test('cut, or of a kind we cannot read: it is a file to send like any other', async () => {

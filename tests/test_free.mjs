@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, api, browser, says, look } from './browser.mjs'
+import { ROOT, WAIT, start, end, api, browser, says, look, choice, asFile } from './browser.mjs'
 import { TYPES } from '../tools/serve.mjs'
 
 const SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', HOST = 'https://api.send.sgit.ai', KEY = 'made-up-free-key', MB = 1024 * 1024
@@ -77,8 +77,9 @@ async function nowhere(v) {
 describe('with no free key in the data', { concurrency: 2 }, () => {
     test('it is off: no line, no request, and to send a file you need an access key', async () => {
         const v = await visitor({ site: 'off' }), { page } = v; await toSend(page)
-        assert.equal(await page.locator('#free-note').count(), 0); assert.match(await page.innerText('#token-notice'), /^To send a file through our server you need an access key: put it in Settings, or see how to get one\. You got one as a picture\? Give it to this page, below\.\s+Without a key:/)
-        await page.setInputFiles('#file', plan); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
+        assert.equal(await page.locator('#free-note').count(), 0); assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)')
+        await page.setInputFiles('#file', plan); await page.check('input[name=via][value=transfer]'); assert.match(await page.innerText('#token-notice'),      // with no key Google is chosen; through our server a key is asked for (#385)
+             /^To send a file you need an access key\.\s+I have a key\s+Share a secret instead/); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
         await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.ok(await page.isDisabled('#go'))
         await page.waitForTimeout(300); assert.deepEqual(v.asked, []); assert.deepEqual(v.faults, [])
         assert.match(await file('off', 'assets/app/free.js'), /export const FREE = null\n$/)
@@ -107,7 +108,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         assert.equal(await page.inputValue('#token'), ''); assert.equal(await page.evaluate(() => window.violations), undefined, 'the policy refused nothing'); assert.deepEqual(v.faults, [])
     })
     test('with a passphrase it works too', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await page.setInputFiles('#file', plan); await page.check('input[name=who][value=passphrase]'); const words = await page.inputValue('#phrase'); await press(page); const link = await linkOf(page)
+        const v = await visitor(), { page } = v; await toSend(page); await page.setInputFiles('#file', plan); await choice(page, 'input[name=who][value=passphrase]'); const words = await page.inputValue('#phrase'); await press(page); const link = await linkOf(page)
         const b = await visitor(); await go(b.page, link); const box = b.page.locator('#open-box input').first(); await box.fill(words, { timeout: WAIT }); const [d] = await Promise.all([b.page.waitForEvent('download', { timeout: WAIT }), box.press('Enter')]); assert.ok((await readFile(await d.path())).equals(plan.buffer)); await nowhere(v)
     })
     test('an access key of their own always comes first, also when it is wrong, and also when it comes while the page is open', async () => {
@@ -122,7 +123,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         const v = await visitor({ gate: { left: 0, uses: 0 } }), { page } = v; await toSend(page); await page.setInputFiles('#file', plan); await says(page, '#free-note', /^No free files are left for now\. Try again later\. A secret needs no key, and with your own access key you can still send this file\./)
         assert.equal(await page.getAttribute('#free-note', 'role'), 'status'); assert.deepEqual(await page.locator('#free-note a').evaluateAll(a => a.map(x => [x.textContent, x.getAttribute('href')])), [['Use your own access key', '/settings/'], ['How to get one', '/use/pricing/#get-a-key']])
         assert.match(await page.innerText('#picked'), /tulip-plan\.txt/); await page.locator('#free-note').getByRole('button', { name: 'Send a secret' }).press('Enter'); assert.ok(await page.isVisible('#secret-text')); assert.equal(await page.evaluate(() => document.activeElement.id), 'secret-text')
-        await page.check('input[name=what][value=file]'); assert.match(await page.innerText('#picked'), /tulip-plan\.txt/)
+        await asFile(page); await page.setInputFiles('#file', plan)      // "Share a secret instead" leaves the file; Start again and the file once more (#385)
         v.gate.left = 1; await press(page); assert.equal(await opened(await linkOf(page), plan.buffer), plan.name); assert.equal(await page.innerText('#free-note'), LINE, 'and when there are some again it works'); await nowhere(v)
     })
     test('used up while the form was filled in: the same words, not the ones for a wrong key', async () => {
@@ -157,7 +158,7 @@ describe('what the site says', () => {
     test('the key is in one file of the site, and every page says what is true with it and without it', async () => {
         const has = (site, words) => { try { return execFileSync('grep', ['-rlF', words, '.'], { cwd: path.join(folder, site), encoding: 'utf8' }).trim().split('\n').sort() } catch { return [] } }
         assert.deepEqual(has('on', KEY), ['./assets/app/free.js']); assert.deepEqual(has('off', KEY), []); for (const s of ['on', 'off']) assert.deepEqual(has(s, '{{free:'), [])
-        for (const [f, on, off] of [['index.html', /One file under 4 MB is free for one day/, /To send a file you need an access key\. /], ['use/pricing/index.md', /Sending one small file is free/, /Sending a file needs an access key/], ['settings/index.html', /more than a free file/, /You need one to send a file/], ['learn/problems/index.md', /No free files are left/, /you need an access key to send a file/],
+        for (const [f, on, off] of [['use/pricing/index.md', /Sending one small file is free/, /Sending a file needs an access key/], ['settings/index.html', /more than a free file/, /You need one to send a file/], ['learn/problems/index.md', /No free files are left/, /you need an access key to send a file/],
             ['about/reality/index.md', /access key: with one key[^|]*\| trial/, /access key: with one key[^|]*\| coming/], ['llms.txt', /One small file at a time is free too/, /To send a file you need an access key/], ['llms-full.txt', /Sending one small file is free/, /Sending a file needs an access key/], ['use-cases/index.html', /Free, for one day/, /To send a file through our server you need/]]) {
             const [a, b] = [await file('on', f), await file('off', f)]; assert.match(a, on, f); assert.doesNotMatch(a, off, f); assert.match(b, off, f); assert.doesNotMatch(b, on, f)
         }

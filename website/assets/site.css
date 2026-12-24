@@ -415,3 +415,97 @@ details.under { display: block; }
 .badge-control label { align-items: center; display: flex; gap: var(--sg-sp-2); min-height: 44px; }
 .badge-control input { height: 1.2em; width: 1.2em; }
 .d-shown .ni-designs { display: none; }   /* a design in the pop-up does not offer the pop-up */
+
+/* the box that sends: two tabs, first only the box, and the rest when it is needed (Issues__Send #385) */
+#send-form .tabs { border: 0; margin: 0 0 var(--sg-sp-3); min-width: 0; padding: 0; }
+#send-form .tabs-legend { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+#send-form .tabs-row { background: var(--sg-bg-secondary); border-radius: var(--sg-radius); display: grid; gap: 4px; grid-template-columns: 1fr 1fr; padding: 4px; }
+#send-form .tabs-row label { border-radius: calc(var(--sg-radius) - 2px); color: var(--sg-text-muted); cursor: pointer; font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-1); position: relative; text-align: center; }
+#send-form .tabs-row label:has(input:checked) { background: var(--sg-bg); box-shadow: var(--sg-shadow); color: var(--sg-text-heading); }
+#send-form .tabs-row label:has(input:focus-visible) { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#send-form .tabs-row input { cursor: pointer; inset: 0; margin: 0; opacity: 0; position: absolute; z-index: 1; }
+#send-form .tabs-row span { pointer-events: none; }
+#send-form .drop { border-color: var(--sg-accent); padding: var(--sg-sp-5) var(--sg-sp-3); }
+#send-form .drop-btn { background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-5); }
+#send-form[data-empty="yes"] :is(#go-row, #drop-hint, #token-notice) { display: none; }
+.h-box #send-form[data-empty="yes"] #more { display: none; }      /* on the home page first only the box; /send/ keeps "More choices" in reach */
+#send-form .sealed-line { align-items: center; color: var(--sg-text-muted); display: flex; font-size: var(--sg-fs-small); gap: var(--sg-sp-2); margin: var(--sg-sp-2) 0 0; }
+#send-form .sealed-icon { background: currentColor; border-radius: 2px; flex: none; height: .7em; margin-top: .35em; position: relative; width: .8em; }
+#send-form .sealed-icon::before { border: 2px solid currentColor; border-bottom: 0; border-radius: .4em .4em 0 0; bottom: 100%; content: ""; height: .45em; left: .1em; position: absolute; width: .6em; box-sizing: border-box; }
+.h-box { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); color: var(--sg-text); font-size: 1rem; line-height: 1.5; margin-top: var(--sg-sp-4); max-width: 27rem; padding: var(--sg-sp-3); text-align: left; }
+.h-box #send-form { margin: 0; }
+#send-form .progress:empty, #send-form #picture:empty { display: none; }
+#send-form[data-empty="no"] #a-file .drop { flex-direction: row; justify-content: center; min-height: 0; padding: var(--sg-sp-2); }
+#send-form[data-empty="no"] #a-file .drop :is(.big, .hint) { display: none; }
+#send-form[data-empty="no"] #a-file .drop-btn { background: none; border: 1px solid var(--sg-accent); color: var(--sg-accent); padding: var(--sg-sp-1) var(--sg-sp-4); }
+#send-form #picked { font-size: var(--sg-fs-lg); }
+
+/* hand-in two of #385: readable in the dark first screen, wider on a computer, full width on a phone */
+.h-box :is(h2, h3, legend, label, strong, summary, .as-label) { color: var(--sg-text-heading); }
+.h-box :is(p, li, span, small) { color: inherit; }
+.h-box a:not(.btn) { color: var(--sg-accent); }
+.h-box { max-width: 37.5rem; }
+@media (min-width: 900px) { .h-box #send-form[data-empty="yes"] #a-file .drop { min-height: 240px; } }
+#send-form[data-what="secret"] #goes { display: none; }
+#send-form .have-key { display: contents; }
+#send-form .have-key > summary { display: inline-block; list-style: none; }
+#send-form .have-key > summary::-webkit-details-marker { display: none; }
+#send-form .have-key[open] > p { flex-basis: 100%; margin: var(--sg-sp-2) 0 0; order: 9; }
+#send-form textarea::placeholder { color: var(--sg-text-muted); }
+@media (max-width: 600px) {
+    #send-form #go, #send-form .drop-btn { box-sizing: border-box; text-align: center; width: 100%; }
+    #send-form[data-empty="no"] #a-file .drop-btn { width: auto; }
+}
+@media (max-width: 520px) { .h-hero__w h1 { font-size: 7.3vw; letter-spacing: -.03em; } }
+.h-box { box-sizing: border-box; width: 100%; }
+#send-form:has(#token-notice:not(.hidden)) #goes { display: none; }
+.h-box #result h2 { font-size: 1.6rem; letter-spacing: -.02em; line-height: 1.2; }
+
+/* hand-in three of #385: one box. The stage of the form says which journey it is; only that one shows */
+#send-form .stage-bar { align-items: baseline; display: flex; gap: var(--sg-sp-3); justify-content: space-between; margin: 0 0 var(--sg-sp-2); }
+#send-form .stage-title { color: var(--sg-text-heading); font-size: var(--sg-fs-lg); font-weight: 700; margin: 0; }
+#send-form .drop-row { align-items: center; display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); justify-content: center; }
+#send-form .or-type { margin-top: var(--sg-sp-3); }
+#send-form .or-type label { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+#send-form #start-text { box-sizing: border-box; font: inherit; min-height: 2.8em; resize: none; width: 100%; }
+#send-form:not([data-stage="start"]) #or-type, #send-form:not([data-stage="start"]) #paste-says { display: none; }
+#send-form[data-stage="open"] :is(#drop, #picked, #via-box, #google-options, #token-notice, #more, #go-row, #a-secret, #many-note, .sealed-line) { display: none !important; }
+#send-form .cards { border: 0; display: grid; gap: var(--sg-sp-2); margin: var(--sg-sp-3) 0; padding: 0; }
+#send-form .cards legend { color: var(--sg-text-heading); font-weight: 600; margin-bottom: var(--sg-sp-2); padding: 0; }
+#send-form .cards label { border: 2px solid var(--sg-control-border); border-radius: var(--sg-radius); cursor: pointer; display: flex; gap: var(--sg-sp-2); padding: var(--sg-sp-3); }
+#send-form .cards label:has(input:checked) { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
+#send-form .cards label:has(input:focus-visible) { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#send-form .cards b { color: var(--sg-text-heading); display: block; }
+#send-form .cards small { color: var(--sg-text-muted); display: block; font-size: var(--sg-fs-small); }
+@media (min-width: 700px) { #send-form .cards { grid-template-columns: 1fr 1fr; } #send-form .cards legend { grid-column: 1 / -1; } }
+#send-form .g-me { align-items: center; display: flex; gap: var(--sg-sp-3); margin-bottom: var(--sg-sp-2); }
+#send-form .g-me canvas { border-radius: 50%; flex: none; height: 40px; width: 40px; }
+#send-form .g-me small { color: var(--sg-text-muted); display: block; }
+#send-form .g-what summary { color: var(--sg-accent); cursor: pointer; }
+.h-box #result { background: none; border: 0; padding: 0; }
+@media (max-width: 600px) { .h-box #result :is(#copy-picture, #share-picture, .row-actions > .btn:first-child) { box-sizing: border-box; width: 100%; } }
+/* the home page makes room: a file or an opening takes the width of the hero; a secret shows its drawing where the example cards were */
+@media (min-width: 900px) {
+    html:is([data-stage="file"], [data-stage="open"]) .h-hero .h-wrap { grid-template-columns: 1fr; }
+    html:is([data-stage="file"], [data-stage="open"]) .h-box { max-width: 60rem; }
+    html:is([data-stage="file"], [data-stage="open"]) .h-hand { display: none; }
+}
+@media (max-width: 899px) { html:is([data-stage="file"], [data-stage="open"]) .h-hand { display: none; } }
+html[data-stage="secret"] .h-hand :is(img, .h-hand__say) { display: none; }
+.h-hand .h-preview { display: none; }
+html[data-stage="secret"] .h-hand .h-preview { border-radius: 4.5% / 3.6%; box-shadow: 0 26px 48px -10px #000c; display: block; height: auto; width: 100%; }
+#send-form #start-again { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; font-weight: 600; padding: var(--sg-sp-1) 0; text-decoration: underline; }
+#send-form:not([data-stage="start"]) #paste-button { display: none; }
+#send-form #paste-button { padding: var(--sg-sp-2) var(--sg-sp-5); }
+#send-form .words-line { color: var(--sg-text); margin: var(--sg-sp-2) 0 0; }
+#send-form .words-line b { color: var(--sg-text-heading); font-family: var(--sg-font-mono); }
+
+#send-form .stage-bar { flex-wrap: wrap; }
+#send-form .sign-in { margin-left: auto; position: relative; }
+#send-form .sign-in > summary { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius-pill); color: var(--sg-text-heading); cursor: pointer; font-weight: 600; list-style: none; padding: var(--sg-sp-1) var(--sg-sp-3); }
+#send-form .sign-in > summary::-webkit-details-marker { display: none; }
+#send-form .sign-menu { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); box-shadow: var(--sg-lift); display: grid; gap: var(--sg-sp-2); padding: var(--sg-sp-3); position: absolute; right: 0; top: calc(100% + 6px); width: min(18rem, 80vw); z-index: 5; }
+#send-form .sign-menu p { font-size: var(--sg-fs-small); margin: 0; }
+#send-form .signed-as { align-items: center; display: flex; gap: var(--sg-sp-2); margin-left: auto; }
+#send-form .signed-as canvas { border-radius: 50%; height: 28px; width: 28px; }
+#send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
