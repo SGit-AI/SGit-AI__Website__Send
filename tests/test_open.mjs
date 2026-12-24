@@ -189,3 +189,17 @@ for (const colorScheme of ['light', 'dark']) for (const width of [320, 1280]) te
     }
     assert.deepEqual(v.faults, []); await v.context.close()
 })
+
+test('as people really do it: a link with a full stop or words around it, a whole link as the key, a picture of a phone made larger, and a link that opens once and breaks', async () => {
+    const box = new send.SendTransfers({ endpoint: api.base, accessToken: api.token }), put = (bytes, filename, more = {}) => box.send({ bytes, filename, ...more }), link = r => `${origin}/open/#${r.transferId}/${r.keyString}`
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, r = await put(new TextEncoder().encode('made up'), 'a.txt'), opens = async () => { await page.click('#get'); await page.waitForSelector('#save-file', { timeout: WAIT }) }
+    for (const end of ['.', ',', ')', '>', '\u2026', '%20']) { await go(page, link(r) + end); await opens() }
+    await go(page, '/open/'); await page.fill('#manual', `Here is the file: ${link(r)}. See you!`); await page.click('#open-it'); await page.waitForSelector('#save-file, #get', { timeout: WAIT }); if (await page.locator('#get').count()) await opens()
+    for (const key of [link(r), ` /${r.keyString} `, r.keyString]) { await go(page, `${origin}/open/#${r.transferId}`); await page.fill('#key', key); await opens() }
+    const tall = Uint8Array.from(atob(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 1170; c.height = 2532; c.getContext('2d').fillRect(9, 9, 99, 99); return c.toDataURL('image/png').split(',')[1] })), c => c.charCodeAt(0))
+    await go(page, link(await put(tall, 'screen.png'))); await opens(); const wide = () => page.locator('.file-picture').evaluate(e => e.getBoundingClientRect().width), before = await wide()
+    await page.locator('.file-larger').focus(); await page.keyboard.press('Enter'); assert.ok(await wide() > before * 1.3, `${before} is not made larger`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await page.click('.file-larger'); assert.equal(await wide(), before)
+    let first = true; await v.context.route('**/api/transfers/download/**', async q => { if (first) { first = false; await q.fetch(); return q.abort() } return q.continue() })
+    await go(page, link(await put(new Uint8Array(3), 'b.bin', { maxDownloads: 1 }))); await page.click('#get'); await says(page, '#progress', /opens only once, so it may be used up now/)
+    await v.context.close()
+})

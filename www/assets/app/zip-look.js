@@ -4,7 +4,7 @@
 import { h, bytesLabel, button } from './ui.js'
 import { readZip, unpack, MOST_UNPACKED } from './zip.js'
 import { notesOf, ends } from './file-look.js'
-import { saveRow } from './open-file.js'
+import { larger, saveRow } from './open-file.js'
 
 const OPEN_ALL = 40                                            // with more files than this, only the first folder is unfolded
 const NO_LIST = { damaged: 'damaged', large: 'too large to open here', parts: 'only one part of it' }
@@ -51,7 +51,7 @@ export async function zipLook(bytes, name, lookAt) {
         back.setAttribute('aria-label', at < 0 ? 'Back to the list' : 'Back to the pictures'); around.hidden = at < 0 || pictures.length < 2
         place.replaceChildren(...at < 0 ? [] : [h('span', { class: 'o-hide' }, `${file.name}, picture `), `${at + 1} of ${pictures.length}`])
         const { near, after } = look ? notesOf(look, 'zip-lies') : {}
-        stage.append(...(look ? [look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
+        stage.append(...(look ? [look.node?.tagName === 'IMG' ? larger(look.node) : look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
             : [h('p', { class: 'sg-warn', id: 'zip-why' }, `${why[1]} Go back and save all, and open the zip on your device.`)]).filter(Boolean))
         both.hidden = true; one.hidden = false
         if (first || lost) title.focus({ preventScroll: true })
@@ -68,7 +68,8 @@ export async function zipLook(bytes, name, lookAt) {
     document.addEventListener('keydown', keys)
     let finger = null                                          // one finger, over a picture that is not made larger with two
     stage.addEventListener('touchstart', e => { const t = e.touches; finger = t.length === 1 && at >= 0 && (visualViewport?.scale ?? 1) < 1.05 && e.target.closest('.file-picture') ? [t[0].clientX, t[0].clientY] : null }, { passive: true })
-    stage.addEventListener('touchend', e => { if (!finger) return; const [x, y] = finger, t = e.changedTouches[0], dx = t.clientX - x; finger = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) step(dx > 0 ? -1 : 1) })
+    stage.addEventListener('touchend', e => { if (!finger || stage.querySelector('.file-larger--wide[aria-pressed=true]')) return;     // a larger one is moved with the finger
+        const [x, y] = finger, t = e.changedTouches[0], dx = t.clientX - x; finger = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) step(dx > 0 ? -1 : 1) })
 
     await see(pictures.length > 0 && pictures.length * 2 >= count)
     return { node, kind, all: true, close() { turn++; put(); small?.close(); document.removeEventListener('keydown', keys) } }

@@ -5,7 +5,7 @@
  * can make any more (issue 299). An access key in a picture is asked about by access-take.js (issue 343). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
  * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
-import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink } from './ui.js'
+import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
 import { bothSides, onlyLocked } from './as-agent.js'
@@ -45,6 +45,8 @@ async function showGiven(file) {
 const newBadges = quietLine(el.box)
 /** A badge for a file that somebody sent. What this browser sent itself does not count. Never for a secret: there this page says that it keeps nothing. */
 const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(own)) newBadges(earn('opened-one')) }
+/** What a person means: a link from a chat often has a full stop or a bracket at its end, or words around it. No link of ours ends in such a sign, but for "g.", a link to Google with nothing after it. */
+const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].replace(/(?:%[0-9a-f]{2}|[^\w-])+$/i, ''); return link === '#g' ? '#g.' : link }
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
@@ -57,7 +59,7 @@ const missing = text => { $('#manual-says').textContent = text; if (text) { el.m
 el.manual.addEventListener('input', () => missing(''))
 el.form.addEventListener('submit', e => {
     e.preventDefault()
-    const typed = el.manual.value.trim(), part = typed.replace(/^.*#/, ''), sealed = lockedText(typed)
+    const typed = el.manual.value.trim(), part = typed.includes('#') ? tidy(typed).slice(1) : typed, sealed = lockedText(typed)
     if (sealed) return give(sealed)
     if (!part) return missing(typed ? 'This link has nothing after the #. Paste the whole link.' : 'Paste a link or encrypted text first.')       // and an answer that is open already stays
     if (!typed.includes('#') && /^(https?:|send\.sg)/i.test(typed)) return missing('This is only the address of a page. Is there a picture with it? Choose the picture. If not, ask the sender for the full link.')
@@ -114,6 +116,7 @@ async function picture(files) {
 /** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. */
 async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text') {
     const mine = ++round, current = () => mine === round, { fail } = voice(current), now = pressed || before.pressed, was = before
+    if (noun === 'link') from = tidy(from)
     const parsed = send.link.parseFragment(from), google = parseGoogleLink(from)          // the API does not know a link to Google
     pressed = false; before = {}; missing(''); forget()
     if (noun !== 'picture') showGiven()
@@ -198,7 +201,7 @@ async function transfer(parsed, card) {
                 const info = await api.info(id), ended = over(info)
                 if (ended) throw { code: ended }
                 last = info.max_downloads > 0 && (info.download_count ?? 0) + 1 >= info.max_downloads
-                if (friendly) { got = await api.receive(friendly); got.size = info.encrypted_size } else locked = await api.download(id)
+                if (friendly) { got = await api.receive(friendly); got.size = info.encrypted_size } else locked = await api.download(id).catch(e => { throw last && noAnswer(e) ? Object.assign(new Error('The connection broke. This link opens only once, so it may be used up now. Try again, and if it has ended, ask the sender to send it once more.'), { code: 'ESERVER' }) : e })
             }
             say('Opening it in this browser…')
             return { ...got ?? { ...await send.openFile(locked, key), size: locked.length }, last }

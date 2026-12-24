@@ -8,6 +8,11 @@ import { lookAt, notesOf, plainName } from './file-look.js'
 
 const TITLE = 'Somebody sent you a file', WORDS = 'It is encrypted. It opens in your browser.', WHO = 'Who can open it'        // WHO is for a screen reader, above the two sides of a demo
 
+/** One press shows the picture as wide as the card, and a wide one twice as wide: a picture of a screen can be read then. */
+export function larger(picture) {
+    const b = h('button', { type: 'button', class: `file-larger${picture.naturalWidth > picture.naturalHeight ? ' file-larger--wide' : ''}`, 'aria-pressed': 'false', title: 'Larger, or as before', onclick: () => b.setAttribute('aria-pressed', String(b.getAttribute('aria-pressed') !== 'true')) }, picture)
+    return b
+}
 /** The button Save, and Share where the browser can share files. label: what stands on Save. ids: of the two buttons. say: tells the person how it went. */
 export function saveRow({ bytes, file, type, say, label = 'Save', ids = ['save-file', 'share-file'] }) {
     const files = () => [new File([bytes], file, { type })], share = async () => { try { await navigator.share({ files: files() }) } catch (e) { if (e.name !== 'AbortError') say('Your browser did not share it. Save it, and share the saved file.', 'error') } }
@@ -31,7 +36,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
     el.box.replaceChildren(...[...needsKey ? [h('label', { for: 'key' }, 'The key, which travelled separately'), field] : [], needsWho && h('h2', { class: 'o-hide' }, WHO), place, pressRow, more].filter(Boolean))
 
     async function openIt() {
-        const typed = field.value.trim()
+        const typed = field.value.trim().replace(/^.*\//, '')        // the whole link, or the slash too, is what people copy
         if (press.disabled) return
         if (needsKey && !typed) { noKey(); field.focus(); return }
         press.disabled = true
@@ -54,7 +59,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         const title = head('Here it is', '')
         const says = notesOf(look), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
         el.box.replaceChildren(...[
-            look.node && !agent && look.node,
+            look.node && !agent && (look.node.tagName === 'IMG' ? larger(look.node) : look.node),
             ...says.near,
             agent && h('h2', { class: 'o-hide' }, WHO),
             agent ? bothSides(agent, agentFile(file, bytes, look.node), lockedFile(size), 'file')

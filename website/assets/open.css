@@ -75,6 +75,11 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 .file-video { background: var(--sg-bg-secondary); border-radius: 14px; display: block; margin: 0 auto; max-height: 58svh; max-width: 100%; }
 .file-audio { display: block; min-width: 0; width: 100%; }
 .file-player > p { margin: 10px 0 0; }
+.file-larger { background: none; border: 0; cursor: zoom-in; display: block; margin: 0 0 14px; max-width: 100%; overflow-x: auto; padding: 0; width: 100%; }
+.file-larger .file-picture { margin-bottom: 0; }
+.file-larger[aria-pressed=true] { cursor: zoom-out; }
+.file-larger[aria-pressed=true] .file-picture { max-height: none; max-width: none; width: 100%; }
+.file-larger--wide[aria-pressed=true] .file-picture { width: 200%; }
 .o-panel #file-text { font-size: 1.1rem; font-weight: 400; line-height: 1.55; margin: 0 0 14px; max-height: 55svh; overflow: auto; unicode-bidi: isolate; }
 /* a zip: a list, and one file of it at a time. While that one is open, the rest of the card waits */
 .zip { container-type: inline-size; margin: 0 0 14px; }
