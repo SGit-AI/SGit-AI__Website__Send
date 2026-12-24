@@ -55,7 +55,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Who found what](/learn/security/found/index.md): The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
-- [Open a link or a picture](/open/index.md): Open a picture with a secret in it, locked text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
+- [Open an encrypted file, link or picture](/open/index.md): Open a picture with a secret in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open a picture you got](/secret/index.md): Open a picture with a secret in it, or send one. It is opened and sealed in your browser, and the address of the page carries nothing.
 - [What next, after a secret](/secret/done/index.md): What to do after you shared or opened a secret on send.sgit.ai, and the one thing this page counts.

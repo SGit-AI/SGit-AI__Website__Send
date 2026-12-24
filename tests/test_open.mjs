@@ -4,13 +4,14 @@
  *   node --test tests/test_open.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
-import { start, end, visitor, says, send, api, origin, go, toOpen, openText, WAIT } from './browser.mjs'
+import { readFile } from 'node:fs/promises'
+import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, look, picture, WAIT } from './browser.mjs'
 
 let first, second, vault
 const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what)).length
-/** A link, pasted into the box of the page. */
-const paste = async (page, link) => { await page.fill('#manual', link); await page.click('#open-it') }
-const heading = page => page.locator('#open-box h2').first()
+/** A link, pasted into the box of the page, or into the address when the page is about a link already and has no box. */
+const paste = async (page, link) => { if (await page.isVisible('#manual')) { await page.fill('#manual', link); await page.click('#open-it') } else await page.evaluate(h => { location.hash = h }, new URL(link.includes('#') ? link : `${origin}/open/#${link}`).hash) }
+const title = page => page.innerText('#link-title')
 
 before(async () => {
     await start()
@@ -30,13 +31,13 @@ before(async () => {
 })
 after(end)
 
-test('a link that is pasted is asked for once', async () => {
+test('a link that is pasted is asked for once, after the press and not before', async () => {
     const v = await visitor(); await toOpen(v.page)
     await paste(v.page, first); await v.page.waitForSelector('#get', { timeout: WAIT })
-    await v.page.waitForTimeout(500)
-    assert.equal(asked(v, '/api/transfers/info/'), 1)
-    await paste(v.page, first); await v.page.waitForTimeout(500)                 // the same link again: asked for once more
-    assert.equal(asked(v, '/api/transfers/info/'), 2); assert.equal(await v.page.locator('#get').count(), 1)
+    await v.page.waitForTimeout(500); assert.equal(asked(v, '/api/'), 0)
+    await v.page.click('#get'); await v.page.waitForSelector('#save-file', { timeout: WAIT }); assert.deepEqual([asked(v, '/api/transfers/info/'), asked(v, '/download/')], [1, 1])
+    await toOpen(v.page); await paste(v.page, first); await v.page.click('#get'); await v.page.waitForSelector('#save-file', { timeout: WAIT })          // the same link again: asked for once more
+    assert.equal(asked(v, '/api/transfers/info/'), 2); assert.equal(await v.page.locator('#save-file').count(), 1)
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
@@ -48,9 +49,9 @@ test('a vault that is slow does not take the place of the link after it', async 
     await paste(v.page, vault); await wanted
     await paste(v.page, second); await v.page.waitForSelector('#get', { timeout: WAIT })
     slow = false; let_go(); await v.page.waitForTimeout(2500)
-    assert.match(await heading(v.page).innerText(), /encrypted file/); assert.equal(await v.page.locator('#files').count(), 0)
+    assert.equal(await title(v.page), 'Somebody sent you a file'); assert.equal(await v.page.locator('#files').count(), 0)
     assert.equal(await v.page.locator('#progress').innerText(), '')
-    await paste(v.page, vault); await v.page.waitForSelector('#files', { timeout: WAIT })       // and by itself it opens
+    await toOpen(v.page); await paste(v.page, vault); await v.page.waitForSelector('#files', { timeout: WAIT })       // and by itself it opens
     assert.match(await v.page.locator('#files').innerText(), /in-the-vault\.txt/)
     await v.context.close()
 })
@@ -60,10 +61,9 @@ test('a download that is slow says nothing about the link after it', async () =>
     await v.context.route(`${api.base}/api/transfers/download/**`, async r => { await gate; await r.continue().catch(() => {}) })
     await v.page.goto(first); await v.page.waitForSelector('#get', { timeout: WAIT })
     const asks = v.page.waitForRequest(r => r.url().includes('/download/'), { timeout: WAIT }); await v.page.click('#get'); await asks
-    await paste(v.page, second); await v.page.waitForFunction(id => document.querySelector('#open-box dd')?.textContent === id, second.split('#')[1].split('/')[0], { timeout: WAIT })
-    const file = v.page.waitForEvent('download', { timeout: WAIT }); let_go()
-    assert.equal((await file).suggestedFilename(), 'first.txt')                 // the file that was asked for still arrives
-    await v.page.waitForTimeout(300); assert.equal(await v.page.locator('#progress').innerText(), '')
+    let saves = 0; v.page.on('download', () => { saves++ }); await paste(v.page, second); await v.page.waitForSelector('#get:enabled', { timeout: WAIT }); let_go()
+    await v.page.waitForTimeout(1000); assert.equal(saves, 0); assert.equal(await v.page.locator('#save-file').count(), 0)            // the first file is not shown over the second link
+    assert.equal(await v.page.locator('#progress').innerText(), '')
     await v.context.close()
 })
 
@@ -85,4 +85,105 @@ test('a secret that is open goes away with the next thing that is opened, and wh
     await open(); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide'))); await gone('leaving'); assert.match(await page.innerText('#open-box'), /^Closed\. This page kept nothing/)
     await page.fill('#manual', ''); await page.click('#open-it'); assert.match(await page.innerText('#open-box'), /^Closed/); assert.deepEqual(v.faults, [])
     await v.context.close()
+})
+
+// ---------- issue 393: one press, and the file is there. A file can lie about itself ----------
+const PHRASE = 'maple otter lemon ridge cobalt wind'
+/** A file on the server. Gives its id, its key and its link. */
+async function store(bytes, filename, more = {}) {
+    const { payload, keyString } = await send.lockFile({ bytes, filename }), { transferId } = await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: bytes.length, ...more })
+    return { id: transferId, key: keyString, link: `${origin}/open/#${transferId}/${keyString}` }
+}
+/** A made-up picture of each kind that Chromium can make, and a GIF of one pixel. */
+async function pictures(page) {
+    await go(page, '/404.html'); const made = await page.evaluate(() => { const c = document.createElement('canvas'); c.width = 640; c.height = 400; const x = c.getContext('2d'); x.fillStyle = 'teal'; x.fillRect(0, 0, 640, 400); x.fillStyle = 'gold'; x.fillRect(80, 60, 200, 200); return ['image/png', 'image/jpeg', 'image/webp'].map(t => c.toDataURL(t).split(',')[1]) })
+    return Object.fromEntries([...made, 'R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='].map((b, i) => [['png', 'jpg', 'webp', 'gif'][i], Buffer.from(b, 'base64')]))
+}
+/** What the browser fetched for a page or a file, and not for the code of the site. */
+const outside = v => v.sent.filter(r => !r.split(' ')[1].startsWith(origin) && !r.split(' ')[1].startsWith('https://api.send.sgit.ai/') && !r.split(' ')[1].startsWith('blob:') && !r.split(' ')[1].startsWith('https://dev.send.sgraph.ai/api/vault/append/'))
+const open = async (page, link) => { await go(page, link); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#save-file', { timeout: WAIT }) }
+
+test('with a link the page is one card; one press shows the picture; nothing is asked before it, and nothing is saved before Save', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, all = await pictures(page)
+    for (const [end, bytes] of Object.entries(all)) {
+        const { link, key } = await store(bytes, end === 'png' ? 'boat.png' : 'no ending'), from = v.sent.length; let saves = 0; const count = () => { saves++ }; page.on('download', count)
+        await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], end + ': no request before the press'); assert.equal(await title(page), 'Somebody sent you a file')
+        assert.deepEqual(await page.locator('main :is(button, input, a, summary, table):visible').evaluateAll(all => all.map(x => x.textContent)), ['Open it']); assert.equal(await page.locator('h1:visible').count(), 1)
+        await page.click('#get'); await page.waitForSelector('img.file-picture', { timeout: WAIT }); assert.ok(await page.$eval('img.file-picture', i => i.naturalWidth > 0 && i.src.startsWith('blob:')))
+        assert.match(await page.innerText('#got'), new RegExp(`${{ png: 'PNG', jpg: 'JPEG', webp: 'WebP', gif: 'GIF' }[end]} picture`)); assert.equal(await page.evaluate(() => document.activeElement.id), 'link-title'); assert.equal(await page.getAttribute('#progress', 'role'), 'status'); assert.match(await page.innerText('#progress'), /^It is open/)
+        await page.waitForTimeout(300); assert.equal(saves, 0, 'nothing is saved before Save'); page.off('download', count)
+        const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes)); assert.match(await page.innerText('#progress'), /^Saved as/)
+        assert.equal(await page.getAttribute('.send-one a', 'href'), '/send/'); assert.ok(v.sent.slice(from).every(r => !r.includes(key)) && v.said.every(s => !s.includes(key)), 'the key is in no request and in no log')
+        const blob = await page.$eval('img.file-picture', i => i.src), taken = () => page.evaluate(u => new Promise(ok => { const i = new Image(); i.onload = () => ok('there'); i.onerror = () => ok('gone'); i.src = u }), blob); assert.equal(await taken(), 'there'); v.sent.length = 0
+        await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key'); assert.equal(await taken(), 'gone', 'the address of the picture is given back'); v.faults.length = 0
+    }
+    await v.context.close()
+})
+
+test('a file that lies: HTML and SVG are only characters, PDF and the rest are only a name, whatever they are called', async () => {
+    const v = await visitor(), { page } = v, evil = '<script>window.ran = 1</script><img src=x onerror="window.ran = 1"><b>bold</b>', svg = `<svg xmlns="http://www.w3.org/2000/svg" onload="window.ran = 1"><script>window.ran = 1</script></svg>`
+    const show = async (bytes, name) => { await open(page, (await store(Buffer.from(bytes, 'latin1'), name)).link); assert.equal(await page.evaluate(() => window.ran), undefined, name); assert.equal(await page.locator('#open-box :is(img, svg, iframe, object, embed, script)').count(), 0, name); return page.locator('#file-text').count() }
+    for (const [text, name] of [[evil, 'holiday.jpg'], [evil, 'page.html'], [svg, 'drawing.svg'], [svg, 'drawing.png']]) {
+        assert.equal(await show(text, name), 1); assert.equal(await page.$eval('#file-text', x => x.textContent), text); assert.equal(await page.locator('#file-text *').count(), 0); assert.equal(await page.locator('#lies').count(), /jpg|png/.test(name) ? 1 : 0, name)
+    }
+    for (const [bytes, name, kind] of [['%PDF-1.7\n1 0 obj', 'letter.pdf', 'PDF document'], ['%PDF-1.7\n\0', 'letter.jpg', 'PDF document'], ['PK\x03\x04\0\0', 'plans.docx', 'Word document'], ['MZ\x90\0', 'boat.png', 'Windows program'], ['\0\x01\x02', 'thing', 'Unknown kind'], ['a\0b', 'x.txt', '.txt file'], ['\xff\xfe\xfd', 'y.csv', '.csv file'], ['', 'empty.txt', 'Empty file']]) {
+        const text = await show(bytes, name); assert.equal(text, 0, name)
+        assert.match(await page.innerText('#got'), new RegExp(`${name.replace('.', '\\.')}\\s+${kind.replace('.', '\\.')}, ${bytes.length} B`)); assert.match(await page.innerText('#open-box'), /only when you know who sent it/)
+    }
+    // only the first bytes of a picture, and then nothing: the page says so, and it can still be saved
+    assert.equal(await show('\x89PNG\r\n\x1a\nnothing', 'broken.png'), 0); assert.match(await page.innerText('#got'), /PNG picture, damaged or too large to show/)
+    // a name that turns its letters round is written without that sign
+    await show('MZ\0', 'photo'); await open(page, (await store(Buffer.from('MZ\0'), 'photo\u202egpj.exe')).link); assert.match(await page.innerText('#got'), /^photogpj\.exe/)
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('a text is shown as it is, and of a long one the beginning; Share is there only where the browser can share files', async () => {
+    const v = await visitor(), { page } = v, words = 'Hello Maren,\n\n\t<b>4071</b> & é 🙂\r\nSee you.', long = 'é🙂'.repeat(20_000)
+    await open(page, (await store(Buffer.from(words), 'note.txt')).link); assert.equal(await page.$eval('#file-text', x => x.textContent), words); assert.match(await page.innerText('#got'), /note\.txt\s+Text, /); assert.equal(await page.locator('#share-file').count(), 0)
+    const { link } = await store(Buffer.from(long), 'long.txt'); await open(page, link); const some = await page.$eval('#file-text', x => x.textContent); assert.ok(some.length <= 20_000 && some.length > 19_990 && long.startsWith(some)); assert.match(await page.innerText('#open-box'), /only the beginning/)
+    assert.equal((await openAndSave(page, async () => { await go(page, link); await page.click('#get', { timeout: WAIT }) })).body.toString(), long, 'all of it is saved')
+    await v.context.addInitScript(() => { navigator.canShare = d => d.files?.length === 1; navigator.share = async d => { window.shared = [d.files[0].name, d.files[0].type, await d.files[0].text()] } })
+    await open(page, (await store(Buffer.from(words), 'note.txt')).link); assert.equal(await page.evaluate(() => window.shared), undefined); await page.click('#share-file'); await page.waitForFunction(() => window.shared); assert.deepEqual(await page.evaluate(() => window.shared), ['note.txt', 'text/plain', words])
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('every kind of link: nothing is asked before the press, and then the file is there', async () => {
+    const pair = await send.keys.makeKeyPair(), bytes = Buffer.from('made-up words'), a = await store(bytes, 'plan.txt'), v = await visitor(), { page } = v, word = 'river-cloud-3847'; await go(page, '/404.html')
+    await page.evaluate(async ([pem, fingerprint, publicText]) => { const { myKeys } = await import('/assets/app/keystore.js'), der = Uint8Array.from(atob(pem.replace(/-----.*?-----|\s/g, '')), c => c.charCodeAt(0)); await myKeys.put({ fingerprint, publicText, created: new Date().toISOString(), backup: true, privateKey: await crypto.subtle.importKey('pkcs8', der, { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']) }) }, [await send.keys.privateKeyPem(pair.privateKey), await send.keys.fingerprint(pair.publicKey), await send.keys.publicKeyText(pair.publicKey)])
+    { const { payload } = await send.lockFile({ bytes, filename: 'plan.txt', friendlyToken: word }); await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: bytes.length, friendlyToken: word, maxDownloads: 0 }) }
+    const sealed = how => send.secret.sealKey({ keyString: a.key, ...how }), press = () => page.click('#get', { timeout: WAIT })
+    for (const [hash, how] of Object.entries({
+        [`${a.id}/${a.key}`]: press, [word]: press, [`${a.id}/${await sealed({ opens: 'person', to: pair.publicKey })}`]: press,
+        [`${a.id}/${await sealed({ opens: 'passphrase', passphrase: PHRASE })}`]: async () => { await page.fill('#unlock-phrase', PHRASE); await page.keyboard.press('Enter') },
+        [a.id]: async () => { await page.fill('#key', a.key); await page.keyboard.press('Enter') } })) {
+        await go(page, '/open/#' + hash); await page.waitForSelector('#get:visible, #unlock-phrase', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), [], hash.slice(0, 20)); assert.equal(await title(page), 'Somebody sent you a file'); assert.ok(await page.isHidden('#manual'))
+        const got = await openAndSave(page, how); assert.equal(got.name, 'plan.txt'); assert.ok(got.body.equals(bytes)); assert.equal(await page.innerText('#file-text'), 'made-up words'); v.sent.length = 0
+    }
+    await go(page, '/open/#' + vault); await page.waitForSelector('#get', { timeout: WAIT }); await page.waitForTimeout(300); assert.deepEqual(outside(v), []); await page.click('#get'); await page.waitForSelector('#files li', { timeout: WAIT }); assert.match(await page.innerText('#files'), /in-the-vault\.txt/)
+    assert.equal(await page.locator('#how-often').count(), 0)
+    // a link for one opening: a wrong key does not use it up, because what was fetched is kept for the next try
+    const once = await store(bytes, 'once.txt', { maxDownloads: 1 }); await go(page, '/open/#' + once.id); await page.fill('#key', 'A'.repeat(43), { timeout: WAIT }); await page.click('#get'); await says(page, '#progress', /does not open the file/); await page.fill('#key', once.key); await page.click('#get'); await says(page, '#last-time', /does not open again/)
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('without a link: the picture that was given stands there until something else is opened; a damaged link brings the box back', async () => {
+    const v = await visitor(), { page } = v, pair = await send.keys.makeKeyPair(), one = await pictures(page); await toOpen(page); assert.ok(await page.isVisible('#choose-picture')); assert.ok(await page.isHidden('#link-title'))
+    const q = await visitor(); await q.page.goto(`${origin}/send/#${await send.keys.publicKeyText(pair.publicKey)}`); await q.page.waitForSelector('#their-print', { timeout: WAIT }); await q.page.check('input[name=what][value=secret]'); await q.page.fill('#secret-text', 'made up'); await q.page.click('#go'); await q.page.waitForSelector('#save-picture', { timeout: WAIT })
+    const [d] = await Promise.all([q.page.waitForEvent('download'), q.page.click('#save-picture')]); await page.setInputFiles('#open-picture', picture(await readFile(await d.path()))); await says(page, '#no-key', /not in this browser/); assert.ok(await page.isVisible('#given')); assert.ok(await page.isHidden('#choose-picture')); await look(page, 'open-given')
+    await page.click('#another'); assert.ok(await page.isHidden('#given')); assert.equal(await page.innerText('#open-box'), ''); assert.equal(await page.evaluate(() => document.activeElement.id), 'choose-picture')
+    await page.setInputFiles('#open-picture', picture(one.png)); await page.waitForSelector('#progress.error', { timeout: WAIT }); assert.ok(await page.isHidden('#given')); assert.ok(await page.isVisible('#choose-picture'))
+    await go(page, '/open/#hello'); await says(page, '#open-box', /does not know that link/); assert.ok(await page.isVisible('#manual')); assert.deepEqual(v.faults, []); await v.context.close(); await q.context.close()
+})
+
+for (const colorScheme of ['light', 'dark']) for (const width of [320, 1280]) test(`the card before and after the press, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {
+    const v = await visitor({ colorScheme, viewport: { width, height: 700 } }), { page } = v, { jpg } = await pictures(page), at = `open-${colorScheme}-${width}`, name = 'a-rather-long-name-of-a-picture-of-a-boat-at-the-beach.jpg'
+    const links = { picture: (await store(jpg, name)).link, text: (await store(Buffer.from('word '.repeat(300) + 'x'.repeat(300)), 'note.txt', { maxDownloads: 1 })).link, other: (await store(Buffer.from('MZ\0'), 'boat.jpg')).link }
+    for (const size of [100, 200]) {
+        const large = () => page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size)
+        for (const [kind, link] of Object.entries(links)) { if (kind === 'text' && size === 200) continue; await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); await large(); if (kind === 'picture') await look(page, `${at}-${size}-before`); await page.focus('#get'); await page.keyboard.press('Enter'); await page.waitForSelector('#save-file', { timeout: WAIT }); await look(page, `${at}-${size}-${kind}`) }
+        const a = await store(jpg, name); await go(page, `/open/#${a.id}/${await send.secret.sealKey({ keyString: a.key, opens: 'passphrase', passphrase: PHRASE })}`); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await large(); await look(page, `${at}-${size}-words`)
+        await go(page, '/open/#' + vault); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li', { timeout: WAIT }); await large(); await look(page, `${at}-${size}-vault`)
+        await toOpen(page); await large(); await page.click('#can-open summary'); await look(page, `${at}-${size}-no-link`)
+    }
+    assert.deepEqual(v.faults, []); await v.context.close()
 })

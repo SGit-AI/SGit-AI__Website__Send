@@ -1,0 +1,75 @@
+/* open.css: /open/ in the look of the site (issues 387 and 393), on top of product.css and use-cases.css. The look of the box, the example pictures and
+   the drawing that was given is by cl-2.send.conductor. The page has two forms: a box for whatever somebody has, and, with a link in
+   the address (html.o-link, set by app/open-first.js before anything is drawn), one card about that one thing. Every colour is a token from themes.css. */
+.o-panel [hidden] { display: none; }
+.o-panel > :is(p, form, div) { margin: 0; }
+.o-panel #open-box:not(:empty), .o-panel .progress:not(:empty), .o-another:has(:not([hidden])) { margin-top: 14px; }
+.o-panel .progress { font-size: 1rem; }
+.o-panel .progress.error { color: var(--sg-danger); }
+.o-panel #open-box > :last-child { margin-bottom: 0; }
+.o-panel #key { font-size: 1.05rem; margin: 4px 0 14px; min-height: 52px; width: 100%; }
+.o-panel label { color: var(--sg-text-heading); font-weight: 600; }
+
+/* ---------- without a link: one large box ---------- */
+.o-drop { background: var(--sg-tint); border: 2px dashed var(--sg-accent); border-radius: 16px; display: grid; gap: 10px; justify-items: center; padding: 26px 16px 18px; text-align: center; }
+.o-dropping .o-drop { background: var(--sg-panel); border-style: solid; }
+.o-dropping .o-panel { outline: 3px solid var(--sg-glow); outline-offset: 4px; }
+.o-big { color: var(--sg-text-heading); font-size: 1.45rem; font-weight: 800; letter-spacing: -.02em; line-height: 1.2; }
+.o-panel .o-drop .btn { border-radius: 14px; font-size: 1.12rem; font-weight: 700; min-height: 56px; padding: 12px 30px; }
+.o-form label { margin-top: 4px; }
+.o-line { display: grid; gap: 10px; grid-template-columns: minmax(0, 1fr) auto; }
+.o-panel .o-line input { margin: 0; min-height: 48px; width: 100%; }
+.o-panel .o-line .btn { min-height: 48px; }
+.on-phone { display: none; }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) { .on-phone { display: inline; } .o-top .on-computer { display: none; } .o-panel .o-drop .btn { width: 100%; } .o-drop > p:nth-child(2) { width: 100%; } }
+.o-safe { align-items: center; border-top: 1px solid var(--sg-border); color: var(--sg-text-muted); display: flex; font-size: .98rem; gap: 10px; }
+.o-panel > .o-safe { margin-top: 16px; padding-top: 14px; }
+.h .o-safe svg { color: var(--sg-accent); flex: none; width: 22px; }
+/* the picture that was given */
+.o-given { border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; margin: 6px auto 18px; max-width: min(100%, 230px); width: 100%; }
+@media (min-width: 700px) { .o-given { max-width: 320px; } }
+.o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop { display: none; }
+.o-top:has(.o-has) .o-pics { visibility: hidden; }
+.o-panel .opened { background: var(--sg-tint); border: 0; border-radius: 14px; color: var(--sg-text-heading); padding: 18px 20px; }
+.o-panel #secret-text { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); font-weight: 700; }
+.o-pics { display: none; }
+@media (min-width: 980px) {
+    .o-pics { display: block; height: 330px; margin-top: 18px; position: relative; }
+    .o-pics img { border-radius: 4.5% / 3.6%; box-shadow: 0 26px 48px -10px var(--sg-stage); height: auto; position: absolute; top: 14px; width: 210px; }
+    .o-pics img:nth-child(1) { left: 6px; transform: rotate(-8deg); } .o-pics img:nth-child(2) { left: 170px; top: 0; transform: rotate(5deg); }
+    .o-pics p { bottom: 0; color: var(--sg-on-stage-muted); left: 6px; position: absolute; }
+}
+.o-all { color: var(--sg-text-muted); overflow-x: auto; padding-bottom: 20px; }
+.o-rest .o-all p { padding: 0 0 14px; }
+
+/* ---------- with a link: one card, and nothing beside it ---------- */
+html:not(.o-link) .o-card, .o-link :is(.u-words, .o-form, .o-safe, .u-more, .o-rest, .o-given-only) { display: none; }
+.o-link .o-top .h-wrap { align-content: center; display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; min-height: calc(100svh - 66px); padding-bottom: 56px; padding-top: 28px; }
+.o-link .o-top .u-side { max-width: 36rem; min-width: 0; width: 100%; }
+.o-link .o-top .u-side:has(.demo, .file-picture, #file-text, #files) { max-width: 52rem; }
+.o-link .o-panel { padding: clamp(22px, 5vw, 44px); }
+.o-top .o-card h1 { color: var(--sg-text-heading); font-size: min(11vw, clamp(1.8rem, 1.3rem + 2.2vw, 2.7rem)); scroll-margin-top: 90px; }
+.o-card h1:focus { outline: none; }
+.o-card p { color: var(--sg-text-muted); font-size: 1.2rem; line-height: 1.45; margin: 12px 0 0; }
+.o-link .o-panel #open-box:not(:empty) { margin-top: 22px; }
+.o-link .o-panel :is(#get, #save-file, #share-file, #unlock .btn) { border-radius: 14px; border-width: 2px; font-size: 1.15rem; font-weight: 700; min-height: 58px; padding: 12px 30px; }
+.o-link .o-panel :is(#get, #unlock > .ask .btn) { width: 100%; }
+.o-panel > .badge-line:not(:empty) { font-size: .95rem; margin: 14px 0 0; }
+.o-link .o-panel #get-row { margin: 0; }
+.o-panel #unlock:empty { display: none; }
+.o-panel #unlock-phrase { font-size: 1.15rem; min-height: 54px; }
+.o-hide { clip-path: inset(50%); height: 1px; margin: 0 !important; overflow: hidden; position: absolute; width: 1px; }
+.o-panel #how-often { margin-top: 12px; width: 100%; }
+/* the file */
+.o-link .o-top:has(.send-one, #files) .o-card h1 { font-size: clamp(1.4rem, 1.2rem + 1vw, 1.8rem); }
+.o-link .o-panel #open-box:has(.send-one) { margin-top: 14px; }
+.o-link .o-panel #open-box:has(.send-one, #files) ~ .progress.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }      /* the card shows it. A screen reader hears it */
+.file-picture { background: var(--sg-bg-secondary); border-radius: 14px; display: block; height: auto; margin: 0 auto 14px; max-height: 58svh; max-width: 100%; width: auto; }
+.side .file-picture { max-height: 40svh; }
+.o-panel #file-text { font-size: 1.1rem; font-weight: 400; line-height: 1.55; margin: 0 0 14px; max-height: 55svh; overflow: auto; unicode-bidi: isolate; }
+.o-panel .file-name { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0 0 14px; overflow-wrap: anywhere; }
+.file-name strong { color: var(--sg-text-heading); min-width: 0; }
+.o-panel .file-name--large { background: var(--sg-tint); border-radius: 14px; display: grid; gap: 4px; padding: 22px; }
+.file-name--large strong { font-size: 1.35rem; line-height: 1.3; }
+.o-panel .send-one { border-top: 1px solid var(--sg-border); margin: 18px 0 0; padding-top: 14px; }
+@media (max-width: 480px) { .o-link .o-top .h-wrap { padding-bottom: 28px; padding-top: 16px; } .o-link .o-panel :is(#save-file, #share-file) { flex: 1 1 8rem; } }

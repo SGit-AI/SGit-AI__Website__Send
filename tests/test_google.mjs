@@ -125,6 +125,11 @@ const lockedSize = f => f.buffer.length + 7 + 4 + JSON.stringify({ filename: f.n
 /** Every place where a page can keep something, in every page of this browser. The window of Google closes itself, so it may be gone
  *  while we look: then its own storage is gone too, and the page of Send, which stays, shows all that is shared. */
 const kept = async v => (await Promise.all(v.context.pages().filter(p => p.url().startsWith(origin)).map(p => p.evaluate(async () => JSON.stringify([{ ...localStorage }, { ...sessionStorage }, document.cookie, await indexedDB.databases(), await caches.keys()])).catch(e => { if (p === v.page || !p.isClosed()) throw e; return '' })))).join('\n')
+/** Presses, waits until the file is shown, and saves it. Nothing may be saved before (issue 393). */
+const openAndSave = async (page, press = () => page.click('#get')) => {
+    let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file'); await page.waitForTimeout(200); page.off('download', count); assert.equal(early, 0, 'nothing is saved before Save')
+    const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); return d
+}
 const look = async (page, name) => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
@@ -154,7 +159,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         assert.ok((await kept(a)).includes(key) && !(await kept(a)).includes(g.token), 'the key is in the keyring, and the token is kept nowhere'); assert.ok(!(a.page.url() + await a.page.content()).includes(g.token))
 
         const b = await visitor(g), { page } = b; await page.goto(link); await page.waitForSelector('#get'); assert.deepEqual(elsewhere(b), [])
-        const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
+        const d = await openAndSave(page); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
         assert.deepEqual(elsewhere(b), [g.base]); assert.ok(b.sent.every(s => !s.includes('/auth') && !s.includes('authorization'))); await says(page, '.badge-line', /Opened one/)
         const { 'send.sgit.ai.badges': badge, ...others } = JSON.parse(await kept(b))[0]; assert.match(badge, /^\{"earned":\{"opened-one":"20\d\d-\d\d-\d\d"\}\}$/); assert.deepEqual(Object.keys(others), ['send.sgit.ai.google-test'], 'beside the badge, the other browser keeps nothing')
 
@@ -168,10 +173,10 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await ready(a, file); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); assert.match(link, /#g\.[\w-]+$/); const key = await a.page.innerText('#key-apart'); assert.match(key, /^[\w-]{43}$/)
         await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.click('#get'); await says(b.page, '#progress', /paste the key first/)
         await b.page.fill('#key', 'A'.repeat(43)); await b.page.click('#get'); await says(b.page, '#progress', /This key does not open the file/)
-        await b.page.fill('#key', key); const [d] = await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); assert.ok((await readFile(await d.path())).equals(file.buffer))
+        await b.page.fill('#key', key); const d = await openAndSave(b.page); assert.ok((await readFile(await d.path())).equals(file.buffer))
         await a.page.click('#take-back'); await says(a.page, '#result', /does not open any more. The locked file is in the bin/); const [f] = g.files.values(); assert.ok(f.trashed && !f.permissions.some(p => p.type === 'anyone'))
         const order = g.log.filter(r => ['DELETE', 'PATCH'].includes(r.method)).map(r => r.method); assert.deepEqual(order, ['DELETE', 'PATCH'], 'the sharing stops first')
-        await b.page.click('#get'); await says(b.page, '#progress', /not shared any more[\s\S]*taken it back/)
+        await b.page.reload(); await b.page.fill('#key', key); await b.page.click('#get'); await says(b.page, '#progress', /not shared any more[\s\S]*taken it back/)
         await a.page.click('#google-sign-out'); await says(a.page, '#google-says', /ended at Google too/); assert.deepEqual(g.revoked, [g.token]); await a.page.click('#go'); await says(a.page, '#progress', /Sign in with Google first/)
         await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h3'); assert.match(await a.page.innerText('#keys'), /taken back/); assert.deepEqual([...a.faults, ...b.faults], [])
     })
@@ -180,7 +185,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await ready(a, file); await a.page.check('input[name=who][value=passphrase]'); const words = await a.page.inputValue('#phrase'); await signIn(a); const link = await send(a), part = link.split('/').at(-1); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
         assert.match(await a.page.innerText('#result'), /tell them the passphrase, another way/); const bare = await api.secret.openKey(part, { passphrase: words }), ring = await a.page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')); assert.match(bare, /^[\w-]{43}$/); assert.match(ring, /quarterly-tulips\.bin \(with a passphrase\) \(in your Google Drive\)/)
         await page.goto(link); await page.waitForSelector('#unlock-phrase'); assert.ok(await page.isHidden('#get')); await page.fill('#unlock-phrase', 'other words'); await page.click('#unlock button'); await says(page, '#unlock-says', /did not open/); assert.deepEqual(elsewhere(b), [], 'nothing was fetched')
-        await page.fill('#unlock-phrase', words); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#unlock button')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer))
+        await page.fill('#unlock-phrase', words); const d = await openAndSave(page, () => page.click('#unlock button')); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer))
         for (const secret of [bare, words, file.name]) { for (const s of [...a.sent, ...b.sent, ...g.log.map(r => r.url + r.body)]) assert.ok(!s.includes(secret)); assert.ok(!(await kept(b)).includes(secret)); if (secret !== file.name) assert.ok(!ring.includes(secret)) }
         assert.deepEqual([...a.faults, ...b.faults], [])
     })
@@ -188,7 +193,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g), c = await visitor(g), { page } = b
         await page.goto(origin + '/keys/'); await page.click('#make-key'); await page.waitForSelector('#save-backup', { timeout: 40000 }); await Promise.all([page.waitForEvent('download'), page.click('#save-backup')]); await page.waitForSelector('#receive-key', { state: 'attached' }); const theirs = await page.textContent('#receive-key'), compare = await page.innerText('.compare')
         await a.page.goto(`${origin}/send/#${theirs}`); await a.page.waitForSelector('#their-print'); assert.equal(await a.page.innerText('#their-key-says .compare'), compare); await a.page.click('#try-google'); assert.ok(await a.page.isVisible('#google-sign-in')); assert.ok(await a.page.isHidden('#token-notice')); await a.page.setInputFiles('#file', file); await signIn(a); const link = await send(a); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
-        assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*Compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#get')]); assert.ok((await readFile(await d.path())).equals(file.buffer))
+        assert.match(await a.page.innerText('#result'), /Only the owner of the key[\s\S]*Compare this/); await page.goto(link); await page.waitForSelector('#get-row:not(.hidden), #get:visible'); const d = await openAndSave(page); assert.ok((await readFile(await d.path())).equals(file.buffer))
         await c.page.goto(link); await c.page.waitForSelector('#no-key'); assert.ok(await c.page.isHidden('#get')); assert.deepEqual(elsewhere(c), []); assert.deepEqual([...a.faults, ...b.faults, ...c.faults], [])
     })
     test('sign-in that goes wrong: denied, an answer nobody asked for, more access than asked, less than asked, a window that is blocked', async () => {
@@ -251,7 +256,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const v = await visitor(null), { page } = v, ready = () => page.waitForFunction(() => document.querySelector('#vault-pick').options.length > 0)
         for (const at of ['/send/', '/send/#try-drive']) { await page.goto('about:blank'); await page.goto(origin + at); await ready(); assert.equal(new URL(page.url()).hash, ''); assert.ok(await page.isEnabled('input[value=google]')); assert.ok(await page.isVisible('#try-google')); assert.equal(await page.locator('#to-notice:not(.hidden)').count(), 0) }
         await page.click('#try-google'); assert.ok(await page.isVisible('#google-sign-in')); assert.doesNotMatch(await page.innerText('main'), /coming/)
-        await page.goto('about:blank'); await page.goto(`${origin}/open/#g.${'1'.repeat(33)}/${'A'.repeat(43)}`); await page.waitForFunction(() => /in the sender's own Google Drive/.test(document.querySelector('#open-box').textContent)); assert.deepEqual(elsewhere(v), []); assert.deepEqual(v.faults, [])
+        await page.goto('about:blank'); await page.goto(`${origin}/open/#g.${'1'.repeat(33)}/${'A'.repeat(43)}`); await page.waitForFunction(() => /in the sender's own Google Drive/.test(document.querySelector('#link-words').textContent)); assert.deepEqual(elsewhere(v), []); assert.deepEqual(v.faults, [])
     })
     test('several files go to a vault, and one file again goes back to Google, never to our server', async () => {
         const v = await visitor(await pretendGoogle()), { page } = v; await ready(v); await page.setInputFiles('#file', [fileOf(5), fileOf(6)]); assert.ok(await page.isChecked('input[value=vault]')); assert.ok(await page.isDisabled('input[value=google]')); assert.ok(await page.isHidden('#google-options'))
@@ -261,7 +266,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const file = fileOf(3000), at = `${width}-${colorScheme}`, options = { colorScheme, viewport: { width, height: 844 } }, g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, options), b = await visitor(g, options), c = await visitor(null, options)
         await c.page.goto(origin + '/send/'); await look(c.page, `coming-${at}`); await c.page.goto(origin + '/google/'); await look(c.page, `back-${at}`)
         await ready(a, file); await look(a.page, `send-${at}`); await signIn(a); await a.page.check('input[value=link-only]'); const link = await send(a); await look(a.page, `sent-${at}`); const key = await a.page.innerText('#key-apart')
-        await b.page.goto(link); await b.page.waitForSelector('#key'); await b.page.fill('#key', key); await Promise.all([b.page.waitForEvent('download'), b.page.click('#get')]); await b.page.waitForSelector('#save-again'); await look(b.page, `opened-${at}`)
+        await b.page.goto(link); await b.page.waitForSelector('#key'); await look(b.page, `asks-${at}`); await b.page.fill('#key', key); await openAndSave(b.page); await look(b.page, `opened-${at}`)
         await a.page.click('#take-back'); await says(a.page, '#result', /Taken back/); await look(a.page, `taken-back-${at}`)
     })
 })

@@ -115,7 +115,8 @@ try {
     // open it and compare the bytes
     await page.goto(link.replace(/^https?:\/\/[^/]+/, origin))
     await page.waitForSelector('#get', { timeout: 20000 })
-    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#get')])
+    await page.click('#get'); await page.waitForSelector('#save-file', { timeout: 30000 })
+    const [download] = await Promise.all([page.waitForEvent('download', { timeout: 30000 }), page.click('#save-file')])
     check(download.suggestedFilename() === 'report.bin', `saved as ${download.suggestedFilename()} (the name came from the envelope)`)
     const got = fs.readFileSync(await download.path())
     check(got.equals(original), 'the bytes are the original, byte for byte')
@@ -144,7 +145,7 @@ try {
     check(/^five\.bin is 5\.00 MB\. A file has to be under 4 MB, also in a vault\. Nothing was added\.$/.test(await page.textContent('#progress')) && !batches.length, 'a file over 4 MB is stopped before anything is sent')
     await page.setInputFiles('#add-files', [three(1), three(2), three(3)]); await page.click('#add'); await page.waitForFunction(() => /Committed 3 new/.test(document.querySelector('#progress').textContent), null, { timeout: 60000 }); page.off('request', weigh)
     check(batches.length >= 3 && Math.max(...batches) < 6e6, `three files of 3 MB go in separate requests: ${batches.join(', ')} bytes`)
-    await page.goto(readLink.replace(/^https?:\/\/[^/]+/, origin))
+    await page.goto(readLink.replace(/^https?:\/\/[^/]+/, origin)); await page.click('#get')
     await page.waitForSelector('#files li', { timeout: 60000 })
     const listed = await page.$$eval('#files li .mono', els => els.map(e => e.textContent))
     check(listed.includes('/notes.md'), `the read key lists the file: ${listed.join(', ')}`)

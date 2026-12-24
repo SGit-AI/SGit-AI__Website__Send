@@ -88,15 +88,15 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     })
     test('opened one: a file of somebody else that was really opened; not your own, not with a wrong key, and not by coming with a link', async () => {
         const a = await visitor({ token: true }), link = await sendFile(a); assert.equal(await badges(a.page), null, 'a file with a plain link gives none')
-        await go(a.page, link); await a.page.click('#get', { timeout: WAIT }); await says(a.page, '#got', /Saved as/); assert.equal(await badges(a.page), null, 'what this browser sent itself')
+        await go(a.page, link); await a.page.click('#get', { timeout: WAIT }); await says(a.page, '#progress', /It is open/); assert.equal(await badges(a.page), null, 'what this browser sent itself')
         const b = await visitor(), { page } = b, bad = link.slice(0, -4) + (link.endsWith('AAAA') ? 'BBBA' : 'AAAA'); await go(page, bad); await page.click('#get', { timeout: WAIT }); await says(page, '#progress', /EDECRYPT|does not open|damaged/); assert.equal(await badges(page), null, 'a wrong key')
         await go(page, link); await page.waitForSelector('#get', { timeout: WAIT }); assert.equal(await badges(page), null, 'only looking'); const before = await besides(page)
         await page.click('#get'); await says(page, LINE, /^New badge: Opened one\. You opened a file that somebody sent you/); assert.deepEqual(await badges(page), { earned: await earned(page, 'opened-one') }); assert.deepEqual(await besides(page), before)
-        await page.fill('#manual', '#hello'); await page.click('#open-it'); await says(page, '#open-box', /does not know/); assert.equal(await page.innerText(LINE), '')
+        await page.evaluate(() => { location.hash = '#hello' }); await says(page, '#open-box', /does not know/); assert.ok(await page.isVisible('#manual')); assert.equal(await page.innerText(LINE), '')
     })
     test('opened one: a file out of a vault that somebody shared, when it was really read; not your own vault', async () => {
         const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
-        const take = async p => { await go(p, link); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
+        const take = async p => { await go(p, link); await p.click('#get', { timeout: WAIT }); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
         await take(page); await page.waitForTimeout(300); assert.equal(await badges(page), null); const b = await visitor(); await take(b.page); await says(b.page, LINE, /Opened one/); assert.deepEqual(await badges(b.page), { earned: await earned(b.page, 'opened-one') })
     })
     test('contact: when you say that you compared; not by keeping one, not after "Cancel", and not from a file', async () => {

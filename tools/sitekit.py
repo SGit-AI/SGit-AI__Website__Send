@@ -459,6 +459,9 @@ class Site:
                           in Settings. That can be any https address, so this policy has to allow all of them, and
                           assets/policy.js adds a second one that names the server of this browser and the release it runs.
         `fonts: yes`      letters from this site, for a design that has its own.
+        `pictures: blob`  only /open/: it shows a picture that somebody sent, from an address that is made in this browser (issue 393).
+                          assets/app/file-look.js decides what a picture is, by its first bytes. A blob: address can hold nothing else there:
+                          scripts, frames and styles have rules of their own, and those do not take it.
         `frames: designs` the home page and the other designs of it: the pop-up shows a design live, in a frame, and only those
                           pages can be in it. Not for a page where somebody gives a file, a secret or a key: there it shows a picture."""
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
@@ -479,7 +482,7 @@ class Site:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
             extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
-        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'", "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
+        rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'" + (' blob:' if page['meta'].get('pictures') == 'blob' else ''), "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
