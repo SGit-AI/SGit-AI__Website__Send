@@ -15,7 +15,7 @@
 
 export const VERSION = 2, CARD = 'card.', ANSWER = 'answer.', SIGN_P256 = 1, RECORD_VERSION = 1, ANSWER_VERSION = 1, SIGNING_TEMPLATE = 'signing-key'
 export const LIMITS = { name: 64, mailbox: 150, card: 1100, answer: 1500, record: 600, fileName: 255, kind: 100, future: 2 * 86400 }
-const DOMAIN = { card: 'send.sgit.ai card v2\n', compare: 'send.sgit.ai compare v2\n', answer: 'send.sgit.ai answer v1\n', record: 'send.sgit.ai signed v1\n' }
+const DOMAIN = { card: 'send.sgit.ai card v2\n', compare: 'send.sgit.ai compare v2\n', pair: 'send.sgit.ai pair v1\n', answer: 'send.sgit.ai answer v1\n', record: 'send.sgit.ai signed v1\n' }
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' }, RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }
 const SPKI_P256 = Uint8Array.from('3059301306072a8648ce3d020106082a8648ce3d030107034200'.match(/../g), x => parseInt(x, 16))      // in front of the 65 bytes of a P-256 point, it is the SPKI DER that sgit hashes
 const PURPOSES = { secret: 1, file: 2, text: 3 }
@@ -61,6 +61,13 @@ function cleanName(name) {
     return n
 }
 const cleanMailbox = m => { if (typeof m !== 'string' || !/^[\x21-\x7e]{1,150}$/.test(m)) refuse('damaged'); return m }
+
+/** What two people compare after a swap: one text for the two of them, over both card ids, the smaller first. Both screens show the same,
+ *  and one comparison proves both directions. A person in the middle, with a card of his own towards each side, gives two different texts. */
+export async function pairCompare(idA, idB) {
+    const [low, high] = [idA, idB].sort((a, b) => { for (let i = 0; i < 16; i++) if (a[i] !== b[i]) return a[i] - b[i]; return 0 })
+    const d = await sha256(join(encode(DOMAIN.pair), low, high)); return hex(d.subarray(0, 16)).match(/.{4}/g).join(' ')
+}
 
 // ---------------------------------------------------------------------------------------------------------- the card
 

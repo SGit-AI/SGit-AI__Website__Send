@@ -19,6 +19,14 @@ sgit is installed, that `sgit pki verify` accepts a signature made here.
 key that signs; its first 16 bytes, as 32 hex characters in groups of four. Two people read it to each other once. Its 16 bytes are
 also the card's **id**, which answers and signed records name.
 
+**One text to compare after a swap, for the two of them:** SHA-256 of `"send.sgit.ai pair v1\n"`, then the two card ids, the smaller
+first; its first 16 bytes as 32 hex characters in groups of four. **Why:** the text of one card is only on the other person's screen
+(Ben sees Ana's, Ana sees Ben's; his own is on no screen of his), so reading one to each other proves one direction at most, and
+people do not know which to read. The pair text is the same on both screens, and one comparison proves both directions. A person in
+the middle, with a card of his own towards each side, makes Ana and Ben see two different texts. It is shown once both cards are known
+(for the one who answers from "Answer with my key" on, for the asker when the answer is dropped), and only then is there an "It is
+the same" button. The text of one card stays in the details and on /contacts/.
+
 ## The card, version 2
 
 In a picture's strip after the mark `card.` (version 1 cards, `to.`, keep working as they do). Big-endian.

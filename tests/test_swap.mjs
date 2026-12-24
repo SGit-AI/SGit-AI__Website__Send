@@ -57,7 +57,7 @@ const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recu
 const checkAxe = async (page, where) => { if (!axe) return; const r = await page.evaluate(`${axe}; axe.run({ runOnly: ['wcag2a', 'wcag2aa'] })`); assert.deepEqual(r.violations.map(x => `${x.id}: ${x.nodes.map(n => n.target).join(' ')}`), [], where) }
 
 describe('two browsers side by side: three messages, two drags', () => {
-    let ana, ben, card, answer, secret, benName, took
+    let ana, ben, card, answer, secret, benName, benPair, took
     before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await Promise.all([home(ana.page), home(ben.page)]) })
     after(async () => { await ana?.context.close(); await ben?.context.close() })
     test('nothing of it loads before it is used', () => { assert.deepEqual(ana.sent.filter(u => /swap|key-card|signed\.js/.test(u)), []) })
@@ -73,11 +73,11 @@ describe('two browsers side by side: three messages, two drags', () => {
     test('2. Ben: her card dropped on his home page, "calls themselves", the text to compare, and one button', async () => {
         const { page } = ben
         await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-answer', { timeout: WAIT })
-        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet')
-        assert.match(await page.innerText('.swap-compare'), /^To compare: ([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.equal(await page.locator('#swap-same').count(), 0, 'no button before both cards are known')
         await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
-        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer')
+        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.innerText('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer')
         await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT })          // they read the text to each other on a call
+        assert.equal(await page.innerText('#swap-who'), 'Ana Made-Up, compared', 'the line above changes with it')
         assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap')
         await shot(page, '1280-3-answer'); await checkAxe(page, 'the answer')
         answer = await saved(page, '#save-answer')
@@ -87,6 +87,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         const { page } = ana
         await home(page); await give(page, 'my-answer.png', answer); await page.waitForSelector('#swap-keep', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), `Calls themselves ${benName}, not compared yet`)
+        assert.equal(await page.innerText('.swap-compare'), benPair, 'both screens show the same text to compare')
         await shot(page, '1280-4-their-answer'); await page.click('#swap-keep')
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
         await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
@@ -98,7 +99,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await home(page); await give(page, 'send-secret.png', secret)
         await page.waitForSelector('#signed-by', { timeout: WAIT })
         assert.match(await page.innerText('#signed-by'), /^From Ana Made-Up, compared\./, 'Ben compared, so the name comes from his contact')
-        assert.match(await page.locator('#signed-by details').textContent(), /Your key opened it, in this browser/)
+        assert.match(await page.locator('#signed-by details').textContent(), /Your key opened it, in this browser/); assert.ok(!(await page.innerText('#open-box')).includes('We cannot say who the sender is'))
         assert.equal(await page.innerText('#secret-text'), SECRET)
         took = Date.now() - took; console.log(`# the loop took ${(took / 1000).toFixed(1)} s, with no name typed by Ben, no words written down and no backup saved`)
         await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')

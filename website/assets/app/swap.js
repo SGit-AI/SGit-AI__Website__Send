@@ -55,13 +55,18 @@ function screen(place, { step, role, title, intro }, ...rest) {
 }
 /** The picture on the left, and on the right first its buttons (as on the page after a file), then the rest. */
 const beside = (made, ids, says, ...side) => h('div', { class: 'two hand-out swap-two' }, h('div', { class: 'as-picture swap-picture', id: 'swap-picture' }, made.canvas), h('div', { class: 'swap-side' }, ...handOut(made, says, ids), says, ...side))
-/** The text to compare, how, and one press when it is the same. keep(): the contact, kept now if it is not yet. */
-function compareBox({ read, keep }) {
+/** What the two compare: one text for the two of them over both cards, once both are known (key-card.mjs pairCompare), with how, and one
+ *  press when it is the same. Before that only the text of their card, in the details. keep(): the contact, kept now if it is not yet.
+ *  done(): the line that says who it is changes with it. */
+async function compareBox({ read, me = null, keep, done = () => {} }) {
+    const single = h('details', { class: 'swap-one-card' }, h('summary', {}, 'The text of their card alone'), h('p', { class: 'mono' }, read.compare))
+    if (!me) return h('div', { class: 'swap-compare-box' }, single)
     const says = h('p', { class: 'progress', role: 'status' }), same = button('It is the same', async () => {
         same.disabled = true
-        try { const c = await keep(); await markCompared(await contacts.get(c.fingerprint)); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
+        try { const c = await keep(); await markCompared(await contacts.get(c.fingerprint)); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
-    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, read.compare)), h('p', {}, 'Read it to each other on a call. Both see the same.'), row(same), says)
+    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, 'To compare: ', h('strong', { class: 'mono compare' }, await kc.pairCompare(me.id, read.id))),
+        h('p', {}, 'Read it to each other on a call. You both see the same text.'), row(same), says, single)
 }
 
 /** 1. Your key as a picture. box: where it goes. */
@@ -132,14 +137,14 @@ export async function cardGiven({ send, bytes, place }) {
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; status(says, 'Making the answer, in this browser…')
         try {
-            const k = await mine(send), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
+            const k = await mine(send), me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
             kept = await keepAs(send, read, bytes, { expect: b64(ask) }, !!other)          // one press answers and keeps them
-            const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }); status(says, '')
+            const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
-                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, h('strong', {}, title)), warn || '', h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), compareBox({ read, keep }), backupLine(send)))
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
     }, '', { id: 'swap-answer' })
-    screen(place, { step: 1, role: 'answerer', title, intro: 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', row(answer), says, compareBox({ read, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', row(answer), says, await compareBox({ read, keep }))
 }
 
 /** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no
@@ -159,11 +164,11 @@ export async function answerOld({ send, text, place }) {
 export async function answerGiven({ send, bytes, place, sendTo }) {
     await styled()
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
-    let got = null, wrong = kc.SAY.forOther
+    let got = null, me = null, wrong = kc.SAY.forOther
     try {
         await mine(send)
         for (const k of (await myKeys.list()).filter(k => k.card)) {
-            try { got = await kc.openAnswer({ send, bytes, me: await kc.readCard(fromB64(k.card)), privateKey: k.privateKey }); break } catch (e) { wrong = e.message; if (e.code !== 'forOther') break }
+            try { me = await kc.readCard(fromB64(k.card)); got = await kc.openAnswer({ send, bytes, me, privateKey: k.privateKey }); break } catch (e) { wrong = e.message; if (e.code !== 'forOther') break }
         }
     } catch (e) { wrong = e.message }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, wrong))
@@ -173,5 +178,5 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
         go.disabled = true
         try { sendTo((await keep()).publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.' }, warn || '', row(go), says, compareBox({ read: got.card, keep }), backupLine(send))
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }

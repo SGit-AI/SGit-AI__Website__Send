@@ -67,6 +67,16 @@ describe('the card', () => {
     })
 })
 
+describe('one text to compare for the two of them', () => {
+    test('both sides get the same text, in either order; a person in the middle gives two different ones', async () => {
+        assert.equal(await card.pairCompare(ana.read.id, ben.read.id), await card.pairCompare(ben.read.id, ana.read.id))
+        assert.match(await card.pairCompare(ana.read.id, ben.read.id), /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
+        const [m1, m2] = await Promise.all([person('Ben 👩‍💻'), person('Ana Made-Up')])          // Mal: towards Ana a card named Ben, towards Ben a card named Ana
+        const anaSees = await card.pairCompare(ana.read.id, m1.read.id), benSees = await card.pairCompare(m2.read.id, ben.read.id)
+        assert.notEqual(anaSees, benSees, 'read to each other on a call, they differ')
+    })
+})
+
 describe('"Answer with my key"', () => {
     let answer
     before(async () => { answer = await card.makeAnswer({ send, mine: ben.bytes, to: ana.read }) })
