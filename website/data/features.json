@@ -100,9 +100,9 @@
         {
           "id": "google-drive-send",
           "feature": "Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
-          "status": "coming",
+          "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent"
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -207,9 +207,9 @@
         {
           "id": "google-drive-open",
           "feature": "Open a link to a file in the sender's own Google Drive, with no Google account",
-          "status": "coming",
+          "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19, and waiting for the first real file"
+          "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19"
         },
         {
           "feature": "Preview of images, text or markdown in the page",

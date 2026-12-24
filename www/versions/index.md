@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.44** | 2026-12-24 | feature | **send a file through your own Google Drive.** Everybody can now send a file of up to 100 MB through their own Google Drive (issues 182 and 72). Your browser locks the file and saves it in your Drive. We never have it, and it needs no access key. Send can see only the files that Send made. Take it back stops the sharing and puts the file in the bin. |
 | **v0.1.43** | 2026-12-24 | feature | **how our agents are governed, and what has been reviewed.** New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. The line that said that there was no security review from outside is gone from every page. The code has been through several reviews by AI agents, with more than one model, and the Security page says what they looked at. |
 | **v0.1.42** | 2026-12-24 | fix | **the key from a test agent to the next page lasts a minute.** When you press the button of a test agent, its key goes to the next page as a note inside your browser. The note now carries the time, and a note older than a minute is not used, so a note that was never read cannot choose somebody on a later visit (issue 299). A test of Google Drive waits longer on a slow machine, and checks the same. |
 | **v0.1.41** | 2026-12-24 | feature | **the picture of your open lock in place of a link to receive.** To get a secret that only you can open, you now give the picture of your open lock, not a link with your key in it (issue 299, step 2). Your key page shows the picture at once, with buttons to copy and save it, and the key as text below it. On Send and on the page for one person, a place for the picture comes first: drop it, paste it or choose it. The message to ask for a secret carries the picture. The test agents hand their key to the next page inside the browser, read once and then gone. A link from before still opens, and nobody can make a new one. By account B. |

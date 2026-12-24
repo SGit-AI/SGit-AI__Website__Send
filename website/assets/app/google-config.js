@@ -9,7 +9,7 @@
 const LIVE = {
     clientId: '374618197906-f05p288skhvpi2qg0p0e1fns3kpldb2r.apps.googleusercontent.com',
     apiKey: 'AIzaSyBgjap_NzXVDCplmb4_w44HniI5yYuWMuU',
-    everybody: false,      // sending through Google Drive: false is only for whoever opens /send/#try-drive, until the first real tries have worked
+    everybody: true,       // sending through Google Drive. false switches it off again, except in a tab that was opened with /send/#try-drive
     signIn: 'https://accounts.google.com/o/oauth2/v2/auth',
     revoke: 'https://oauth2.googleapis.com/revoke',
     drive:  'https://www.googleapis.com/drive/v3',

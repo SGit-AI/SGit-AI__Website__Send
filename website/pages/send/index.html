@@ -17,7 +17,7 @@ policy: [server, vault-files, drive, drive-sign-out]
 <tr><td>The whole thing is encrypted with AES-256-GCM under a fresh key</td><td>this browser</td><td>nothing</td></tr>
 <tr><td>For a passphrase or for one person, that key is locked too</td><td>this browser</td><td>nothing</td></tr>
 <tr><td>The ciphertext is uploaded as one transfer, or committed into a vault</td><td>the server you chose</td><td>ciphertext, its size, a hashed sender IP, a content type hint you choose</td></tr>
-<tr><td>Or it is saved in your own Google Drive (coming)</td><td>Google</td><td>nothing: it does not pass through us</td></tr>
+<tr><td>Or it is saved in your own Google Drive</td><td>Google</td><td>nothing: it does not pass through us</td></tr>
 <tr><td>The link is built with the key, open or locked, after the <code>#</code></td><td>this browser</td><td>nothing: browsers never send the fragment</td></tr>
 <tr><td>The link is drawn as a QR code</td><td>this browser</td><td>nothing</td></tr>
 </tbody>

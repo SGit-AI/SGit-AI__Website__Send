@@ -24,7 +24,7 @@ const fail = (why, message) => { throw new GoogleError(why, message) }
 
 export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
 
-/** Opening works for everybody. Sending is tried by a few people first: this tab, once it was opened with #try-drive. */
+/** Opening always works. Sending has a switch, everybody in google-config.js; when it is off, a tab that was opened with #try-drive can still send. */
 const TRY = 'send.sgit.ai.try-drive'
 let here = false
 try { if (location.pathname === '/send/' && location.hash === '#try-drive') { sessionStorage.setItem(TRY, 'yes'); history.replaceState(null, '', location.pathname) } here = sessionStorage.getItem(TRY) === 'yes' } catch (e) { /* no storage: then not here */ }

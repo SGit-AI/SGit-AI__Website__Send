@@ -15,7 +15,7 @@
     { "id": "other-device", "name": "The same keys and list on another device", "entry": "keys-elsewhere",
       "tab": { "on": false, "why": "This way keeps nothing, so there is nothing to bring along." },
       "device": { "on": false, "why": "Your keys stay in this browser. You can export them as a file, and import that on the other device." },
-      "google": true,
+      "google": { "on": false, "why": "Your file is in your Drive, and your keys stay in this browser. You can export them as a file, and import that on the other device." },
       "service": { "on": false, "why": "Your keys stay in this browser. You can export them as a file, and import that on the other device." } },
     { "id": "secret", "name": "Send a secret, and no server gets it", "entry": "secret-picture", "tab": true, "device": true, "google": true, "service": true },
     { "id": "file-link", "name": "Send a file as a link", "entry": "send-file",

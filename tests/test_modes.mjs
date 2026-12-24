@@ -29,12 +29,12 @@ describe('what the check refuses', { skip: skip('data') }, () => {
         ['only false', /vaults: tab is neither true nor a description/, (m, f, a) => { a('vaults').tab = false }],
         ['a name that is not in the list of features', /vaults: tab names boxes, which is not an id/, (m, f, a) => { a('vaults').entry = 'boxes' }],
         ['the way that is live has a feature that does not exist yet', /vaults: service is live, and vaults is proposed/, (m, f, a, b) => { b('vaults').status = 'proposed' }],
-        ['a way that is coming has a feature that nobody has planned', /other-device: google has it, and features\.json says/, (m, f, a, b) => { b('keys-elsewhere').status = 'absent' }],
+        ['a way that is coming has a feature that nobody has planned', /other-device: google has it, and features\.json says/, (m, f, a, b) => { b('google-drive-send').status = 'coming'; a('other-device').google = true; b('keys-elsewhere').status = 'absent' }],
         ['a way is missing', /the ways are not tab, device, google, service/, m => { m.modes.pop() }],
         ['a way says nothing about what it keeps', /tab: needs exactly/, m => { delete m.modes[0].keeps }],
         ['a fifth way in one feature', /vaults: cloud is not a way/, (m, f, a) => { a('vaults').cloud = true }],
         ['the same feature twice', /vaults: twice/, (m, f, a) => { m.features.push(a('vaults')) }],
-        ['no way is live', /no way to use Send is live/, (m, f, a, b) => { b('send-file').status = 'coming' }],
+        ['no way is live', /no way to use Send is live/, (m, f, a, b) => { b('send-file').status = b('google-drive-send').status = 'coming' }],
     ]) test(name, async () => assert.match(await check(change), want))
 })
 
@@ -61,6 +61,6 @@ describe('the way that is live, in the browser', { skip: skip('live') }, () => {
         'take-back': async () => { await listed(page); await page.locator('#keys li', { hasText: 'made-up.bin' }).locator('[data-revoke]').click(); await says(page, '#progress', /Revoked made-up\.bin/); await toOpen(page); await go(page, link.replace(/^https?:\/\/[^/]+/, origin)); await says(page, '#progress', /\w/); return await page.locator('#get').count() === 0 },
         vaults: async () => { const other = await visitor({ token: true }); await go(other.page, '/vaults/'); await other.page.waitForSelector('#create'); await other.page.fill('#new-name', 'Made up'); await other.page.click('#create'); await other.page.waitForSelector('#vault-box .link a', { timeout: WAIT }); return api.vaults().length > 0 },
     }
-    test('only the service is live today, and every feature has a trial here', () => { assert.deepEqual(live, ['service']); assert.deepEqual(Object.keys(tried).sort(), modes.features.map(f => f.id).sort()) })
+    test('the service and Google are live today, and every feature of the service has a trial here; those of Google are in test_google.mjs', () => { assert.deepEqual(live, ['google', 'service']); assert.deepEqual(Object.keys(tried).sort(), modes.features.map(f => f.id).sort()) })
     for (const { id, name, service: cell } of modes.features) test(name, async () => assert.equal(await tried[id](), cell === true || cell.is || cell.on))
 })
