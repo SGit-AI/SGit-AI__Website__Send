@@ -146,7 +146,7 @@ export async function signRecord({ send, signer, from, to, content, purpose = 'f
     return { bytes: join(body, new Uint8Array(await subtle().sign(SIGN, signer.privateKey, join(encode(DOMAIN.record), body)))), ask }
 }
 /** bytes: a record, after it was opened with what it came with (content). from: the card of the contact it claims to come from.
- *  me: my card. Gives { purpose, time, name, kind, echo, ask } only when the signature, the person it was for and the content all fit. */
+ *  me: my card. Gives { purpose, time, name, kind, echo, ask, hash } only when the signature, the person it was for and the content all fit. */
 export async function readRecord({ bytes, from, me, content }) {
     if (!(bytes instanceof Uint8Array) || bytes.length < 2 + 4 + 16 + 16 + 32 + 32 + 2 + 64 || bytes.length > LIMITS.record) refuse('record')
     if (bytes[0] !== RECORD_VERSION) refuse('record')
@@ -160,7 +160,7 @@ export async function readRecord({ bytes, from, me, content }) {
     let name, kind; try { const d = new TextDecoder('utf-8', { fatal: true }); name = d.decode(take()); kind = d.decode(take()) } catch (e) { if (e instanceof CardError) throw e; refuse('record') }
     if (at !== body.length) refuse('record')
     const zero = body.subarray(70, 86).every(b => b === 0)
-    return { purpose, time: new DataView(body.buffer, body.byteOffset).getUint32(2) * 1000, name, kind, echo: zero ? null : body.slice(70, 86), ask: body.slice(86, 102) }
+    return { purpose, time: new DataView(body.buffer, body.byteOffset).getUint32(2) * 1000, name, kind, echo: zero ? null : body.slice(70, 86), ask: body.slice(86, 102), hash: hex(await sha256(body)) }      // hash: of the body, never of the signature (ECDSA signatures can be made again), for a page to find a repeat
 }
 
 // ---------------------------------------------------------------------------------------------------------- the backup of the signing half

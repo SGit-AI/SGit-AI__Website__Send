@@ -95,6 +95,7 @@ describe('a signed message', () => {
         const rec = await card.signRecord({ send, signer: ana.signing, from: ana.read, to: ben.read, content, purpose: 'secret', name: 'note.txt', kind: 'text', echo: ask })
         const got = await card.readRecord({ bytes: rec.bytes, from: ana.read, me: ben.read, content })
         assert.equal(got.purpose, 'secret'); assert.equal(got.name, 'note.txt'); assert.deepEqual(got.echo, ask); assert.equal(got.ask.length, 16)
+        const again = await card.readRecord({ bytes: rec.bytes, from: ana.read, me: ben.read, content }); assert.equal(again.hash, got.hash, 'a repeat is told by the hash of the body'); assert.match(got.hash, /^[0-9a-f]{64}$/)
     })
     test('another content, another person, or another signing key is refused', async () => {
         const rec = await card.signRecord({ send, signer: ana.signing, from: ana.read, to: ben.read, content })

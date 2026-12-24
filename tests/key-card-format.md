@@ -59,10 +59,26 @@ key cannot be taken out to try), so a card alone cannot prove that its two keys 
    whoever opens what is encrypted for the card's key can know it; only whoever has its signing key can sign. When both are the
    same person, the number comes back. To Mal's card the answer goes to Ana's key: Mal cannot read the number, and Ana does not sign
    with Mal's key. Every signed message carries a new number (`ask`) for the other side, so the other direction is proved the same way.
-3. **The rule for pages:** until the number came back, or the two compared, a card is "calls themselves Ana, not confirmed yet".
-   Signed messages from it say "signed by an unconfirmed key", never "From Ana". After it: "From Ana" only when the signing key is
-   the one in the contact, and a name only from the contact, never from a card or a message (security on #400). Another card with
-   the same name is a warning, large, and never a new contact on its own.
+3. **Two states, never one** (security, round 50):
+   - **The keys belong together:** the number came back. It proves that one party holds both halves of the card. It does **not**
+     prove that party is Ana: somebody in the middle of both chats, with cards of his own in both directions, passes the round trip.
+   - **Compared:** the two people read the text to compare to each other, on a call or in person. Only this shows a person in the
+     middle.
+
+   "From Ana" always says which of the two stands behind it, and the first never looks like the second. Before either: "calls
+   themselves Ana, not confirmed yet", and signed messages say "signed by an unconfirmed key". A name comes only from the contact,
+   never from a card or a message (security on #400).
+
+### Rules for the pages (security, round 50)
+
+- A card that was not compared always shows the text to compare and "calls themselves"; it is never merged into an existing
+  contact without the large warning. Another card with the same name is a warning, large, and never a new contact on its own.
+- Once a contact has a card of version 2, a card of version 1 with the same name is a warning, and a message from them without a
+  record is "not signed".
+- Keep the numbers (`ask`) and the hashes of the records seen for each contact, and flag a repeat. Tell a repeat by the record's
+  body (`hash` from `readRecord`), never by its signature: an ECDSA signature can be made again for the same body.
+- Check the record's time: one far in the future, or older than the last one seen from that contact, is flagged.
+- Never fetch from or write to a mailbox on a card unasked.
 
 How much one trusts the first swap stays what #410 says: as much as the chat it came through. Comparing the text is the offer for
 those who need more.
@@ -78,6 +94,8 @@ that exists (send-crypto.js: RSA-OAEP wraps a random AES-256-GCM key, as a secre
 | 8 | for whom: the first 8 bytes of SHA-256 of the SPKI of the asker's key that encrypts (readable before anything is opened) |
 | 512 | the AES key, wrapped with RSA-OAEP for that key |
 | rest | AES-GCM (IV, ciphertext, tag), with `"send.sgit.ai answer v1\n"` and the 9 bytes above as its label, of: the asker's card id (16), the number (16), the card of the one who answers |
+
+"For whom" stands in the open on purpose, as a convenience: a page can say "made for another key" before it unwraps anything. It names the asker's key (its first 8 bytes of SHA-256) to whoever has the asker's card, in a group chat for example; it says nothing to anybody else.
 
 About 1,290 bytes; with the longest mailbox it still fits the 1,500 of a picture. Opening: version; "for whom" against my own key
 (else "made for another key", before anything is opened); unwrap and open; the card id inside against mine (an answer for another
@@ -120,6 +138,10 @@ copy is let go. There is no other way out of the browser.
 second `s.…` block in the same backup file; it is then kept in the same entry of the store as `signingKey`, not extractable, with its
 public half beside it (as the public text of the key that encrypts is kept). `restoreSigningKey()` brings it back not extractable.
 When the person's own Google Drive keeps a backup (#74, #407), it keeps this file as it is: no new way out.
+
+**The backup signs in your name.** Whoever has the backup file and its words can sign as you, not only open what is encrypted for
+you. The page says so where the backup is made. **Later:** a signed "retired" record, made with the old signing key, that tells the
+contacts to stop believing that key (to write down when a key is lost or replaced; not in this version).
 
 **People who have a key already** have no key that signs. It is made at their first card of version 2: the key that encrypts stays the
 same, so everything encrypted for them still opens. Their old backup does not hold the new half, so the page says so once, at that
