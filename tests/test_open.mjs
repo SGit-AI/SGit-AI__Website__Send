@@ -140,6 +140,8 @@ test('a file that lies: HTML and SVG are only characters, PDF and the rest are o
 test('a text is shown as it is, and of a long one the beginning; Share is there only where the browser can share files', async () => {
     const v = await visitor(), { page } = v, words = 'Hello Maren,\n\n\t<b>4071</b> & é 🙂\r\nSee you.', long = 'é🙂'.repeat(20_000)
     await open(page, (await store(Buffer.from(words), 'note.txt')).link); assert.equal(await page.$eval('#file-text', x => x.textContent), words); assert.match(await page.innerText('#got'), /note\.txt\s+Text, /); assert.equal(await page.locator('#share-file').count(), 0)
+    assert.match(await page.innerText('#open-box'), /The sender wrote this text, not us\./)
+    await open(page, (await store(Buffer.from('<h1>Hello</h1>'), 'page.html')).link); assert.match(await page.innerText('#got'), /page\.html\s+\.html file, shown as text, /)
     const { link } = await store(Buffer.from(long), 'long.txt'); await open(page, link); const some = await page.$eval('#file-text', x => x.textContent); assert.ok(some.length <= 20_000 && some.length > 19_990 && long.startsWith(some)); assert.match(await page.innerText('#open-box'), /only the beginning/)
     assert.equal((await openAndSave(page, async () => { await go(page, link); await page.click('#get', { timeout: WAIT }) })).body.toString(), long, 'all of it is saved')
     await v.context.addInitScript(() => { navigator.canShare = d => d.files?.length === 1; navigator.share = async d => { window.shared = [d.files[0].name, d.files[0].type, await d.files[0].text()] } })

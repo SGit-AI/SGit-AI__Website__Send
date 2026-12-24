@@ -54,6 +54,6 @@ export async function lookAt(bytes, name) {
     }
     if (text !== null) return {
         node: h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file' }, text.slice(0, SHOWN).replace(/[\ud800-\udbff]$/, '')),
-        kind: 'Text', type: 'text/plain', short: text.length > SHOWN, lies, close() {} }
+        kind: /^(txt|text|)$/.test(ends(name)) ? 'Text' : `.${ends(name)} file, shown as text`, type: 'text/plain', short: text.length > SHOWN, lies, close() {} }
     return { node: null, kind: kindOf(bytes, name), type: 'application/octet-stream', lies, close() {} }
 }

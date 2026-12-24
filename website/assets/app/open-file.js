@@ -49,6 +49,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         const note = text => h('p', { class: 'muted' }, text), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
         el.box.replaceChildren(...[
             look.node && !agent && look.node,
+            look.node?.id === 'file-text' && note('The sender wrote this text, not us.'),
             look.short && note('This is only the beginning. Save the file to read all of it.'),
             agent && h('h2', { class: 'o-hide' }, WHO),
             agent ? bothSides(agent, agentFile(file, bytes, look.node), lockedFile(size), 'file')
