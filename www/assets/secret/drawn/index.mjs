@@ -13,11 +13,12 @@
  *                the part from 330 to 1680. The ground right under the marks is colours[0]. Flat colours: each gradient makes the file larger */
 import saturn from './saturn.mjs'
 import monarch from './monarch.mjs'
+import alpine from './alpine.mjs'
 import lock from './lock.mjs'
 import access from './access.mjs'
 
 /** To choose from, for a secret or a message. The first is the usual one. */
-export const DRAWINGS = [saturn, monarch]
+export const DRAWINGS = [saturn, monarch, alpine]
 /** For the picture of a public key, and for nothing else, so that nobody mixes them up. */
 export const KEY_DRAWING = lock
 /** For the picture of an access key, and for nothing else (issue 343). */
