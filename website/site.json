@@ -83,6 +83,10 @@
       "href": "/learn/",
       "items": [
         {
+          "title": "Your first five minutes",
+          "href": "/learn/start/"
+        },
+        {
           "title": "How it works",
           "href": "/learn/"
         },
@@ -260,6 +264,10 @@
     {
       "title": "Understand it",
       "items": [
+        {
+          "title": "Your first five minutes",
+          "href": "/learn/start/"
+        },
         {
           "title": "How it works",
           "href": "/learn/"
