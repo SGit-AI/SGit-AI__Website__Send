@@ -1,0 +1,132 @@
+# The key card, version 2
+
+Issues__Send #410. The card with which two people swap keys: "Here is my key. Send me yours", then "Answer with my key", then
+messages that are encrypted for the other person and signed by the sender. The code is `website/assets/secret/key-card.mjs`; its tests
+are `tests/test_key_card.mjs`, beside this file. Security reads this before a page uses it. Nothing here needs a server.
+
+## The keys
+
+| Key | Kind | As |
+|---|---|---|
+| The key that encrypts | RSA-OAEP 4096, SHA-256, exponent 65537 | the key of today, unchanged (send-keys.js, sgit) |
+| The key that signs | ECDSA P-256, SHA-256; a signature is raw r‖s, 64 bytes | sgit's `generate_signing_key_pair` and `sign` |
+
+A fingerprint is `sha256:` and the first 16 hex characters of SHA-256 of the key's SPKI DER, for both keys, as sgit writes them
+(`compute_fingerprint`). The tests check this against a signature and a bundle made by sgit (`tests/sgit-signature.json`), and, when
+sgit is installed, that `sgit pki verify` accepts a signature made here.
+
+**One text to compare, for both keys:** SHA-256 of `"send.sgit.ai compare v2\n"`, the SPKI of the key that encrypts and the SPKI of the
+key that signs; its first 16 bytes, as 32 hex characters in groups of four. Two people read it to each other once. Its 16 bytes are
+also the card's **id**, which answers and signed records name.
+
+## The card, version 2
+
+In a picture's strip after the mark `card.` (version 1 cards, `to.`, keep working as they do). Big-endian.
+
+| Bytes | Field |
+|---|---|
+| 1 | version: 2 |
+| 1 | flags: bit 0, a mailbox follows. Other bits must be 0 |
+| 2 | length of the key that encrypts, 500 to 600 |
+| n | the key that encrypts, SPKI DER |
+| 1 | kind of the key that signs: 1, ECDSA P-256. Other kinds are refused until a later version names them (Ed25519, for example) |
+| 65 | the key that signs: an uncompressed P-256 point (its SPKI is a fixed prefix and these bytes) |
+| 4 | made: seconds since 1970, UTC |
+| 1 + n | the name that its owner calls themselves: 1 to 64 bytes of UTF-8, NFC, no control and no direction characters |
+| 1 + n | the mailbox, if flag 0: 1 to 150 printable ASCII characters. Opaque here |
+| 64 | a signature by the key that signs, over `"send.sgit.ai card v2\n"` and every byte before it |
+
+About 700 bytes, 851 with the longest mailbox. At most 1,100.
+
+**Reading one** (every card is hostile; the first check that fails refuses all of it, with a sentence): the size; the version (a newer
+one says "made by a newer page"); the flags; every length against what is left; the kind of the signing key; the name (UTF-8, NFC,
+the characters above); the mailbox; a date at most two days ahead of this device's clock; the key that encrypts imports as RSA-OAEP
+4096 with exponent 65537; the key that signs imports as P-256; then the signature.
+
+## What a page may believe
+
+The self-signature covers **both** public keys, the name, the date and the mailbox. So nobody can put their signing key beside
+another person's key that encrypts, or change the name, without the card being refused.
+
+**The opposite** (the first thing to ask): Mal makes a card with **Ana's** key that encrypts and **Mal's** key that signs, names it
+"Ana", and signs it well. The card is valid, and wrong. The key that encrypts cannot sign (RSA-OAEP is not used to sign, and the kept
+key cannot be taken out to try), so a card alone cannot prove that its two keys belong to one person. What stops it:
+
+1. **The text to compare is over both keys.** Mal's card has another text than Ana's, though it holds Ana's key that encrypts. Two
+   people who compared on a call are sure at once.
+2. **A round trip proves it without a call.** "Answer with my key" puts a fresh 16-byte number inside the answer, which is
+   encrypted for the card's key that encrypts. The first signed message from that card has to give the number back (`echo`). Only
+   whoever opens what is encrypted for the card's key can know it; only whoever has its signing key can sign. When both are the
+   same person, the number comes back. To Mal's card the answer goes to Ana's key: Mal cannot read the number, and Ana does not sign
+   with Mal's key. Every signed message carries a new number (`ask`) for the other side, so the other direction is proved the same way.
+3. **The rule for pages:** until the number came back, or the two compared, a card is "calls themselves Ana, not confirmed yet".
+   Signed messages from it say "signed by an unconfirmed key", never "From Ana". After it: "From Ana" only when the signing key is
+   the one in the contact, and a name only from the contact, never from a card or a message (security on #400). Another card with
+   the same name is a warning, large, and never a new contact on its own.
+
+How much one trusts the first swap stays what #410 says: as much as the chat it came through. Comparing the text is the offer for
+those who need more.
+
+## "Answer with my key"
+
+In a picture's strip after the mark `answer.`. It is the other person's card, encrypted for the one who asked, with the encryption
+that exists (send-crypto.js: RSA-OAEP wraps a random AES-256-GCM key, as a secret for one person does).
+
+| Bytes | Field |
+|---|---|
+| 1 | answer version: 1 |
+| 8 | for whom: the first 8 bytes of SHA-256 of the SPKI of the asker's key that encrypts (readable before anything is opened) |
+| 512 | the AES key, wrapped with RSA-OAEP for that key |
+| rest | AES-GCM (IV, ciphertext, tag), with `"send.sgit.ai answer v1\n"` and the 9 bytes above as its label, of: the asker's card id (16), the number (16), the card of the one who answers |
+
+About 1,290 bytes; with the longest mailbox it still fits the 1,500 of a picture. Opening: version; "for whom" against my own key
+(else "made for another key", before anything is opened); unwrap and open; the card id inside against mine (an answer for another
+card with my key that encrypts is refused too); then the card inside is read as above. The asker keeps the number with the new
+contact, and gives it back in the first signed message.
+
+## A signed message: the record
+
+As security wrote on #400: a small record, **signed first and then encrypted together with what it signs**, so that nobody can pass a
+signed message on to a third person as if it had been meant for them, and nobody outside sees who signed. How the record travels with
+a secret or a file (beside them, inside what is encrypted) is the next step, with the envelope; this is the record itself.
+
+| Bytes | Field |
+|---|---|
+| 1 | record version: 1 |
+| 1 | what it is for: 1 secret, 2 file, 3 text |
+| 4 | time: seconds since 1970, UTC |
+| 16 | the signer's card id |
+| 16 | the card id of the one it is for |
+| 32 | SHA-256 of the content |
+| 16 | echo: the number from their answer or their last message, or zeros |
+| 16 | ask: a fresh number for their next message |
+| 1 + n | the name of the file, at most 255 bytes: a stranger's text |
+| 1 + n | its kind, at most 100 bytes |
+| 64 | a signature by the signer's key that signs, over `"send.sgit.ai signed v1\n"` and every byte before it |
+
+Reading one: the size; the version; the signature with the key that signs **of the contact it claims to come from**; what it is for;
+the signer's id is that contact's; the id it is for is mine (else "meant for somebody else"); the hash is the content's (else "not
+what came with it"); the two texts. A missing or wrong signature is "not signed".
+
+## The private halves
+
+**The way of today, for the key that encrypts** (mykey.js, keystore.js): the key pair is made extractable, in the page's memory only;
+its private half goes into the backup (`send.keys.backupKey`: a PEM, sealed with eight words by `seal()`, saved as a file); then the
+same key is kept in IndexedDB as a CryptoKey that cannot be taken out (`myKeys.put` refuses an extractable one), and the extractable
+copy is let go. There is no other way out of the browser.
+
+**The key that signs does exactly the same**, beside it: `makeSigningKey()` is extractable only while the backup is made;
+`backupSigningKey()` seals `p256.` and its PKCS#8 DER in base64url with the same `seal()` and the same eight words, with the template `signing-key`, as a
+second `s.…` block in the same backup file; it is then kept in the same entry of the store as `signingKey`, not extractable, with its
+public half beside it (as the public text of the key that encrypts is kept). `restoreSigningKey()` brings it back not extractable.
+When the person's own Google Drive keeps a backup (#74, #407), it keeps this file as it is: no new way out.
+
+**People who have a key already** have no key that signs. It is made at their first card of version 2: the key that encrypts stays the
+same, so everything encrypted for them still opens. Their old backup does not hold the new half, so the page says so once, at that
+moment, and offers a backup of the signing key alone (the only moment it can be made, as with the key that encrypts today). A lost
+key that signs costs no secret: a new one makes a new card, and the contacts see "another key, the same name", and confirm again.
+
+## Limits
+
+A card at most 1,100 bytes, an answer at most 1,500 (with its mark), a record at most 600. A name at most 64 bytes, a mailbox at
+most 150 characters, the name of a file at most 255 bytes, a kind at most 100. A date at most two days ahead.
