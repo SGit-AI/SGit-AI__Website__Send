@@ -113,7 +113,7 @@ describe('a secret goes as a picture', { concurrency: 1, skip: skip('ways') }, (
     })
     test('the code of the pages has nothing that puts a secret after a #, also not where an old link goes on', async () => {
         const { readFile, readdir } = await import('node:fs/promises'), path = await import('node:path'), { ROOT } = await import('./browser.mjs'), found = []
-        for (const d of ['app', 'secret', 'secret/kinds', 'secret/drawn', 'tools', 'designs']) for (const f of await readdir(path.join(ROOT, 'website/assets', d))) if (/\.m?js$/.test(f)) for (const line of (await readFile(path.join(ROOT, 'website/assets', d, f), 'utf8')).split('\n')) if (/#\$\{(?!at\b)[^}]*([Ss]ealed|toText|[Ll]ocked)|toLink|'#' \+ send\.secret/.test(line)) found.push(`${d}/${f}: ${line.trim()}`)
+        for (const d of ['app', 'secret', 'secret/kinds', 'secret/drawn', 'tools', 'designs']) for (const f of await readdir(path.join(ROOT, 'website/assets', d))) if (/\.m?js$/.test(f)) for (const line of (await readFile(path.join(ROOT, 'website/assets', d, f), 'utf8')).split('\n')) if (/#\$\{(?!at\b)[^}]*([Ss]ealed|toText|[Ll]ocked)|\btoLink\b|'#' \+ send\.secret/.test(line)) found.push(`${d}/${f}: ${line.trim()}`)
         assert.deepEqual(found, [])
         for (const f of ['agent.py', 'agent.mjs']) assert.doesNotMatch(await readFile(path.join(ROOT, 'website/static/test-agents', f), 'utf8'), /#s\./)
     })

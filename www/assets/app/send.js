@@ -161,6 +161,7 @@ function draw() {
     el.go.disabled = busy || !!noKey || signIn || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
     el.free?.classList.toggle('hidden', drive || !free)
+    if (secret && stageNow() === 'start') toStage('secret')      // something chose a secret already, an agent's key for example
     const words = secret && who.opens() === 'passphrase' && $('#phrase').value, wl = $('#words-line')      // the six words stand with the secret, before the button (issue 385)
     wl.classList.toggle('hidden', !words); if (words) wl.replaceChildren('The words that open it: ', h('b', {}, words), '. Say them on a call, not in the same chat.')
     $('#via-box').classList.toggle('hidden', secret || !google.canSend() || files.length !== 1)
@@ -200,14 +201,15 @@ pasteButton.addEventListener('click', async e => {
 })
 /** Start again: everything goes, and only the box is there. */
 function begin() {
-    newBadges(); files = []; list([]); el.input.value = ''; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
+    newBadges(); files = []; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
-    const r = $('input[name=what][value=file]'); r.checked = true; r.dispatchEvent(new Event('change')); toStage('start'); draw()
+    const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
 }
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = picked => take(picked), typed = text => fromStart(text)
-$$('input[name=via]').forEach(r => r.addEventListener('change', () => { (r.value === 'google' ? google.radio : transfer).checked = true; movedFrom = null; draw() }))      // the cards choose the place (issue 385)
+let viaChosen = false
+$$('input[name=via]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) viaChosen = true; (r.value === 'google' ? google.radio : transfer).checked = true; movedFrom = null; draw() }))      // the cards choose the place (issue 385)
 const toSecret = () => { const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change')); toStage('secret'); el.secret.focus() }
 $('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; movedFrom = null; more.open = true; draw(); $('#google-sign-in').focus() })
@@ -388,7 +390,7 @@ function showResult({ link, keyLine, title, note, extra, how, sides }) {
     showIt(heading)
 }
 function againRow() {
-    const again = () => { newBadges(); toStage('start'); $('#send-form').classList.remove('hidden'); files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
+    const again = () => { begin(); (job.what ? el.secret : $('#drop')).focus() }      // the same as Start again; the person who was chosen stays (issue 385)
     return h('p', {}, button('Send another', again, 'secondary', { id: 'again' }))
 }
 function showIt(heading) { $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
@@ -412,7 +414,7 @@ async function arrive() {
 }
 addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */
-const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; draw() } }
+const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; if (cfg.token && !viaChosen && google.radio.checked) transfer.checked = true; draw() } }      // a key that comes now: through Send, unless Google was chosen by the person (issue 385)
 addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
 addEventListener('pagehide', () => { el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren() })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
