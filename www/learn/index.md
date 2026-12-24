@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.36 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -45,7 +45,7 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 
 ## Sending a secret
 
-A secret is short, so it fits in a picture. Your browser locks it, and draws a picture from the locked secret: the small coloured marks in the ring of Saturn, or in the wings of the butterfly, are the secret. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste.
+A secret is short, so it fits in a picture. Your browser locks it, and draws a picture from the locked secret: the small coloured marks in the drawing are the secret, for example in the ring of Saturn, or in the wings of a butterfly. The picture itself says which colour means what, where to start and which way to go. You send the picture in any chat, with the plain address of the page that opens it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it locked, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too. **We never put a secret in a link.** A link stays in the history of a browser, and a chat may cut it. For somebody who cannot see a picture, and for an agent, the same is there as locked text to paste.
 
 A picture from the send page has room for 1,500 bytes, about 1,500 plain letters. For more than that, send a file. Links with a secret in them that were made before 23 December 2026 still open, until their end date.
 

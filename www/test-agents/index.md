@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.36 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.1.37 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -140,7 +140,7 @@ Both open what this site makes, and this site opens what they make. Our tests ru
 
 ## What a picture can take
 
-- In the picture of a message the drawing itself is the message: the ring of Saturn, or the wings of the butterfly. In the picture of a public key it is the lock. In the yellow picture it is the strip. Nothing is hidden: whoever has the picture has what is in it.
+- In the picture of a message the drawing itself is the message: for example the ring of Saturn, the wings of a butterfly or the petals of a flower. In the picture of a public key it is the lock. In the yellow picture it is the strip. Nothing is hidden: whoever has the picture has what is in it.
 
 - A picture says itself how it is read: what each colour means, where to start and which way to go. Both programs read it. To find the drawing, they need the whole picture, upright and with its four round corner marks. The older pictures, with a drawing above a strip, still open too.
 

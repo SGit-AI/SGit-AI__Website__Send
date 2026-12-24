@@ -2,7 +2,7 @@
 
 > You dive along the body of one long whale, made of small marks. Your browser locks a password or a file before it leaves you. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.36 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/6/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -46,7 +46,7 @@ Saturn
 
 The butterfly
 
-These are the two drawings that you can choose from. The pictures on this page are examples, and hold nothing.
+These are two of the six drawings that you can choose from. The pictures on this page are examples, and hold nothing.
 
 [Put a password in a picture](/secret/share/)
 

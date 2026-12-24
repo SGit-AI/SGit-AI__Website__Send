@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.37",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "six drawings to choose from: a rocket, a cherry flower and a double helix are new",
+      "notes": "A secret can now go in six drawings, each in three sets of colours: Saturn, Monarch, Alpine, and new are Liftoff, where the cloud under the rocket is the message, Blossom, where the petals are, and Double helix, where the two ribbons are. The home page shows each of the six once. Pictures from before open as they did (issue 336)."
+    },
+    {
       "version": "v0.1.36",
       "date": "2026-12-24",
       "kind": "feature",
