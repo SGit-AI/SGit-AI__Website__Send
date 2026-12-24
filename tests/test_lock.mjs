@@ -132,7 +132,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.deepEqual(await page.evaluate(() => ['what', 'who', 'how', 'where'].map(n => document.querySelector(`input[name=${n}]:checked`).value)), ['file', 'open', 'link', 'transfer'])
         for (const id of ['#a-secret', '#who-passphrase', '#who-person', '#secret-options', '#where-box', '#vault-options', 'input[name=how]']) assert.ok(!await page.locator(id).first().isVisible(), id)
         assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isDisabled('#go'))
-        assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Without a key:/); assert.ok(await page.isHidden('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))
+        assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Without a key:/); assert.ok(await page.isVisible('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))
         assert.ok(!await page.isVisible('#token-notice')); assert.ok(!await page.isVisible('#where-box')); assert.ok(await page.isEnabled('#go'))
     })
     test('a file, whoever has the link: as before', async () => {
