@@ -3,7 +3,8 @@
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about } from './picture.js'
 
-const box = document.getElementById('got-picture'), input = document.getElementById('got-file'), choose = document.getElementById('got-choose')
+const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
+const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
 const sendInput = document.querySelector('#send-form #file')      // the box that sends, at the top of the page (issue 385)
 /** The title says what the chosen tab does. */
 const titled = () => { const k = document.querySelector('#send-form input[name=what]:checked')?.value === 'secret' ? 'secret' : 'file'; for (const x of document.querySelectorAll('.h-hero__w [data-file]')) x.textContent = x.dataset[k] }
@@ -51,8 +52,8 @@ function toBox(files) {
     sendInput.files = d.files; sendInput.dispatchEvent(new Event('change', { bubbles: true }))
     document.getElementById('start').scrollIntoView({ block: 'nearest' })
 }
-const given = files => sendInput ? toBox(files) : take(files)
-document.addEventListener('drop', e => { mark(false); if (e.target.closest?.('#send-form .drop')) return; if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) given([...e.dataTransfer.files]) } })
+const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) : take(files)
+document.addEventListener('drop', e => { mark(false); if (e.target.closest?.('#send-form .drop')) return; if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) given([...e.dataTransfer.files], e.target) } })
 document.addEventListener('paste', e => {
     const got = [...(e.clipboardData ? e.clipboardData.files : [])]
     if (got.length && !e.defaultPrevented) { e.preventDefault(); given(got) }      // the box may have taken it already

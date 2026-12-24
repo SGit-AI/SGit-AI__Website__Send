@@ -111,6 +111,8 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 
 You get a link. Without it, nobody can read the file.
 
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
     What do you send?
 
 Send a file
@@ -4725,6 +4727,8 @@ The text is in the picture only. Nothing that you write is sent to us. `This pag
 # Send a file or a secret, encrypted
 
 Your browser encrypts it. A file gets a link, and a secret becomes a picture.
+
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
     What do you send?
 

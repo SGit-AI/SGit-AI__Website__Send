@@ -9,7 +9,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin } from './browser.mjs'
+import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice } from './browser.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), { secret, keys } = send
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', WORDS = 'maple otter lemon ridge cobalt wind', DAY = 864e5, on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
@@ -32,7 +32,7 @@ async function owner() {
 }
 /** Fills in the form of /send/, up to the button. Gives the words of the passphrase, or null. */
 async function fill(page, opens, text = TEXT) {
-    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); await page.check(`input[name=who][value=${opens}]`)
+    await page.check('input[name=what][value=secret]'); await page.fill('#secret-text', text); await choice(page, `input[name=who][value=${opens}]`)      // under "More choices" (#385)
     if (opens === 'person') { await page.fill('#their-key', me.publicText); await says(page, '#their-key-says', new RegExp(me.print)) }
     return opens === 'passphrase' ? page.inputValue('#phrase') : null
 }

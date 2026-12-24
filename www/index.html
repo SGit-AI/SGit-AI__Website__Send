@@ -60,6 +60,7 @@
 <p class="h-lead" data-file="You get a link. Without it, nobody can read the file." data-secret="It becomes a picture that you can send in any chat.">You get a link. Without it, nobody can read the file.</p>
 <div class="h-box" id="start">
 <div id="to-notice" class="sg-note hidden" role="status"></div>
+<noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
 
 <form id="send-form" class="sg-form" autocomplete="off" novalidate>
   <fieldset id="what-box" class="tabs">
@@ -188,7 +189,7 @@
 <p class="h-note"><span class="h-no-key">To send a file you need an access key. <a href="/use/pricing/#get-a-key">Request a key by email</a>. We make each one by hand. </span>Opening is free, with no account.</p></div>
 </div></section>
 <div class="h-wrap"><div class="h-got" id="got"><div><b>Did somebody send you something?</b><p>Open the link, or paste it. A picture with a secret in it? Choose it here<span class="h-wide">, or drop it on this page</span>.</p></div>
-<div class="h-btns"><a class="h-btn h-btn--two" href="/open/">Open what I got</a><button class="h-btn h-btn--two" type="button" id="got-choose" hidden>Choose a picture</button><input type="file" id="got-file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden></div>
+<div class="h-btns"><a class="h-btn h-btn--two" href="/open/">Open what I got</a><button class="h-btn h-btn--two" type="button" id="choose" hidden>Choose a picture</button><input type="file" id="got-file" accept="image/*" aria-label="Choose a picture" tabindex="-1" hidden></div>
 <div id="got-picture" class="h-answer" role="status"></div></div></div>
 <div class="h-hand" role="img" aria-label="Two pictures that Send made. Each has a password locked in it. In front, a dark card with the planet Saturn: the small marks of its wide ring are the locked message. Behind it, a light card with a butterfly: the marks of its wings are the message. A bubble says the words that open them, as on a call: maple river candle orbit velvet stone.">
 <img class="h-hand__b" src="/assets/home/monarch.webp" alt="" width="520" height="650" decoding="async"><img class="h-hand__a" src="/assets/home/saturn.webp" alt="" width="720" height="900" decoding="async">

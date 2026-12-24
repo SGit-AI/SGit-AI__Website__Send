@@ -423,7 +423,8 @@ details.under { display: block; }
 #send-form .tabs-row label { border-radius: calc(var(--sg-radius) - 2px); color: var(--sg-text-muted); cursor: pointer; font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-1); position: relative; text-align: center; }
 #send-form .tabs-row label:has(input:checked) { background: var(--sg-bg); box-shadow: var(--sg-shadow); color: var(--sg-text-heading); }
 #send-form .tabs-row label:has(input:focus-visible) { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
-#send-form .tabs-row input { inset: 0; margin: 0; opacity: 0; position: absolute; }
+#send-form .tabs-row input { cursor: pointer; inset: 0; margin: 0; opacity: 0; position: absolute; z-index: 1; }
+#send-form .tabs-row span { pointer-events: none; }
 #send-form .drop { border-color: var(--sg-accent); padding: var(--sg-sp-5) var(--sg-sp-3); }
 #send-form .drop-btn { background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-5); }
 #send-form[data-empty="yes"] :is(#go-row, #drop-hint, #token-notice) { display: none; }

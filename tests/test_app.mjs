@@ -14,7 +14,7 @@ import path from 'path'
 import { execSync } from 'child_process'
 import { forThisMachine } from '../tools/serve.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
-const choice = async (page, selector) => { if (!(await page.locator('#more').evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
+const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const WWW = path.join(ROOT, 'www')

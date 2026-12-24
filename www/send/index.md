@@ -10,6 +10,8 @@
 
 Your browser encrypts it. A file gets a link, and a secret becomes a picture.
 
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
     What do you send?
 
 Send a file

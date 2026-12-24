@@ -9,7 +9,7 @@ import { spawnSync } from 'node:child_process'
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW, choice } from './browser.mjs'
+import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW, choice, another } from './browser.mjs'
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -144,7 +144,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.fill('#their-key', maren.text); await says(page, '#their-key-says', /Ask the person to read theirs/); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         await page.click('#keep-button'); await says(page, '#keep-says', /Type a name first/); await page.fill('#keep-name', NAME); await page.keyboard.press('Enter'); await says(page, '#their-key-says', new RegExp(`${maren.print} of ${NAME}\\. ?You have not compared this key with them yet`)); assert.ok(await page.isHidden('#keep-them')); assert.match((await page.innerText('#their-key-says')).replace(/\s+/g, ' '), new RegExp(`yet\\. Compare this: ${maren.compare} Ask the person`)); assert.equal(await page.inputValue('#contact'), maren.print); assert.ok(await page.isHidden('#result'), 'Enter keeps the contact and does not send')
         await lockSecret(page, 'made up'); assert.match(await page.innerText('#result'), new RegExp(`not compared this key with them yet[\\s\\S]*Only the owner of the key ${maren.print} \\(${NAME}\\) can open it`))
-        await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); assert.equal(await page.inputValue('#contact'), ''); await page.fill('#keep-name', NAME); await page.click('#keep-button'); await says(page, '#keep-says', /another key for Maren Tulipfield already[\s\S]*We did not keep it/)
+        await another(page); await page.fill('#their-key', second.text); await says(page, '#their-key-says', new RegExp(second.print)); assert.equal(await page.inputValue('#contact'), ''); await page.fill('#keep-name', NAME); await page.click('#keep-button'); await says(page, '#keep-says', /another key for Maren Tulipfield already[\s\S]*We did not keep it/)
         await page.fill('#their-key', maren.pem); await says(page, '#their-key-says', new RegExp(`of ${NAME}`))                     // a pasted key of a contact is known
         await open(v); await page.click('button:text("We compared it")'); await says(page, '.person', /Yes, on/); await page.click('.person button:text("Send to them")'); await says(page, '#their-key-says', new RegExp(`of ${NAME}[\\s\\S]*You compared it with them`)); assert.equal(page.url(), origin + '/send/', 'nothing about them is in the address'); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.ok(!(await page.innerText('#their-key-says')).includes('not compared'))
         const link = await lockSecret(page, 'made up'); assert.ok(!(await page.innerText('#result')).includes('not compared')); assert.equal((await send.secret.open(send.secret.fromText(link), { privateKey: maren.privateKey })).text, 'made up')
