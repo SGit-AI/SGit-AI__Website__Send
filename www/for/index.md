@@ -10,6 +10,12 @@
 
 One page for each group. Each says what works today, from [the list of what exists](/about/reality/).
 
-- [**People who hand over logins**Stop leaving passwords in chats](/for/handing-over-logins/)
+- [
+**People who hand over logins**Stop leaving passwords in chats
 
-- [**People who work with AI agents**Get a report from your agent, without pasting it into a chat](/for/ai-agents/)
+](/for/handing-over-logins/)
+
+- [
+**People who work with AI agents**Get a report from your agent, without pasting it into a chat
+
+](/for/ai-agents/)

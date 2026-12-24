@@ -97,8 +97,8 @@ ${EXTRA[g.id]()}
 function index() {
   const front = `---\ntitle: Who it is for\ndescription: One page for each group that Send is made for: what it does for them today, and one way to start.\nlook: product\n---\n`;
   const extra = { msps: tree, logins: () => secretCard('bigcard'), consultancies: reportCard, agents: handOver, 'own-version': brandCard, professionals: trayCard };
-  const body = `<section class="sec"><div class="wrap"><div class="sec__head"><h1>Who it is for</h1><p class="lead">One page for each group. Each says what works today, from <a href="/about/reality/">the list of what exists</a>.</p></div>
-<ul class="cards">${live.map((g) => `<li><a href="${g.address}">${extra[g.id]()}<b>${esc(g.name)}</b><span>${esc(g.title)}</span></a></li>`).join('\n')}</ul></div></section>`;
+  const body = `<section class="sec directory"><div class="wrap"><div class="sec__head"><h1>Who it is for</h1><p class="lead">One page for each group. Each says what works today, from <a href="/about/reality/">the list of what exists</a>.</p></div>
+<ul class="cards directory-cards">${live.map((g) => `<li><a href="${g.address}"><div class="card-copy"><b>${esc(g.name)}</b><span>${esc(g.title)}</span></div><div class="card-art" aria-hidden="true">${extra[g.id]()}</div></a></li>`).join('\n')}</ul></div></section>`;
   return front + DEFS + '\n' + classes(body) + '\n';
 }
 const want = { 'website/pages/for/index.html': index() };
