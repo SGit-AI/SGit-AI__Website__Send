@@ -216,7 +216,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.context.newPage().then(p => p.goto(base).then(() => 'loads', () => 'does not load')), 'does not load', 'the network is really off'); a.sent.length = 0; a.faults.length = 0
         await a.page.click(TO_MAKE)
         for (const qr of AWAY ? [false] : [false, true]) {
-            await on(a.page, 'make'); if (AWAY) assert.ok(await a.page.isHidden('#art-picker')); else if (qr) { await a.page.click('.kind summary'); await a.page.getByLabel('QR code').check() } else { await on(a.page, 'art-picker'); await a.page.getByLabel('Monarch', { exact: true }).check() }
+            await on(a.page, 'make'); if (AWAY) assert.ok(await a.page.isHidden('#art-picker')); else if (qr) { await a.page.click('.kind summary'); await a.page.getByLabel('QR code', { exact: true }).check() } else { await on(a.page, 'art-picker'); await a.page.getByLabel('Monarch', { exact: true }).check() }
             await a.page.fill('#secret', 'tulip-ladder-42'); const words = await a.page.inputValue('#words'); await a.page.click('#make-button'); await on(a.page, 'send'); const png = await save(a.page); await a.page.click('#to-say'); await a.page.click('#told')
             await choose(b.page, png); await unlock(b.page, words, 'tulip-ladder-42'); await comeBack(b.page)
             await choose(a.page, png); await unlock(a.page, words, 'tulip-ladder-42'); await comeBack(a.page); await a.page.click(TO_MAKE)
@@ -259,7 +259,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
     })
     test('the sender chooses the kind: a drawing at the start, quietly, and again after each secret', { skip: AWAY && 'that page has decided' }, async () => {
         const { page } = await visitor(); await sender(page); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: a drawing'); assert.ok(await page.isHidden('#kinds'))
-        await page.click('.kind summary'); assert.deepEqual(await page.locator('#kinds label').allInnerTexts(), ['Drawing', 'Plain colour code', 'QR code']); await page.getByLabel('QR code').check(); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: QR code')
+        await page.click('.kind summary'); assert.deepEqual(await page.locator('#kinds label').allInnerTexts(), ['Drawing', 'Plain colour code', 'QR code']); await page.getByLabel('QR code', { exact: true }).check(); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: QR code')
         await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /has a QR code and no drawing/)
         await page.click('#to-say'); await page.click('#told'); await page.click('#again'); assert.equal(await page.innerText('.kind summary'), 'Kind of picture: a drawing')
         await page.fill('#secret', 'x'); await page.click('#make-button'); await on(page, 'send'); assert.match(await page.getAttribute('#card', 'aria-label'), /The ring is the message/)
@@ -360,7 +360,7 @@ describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') },
         const v = await visitor(), { page } = v
         await page.goto(base); await on(page, 'open'); await page.waitForSelector('.art-grid label', { state: 'attached' }); assert.ok(await page.isHidden('#art-picker')); await page.click(TO_MAKE); await on(page, 'art-picker')
         const names = (await page.locator('.art-grid label').allInnerTexts()).map(s => s.trim()); assert.deepEqual(names, DRAWINGS.map(d => d.name))
-        await page.click('.kind summary'); for (const kind of ['QR code', 'Plain colour code']) { await page.getByLabel(kind).check(); assert.ok(await page.isHidden('#art-picker')) } await page.getByLabel('Drawing', { exact: true }).check(); assert.ok(await page.isVisible('#art-picker'))
+        await page.click('.kind summary'); for (const kind of ['QR code', 'Plain colour code']) { await page.getByLabel(kind, { exact: true }).check(); assert.ok(await page.isHidden('#art-picker')) } await page.getByLabel('Drawing', { exact: true }).check(); assert.ok(await page.isVisible('#art-picker'))
         const made = new Set()
         for (const name of names) for (const mood of [0, 1, 2]) {
             await page.getByLabel(name, { exact: true }).check(); await page.locator('#art-picker [name=mood]').nth(mood).check(); const text = `tulip-${name}-${mood}`

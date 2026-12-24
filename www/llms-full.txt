@@ -6545,7 +6545,7 @@ It takes three taps, and no app store. The icon opens this site without the bars
 
 ## On an iPhone or iPad {#iphone}
 
-1. Open [send.sgit.ai](/) in Safari
+1. Open [our first page](/) in Safari
 2. Tap **Share**, the square with an arrow
 3. Choose **Add to Home Screen**, then **Add**
 
@@ -6553,7 +6553,7 @@ It takes three taps, and no app store. The icon opens this site without the bars
 
 ## On Android {#android}
 
-1. Open [send.sgit.ai](/) in Chrome
+1. Open [our first page](/) in Chrome
 2. Tap the menu, the three dots
 3. Choose **Add to Home screen** or **Install app**
 
