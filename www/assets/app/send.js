@@ -11,7 +11,7 @@ import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.j
 import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, qrOf } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
-import { FOR } from '../for.js'
+import { takeNote } from '../for.js'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -341,7 +341,7 @@ function showIt(heading) { el.result.classList.remove('hidden'); heading.focus()
 async function arrive() {
     let wanted = null, note = null      // both notes are taken away first, whichever is used, so that neither is left for a later visit
     try { wanted = sessionStorage.getItem('send.sgit.ai.contact'); sessionStorage.removeItem('send.sgit.ai.contact') } catch { /* no storage */ }     // from "Send to them" on /contacts/, and not in the address
-    try { note = sessionStorage.getItem(FOR); sessionStorage.removeItem(FOR) } catch { /* no storage */ }
+    note = takeNote()                   // only a note of the last minute
     if (job.to) return who.choose(job.to)
     if (wanted) { if (await who.contact(wanted)) return $('#who-person').scrollIntoView({ block: 'center' }) }
     const at = note ? { kind: 'recipient', to: note } : send.link.parseFragment(location.hash), notice = $('#to-notice'), tell = text => { notice.textContent = text; notice.classList.remove('hidden') }

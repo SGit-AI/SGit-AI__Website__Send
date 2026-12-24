@@ -39,11 +39,20 @@ test('the picture of an open lock is chosen, dropped or pasted, and each time on
     await a.context.close()
 })
 test('"send something to this key" goes to the next page as a note: read once, gone after it, and never in the address', async () => {
-    const v = await visitor(), { page } = v; await go(page, '/test-agents/'); const b = page.locator('[data-for]').first(), key = (await page.textContent('#' + await b.getAttribute('data-for'))).trim()
+    const v = await visitor(), { page } = v; await go(page, '/test-agents/'); const b = page.locator('[data-send-to]').first(), key = (await page.textContent('#' + await b.getAttribute('data-send-to'))).trim()
     await b.click(); await page.waitForURL('**/send/'); await page.waitForSelector('#their-print', { timeout: WAIT }); assert.equal(page.url(), origin + '/send/')
     assert.equal(await page.evaluate(n => sessionStorage.getItem(n), NOTE), null, 'the note is gone'); await noAddress(page, '/send/')
     await page.reload(); await page.waitForLoadState('networkidle'); assert.equal(await page.locator('#their-print').count(), 0, 'nobody is chosen after a new visit')
     assert.ok(!v.sent.some(x => x.includes(key.slice(3, 60)))); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('a note that is older than a minute, from the future or of the old kind chooses nobody, and is gone', async () => {
+    const v = await visitor(), { page } = v, pair = await send.keys.makeKeyPair(), key = await send.keys.publicKeyText(pair.publicKey)
+    for (const note of [JSON.stringify({ key, at: Date.now() - 2 * 60 * 1000 }), JSON.stringify({ key, at: Date.now() + 60 * 60 * 1000 }), key, '{"key":1}', 'not json']) {
+        await go(page, '/test-agents/'); await page.evaluate(([n, x]) => sessionStorage.setItem(n, x), [NOTE, note])
+        await go(page, '/send/'); await page.waitForLoadState('networkidle')
+        assert.equal(await page.locator('#their-print').count(), 0, `nobody is chosen with ${note.slice(0, 40)}`); assert.equal(await page.evaluate(n => sessionStorage.getItem(n), NOTE), null, 'the note is gone')
+    }
+    assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('a link to receive from before still opens, on /send/ and on the page for one person', async () => {
     const pair = await send.keys.makeKeyPair(), key = await send.keys.publicKeyText(pair.publicKey), print = await send.keys.fingerprint(pair.publicKey)
