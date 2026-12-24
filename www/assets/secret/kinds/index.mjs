@@ -42,7 +42,8 @@ export async function readPicture(picture, kinds = KINDS, { brief = false } = {}
         try { read.push(...await kind.read(picture, { quick: read.length > 0, brief })) } catch (e) { codes.add(e.code) }
     }
     const same = b => b.length === read[0].length && b.every((v, i) => v === read[0][i])
-    if (read.length && read.every(same)) return read[0]
-    const code = read.length ? 'ETWO' : PROBLEMS.find(c => codes.has(c)) ?? 'ENONE'
+    const one = read.length > 0 && read.every(same), blind = codes.has('ELOAD')          // blind: a reader did not arrive, so nobody looked for a second secret. The same picture must not give another answer on another day
+    if (one && !blind) return read[0]
+    const code = one ? 'ELOAD' : read.length ? 'ETWO' : PROBLEMS.find(c => codes.has(c)) ?? 'ENONE'
     throw Object.assign(new Error('No secret was read from this picture.'), { code })
 }

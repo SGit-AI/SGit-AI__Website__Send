@@ -193,7 +193,7 @@ def start_code(website, files):
     """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
     text = ''.join((website / f).read_text(encoding='utf-8').rstrip('\n') + '\n;\n' for f in files)          # the semicolon: without it (function () {}()) after another one would be a call of it
     text = re.sub(r'^[ \t]*(?://[^\n]*|/\*(?:(?!\*/).)*\*/[ \t]*)\n', '', text, flags=re.M | re.S)
-    if '</script' in text or '<!--' in text: raise SystemExit(f'{", ".join(files)}: these letters would end the script in the page')
+    if '</script' in text.lower() or '<!--' in text: raise SystemExit(f'{", ".join(files)}: these letters would end the script in the page')
     return text
 
 def start_script(page, website):

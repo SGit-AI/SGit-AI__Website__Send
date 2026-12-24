@@ -54,7 +54,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         }
     }
     function show({ bytes, size, last }, name, look) {
-        const file = name || fallback, say = (text, kind) => status(el.prog, text, kind)
+        const file = name || (look.type === 'text/plain' ? fallback.replace(/\.bin$/, '.txt') : fallback), say = (text, kind) => status(el.prog, text, kind)
         keep(look.close)
         const title = head('Here it is', '')
         const says = notesOf(look), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')

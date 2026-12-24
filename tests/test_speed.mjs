@@ -43,6 +43,12 @@ test('when the QR reader does not arrive, the page says that and not that there 
     await page.waitForFunction(() => /A part of this page did not arrive/.test(document.querySelector('#open-error').innerText), null, { timeout: WAIT })
     gone = false; await page.setInputFiles('#file', picture(qr, 'x.jpg', 'image/jpeg')); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await v.context.close()
 })
+test('a drawing whose secret was read is not opened either while the QR reader is missing: nobody looked for a second secret (cl-1.security.semgrep, round 35)', async () => {
+    const lake = picture(await readFile(path.join(ROOT, 'tests/old-pictures/secret-passphrase-lake.jpg')), 'x.jpg', 'image/jpeg'); let gone = true; const v = await visit({ hold: u => gone && u.includes('jsQR') ? 'gone' : null }), { page } = v
+    await page.goto(SITE + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', lake)
+    await page.waitForFunction(() => /A part of this page did not arrive/.test(document.querySelector('#open-error').innerText), null, { timeout: WAIT }); assert.ok(await page.isHidden('#ask'))
+    gone = false; await page.setInputFiles('#file', lake); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await v.context.close()
+})
 const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html')).sort(), named = async f => [...(await readFile(path.join(WWW, f), 'utf8')).matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)
 const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$/                    // after the page works, or after a press
 test('the head of each page names every module that the page loads by itself, and no other one', async () => {
