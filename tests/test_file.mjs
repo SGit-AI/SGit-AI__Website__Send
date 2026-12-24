@@ -135,6 +135,14 @@ if (part('ways')) {
         assert.equal(uploads(), n, 'nothing was sent again'); assert.deepEqual(await page.evaluate(() => window.__steps), [['file.sent', 'under-1mb']], 'one file, counted once'); assert.ok(!v.sent.some(s => s.includes(bare)))
         await page.click('.take-back > summary'); await page.click('#take-back'); await says(page, '#result', /does not open any more/); assert.ok(f.trashed); assert.ok(await page.isVisible('#send-form')); assert.ok(await page.isVisible('#send-form #look img')); assert.equal(await page.locator('#more #who-box').count(), 1, 'the box went back into the form'); assert.deepEqual([...v.faults, ...alone.faults], [])
     })
+    test('who changes their mind after a picture is out is told that it still opens the file; and the browser asks before a sending, or a picture that nobody has, is lost', { timeout: 200000 }, async () => {
+        const g = await google({ slow: 900 }), v = await person(g, { accept: false }), { page } = v; let asked = 0; page.on('dialog', d => { if (d.type() === 'beforeunload') asked++ }); const leave = async () => { const n = asked; await page.evaluate(() => { location.href = '/404.html' }); await page.waitForTimeout(600); return asked - n }, told = () => page.innerText('#gave-before')
+        await chosen(v, { name: 'plan.bin', mimeType: '', buffer: randomBytes(5 * 1048576) }); await page.click('#go'); await page.waitForSelector('#send-form[data-sending]'); assert.equal(await leave(), 1, 'while it goes')
+        await card(page); assert.equal(await leave(), 1, 'nobody has the picture yet'); assert.ok(!await page.isVisible('#gave-before'))
+        await take(page); assert.ok(!await page.isVisible('#gave-before')); await page.evaluate(() => { document.querySelector('#who-more').open = true }); await page.check('input[name=who][value=passphrase]'); await card(page); assert.match(await told(), /can still open the file, with nothing else/)
+        await page.check('input[name=who][value=open]'); await card(page); assert.ok(!await page.isVisible('#gave-before')); await way(page, 'two'); assert.match(await told(), /can still open the file, with nothing else/); await way(page, 'one')
+        await page.goto(origin + '/404.html'); assert.equal(asked, 2, 'somebody has it: no question'); await v.context.close()
+    })
     test('what was chosen before the sending is kept: a passphrase; the next file gets new words; copied and dragged, and another drawing', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', photo); await choice(page, 'input[name=who][value=passphrase]'); const words = await page.inputValue('#phrase'); await page.click('#go'); await card(page)
         assert.equal(await page.innerText('#result .words'), words); assert.match(await alt(page), /It asks for the words/); assert.match((await ring(page)).value, /\/s\./)

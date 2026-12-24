@@ -380,7 +380,7 @@ function watch() {
     let said = ''
     const say = (text, value) => { if (text !== said) status(el.prog, said = text); bar.setAttribute('aria-valuetext', text); if (value === undefined) bar.removeAttribute('value'); else bar.value = value }
     const pressed = () => { stop.abort(); cancel.disabled = true; say('Stopping') }
-    cancel.disabled = false; cancel.addEventListener('click', pressed); el.form.dataset.sending = 'yes'; $('#stage-title').textContent = 'Sending'; say('Encrypting'); cancel.focus({ preventScroll: true }); el.form.scrollIntoView({ block: 'nearest' })
+    cancel.disabled = false; cancel.addEventListener('click', pressed); el.form.dataset.sending = 'yes'; $('#stage-title').textContent = 'Sending'; say('Encrypting'); let over = false; askFirst(cancel, () => over); cancel.focus({ preventScroll: true }); el.form.scrollIntoView({ block: 'nearest' })
     return {
         signal: stop.signal,
         step: name => { if (!stop.signal.aborted) say(STEPS[name] ?? 'Sending') },
@@ -388,7 +388,7 @@ function watch() {
         bytes(n, all, lost) { if (stop.signal.aborted) return; el.prog.setAttribute('aria-live', lost ? 'polite' : 'off'); say(lost ? 'The connection was lost. Carrying on from where it stopped.' : n >= all ? 'Almost there' : `Sending, ${megabytes(n, all)}`, all ? n / all : 0) },
         made(f) { if (!stop.signal.aborted) say(`Making the picture, ${Math.floor(f * 100)}%`, f) },
         last() { cancel.disabled = true },
-        end() { cancel.removeEventListener('click', pressed); delete el.form.dataset.sending; el.prog.removeAttribute('aria-live'); if (stageNow() === 'file') $('#stage-title').textContent = TITLES.file },
+        end() { over = true; cancel.removeEventListener('click', pressed); delete el.form.dataset.sending; el.prog.removeAttribute('aria-live'); if (stageNow() === 'file') $('#stage-title').textContent = TITLES.file },
     }
 }
 /** The page after a file was sent. Without its code, on a connection that broke just now, the link from before is there, because the file is sent already. */

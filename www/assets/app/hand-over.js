@@ -11,7 +11,7 @@
  *
  * keyString, the bare key, is in the memory of this page only, until the next file or until the page is left. The keyring gets what was handed over last: the bare key when whoever
  * has the picture can open it, and else only the encrypted one. */
-import { h, bytesLabel, button, copyButton, row, status, saveAs, qrOf } from './ui.js'
+import { h, bytesLabel, button, copyButton, row, status, saveAs, qrOf, askFirst } from './ui.js'
 import { lockKey } from './lock.js'
 import { whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -40,7 +40,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
 
     // ---------- the picture ----------
     const image = h('img', { id: 'file-card', alt: '', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'file-card-says' }), did = h('p', { class: 'progress', role: 'status', id: 'give-says' })
-    const live = keepCard({ image, name: 'send-file.png', taken: (card, by) => { if (by === 'drag') status(did, 'You dragged the picture out of this page.', 'ok') },
+    const live = keepCard({ image, name: 'send-file.png', taken: (card, by) => { gone(); if (by === 'drag') status(did, 'You dragged the picture out of this page.', 'ok') },
         changed: (state, card) => { says.textContent = state === 'ready' ? way === 'one' ? 'Ready. This picture opens your file.' : 'Ready. This picture is the key.' : SAYS[state] ?? ''; if (state === 'ready') keep().catch(() => {}) } })
     /** what: who.now(), with everything else that is on the card. */
     function feed(soon) {
@@ -57,11 +57,20 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         held.keyPart = keyPart; cfg.ring.update(entry.id, { label: label(now), value: `${address}/${keyPart}`, link: old ? linkTo(send, address, keyPart) : linkTo(send, address) }); drawKept()
     }
 
+    /** What has left this page already. It opens the file for ever as it was then, whatever is chosen after it, so the page says that. */
+    const gave = new Map(), idNow = () => `${way} ${choiceOf(who.how())}`
+    function gone(id = idNow(), bare = way === 'one' && who.how()?.opens === 'open') { gave.set(id, bare); draw() }
+    function drawGave() {
+        const others = [...gave].filter(([id]) => id !== idNow()), bare = others.some(([, b]) => b)
+        before.textContent = !others.length ? '' : bare ? 'You gave a picture before this one. Whoever has it can still open the file, with nothing else. Is that wrong? Take the file back, below, and send it again.' : 'You gave a picture before this one. It still opens the file, in the way that you chose then.'
+        before.className = others.length ? bare ? 'sg-warn' : 'muted' : 'hidden'
+    }
+
     /** What starts in the press itself, because some browsers only allow it there. When the picture is still on its way, a promise goes in. */
     async function give(by) {
-        const now = live.now(), card = now ? Promise.resolve(now) : live.ready(); card.catch(() => {})
+        const id = idNow(), bare = way === 'one' && who.how()?.opens === 'open', now = live.now(), card = now ? Promise.resolve(now) : live.ready(); card.catch(() => {})
         const work = { copy: () => { const f = now?.file ?? card.then(c => c.file); f.catch?.(() => {}); return navigator.clipboard.write([new ClipboardItem({ 'image/png': f })]) }, share: async () => navigator.share({ files: [now?.file ?? (await card).file] }), save: async () => { const f = now?.file ?? (await card).file; saveAs(f, f.name, 'image/png') } }[by]()
-        try { await work; status(did, { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.' }[by], 'ok') } catch (e) {
+        try { await work; gone(id, bare); status(did, { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.' }[by], 'ok') } catch (e) {
             const why = await card.then(() => '', x => SAYS[x.code]); status(did, why ? `${why}.` : e.name === 'AbortError' ? 'Nothing was shared.' : by === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : by === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', 'error')
         }
     }
@@ -71,7 +80,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     // ---------- the two ways, and who can open it ----------
     const wayOf = (value, title, small) => h('label', {}, h('input', { type: 'radio', name: 'hand', value, checked: value === way, autocomplete: 'off', onchange: () => { way = value; status(did, ''); feed(true) } }), h('span', {}, h('b', {}, title), ' ', h('small', {}, small)))
     const link = linkTo(send, address), twoLink = h('div', { id: 'two-link' }, h('h3', {}, '1. The link, in one chat'), row(navigator.share && touch && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' }), copyButton(link, 'Copy the link', touch && navigator.share ? 'secondary' : '', { id: 'copy-link' })), h('p', { class: 'link mono', id: 'address-link' }, link), h('h3', {}, '2. This picture with the key, in another chat'))
-    const line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), main = h('div', { id: 'result-main' }, buttons, did, line, whoMore)
+    const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), main = h('div', { id: 'result-main' }, buttons, did, before, line, whoMore)
     const intro = h('p', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' })
     let agent = ''
     function draw() {
@@ -80,6 +89,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         heading.textContent = two ? 'It is sent. Now give them a link and a picture' : 'It is sent. Now give them this picture'
         intro.textContent = two ? 'Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'It holds the address of the encrypted file and its key.'
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
+        drawGave()
         line.replaceChildren(!now || now.opens === 'open' ? h('p', { class: 'muted' }, now ? two ? 'Whoever has both can open the file. Give them only to the right person.' : 'Whoever has this picture can open the file. Give it only to the right person.' : '') : whoLine(now, 'picture'))
     }
     /** What depends on the key in the keyring: the link from before, and the two sides of a demo. */
@@ -114,6 +124,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
             h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'More choices'), h('div', {}, drawings, oldLink)),
             h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back),
             again)
+    askFirst(image, () => gave.size > 0 || old)          // the picture is on this page only, and /keys/ cannot make it again
     feed(true); drawKept()          // now that everything is on the page: who.js looks for its box there
     return {
         heading, feed,
