@@ -72,12 +72,17 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close() })
 
 describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
-    for (const [way, give, at, said] of [['dropped on the box', p => drop(p, '#got', ours), '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/], ['dropped anywhere', p => drop(p, 'h1', ours), '#picture', /This is one of our pictures[\s\S]*this page does not pass it on/], ['pasted', p => paste(p, ours), '#picture', /This is one of our pictures[\s\S]*this page does not pass it on/], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) }, '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/]])
+    for (const [way, give, at, said] of [['dropped on the box', p => drop(p, '#got', ours), '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/], ['dropped anywhere', p => drop(p, 'h1', ours), '#picture', /This is one of our pictures[\s\S]*opens on its own page/], ['pasted', p => paste(p, ours), '#picture', /This is one of our pictures[\s\S]*opens on its own page/], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) }, '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/]])
         test(`a picture of ours, ${way}, is recognised, and the person goes on to the page that opens it`, async () => {
             const v = await open(), { page } = v; await give(page); await answered(page, at)
             assert.match(await page.innerText(at), said); assert.ok(await page.locator(at).isVisible())
-            await page.getByRole('button', { name: 'Go to the page that opens it' }).click(); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.match(await page.innerText('#notice'), /Please give it to this page once more/); await quiet(v, ours)
+            if (at === '#picture') { await page.getByRole('button', { name: 'Open it' }).click(); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.doesNotMatch(await page.innerText('main'), /once more/); await quiet(v, ours) }      // handed over in a note, read once: nobody gives it twice (#385)
+            else { await page.getByRole('button', { name: 'Go to the page that opens it' }).click(); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.match(await page.innerText('#notice'), /Please give it to this page once more/); await quiet(v, ours) }
         })
+    test('a note for the page that opens it counts for a minute only, and is gone after it is read (#385)', async () => {
+        const v = await open(), { page } = v; await page.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', JSON.stringify({ sealed: 's.' + 'A'.repeat(60), noun: 'text', at: Date.now() - 120000 })))
+        await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => sessionStorage.length), 0); assert.doesNotMatch(await page.innerText('main'), /damaged|not right/i)
+    })
     test('a file that is not a picture, or several files, dropped or pasted anywhere: it goes into the box that sends, stays chosen, and nothing is sent (#385)', async () => {
         const v = await open(), { page } = v
         for (const files of [[text], [text, ours]]) { await drop(page, 'main', ...files); await page.waitForFunction(n => [...document.querySelectorAll('#picked li')].length === n, files.length) }

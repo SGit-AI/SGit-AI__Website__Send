@@ -12,6 +12,7 @@ import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer
 import { tooLarge, writeAll } from './size.js'
 import { isPicture, glance, ask, about } from './picture.js'
 import { takeNote } from '../for.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -100,7 +101,7 @@ async function lookAt(file, mine, before) {
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
     if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can lock something for its owner.', [['Lock something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
-    else if (found.kind === 'secret') { toStage('open'); ask(el.picture, text, [go, ['Send it as a file', () => { close(); toStage('file') }]]) }
+    else if (found.kind === 'secret') { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page, which keeps nothing.', [['Open it', () => handOver(send.secret.toText(found.bytes), 'picture', found.forOne, go)], ['Send it as a file', () => { close(); toStage('file') }]]) }
     else { el.input.value = ''; list([]); ask(el.picture, text, [go, ['Choose another file', () => el.input.click()]]) }      // a private key is not sent as a file
     return true
 }
@@ -178,13 +179,18 @@ $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isT
 const byDefault = () => { if (!whoChosen && who.opens() !== 'person') who.start(what() === 'secret' ? 'passphrase' : 'open') }
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; if (r.name === 'what') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
+/** What is encrypted goes on to the page that opens it as a note in this tab, read once and for a minute: never the words or a key (issue 385). */
+function handOver(sealed, noun, forOne, fallback) {
+    if (leaveNote(sealed, forOne ? 'person' : noun)) location.href = forOne ? '/open/' : '/secret/'
+    else fallback?.[1]()          // this browser keeps no notes: give it once more there
+}
 /** A text in the box: a link or an encrypted text of ours opens; anything else is a secret to share. Nothing is opened before a press. */
 function fromStart(text) {
     const t = text.trim(); if (!t) return
     if (LINK.test(t) || LOCKED.test(t)) {
         startText.value = ''; toStage('open')
-        openCard.replaceChildren(h('p', {}, LINK.test(t) ? 'This is a link of Send. It opens on its own page.' : 'This is an encrypted text of Send. It opens on the page for secrets: paste it there.'),
-            row(LINK.test(t) ? button('Open it', () => { location.href = t }, '', { id: 'open-it' }) : h('a', { class: 'btn', href: '/secret/', id: 'open-it' }, 'Go to the page for secrets')))
+        openCard.replaceChildren(h('p', {}, LINK.test(t) ? 'This is a link of Send. It opens on its own page.' : 'This is an encrypted text of Send. It opens on its own page, which keeps nothing.'),
+            row(button('Open it', () => { if (LINK.test(t)) location.href = t; else { let one = false; try { one = send.secret.inspect(send.secret.fromText(t)).opens === 'person' } catch { /* the page there says what is wrong */ } handOver(t, 'text', one, [null, () => { location.href = '/secret/' }]) } }, '', { id: 'open-it' })))
         return openCard.classList.remove('hidden')
     }
     startText.value = ''; const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change'))
