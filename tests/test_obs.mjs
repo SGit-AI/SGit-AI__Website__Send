@@ -17,7 +17,7 @@ const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www
 const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(WWW, 'secret/done/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
+const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const SITE = 'https://send.sgit.ai', NOTES = 'dev.send.sgraph.ai'
 // Everything a note may hold. A field outside this list fails the test: nothing is counted that the privacy page does not name.
 const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll'])
@@ -29,10 +29,10 @@ after(async () => { await browser?.close() })
 /** A visitor at send.sgit.ai. `init` runs before any page script. Returns the page and the requests made to the note host. */
 async function visitor(init) {
     const context = await browser.newContext()
-    const posted = []
+    const posted = [], bodies = []
     await context.route('**/*', async route => {
         const url = new URL(route.request().url())
-        if (url.host === NOTES) { posted.push(url.pathname); return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' }) }
+        if (url.host === NOTES) { posted.push(url.pathname); bodies.push(route.request().postData() || ''); return route.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{}' }) }
         if (url.origin !== SITE) return route.abort()
         let file = path.join(WWW, decodeURIComponent(url.pathname))
         if (url.pathname.endsWith('/')) file = path.join(file, 'index.html')
@@ -41,8 +41,9 @@ async function visitor(init) {
     })
     if (init) await context.addInitScript(init)
     const page = await context.newPage()
-    return { page, posted, context }
+    return { page, posted, bodies, context }
 }
+const policyOf = page => page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)
 const notes = page => page.evaluate(() => window.SGObs ? window.SGObs.sent() : null)
 const settle = page => page.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => n.type === 'view'), null, { timeout: 10000 }).catch(() => { })
 const fields = list => new Set(list.flatMap(n => Object.keys(n.note || n)))
@@ -83,12 +84,12 @@ test('the four steps carry a band at most, and free text is refused', async () =
     await context.close()
 })
 
-test('/secret/ loads no counter and sends nothing', async () => {
-    const { page, posted, context } = await visitor()
+test('/secret/ loads no counter itself, and can reach no server', async () => {
+    const { page, context } = await visitor()
     await page.goto(SITE + '/secret/')
     await page.waitForLoadState('load')
     assert.equal(await page.evaluate(() => typeof window.SGObs), 'undefined')
-    assert.equal(posted.length, 0)
+    assert.ok(!/connect-src/.test(await policyOf(page)), 'connect-src stays shut')
     await context.close()
 })
 
@@ -135,13 +136,13 @@ for (const [why, init] of [
     await context.close()
 })
 
-test('the pages that hold keys or secrets, and the designs, load no counter and send nothing', async () => {
-    for (const where of ['/keys/', '/settings/', '/secret/share/', '/designs/', '/designs/2/', '/contacts/', '/tools/']) {
-        const { page, posted, context } = await visitor()
+test('the closed pages (secrets, contacts, tools, the four use cases) load no counter and keep their policy shut', async () => {
+    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/']) {
+        const { page, context } = await visitor()
         await page.goto(SITE + where)
         await page.waitForLoadState('load')
         assert.equal(await page.evaluate(() => typeof window.SGObs), 'undefined', where)
-        assert.equal(posted.length, 0, where)
+        assert.ok(!/connect-src/.test(await policyOf(page)), `${where}: connect-src stays shut`)
         await context.close()
     }
 })
@@ -172,4 +173,50 @@ test('a note never holds a key, an id, a query or anything after # in the addres
         assert.ok(!/"path":"[^"]*[#?]/.test(text), `${where}: the path has no # and no query`)
         await context.close()
     }
+})
+
+const CLOSED = { '/secret/': 'secret', '/secret/share/': 'secret-share', '/contacts/': 'contacts', '/tools/': 'tools', '/tools/password/': 'tools-password', '/use-cases/for-one-person/': 'use-cases-for-one-person', '/use-cases/send-a-password/': 'use-cases-send-a-password' }
+const counting = page => page.waitForFunction(() => document.querySelector('iframe[src^="/count/"]'), null, { timeout: 5000 }).then(() => page.frames().find(f => /\/count\//.test(f.url())))
+
+test('a closed page keeps connect-src shut, and a sealed frame sends only the view of its own address', async () => {
+    for (const [where, word] of Object.entries(CLOSED)) {
+        const { page, posted, context } = await visitor()
+        await page.goto(SITE + where)
+        const policy = await policyOf(page)
+        assert.ok(!/connect-src/.test(policy), `${where}: no connect-src`)
+        assert.match(policy, /frame-src https:\/\/send\.sgit\.ai\/count\/;/, where)
+        assert.equal(await page.evaluate(() => typeof window.SGObs), 'undefined', `${where}: no counter in the page itself`)
+        const frame = await counting(page)
+        assert.equal(await page.getAttribute('iframe[src^="/count/"]', 'sandbox'), 'allow-scripts', `${where}: sandboxed, without allow-same-origin`)
+        await frame.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => (n.note || n).type === 'view'), null, { timeout: 10000 })
+        const sent = (await frame.evaluate(() => window.SGObs.sent())).map(n => n.note || n)
+        assert.ok(sent.every(n => n.path === `/count/${word}.htm` && !n.ref), `${where}: the path is the word, and no referrer`)
+        assert.deepEqual([...new Set(sent.flatMap(Object.keys))].filter(k => !ALLOWED.has(k)), [], where)
+        assert.ok(posted.length >= 1, `${where}: a note went out, from the frame`)
+        await context.close()
+    }
+})
+
+test('a made-up secret typed into a closed page is in no request and in no note', async () => {
+    const secret = 'madeupsecret-7f3a91c2'
+    for (const where of ['/secret/share/', '/tools/password/', '/contacts/']) {
+        const { page, bodies, context } = await visitor(), urls = []
+        page.on('request', r => urls.push(r.url()))
+        await page.goto(SITE + where); const frame = await counting(page)
+        for (const box of await page.locator('textarea:visible, input[type=text]:visible, input:not([type]):visible').all()) await box.fill(secret).catch(() => {})
+        await page.waitForTimeout(400); await page.goto('about:blank'); await page.waitForTimeout(400)
+        assert.ok(!urls.some(u => u.includes(secret)) && !bodies.some(b => b.includes(secret)), `${where}: nothing typed left the page`)
+        await context.close()
+    }
+})
+
+for (const [why, init] of [
+    ['the pause', () => localStorage.setItem('sg.obs.off', '1')],
+    ['Do Not Track', () => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' })],
+    ['Global Privacy Control', () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true })],
+]) test(`a closed page makes no counting frame with ${why}`, async () => {
+    const { page, posted, context } = await visitor(init)
+    await page.goto(SITE + '/secret/'); await page.waitForLoadState('load'); await page.waitForTimeout(500)
+    assert.equal(await page.locator('iframe[src^="/count/"]').count(), 0); assert.equal(posted.length, 0)
+    await context.close()
 })

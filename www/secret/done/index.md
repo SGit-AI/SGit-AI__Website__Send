@@ -2,7 +2,7 @@
 
 > What to do after you shared or opened a secret on send.sgit.ai, and the one thing this page counts.
 
-*Source: <https://send.sgit.ai/secret/done/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/done/> · send.sgit.ai v0.1.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -28,4 +28,4 @@ You opened a secret. Now:
 
 ## What this page counts
 
-The secret page counts nothing and can send nothing. This page counts that it was opened and left, as most pages here do, and one thing more: that a secret was made, or that one was opened, if you came here from the last button there. It never knows the secret, its kind, its length or who you are. After a reload, or when you come from anywhere else, no secret is counted. If you close the tab before you press that button, none is counted either. [What this site counts, and the switch to turn it off](/about/privacy/).
+The secret page itself can send nothing; a small frame of ours counts that it was opened. This page counts that it was opened and left, as most pages here do, and one thing more: that a secret was made, or that one was opened, if you came here from the last button there. It never knows the secret, its kind, its length or who you are. After a reload, or when you come from anywhere else, no secret is counted. If you close the tab before you press that button, none is counted either. [What this site counts, and the switch to turn it off](/about/privacy/).

@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.38** | 2026-12-24 | feature | **every page counts its visits, and nothing that you do there.** The pages that counted nothing now count that they were opened and left: Keys, Settings, the designs, the bug bounty, Google, test agents and ours, with the note address as the only addition to their policy. The pages that can reach no server stay so: the secret pages, Contacts, the tools and four use cases. They count through a small sealed frame of ours at /count/, which cannot read the page and is given nothing; it is not made when the counting is paused, or with Do Not Track or Global Privacy Control. Nothing that is typed, chosen or made on any of these pages is counted. The sentences that said these pages count nothing now say what they count. |
 | **v0.1.37** | 2026-12-24 | feature | **six drawings to choose from: a rocket, a cherry flower and a double helix are new.** A secret can now go in six drawings, each in three sets of colours: Saturn, Monarch, Alpine, and new are Liftoff, where the cloud under the rocket is the message, Blossom, where the petals are, and Double helix, where the two ribbons are. The home page shows each of the six once. Pictures from before open as they did (issue 336). |
 | **v0.1.36** | 2026-12-24 | feature | **a QR code that says where to open a picture, and Send as an icon on a phone.** When you choose a drawing for a secret, you can add a QR code. It holds only the address of the page that opens it: the locked secret is in the drawing, as before. The same address now stands in plain words on every picture, for somebody who wants to type it. Nobody gets the code without choosing it. And Send can stand as an icon on the first screen of a phone, with /use/phone/ to say how. |
 | **v0.1.35** | 2026-12-24 | feature | **two more designs of the home page, Alpine, and three repairs.** The pop-up of the designs has two new proposals by account B: 9, Departures, a railway board whose flaps turn from marks into letters, and 10, Lights on, a house at night where each window is a mark. Neither asks another server for anything, and neither counts a visit. A new drawing, Alpine, where the lake is the message (issue 336), and a damaged picture is refused in about half of the time. Who it is for shows both choices on the first screen of a phone (issue 352). In the tools, a message that was cleared does not come back (issue 314). |

@@ -2,7 +2,7 @@
 
 > Designs for the home page of send.sgit.ai. They do the same, each in its own way. Try them, and say which one you like.
 
-*Source: <https://send.sgit.ai/designs/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/> · send.sgit.ai v0.1.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -46,6 +46,6 @@ When you see a design large, the button Use this one makes it your home page, in
 
 ## Say which one you like
 
-And what you would change. The place for it is [issue 115](https://github.com/SovereignWebsite/Issues__Send/issues/115) on GitHub, where everybody can read it. We count nothing on these pages.
+And what you would change. The place for it is [issue 115](https://github.com/SovereignWebsite/Issues__Send/issues/115) on GitHub, where everybody can read it. These pages count that they were opened and left, and nothing that you choose on them.
 
 In designs 2 to 8 the first button is Share a secret, because it needs no access key. That is an experiment too. Designs 6 to 8 are new, and each is a proposal.

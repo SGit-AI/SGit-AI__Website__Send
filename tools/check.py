@@ -229,7 +229,7 @@ class Gate:
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
-            only = ['https://oauth2.googleapis.com'] if back else ['https:']
+            only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
@@ -318,12 +318,22 @@ class Gate:
         want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
-        quiet = ('admin/', 'keys/', 'contacts/', 'settings/', 'secret/', 'test-agents/', 'google/', 'tools/', 'designs/', 'use-cases/', 'learn/security/bounty/', 'learn/security/found/')
+        quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
             rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
             loads = 'src="/assets/obs/sg-obs.js"' in text
-            silent = (rel.startswith(quiet) and rel != 'secret/done/index.html') or '<meta name="referrer" content="no-referrer">' in text
+            silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
             if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
+            if silent and rel.endswith('index.html'):               # a closed page counts through its frame only, and keeps connect-src shut (group B)
+                policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text)
+                rules = {r.split()[0]: r.split()[1:] for r in html.unescape(policy.group(1)).split('; ')} if policy else {}
+                frame = re.search(r'<script src="/assets/obs/frame.js" data-count="(/count/[a-z0-9-]+\.htm)" data-host="send\.sgit\.ai" defer></script>', text)
+                if not policy or 'connect-src' in rules or rules.get('frame-src') != ['https://send.sgit.ai/count/']: self.fail(f'{rel}: a closed page must reach nothing, and may frame /count/ only')
+                if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
+        for f in sorted((WWW / 'count').glob('*.htm')):
+            t = f.read_text(encoding='utf-8')
+            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+            if f'content="{want}"' not in t.replace('&#x27;', "'") or t.count('<script') != 2: self.fail(f'count/{f.name}: the frame must reach the note host only, with the counter and its config')
             if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai' not in text and 'connect-src https:' not in text:
                 self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
 

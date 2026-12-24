@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.38",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "every page counts its visits, and nothing that you do there",
+      "notes": "The pages that counted nothing now count that they were opened and left: Keys, Settings, the designs, the bug bounty, Google, test agents and ours, with the note address as the only addition to their policy. The pages that can reach no server stay so: the secret pages, Contacts, the tools and four use cases. They count through a small sealed frame of ours at /count/, which cannot read the page and is given nothing; it is not made when the counting is paused, or with Do Not Track or Global Privacy Control. Nothing that is typed, chosen or made on any of these pages is counted. The sentences that said these pages count nothing now say what they count."
+    },
+    {
       "version": "v0.1.37",
       "date": "2026-12-24",
       "kind": "feature",

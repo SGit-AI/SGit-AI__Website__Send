@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. What each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.1.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. These pages send none: Keys, Contacts, Settings, the secret pages, the tools, the use cases, the bug bounty, the designs and our own pages. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 ## Four steps
 
@@ -22,7 +22,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
-- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves count nothing and can send nothing. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, nothing is counted.
+- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, nothing is counted.
 
 ## What is not in the notes
 
@@ -34,7 +34,7 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 ## See it, or switch it off
 
-To see every note a page has sent, exactly as it was before it was sealed, press  (it lists them for that page only and keeps nothing).
+To see every note a page has sent, exactly as it was before it was sealed, press  (it lists them for that page only and keeps nothing). The notes of the sealed frame of a closed page are not in that list: the frame cannot show anything.
 
 If your browser sends Do Not Track or Global Privacy Control, nothing is sent. You can also pause it on this device:
 

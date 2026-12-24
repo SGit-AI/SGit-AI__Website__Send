@@ -227,7 +227,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await come({ state: 'x', scope: SCOPE + ' ' + all }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /gave it back/)
         await come({ state: 'x', scope: SCOPE }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /No page of Send is waiting/)
         await v.context.unroute('https://oauth2.googleapis.com/revoke'); await v.context.route('https://oauth2.googleapis.com/revoke', r => r.abort()); await come({ state, scope: all }); await says(page, '#google-status', /did not confirm[\s\S]*myaccount\.google\.com\/permissions/)
-        assert.equal(new URL(page.url()).hash, ''); assert.match(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src https:\/\/oauth2\.googleapis\.com;/); assert.ok(!String(await kept(v)).includes('made-up-token'))
+        assert.equal(new URL(page.url()).hash, ''); assert.match(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src https:\/\/oauth2\.googleapis\.com( https:\/\/dev\.send\.sgraph\.ai)?;/); assert.ok(!String(await kept(v)).includes('made-up-token'))
         await page.goto(origin + '/secret/'); assert.doesNotMatch(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src/, 'the page for secrets still makes no request')
     })
     test('while one of the two values is missing: the choice is there, marked as coming, cannot be taken, and nothing contacts Google', async () => {

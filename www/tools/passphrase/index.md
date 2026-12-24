@@ -1,8 +1,8 @@
 # Make a passphrase: random words that you can remember
 
-> A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing is sent or kept, no ads.
+> A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
 
-*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.1.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.1.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -43,6 +43,6 @@ Your browser gives the random numbers, and we pick each word from a list of 320.
 
 Do not change words to ones that you like better. Then the number is not true any more.
 
-Nothing is sent, and nothing is kept: when you close this page, the words are gone. [How to check that](/tools/#check)
+Nothing that you type or make is sent, and nothing is kept: when you close this page, the words are gone. [How to check that](/tools/#check)
 
 [All tools](/tools/)[Make a password](/tools/password/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)

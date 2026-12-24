@@ -430,12 +430,26 @@ class Site:
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai'}       # the sealed notes of the counting (Issues__Send #206), on counted pages only
-    QUIET = ('/admin/', '/keys/', '/contacts/', '/settings/', '/secret/', '/test-agents/', '/google/', '/tools/', '/designs/', '/use-cases/', '/learn/security/bounty/', '/learn/security/found/')   # pages that hold keys or secrets, that say they ask nobody, or are ours: they count nothing
+    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+
+    def closed(self, page):
+        """A closed page (QUIET) counts through a sandboxed frame: the word that names it, or None (Issues__Send #206, group B)."""
+        if page['url'] == '/secret/done/' or not page['url'].startswith(self.QUIET): return None
+        return page['url'].strip('/').replace('/', '-')
+
+    def count_frame(self, page):
+        """The frame of a closed page: sg-obs and its config, and a policy that reaches the note host and nothing else. It takes nothing from the page
+        that frames it; its address names the page. .htm, not .html: a frame, not a page of the site (no preview, no sitemap)."""
+        return ('<!doctype html>\n<html lang="en-GB"><head><meta charset="utf-8">\n'
+                f'<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; script-src \'self\'; connect-src {self.HOSTS['notes']}; base-uri \'none\'; form-action \'none\'; require-trusted-types-for \'script\'; trusted-types \'none\'">\n'
+                '<meta name="robots" content="noindex"><meta name="referrer" content="no-referrer">\n'
+                f'<title>Counting: {html.escape(page["url"])}</title>\n'
+                '<script src="/assets/obs/count-config.js"></script>\n<script src="/assets/obs/sg-obs.js"></script>\n</head><body></body></html>\n')
 
     def counted(self, page):
-        """Counting (Issues__Send #206): every page but the strict ones and those under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""
+        """Counting (Issues__Send #206): every page but the closed ones under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""
         if page['url'] == '/secret/done/': return True                                  # the one page after /secret/ that counts its step, once
-        return page['meta'].get('strict') != 'yes' and not page['url'].startswith(self.QUIET)
+        return not page['url'].startswith(self.QUIET)                                  # every other page counts its views (Dinis, 24 Dec 2026, 04:19Z); strict ones too, with the note host only
 
     def policy(self, page):
         """The policy of a page, first in the head, before any script. No inline script or style, and no string can become markup.
@@ -450,6 +464,7 @@ class Site:
         strict, hosts = page['meta'].get('strict') == 'yes', page['meta'].get('policy')
         if not strict and hosts is None: return ''
         if hosts is not None and self.counted(page): hosts = list(hosts) + ['notes']     # the counter's one address, on counted pages only
+        closed = self.closed(page)
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
         pin, server = read('api.json'), 'server' in (hosts or [])
         release = f"{pin['host']}/{pin['release']}/"
@@ -467,6 +482,7 @@ class Site:
         rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'", "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
+        if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 
@@ -500,9 +516,10 @@ class Site:
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
-        counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else '')
+        counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
+                    f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
         counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
-                  'This page counts nothing. Other pages of this site count page views and four steps, without cookies: <a href="/about/privacy/">what they count</a>.')
+                  'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         return f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
@@ -539,7 +556,7 @@ class Site:
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
         counts = ('This site counts page views and four steps, without cookies and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
-                  'This page counts nothing. Other pages of this site count page views and four steps, without cookies: <a href="/about/privacy/">what they count</a>.')
+                  'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
         c, v = self.cfg, self.version
         return f'''<a class="sg-skip" href="#main">Skip to the page</a>
 <header class="sg-header">
@@ -637,6 +654,8 @@ class Site:
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)
+        for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
+            if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(self.count_frame(page), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')

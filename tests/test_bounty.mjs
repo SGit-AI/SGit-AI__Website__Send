@@ -50,9 +50,9 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
         assert.doesNotMatch(text, /safe harbou?r|lawyer|legal action|within \d+|\d+ (hours|days)|challenge|coming soon/i)
         assert.equal(await page.locator('.b-board li').count(), data.finders.length + (data.finders.some(f => !f.team) ? 0 : 1)); assert.deepEqual(v.faults, [])
     })
-    test('neither page makes a request of its own, and both have the preview of a link', async () => {
+    test('neither page makes a request of its own beyond the counter (two notes on the live host), and both have the preview of a link', async () => {
         for (const p of [BOUNTY, FOUND]) {
-            const v = await visitor(); await go(v.page, p); await v.page.waitForLoadState('networkidle'); for (const r of v.sent) assert.match(r, new RegExp(`^GET ${origin}(${p}|/assets/[\\w.-]+) `), p)
+            const v = await visitor(); await go(v.page, p); await v.page.waitForLoadState('networkidle'); for (const r of v.sent) assert.match(r, new RegExp(`^GET ${origin}(${p}|/assets/[\\w.-]+|/assets/obs/(config|sg-obs)\\.js) `), p)
             const html = await readFile(path.join(WWW, p, 'index.html'), 'utf8'); for (const tag of ['og:title', 'og:description', 'og:image', 'twitter:card']) assert.ok(html.includes(`"${tag}"`), p + tag); assert.match(html, /http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self';/)
         }
     })

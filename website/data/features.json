@@ -740,7 +740,7 @@
           "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
         },
         {
-          "feature": "Keys, Contacts, Settings, the secret pages, the tools, the use cases, the bug bounty, the designs, our own pages and any page inside a frame count nothing; the secret pages leave one word for /secret/done/, which counts it once",
+          "feature": "A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once",
           "status": "proposed",
           "since": "v0.1.34",
           "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"
@@ -750,6 +750,12 @@
           "status": "absent",
           "since": "",
           "evidence": "not sent; `assets/obs/config.js` has visitor and country off"
+        },
+        {
+          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut",
+          "status": "proposed",
+          "since": "v0.1.38",
+          "evidence": "`assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206)"
         }
       ]
     }
