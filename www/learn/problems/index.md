@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -147,7 +147,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 - "does not accept this access key. Copy the whole key again. If it is right, it can have ended. EAUTH"
 - "so we do not know if it works. Try again later."
 
-**Why:** you need an access key to send a file. This browser has none, or the one that it has is not right. An access key can also end. In the last case the server gave no answer, so nobody knows yet.
+**Why:** you need an access key to send a file through our server. This browser has none, or the one that it has is not right. An access key can also end. In the last case the server gave no answer, so nobody knows yet.
 
 **What to do:**
 
@@ -155,7 +155,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 2. Press "Save and check". The page asks the server about the key, and that does not use it up. When all is well it says "this access key works".
 3. You have no access key? [Request one by email](/use/pricing/#get-a-key). We make each one by hand, so it is not there at once.
 
-To send a short text, such as a password, you need no access key. Choose "A secret" on [Send](/send/).
+You need no access key to send a file through your own Google Drive: choose "In your own Google Drive" on [Send](/send/). And none for a short text, such as a password: choose "Share a secret" there.
 
 ### The file is too large {#too-large}
 

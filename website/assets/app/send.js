@@ -8,7 +8,7 @@
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
@@ -319,7 +319,8 @@ const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days')
 function feed(soon) { if (live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
-const out = () => { if (!counted) { counted = true; tally('secret.made') } }
+let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
+const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made') } }
 /** What starts in the press itself, because some browsers only allow it there. The picture may still be on its way: then a promise goes in. */
 function start(way) {
     const card = live?.now() ? Promise.resolve(live.now()) : wake().then(l => l.ready()), file = live?.now()?.file; card.catch(() => {})
@@ -462,6 +463,7 @@ async function makeSecret(how, gone) {
         sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())
+    taken = !!went?.ok; askFirst(heading, () => taken)          // a picture that nobody took is nowhere else
     showIt(heading)
 }
 

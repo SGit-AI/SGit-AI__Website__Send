@@ -24,6 +24,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
  16. people read "encrypted", and not "locked": tools/words.py (issue 386)
+ 17. the pages that say what sending a file needs name both ways, the person's own Google Drive and an access key (issue 420)
 """
 import base64
 import gzip
@@ -303,6 +304,13 @@ class Gate:
             m = re.search(r'&lt;/?(span|div|a|p|b|strong|em|code|br)\b.{0,40}', words)
             if m: self.fail(f'{rel}: shows code as text: {m.group(0)}')
 
+    def two_ways(self):
+        print('== the two ways to send a file')
+        for rel in ('use/pricing/index.html', 'use/pricing/index.md', 'learn/start/index.html', 'learn/start/index.md'):
+            text = html.unescape(re.sub(r'<[^>]+>', ' ', (WWW / rel).read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]))
+            if not re.search(r'own Google Drive[^#]{0,160}no access key', text, re.S): self.fail(f'{rel}: does not say that a file goes through your own Google Drive with no access key')
+            if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
+
     def versions(self):
         print('== the version, in one place')
         v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
@@ -387,7 +395,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.two_ways(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

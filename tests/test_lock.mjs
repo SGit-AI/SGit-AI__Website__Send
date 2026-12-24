@@ -153,6 +153,12 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Share a secret instead/); assert.ok(await page.isVisible('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))      // one sentence, then what works now (#385)
         assert.ok(!await page.isVisible('#token-notice')); assert.ok(!await page.isVisible('#where-box')); assert.ok(await page.isEnabled('#go'))
     })
+    test('the six words are on this page only: the browser asks before they are gone, until the person says that they told them; a link that carries its key asks nothing', async () => {
+        const v = await visitor({ accept: false, viewport: { width: 390, height: 844 } }), { page } = v; let asked = 0; page.on('dialog', d => { if (d.type() === 'beforeunload') asked++ })
+        await page.goto(origin + '/404.html'); await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.click('#go', { timeout: WAIT }); await page.waitForSelector('#told-them', { timeout: WAIT })
+        const words = await page.innerText('.words'); await page.goBack({ timeout: 3000 }).catch(() => {}); assert.equal(asked, 1); assert.equal(await page.innerText('.words'), words, 'who says no still has them')
+        await page.click('#told-them'); await says(page, '#result', /You can close this page/); assert.equal(await page.locator('#told-them').count(), 0); await page.goBack(); await page.waitForURL('**/404.html'); assert.equal(asked, 1); await v.context.close()
+    })
     test('a file, whoever has the picture, and the link from before (#418)', async () => {
         const a = await visitor({ token: true }), { link } = await make(a, 'file', 'open'), b = await visitor()
         assert.match(link, /\/open\/#[a-z0-9]{12}\/[\w-]{43}$/); assert.match(await a.page.innerText('#result'), /Whoever has this picture can open the file/)

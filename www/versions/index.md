@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.47** | 2026-12-24 | fix | **the browser asks before your six words are gone, and the guides name both ways to send a file.** The six words of a passphrase that we made are on one page only. The browser asks now before you leave it, until you press "I have told them" (issues 385 and 399). Prices, the starter guide and the help say that a file goes through your own Google Drive with no access key, or through our server with one (420). |
 | **v0.1.46** | 2026-12-24 | feature | **see your file, watch it go, and give it as a picture; and the new logo.** You see what you send before, while and after you send it: a photo as a photo, a folder as its first pictures (issue 418). A bar shows how far it is, and Cancel takes it back at once. At the end you give a picture that opens the file, with a passphrase or for one person if you like, or a link and a picture with the key, in two chats. No key stands in an address any more, unless you ask for the old link, and old links keep opening. New: our logo, a swift folded from paper, with the name SGit Send (348). |
 | **v0.1.45** | 2026-12-24 | feature | **start on the home page: send a file, a folder or a password, or open what you got.** The home page is the product now (issues 385 and 406). Drop, paste or choose a file or a folder, or type a password, and send it without leaving the page. While you type, the picture beside the box is already the message: copy it, save it or drag it into another window. A picture that you got opens when you drop it, with the picture and the secret side by side. A folder or several files go as one zip that your browser makes (399). Movies, sound, zips and galleries are shown on the page (399), a link opens with one press (393), and the pages load faster (395). We say "encrypted", and not "locked" (386). New in the counting: a random number in your browser joins your visits, for up to 30 days, and the privacy page says how to switch it off (408). |
 | **v0.1.44** | 2026-12-24 | feature | **send a file through your own Google Drive.** Everybody can now send a file of up to 100 MB through their own Google Drive (issues 182 and 72). Your browser locks the file and saves it in your Drive. We never have it, and it needs no access key. Send can see only the files that Send made. Take it back stops the sharing and puts the file in the bin. |

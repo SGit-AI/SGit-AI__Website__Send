@@ -109,6 +109,12 @@ export function qrOf(send, link) {
     return h('div', { class: long ? 'qr qr--large' : 'qr' }, send.qr.toElement(link, { ecc: long ? 'L' : 'M', title: 'QR code of the link' }))
 }
 
+/** The browser asks before somebody leaves, as long as `at` stands on the page and done() does not say yes: what stands there is nowhere else (issues 385 and 399). */
+export function askFirst(at, done) {
+    const ask = e => { if (!at.isConnected || done()) return removeEventListener('beforeunload', ask); e.preventDefault(); e.returnValue = '' }
+    addEventListener('beforeunload', ask)
+}
+
 /** Small pieces that several pages build. */
 export const button = (text, onclick, kind = 'secondary', more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 export const copyButton = (text, label, kind = 'secondary', more = {}) => { const b = button(label, () => copy(text, b), kind, more); return b }
