@@ -244,6 +244,38 @@ if (part('gallery')) {
     })
 }
 
+/** Writes a zip with our own code, in the browser. files: { path: a string or base64 of bytes }. */
+const write = (page, files) => page.evaluate(async files => {
+    const { writeZip } = await import('/assets/app/zip.js'), told = [], list = files.map(([path, b64, when]) => ({ path, file: new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x', { lastModified: when ?? Date.UTC(2026, 6, 4, 10, 20, 30) }) }))
+    const blob = await writeZip(list, { progress: (done, all) => told.push([done, all]) }), bytes = new Uint8Array(await blob.arrayBuffer()); let s = ''; for (let i = 0; i < bytes.length; i += 8192) s += String.fromCharCode(...bytes.subarray(i, i + 8192)); return { told, type: blob.type, b64: btoa(s) }
+}, files.map(([path, data, when]) => [path, Buffer.from(data).toString('base64'), when]))
+if (part('writer')) {
+    test('a zip that we write is read by Python and by us, byte for byte', async () => {
+        const v = await visitor(), { page } = v, [photo] = await photos(page, 1), long = 'made-up words\n'.repeat(20_000), noise = crypto.getRandomValues(new Uint8Array(5000))
+        const files = [['Beach/one.jpg', photo], ['Beach/straße 海 🙂.txt', long], ['read me.txt', 'Hello'], ['noise.bin', noise], ['empty.txt', ''], ['same.txt', '1'], ['same.txt', '2'], ['../up.txt', 'up'], ['photo\u202egpj.exe', 'MZ'], ['.DS_Store', 'names'], ['old.txt', 'old', 0]], want = ['Beach/one.jpg', 'Beach/straße 海 🙂.txt', 'read me.txt', 'noise.bin', 'empty.txt', 'same.txt', 'same (2).txt', 'up.txt', 'photogpj.exe', 'old.txt']
+        const made = await write(page, files), bytes = Buffer.from(made.b64, 'base64'), all = files.filter(([p]) => p !== '.DS_Store'), total = all.reduce((n, [, d]) => n + Buffer.from(d).length, 0)
+        assert.equal(made.type, 'application/zip'); assert.deepEqual([made.told[0], made.told.at(-1)], [[0, total], [total, total]]); assert.ok(made.told.every(([n], i) => !i || n >= made.told[i - 1][0]))
+        const seen = JSON.parse(python(`import base64, io, json, sys, zipfile
+z = zipfile.ZipFile(io.BytesIO(sys.stdin.buffer.read()))
+print(json.dumps({'bad': z.testzip(), 'files': [[i.filename, i.compress_type, i.date_time, base64.b64encode(z.read(i)).decode()] for i in z.infolist()]}))`, bytes).toString())
+        assert.equal(seen.bad, null); assert.deepEqual(seen.files.map(f => f[0]), want); seen.files.forEach((f, i) => assert.ok(Buffer.from(f[3], 'base64').equals(Buffer.from(all[i][1])), f[0]))
+        assert.deepEqual(seen.files.slice(0, 5).map(f => f[1]), [0, 8, 0, 0, 0], 'a photo, noise and what does not get smaller are stored'); assert.deepEqual(seen.files[0][2], [2026, 7, 4, 11, 20, 30]); assert.deepEqual(seen.files.at(-1)[2], [1980, 1, 1, 0, 0, 0]); assert.ok(bytes.length < photo.length + 10_000)
+        const ours = await page.evaluate(async b64 => { const { readZip, unpack } = await import('/assets/app/zip.js'), bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0)), out = []; for (const f of readZip(bytes).files) out.push([f.path, btoa(Array.from(await unpack(bytes, f), c => String.fromCharCode(c)).join(''))]); return out }, made.b64)
+        assert.deepEqual(ours.map(x => x[0]), want); ours.forEach(([p, b], i) => assert.ok(Buffer.from(b, 'base64').equals(Buffer.from(all[i][1])), p))
+        await open(page, bytes, 'ours.zip'); assert.match(await page.innerText('#got'), /ZIP file with 10 files/); await press(page, 'straße 海 🙂.txt'); assert.match(await page.innerText('#file-text'), /^made-up words/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the writer has the limits of the reader, can be stopped, and does without packing in an old browser', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/404.html'); const got = await page.evaluate(async () => {
+            const { writeZip, readZip, MOST_FILES, MOST_UNPACKED, MOST_ZIP } = await import('/assets/app/zip.js'), one = new File(['x'], 'x'), why = (list, more) => writeZip(list, more).then(() => 'made', e => [e.name === 'ZipError' ? e.code : e.name, e.path ?? ''].join(' ').trim()), read = async b => readZip(new Uint8Array(await b.arrayBuffer())).files
+            const pretend = size => ({ size, lastModified: 0, stream: () => new Blob(['x']).stream() }), stop = new AbortController(), out = { limits: [MOST_FILES, MOST_UNPACKED / 1048576, MOST_ZIP] }
+            out.all = (await read(await writeZip(Array.from({ length: MOST_FILES }, (_, i) => ({ path: `${i}.txt`, file: one }))))).length
+            out.many = await why(Array.from({ length: MOST_FILES + 1 }, (_, i) => ({ path: `${i}.txt`, file: one }))); out.large = await why([{ path: 'a/movie.mp4', file: pretend(MOST_UNPACKED + 1) }]); out.whole = await why(Array.from({ length: 21 }, (_, i) => ({ path: `${i}.mp4`, file: pretend(MOST_UNPACKED) }))); out.changed = await why([{ path: 'a.txt', file: pretend(5) }])
+            out.stopped = await why([{ path: 'a.txt', file: new File(['x'.repeat(5e6)], 'x') }, { path: 'b.txt', file: one }], { signal: stop.signal, progress: n => { if (n) stop.abort() } }); out.none = (await read(await writeZip([]))).length
+            const native = CompressionStream; delete window.CompressionStream; out.old = (await read(await writeZip([{ path: 'a.txt', file: new File(['x'.repeat(5000)], 'x') }]))).map(f => [f.method, f.size]); window.CompressionStream = native; return out
+        }); assert.deepEqual(got, { limits: [2000, 100, 2 ** 31 - 1], all: 2000, many: 'many', large: 'large a/movie.mp4', whole: 'whole', changed: 'changed a.txt', stopped: 'AbortError', none: 0, old: [[0, 5000]] }); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+}
+
 if (part('looks')) for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`a movie, a sound, the list, one file of it, the gallery and a large picture, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {
     const v = await visitor({ colorScheme, viewport: { width, height: width === 1280 ? 800 : 844 } }), { page } = v, movie = await record(page, VIDEO[0], { ms: 400 }), all = await photos(page, 7), at = `viewers-${colorScheme}-${width}`
     const list = zip([{ name: 'Read me first.txt', data: 'Hello Maren,\nhere is all of it for Saturday.' }, { name: 'Plans/A rather long name of a plan for the harbour, version 2.docx', data: 'PK\x03\x04' }, { name: 'Plans/budget.csv', data: 'boat;12\n' }, { name: 'Plans/Sound/bell.wav', data: wav() }, { name: 'Plans/Sound/secret.txt', data: 'x', flags: 0x801 }, { name: 'Plans/boat.jpg', data: all[0] }]), beach = zip([...all.map((data, i) => ({ name: `Beach/IMG_${i + 1}.jpg`, data })), { name: 'x'.repeat(90) + '.jpg', data: 'no picture' }])

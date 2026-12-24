@@ -1,4 +1,4 @@
-/* zip.js: our own small reader of zips (issue 399). No library, and no server: the bytes stay in this browser.
+/* zip.js: our own small reader and writer of zips (issue 399). No library, and no server: the bytes stay in this browser.
  *
  * A zip from a stranger can be a trap, so nothing it says about itself is believed:
  *   - Reading the list unpacks nothing. One file is unpacked when somebody asks for it, into a buffer of the size that the list says and of no
@@ -6,15 +6,19 @@
  *   - What came out must be as long as the list says and have the same check (CRC-32). Else nobody gets it.
  *   - Every place in the file that the zip points to is looked at before it is used, and must lie inside the file.
  *   - A name has no signs that turn letters round, and no way up out of its folder (..). Two files never have one name here.
- * It opens files that are stored or deflated. Not opened, and said: encrypted files, other ways of packing, zips in parts, and zip64. */
+ * It opens files that are stored or deflated. Not opened, and said: encrypted files, other ways of packing, zips in parts, and zip64.
+ *
+ * The writer makes only what the reader opens, with the same limits and the same names: writeZip, at the end. */
 import { plainName } from './file-look.js'
 
 export const MOST_FILES = 2000                                 // more are counted, and not listed
 export const MOST_UNPACKED = 100 * 1024 * 1024                 // one file. As much as a link can bring
+export const MOST_ZIP = 2 ** 31 - 1                            // all of a zip that we write. From 4 GB on a zip needs zip64
 const PIECE = 8 * 1024                                         // a browser unpacks a whole piece before anybody can stop it, up to 1000 times its size: so at most 8 MB too much
 
-/** Why it does not go on. code: 'damaged', 'large', 'parts', 'encrypted', 'method' or 'browser'. zip-look.js has the words for a person. */
-const no = code => { throw Object.assign(new Error(`This zip cannot be read: ${code}.`), { name: 'ZipError', code }) }
+/** Why it does not go on. code: 'damaged', 'large', 'parts', 'encrypted', 'method' or 'browser', and from the writer 'many', 'large', 'whole' or 'changed', with the path of the
+ *  file. zip-look.js has the words for a person who opens one. */
+const no = (code, path) => { throw Object.assign(new Error(`This zip does not go on: ${code}.`), { name: 'ZipError', code, path }) }
 
 const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? n >>> 1 ^ 0xedb88320 : n >>> 1; return n })
 /** The check of a zip. before: the check of what came before these bytes. */
@@ -94,4 +98,53 @@ async function inflate(packed, size) {
         for (let r; !(r = await reader.read()).done; got += r.value.length) { if (got + r.value.length > size) no('damaged'); out.set(r.value, got) }
     } catch { reader.cancel().catch(() => {}); no('damaged') }
     return got === size ? out : no('damaged')
+}
+
+// ---------- the writer ----------
+/** Kinds that are packed already. Packing them again takes time and saves nothing. When the name is wrong the zip is only a little larger. */
+const PACKED = /\.(png|jpe?g|webp|gif|heic|heif|avif|mp4|m4v|mov|webm|mkv|mp3|m4a|aac|og[ga]|flac|zip|gz|bz2|xz|7z|rar|docx|xlsx|pptx|odt|ods|odp|epub|apk|jar)$/i
+/** What a Mac or Windows leaves in a folder. It is not sent: nobody wants it, and it can tell the names of files that are not in the folder any more. */
+const LEFT_BEHIND = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$|^__MACOSX\//i
+
+/** Makes one zip, a Blob, from many files. Nothing is sent. files: [{ path, file }], path with its folders ("Beach/one.jpg"), file a File or a Blob. progress: called with
+ *  (bytes done, bytes in all). signal: of an AbortController, to stop. It throws a ZipError: 'many' over MOST_FILES, 'large' for a file over MOST_UNPACKED, 'whole' over
+ *  MOST_ZIP, 'changed' when a file is no longer as it was when it was chosen. For large and changed, path says which. An empty folder is not in the zip. */
+export async function writeZip(files, { progress = () => {}, signal } = {}) {
+    const once = onlyOnce(), all = files.map(({ path, file }) => ({ path: cleanPath(path) || 'file without a name', file })).filter(f => !LEFT_BEHIND.test(f.path)).map(f => ({ ...f, path: once(f.path) }))
+    if (all.length > MOST_FILES) no('many')
+    const large = all.find(f => f.file.size > MOST_UNPACKED); if (large) no('large', large.path)
+    const total = all.reduce((sum, f) => sum + f.file.size, 0); if (total > MOST_ZIP) no('whole')
+    const parts = [], list = []; let at = 0, done = 0, listed = 0
+    progress(0, total)
+    for (const { path, file } of all) {
+        signal?.throwIfAborted()
+        const { data, method, crc } = await pack(file, path, n => progress(done += n, total), signal), name = new TextEncoder().encode(path), [day, time] = dos(file.lastModified)
+        const both = [20, 0x800, method, time, day], sizes = [crc, data.size, file.size]           // 0x800: the name is UTF-8
+        parts.push(record(0x04034b50, both, sizes, [name.length, 0]), name, data)
+        list.push(record(0x02014b50, [20, ...both], sizes, [name.length, 0, 0, 0, 0, 0, 0], [at]), name)
+        at += 30 + name.length + data.size; listed += 46 + name.length
+        if (at + listed > MOST_ZIP) no('whole')
+    }
+    return new Blob([...parts, ...list, record(0x06054b50, [0, 0, all.length, all.length], [listed, at], [0])], { type: 'application/zip' })
+}
+/** One record of a zip: its sign, and then numbers of 2 and of 4 bytes by turns. */
+function record(sign, ...groups) {
+    const out = [], put = (n, bytes) => { for (let i = 0; i < bytes; i++) out.push(Math.floor(n / 2 ** (8 * i)) & 255) }
+    put(sign, 4); groups.forEach((group, i) => { for (const n of group) put(n, i % 2 ? 4 : 2) }); return Uint8Array.from(out)
+}
+/** The day and the time of a zip: in steps of 2 seconds, from 1980 on, as the clock here shows it. */
+function dos(when = Date.now()) {
+    const d = new Date(when), year = d.getFullYear()
+    return year >= 1980 && year < 2108 ? [(year - 1980) << 9 | d.getMonth() + 1 << 5 | d.getDate(), d.getHours() << 11 | d.getMinutes() << 5 | d.getSeconds() >> 1] : [1 << 5 | 1, 0]
+}
+/** One file, packed when that makes it smaller, with its check. */
+async function pack(file, path, read, signal) {
+    let crc = 0, got = 0
+    const count = new TransformStream({ transform(bytes, to) { crc = crc32(bytes, crc); got += bytes.length; read(bytes.length); to.enqueue(bytes) } })
+    let press = null; if (!PACKED.test(path) && file.size) try { press = new CompressionStream('deflate-raw') } catch { /* an older browser: it is stored */ }
+    const seen = file.stream().pipeThrough(count, { signal }), reader = (press ? seen.pipeThrough(press) : seen).getReader(), out = []
+    for (let r; !(r = await reader.read()).done;) if (press) out.push(r.value)
+    if (got !== file.size) no('changed', path)
+    const packed = press && new Blob(out)
+    return packed && packed.size < file.size ? { data: packed, method: 8, crc } : { data: file, method: 0, crc }
 }

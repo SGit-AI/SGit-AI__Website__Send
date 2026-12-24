@@ -118,6 +118,7 @@ jobs:
           - { file: viewers, part: zip }
           - { file: viewers, part: bomb }
           - { file: viewers, part: gallery }
+          - { file: viewers, part: writer }
           - { file: viewers, part: looks }
           - { file: free, part: free }
           - { file: contacts, part: contacts }
