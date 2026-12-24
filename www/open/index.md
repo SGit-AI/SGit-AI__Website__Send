@@ -18,6 +18,8 @@ Choose a picture
 
 Is it in a chat? Open the full picture there and save it. Choose the saved one here.
 
+A QR code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/. If it leads anywhere else, the picture is not from us: type nothing there.
+
 You got a link or locked text? Paste it here
 
 Open

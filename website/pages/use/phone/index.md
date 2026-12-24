@@ -13,7 +13,7 @@ It takes three taps, and no app store. The icon opens this site without the bars
 2. Tap **Share**, the square with an arrow
 3. Choose **Add to Home Screen**, then **Add**
 
-**Your keys do not come along.** On an iPhone, the icon keeps its own things, apart from Safari. If you made a key or saved an access key in Safari, the icon does not have it. Save [a backup of your key](/keys/) in Safari first, and open that backup from the icon.
+**Your keys do not come along.** On an iPhone, the icon keeps its own things, apart from Safari. If you made a key or saved an access key in Safari, the icon does not have it. Save [a backup of your key](/keys/) in Safari first, and open that backup from the icon. And the button "Remove everything" empties only the one that you are in.
 
 ## On Android {#android}
 
