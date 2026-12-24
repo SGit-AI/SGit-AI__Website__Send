@@ -3,9 +3,10 @@
 import { modules, toText, fromText } from '../api.mjs'
 
 /** jsQR is a quarter of a megabyte, and it only reads. So no page waits for it: it comes when the page works already, or with the first picture.
- *  A picture that is given before that waits here for it. When it does not arrive, the next picture asks once more. */
-let reader = null
-const ready = () => reader ??= import('../vendor/jsqr/1.4.0/jsQR.js').catch(() => { reader = null; fail('ELOAD') })            // sets self.jsQR
+ *  A picture that is given before that waits here for it. When it does not arrive, the next picture asks once more,
+ *  with a number after the address: some browsers never ask again for a module that failed once. */
+let reader = null, tries = 0
+const ready = () => reader ??= import(`../vendor/jsqr/1.4.0/jsQR.js${tries ? `?${tries}` : ''}`).catch(() => { reader = null; tries++; fail('ELOAD') })            // sets self.jsQR
 
 const QUIET = 4                                          // the white border that readers expect, in modules
 const SIZES = [1600, 1000, 4096, 700, 500]              // the longest side, in pixels. The usual ones first
