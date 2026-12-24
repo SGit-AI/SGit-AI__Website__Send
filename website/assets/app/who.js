@@ -1,6 +1,6 @@
 /* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
-import { $, $$, h, copy, fileDrop } from './ui.js'
+import { $, $$, h, askFirst, button, copy, fileDrop } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { inPicture, isPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
@@ -13,10 +13,7 @@ export const compareLine = to => h('p', {}, 'Compare this: ', h('strong', { clas
 
 /** What the person has to know about who can open it, for the result of /send/ and of /keys/access-card/. how: what who.read() gave. thing: what they hand over. under: it stands under a title that says it already. */
 export function whoLine(how, thing = 'link', { under = false } = {}) {
-    if (how.opens === 'passphrase') return h('div', { class: 'sg-warn' },
-        h('p', {}, under ? '' : h('strong', {}, 'Now tell them the passphrase, another way. '), `On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
-        how.made ? h('p', { class: 'words', translate: 'no' }, how.passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
-        h('p', {}, 'This page does not keep it.'))
+    if (how.opens === 'passphrase') return withWords(how, thing, under)
     if (how.opens === 'person' && testAgent(how.to.fingerprint)) return testWarning(how.to.fingerprint)
     if (how.opens === 'person') return h('div', { class: 'sg-note' },
         how.to.known && !how.to.compared && h('p', { class: 'not-compared' }, NOT_COMPARED),
@@ -24,6 +21,18 @@ export function whoLine(how, thing = 'link', { under = false } = {}) {
         compareLine(how.to))
     if (thing !== 'link') return h('p', { class: 'sg-warn' }, h('strong', {}, `This ${thing} is the secret.`), ' Whoever has it can read it. Give it only to the right person.')
     return h('p', {}, 'Whoever has this link can open it. Give it only to the right person.')
+}
+
+/** The words that we made are on this page only, and what they open may be in a chat already. So the browser asks before they are gone, until the person says that they told them. */
+function withWords({ made, passphrase }, thing, under) {
+    let told = false
+    const keeps = h('p', { role: 'status' }, 'This page does not keep it.'), yes = made && button('I have told them', () => { told = true; keeps.textContent = 'Good. You can close this page.'; keeps.tabIndex = -1; keeps.focus(); yes.remove() }, 'secondary', { id: 'told-them' })
+    const box = h('div', { class: 'sg-warn' },
+        h('p', {}, under ? '' : h('strong', {}, 'Now tell them the passphrase, another way. '), `On a call or in person, and not in the same chat as the ${thing}. Whoever has both can open it.`),
+        made ? h('p', { class: 'words', translate: 'no' }, passphrase) : h('p', {}, 'It is the passphrase that you typed.'),
+        keeps, made && h('p', { class: 'row-actions' }, yes))
+    if (made) askFirst(box, () => told)
+    return box
 }
 
 export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // onEdit: the words or the key are others now (issue 406)

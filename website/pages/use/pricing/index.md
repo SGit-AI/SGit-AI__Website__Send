@@ -1,6 +1,6 @@
 ---
 title: Prices
-description: Opening is free, and so is a secret as a picture. {{free:One small file at a time is free too, while there are free ones left. For more you need an access key, and this page says how to get one.||To send a file you need an access key, and this page says how to get one.}} What we plan is further down.
+description: Opening is free, and so is a secret as a picture. {{free:One small file at a time is free too, while there are free ones left. For more you need an access key, and this page says how to get one.||A file goes through your own Google Drive for free, or through our server with an access key. This page says how to get one.}} What we plan is further down.
 ---
 
 # Prices
@@ -8,7 +8,8 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 - **Opening is free.** You need no account and no access key.
 - **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
-- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file needs an access key.**}}
+- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file through your own Google Drive is free,** up to 100 MB. You sign in with Google, and need no access key. [Send a file](/send/).
+- **Sending a file through our server needs an access key.**}}
 
 ## How to get an access key {#get-a-key}
 

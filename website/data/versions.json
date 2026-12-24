@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.47",
+      "date": "2026-12-24",
+      "kind": "fix",
+      "title": "the browser asks before your six words are gone, and the guides name both ways to send a file",
+      "notes": "The six words of a passphrase that we made are on one page only. The browser asks now before you leave it, until you press \"I have told them\" (issues 385 and 399). Prices, the starter guide and the help say that a file goes through your own Google Drive with no access key, or through our server with one (420)."
+    },
+    {
       "version": "v0.1.46",
       "date": "2026-12-24",
       "kind": "feature",
