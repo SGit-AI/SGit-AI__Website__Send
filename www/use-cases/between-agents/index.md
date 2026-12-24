@@ -2,7 +2,7 @@
 
 > How one AI agent passes a password or an API key to another, locked with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 
-*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/between-agents/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -17,8 +17,6 @@ Does your agent only have to log in? Then a password manager that fills it in is
 ## Try it with a test agent
 
 You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.
-
-Beta: no outside security review yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

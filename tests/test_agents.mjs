@@ -231,7 +231,7 @@ describe('test agents', { concurrency: 3 }, () => {
     })
     test('the page: every key as text, as a picture and as raw files that belong together, and the prompt with the whole program in it', async () => {
         const v = await visitor(), { page } = v, prompt = String(await agentFile('prompt.md')), program = await readFile(PY, 'utf8'); await go(page, '/test-agents/')
-        assert.match(await page.innerText('#on-purpose'), /private keys of these three on purpose. Everybody can open/); assert.match(await page.innerText('main'), /not reviewed for security, no real secrets/)
+        assert.match(await page.innerText('#on-purpose'), /private keys of these three on purpose. Everybody can open/); assert.match(await page.innerText('main'), /No real secrets: everybody has these keys/)
         assert.match(await page.innerText('#empty-chat'), /new, empty chat: no connectors, no accounts, and no files of yours[\s\S]*If it is not empty, the AI will name what it sees, and ask you first\. That is right\./)
         for (const a of agents) {
             assert.equal(await page.textContent(`#${a.id}-public`), a.publicKey); assert.equal(await page.textContent(`#${a.id}-private`), a.privateKey)

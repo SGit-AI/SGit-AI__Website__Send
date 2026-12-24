@@ -710,14 +710,14 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     test('the text version of the page gives the two ways apart from each other, each with its own steps', async () => {
         const text = await readFile(path.join(WWW, 'secret/index.md'), 'utf8'), part = title => text.split(`## ${title}\n`)[1].split('\n## ')[0], yes = part('Passphrase on (default)'), no = part('Passphrase off')
         assert.match(yes, /Two steps/); assert.match(yes, /Next: the passphrase[\s\S]*another way/); assert.doesNotMatch(yes, /This picture is the secret/)
-        assert.match(no, /One step/); assert.match(no, /This picture is the secret/); assert.doesNotMatch(no, /Next|six words|call/); assert.match(text, /Beta: no outside security review yet\./)
+        assert.match(no, /One step/); assert.match(no, /This picture is the secret/); assert.doesNotMatch(no, /Next|six words|call/)
         const { page } = await visitor(); await makePicture(page); assert.ok(await page.isVisible('#to-say') && await page.isHidden('#send-open')); await makePicture((await visitor()).page, { off: true }).then(() => {})
     })
     test('5, 7, 8 and 9: the reason, who is asking, the badge and the end date', async () => {
         const at = Date.UTC(2026, 11, 22, 14, 0), { page } = await visitor({ at }), { png, words } = await makePicture(page); await page.click('#to-say')
-        assert.match(await page.innerText('#say'), /Anyone who sees both can read your secret/); assert.match(await page.innerText('#say'), /on a number that you already had\.[\s\S]*Do not put the words in the chat with the picture/); const beta = await page.innerText('.beta'); assert.equal(beta, 'Beta: no outside security review yet.'); await page.click('#told')
+        assert.match(await page.innerText('#say'), /Anyone who sees both can read your secret/); assert.match(await page.innerText('#say'), /on a number that you already had\.[\s\S]*Do not put the words in the chat with the picture/); await page.click('#told')
         await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ask'); assert.match(await page.innerText('#ask'), /free, with no account[\s\S]*Call the person[\s\S]*Our page opens this picture until/)
-        assert.equal(await page.innerText('.beta'), beta, 'the same line for whoever opens it'); assert.equal(await page.innerText('#phrase-help'), 'Call the sender for the words.')
+        assert.equal(await page.innerText('#phrase-help'), 'Call the sender for the words.')
         await page.fill('#phrase', words); await page.click('#ask-button'); await on(page, 'read'); assert.match(await page.innerText('#read-until'), /Our page opens this picture until Tuesday 29 December, 14:00, for anyone who also has the passphrase/)
         await page.clock.setFixedTime(at + 8 * DAY); await page.goto('about:blank'); await page.goto(base); await choose(page, png); await on(page, 'ended'); assert.equal(await page.innerText('#ended h1'), 'This secret is past its end date')
     })
@@ -831,10 +831,9 @@ describe('Back: each step is an entry, and what a sender made is still there (is
 })
 for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorScheme}`, { concurrency: 3, skip: skip('screens-' + colorScheme) }, () => {
     for (const width of [390, 820, 1280])
-        test(`every screen, ${colorScheme}, ${width} px: says Beta, no sideways scroll, axe clean`, async () => {
+        test(`every screen, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
             const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
             const look = async name => {
-                assert.equal(await page.innerText('.beta'), 'Beta: no outside security review yet.', name)
                 assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
                 if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${colorScheme}-${width}-${name}.png`), fullPage: true })
                 if (!axe) return

@@ -29,35 +29,35 @@
           "feature": "A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet"
+          "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "who-person",
           "feature": "A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet"
+          "evidence": "`assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "secret-picture",
           "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet"
+          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried"
         },
         {
           "id": "access-card",
           "feature": "An access key as a picture, for a person or a group: made on `/keys/access-card/`, always locked, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the locked data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key",
           "status": "trial",
           "since": "v0.1.31",
-          "evidence": "`assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried; no security review yet"
+          "evidence": "`assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried"
         },
         {
           "id": "locked-text",
           "feature": "The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs`; no security review yet"
+          "evidence": "`assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs`"
         },
         {
           "feature": "A link with a secret in it that was made before v0.1.22 still opens, until its end date",
@@ -69,7 +69,7 @@
           "feature": "An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet"
+          "evidence": "`send/send-secret.js` of the pinned release, `tests/test_lock.mjs`"
         },
         {
           "feature": "A passphrase or one person for a vault, or for several files at once",
@@ -102,7 +102,7 @@
           "feature": "Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
           "status": "coming",
           "since": "v0.1.11",
-          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent, and by nobody outside"
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent"
         },
         {
           "feature": "Transfers over 4 MB (presigned multipart)",
@@ -134,7 +134,7 @@
           "feature": "The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log",
           "status": "trial",
           "since": "v0.1.15",
-          "evidence": "`/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes; no security review yet"
+          "evidence": "`/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes"
         },
         {
           "feature": "A function in the API that makes and opens such a picture without a page",
@@ -147,14 +147,14 @@
           "feature": "A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`; no security review yet"
+          "evidence": "`/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`"
         },
         {
           "id": "agent-keys",
           "feature": "The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes; no security review yet"
+          "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes"
         }
       ]
     },
@@ -171,20 +171,20 @@
           "feature": "Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`; no security review yet"
+          "evidence": "`assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "both-sides",
           "feature": "Both sides beside each other, for a demo: something that is locked for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose",
           "status": "trial",
           "since": "v0.1.33",
-          "evidence": "`assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331; no security review yet"
+          "evidence": "`assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331"
         },
         {
           "feature": "Open such a picture on `/open/`: chosen, dropped or pasted. The other pages lead there",
           "status": "trial",
           "since": "v0.1.12",
-          "evidence": "`assets/app/open.js`, `tests/test_agents.mjs`; no security review yet"
+          "evidence": "`assets/app/open.js`, `tests/test_agents.mjs`"
         },
         {
           "feature": "Open a read key: list every file of a vault, decrypt and save each; keep the key",
@@ -226,7 +226,7 @@
           "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
           "since": "v0.1.6",
-          "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet",
+          "evidence": "`/secret/`, `assets/secret/`, `tests/test_secret.mjs`",
           "id": "secret"
         },
         {
@@ -272,13 +272,6 @@
           "status": "proposed",
           "since": "",
           "evidence": "Issues__Send 167, 171"
-        },
-        {
-          "id": "real-secrets",
-          "feature": "Real and confidential secrets, after our own security review",
-          "status": "proposed",
-          "since": "",
-          "evidence": "Issues__Send #173"
         }
       ]
     },
@@ -325,28 +318,28 @@
           "feature": "Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet"
+          "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`"
         },
         {
           "id": "contacts",
           "feature": "Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode",
           "status": "trial",
           "since": "v0.1.12",
-          "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request; no security review yet"
+          "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request"
         },
         {
           "id": "people-to-add",
           "feature": "Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is locked for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old",
           "status": "trial",
           "since": "v0.1.20",
-          "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
+          "evidence": "`website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`"
         },
         {
           "id": "team-from-a-file",
           "feature": "Add a team from a file of contacts that somebody else saved: you see each name with its fingerprint, nobody is ticked, and you choose who to add. All count as not compared. A name that looks like one that you have is stopped, with both keys. At most 100 in a file, and a file with a private key in it is refused",
           "status": "trial",
           "since": "v0.1.27",
-          "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet"
+          "evidence": "`assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`"
         },
         {
           "id": "keys-elsewhere",
@@ -378,7 +371,7 @@
           "feature": "A picture of your own public key, to give to people or to an AI. There is none of your private key",
           "status": "trial",
           "since": "v0.1.12",
-          "evidence": "`assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`; no security review yet"
+          "evidence": "`assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`"
         },
         {
           "feature": "Opening here with a private key that sgit made",
@@ -398,14 +391,14 @@
           "feature": "This device: one button on `/keys/` that removes everything of Send from this browser, whatever its name, after it said what will be gone and offered a copy. It looks again, says when something is left, and says what it cannot remove",
           "status": "trial",
           "since": "v0.1.33",
-          "evidence": "`assets/app/device.js`, `tests/test_device.mjs`; issue 71; no security review yet. Not tried in Safari and Firefox"
+          "evidence": "`assets/app/device.js`, `tests/test_device.mjs`; issue 71. Not tried in Safari and Firefox"
         },
         {
           "id": "badges",
           "feature": "Badges: six small marks for what you did on `/send/`, `/open/`, `/keys/` and `/contacts/`, on a shelf under Keys, with a quiet line when you earn one. In this browser only: the name of the badge, the day, and a count to five. A switch turns them off, and a button removes them. A page that says it keeps nothing gives none, so opening a secret earns none",
           "status": "trial",
           "since": "v0.1.24",
-          "evidence": "`assets/app/badges.js`, `assets/app/badge-keep.js`, `assets/app/badge-shelf.js`, `tests/test_badges.mjs`, which reads the whole storage; no security review yet"
+          "evidence": "`assets/app/badges.js`, `assets/app/badge-keep.js`, `assets/app/badge-shelf.js`, `tests/test_badges.mjs`, which reads the whole storage"
         },
         {
           "feature": "A badge for sending to a test agent and opening its answer",
@@ -505,7 +498,7 @@
           "feature": "Two small programs that open a message and lock an answer, in Python and for Node, with no network. They print a message as text from a stranger, show hidden characters as codes, stop after 4,000 characters, and read only files in the folder where they run",
           "status": "trial",
           "since": "v0.1.12",
-          "evidence": "`website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs`; no security review yet"
+          "evidence": "`website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs`"
         },
         {
           "feature": "Test agents that sign what they send",

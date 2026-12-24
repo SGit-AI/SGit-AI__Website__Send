@@ -2,11 +2,11 @@
 
 > Open a picture with a secret in it, or send one. It is opened and sealed in your browser, and the address of the page carries nothing.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-`Beta: no outside security review yet.` It is free, with no account and no access key.
+It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 

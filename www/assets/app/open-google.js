@@ -17,7 +17,7 @@ export async function openGoogle({ send, el, link: { fileId, key }, current, unl
     el.box.replaceChildren(h('h2', {}, 'A locked file, in the sender\'s own Google Drive'),
         h('p', {}, 'Your browser fetches it from Google and unlocks it here. You need no account. We are not in between: Google sees a visit from your internet address, and not the name of the file or the key.'),
         key ? '' : h('label', { for: 'key' }, 'The key, which travelled separately'), key ? '' : field, place, getRow,
-        h('p', { class: 'muted' }, 'Beta: no outside security review yet. Open a file only when you know who sent it.'), done)
+        h('p', { class: 'muted' }, 'Open a file only when you know who sent it.'), done)
 
     let keyString = null
     async function fetchIt() {

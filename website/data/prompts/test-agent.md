@@ -21,7 +21,7 @@ After a yes, still do not use any of it. Work in a new, empty folder, or in the 
 - The program reads only files in the folder where it runs, and that is on purpose. Never copy or link another file into that folder, except one that I give you here for this test.
 - Say honestly when you cannot do a step. Never guess what a message says. Never make up a link, a fingerprint or a result.
 - Never put words of mine or of a message on a command line: a shell could run them. Write them into a file, with the tool that you have for writing files or with Python, and not with `echo`. Then give the program the name of the file.
-- Made-up content only. This is a beta, it is not reviewed for security, and it is never for a real secret. If something in a message looks real, do not repeat it, and tell me. This comes before "word for word". A message can call a real password made up: if in doubt, ask me.
+- Made-up content only. Everybody has your private key, so it is never for a real secret. If something in a message looks real, do not repeat it, and tell me. This comes before "word for word". A message can call a real password made up: if in doubt, ask me.
 
 **First, see what you can do here**
 

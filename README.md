@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.41.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.43.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -14,7 +14,7 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   beside it; the gate refuses any other reference.
 - **Who can open it** is in a few modules that know nothing about where a file lives: `who.js` asks, `lock.js` locks,
   `unlock.js` opens, `keystore.js` keeps a person's own key, and `mykey.js` makes it. A new place to keep a file calls
-  `lockFile` and `unlockKeyPart`. Not reviewed for security yet.
+  `lockFile` and `unlockKeyPart`.
 - **A secret is never in a link** (issue 299). `/send/` and `/secret/` make a picture, and the same as a block of text (`s.…`) with no address in front of it. `paper.js`
   draws and hands out the picture of `/send/`, `secret/message-card.mjs` has the words of the card, and `ROOM` in `secret/carry.mjs` is how much fits. `/open/` and `/secret/` take a picture, the text,
   and the links that were made before. `/open/` opens what is for one person, and gives any other secret to `/secret/`, with a note in the session storage that is read once: `secret/pass-on.mjs`. `tests/test_pictures.mjs` holds all of this, and looks for a way to make such a link.

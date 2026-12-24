@@ -15,7 +15,7 @@
    "who": "You run IT for other companies",
    "title": "Offer it to your customers, with your name on it",
    "lead": "Files that are locked before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
-   "note": "This is a beta. It is not for confidential files until our own security review is done.",
+   "note": "You decide what you send. What has been reviewed is on our page about Security.",
    "instead": {
     "group": "own-version",
     "question": "Only for your own company?",
@@ -60,8 +60,7 @@
     "brand-settings",
     "drop-folder",
     "brand-examples",
-    "kept-up-to-date",
-    "real-secrets"
+    "kept-up-to-date"
    ],
    "questions": [
     [
@@ -78,7 +77,7 @@
     ],
     [
      "Can our customers send confidential files with it today?",
-     "Not yet. It is a beta, and nobody outside the project has reviewed it. We say so on every page until that changes."
+     "You and they decide. Each file is locked in the browser before it leaves, and we never get the key. What has been reviewed is on our page about Security."
     ]
    ],
    "end": {
@@ -136,9 +135,7 @@
     "open-free",
     "secret-art"
    ],
-   "coming": [
-    "real-secrets"
-   ],
+   "coming": [],
    "questions": [
     [
      "Does my client need an account?",
@@ -158,7 +155,7 @@
     ],
     [
      "Can I use it for a real password today?",
-     "You decide. It is a beta, and our page about Security says what has been reviewed, and what has not. Ask your client to change the password after the first login: then the old one is worth nothing."
+     "You decide. Our page about Security says what has been reviewed. Ask your client to change the password after the first login: then the old one is worth nothing."
     ]
    ],
    "end": {
@@ -212,9 +209,7 @@
     "open-free",
     "agent-secrets"
    ],
-   "coming": [
-    "real-secrets"
-   ],
+   "coming": [],
    "questions": [
     [
      "Does the agent need a key from us?",
@@ -239,7 +234,7 @@
    "who": "You write reports that nobody else may read",
    "title": "How do you send a pen test report?",
    "lead": "We are building a way to do it where the server never holds the key. Look at our code first, and tell us what is wrong with it.",
-   "note": "Not for real reports yet. Our own security review is not done.",
+   "note": "You decide what you send. What has been reviewed is on our page about Security.",
    "button": {
     "text": "Check our code",
     "to": "https://github.com/SGit-AI/SGit-AI__Website__Send"
@@ -275,13 +270,11 @@
     "send-file",
     "end-and-stop"
    ],
-   "coming": [
-    "real-secrets"
-   ],
+   "coming": [],
    "questions": [
     [
      "Can we send a real report with it?",
-     "No, not yet. First our own review, and then we say who did it and what they found."
+     "You decide. Our page about Security says who reviewed it and what they found."
     ],
     [
      "Where do we report a weakness?",
@@ -302,7 +295,7 @@
    "who": "Your clients should see your name, and not ours",
    "title": "One version for your company, with your name on it",
    "lead": "Your name, your colours, your address. We make it for you, so tell us what you need.",
-   "note": "Each version is made by hand today. This is a beta, and not for confidential files yet.",
+   "note": "Each version is made by hand today.",
    "instead": {
     "group": "msps",
     "question": "Do you run it for several customers?",
@@ -343,8 +336,7 @@
    "coming": [
     "brand-settings",
     "brand-examples",
-    "kept-up-to-date",
-    "real-secrets"
+    "kept-up-to-date"
    ],
    "questions": [
     [
@@ -408,8 +400,7 @@
     "public-list"
    ],
    "coming": [
-    "drop-folder",
-    "real-secrets"
+    "drop-folder"
    ],
    "questions": [
     [
@@ -418,7 +409,7 @@
     ],
     [
      "Can I use the file page for this now?",
-     "Not for real papers. The site says not to send confidential things, and that includes your clients' papers."
+     "You decide what you send. What has been reviewed is on our page about Security."
     ]
    ],
    "end": {
@@ -500,13 +491,6 @@
    "text": "After 1, 7 or 30 days our page refuses to open it. This is a help and not a lock, so change the password too.",
    "see": "https://send.sgit.ai/secret/",
    "entry": "secret"
-  },
-  "real-secrets": {
-   "title": "Real and confidential things",
-   "text": "Our own security review comes first. Until then, use made-up secrets and nothing confidential.",
-   "see": null,
-   "entry": "real-secrets",
-   "issue": 173
   },
   "brand-settings": {
    "title": "Your brand in one file",

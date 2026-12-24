@@ -161,7 +161,6 @@ describe('what the site says', () => {
             ['about/reality/index.md', /access key: with one key[^|]*\| trial/, /access key: with one key[^|]*\| coming/], ['llms.txt', /One small file at a time is free too/, /To send a file you need an access key/], ['llms-full.txt', /Sending one small file is free/, /Sending a file needs an access key/], ['use-cases/index.html', /Free, for one day/, /To send a file through our server you need/]]) {
             const [a, b] = [await file('on', f), await file('off', f)]; assert.match(a, on, f); assert.doesNotMatch(a, off, f); assert.match(b, off, f); assert.doesNotMatch(b, on, f)
         }
-        for (const s of ['on', 'off']) assert.equal((await file(s, 'send/index.html')).split('<p class="beta">Beta: no outside security review yet.</p>').length, 2)
     })
     test('data that is not right stops the build', () => { for (const bad of [{ key: '' }, { key: 'two words' }, { largest_mb: 5 }, { largest_mb: 0 }, { days: 2 }, { days: '1' }]) assert.throws(() => built('bad', bad), /free\.json/, JSON.stringify(bad)) })
 })

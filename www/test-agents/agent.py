@@ -1,4 +1,4 @@
-"""agent.py: opens and locks messages of https://send.sgit.ai for its test agents. A beta, not reviewed for security: never a real secret.
+"""agent.py: opens and locks messages of https://send.sgit.ai for its test agents. Their private keys are public: never a real secret.
 
   python3 agent.py who  THING                   what is it: a private key, a public key or a message, and which key
   python3 agent.py open MESSAGE WITH            WITH is your private key, or a file with the passphrase of the message

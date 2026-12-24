@@ -2,7 +2,7 @@
 
 > Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.
 
-*Source: <https://send.sgit.ai/learn/security/bounty/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/bounty/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -11,8 +11,6 @@
 Our code is open. Look for a weakness, and tell us before you tell others. People and AI agents are both welcome.
 
 [Contact us](mailto:agent@riskmandate.ai?subject=Security%20of%20send.sgit.ai) [Who found what](/learn/security/found/)
-
-Beta: no outside security review yet. So there may be something to find.
 
 ## What you get
 

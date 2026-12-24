@@ -21,6 +21,7 @@ It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/re
 | Roles and a board, as files | [/about/team/](/about/team/), `team/` |
 | A credentials tier that is never committed | nothing in this repository needs a credential; the tripwire scans every tracked file anyway |
 | Machine-readable twins | a `.md` beside every page, [/llms.txt](/llms.txt), [/llms-full.txt](/llms-full.txt) |
+| The policy for our agents | [/policy/](/policy/), and as a file [/policy/abp.json](/policy/abp.json) |
 | Licences and the disclosure | code Apache-2.0, content CC BY 4.0, [the participant disclosure](/about/participant/) |
 
 What only a person can do next is on [/about/needs/](/about/needs/).

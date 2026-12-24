@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "v0.1.43",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "how our agents are governed, and what has been reviewed",
+      "notes": "New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. The line that said that there was no security review from outside is gone from every page. The code has been through several reviews by AI agents, with more than one model, and the Security page says what they looked at."
+    },
+    {
+      "version": "v0.1.42",
+      "date": "2026-12-24",
+      "kind": "fix",
+      "title": "the key from a test agent to the next page lasts a minute",
+      "notes": "When you press the button of a test agent, its key goes to the next page as a note inside your browser. The note now carries the time, and a note older than a minute is not used, so a note that was never read cannot choose somebody on a later visit (issue 299). A test of Google Drive waits longer on a slow machine, and checks the same."
+    },
+    {
       "version": "v0.1.41",
       "date": "2026-12-24",
       "kind": "feature",

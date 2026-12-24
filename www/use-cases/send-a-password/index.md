@@ -2,7 +2,7 @@
 
 > Share a password without leaving it in a chat. Put it in a picture, send the picture, and say the words that open it. Your browser locks it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ Put it in a picture. Send the picture in any chat, and say the words that open i
 
 Free. No account, for you or for them.
 
-`Beta: no outside security review yet.` The page needs a browser with JavaScript.
+The page needs a browser with JavaScript.
 
 1. Type the password under `The password`, at most 240 bytes. A plain letter takes 1 byte.
 2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.

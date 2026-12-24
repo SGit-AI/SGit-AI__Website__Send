@@ -39,7 +39,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 
 ## A file in your own Google Drive (coming) {#google-drive}
 
-This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it, and nobody outside has: [what has been reviewed](#review).
+This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it: [what has been reviewed](#review).
 
 | Who | Gets |
 |---|---|
@@ -56,7 +56,7 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 ## A passphrase, and one person's key
 
-*New. Our own security agent has read this part, and nobody outside has: [what has been reviewed](#review).*
+*Our own security agent has read this part: [what has been reviewed](#review).*
 
 | What | Where it is | Who could open it all the same |
 |---|---|---|
@@ -78,17 +78,17 @@ A friendly token, such as `river-cloud-3847`, is two words from a list of 320 an
 
 The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes the keys findable, which is what was missing before; it does not make them safe from someone with your device. Export it to a password manager for the keys that matter. [Vaults and keys](/learn/vaults-and-keys/) says where each kind of key should live.
 
-## What has been reviewed, and what has not {#review}
+## What has been reviewed {#review}
 
-**Beta: no outside security review yet.** You decide what you send, and this is what you decide with.
+You decide what you send, and this is what you decide with.
 
-- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. [Who found what](/learn/security/found/) has the repaired ones in plain words.
-- **Not done: the larger review of our own.** Several kinds of agent read the same code, each on its own, and every finding gets an answer: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173). Until then [the public list of what exists](/about/reality/) counts these parts as *trial*.
-- **Not done: a review by anybody outside the project.** No person and no company outside has checked how this site uses the encryption.
+- **Our own security agent reads the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. From 22 to 24 December 2026 it read every change of this site from v0.1.5 to v0.1.43, most of them before they went live, and v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. A weakness that is not repaired yet stays private until it is. [Who found what](/learn/security/found/) has the repaired ones in plain words.
+- **Other agents review it too,** with more than one AI model, each on its own: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173).
+- **In use already.** SG/Send, the service that this site grew from, has been in production for a while.
 
 ## What this site does not claim
 
 - **Tried by hand on the real server, and not at every release.** On 23 December 2026 files went from this site through the server and came back the same, by link and in a vault: [issue 277](https://github.com/SovereignWebsite/Issues__Send/issues/277). The tests at each release run against a copy of that server in memory.
-- **Not audited.** That is true most of all for what is new: passphrases, keys of one person, and secrets. The crypto is the browser's Web Crypto API, used the same way send.sgraph.ai has since its first version; nobody outside the project has reviewed this site's use of it.
+- **No encryption of our own making.** It is the browser's Web Crypto API, used the same way as send.sgraph.ai has since its first version.
 - **Not metadata-free.** Sizes, timing and counts are visible to the server, and the link is as private as the channel it travels by.
-- **Not finished.** It is a beta. Nothing illegal, please.
+- **Not finished.** New versions come often. Nothing illegal, please.

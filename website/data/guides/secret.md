@@ -1,4 +1,4 @@
-`Beta: no outside security review yet.` It is free, with no account and no access key.
+It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 

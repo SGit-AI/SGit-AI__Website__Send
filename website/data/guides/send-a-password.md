@@ -1,4 +1,4 @@
-`Beta: no outside security review yet.` The page needs a browser with JavaScript.
+The page needs a browser with JavaScript.
 
 1. Type the password under `The password`, at most 240 bytes. A plain letter takes 1 byte.
 2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.

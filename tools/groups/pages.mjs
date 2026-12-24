@@ -55,7 +55,7 @@ const EXTRA = {
     ['The code on the page is pinned', 'The pages load one release of our code. Every file in it is listed with its hash.', 'The release', 'https://api.send.sgit.ai/'],
     ['We list what does not exist', 'Working, on trial, planned or missing: one public page, made from data.', 'The list', 'https://send.sgit.ai/about/reality/'],
   ].map(([a, b, c, u]) => `<li><b>${a}</b><p>${b}</p><a class="link" href="${u}">${c}</a></li>`).join('')}</ul>
-<div class="limits"><h3>What we do not claim</h3><ul><li><b>Not reviewed.</b> Nobody outside the project has looked at how we use the encryption.</li><li><b>Not hidden from the server:</b> the size, the time, and how often a file was fetched.</li><li><b>Not stronger than your chat.</b> A link with the key in it is as private as the place where you put it.</li><li><b>Not finished.</b> It is a beta.</li></ul></div>`),
+<div class="limits"><h3>What we do not claim</h3><ul><li><b>Not hidden from the server:</b> the size, the time, and how often a file was fetched.</li><li><b>Not stronger than your chat.</b> A link with the key in it is as private as the place where you put it.</li><li><b>Not finished.</b> New versions come often.</li></ul></div>`),
   agents: () => section('send-code', 'Three rules for an agent that sends', 'They come from the page that we wrote for agents.', `<ol class="claims">${[
     ['The access key is for sending', 'It comes from a secret store, and goes in a header. Never in a link, a log or a chat.'],
     ['The link opens the file', 'The key to the file is in the link. Treat the whole link as a secret, and do not keep it in a log.'],

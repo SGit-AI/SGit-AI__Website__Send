@@ -2,7 +2,7 @@
 
 > You need a password from somebody, or your AI agent needs an API key? They type it on our page, their browser locks it, and only the one who asked can open it. Free.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,8 +13,6 @@ You send them an open lock. Only you can open the answer.
 Free. No account, for you or for them.
 
 ## Your open lock to ask with
-
-Beta: no outside security review yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
