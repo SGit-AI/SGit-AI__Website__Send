@@ -103,7 +103,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('#send-form .tabs-row'), /^Send a file\s*Share a secret$/);      // the two tabs (#385) assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('#send-form .tabs-row'), /^Send a file\s*Share a secret$/);assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)      // the two tabs (#385)
         await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {

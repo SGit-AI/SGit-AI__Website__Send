@@ -110,7 +110,7 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         const v = await visitor(), { page } = v, f = await card(v)
         for (const name of ['open', 'settings']) for (const how of ['drop', 'paste']) { await PAGES[name].open(page); await give(page, how, f); await says(page, PAGES[name].box, /This is an access key for sending files/) }
         await PAGES.send.open(page); await give(page, 'paste', f); await says(page, '#access', /This is an access key/); await PAGES.send.open(page); await give(page, 'drop', f, '#drop'); await says(page, '#access', /This is an access key/); assert.ok(await page.isHidden('#picked'))
-        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, locked in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');      // the box "Did somebody send you something?" has ids of its own on the home page (#385) await page.waitForURL('**/settings/')
+        await go(page, '/'); await page.waitForSelector('#choose:not([hidden])'); await page.setInputFiles('#got-file', f); await says(page, '#got-picture', /access key for sending files, locked in a picture[\s\S]*did not keep it/); await page.click('#got-picture button');await page.waitForURL('**/settings/')      // the box "Did somebody send you something?" has ids of its own on the home page (#385)
         await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#key-picture', f); await says(page, '#add-says', /access key for sending files, and not the key of a person/); assert.deepEqual(await tokens(page), [])
     })
 })
