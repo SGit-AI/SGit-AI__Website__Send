@@ -71,12 +71,14 @@ export function sizeFor(n, draw = 2, card = true) {
     refuse('too-big', SAY.tooBig)
 }
 /** Lets the page breathe: at most about 30 ms of work at a time, so that 20 MB do not freeze a phone, with no worker. */
-function breather() { let last = performance.now(); return async () => { if (performance.now() - last > 30) { await new Promise(ok => setTimeout(ok, 0)); last = performance.now() } } }
+function breather(signal) { let last = performance.now(); return async () => { if (performance.now() - last > 30) { await new Promise(ok => setTimeout(ok, 0)); last = performance.now() } signal?.throwIfAborted() } }
+/** progress(fraction, from, to): a part of the whole work, for a bar. */
+const part = (progress, from, to) => f => progress?.(from + (to - from) * f)
 
 /** The dots of a picture: rgb of width × height, the card in its first rows, the drawing in the top `draw` bits below it.
  *  card: { width, height, rgb } or null; with no width, sizeFor() chooses it, and the card must be made for that width.
  *  art(width, rows) gives paint(y, out): rgb of row y of the part below the card, or no art for plain grey. */
-export async function makePixels({ keyPart = '', payload, width = null, draw = 2, card = null, art = null, minRows = 0 }) {      // minRows: a drawing at least this tall
+export async function makePixels({ keyPart = '', payload, width = null, draw = 2, card = null, art = null, minRows = 0, signal = null, progress = null }) {      // minRows: a drawing at least this tall. signal: Cancel, at any slice. progress(0 to 1)
     if (![0, 1, 2].includes(draw)) throw new TypeError('draw is 0, 1 or 2')
     if (payload.length > LIMITS.file + 65536) refuse('too-big', SAY.tooBig)
     const key = new TextEncoder().encode(keyPart); if (key.length > LIMITS.keyPart) throw new TypeError('key part too long')
@@ -86,7 +88,7 @@ export async function makePixels({ keyPart = '', payload, width = null, draw = 2
     if (card && (card.width !== width || (size && card.height !== size.top))) throw new TypeError('the card is made for the size of the picture: pictureCard({ width: sizeFor(...).width })')
     const top = card ? card.height : 0, rows = Math.max(1, minRows, size ? size.rows : 0, Math.ceil(body.length * 8 / (width * 3 * (8 - draw)))), height = top + rows + 1
     if (width > LIMITS.width || height > LIMITS.height || width * height > LIMITS.pixels) refuse('too-big', SAY.tooBig)
-    const rgb = new Uint8Array(width * height * 3), breathe = breather(), line = width * 3
+    const rgb = new Uint8Array(width * height * 3), breathe = breather(signal), line = width * 3, drew = part(progress, 0, 0.6), packed = part(progress, 0.6, 0.7)
     if (card) rgb.set(card.rgb, 0)
     const paint = art ? art(width, rows + 1) : null, row = new Uint8Array(line), step = 1 << (8 - draw), most = (1 << draw) - 1, low = step - 1
     for (let Y = 0; Y <= rows; Y++) {
@@ -100,33 +102,33 @@ export async function makePixels({ keyPart = '', payload, width = null, draw = 2
             const noise = crypto.getRandomValues(row)      // random bits under the drawing: where the file ends cannot be seen, nor how large it is
             for (let p = 0; p < line; p++) rgb[o + p] |= noise[p] & low
         }
-        await breathe()
+        if (Y % 64 === 0) drew(Y / rows); await breathe()
     }
     const unit = 21 * 16384, bits = 8 - draw      // 21 bytes are a whole number of channels for 6, 7 and 8 bits
-    for (let at = 0; at < body.length; at += unit) { pack(rgb, top * line + at * 8 / bits, body.subarray(at, at + unit), bits); await breathe() }
+    for (let at = 0; at < body.length; at += unit) { pack(rgb, top * line + at * 8 / bits, body.subarray(at, at + unit), bits); packed(at / body.length); await breathe() }
     const h = header({ draw, top, width, keyLength: key.length, length: payload.length, digest: await sha256(body) })
     pack(rgb, (height - 1) * line, h, HEAD_BITS)
     return { width, height, rgb }
 }
 
 /** The dots as a PNG file: colour type 2 (RGB, no alpha: a quarter smaller), each row with filter 0, deflated by the browser. */
-export async function toPng({ width, height, rgb }) {
-    const line = width * 3, per = Math.max(1, Math.floor(131072 / (line + 1))), parts = []
-    async function* rows() { for (let y = 0; y < height; y += per) { const k = Math.min(per, height - y), piece = new Uint8Array(k * (line + 1)); for (let i = 0; i < k; i++) piece.set(rgb.subarray((y + i) * line, (y + i + 1) * line), i * (line + 1) + 1); yield piece } }
-    await sliced(new CompressionStream('deflate'), rows(), z => parts.push(z))      // in pieces of 128 KB, so that the page can breathe between them
+export async function toPng({ width, height, rgb }, { signal = null, progress = null } = {}) {
+    const line = width * 3, done = part(progress, 0.7, 1), per = Math.max(1, Math.floor(131072 / (line + 1))), parts = []
+    async function* rows() { for (let y = 0; y < height; y += per) { const k = Math.min(per, height - y), piece = new Uint8Array(k * (line + 1)); for (let i = 0; i < k; i++) piece.set(rgb.subarray((y + i) * line, (y + i + 1) * line), i * (line + 1) + 1); yield piece; done(y / height) } }
+    await sliced(new CompressionStream('deflate'), rows(), z => parts.push(z), signal)      // in pieces of 128 KB, so that the page can breathe between them
     const ihdr = new Uint8Array(13), iv = new DataView(ihdr.buffer); iv.setUint32(0, width); iv.setUint32(4, height); ihdr.set([8, 2, 0, 0, 0], 8)
     return concat([new Uint8Array(SIG), chunk('IHDR', ihdr), await bigChunk('IDAT', concat(parts)), chunk('IEND', new Uint8Array(0))])
 }
 /** Sends pieces through a CompressionStream or DecompressionStream one at a time, with a breath between them, and hands each piece
  *  that comes out to take(). If take() throws (too much came out), the stream is stopped and that error comes back. */
-async function sliced(stream, pieces, take) {
-    const writer = stream.writable.getWriter(), reader = stream.readable.getReader(), breathe = breather(); let failed = null
+async function sliced(stream, pieces, take, signal = null) {
+    const writer = stream.writable.getWriter(), reader = stream.readable.getReader(), breathe = breather(signal); let failed = null
     const reading = (async () => { for (;;) { const { done, value } = await reader.read(); if (done) return; take(value) } })()
         .catch(e => { failed ??= e; reader.cancel().catch(() => {}); writer.abort(e).catch(() => {}) })
-    try { for await (const piece of pieces) { if (failed) break; await writer.write(piece); await breathe() } if (!failed) await writer.close() } catch (e) { failed ??= e }
+    try { for await (const piece of pieces) { if (failed) break; await writer.write(piece); await breathe() } if (!failed) await writer.close() } catch (e) { failed ??= e; writer.abort(e).catch(() => {}) }
     await reading; if (failed) throw failed
 }
-export const makePicture = async options => toPng(await makePixels(options))
+export const makePicture = async options => toPng(await makePixels(options), options)
 
 /** Opens the file in a picture with the encryption that exists: the key part is the key itself (whoever has the picture can open
  *  it: the picture is the key), or a sealed key that `how` opens (a passphrase or a person's key, as send.secret.openKey takes). */

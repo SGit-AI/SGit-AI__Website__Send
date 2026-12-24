@@ -114,6 +114,13 @@ async function picture(files) {
     if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and encrypted text.')
     status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
+    const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas
+    if (way && !want && await way.mayBe(files[0])) {
+        let got = null
+        try { got = await way.read(files[0]) } catch (e) { return mine === round && tell(e.message) }
+        if (mine !== round) return
+        if (got) { status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => tally('share.opened', 'file'), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
+    }
     let found
     try { found = await inPicture(files[0]) } catch (e) { if (mine === round && !want) showGiven(); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return

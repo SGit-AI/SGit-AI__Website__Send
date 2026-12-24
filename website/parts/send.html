@@ -29,8 +29,10 @@
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
     <div id="several" class="several hidden"></div>
     <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
-      <label><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, no access key</small></span></label>
-      <label><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, no server, up to 20 MB</small></span></label>
+      <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
+      <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <p id="have-key" class="have-key-line"><a href="/settings/">I have an access key</a></p>
     </fieldset>
     <div id="google-options" class="card hidden">
         <div id="google-me" class="g-me hidden"><canvas id="google-photo" width="96" height="96" aria-hidden="true"></canvas><span><b id="google-name"></b> <small id="google-mail"></small></span></div>
@@ -84,6 +86,7 @@
         <legend>Where the encrypted file is kept</legend>
         <div class="choice">
           <label><input type="radio" name="where" value="transfer" checked> On the Send server, until it ends</label>
+          <input type="radio" name="where" value="picture" hidden>
           <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
           <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
         </div>

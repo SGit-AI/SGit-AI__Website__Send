@@ -11,6 +11,8 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { WWW, WAIT, start, end, visitor, says, picture, saved, look, go, toSend, send, api, origin, asSecret, asFile, takePicture, intoVault } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+/** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
+const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.click('#more summary'); await page.check('input[name=where][value=transfer]') }
 
 const BYTES = new TextEncoder().encode('a made-up plan'), PHRASE = 'maple otter lemon ridge cobalt wind', small = { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from(BYTES) }
 const FREE = !!JSON.parse(await readFile(path.join(WWW, '../website/data/free.json'), 'utf8')).key      // the words differ while the site has a free access key, see test_free.mjs
@@ -99,8 +101,8 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     })
     test('an access key that is missing or wrong, and a file that is too large', async () => {
         const v = await visitor(), { page } = v, wrong = 'The access key is missing or wrong. Put the right one in Settings. EAUTH', off = async words => { assert.ok(await page.isDisabled('#go')); await told(page, '#goes', words, 'access-key', false); assert.equal(await page.getAttribute('#goes a', 'href'), '/settings/'); assert.equal(await page.getAttribute('#go', 'aria-describedby'), 'goes') }
-        await toSend(page); await told(page, '#token-notice', FREE ? 'For a vault, or on another server, you need an access key of your own' : 'To send a file you need an access key', 'access-key', false) ; await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await page.check('input[name=via][value=transfer]'); await off('To send a file you need an access key.')      // one sentence (#385)
-        await asSecret(page); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. The chat or e-mail service that carries the picture keeps it encrypted/) ; await asFile(page); await page.setInputFiles('#file', small); await page.check('input[name=via][value=transfer]')      // a secret has six words unless chosen otherwise; Start again clears the file (#385)
+        await toSend(page); await told(page, '#token-notice', FREE ? 'For a vault, or on another server, you need an access key of your own' : 'To send a file you need an access key', 'access-key', false) ; await off('To send a file you need an access key.'); await page.setInputFiles('#file', small); await viaSend(page); await off('To send a file you need an access key.')      // one sentence (#385)
+        await asSecret(page); assert.ok(await page.isEnabled('#go')); assert.match(await page.innerText('#goes'), /^We get nothing and keep nothing\. The chat or e-mail service that carries the picture keeps it encrypted/) ; await asFile(page); await page.setInputFiles('#file', small); await viaSend(page)      // a secret has six words unless chosen otherwise; Start again clears the file (#385)
         // The key is put in, in another tab: the file is still here, and the button works.
         const other = await v.context.newPage(); await setKey(other, api.token); await other.close(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /plan\.txt/)
         await setKey(page, 'not-the-right-one'); await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); await told(page, '#progress', wrong, 'access-key')

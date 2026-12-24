@@ -35,9 +35,13 @@ Change
 
     How it goes
 
-**In your own Google Drive** free, no access key
+**In a picture** no account, no server, up to 20 MB
+
+**In your own Google Drive** free, up to 100 MB
 
 **Through Send** with an access key
+
+[I have an access key](/settings/)
 
 Sign in with Google Sign out
 

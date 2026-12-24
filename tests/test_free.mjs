@@ -16,6 +16,8 @@ import path from 'node:path'
 import { ROOT, WAIT, start, end, api, browser, says, look, openAndSave, choice, asFile } from './browser.mjs'
 import { TYPES } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
+/** Through Send: its card when there is a key, and else "More choices", where the place is chosen (Issues__Send #280: with no key, Send is no card). */
+const viaSend = async page => { if (await page.isVisible('input[name=via][value=transfer]')) return page.check('input[name=via][value=transfer]'); if (!await page.evaluate(() => document.querySelector('#more').open)) await page.click('#more summary'); await page.check('input[name=where][value=transfer]') }
 
 const SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', HOST = 'https://api.send.sgit.ai', KEY = 'made-up-free-key', MB = 1024 * 1024
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases'), CORS = { 'access-control-allow-origin': '*' }
@@ -79,7 +81,7 @@ describe('with no free key in the data', { concurrency: 2 }, () => {
     test('it is off: no line, no request, and to send a file you need an access key', async () => {
         const v = await visitor({ site: 'off' }), { page } = v; await toSend(page)
         assert.equal(await page.locator('#free-note').count(), 0); assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)')
-        await page.setInputFiles('#file', plan); await page.check('input[name=via][value=transfer]'); assert.match(await page.innerText('#token-notice'),      // with no key Google is chosen; through our server a key is asked for (#385)
+        await page.setInputFiles('#file', plan); await viaSend(page); assert.match(await page.innerText('#token-notice'),      // with no key Google is chosen; through our server a key is asked for (#385)
              /^To send a file you need an access key\.\s+I have a key\s+Share a secret instead/); assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#goes'), /^To send a file you need an access key\. Put it in Settings$/); assert.equal(await page.inputValue('#expires'), '7')
         await page.setInputFiles('#file', [plan, { ...plan, name: 'two.txt' }]); await page.waitForFunction(() => /files\.zip/.test(document.querySelector('#picked').textContent)); assert.ok(await page.isChecked('input[name=where][value=transfer]')); assert.ok(await page.isDisabled('#go'))
         await page.waitForTimeout(300); assert.deepEqual(v.asked, []); assert.deepEqual(v.faults, [])
@@ -148,7 +150,7 @@ describe('with a free key in the data', { concurrency: 3 }, () => {
         await go(page, read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li', { timeout: WAIT }); assert.ok(v.asked.length && v.asked.every(a => !a.key), 'no key went with any of it'); await nowhere(v)
     })
     test('the free key belongs to our own server: another one does not get it', async () => {
-        const v = await visitor({ server: 'https://my-server.example' }), { page } = v; await toSend(page); assert.ok(await page.isHidden('#free-note')); assert.match(await page.innerText('#token-notice'), /on another server, you need an access key of your own/); await page.setInputFiles('#file', plan); await page.check('input[name=via][value=transfer]'); assert.ok(await page.isDisabled('#go')); await page.waitForTimeout(300); assert.deepEqual(v.asked, [])      // through Send: a key of your own (#385)
+        const v = await visitor({ server: 'https://my-server.example' }), { page } = v; await toSend(page); assert.ok(await page.isHidden('#free-note')); assert.match(await page.innerText('#token-notice'), /on another server, you need an access key of your own/); await page.setInputFiles('#file', plan); await viaSend(page); assert.ok(await page.isDisabled('#go')); await page.waitForTimeout(300); assert.deepEqual(v.asked, [])      // through Send: a key of your own (#385)
     })
     test('no connection is still no connection, and a key that is not known yet stops nobody', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await v.context.route(SERVER + '/**', r => r.abort('internetdisconnected')); await page.setInputFiles('#file', plan); await press(page); await says(page, '#progress', /^No connection to the server\. Nothing was sent\. Try again\./); assert.equal(await page.innerText('#free-note'), LINE)

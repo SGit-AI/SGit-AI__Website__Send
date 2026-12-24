@@ -47,6 +47,7 @@ async function take(files) {
     }
     say('Looking at the picture, in this browser…', [])
     await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
+    if (sendInput && await import('./picture-file-look.js').then(m => m.mayBe(files[0]), () => false)) { if (mine === latest) { say('', []); toBox(files) } return }          // a file in a picture opens in the box at the top (Issues__Send #280)
     const found = await look(files[0])
     if (mine !== latest) return
     if (found.kind === 'secret' && await passOn(found.bytes, files[0]) || found.kind === 'file' && await passOn(found.sealed, files[0], 'file')) return

@@ -105,6 +105,18 @@ new digest, but cannot change what is inside without the key: the payload is AES
 - Use anything of the file before `send.openFile` has checked it: nothing before its AES-GCM tag is checked.
 - Lift the 20 MB, or any of the limits above, on the page.
 
+### How the page keeps to it (step 3)
+
+- `assets/app/picture-file-look.js` decides by the first 33 bytes (a PNG of 8 bits, 1000 to 4096 wide, 3:4 to 2:3) before anything
+  is unpacked, then reads with `readPicture`. /open/ still draws the given picture small beside the card, as it does for every
+  picture, but nothing is read from that drawing.
+- The key part goes only to `open-file.js` (unlock.js asks for the words or uses the person's key): no address, no storage.
+- The file is shown and saved by `open-file.js`, as every file on /open/: its name is plain text (`plainName`), and nothing of it is
+  used before `send.openFile` has checked it.
+- A changed or cut picture of ours gets its sentence. A smaller copy or a photo of one cannot be told from any other picture: then
+  the page looks at it as at any other picture, and /open/ says in general words that it found nothing of ours in it.
+- The page refuses a file over 20 MB before it encrypts anything.
+
 ## Sizes (measured)
 
 With 2 bits drawing, the card and pale waves: 1 MB becomes 2.37 MB (random bits fill the rest), 5 MB 5.74 MB, 20 MB
