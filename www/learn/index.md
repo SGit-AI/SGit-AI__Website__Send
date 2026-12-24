@@ -10,6 +10,8 @@
 
 *As a storyboard: [Send a file. Keep the key.](/storyboards/send-a-file/), nine panels, no cryptography required.*
 
+**New here?** [Your first five minutes](/learn/start/) goes step by step.
+
 **Does something not work?** [When something goes wrong](/learn/problems/) has the words that you see, and what to do.
 
 Four parties: **you**, in your browser; **the recipient**, in theirs; **the server**, which stores ciphertext; and **this site**, which serves pages and code and receives nothing. Here is what each holds at every step.
