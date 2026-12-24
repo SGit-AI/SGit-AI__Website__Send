@@ -7,11 +7,11 @@ import { drawLogo } from './drawn/engine.mjs'
 import { CARDS } from './file-picture-art.mjs'
 
 export const CARD_HEIGHT = 560
-/** All that the card says, in the order in which it is read. For whoever has it, it says that the picture is the key. */
+/** All that the card says, in the order in which it is read. Three ways: six words (the default), one person's key, or anyone who has it, for ever. */
 export function pictureWords({ size, opens }) {
     return {
         title: `A file for you, ${size}`,
-        who: opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for the words. The sender has them.' : 'Whoever has this picture can open the file: the picture is the key.',
+        who: opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
         how: 'Open this picture at send.sgit.ai',
         pass: 'Send it as a file, not as a photo.',
     }
@@ -19,7 +19,7 @@ export function pictureWords({ size, opens }) {
 /** The same for somebody who cannot see it. */
 export const pictureAlt = what => { const w = pictureWords(what); return `A file picture from SGit Send. ${w.title}. ${w.who} ${w.how}. ${w.pass} The waves below are the file, encrypted.` }
 
-export function pictureCard({ width = 1500, look = 'paper', size, opens = 'open', canvas = null }) {
+export function pictureCard({ width = 1500, look = 'paper', size, opens = 'passphrase', canvas = null }) {
     const c = canvas ?? (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(width, CARD_HEIGHT) : Object.assign(document.createElement('canvas'), { width, height: CARD_HEIGHT }))
     c.width = width; c.height = CARD_HEIGHT
     const x = c.getContext('2d', { willReadFrequently: true }), K = CARDS[look] ?? CARDS.paper, w = pictureWords({ size, opens }), k = width / 1500, left = 70 * k, room = width - 140 * k

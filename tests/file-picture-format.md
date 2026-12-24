@@ -12,6 +12,10 @@ The picture carries two things, and nothing else:
    - the 43 characters of the file's key, for whoever has it. Then **the picture is the key**: anyone who has the picture can
      open the file, and the page must say so in those words;
    - a sealed key `s.…`, opened by a passphrase or by one person's key.
+
+   The default is a passphrase of six words that the page makes; one person's key is the other choice. "Whoever has it" stays
+   possible, and the card then says: "Anyone who has this picture can open the file, for ever. It cannot be ended or taken back."
+   (security round 46). The card has a sentence for each of the three.
 2. **The payload**: the encrypted file exactly as `send.lockFile` makes it. The file's name and kind are inside it, encrypted.
 
 No new encryption is made here. The picture is a way to carry what a link and a transfer carry today.
@@ -67,7 +71,8 @@ In this order; the first that fails refuses the whole picture, with its sentence
 1. Starts with `FF D8`: **a JPEG** ("This picture was turned into a JPEG on its way…").
 2. No PNG signature: **not a file picture**.
 3. Chunks are read by the module, not by a canvas. A chunk length that runs past the end, or no IEND: **cut**.
-4. From IHDR, before any memory is taken: width at most 4096, height at most 16384, dots at most 40 million: else **too large**.
+4. From IHDR, before any memory is taken: width at most 4096, height at most 16384, dots at most 12 million (20 MB with 2 bits drawing needs about 9.4 million, plus
+   the card; a hostile RGBA picture then takes about 85 MB): else **too large**. Narrower than 32 or lower than 2: **made smaller**.
    Anything but 8-bit RGB or RGBA, not interlaced: **made smaller or changed** (a chat's copy).
 5. IDAT is inflated by the browser's `DecompressionStream`, into a buffer of exactly `height × (1 + width × channels)` bytes;
    more is refused at once (**changed**), less is **cut**. A small picture that unpacks to gigabytes takes no more than its size.
@@ -79,6 +84,18 @@ In this order; the first that fails refuses the whole picture, with its sentence
 
 The digest is not a signature: it tells a damaged picture from a whole one. Whoever changes a picture on purpose can write a
 new digest, but cannot change what is inside without the key: the payload is AES-GCM, and opening it checks its own tag.
+
+## What a page must not do (security round 46)
+
+- Read a file picture through `img` or a canvas: only through `readPicture`, which reads the bytes of the file. A canvas may
+  change colours and does not keep to the limits.
+- Put the key part in an address (no `#`, no query) or in storage (localStorage, sessionStorage, IndexedDB, the keyring).
+- Trust the words on the card: they are drawing, made by whoever made the picture. What the page says comes from what it read
+  and opened, never from the card.
+- Use the name inside the file except as a stranger's text: shown as text, never as a path, an address or markup.
+- Show or hand over the file other than by the rules of /open/ (the same checks, the same way to save it).
+- Use anything of the file before `send.openFile` has checked it: nothing before its AES-GCM tag is checked.
+- Lift the 20 MB, or any of the limits above, on the page.
 
 ## Sizes (measured)
 

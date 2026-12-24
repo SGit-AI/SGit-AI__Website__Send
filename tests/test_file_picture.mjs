@@ -92,6 +92,10 @@ describe('a hostile picture takes no more memory than its limit', () => {
         assert.ok(bomb.length < 300000); await refused(pixelsOf(png(64, 64, bomb)), 'changed')
         assert.ok(process.memoryUsage().arrayBuffers - before < 64 * MB, 'no more than a little over the picture was unpacked')
     })
+    test('more than 12 million dots is refused before anything is unpacked: a hostile RGBA picture stays near 85 MB', async () => {
+        await refused(pixelsOf(png(4000, 3001, new Uint8Array(10))), 'large'); await refused(pixelsOf(png(4096, 16384, new Uint8Array(10))), 'large')
+    })
+    test('narrower than 32 dots or lower than 2 rows is refused up front', async () => { await refused(pixelsOf(png(31, 100, new Uint8Array(10))), 'smaller'); await refused(pixelsOf(png(100, 1, new Uint8Array(10))), 'smaller') })
     test('a length that runs past the end is a cut file', async () => { const p = png(64, 64, new Uint8Array(10)); new DataView(p.buffer, p.byteOffset).setUint32(33, 1e9); await refused(pixelsOf(p), 'cut') })
 })
 

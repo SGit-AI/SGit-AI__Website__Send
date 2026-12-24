@@ -6,7 +6,7 @@
  * and a picture that was changed on its way is refused as a whole, never as half a file. */
 
 export const VERSION = 1, MAGIC = [0x53, 0x47, 0x46, 0x50]          // "SGFP"
-export const LIMITS = { file: 20 * 1024 * 1024, width: 4096, height: 16384, pixels: 40 * 1024 * 1024, keyPart: 4096 }
+export const LIMITS = { file: 20 * 1024 * 1024, width: 4096, height: 16384, pixels: 12000000,       keyPart: 4096 }
 const HEAD = 52, HEAD_BITS = 6                                       // the header always uses the low six bits: at most two draw
 const SIG = [137, 80, 78, 71, 13, 10, 26, 10]
 
@@ -79,6 +79,7 @@ export async function makePixels({ keyPart = '', payload, width = 1500, draw = 2
         const want = ground ? ground[p] : 160, level = Math.max(0, Math.min(most, Math.floor((want - step / 2) / step + z)))
         rgb[o] = level << (8 - draw)
     }
+    if (draw) for (let o = top * width * 3, end = (height - 1) * width * 3, mid = 1 << (7 - draw); o < end; o++) rgb[o] |= mid      // the middle of the low bits past the file: as bright as the file's bits on average, so the drawing does not step where the file ends
     pack(rgb, top * width * 3, body, 8 - draw)
     const h = header({ draw, top, width, keyLength: key.length, length: payload.length, digest: await sha256(body) })
     pack(rgb, (height - 1) * width * 3, h, HEAD_BITS)
@@ -136,7 +137,8 @@ export async function pixelsOf(bytes) {
     if (!ended) refuse('cut', SAY.cut)
     if (!ihdr || ihdr.length !== 13) refuse('not-png', SAY.notPng)
     const iv = new DataView(ihdr.buffer, ihdr.byteOffset, 13), width = iv.getUint32(0), height = iv.getUint32(4), depth = ihdr[8], type = ihdr[9], interlace = ihdr[12]
-    if (width > LIMITS.width || height > LIMITS.height || width * height > LIMITS.pixels) refuse('large', SAY.large)            // before any memory is taken
+    if (width > LIMITS.width || height > LIMITS.height || width * height > LIMITS.pixels) refuse('large', SAY.large)            // before any memory is taken: 12 million dots, about 85 MB for RGBA
+    if (width < 32 || height < 2) refuse('smaller', SAY.smaller)
     if (depth !== 8 || (type !== 2 && type !== 6) || interlace !== 0) refuse('smaller', SAY.smaller)
     const bpp = type === 6 ? 4 : 3, stride = width * bpp, expect = height * (1 + stride)
     const raw = await inflate(idat, expect)
