@@ -61,8 +61,8 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const gave = new Map(), idNow = () => `${way} ${choiceOf(who.how())}`
     function gone(id = idNow(), bare = way === 'one' && who.how()?.opens === 'open') { gave.set(id, bare); draw() }
     function drawGave() {
-        const others = [...gave].filter(([id]) => id !== idNow()), bare = others.some(([, b]) => b)
-        before.textContent = !others.length ? '' : bare ? 'You gave a picture before this one. Whoever has it can still open the file, with nothing else. Is that wrong? Take the file back, below, and send it again.' : 'You gave a picture before this one. It still opens the file, in the way that you chose then.'
+        const others = [...gave].filter(([id]) => id !== idNow() && !(way === 'one' && id === `old ${choiceOf(who.how())}`)), bare = others.some(([, b]) => b)
+        before.textContent = !others.length ? '' : bare ? 'You gave a picture or a link before this one. Whoever has it can still open the file, with nothing else. Is that wrong? Take the file back, below, and send it again.' : 'You gave a picture or a link before this one. It still opens the file, in the way that you chose then.'
         before.className = others.length ? bare ? 'sg-warn' : 'muted' : 'hidden'
     }
 
@@ -96,12 +96,14 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     function drawKept() {
         const { how: now, keyPart } = held, print = now.opens === 'person' && testAgent(now.to.fingerprint) && payload ? now.to.fingerprint : ''
         if (print !== agent) { agent = print; sides.replaceChildren(...print ? [demoFile(send, print, { payload, keyPart })] : []) }
-        if (old) drawOld()
+        if (old) { drawOld(); if (oldLink.open) shownOld() }
     }
 
     // ---------- more choices ----------
     const oldPlace = h('div'), oldLink = h('details', { id: 'old-link' }, h('summary', {}, 'One link with everything in it'), oldPlace)
-    oldLink.addEventListener('toggle', () => { if (!oldLink.open || old || !keyString) return; old = true; if (held.keyPart) { cfg.ring.update(entry.id, { link: linkTo(send, address, held.keyPart) }); drawOld() } })
+    oldLink.addEventListener('toggle', () => { if (!oldLink.open || !keyString) return; if (old) return shownOld(); old = true; if (held.keyPart) { cfg.ring.update(entry.id, { link: linkTo(send, address, held.keyPart) }); drawOld(); shownOld() } })
+    /** The whole link counts as given when it stands there: somebody can scan its code, and nothing tells us (security, round 51). */
+    function shownOld() { const how = who.how(); gone(`old ${choiceOf(how)}`, how?.opens === 'open') }
     function drawOld() {
         const whole = linkTo(send, address, held.keyPart), short = whole.length > 56 ? whole.slice(0, 34) + '…' + whole.slice(-16) : whole
         oldPlace.replaceChildren(h('p', { class: 'muted' }, 'The key stands in the address, after the #. So it stays in the history of every browser that opens it, and in the chat. The picture is the better way.'),

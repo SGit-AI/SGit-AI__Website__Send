@@ -143,6 +143,12 @@ if (part('ways')) {
         await page.check('input[name=who][value=open]'); await card(page); assert.ok(!await page.isVisible('#gave-before')); await way(page, 'two'); assert.match(await told(), /can still open the file, with nothing else/); await way(page, 'one')
         await page.goto(origin + '/404.html'); assert.equal(asked, 2, 'somebody has it: no question'); await v.context.close()
     })
+    test('the link with everything in it counts as given when it stands there: who chooses a passphrase after it is told', { timeout: 200000 }, async () => {
+        const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', photo); await page.click('#go'); await card(page); const before = () => page.isVisible('#gave-before')
+        await page.evaluate(() => { document.querySelector('#more-ways').open = true; document.querySelector('#old-link').open = true }); await page.waitForSelector('#old-link .mono, #old-link svg', { timeout: WAIT }); assert.ok(!await before(), 'it opens as the picture does')
+        await page.evaluate(() => { document.querySelector('#old-link').open = false; document.querySelector('#who-more').open = true }); await page.check('input[name=who][value=passphrase]'); await card(page); assert.match(await page.innerText('#gave-before'), /a picture or a link before this one\. Whoever has it can still open the file, with nothing else/)
+        await page.check('input[name=who][value=open]'); await card(page); assert.ok(!await before()); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('what was chosen before the sending is kept: a passphrase; the next file gets new words; copied and dragged, and another drawing', async () => {
         const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', photo); await choice(page, 'input[name=who][value=passphrase]'); const words = await page.inputValue('#phrase'); await page.click('#go'); await card(page)
         assert.equal(await page.innerText('#result .words'), words); assert.match(await alt(page), /It asks for the words/); assert.match((await ring(page)).value, /\/s\./)
