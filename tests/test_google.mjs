@@ -196,7 +196,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isVisible('#google-sign-in')); assert.ok(!(await kept(v)).includes(g.token)) }
         let p = await popup(v); await p.click('#no'); await out(/You did not agree/)
         g.o.state = 'f'.repeat(32); p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
-        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 40 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])
+        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 200 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])      // up to 10 s: a slow machine took more than 2
         g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
         await page.evaluate(() => { window.open = () => null }); await page.click('#google-sign-in'); await out(/blocked the Google window/)
         assert.ok(!g.log.some(r => r.headers.authorization), 'no token was ever used'); assert.deepEqual(v.faults, [])

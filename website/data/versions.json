@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.42",
+      "date": "2026-12-24",
+      "kind": "fix",
+      "title": "the key from a test agent to the next page lasts a minute",
+      "notes": "When you press the button of a test agent, its key goes to the next page as a note inside your browser. The note now carries the time, and a note older than a minute is not used, so a note that was never read cannot choose somebody on a later visit (issue 299). A test of Google Drive waits longer on a slow machine, and checks the same."
+    },
+    {
       "version": "v0.1.41",
       "date": "2026-12-24",
       "kind": "feature",
