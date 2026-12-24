@@ -88,7 +88,7 @@ if (part('media')) {
     })
     test('a sound in the box of a movie is only heard; what the browser cannot play is a name with Save', async () => {
         const v = await visitor(), { page } = v, only = await record(page, 'audio/webm;codecs=opus', { picture: false })
-        await open(page, only, 'talk.webm'); assert.equal(await page.locator('#open-box audio').count(), 1); assert.equal(await page.locator('#open-box video').count(), 0); assert.match(await page.innerText('#open-box'), /only hear this one here/)
+        await open(page, only, 'talk.webm'); assert.equal(await page.locator('#open-box audio').count(), 1); assert.equal(await page.locator('#open-box video').count(), 0); assert.match(await page.innerText('#open-box'), /only hear this one here[^]*WebM, only the sound, /)
         for (const [bytes, name, kind] of [[latin('\0\0\0\x18ftypisom\0\0\0\0isommp42 and then nothing'), 'broken.mp4', 'MP4 movie'], [latin('\x1a\x45\xdf\xa3\x01\0\0\0\0\0\0\x1f\x42\x82\x84webm\0'), 'broken.webm', 'WebM movie'], [latin('RIFF\x04\0\0\0WAVE'), 'broken.wav', 'WAV sound'], [latin('ID3\x03\0\0\0\0\0\0'), 'broken.mp3', 'MP3 sound'], [latin('OggS\0\x02'), 'broken.ogg', 'OGG sound']]) {
             await open(page, bytes, name); assert.equal(await page.locator('#open-box :is(audio, video)').count(), 0, name); assert.match(await page.innerText('#got'), new RegExp(`${kind}, which your browser cannot play, ${bytes.length} B`)); assert.match(await page.innerText('#open-box'), /only when you know who sent it/); assert.ok(await page.isVisible('#save-file'))
         }

@@ -78,7 +78,7 @@ export async function lookAt(bytes, name, { inside = false } = {}) {
         return { node: null, kind: `${kind}, damaged or too large to show`, type: picture, lies, close() {} }
     }
     if (media) {
-        const { player } = await import('./player.js'), { node, tag, close } = await player(bytes, media, name), kind = `${media.name} ${tag === 'video' ? 'movie' : 'sound'}`
+        const { player } = await import('./player.js'), { node, tag, close } = await player(bytes, media, name), kind = tag !== media.tag ? `${media.name}, only the sound` : `${media.name} ${tag === 'video' ? 'movie' : 'sound'}`
         return { node, kind: node ? kind : `${kind}, which your browser cannot play`, type: media.type, lies: lie(name, 'a movie'), close }
     }
     if (text !== null) return {
