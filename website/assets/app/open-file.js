@@ -8,6 +8,13 @@ import { lookAt, notesOf, plainName } from './file-look.js'
 
 const TITLE = 'Somebody sent you a file', WORDS = 'It is encrypted. It opens in your browser.', WHO = 'Who can open it'        // WHO is for a screen reader, above the two sides of a demo
 
+/** The button Save, and Share where the browser can share files. label: what stands on Save. ids: of the two buttons. say: tells the person how it went. */
+export function saveRow({ bytes, file, type, say, label = 'Save', ids = ['save-file', 'share-file'] }) {
+    const files = () => [new File([bytes], file, { type })], share = async () => { try { await navigator.share({ files: files() }) } catch (e) { if (e.name !== 'AbortError') say('Your browser did not share it. Save it, and share the saved file.', 'error') } }
+    let can = false; try { can = !!navigator.canShare?.({ files: files() }) } catch { /* it cannot */ }
+    return row(button(label, () => { saveAs(bytes, file, type); say(`Saved as ${file}.`) }, '', { id: ids[0] }), can && button('Share', share, 'secondary', { id: ids[1] }))
+}
+
 /** head: writes the title and the sentence of the card. current: is the page still on this link? keyPart: what is after the slash, or nothing. bare: this link needs no key
  *  part (a friendly token). noKey: says that the key is missing. get: fetches and opens it with a key: { bytes, filename, size, last }, where size is what was fetched and last
  *  is true when the link does not open again. gone: does this error mean that the link opens nothing any more? keep: takes a function that puts the file away.
@@ -41,9 +48,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         }
     }
     function show({ bytes, size, last }, name, look) {
-        const file = name || fallback, say = text => status(el.prog, text), files = () => [new File([bytes], file, { type: look.type })]
-        const share = async () => { try { await navigator.share({ files: files() }) } catch (e) { if (e.name !== 'AbortError') status(el.prog, 'Your browser did not share it. Save it, and share the saved file.', 'error') } }
-        let can = false; try { can = !!navigator.canShare?.({ files: files() }) } catch { /* it cannot */ }
+        const file = name || fallback, say = (text, kind) => status(el.prog, text, kind)
         keep(look.close)
         const title = head('Here it is', '')
         const says = notesOf(look), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
@@ -55,7 +60,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
                 : h('p', { id: 'got', class: look.node ? 'file-name' : 'file-name file-name--large' }, h('strong', {}, file), h('span', { class: 'muted' }, `${look.kind}, ${bytesLabel(bytes.length)}`)),
             ...says.after,
             once,
-            !agent && row(button('Save', () => { saveAs(bytes, file, look.type); say(`Saved as ${file}.`) }, '', { id: 'save-file' }), can && button('Share', share, 'secondary', { id: 'share-file' })),
+            !agent && saveRow({ bytes, file, type: look.type, say, label: look.all ? 'Save all' : 'Save' }),
             h('p', { class: 'send-one' }, h('a', { href: '/send/', target: '_blank', rel: 'noopener' }, 'Send one yourself')),          // a new tab: what stands here would be lost
         ].filter(Boolean))
         status(el.prog, `It is open: ${file}, ${look.kind}, ${bytesLabel(bytes.length)}.`, 'ok')
