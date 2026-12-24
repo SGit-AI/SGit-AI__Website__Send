@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/where-the-keys-live/> · send.sgit.ai v0.1.38 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/where-the-keys-live/> · send.sgit.ai v0.1.39 · generated from the same data as the page, so the two cannot drift.*
 
 # Where the keys live
 

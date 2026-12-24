@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.39",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "sharing a secret looks like the rest of the site, and Back goes back",
+      "notes": "The two pages for a secret have the look of the home page: the drawing is large, it changes while you write, and the few choices that most people need are on the first screen. The Back button of the browser goes one step back, with what was there. After a visit to another page it brings back what you had made, for ten minutes, unless you pressed the last button. It is only in the memory of the tab, and a secret that you received is still gone when you leave. A link opens your picture as the other person will see it, in a new tab (issue 373)."
+    },
+    {
       "version": "v0.1.38",
       "date": "2026-12-24",
       "kind": "feature",

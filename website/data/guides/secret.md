@@ -9,7 +9,8 @@ The page needs a browser with JavaScript. It has one switch, `Passphrase`. It is
 1. Open [the page](/secret/share/). [/secret/](/secret/) is the place to open a picture. `Send a secret` at its top goes on to this form.
 2. Type the text under `Your secret`, at most 240 bytes. A plain letter takes 1 byte. A letter like é, or an emoji, takes more. The page counts them. `Use a made-up one` fills it in.
 3. Leave the switch `Passphrase` on, or turn it off.
-4. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
+4. Another drawing or other colours? Press one under the picture. `More choices` has how long our page opens it, a template for a Gmail password, and other kinds of picture.
+5. Press `Make the picture`. Then `Save the picture`, or `Copy the picture`.
 
 Can they not see a picture, or is it for an agent? `The locked text` under it is the same. They paste it on the same page.
 
@@ -24,6 +25,10 @@ Two steps.
 
 Whoever has the picture and the words can read the secret. When you close the tab, the words are gone.
 
+The Back button of the browser goes one step back. If you go to another page in the same tab, Back brings your picture and the words back for ten minutes, if your browser kept the page. After the last button they are gone.
+
+Do you want to see what they will see? Save the picture, and press `Try it: open it as they will`.
+
 ## Passphrase off
 
 One step.
@@ -37,8 +42,10 @@ One step.
 1. Save the picture from the chat, in full size.
 2. Open [the page for that](/secret/), press `Choose a picture`, and choose the saved one.
 3. **Passphrase on:** call the sender for the words, type them under `Passphrase`, and press `Open`. **Passphrase off:** press `Show the secret`.
-4. The text is on the page. `Hide` takes it off the screen.
+4. The text is on the page. `Hide` takes it off the screen. When you leave the page or go back, it is gone from it.
+
+`The code on our pictures only ever leads to send.sgit.ai/open/ or send.sgit.ai/secret/.` If a code leads anywhere else, the picture is not from us: type nothing there.
 
 After the end date our page refuses. This is a help, not a lock.
 
-The text is in the picture only. Nothing that you write is sent to us. `This page counts that it was opened, through a small sealed frame of ours that cannot read it, and nothing that you write. It keeps nothing but one word: its last button, "What to do next", leaves "made" or "opened" in this tab for the next page, which counts it once and deletes it.` A picture that you save stays on your device until you remove it.
+The text is in the picture only. Nothing that you write is sent to us. `This page counts that it was opened, through a small sealed frame of ours that cannot read it, and nothing that you write. It saves nothing but one word: its last button, "What to do next", leaves "made" or "opened" in this tab for the next page, which counts it once and deletes it.` A picture that you save stays on your device until you remove it.

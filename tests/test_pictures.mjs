@@ -225,6 +225,7 @@ describe('/open/ gives what needs no key to /secret/', { concurrency: 2, skip: s
         for (const [way, noun] of [['picture', 'picture'], ['text', 'text'], ['link', 'link']]) {
             if (way === 'link') await go(page, `/open/#${text}`); else { await toOpen(page); if (way === 'picture') await page.setInputFiles('#open-picture', picture(png)); else await give(page, 'paste', text) }
             await page.waitForURL(origin + '/secret/', { timeout: WAIT }); await on(page, 'ask'); assert.match(await page.innerText('#ask-until'), new RegExp(`opens this ${noun} until`)); assert.equal(notes(v), ++made); assert.ok(!(await everything(page)).join().includes(text)); await readStrict(page, words)
+            await page.evaluate(() => { history.back() }); await on(page, 'ask'); assert.ok(!(await everything(page)).join().includes('tulip-ladder'), 'one step back, and the text is gone')
             await page.goBack(); await page.waitForURL('**/open/'); await page.waitForLoadState('networkidle'); assert.equal(await page.innerText('#open-box'), ''); assert.ok(!(await everything(page)).join().includes(text)); await page.goForward(); await page.waitForURL('**/secret/'); await on(page, 'open'); assert.ok(!(await everything(page)).join().includes('tulip-ladder'))
         }
         for (const s of v.sent) assert.ok(!s.includes(text.slice(0, 40))); await quiet(v, 'tulip-ladder', words)

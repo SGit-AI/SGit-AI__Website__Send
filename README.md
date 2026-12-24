@@ -4,7 +4,7 @@ The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
-keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.38.
+keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.39.
 
 - **The home page** is `/`, and `/admin/` holds our own links, from [`website/data/admin.json`](website/data/admin.json). `look: product` in
   a page's front matter gives it their look, `assets/product.css`; `index: no` keeps it out of the site map and of search engines.
@@ -31,6 +31,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
   sides, and `/google/` is where the sign-in window comes back to. It is off until `google-config.js` has the two public values of the registration.
 - **A secret as a picture** is `/secret/`, a trial, with its own modules in `website/assets/secret/`. `strict: yes` in a
   page's front matter gives it a strict security policy at build time. To add a kind of picture, read `kinds/index.mjs`.
+- **The steps of `/secret/` and Back** (issue 373). Each step is an entry in the history of the browser, with `{ step }` in its state and nothing else. What a sender makes is in `mine` in `secret.mjs`, in memory only, and off the page while they are
+  away. It goes with the last button, with a new secret, when the page unloads, and after ten minutes away from the steps of a sender. What somebody received is in `held`, and goes when they leave. The two pages have `look: product` and `.sealed.stage`; a page for one job has `.sealed.job`. `PART=back` tests it.
 - **The drawing is the message** (issue 336). `secret/drawn/engine.mjs` draws and reads every card, `marks.mjs` says where the marks are, and each drawing is one file. To add one: write a file like
   `monarch.mjs`, add a line to `DRAWINGS` in `index.mjs`, run `node tools/drawings.mjs` for the two programs of the agents, and then `tests/test_drawn.mjs`, which takes every drawing in the list.
   A drawing that is in the list never changes its patches, and never goes away: the pictures that people have must open.
