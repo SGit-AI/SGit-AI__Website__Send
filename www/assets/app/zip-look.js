@@ -27,7 +27,7 @@ export async function zipLook(bytes, name, lookAt) {
 
     let turn = 0, shown = null, from = null, small = null, at = -1        // turn: a slow file says nothing any more when another one was asked for. from: the button that opened this one. at: which picture, or -1 when it came from the list
     const says = h('p', { class: 'progress', id: 'zip-says', role: 'status' }), say = (text, bad) => { says.textContent = text; says.className = `progress${bad ? ' error' : ''}` }
-    const title = h('h2', { id: 'zip-name', tabindex: '-1' }), stage = h('div', { id: 'zip-stage' }), back = button('Back', goBack, 'secondary', { id: 'zip-back' })
+    const title = h('h2', { id: 'zip-name', tabindex: '-1' }), stage = h('div', { id: 'zip-stage' }), back = button('Back', leave, 'secondary', { id: 'zip-back' })
     const place = h('span', { id: 'zip-place', role: 'status' }), around = h('span', { class: 'zip-around' }, button('‹', () => step(-1), 'secondary', { id: 'zip-before', 'aria-label': 'Previous picture' }), place, button('›', () => step(1), 'secondary', { id: 'zip-next', 'aria-label': 'Next picture' }))
     const one = h('div', { id: 'zip-one', hidden: true }, h('p', { class: 'row-actions' }, back, around), title, stage)
     const list = h('div', { id: 'zip-files' }, listOf(all, show), zip.more > 0 && h('p', { class: 'muted' }, `And ${zip.more.toLocaleString('en-GB')} more. Save all to see them.`)), grid = h('div', { id: 'zip-pictures', hidden: true })
@@ -54,25 +54,28 @@ export async function zipLook(bytes, name, lookAt) {
         stage.append(...(look ? [look.node?.tagName === 'IMG' ? larger(look.node) : look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
             : [h('p', { class: 'sg-warn', id: 'zip-why' }, `${why[1]} Go back and save all, and open the zip on your device.`)]).filter(Boolean))
         both.hidden = true; one.hidden = false
+        if (first && !history.state?.zip) history.pushState({ zip: true }, '')          // so the Back of a phone comes to the list too, and does not leave the page
         if (first || lost) title.focus({ preventScroll: true })
         if (first) one.scrollIntoView({ block: 'nearest' })
     }
     /** The next picture, or the one before. After the last comes the first. A fast second press counts from the one that was asked for, and not from the one that still stands there. */
     let asked = -1, wanted = 0
     function step(by) { if (at < 0 || pictures.length < 2) return; wanted = ((turn === asked ? wanted : at) + by + pictures.length) % pictures.length; show(pictures[wanted], small.buttons[wanted]); asked = turn }
+    /** The button, and Escape: the same way as the Back of the browser, so no step is left behind. */
+    function leave() { if (one.hidden) return; if (history.state?.zip) history.back(); else goBack() }
     function goBack() { if (one.hidden) return; turn++; put(); say(''); at = -1; one.hidden = true; both.hidden = false; from?.focus() }
     const keys = e => {
         if (one.hidden || !one.isConnected || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target === document.body || one.contains(e.target))) return
-        if (e.key === 'Escape') goBack(); else if (/^Arrow(Left|Right)$/.test(e.key) && at >= 0 && !e.target.closest('audio, video, pre')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1) }
+        if (e.key === 'Escape') leave(); else if (/^Arrow(Left|Right)$/.test(e.key) && at >= 0 && !e.target.closest('audio, video, pre')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1) }
     }
-    document.addEventListener('keydown', keys)
+    document.addEventListener('keydown', keys); addEventListener('popstate', goBack)
     let finger = null                                          // one finger, over a picture that is not made larger with two
     stage.addEventListener('touchstart', e => { const t = e.touches; finger = t.length === 1 && at >= 0 && (visualViewport?.scale ?? 1) < 1.05 && e.target.closest('.file-picture') ? [t[0].clientX, t[0].clientY] : null }, { passive: true })
     stage.addEventListener('touchend', e => { if (!finger || stage.querySelector('.file-larger--wide[aria-pressed=true]')) return;     // a larger one is moved with the finger
         const [x, y] = finger, t = e.changedTouches[0], dx = t.clientX - x; finger = null; if (Math.abs(dx) > SWIPE && Math.abs(dx) > 2 * Math.abs(t.clientY - y)) step(dx > 0 ? -1 : 1) })
 
     await see(pictures.length > 0 && pictures.length * 2 >= count)
-    return { node, kind, all: true, close() { turn++; put(); small?.close(); document.removeEventListener('keydown', keys) } }
+    return { node, kind, all: true, close() { turn++; put(); small?.close(); document.removeEventListener('keydown', keys); removeEventListener('popstate', goBack) } }
 }
 
 /** The files, below the folder that they are in. A folder is folded when there are many files. */

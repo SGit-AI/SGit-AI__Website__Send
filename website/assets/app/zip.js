@@ -41,14 +41,15 @@ export function onlyOnce() {
     }
 }
 
-/** The letters of an old zip, which does not say that its names are UTF-8 (code page 437, from 128 on). */
-const OLD = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜ¢£¥₧ƒáíóúñÑªº¿⌐¬½¼¡«»░▒▓│┤╡╢╖╕╣║╗╝╜╛┐└┴┬├─┼╞╟╚╔╩╦╠═╬╧╨╤╥╙╘╒╓╫╪┘┌█▄▌▐▀αßΓπΣσµτΦΘΩδ∞φε∩≡±≥≤⌠⌡÷≈°∙·√ⁿ²■\u00a0'
+/** The letters of an old zip, which does not say that its names are UTF-8: code page 850, from 128 on. A Windows in western Europe or Brazil writes it. Its letters are also
+ *  where the older 437 has them, and where 437 has lines and boxes, it has more letters: "São João". */
+const OLD = 'ÇüéâäàåçêëèïîìÄÅÉæÆôöòûùÿÖÜø£Ø×ƒáíóúñÑªº¿®¬½¼¡«»░▒▓│┤ÁÂÀ©╣║╗╝¢¥┐└┴┬├─┼ãÃ╚╔╩╦╠═╬¤ðÐÊËÈıÍÎÏ┘┌█▄¦Ì▀ÓßÔÒõÕµþÞÚÛÙýÝ¯´\u00ad±‗¾¶§÷¸°¨·¹³²■\u00a0'
 const letters = (bytes, utf8) => {
     try { return new TextDecoder('utf-8', { fatal: !utf8 }).decode(bytes) } catch { return Array.from(bytes, b => b < 128 ? String.fromCharCode(b) : OLD[b - 128]).join('') }      // many programs write UTF-8 and do not say so
 }
 
 /** Files that no person put in: the previews that the original Send adds to a zip (_gallery.<hash>/ and __gallery__<hash>/), and what a Mac or Windows leaves in a folder. */
-const HELPER = /^(_gallery(\.[0-9a-f]+)?|__gallery__[0-9a-f]*|__MACOSX)\/|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$/i
+const HELPER = /^(_gallery(\.[0-9a-f]+)?|__gallery__[0-9a-f]*|__MACOSX)\/|(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$/i
 
 /** The list of a zip: { files, more, helpers }. files: { path, name, size, stuck } for each, in the order of the zip. stuck: why it cannot be opened, or ''. more: how many are not
  *  in the list, because there are too many. helpers: how many are left out because no person put them in. When there is nothing else, they are the list. bytes: the whole zip, a Uint8Array. */
@@ -104,7 +105,7 @@ async function inflate(packed, size) {
 /** Kinds that are packed already. Packing them again takes time and saves nothing. When the name is wrong the zip is only a little larger. */
 const PACKED = /\.(png|jpe?g|webp|gif|heic|heif|avif|mp4|m4v|mov|webm|mkv|mp3|m4a|aac|og[ga]|flac|zip|gz|bz2|xz|7z|rar|docx|xlsx|pptx|odt|ods|odp|epub|apk|jar)$/i
 /** What a Mac or Windows leaves in a folder. It is not sent: nobody wants it, and it can tell the names of files that are not in the folder any more. */
-const LEFT_BEHIND = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini)$|^__MACOSX\//i
+const LEFT_BEHIND = /(^|\/)(\.DS_Store|Thumbs\.db|desktop\.ini|\._[^/]*)$|^__MACOSX\//i
 
 /** Makes one zip, a Blob, from many files. Nothing is sent. files: [{ path, file }], path with its folders ("Beach/one.jpg"), file a File or a Blob. progress: called with
  *  (bytes done, bytes in all). signal: of an AbortController, to stop. It throws a ZipError: 'many' over MOST_FILES, 'large' for a file over MOST_UNPACKED, 'whole' over

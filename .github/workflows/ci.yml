@@ -115,6 +115,7 @@ jobs:
           - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
           - { file: open, part: open }
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
+          - { file: viewers, part: back }
           - { file: viewers, part: zip }
           - { file: viewers, part: bomb }
           - { file: viewers, part: gallery }

@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* test_viewers.mjs: what /open/ shows of a file that somebody sent, beyond a picture and a text (issue 399): movies, sound, zips and the pictures in them.
- * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, zip, bomb, gallery, writer, looks.
+ * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, looks.
  *   PART=media node --test tests/test_viewers.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -114,6 +114,20 @@ if (part('media')) {
     })
 }
 
+if (part('back')) {
+    test('as people really do it: Back of a phone comes to the list, also with a link that opens once; the shadows of a Mac are no pictures; old names of a Windows', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, two = [{ name: 'Beach/one.gif', data: GIF }, { name: 'Beach/two.gif', data: GIF }, { name: 'Beach/._one.gif', data: 'made-up' }, { name: 'Beach/._two.gif', data: 'made-up' }]
+        await page.goto(origin + '/404.html'); const to = await link(zip(two), 'Beach.zip', { maxDownloads: 1 }); await page.goto(to); await page.click('#get', { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 2, null, { timeout: WAIT }); assert.equal(await page.locator('.zip-tile').count(), 2); assert.match(await page.innerText('#zip-helpers'), /^2 files that a program added/)
+        const large = () => page.waitForSelector('#zip-one:not([hidden]) #zip-stage img', { timeout: WAIT }), small = () => page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT }), tile = n => page.locator('.zip-tile').nth(n)
+        await tile(0).click(); await large(); await page.click('#zip-next'); await says(page, '#zip-place', /2 of 2/); await page.goBack(); await small(); assert.equal(page.url(), to); assert.ok(await tile(1).evaluate(b => b === document.activeElement))
+        await tile(0).click(); await large(); await page.click('#zip-back'); await small(); await tile(1).click(); await large(); await page.keyboard.press('Escape'); await small()
+        await page.goForward(); await small(); await tile(0).click(); await large(); await page.goBack(); await small()             // no step is left behind, and none is there twice
+        await page.goBack(); await page.waitForURL('**/404.html')
+        await open(page, zip([{ name: Buffer.from([0x53, 0xc6, 0x6f, 0x20, 0x4a, 0x6f, 0xc6, 0x6f, 0x2e, 0x74, 0x78, 0x74]), data: 'made-up', flags: 0 }]), 'old.zip'); assert.deepEqual((await listed(page)).map(([n]) => n), ['São João.txt'])
+        assert.deepEqual(v.faults.filter(f => !/404/.test(f)), []); await v.context.close()
+    })
+}
 if (part('zip')) {
     test('a zip is a list with its folders; a press shows one file as if it had come alone, and there is a way back; Save all saves the zip', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, long = 'made-up words\n'.repeat(4000)
