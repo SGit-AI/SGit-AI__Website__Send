@@ -220,3 +220,18 @@ for (const [why, init] of [
     assert.equal(await page.locator('iframe[src^="/count/"]').count(), 0); assert.equal(posted.length, 0)
     await context.close()
 })
+
+test('a frame of /count/ made without the sandbox can send its note, and nothing else to that host (the policy names the box, not the host)', async () => {
+    const { page, posted, context } = await visitor()
+    const refused = []
+    page.on('console', m => { if (/Content Security Policy/.test(m.text())) refused.push(m.text()) })
+    await page.goto(SITE + '/secret/'); await counting(page)
+    await page.evaluate(() => { const f = document.createElement('iframe'); f.id = 'bad'; f.src = '/count/secret.htm'; document.body.append(f) })      // what a script that got into the page could do
+    const bad = await (await page.waitForSelector('#bad')).contentFrame()
+    await bad.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => (n.note || n).type === 'view'), null, { timeout: 10000 })
+    const tried = await bad.evaluate(async () => { try { await fetch('https://dev.send.sgraph.ai/api/transfers/create', { method: 'POST', body: '{}' }); return 'sent' } catch (e) { return 'refused' } })
+    assert.equal(tried, 'refused', 'a transfer cannot be made from the counting frame')
+    assert.ok(!posted.some(p => !p.startsWith('/api/vault/append/write/ug9ljyzp')), `only the box was reached: ${posted}`)
+    assert.ok(posted.length >= 1, 'the note still goes')
+    await context.close()
+})

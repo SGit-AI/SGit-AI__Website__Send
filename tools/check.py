@@ -229,8 +229,8 @@ class Gate:
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
-            only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
-            notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
+            only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
+            notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
@@ -311,12 +311,17 @@ class Gate:
         self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
         self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
 
+    NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
+
     def obs_pin(self):
         """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.4.0, byte for byte. Pages that hold keys or secrets, and
         strict ones, load nothing of it; a counted page with a policy names the note address in it."""
         print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
         want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
+        conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
+        endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
+        if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
         quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
@@ -332,9 +337,9 @@ class Gate:
                 if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
         for f in sorted((WWW / 'count').glob('*.htm')):
             t = f.read_text(encoding='utf-8')
-            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
             if f'content="{want}"' not in t.replace('&#x27;', "'") or t.count('<script') != 2: self.fail(f'count/{f.name}: the frame must reach the note host only, with the counter and its config')
-            if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai' not in text and 'connect-src https:' not in text:
+            if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp' not in text and 'connect-src https:' not in text:
                 self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
 
     def run(self):

@@ -429,7 +429,7 @@ class Site:
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
-             'notes':         'https://dev.send.sgraph.ai'}       # the sealed notes of the counting (Issues__Send #206), on counted pages only
+             'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'}   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
 
     def closed(self, page):
