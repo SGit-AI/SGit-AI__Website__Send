@@ -457,7 +457,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
-- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, nothing is counted.
+- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
 
 ## What is not in the notes
 
