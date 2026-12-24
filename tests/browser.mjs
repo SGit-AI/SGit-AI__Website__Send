@@ -95,3 +95,9 @@ export async function give(page, how, what, at = 'h1') {
 /** /open/ when its code runs, and then the locked text, pasted anywhere on it. */
 export async function openText(page, text) { await toOpen(page); await give(page, 'paste', text) }
 export const toOpen = async page => { await go(page, '/open/'); await page.waitForLoadState('networkidle') }
+
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+export async function choice(page, selector) {
+    if (!(await page.locator('#more').evaluate(d => d.open))) await page.click('#more summary')
+    await page.check(selector)
+}

@@ -219,6 +219,8 @@ Encrypt and send
 
 Encrypted in your browser first. We cannot read it.
 
+To send a file you need an access key. [Request a key by email](/use/pricing/#get-a-key). We make each one by hand. Opening is free, with no account.
+
 **Did somebody send you something?**
 Open the link, or paste it. A picture with a secret in it? Choose it here, or drop it on this page.
 

@@ -15,6 +15,8 @@ import { execSync } from 'node:child_process'
 import { createHash, randomBytes } from 'node:crypto'
 import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+const choice = async (page, selector) => { if (!(await page.locator('#more').evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -113,7 +115,7 @@ const elsewhere = v => v.sent.map(s => new URL(s.split(' ')[1]).origin).filter(o
 const more = page => page.evaluate(() => { document.querySelector('#more').open = true })
 /** /send/ with Google chosen and one file picked. */
 async function ready(v, file) {
-    const { page } = v; await page.goto(origin + '/send/'); await page.waitForSelector('input[value=google]:enabled', { state: 'attached' }); await more(page); await page.check('input[name=where][value=google]')
+    const { page } = v; await page.goto(origin + '/send/'); await page.waitForSelector('input[value=google]:enabled', { state: 'attached' }); await more(page); await choice(page, 'input[name=where][value=google]')
     if (file) { await page.setInputFiles('#file', file); await page.waitForSelector('#go:enabled') }
 }
 async function popup(v, press = '#google-sign-in') { const [p] = await Promise.all([v.page.waitForEvent('popup'), v.page.click(press)]); await p.waitForSelector('#yes'); return p }
@@ -177,7 +179,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
     })
     test('with a passphrase: the words are asked for before anything is fetched, and the bare key is nowhere', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g), { page } = b
-        await ready(a, file); await a.page.check('input[name=who][value=passphrase]'); const words = await a.page.inputValue('#phrase'); await signIn(a); const link = await send(a), part = link.split('/').at(-1); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
+        await ready(a, file); await choice(a.page, 'input[name=who][value=passphrase]'); const words = await a.page.inputValue('#phrase'); await signIn(a); const link = await send(a), part = link.split('/').at(-1); assert.match(link, /#g\.[\w-]+\/s\.[\w-]+$/)
         assert.match(await a.page.innerText('#result'), /tell them the passphrase, another way/); const bare = await api.secret.openKey(part, { passphrase: words }), ring = await a.page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')); assert.match(bare, /^[\w-]{43}$/); assert.match(ring, /quarterly-tulips\.bin \(with a passphrase\) \(in your Google Drive\)/)
         await page.goto(link); await page.waitForSelector('#unlock-phrase'); assert.ok(await page.isHidden('#get')); await page.fill('#unlock-phrase', 'other words'); await page.click('#unlock button'); await says(page, '#unlock-says', /did not open/); assert.deepEqual(elsewhere(b), [], 'nothing was fetched')
         await page.fill('#unlock-phrase', words); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#unlock button')]); assert.equal(d.suggestedFilename(), file.name); assert.ok((await readFile(await d.path())).equals(file.buffer))

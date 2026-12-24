@@ -82,7 +82,7 @@ export function googleWay({ send, cfg, el, showResult }) {
                     h('h2', {}, 'Taken back'),
                     h('p', {}, `The link to ${file.name} does not open any more. ${gone ? 'The locked file was not in your Drive any more.' : binned ? 'The locked file is in the bin of your Google Drive.' : `We could not put the locked file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
                     h('p', { class: 'muted' }, 'Google can take a moment to stop everywhere.'))
-                status(el.prog, ''); el.go.disabled = false; draw()
+                status(el.prog, ''); el.go.disabled = false; document.getElementById('send-form').classList.remove('hidden'); draw()      // the form comes back under it (#385)
             } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
         })
     }

@@ -6,7 +6,7 @@
  * Every key here is made up, or it is the one that the server in memory makes for this run. See browser.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, look, agentFile, send, agents, api, origin } from './browser.mjs'
+import { WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, look, agentFile, send, agents, api, origin, choice } from './browser.mjs'
 import { pack, unpack, toCard, TEMPLATE, cardAlt, cardWords } from '../website/assets/secret/access-card.mjs'
 import { whatIs } from '../website/assets/secret/carry.mjs'
 
@@ -88,7 +88,7 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         await page.click('#go:not([disabled])'); await page.waitForSelector('#result:not(.hidden) .link', { timeout: WAIT }); assert.deepEqual(faults(v), [])
     })
     test('for one person: their key opens it with no words, and a browser without that key says so', async () => {
-        const maker = await visitor(), page = await toMake(maker); await page.check('input[name=who][value=person]'); await page.fill('#their-key', lamp.publicKey); await says(page, '#their-key-says', /This is the key/); await page.fill('#access-key', api.token); await page.fill('#card-name', 'Lamp'); await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); assert.match(await page.getAttribute('#access-picture', 'aria-label'), /Only their own key opens it/)
+        const maker = await visitor(), page = await toMake(maker); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', lamp.publicKey); await says(page, '#their-key-says', /This is the key/); await page.fill('#access-key', api.token); await page.fill('#card-name', 'Lamp'); await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); assert.match(await page.getAttribute('#access-picture', 'aria-label'), /Only their own key opens it/)
         const file = picture((await saved(page, () => page.click('#save-picture'))).body), v = await visitor(); await toOpen(v.page); await v.page.setInputFiles('#open-picture', file); await says(v.page, '#no-key', new RegExp(lamp.fingerprint))
         const own = await visitor(); await toOpen(own.page); await own.page.evaluate(async text => { const { myKeys } = await import('/assets/app/keystore.js'), s = await import('https://api.send.sgit.ai/v0.1.3/send/send-keys.js'), k = await s.importPrivateKey(text); await myKeys.put({ fingerprint: k.fingerprint ?? await s.fingerprint(k.publicKey), privateKey: k.privateKey, publicText: await s.publicKeyText(k.publicKey), created: '2026-12-23', backup: true }) }, lamp.privateKey)
         await own.page.setInputFiles('#open-picture', file); await says(own.page, '#open-box', /Keep this access key in your browser\?/); await own.page.click('#access-no'); await says(own.page, '#open-box', /Nothing was kept/); assert.deepEqual(await tokens(own.page), [])

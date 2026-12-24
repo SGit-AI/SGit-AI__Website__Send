@@ -426,7 +426,8 @@ details.under { display: block; }
 #send-form .tabs-row input { inset: 0; margin: 0; opacity: 0; position: absolute; }
 #send-form .drop { border-color: var(--sg-accent); padding: var(--sg-sp-5) var(--sg-sp-3); }
 #send-form .drop-btn { background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); font-weight: 600; padding: var(--sg-sp-2) var(--sg-sp-5); }
-#send-form[data-empty="yes"] :is(#more, #go-row, #drop-hint, #token-notice) { display: none; }
+#send-form[data-empty="yes"] :is(#go-row, #drop-hint, #token-notice) { display: none; }
+.h-box #send-form[data-empty="yes"] #more { display: none; }      /* on the home page first only the box; /send/ keeps "More choices" in reach */
 #send-form .sealed-line { align-items: center; color: var(--sg-text-muted); display: flex; font-size: var(--sg-fs-small); gap: var(--sg-sp-2); margin: var(--sg-sp-2) 0 0; }
 #send-form .sealed-icon { background: currentColor; border-radius: 2px; flex: none; height: .7em; margin-top: .35em; position: relative; width: .8em; }
 #send-form .sealed-icon::before { border: 2px solid currentColor; border-bottom: 0; border-radius: .4em .4em 0 0; bottom: 100%; content: ""; height: .45em; left: .1em; position: absolute; width: .6em; box-sizing: border-box; }

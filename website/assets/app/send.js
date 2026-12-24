@@ -142,7 +142,8 @@ function draw() {
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     for (const x of $$('[data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
     el.go.textContent = secret ? 'Make the picture' : 'Encrypt and send'
-    $('#send-form').dataset.empty = !secret && !files.length ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
+    const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
+    $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
     el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
