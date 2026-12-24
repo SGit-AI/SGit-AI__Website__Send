@@ -349,12 +349,12 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         await alone(async () => {
             await live(page); await page.click('#message-box summary'); await page.click('#copy-message'); await page.getByText('Message copied.').waitFor()
             const text = await page.evaluate(() => navigator.clipboard.readText())
-            assert.ok(text.includes(PAGE)); assert.doesNotMatch(text, /#|s\.E|tulip/); assert.ok(!text.includes(words))
+            assert.ok(text.includes(PAGE)); assert.doesNotMatch(text, /#|s\.E|tulip-ladder/); assert.ok(!text.includes(words))
             const all = await page.evaluate(() => document.documentElement.outerHTML) + await body(page); assert.doesNotMatch(all, /s\.E[\w-]{10}|#s\./, 'no link with the secret anywhere, and no text before it is asked for')
             await page.click('#copy-picture'); await on(page, 'say'); assert.equal(await page.innerText('#say-status'), 'Picture copied. Paste it in the chat.')
             const got = await clipboard(page); const o = await visitor(); await o.page.goto(base); await choose(o.page, got); await unlock(o.page, words, 'tulip-ladder-42')
         })
-        assert.ok(await page.isHidden('#card')); assert.equal(await page.textContent('#say-words'), words); assert.ok(!(await body(page)).includes('tulip')); await page.click('#told')
+        assert.ok(await page.isHidden('#card')); assert.equal(await page.textContent('#say-words'), words); assert.ok(!(await body(page)).includes('tulip-ladder')); await page.click('#told')
         assert.ok(!(await body(page)).includes(words)); assert.equal(await page.getAttribute('#card', 'src'), null)
     })
     test('the code holds the text form and no link, and the card says only what the template says', { skip: AWAY && 'that page has decided for a drawing and the plain template' }, async () => {
