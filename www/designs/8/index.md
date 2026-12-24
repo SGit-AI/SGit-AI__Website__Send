@@ -2,7 +2,7 @@
 
 > The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 
-*Source: <https://send.sgit.ai/designs/8/> · send.sgit.ai v0.1.47 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/8/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

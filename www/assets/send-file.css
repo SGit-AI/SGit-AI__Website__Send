@@ -10,6 +10,7 @@
 #send-form:not([data-sending]) .look-tiles { width: 7.5rem; }
 .look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
 .look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
+:is(#send-form, #result) .look .look-end { color: var(--sg-on-accent); }          /* the box gives every span the colour of its text */
 .look-text { align-self: stretch; background: none; border: 0; box-sizing: border-box; color: var(--sg-text); font-size: var(--sg-fs-small); margin: 0; max-height: 38svh; overflow: hidden; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; width: 100%; }
 .look-tiles { display: grid; gap: 4px; grid-template-columns: 1fr 1fr; width: min(100%, 38svh); }
 .look-tiles canvas { aspect-ratio: 1; display: block; height: auto; width: 100%; }
@@ -54,7 +55,8 @@
 #send-form #have-key { font-size: var(--sg-fs-small); grid-column: 1 / -1; margin: 0; }
 @media (max-width: 420px) { #send-form #via-box { grid-template-columns: 1fr; } }
 #result .as-file { color: var(--sg-text-muted); font-size: var(--sg-fs-small); }
-#result .file-picture { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); display: block; height: auto; max-height: 70vh; max-width: 100%; object-fit: contain; }
+#result .file-picture { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); display: block; height: auto; max-height: 70vh; max-width: 100%; width: auto; }
+#send-form:has(#where-box input[value="picture"]:checked) .sealed-line { display: none; }
 /* a file picture opened in the box (Issues__Send #280): as on /open/, open.css */
 #open-card h2 { font-size: var(--sg-fs-h3, 1.3rem); margin: var(--sg-sp-2) 0; }
 #open-card .file-name { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 0 0 14px; overflow-wrap: anywhere; }

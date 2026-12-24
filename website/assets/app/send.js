@@ -20,7 +20,6 @@ import { testAgent } from './people.js'
 import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
-import { demoSecret } from './as-agent.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
@@ -452,7 +451,7 @@ async function makeSecret(how, gone) {
     message.value = `I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
-    const sides = name && demoSecret(send, print, sealed, made)              // for a test agent only
+    const sides = name && (await import('./as-agent.js')).demoSecret(send, print, sealed, made)              // for a test agent only
     if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The encrypted text'), text, row(copyButton(sealed, 'Copy the encrypted text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     asText[2].firstChild.addEventListener('click', out)
