@@ -1,9 +1,15 @@
-/* home.js: the home page. It opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
+/* home.js: the home page. The box at the top is the product itself (send.js, issue 385); this script opens nothing and sends nothing. A picture that is dropped, pasted or chosen here is looked
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about } from './picture.js'
 
-const box = document.getElementById('picture'), input = document.getElementById('file'), choose = document.getElementById('choose')
+const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
+const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
+const sendInput = document.querySelector('#send-form #file')      // the box that sends, at the top of the page (issue 385)
+/** The title says what the chosen tab does. */
+const titled = () => { const k = document.querySelector('#send-form input[name=what]:checked')?.value === 'secret' ? 'secret' : 'file'; for (const x of document.querySelectorAll('.h-hero__w [data-file]')) x.textContent = x.dataset[k] }
+for (const r of document.querySelectorAll('#send-form input[name=what]')) r.addEventListener('change', titled)
+titled()
 const TO_SEND = ['Go to the page that sends files', () => { location.href = '/send/' }]
 const another = ['Choose another picture', () => input.click()]
 
@@ -39,10 +45,18 @@ const mark = on => document.documentElement.classList.toggle('h-dropping', on)
 const withFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('Files')
 document.addEventListener('dragover', e => { if (withFiles(e)) { e.preventDefault(); mark(true) } })
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })
-document.addEventListener('drop', e => { mark(false); if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) take([...e.dataTransfer.files]) } })
+/** A file dropped or pasted anywhere on the page goes into the box that sends, on its first tab. Only the "Choose a picture" below looks at a picture that was sent to you. */
+function toBox(files) {
+    document.querySelector('#send-form input[name=what][value=file]').click()
+    const d = new DataTransfer(); for (const f of files) d.items.add(f)
+    sendInput.files = d.files; sendInput.dispatchEvent(new Event('change', { bubbles: true }))
+    document.getElementById('start').scrollIntoView({ block: 'nearest' })
+}
+const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) : take(files)
+document.addEventListener('drop', e => { mark(false); if (e.target.closest?.('#send-form .drop')) return; if (withFiles(e)) { e.preventDefault(); if (e.dataTransfer.files.length) given([...e.dataTransfer.files], e.target) } })
 document.addEventListener('paste', e => {
     const got = [...(e.clipboardData ? e.clipboardData.files : [])]
-    if (got.length) { e.preventDefault(); take(got) }
+    if (got.length && !e.defaultPrevented) { e.preventDefault(); given(got) }      // the box may have taken it already
 })
 
 /** The drawings that a secret can go in, with invented bytes in them. When this does not load, the cards stay plain. */

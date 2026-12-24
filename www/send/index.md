@@ -6,27 +6,35 @@
 
 ---
 
-# Send a file or a secret
+# Send a file or a secret, encrypted
 
-Your browser locks it. A file gets a link, and a secret becomes a picture.
+Your browser encrypts it. A file gets a link, and a secret becomes a picture.
+
+This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
     What do you send?
 
-A file
+Send a file
 
-A secret a password, a code, a short text
+Share a secret
 
-To send a file through our server you need an access key: [put it in Settings](/settings/), or [see how to get one](/use/pricing/#get-a-key). You got one as a picture? Give it to this page, below.
-
-Without a key: Send a secret Use your own Google Drive
-
-      Drop a file here, or click to choose
+      Drop your file here
+      Choose a file
+      or paste it
       Under 4 MB for each file. Several files go into a vault.
+
+To send a file you need an access key.
+
+I have a key
+Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
+ Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
 
 It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.
+
+    More choices
 
     Who can open it?
 
@@ -63,8 +71,6 @@ They make it once, in their own browser, and the page gives them a picture for y
 Copy this message
 
 A public key that sgit made works here too. The owner cannot open it on this site yet, because their private key is in sgit.
-
-    More choices
 
 Our page opens it for
 
@@ -110,7 +116,9 @@ Sign in with Google Sign out Stop
 
 The Send server is set. You can change it in [Settings](/settings/).
 
-Lock and send
+Encrypt and send
+
+Encrypted in your browser first. We cannot read it.
 
 **Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the locked secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 

@@ -15,6 +15,8 @@ import { existsSync } from 'node:fs'
 import { execSync, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -81,8 +83,9 @@ async function make(v, what, how, { days, own } = {}) {
     if (what === 'secret') { await page.getByLabel('A secret').check(); await page.fill('#secret-text', TEXT); if (days) await page.evaluate(() => { document.querySelector('#more').open = true }).then(() => page.selectOption('#secret-days', days)) }
     else await page.setInputFiles('#file', file)
     let words = null
-    if (how === 'passphrase') { await page.check('input[name=who][value=passphrase]'); if (own) await page.fill('#phrase', own); words = await page.inputValue('#phrase') }
-    else if (how !== 'open') { await page.check('input[name=who][value=person]'); await page.fill('#their-key', how); await page.waitForSelector('#their-print', { timeout: WAIT }) }
+    if (how === 'open') await choice(page, 'input[name=who][value=open]')      // a secret has six words unless chosen otherwise (#385)
+    else if (how === 'passphrase') { await choice(page, 'input[name=who][value=passphrase]'); if (own) await page.fill('#phrase', own); words = await page.inputValue('#phrase') }
+    else if (how !== 'open') { await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', how); await page.waitForSelector('#their-print', { timeout: WAIT }) }
     await page.click('#go')
     const link = await (what === 'secret' ? textOf : result)(page)
     assert.equal(await page.inputValue('#secret-text'), '')
@@ -131,8 +134,8 @@ describe('who can open it', { concurrency: 4 }, () => {
         const { page } = await visitor(); await toSend(page)
         assert.deepEqual(await page.evaluate(() => ['what', 'who', 'how', 'where'].map(n => document.querySelector(`input[name=${n}]:checked`).value)), ['file', 'open', 'link', 'transfer'])
         for (const id of ['#a-secret', '#who-passphrase', '#who-person', '#secret-options', '#where-box', '#vault-options', 'input[name=how]']) assert.ok(!await page.locator(id).first().isVisible(), id)
-        assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isDisabled('#go'))
-        assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Without a key:/); assert.ok(await page.isHidden('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))
+        assert.ok(!await page.isVisible('#token-notice'), 'the key is asked for after the file (#385)'); await page.setInputFiles('#file', file); assert.ok(await page.isVisible('#token-notice')); assert.ok(await page.isDisabled('#go'))
+        assert.match(await page.innerText('#token-notice'), /you need an access key[\s\S]*Share a secret instead/); assert.ok(await page.isHidden('#try-google')); await page.click('#try-secret'); assert.ok(await page.isVisible('#secret-text'))      // one sentence, then what works now (#385)
         assert.ok(!await page.isVisible('#token-notice')); assert.ok(!await page.isVisible('#where-box')); assert.ok(await page.isEnabled('#go'))
     })
     test('a file, whoever has the link: as before', async () => {
@@ -215,7 +218,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.ok(await page.locator(box).count())
     })
     test('what a person pastes as a key: PEM, a bundle and a link are taken, and everything else gets an answer', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await page.check('input[name=who][value=person]')
+        const v = await visitor(), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]')
         const otherLong = await send.keys.compareText((await send.keys.readPublicKey(other.text)).publicKey); assert.match(otherLong, /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
         const give = async x => { await page.fill('#their-key', ''); await page.fill('#their-key', x); return (await says(page, '#their-key-says')).replace(/\s+/g, ' ') }
         for (const x of [other.pem, JSON.stringify({ agent: 'made up', bundle: { v: 1, encrypt: other.pem, fingerprint: other.print, label: '<img src=x>' } }), other.text, `${origin}/send/#${other.text}`]) assert.match(await give(x), new RegExp(`This is the key ${other.print}\\. Compare this: ${otherLong} ?Ask the person to read theirs`))
@@ -238,7 +241,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         await quiet(v, null, mine.short.slice(8, 200))
     })
     test('a passphrase that is easy to guess is refused, one of your own is taken, and it is not repeated on the page', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await page.getByLabel('A secret').check(); await page.fill('#secret-text', 'x'); await page.check('input[name=who][value=passphrase]')
+        const v = await visitor(), { page } = v; await toSend(page); await page.getByLabel('A secret').check(); await page.fill('#secret-text', 'x'); await choice(page, 'input[name=who][value=passphrase]')
         const first = await page.inputValue('#phrase'); await page.click('#phrase-make'); assert.notEqual(await page.inputValue('#phrase'), first)
         await page.click('#phrase-show'); assert.equal(await page.getAttribute('#phrase', 'type'), 'password')
         for (const [w, say] of [['hello', /too easy to guess/], ['', /Type a passphrase/]]) { await page.fill('#phrase', w); await page.click('#go'); await page.waitForFunction(s => new RegExp(s).test(document.querySelector('#phrase-note').textContent), say.source, { timeout: WAIT }); assert.ok(!await page.isVisible('#result')) }
@@ -247,14 +250,14 @@ describe('who can open it', { concurrency: 4 }, () => {
     test('a secret with no end date says so, and an empty one is refused. How long it can be is in test_pictures.mjs', async () => {
         const v = await visitor(), { page } = v; await toSend(page); await page.getByLabel('A secret').check()
         await page.click('#go'); assert.match(await page.innerText('#secret-says'), /Type or paste your secret first/); assert.equal(await page.getAttribute('#secret-text', 'aria-invalid'), 'true')
-        await page.fill('#secret-text', 'x'); await page.click('#more > summary'); await page.selectOption('#secret-days', '0'); await page.click('#go'); const text = await textOf(page)
+        await page.fill('#secret-text', 'x'); await choice(page, 'input[name=who][value=open]'); await page.selectOption('#secret-days', '0'); await page.click('#go'); const text = await textOf(page)
         assert.match(await page.innerText('#result'), /no end date/); assert.equal((await send.secret.open(send.secret.fromText(text))).endsAt, null)
     })
     test('several files, or a vault, go with a link only: the page says so, and goes back when the choice does', async () => {
         const { page } = await visitor({ token: true }); await toSend(page); await page.setInputFiles('#file', [file, { ...file, name: 'two.bin' }])
-        assert.ok(await page.isChecked('input[name=where][value=vault]')); await page.check('input[name=who][value=person]')
+        assert.ok(await page.isChecked('input[name=where][value=vault]')); await choice(page, 'input[name=who][value=person]')
         assert.ok(await page.isDisabled('#go')); assert.match(await page.innerText('#many-note'), /one file at a time/); assert.ok(await page.isDisabled('input[name=where][value=vault]'))
-        await page.check('input[name=who][value=open]'); assert.ok(await page.isEnabled('#go')); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.match(await page.innerText('#many-note'), /go into a vault/)
+        await choice(page, 'input[name=who][value=open]'); assert.ok(await page.isEnabled('#go')); assert.ok(await page.isChecked('input[name=where][value=vault]')); assert.match(await page.innerText('#many-note'), /go into a vault/)
     })
     test('a key that sgit made is the recipient, and the file opens with it', { skip: spawnSync('python3', ['-c', 'from sgit_ai.crypto.PKI__Crypto import PKI__Crypto']).status === 0 ? false : 'sgit is not installed' }, async () => {
         const r = spawnSync('python3', ['-c', 'import json\nfrom sgit_ai.crypto.PKI__Crypto import PKI__Crypto as P\np = P(); k, u = p.generate_encryption_key_pair()\nprint(json.dumps(dict(private=p.export_private_key_pem(k), bundle=dict(v=1, encrypt=p.export_public_key_pem(u), fingerprint=p.compute_fingerprint(u)))))'], { encoding: 'utf8' }), sgit = JSON.parse(r.stdout)
@@ -307,7 +310,7 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
             assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
         }
         await toSend(page); await look('1-send'); await page.getByLabel('A secret').check(); await look('2-secret')
-        await page.fill('#secret-text', TEXT); await page.check('input[name=who][value=passphrase]'); await look('3-passphrase'); await page.fill('#phrase', 'x'); await page.click('#go'); await look('3-easy'); await page.click('#phrase-make'); await page.click('#go'); await textOf(page); await look('4-passphrase-result')
+        await page.fill('#secret-text', TEXT); await choice(page, 'input[name=who][value=passphrase]'); await look('3-passphrase'); await page.fill('#phrase', 'x'); await page.click('#go'); await look('3-easy'); await page.click('#phrase-make'); await page.click('#go'); await textOf(page); await look('4-passphrase-result')
         await make(v, 'file', mine.link); await look('5-person-result'); await toSend(page, '#' + mine.link.split('#')[1]); await page.waitForSelector('#their-print'); await page.click('#who-person summary'); await look('6-person')
         const to = (await send.keys.readPublicKey(mine.link)).publicKey, link = `${origin}/open/#${send.secret.toText(await send.secret.seal({ text: TEXT, opens: 'person', to, endsAt: null }))}`
         await go(page, link); await page.waitForSelector('#no-key', { timeout: WAIT }); await look('7-no-key')

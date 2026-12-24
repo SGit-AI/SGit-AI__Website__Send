@@ -44,6 +44,7 @@ const PAGE = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'sec
 const newBadges = quietLine(el.result)
 const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
+let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
 const who = whoCanOpen({ send, onChange: draw }), google = googleWay({ send, cfg, el, showResult }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
@@ -140,7 +141,9 @@ function draw() {
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     for (const x of $$('[data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
-    el.go.textContent = secret ? 'Lock it and make the picture' : 'Lock and send'
+    el.go.textContent = secret ? 'Make the picture' : 'Encrypt and send'
+    const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
+    $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
     el.go.disabled = busy || !!noKey || (!secret && (!files.length || wrong))
     el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
@@ -152,8 +155,10 @@ function draw() {
     $('#goes').textContent = secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it locked, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the locked file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}. SG/Send keeps the locked file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
-$$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; draw() }))
-const toSecret = () => { $('input[name=what][value=secret]').checked = true; draw(); el.secret.focus() }
+$$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) whoChosen = true }))
+const byDefault = () => { if (!whoChosen && who.opens() !== 'person') who.start(what() === 'secret' ? 'passphrase' : 'open') }
+$$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'where') movedFrom = null; if (r.name === 'what') byDefault(); draw() }))
+const toSecret = () => { const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change')); el.secret.focus() }
 $('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; movedFrom = null; more.open = true; draw(); $('#google-sign-in').focus() })
 /** The count goes along while the person types. What is wrong is said once, and stays until it fits. */
@@ -161,6 +166,7 @@ function count() {
     const n = new TextEncoder().encode(el.secret.value).length, over = n - ROOM
     el.count.textContent = `${number(n)} of ${number(ROOM)} bytes${over > 0 ? `: ${number(over)} too many` : ''}`
     el.count.classList.toggle('error', over > 0)
+    const near = n > ROOM * 0.8; el.count.classList.toggle('hidden', !near); $('#secret-note').classList.toggle('hidden', !near)      // only near the limit (issue 385)
     if (over <= 0) { el.secretSays.textContent = ''; el.secret.removeAttribute('aria-invalid') }
     else if (el.secretSays.dataset.long !== 'yes' || !el.secretSays.textContent) {
         el.secretSays.replaceChildren('This is too long for a picture. Make it shorter, or ', job.what ? h('a', { href: '/send/' }, 'send it as a file') : 'send it as a file', '.')
@@ -234,7 +240,7 @@ async function makeSecret(how) {
     const made = await makePicture(card).catch(e => ({ wrong: e }))
     el.secret.value = ''; count()
     tally('secret.made')
-    status(el.prog, 'Locked in this browser. We got nothing.', 'ok')
+    status(el.prog, '')
 
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is locked. Send it as text' : 'Your picture is ready. Now send it')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
@@ -332,10 +338,10 @@ function showResult({ link, keyLine, title, note, extra, how, sides }) {
     showIt(heading)
 }
 function againRow() {
-    const again = () => { newBadges(); files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
+    const again = () => { newBadges(); $('#send-form').classList.remove('hidden'); files = []; el.picture.replaceChildren(); el.picked.classList.add('hidden'); el.result.classList.add('hidden'); el.result.replaceChildren(); status(el.prog, ''); el.input.value = ''; fill(); draw(); (job.what ? el.secret : $('input[name=what]:checked')).focus() }
     return h('p', {}, button('Send another', again, 'secondary', { id: 'again' }))
 }
-function showIt(heading) { el.result.classList.remove('hidden'); heading.focus() }
+function showIt(heading) { $('#send-form').classList.add('hidden'); el.result.classList.remove('hidden'); heading.focus() }      // the result takes the place of the box (issue 385)
 
 // ---------- arriving with somebody's public key: as a note from another page, or in an old link to receive, #to.… ----------
 async function arrive() {

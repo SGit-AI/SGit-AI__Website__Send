@@ -43,7 +43,7 @@ A file goes through a server, locked, so you need an **access key**. We make eac
 
 1. Open [Send](/send/) and choose your file
 2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key
-3. Press **Lock and send**, then **Copy link**, and send the link. The other person opens it, with no account
+3. Press **Encrypt and send**, then **Copy link**, and send the link. The other person opens it, with no account
 
 **The link is the key.** Whoever has a link with no passphrase can open the file, so do not put it where others can read it.
 

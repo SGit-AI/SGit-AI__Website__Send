@@ -41,7 +41,7 @@ async function visitor(options = {}) {
 }
 /** The home page, when its code runs. */
 async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
-const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
+const answered = (page, at = '#got-picture') => page.waitForSelector(`${at} button`, { timeout: WAIT })      // #got-picture: the box "Did somebody send you something?"; #picture: the box that sends (#385)
 const drop = (page, at, ...files) => page.evaluate(([at, files]) => {
     const data = new DataTransfer(); for (const f of files) data.items.add(new File([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], f.name, { type: f.type }))
     const fire = type => document.querySelector(at).dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
@@ -72,38 +72,38 @@ before(async () => {
 after(async () => { await browser?.close(); server?.close() })
 
 describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
-    for (const [way, give] of Object.entries({ 'dropped on the box': p => drop(p, '#got', ours), 'dropped anywhere': p => drop(p, 'h1', ours), pasted: p => paste(p, ours), chosen: async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) } }))
+    for (const [way, give, at, said] of [['dropped on the box', p => drop(p, '#got', ours), '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/], ['dropped anywhere', p => drop(p, 'h1', ours), '#picture', /This is one of our pictures[\s\S]*this page does not pass it on/], ['pasted', p => paste(p, ours), '#picture', /This is one of our pictures[\s\S]*this page does not pass it on/], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) }, '#got-picture', /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/]])
         test(`a picture of ours, ${way}, is recognised, and the person goes on to the page that opens it`, async () => {
-            const v = await open(), { page } = v; await give(page); await answered(page)
-            assert.match(await page.innerText('#picture'), /This is one of our pictures[\s\S]*did not keep it, and does not pass it on/); assert.ok(await page.locator('#picture').isVisible())
+            const v = await open(), { page } = v; await give(page); await answered(page, at)
+            assert.match(await page.innerText(at), said); assert.ok(await page.locator(at).isVisible())
             await page.getByRole('button', { name: 'Go to the page that opens it' }).click(); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.match(await page.innerText('#notice'), /Please give it to this page once more/); await quiet(v, ours)
         })
-    test('a file that is not a picture, or several files: the page says that it kept nothing, and where to send them', async () => {
+    test('a file that is not a picture, or several files, dropped or pasted anywhere: it goes into the box that sends, stays chosen, and nothing is sent (#385)', async () => {
         const v = await open(), { page } = v
-        for (const [files, want] of [[[text], /send this file\? This page only looks at pictures, so it did not keep it, and nothing was sent/], [[text, ours], /send these files\?[\s\S]*did not keep them/]]) { await drop(page, 'main', ...files); await page.waitForFunction(w => new RegExp(w).test(document.querySelector('#picture').textContent), want.source) }
-        await paste(page, text); await answered(page); assert.ok(await page.evaluate(() => { const r = document.querySelector('#picture').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
-        await page.getByRole('button', { name: 'Go to the page that sends files' }).click(); await page.waitForSelector('#drop'); assert.equal(page.url(), origin + '/send/')
+        for (const files of [[text], [text, ours]]) { await drop(page, 'main', ...files); await page.waitForFunction(n => [...document.querySelectorAll('#picked li')].length === n, files.length) }
+        await page.click('#send-form label:has(input[value=secret])'); await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
+        assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the file is on the screen'); await quiet(v, text, ours)
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
         const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
-        await drop(page, 'footer', f); await answered(page); assert.match(await page.innerText('#picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
+        await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
     })
     test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
         const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
         const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
-        const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, 'main', shot); await answered(page); assert.doesNotMatch(await page.innerText('#picture'), /one of our pictures, with/); await quiet(v)
+        const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, '#got', shot); await answered(page); assert.doesNotMatch(await page.innerText('#got-picture'), /one of our pictures, with/); await quiet(v)
     })
     test('the pictures at the top are real: each one opens on /secret/ with the words beside it, and both are light', async () => {
         const { page } = await visitor(); await page.goto(origin + '/'); const words = await page.innerText('.h-hand__say b'), files = await page.locator('.h-hand img').evaluateAll(a => a.map(i => i.getAttribute('src'))); assert.equal(files.length, 2); assert.match(await page.getAttribute('.h-hand', 'aria-label'), new RegExp(`message[\\s\\S]*${words}`)); let size = 0
         for (const f of files) { const buffer = await readFile(path.join(WWW, f)); size += buffer.length; await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'x.webp', mimeType: 'image/webp', buffer }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.fill('#phrase', words); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.textContent('#read-text'), /^Hello Maren,\nThe door code is 4071\./) }
-        assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 60000)
+        assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 70000)      // the box that sends is on it (#385)
     })
     test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
-        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, locked before it leaves you')
-        assert.equal(await page.locator('main').getByRole('link', { name: 'Send a file' }).first().getAttribute('href'), '/send/'); assert.equal(await page.locator('main').getByRole('link', { name: 'Share a secret' }).getAttribute('href'), '/secret/share/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, encrypted')
+        assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
     })
     test('sending a file needs an access key: it says so to whoever has none, and not to whoever has one; a button has no small tag', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('.h-hero .h-btns'), /^Send a file\s*Share a secret$/); assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.match(await page.innerText('#send-form .tabs-row'), /^Send a file\s*Share a secret$/);assert.match(await page.innerText('.h-hero .h-note'), FREE ? /^One file under \d MB is free for/ : /you need an access key/)      // the two tabs (#385)
         await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); await page.waitForSelector('.h-hero .h-no-key', { state: 'hidden' }); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
     })
     test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
@@ -200,7 +200,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
         await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
-        await drop(page, 'main', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
+        await drop(page, '#got', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
         for (const p of ['admin', 'admin/join', 'admin/requests', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
     test('the top is one row at every size, also on the narrowest phone', async () => {
@@ -253,7 +253,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         // the mouse rests on a title while the keyboard goes on
         await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
         await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
-        const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('main a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
+        const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('#got a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
     })
     test('the menu of a tablet on its side: the first touch opens a group, the second goes to its page; and with the keyboard', async () => {
         const { page } = await visitor({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/'); const group = page.locator('.nl', { hasText: 'Send' }); await group.tap(); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); assert.equal(page.url(), origin + '/'); await group.tap(); await page.waitForURL('**/send/')

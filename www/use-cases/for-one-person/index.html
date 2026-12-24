@@ -58,38 +58,43 @@
 <div class="job" data-what="secret" data-who="person" data-decided="what who">
 <noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
 <div id="to-notice" class="sg-note hidden" role="status"></div>
+<noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
 
 <form id="send-form" class="sg-form" autocomplete="off" novalidate>
-  <fieldset id="what-box">
-    <legend>What do you send?</legend>
-    <div class="tiles tiles--two">
-      <label><input type="radio" name="what" value="file" checked><span>A file</span></label>
-      <label><input type="radio" name="what" value="secret"><span>A secret <small>a password, a code, a short text</small></span></label>
+  <fieldset id="what-box" class="tabs">
+    <legend class="tabs-legend">What do you send?</legend>
+    <div class="tabs-row">
+      <label><input type="radio" name="what" value="file" checked><span>Send a file</span></label>
+      <label><input type="radio" name="what" value="secret"><span>Share a secret</span></label>
     </div>
   </fieldset>
 
   <div id="a-file">
-    <div id="token-notice" class="sg-warn hidden">
-      <p>To send a file through our server you need an access key: <a href="/settings/">put it in Settings</a>, or <a href="/use/pricing/#get-a-key">see how to get one</a>. You got one as a picture? Give it to this page, below.</p>
-      <p class="row-actions">Without a key: <button type="button" class="btn secondary" id="try-secret">Send a secret</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button></p>
-    </div>
     <div id="drop" class="drop" tabindex="0" role="button" aria-label="Choose a file">
       <input id="file" type="file" multiple>
-      <span class="big">Drop a file here, or click to choose</span>
+      <span class="big">Drop your file here</span>
+      <span class="drop-btn" aria-hidden="true">Choose a file</span>
+      <span class="hint">or paste it</span>
       <span class="hint" id="drop-hint">Under 4 MB for each file. Several files go into a vault.</span>
     </div>
     <ul id="picked" class="list hidden"></ul>
+    <div id="token-notice" class="sg-warn hidden">
+      <p>To send a file you need an access key.</p>
+      <div class="row-actions"><details class="have-key"><summary class="btn secondary">I have a key</summary><p>Put it in <a href="/settings/">Settings</a>. Did you get it as a picture? Choose it here, as you chose the file.</p></details> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
+    </div>
     <p id="many-note" class="muted hidden" role="status"></p>
     <div id="picture" role="status"></div>
     <div id="access" class="result hidden"></div>
   </div>
   <div id="a-secret" class="hidden">
-    <div class="counted"><label for="secret-text">Your secret</label> <span id="secret-count" class="muted">0 of 1,500 bytes</span></div>
-    <textarea id="secret-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
     <p id="secret-says" class="field-says error" role="alert"></p>
-    <p id="secret-note" class="muted">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+    <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
 
+  <details id="more" class="more">
+    <summary>More choices</summary>
   <fieldset id="who-box">
     <legend>Who can open it?</legend>
     <div class="tiles">
@@ -129,9 +134,6 @@
       </details>
     </div>
   </fieldset>
-
-  <details id="more" class="more">
-    <summary>More choices</summary>
     <div id="secret-options" class="hidden">
       <label for="secret-days">Our page opens it for</label>
       <select id="secret-days" aria-describedby="secret-end"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">no end date</option></select>
@@ -175,8 +177,9 @@
     </div>
   </details>
 
-  <p class="row-actions"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Lock and send</button> <span class="muted" id="goes"></span></p>
+  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <span class="muted" id="goes"></span></p>
   <p id="progress" class="progress" role="status"></p>
+  <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser first. We cannot read it.</p>
 </form>
 
 <div id="result" class="result hidden"></div>
