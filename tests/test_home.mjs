@@ -79,6 +79,12 @@ describe('home: what you give to the home page, and where it sends you', { concu
             if (at === '#picture') { await page.getByRole('button', { name: 'Open it' }).click(); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.doesNotMatch(await page.innerText('main'), /once more/); await quiet(v, ours) }      // handed over in a note, read once: nobody gives it twice (#385)
             else { await page.getByRole('button', { name: 'Go to the page that opens it' }).click(); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(page.url(), origin + '/secret/'); assert.match(await page.innerText('#notice'), /Please give it to this page once more/); await quiet(v, ours) }
         })
+    test('"Sign in" stands beside "Start here" from the start, on a phone too; a note that nobody took goes at the next load when it is stale (#385)', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('#sign-in > summary')); assert.equal(await page.innerText('#stage-title'), 'Start here')
+        const key = 'send.sgit.ai.pass-on', put = n => page.evaluate(([k, n]) => sessionStorage.setItem(k, n), [key, n]), left = () => page.evaluate(k => sessionStorage.getItem(k), key)
+        for (const n of [JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() - 120000 }), JSON.stringify({ sealed: 's.x', noun: 'text' }), 'not json']) { await put(n); await page.reload(); assert.equal(await left(), null, n) }
+        await put(JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() })); await page.reload(); assert.notEqual(await left(), null, 'a fresh one stays for the page it is for')
+    })
     test('a note for the page that opens it counts for a minute only, and is gone after it is read (#385)', async () => {
         const v = await open(), { page } = v; await page.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', JSON.stringify({ sealed: 's.' + 'A'.repeat(60), noun: 'text', at: Date.now() - 120000 })))
         await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => sessionStorage.length), 0); assert.doesNotMatch(await page.innerText('main'), /damaged|not right/i)

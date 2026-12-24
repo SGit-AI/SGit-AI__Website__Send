@@ -2,6 +2,8 @@
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about } from './picture.js'
+import { sweep } from '../secret/pass-on.mjs'
+sweep()      // a note for another page that nobody took, and that is stale now, goes
 
 const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
 const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
@@ -24,7 +26,7 @@ document.addEventListener('send-stage', e => {
 let drawn = null, again = 0
 function preview() {
     const hand = document.querySelector('.h-hand'), text = document.getElementById('secret-text'); if (!hand || !text) return
-    let c = hand.querySelector('.h-preview'); if (!c) { c = document.createElement('canvas'); c.className = 'h-preview'; c.width = 640; c.height = 540; c.setAttribute('aria-hidden', 'true'); hand.append(c); text.addEventListener('input', () => { clearTimeout(again); again = setTimeout(paint, 120) }) }
+    let c = hand.querySelector('.h-preview'); if (!c) { c = document.createElement('canvas'); c.className = 'h-preview'; c.width = 640; c.height = 540; c.setAttribute('aria-hidden', 'true'); const tag = document.createElement('span'); tag.className = 'h-example'; tag.textContent = 'Example: the picture is made when you press the button'; hand.append(c, tag); text.addEventListener('input', () => { clearTimeout(again); again = setTimeout(paint, 120) }) }      // never mistaken for the real one (issue 406)
     paint()
 }
 async function paint() {
