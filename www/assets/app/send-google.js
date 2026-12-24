@@ -29,7 +29,7 @@ export function googleWay({ send, cfg, el, showResult, redraw = () => {} }) {
     const top = $('#sign-in'), as = $('#signed-as')
     function drawTop(who) {
         const on = google.isSignedIn(), can = google.canSend()
-        top.classList.toggle('hidden', !can || on); as.classList.toggle('hidden', !can || !on)
+        top.classList.toggle('hidden', on); as.classList.toggle('hidden', !can || !on); $('#sign-in-google').classList.toggle('hidden', !can)      // "Sign in" is there from the start; Google in it only while it is switched on
         if (who) { $('#signed-name').textContent = who.name || who.email || 'Signed in with Google'; const from = $('#google-photo'), to = $('#signed-photo'); to.getContext('2d').drawImage(from, 0, 0, to.width, to.height) }
     }
     $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })

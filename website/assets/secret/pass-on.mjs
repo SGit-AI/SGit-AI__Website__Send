@@ -10,6 +10,10 @@ export function leaveNote(sealed, noun) {
     const note = JSON.stringify({ sealed, noun, at: Date.now() })
     try { sessionStorage.setItem(NOTE, note); return sessionStorage.getItem(NOTE) === note } catch { return false }
 }
+/** Removes a note that nobody took, when it is older than a minute or has no time (issue 385, security round 38). */
+export function sweep(now = Date.now()) {
+    try { const n = JSON.parse(sessionStorage.getItem(NOTE)); if (n && !(now - n.at >= 0 && now - n.at <= 60000)) sessionStorage.removeItem(NOTE) } catch { try { sessionStorage.removeItem(NOTE) } catch { /* no storage */ } }
+}
 /** Reads the note and removes it: { sealed, noun }, or null. from: what this page takes. What is in it is checked by the page, as with everything that it is given. */
 export function takeNote(from = FROM) {
     let note = null

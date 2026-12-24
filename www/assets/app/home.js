@@ -2,6 +2,8 @@
  * at in this browser, see picture.js. Any other file is not read: the person is told where to give it instead, and why.
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about } from './picture.js'
+import { sweep } from '../secret/pass-on.mjs'
+sweep()      // a note for another page that nobody took, and that is stale now, goes
 
 const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
 const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
