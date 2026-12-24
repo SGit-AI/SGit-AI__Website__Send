@@ -12,7 +12,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. These pages send none: Keys, Contacts, Settings, the secret pages, the tools, the use cases, the designs and our own pages. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. These pages send none: Keys, Contacts, Settings, the secret pages, the tools, the use cases, the bug bounty, the designs and our own pages. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 ## Four steps
 
@@ -22,7 +22,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
-- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves count nothing and can send nothing. When you finish there and press the last link, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, nothing is counted.
+- **A secret was made**, or **a secret was opened**. On the send page and the open page this is counted at once. The secret pages themselves count nothing and can send nothing. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, nothing is counted.
 
 ## What is not in the notes
 

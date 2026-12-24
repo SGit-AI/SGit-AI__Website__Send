@@ -28,4 +28,4 @@ You opened a secret. Now:
 
 ## What this page counts
 
-The secret page counts nothing and can send nothing. This page counts that it was opened and left, as most pages here do, and one thing more: that a secret was made, or that one was opened, if you came here from the last link there. It never knows the secret, its kind, its length or who you are. After a reload, or when you come from anywhere else, no secret is counted. If you close the tab before you press that link, none is counted either. [What this site counts, and the switch to turn it off](/about/privacy/).
+The secret page counts nothing and can send nothing. This page counts that it was opened and left, as most pages here do, and one thing more: that a secret was made, or that one was opened, if you came here from the last button there. It never knows the secret, its kind, its length or who you are. After a reload, or when you come from anywhere else, no secret is counted. If you close the tab before you press that button, none is counted either. [What this site counts, and the switch to turn it off](/about/privacy/).

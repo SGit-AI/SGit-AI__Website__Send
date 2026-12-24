@@ -430,7 +430,7 @@ class Site:
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai'}       # the sealed notes of the counting (Issues__Send #206), on counted pages only
-    QUIET = ('/admin/', '/keys/', '/contacts/', '/settings/', '/secret/', '/test-agents/', '/google/', '/tools/', '/designs/', '/use-cases/')   # pages that hold keys or secrets, or are ours: they count nothing
+    QUIET = ('/admin/', '/keys/', '/contacts/', '/settings/', '/secret/', '/test-agents/', '/google/', '/tools/', '/designs/', '/use-cases/', '/learn/security/bounty/', '/learn/security/found/')   # pages that hold keys or secrets, that say they ask nobody, or are ours: they count nothing
 
     def counted(self, page):
         """Counting (Issues__Send #206): every page but the strict ones and those under QUIET. A design inside a frame counts nothing (assets/obs/config.js)."""

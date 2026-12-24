@@ -314,7 +314,7 @@ class Gate:
         want = 'b7c3053ef8cba81304963edb4962d4bb5622f9c5030fc76d4f7148c0c13b295b'   # Site__Template__Observability client/SHA256SUMS, v1.4.0
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.4.0 ({got[:16]})')
-        quiet = ('admin/', 'keys/', 'contacts/', 'settings/', 'secret/', 'test-agents/', 'google/', 'tools/', 'designs/', 'use-cases/')
+        quiet = ('admin/', 'keys/', 'contacts/', 'settings/', 'secret/', 'test-agents/', 'google/', 'tools/', 'designs/', 'use-cases/', 'learn/security/bounty/', 'learn/security/found/')
         for page in WWW.rglob('*.html'):
             rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
             loads = 'src="/assets/obs/sg-obs.js"' in text

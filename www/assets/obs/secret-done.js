@@ -1,5 +1,5 @@
 /* secret-done.js: /secret/done/. /secret/ counts nothing and can send nothing. When somebody finishes there and presses
- * the last link, it leaves one word in this tab's sessionStorage: "made" or "opened". This page reads it, deletes it at
+ * the last button, it leaves one word in this tab's sessionStorage: "made" or "opened". This page reads it, deletes it at
  * once, and counts that step once. A reload, a bookmark or a visit from anywhere else finds no word and counts no step.
  * Nothing about the secret, its kind or its length is in the word, and nothing is in the address. */
 import { count } from './count.js'

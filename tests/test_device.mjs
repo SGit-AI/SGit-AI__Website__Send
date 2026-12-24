@@ -64,3 +64,12 @@ test('nothing was kept: it says so, and offers nothing to remove', async () => {
     const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await page.evaluate(async () => { localStorage.clear(); sessionStorage.clear(); for (const d of await indexedDB.databases()) await new Promise(ok => { const r = indexedDB.deleteDatabase(d.name); r.onsuccess = r.onerror = ok }) })
     await page.click('#remove-all'); await says(page, '#device-ask', /There is nothing to remove/); assert.equal(await page.locator('#remove-yes').count(), 0)
 })
+
+test('the pause of the counting goes too, and the list says so (Issues__Send #206)', async () => {
+    const v = await visitor({ token: true }), { page } = v
+    await go(page, '/keys/'); await page.evaluate(() => localStorage.setItem('sg.obs.off', '1'))
+    await page.click('#remove-all'); await page.waitForSelector('#remove-yes', { timeout: WAIT })
+    assert.match(await page.innerText('#device-ask'), /The pause of the counting\. Pages count again/)
+    await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT })
+    assert.equal(await page.evaluate(() => localStorage.getItem('sg.obs.off')), null)
+})
