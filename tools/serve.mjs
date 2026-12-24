@@ -14,7 +14,8 @@ export const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', 
 /** The page with this machine allowed, where the page may talk to a server at all. Everything else in its policy stays.
  *  A copy of the API here can take the place of the pinned release, so the head does not ask for the release before that is known.
  *  The home page and its designs name each other's addresses, for the pop-up of the designs: those are here too. */
-export const forThisMachine = html => !html.includes('connect-src https:;') ? html.replace(/(?<=frame-src [^;]*)https:\/\/send\.sgit\.ai\//g, 'http://127.0.0.1:*/') : html.replace('connect-src https:;', `connect-src https: ${HERE};`)
+const framesHere = html => html.replace(/frame-src [^;"]*/, rule => rule.replaceAll('https://send.sgit.ai/', 'http://127.0.0.1:*/'))      // the home page has the box that sends and the pop-up of the designs (Issues__Send #385)
+export const forThisMachine = html => !html.includes('connect-src https:;') ? framesHere(html) : framesHere(html).replace('connect-src https:;', `connect-src https: ${HERE};`)
     .replace(/script-src 'self' https:\/\/api\.send\.sgit\.ai\/[^ ]+ /, found => `${found}${HERE} `)
     .replace(/<link rel="modulepreload" href="https:[^>]*>\n/g, '')
     .replace('data-connect="', `data-connect="${HERE} `)

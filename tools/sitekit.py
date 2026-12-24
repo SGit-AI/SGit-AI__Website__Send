@@ -453,6 +453,7 @@ class Site:
     # What a page may talk to, as `policy: [server, drive]` in its front matter; `policy: []` is a page that talks to nobody.
     HOSTS = {'drive':         'https://www.googleapis.com',       # a file in somebody's own Google Drive
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
+             'drive-photo':   'https://lh3.googleusercontent.com',  # the photo of whoever is signed in, fetched and drawn, never an <img> (Issues__Send #385)
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'}   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)

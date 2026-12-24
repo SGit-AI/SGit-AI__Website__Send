@@ -21,6 +21,8 @@ import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
+/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
+const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
@@ -872,16 +874,15 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     /** The page has looked: the same look, started later, is over too. */
     const looked = page => page.evaluate(async () => { const { glance } = await import('/assets/app/picture.js'); await glance(document.querySelector('#file').files[0] ?? new File([], 'x')); await new Promise(ok => setTimeout(ok, 100)) })
     const LINE = 'Did somebody send you this picture? Open it', silent = async (page, name, bytes = 0) => { assert.equal(await said(page), LINE, name); assert.equal(await page.locator('#picture button').count(), 0, name); assert.equal((await listed(page)).length, 1, name); assert.equal(await page.isEnabled('#go'), bytes <= 4 * 1024 * 1024 - 4096, `${name}, ${bytes} bytes: only its size may stop it`) }
-    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, is recognised beside the file, goes on to /secret/, and opens when it is given once more`, async () => {
+    for (const [kind, k] of Object.entries(KINDS)) test(`${kind}: ours, dropped, pasted or chosen, is recognised beside the file, goes on to /secret/ in a note, and opens there at once (#385)`, async () => {
         const a = await visitor(), { png, words } = await makePicture(a.page, k)
         const ways = { drop: page => dropAt(page, '#drop', { data: png }), choose: page => choose(page, png), paste: page => alone(async () => { await putOnClipboard(page, png); await page.keyboard.press('Control+V'); await answered(page) }) }
         for (const [way, give] of Object.entries(ways)) {
             const v = await start(), { page } = v; await give(page); await answered(page)
-            assert.match(await said(page), /This is one of our pictures[\s\S]*once more to the page that opens it: this page does not pass it on/, way); assert.equal((await listed(page)).length, 1)
-            await page.click('#picture button'); await on(page, 'open'); assert.equal(page.url(), base)
-            assert.match(await page.innerText('#notice'), /once more: the page before this one did not keep it, and did not pass it on/)
-            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note that says once more'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
-            await choose(page, png); await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
+            assert.match(await said(page), /This is one of our pictures[\s\S]*opens on its own page/, way); assert.equal((await listed(page)).length, 1)
+            await page.click('#picture button'); await page.waitForURL(base); assert.doesNotMatch(await page.innerText('main'), /once more/)      // handed over in a note: nobody gives it twice (#385)
+            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
+            await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
         }
         const { page } = await start(); await choose(page, await change(page, png, jpeg(.6, { w: 800 })), 'chat.jpg', 'image/jpeg'); await answered(page); await page.getByRole('button', { name: 'Send it as a file' }).click(); assert.equal(await said(page), ''); assert.ok(await page.isEnabled('#go')); assert.match((await listed(page)).join(), /chat\.jpg/)
         await choose(page, await change(page, png, chat), 'screen.png'); await answered(page)          // and in a screenshot of a phone
@@ -943,8 +944,8 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
             const { glance } = await import('/assets/app/picture.js'); await glance(i.files[0]); return { size: b.size, atOnce, looks, kept, read }
         })
         assert.ok(r.size > 15e6, String(r.size)); assert.match(r.atOnce, /beach\.jpg [\d.]+ MB/); assert.ok(r.looks.length && r.looks.every(n => n <= 1600), r.looks.join()); assert.ok(r.kept.every(n => n <= 1600), r.kept.join()); assert.ok(r.read <= 256 * 1024, 'the photo is not read whole: ' + r.read)
-        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB, also in a vault\. What you can do$/); assert.ok(await page.isDisabled('#go')); await page.locator('#more').evaluate(d => { d.open = true }); await page.check('input[name=where][value=vault]'); assert.ok(await page.isDisabled('#go'), 'a vault does not take it either (issue 277)'); await page.check('input[name=where][value=transfer]')
-        await page.check('input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB/); assert.ok(await page.isDisabled('#go')); await page.check('input[name=who][value=open]'); assert.ok(await page.isDisabled('#go'))
+        assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB, also in a vault\. What you can do$/); assert.ok(await page.isDisabled('#go')); await page.locator('#more').evaluate(d => { d.open = true }); await choice(page, 'input[name=where][value=vault]'); assert.ok(await page.isDisabled('#go'), 'a vault does not take it either (issue 277)'); await choice(page, 'input[name=where][value=transfer]')
+        await choice(page, 'input[name=who][value=passphrase]'); assert.match(await page.innerText('#many-note'), /^This file is [\d.]+ MB\. A file has to be under 4 MB/); assert.ok(await page.isDisabled('#go')); await choice(page, 'input[name=who][value=open]'); assert.ok(await page.isDisabled('#go'))
         await choose(page, Buffer.from('x'), 'small.txt', 'text/plain'); assert.ok(await page.isHidden('#many-note')); assert.ok(await page.isChecked('input[name=where][value=transfer]'))
     })
     test('cut, or of a kind we cannot read: it is a file to send like any other', async () => {

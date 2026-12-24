@@ -88,7 +88,7 @@ export function failed(el, e, text = WORDED.has(e?.code) ? e.message : sentenceO
 export const noAnswer = e => codeOf(e) === 'ENETWORK'
 
 export function fileDrop(zone, input, onFiles) {
-    zone.addEventListener('click', () => input.click())
+    if (zone.tagName !== 'LABEL') zone.addEventListener('click', () => input.click())      // a label for the input opens it by itself, also before the code is there
     zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click() } })
     input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]) })
     for (const ev of ['dragenter', 'dragover']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over') })
