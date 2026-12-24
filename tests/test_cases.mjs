@@ -12,7 +12,7 @@ import { existsSync } from 'node:fs'
 import { mkdtemp, readFile, writeFile, readdir, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps } from './browser.mjs'
 
 if (!existsSync(path.join(WWW, 'use-cases/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), PASSWORD = 'Harbour-Blue-42', { cases } = JSON.parse(await readFile(path.join(ROOT, 'website/data/use-cases.json'), 'utf8'))
@@ -147,3 +147,14 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         assert.equal(await page.evaluate(() => document.getAnimations().length), 0)
     })
 })
+
+test('the home page counts one step for a file and one for a secret, with only a size band, and nothing typed in it (#385)', { skip: skip('jobs') }, async () => {
+    const v = await visitor({ token: true }), { page } = v; await countSteps(v.context)
+    await page.goto(origin + '/'); await page.setInputFiles('#send-form #file', { name: 'made-up-plan.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up plan') })
+    await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'file', null, { timeout: WAIT }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
+    assert.deepEqual(await page.evaluate(() => window.__steps), [['file.sent', 'under-1mb']])
+    await page.click('#again'); await page.fill('#start-text', 'made-up-password-42'); await page.waitForFunction(() => document.querySelector('#send-form').dataset.stage === 'secret'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) #secret-picture', { timeout: WAIT })
+    const steps = await page.evaluate(() => window.__steps); assert.deepEqual(steps, [['file.sent', 'under-1mb'], ['secret.made']]); assert.ok(!JSON.stringify(steps).includes('made-up'))
+    await v.context.close()
+})
+

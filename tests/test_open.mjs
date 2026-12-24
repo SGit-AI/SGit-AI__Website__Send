@@ -5,7 +5,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, look, picture, WAIT } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, look, picture, WAIT, asSecret } from './browser.mjs'
 
 let first, second, vault
 const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what)).length
@@ -171,7 +171,7 @@ test('every kind of link: nothing is asked before the press, and then the file i
 
 test('without a link: the picture that was given stands there until something else is opened; a damaged link brings the box back', async () => {
     const v = await visitor(), { page } = v, pair = await send.keys.makeKeyPair(), one = await pictures(page); await toOpen(page); assert.ok(await page.isVisible('#choose-picture')); assert.ok(await page.isHidden('#link-title'))
-    const q = await visitor(); await q.page.goto(`${origin}/send/#${await send.keys.publicKeyText(pair.publicKey)}`); await q.page.waitForSelector('#their-print', { timeout: WAIT }); await q.page.check('input[name=what][value=secret]'); await q.page.fill('#secret-text', 'made up'); await q.page.click('#go'); await q.page.waitForSelector('#save-picture', { timeout: WAIT })
+    const q = await visitor(); await q.page.goto(`${origin}/send/#${await send.keys.publicKeyText(pair.publicKey)}`); await q.page.waitForSelector('#their-print', { timeout: WAIT }); await asSecret(q.page); await q.page.fill('#secret-text', 'made up'); await q.page.click('#go'); await q.page.waitForSelector('#save-picture', { timeout: WAIT })
     const [d] = await Promise.all([q.page.waitForEvent('download'), q.page.click('#save-picture')]); await page.setInputFiles('#open-picture', picture(await readFile(await d.path()))); await says(page, '#no-key', /not in this browser/); assert.ok(await page.isVisible('#given')); assert.ok(await page.isHidden('#choose-picture')); await look(page, 'open-given')
     await page.click('#another'); assert.ok(await page.isHidden('#given')); assert.equal(await page.innerText('#open-box'), ''); assert.equal(await page.evaluate(() => document.activeElement.id), 'open-picture')
     await page.setInputFiles('#open-picture', picture(one.png)); await page.waitForSelector('#progress.error', { timeout: WAIT }); assert.ok(await page.isHidden('#given')); assert.ok(await page.isVisible('#choose-picture'))

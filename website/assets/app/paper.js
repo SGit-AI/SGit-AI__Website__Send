@@ -32,7 +32,7 @@ export function handOut(made, says, ids = {}) {
             try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.file })]); status(says, 'Picture copied. Paste it in the chat.', 'ok') } catch { status(says, 'Your browser did not let us copy. Save the picture.', 'error') }
         }, share ? 'secondary' : '', { id: ids.copy }),
         button('Save the picture', () => { saveAs(made.file, made.file.name, 'image/png'); status(says, 'Picture saved. Send it as a file, if the chat can do that.', 'ok') }, share || can ? 'secondary' : '', { id: ids.save })),
-        !touch && h('p', { class: 'muted' }, 'Or drag the picture into the chat.')]
+        matchMedia('(hover: hover) and (pointer: fine)').matches && h('p', { class: 'muted' }, 'Or drag the picture into the chat.')]      // only with a mouse (issue 385)
 }
 
 /** Another drawing for a card that is ready. Nobody has to choose: the card has one, and this is closed. made: what makePicture gave, and what: what it got. The same

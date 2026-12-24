@@ -55,7 +55,7 @@ test('the head of each page names every module that the page loads by itself, an
     const v = await visit({ html: t => t.replace(/<link rel="modulepreload"[^>]*>\n/g, '') }), { page } = v; let with_modules = 0
     for (const f of pages) {
         const text = await readFile(path.join(WWW, f), 'utf8'), list = await named(f); if (!text.includes('type="module"')) { assert.deepEqual(list, [], f); continue }
-        with_modules++; v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); await page.waitForLoadState('networkidle')
+        with_modules++; v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); if (f !== 'index.html') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
         const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !u.includes('/obs/config.js') && !u.includes('/obs/sg-obs.js')))
         assert.deepEqual([...asked].sort(), [...list].sort(), f)
     }
@@ -72,7 +72,7 @@ test('with those lines each module is asked for once, all before the page works,
 test('the budget (tools/budget.json) counts what a browser really asks for', async () => {
     const { pages: budget } = JSON.parse(await readFile(path.join(ROOT, 'tools/budget.json'), 'utf8')), v = await visit(), { page } = v
     for (const [p, most] of Object.entries(budget)) {
-        v.asked.length = 0; await page.goto(SITE + p); await page.waitForLoadState('networkidle')
+        v.asked.length = 0; await page.goto(SITE + p); if (p !== '/') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
         const asked = v.asked.filter(u => !LATER.test(u) && !u.startsWith(NOTES) && !/\/count\/|icon|webmanifest/.test(u) && !(p.startsWith('/secret/') && /\/obs\/(config|sg-obs)\.js$/.test(u)))          // not the counting frame of the closed pages
         assert.ok(asked.length <= most.requests, `${p} asks for ${asked.length}`); assert.ok(asked.length > 8, p)
     }

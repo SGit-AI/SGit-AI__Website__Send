@@ -7,12 +7,12 @@ export const FROM = ['picture', 'text', 'link'], AGAIN = 'again'
 
 /** Leaves the note. noun: what it came from. false: this browser keeps no notes, so nothing was left. */
 export function leaveNote(sealed, noun) {
-    const note = JSON.stringify({ sealed, noun })
+    const note = JSON.stringify({ sealed, noun, at: Date.now() })
     try { sessionStorage.setItem(NOTE, note); return sessionStorage.getItem(NOTE) === note } catch { return false }
 }
 /** Reads the note and removes it: { sealed, noun }, or null. from: what this page takes. What is in it is checked by the page, as with everything that it is given. */
 export function takeNote(from = FROM) {
     let note = null
     try { note = sessionStorage.getItem(NOTE); sessionStorage.removeItem(NOTE) } catch { return null }          // it could not be removed, so it does not count
-    try { const { sealed, noun } = JSON.parse(note); return typeof sealed === 'string' && from.includes(noun) ? { sealed, noun } : null } catch { return null }
+    try { const { sealed, noun, at } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun } : null } catch { return null }      // read once, and only for a minute (issue 385)
 }
