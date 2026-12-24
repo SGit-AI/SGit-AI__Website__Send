@@ -15,18 +15,18 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const DEFS = '<svg width="0" height="0" class="h-defs" aria-hidden="true"><defs><linearGradient id="dusk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0D2A40"/><stop offset=".6" stop-color="#2A6F75"/><stop offset="1" stop-color="#EDB267"/></linearGradient></defs></svg>';
 const LOOK = 'look: product\n', CSS = '<link rel="stylesheet" href="/assets/use-cases.css">', address = (c) => c.page ? `/use-cases/${c.id}/` : c.href;
 const small = (c) => SMALL[c.id]('').replace(/ role="img" aria-label="[^"]*"/, ' aria-hidden="true"');        // the words are beside it
-const BETA = '<p class="beta">Beta: no outside security review yet.</p>', NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>';
+const NO_SCRIPT = '<noscript><p class="sg-warn">This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>';
 
 /** front: what the page may do. /secret/ and a page with its product may make no request at all; so may the others, because a secret does not come to us. */
 const FREE = 'policy: []\napi: yes\n';
 const PRODUCTS = {
   secret: { front: 'strict: yes\napi: yes\n', css: '<link rel="stylesheet" href="/assets/secret/secret.css">', script: '/assets/secret/start.mjs',
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
-  person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
-  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your open lock to ask with</h2>\n${BETA}\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
+  person: { front: FREE, script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
+  ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your open lock to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
   agents: { front: FREE, script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
 <p>You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.</p>
-<div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${BETA}\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
+<div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
 const EXTRA = {

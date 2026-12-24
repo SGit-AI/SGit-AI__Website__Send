@@ -10,8 +10,6 @@
 
 Your own key, so that people can send you something that only you can open. Below it, every other key that this browser keeps for you.
 
-Beta: no outside security review yet.
-
 ## Your key
 
 The keys of other people are in [your contacts](/contacts/). To try the whole way with nothing real, there are [test agents](/test-agents/).

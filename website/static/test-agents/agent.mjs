@@ -1,4 +1,4 @@
-/* agent.mjs: opens and locks messages of https://send.sgit.ai for its test agents. A beta, not reviewed for security: never a real secret.
+/* agent.mjs: opens and locks messages of https://send.sgit.ai for its test agents. Their private keys are public: never a real secret.
 
   node agent.mjs who  THING                   what is it: a private key, a public key or a message, and which key
   node agent.mjs open MESSAGE WITH            WITH is your private key, or a file with the passphrase of the message

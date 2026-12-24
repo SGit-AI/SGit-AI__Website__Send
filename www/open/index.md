@@ -10,8 +10,6 @@
 
 A picture, locked text or a link. It opens in your browser. It is free, with no account.
 
-Beta: no outside security review yet.
-
 **You got a picture?** Choose it here, drop it anywhere on this page, or paste it.
 
 Choose a picture

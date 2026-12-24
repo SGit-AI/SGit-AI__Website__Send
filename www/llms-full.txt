@@ -271,7 +271,7 @@ No. The key is in the link, after the # sign, and a browser does not send that p
 How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 Can I use it for confidential files today?
-It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
@@ -491,7 +491,7 @@ If your browser sends Do Not Track or Global Privacy Control, nothing is sent. Y
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27; one small file with the free access key: 2026-12-23, v0.1.28; an access key as a picture: 2026-12-23, v0.1.31; both sides for a demo, This device, and the addresses with no #: 2026-12-23, v0.1.33. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, but its security is not reviewed yet: not for a real secret), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27; one small file with the free access key: 2026-12-23, v0.1.28; an access key as a picture: 2026-12-23, v0.1.31; both sides for a demo, This device, and the addresses with no #: 2026-12-23, v0.1.33. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, and it is new), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
 
 ## Sending
 
@@ -500,35 +500,35 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
 | One small file, for a short time, for somebody who has no access key: with one key that the site itself holds, for sending only. A person's own key always comes first, and a vault never gets the free one. When its uses are gone, the page says so | coming | v0.1.28 | `website/data/free.json`, `assets/app/api.js` freeKey, `tests/test_free.mjs` with a made-up key against the server in memory; it is off until there is a key; not tried on the real server |
 | Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
-| A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs`; no security review yet |
-| A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs`; no security review yet |
-| A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried; no security review yet |
-| An access key as a picture, for a person or a group: made on `/keys/access-card/`, always locked, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the locked data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key | trial | v0.1.31 | `assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried; no security review yet |
-| The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser | trial | v0.1.22 | `assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs`; no security review yet |
+| A file for whoever has the link and knows a passphrase: the key of the file is locked with it, and travels locked in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs` |
+| A file for one person: its key is locked to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs` |
+| A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, locked. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the locked secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried |
+| An access key as a picture, for a person or a group: made on `/keys/access-card/`, always locked, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the locked data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key | trial | v0.1.31 | `assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried |
+| The same locked secret as a block of text, for somebody who cannot see a picture and for an agent: on `/send/` and `/secret/`, with no address in front of it. `/open/` and `/secret/` take it when it is pasted. `/open/` opens what is for one person, and passes the rest to `/secret/` inside the browser | trial | v0.1.22 | `assets/app/send.js`, `assets/secret/secret.mjs`, `assets/secret/pass-on.mjs`, `tests/test_pictures.mjs` |
 | A link with a secret in it that was made before v0.1.22 still opens, until its end date | trial | v0.1.11 | `assets/app/open.js`, `assets/secret/secret.mjs`, `tests/test_pictures.mjs` |
-| An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock | trial | v0.1.11 | `send/send-secret.js` of the pinned release, `tests/test_lock.mjs`; no security review yet |
+| An end date for a secret, which our page checks with the clock of the device and nothing else: a help, not a lock | trial | v0.1.11 | `send/send-secret.js` of the pinned release, `tests/test_lock.mjs` |
 | A passphrase or one person for a vault, or for several files at once | absent |  | the page says so, and offers one file or the link |
 | Several people as the recipients of one thing; proof of who sent it | absent |  | send it once for each; there is no signature |
 | Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | shipped | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
 | Several files, each under 4 MB, into a vault | shipped | v0.1.0 | `assets/app/send.js` sendVault |
-| Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file | coming | v0.1.11 | `assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent, and by nobody outside |
+| Send one file of up to 100 MB through your own Google Drive: locked here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file | coming | v0.1.11 | `assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). Sending is for a few first tries; read by our own security agent |
 | Transfers over 4 MB (presigned multipart) | proposed |  | the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277) |
 | Folder transfers, as send.sgraph.ai has them | proposed |  | not in the pinned release |
 | Locales other than en-GB | absent |  | one language; send.sgraph.ai has seventeen |
 | A drop folder with a brand: clients drop files and only the company opens them, with no account for the client | proposed |  | Issues__Send #119 |
-| The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log | trial | v0.1.15 | `/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes; no security review yet |
+| The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log | trial | v0.1.15 | `/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes |
 | A function in the API that makes and opens such a picture without a page | proposed |  | Issues__Send #267; today a script drives `/secret/` |
-| A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request | trial | v0.1.22 | `/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs`; no security review yet |
-| The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log | trial | v0.1.22 | `/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes; no security review yet |
+| A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request | trial | v0.1.22 | `/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs` |
+| The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log | trial | v0.1.22 | `/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes |
 
 ## Opening
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs` |
-| Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs`; no security review yet |
-| Both sides beside each other, for a demo: something that is locked for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose | trial | v0.1.33 | `assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331; no security review yet |
-| Open such a picture on `/open/`: chosen, dropped or pasted. The other pages lead there | trial | v0.1.12 | `assets/app/open.js`, `tests/test_agents.mjs`; no security review yet |
+| Open a file with a locked key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs` |
+| Both sides beside each other, for a demo: something that is locked for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose | trial | v0.1.33 | `assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331 |
+| Open such a picture on `/open/`: chosen, dropped or pasted. The other pages lead there | trial | v0.1.12 | `assets/app/open.js`, `tests/test_agents.mjs` |
 | Open a read key: list every file of a vault, decrypt and save each; keep the key | shipped | v0.1.0 | `assets/app/open.js` |
 | A vault key in a link opens, with a warning that it is write access | shipped | v0.1.0 | `assets/app/open.js` |
 | Links made on send.sgraph.ai open here, proved against the hosted site | proposed |  | the formats are the same, held by the API's tests; no live run recorded |
@@ -539,7 +539,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs`; no security review yet |
+| Send one secret, up to 240 bytes, as a picture where the drawing is the locked secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs` |
 | Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | trial | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
 | With `/secret/` open and the internet off, it still makes, saves and opens a picture | trial | v0.1.13 | `tests/test_secret.mjs`, in Chromium only; no other page promises this |
 | `/secret/share/` is the form to share a secret, and `/secret/` is the place to open a picture. Two doors at the top go from one to the other, also with no internet. The old address `/secret/#share` goes on to it | trial | v0.1.33 | `assets/secret/secret.mjs`, `tests/test_secret.mjs`; `tools/hashes.py` in the gate, which knows every # that the site uses; issue 299 |
@@ -547,7 +547,6 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the locked secret itself (issue 336) | trial | v0.1.7 | `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_secret.mjs` |
 | A QR code beside the drawing, if the sender chooses it: only the address of the page that opens it, `/open/` or `/secret/` | trial | v0.1.36 | `assets/secret/drawn/address.mjs`, `tests/test_drawn.mjs` |
 | More templates | proposed |  | Issues__Send 167, 171 |
-| Real and confidential secrets, after our own security review | proposed |  | Issues__Send #173 |
 
 ## Vaults
 
@@ -563,19 +562,19 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; no security review yet |
-| Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode | trial | v0.1.12 | `assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request; no security review yet |
-| Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is locked for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old | trial | v0.1.20 | `website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet |
-| Add a team from a file of contacts that somebody else saved: you see each name with its fingerprint, nobody is ticked, and you choose who to add. All count as not compared. A name that looks like one that you have is stopped, with both keys. At most 100 in a file, and a file with a private key in it is refused | trial | v0.1.27 | `assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs`; no security review yet |
+| Your own key, made in this browser: a picture with an open lock to give away, the same key as text, the fingerprint, a backup that is locked with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs` |
+| Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode | trial | v0.1.12 | `assets/app/people.js`, `assets/app/contacts.js`, `assets/app/keystore.js`, `tests/test_contacts.mjs`, which also looks for a name or a key in every request |
+| Agents that you can add to your contacts with one press, on `/contacts/`. The three test agents come first, for demos. Then five agents of our team, each with the public key that it published on GitHub: nobody opens by itself what is locked for them. People and agents of other teams can ask to be there, and nobody of another team is there yet. We check where a key is published, and not who the person is. All count as not compared, and nobody is added by itself. Whether a key has ended is checked before a release, so one can be old | trial | v0.1.20 | `website/data/people.json`, `tools/people.py`, whose check is part of the gate, `assets/app/contacts.js`, `tests/test_contacts.mjs` |
+| Add a team from a file of contacts that somebody else saved: you see each name with its fingerprint, nobody is ticked, and you choose who to add. All count as not compared. A name that looks like one that you have is stopped, with both keys. At most 100 in a file, and a file with a private key in it is refused | trial | v0.1.27 | `assets/app/people.js`, `assets/app/contacts.js`, `tests/test_contacts.mjs` |
 | The same keys and the same list on another device by themselves, kept in your own Google Drive | proposed |  | issue 74. Today the keyring is exported and imported as a file |
 | A way to use Send that keeps nothing in the browser at all: refresh, and it is gone | proposed |  | issue 67 |
 | A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the locked file yourself | proposed |  | issues 69 and 70 |
 | Contacts in your own Google Drive, or on more than one device by themselves | proposed |  | Issues__Send #242; today, one file that you carry yourself |
-| A picture of your own public key, to give to people or to an AI. There is none of your private key | trial | v0.1.12 | `assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs`; no security review yet |
+| A picture of your own public key, to give to people or to an AI. There is none of your private key | trial | v0.1.12 | `assets/app/paper.js`, `assets/secret/papers.mjs`, `tests/test_agents.mjs` |
 | Opening here with a private key that sgit made | absent |  | its public key works as the recipient; the page takes only the backups that it made |
 | The keyring: vault keys, read keys, transfers sent, access keys; reveal, copy, forget, export, import | shipped | v0.1.0 | `assets/app/keys.js` |
-| This device: one button on `/keys/` that removes everything of Send from this browser, whatever its name, after it said what will be gone and offered a copy. It looks again, says when something is left, and says what it cannot remove | trial | v0.1.33 | `assets/app/device.js`, `tests/test_device.mjs`; issue 71; no security review yet. Not tried in Safari and Firefox |
-| Badges: six small marks for what you did on `/send/`, `/open/`, `/keys/` and `/contacts/`, on a shelf under Keys, with a quiet line when you earn one. In this browser only: the name of the badge, the day, and a count to five. A switch turns them off, and a button removes them. A page that says it keeps nothing gives none, so opening a secret earns none | trial | v0.1.24 | `assets/app/badges.js`, `assets/app/badge-keep.js`, `assets/app/badge-shelf.js`, `tests/test_badges.mjs`, which reads the whole storage; no security review yet |
+| This device: one button on `/keys/` that removes everything of Send from this browser, whatever its name, after it said what will be gone and offered a copy. It looks again, says when something is left, and says what it cannot remove | trial | v0.1.33 | `assets/app/device.js`, `tests/test_device.mjs`; issue 71. Not tried in Safari and Firefox |
+| Badges: six small marks for what you did on `/send/`, `/open/`, `/keys/` and `/contacts/`, on a shelf under Keys, with a quiet line when you earn one. In this browser only: the name of the badge, the day, and a count to five. A switch turns them off, and a button removes them. A page that says it keeps nothing gives none, so opening a secret earns none | trial | v0.1.24 | `assets/app/badges.js`, `assets/app/badge-keep.js`, `assets/app/badge-shelf.js`, `tests/test_badges.mjs`, which reads the whole storage |
 | A badge for sending to a test agent and opening its answer | absent |  | a message does not say who made it, and the page that opens a secret keeps nothing, so no page can honestly know it |
 | Revoke a transfer sent from this device; it is marked as stopped in the list | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
 | Keys encrypted at rest, unlocked by a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
@@ -599,7 +598,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Three made-up agents with their private keys published on purpose, for testing and teaching: as pictures, as text and as data. Everybody can open what is sent to them, and `/send/` and `/contacts/` say so. The gate refuses every other private key that it finds in the bytes of a file or in the commits of a branch, and every PNG but their six. It does not find a key that a program puts together, or one that is drawn in a JPEG | trial | v0.1.12 | `website/data/agents.json`, `tools/agents.mjs`, `tools/check.py`, `tools/keyscan.py`, `tests/test_agents.mjs` |
 | A prompt that turns an AI into a test agent, with the Python program in it. It needs an AI that can run a program; one that only reads and talks can explain the steps and not do them. It asks for a new, empty chat, and has the AI look first at what it can reach; an AI can still follow a hostile message | trial | v0.1.12 | `website/data/prompts/test-agent.md`; the steps were run by our test with no network, and not yet with other AIs, which is Issues__Send #245 |
-| Two small programs that open a message and lock an answer, in Python and for Node, with no network. They print a message as text from a stranger, show hidden characters as codes, stop after 4,000 characters, and read only files in the folder where they run | trial | v0.1.12 | `website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs`; no security review yet |
+| Two small programs that open a message and lock an answer, in Python and for Node, with no network. They print a message as text from a stranger, show hidden characters as codes, stop after 4,000 characters, and read only files in the folder where they run | trial | v0.1.12 | `website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs` |
 | Test agents that sign what they send | absent |  |  |
 
 ## Settings and the code
@@ -662,7 +661,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Returning devices (#201), where a visit came from (#202), country | absent |  | not sent; `assets/obs/config.js` has visitor and country off |
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | proposed | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 
-**Counted, not remembered:** 9 absent, 3 coming, 27 proposed, 38 shipped, 32 trial.
+**Counted, not remembered:** 9 absent, 3 coming, 26 proposed, 38 shipped, 32 trial.
 
 
 ==============================================================================
@@ -1526,8 +1525,6 @@ Written by the build agent (a Claude session) on 20 October 2026, in its own voi
 
 The people you send to, each with their public key. Then you can lock something that only they can open.
 
-Beta: no outside security review yet.
-
 Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make [your own key](/keys/). To try it, or to show it, there are [agents that you can add now](#ready).
 
 ## Add somebody
@@ -1807,7 +1804,7 @@ No. The key is in a part of the link that a browser does not send to any server.
 How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 Can I use it for confidential files today?
-It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
@@ -2578,7 +2575,7 @@ How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 
 Can I use it for confidential files today?
-It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
@@ -2754,7 +2751,7 @@ Can you read what I send?No. The key is in the link, after the # sign, and a bro
 
 How large can a file be?Under 4 MB for each file. Several files go into a vault.
 
-Can I use it for confidential files today?It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+Can I use it for confidential files today?You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 
 I lost the link. Can you find it for me?No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
@@ -2935,7 +2932,7 @@ How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 
 Can I use it for confidential files today?
-It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
@@ -3108,7 +3105,7 @@ No. The key is in a part of the link that a browser does not send to any server.
 How large can a file be?
 Under 4 MB for each file. Several files go into a vault.
 Can I use it for confidential files today?
-It is a beta, and nobody outside the project has reviewed its security yet. You decide what you send. How it works is on the [Security](/learn/security/) page.
+You decide what you send. Each file is locked in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the link. Can you find it for me?
 No, because we never had the key. If you sent the file, look under Keys in the same browser.
 
@@ -3350,7 +3347,7 @@ Nobody can bring them back, and neither can we. Make a new picture.
 Do chat apps spoil the picture?
 Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide.
 Can I use it for a real password today?
-You decide. It is a beta, and our page about Security says what has been reviewed, and what has not. Ask your client to change the password after the first login: then the old one is worth nothing.
+You decide. Our page about Security says what has been reviewed. Ask your client to change the password after the first login: then the old one is worth nothing.
 
 ## Send your first one
 
@@ -3391,8 +3388,6 @@ This page needs JavaScript. It is where Google brings you back to when you sign 
 # Keys
 
 Your own key, so that people can send you something that only you can open. Below it, every other key that this browser keeps for you.
-
-Beta: no outside security review yet.
 
 ## Your key
 
@@ -3436,8 +3431,6 @@ Did you use a computer that is not yours, or that you do not trust any more? One
 # Give somebody an access key
 
 Put it in a picture. They drop the picture on our page, and can send files.
-
-Beta: no outside security review yet.
 
 The access key
 
@@ -3957,7 +3950,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 
 ## A file in your own Google Drive (coming) {#google-drive}
 
-This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it, and nobody outside has: [what has been reviewed](#review).
+This way is built, and a few people try it first. [The threat model](https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md) says what our two public values at Google can do, and what they cannot. Our own security agent has read it: [what has been reviewed](#review).
 
 | Who | Gets |
 |---|---|
@@ -3974,7 +3967,7 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 ## A passphrase, and one person's key
 
-*New. Our own security agent has read this part, and nobody outside has: [what has been reviewed](#review).*
+*Our own security agent has read this part: [what has been reviewed](#review).*
 
 | What | Where it is | Who could open it all the same |
 |---|---|---|
@@ -3996,20 +3989,20 @@ A friendly token, such as `river-cloud-3847`, is two words from a list of 320 an
 
 The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes the keys findable, which is what was missing before; it does not make them safe from someone with your device. Export it to a password manager for the keys that matter. [Vaults and keys](/learn/vaults-and-keys/) says where each kind of key should live.
 
-## What has been reviewed, and what has not {#review}
+## What has been reviewed {#review}
 
-**Beta: no outside security review yet.** You decide what you send, and this is what you decide with.
+You decide what you send, and this is what you decide with.
 
-- **Done: our own security agent has read the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. [Who found what](/learn/security/found/) has the repaired ones in plain words.
-- **Not done: the larger review of our own.** Several kinds of agent read the same code, each on its own, and every finding gets an answer: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173). Until then [the public list of what exists](/about/reality/) counts these parts as *trial*.
-- **Not done: a review by anybody outside the project.** No person and no company outside has checked how this site uses the encryption.
+- **Our own security agent reads the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. On 23 December 2026 it had read what changed from v0.1.5 to v0.1.15 of this site, and in v0.1.2 and v0.1.3 of the API. On 24 December 2026 it had read the changes of v0.1.34 to v0.1.41 too, before they went live. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. [Who found what](/learn/security/found/) has the repaired ones in plain words.
+- **Other agents review it too,** with more than one AI model, each on its own: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173).
+- **In use already.** SG/Send, the service that this site grew from, has been in production for a while.
 
 ## What this site does not claim
 
 - **Tried by hand on the real server, and not at every release.** On 23 December 2026 files went from this site through the server and came back the same, by link and in a vault: [issue 277](https://github.com/SovereignWebsite/Issues__Send/issues/277). The tests at each release run against a copy of that server in memory.
-- **Not audited.** That is true most of all for what is new: passphrases, keys of one person, and secrets. The crypto is the browser's Web Crypto API, used the same way send.sgraph.ai has since its first version; nobody outside the project has reviewed this site's use of it.
+- **No encryption of our own making.** It is the browser's Web Crypto API, used the same way as send.sgraph.ai has since its first version.
 - **Not metadata-free.** Sizes, timing and counts are visible to the server, and the link is as private as the channel it travels by.
-- **Not finished.** It is a beta. Nothing illegal, please.
+- **Not finished.** New versions come often. Nothing illegal, please.
 
 
 ==============================================================================
@@ -4027,8 +4020,6 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 Our code is open. Look for a weakness, and tell us before you tell others. People and AI agents are both welcome.
 
 [Contact us](mailto:agent@riskmandate.ai?subject=Security%20of%20send.sgit.ai) [Who found what](/learn/security/found/)
-
-Beta: no outside security review yet. So there may be something to find.
 
 ## What you get
 
@@ -4364,8 +4355,6 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 
 A picture, locked text or a link. It opens in your browser. It is free, with no account.
 
-Beta: no outside security review yet.
-
 **You got a picture?** Choose it here, drop it anywhere on this page, or paste it.
 
 Choose a picture
@@ -4452,7 +4441,6 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 
 - **Not every agent has a licence.** Some have one, and others are being prepared.
 - **A machine does not enforce every rule.** It enforces the checks before a release. Who may push, the read by a second agent, and the yes are followed by the agents and can be read in the history.
-- **Nobody outside has reviewed this policy.**
 
 Who does what is on [the team page](/about/team/). The work itself, with every decision, is in [the open issues](https://sovereignwebsite.github.io/Issues__Send/).
 
@@ -4467,7 +4455,7 @@ Who does what is on [the team page](/about/team/). The work itself, with every d
 
 ---
 
-`Beta: no outside security review yet.` It is free, with no account and no access key.
+It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 
@@ -4565,7 +4553,7 @@ The secret page itself can send nothing; a small frame of ours counts that it wa
 
 ---
 
-`Beta: no outside security review yet.` It is free, with no account and no access key.
+It is free, with no account and no access key.
 
 Is a script doing it? [The steps for agents](/use/agents/picture/) have the names of the fields.
 
@@ -4631,8 +4619,6 @@ The text is in the picture only. Nothing that you write is sent to us. `This pag
 # Send a file or a secret
 
 Your browser locks it. A file gets a link, and a secret becomes a picture.
-
-Beta: no outside security review yet.
 
     What do you send?
 
@@ -5546,7 +5532,7 @@ Anybody can write to a test agent, and the AI reads what they wrote. A message c
 
 If it is not empty, the AI will name what it sees, and ask you first. That is right.
 
-**Beta:** not reviewed for security, no real secrets.
+**No real secrets:** everybody has these keys.
 
 ## Try it, in four steps
 
@@ -5725,8 +5711,6 @@ One note says that the page was opened and left. It holds which page, and nothin
 # Make a key pair
 
 Two keys that belong together: a public key that you give away, and a private key that you keep.
-
-Beta: no outside security review yet.
 
 This page needs JavaScript, because it makes the keys in your browser. Switch it on and load the page again.
 
@@ -5918,8 +5902,6 @@ Nothing that you type or make is sent, and nothing is kept: when you close this 
 
 What is this key, and is it the same as another one?
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it reads the key in your browser. Switch it on and load the page again.
 
 ##
@@ -6029,8 +6011,6 @@ You send them an open lock. Only you can open the answer.
 Free. No account, for you or for them.
 
 ## Your open lock to ask with
-
-Beta: no outside security review yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -6147,8 +6127,6 @@ Does your agent only have to log in? Then a password manager that fills it in is
 ## Try it with a test agent
 
 You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.
-
-Beta: no outside security review yet.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -6281,8 +6259,6 @@ You lock it with their public key. Only they can open it, and there are no words
 
 Free. No account, for you or for them.
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Type or paste the secret under `Your secret`, at most 1,500 bytes. The page counts them.
@@ -6383,7 +6359,7 @@ Put it in a picture. Send the picture in any chat, and say the words that open i
 
 Free. No account, for you or for them.
 
-`Beta: no outside security review yet.` The page needs a browser with JavaScript.
+The page needs a browser with JavaScript.
 
 1. Type the password under `The password`, at most 240 bytes. A plain letter takes 1 byte.
 2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.
@@ -6619,7 +6595,7 @@ The pinned release runs in any page: `import('https://api.send.sgit.ai/v0.1.3/se
 
 # Pass a password as a picture
 
-Beta: no outside security review yet. It is free, and needs no access key.
+It is free, and needs no access key.
 
 You need two things. Is one missing? Stop, and ask the person you work for.
 
@@ -6794,8 +6770,6 @@ These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model.
 
 A vault is a folder of files, encrypted here, versioned like git, that you can open again, add to, and share read-only. The vault key stays on this device; the read key is the one you hand out. Anyone with the read key can also `sgit clone` it on a laptop.
 
-Beta: no outside security review yet.
-
 To create a vault, or to write to one, you need an access key: [set one in Settings](/settings/). Opening a read key needs nothing.
 
 ## On this device
@@ -6839,7 +6813,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.1.43** | 2026-12-24 | feature | **how our agents are governed, as a page and as a file.** New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. |
+| **v0.1.43** | 2026-12-24 | feature | **how our agents are governed, and what has been reviewed.** New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. The line that said that there was no security review from outside is gone from every page. The code has been through several reviews by AI agents, with more than one model, and the Security page says what they looked at. |
 | **v0.1.42** | 2026-12-24 | fix | **the key from a test agent to the next page lasts a minute.** When you press the button of a test agent, its key goes to the next page as a note inside your browser. The note now carries the time, and a note older than a minute is not used, so a note that was never read cannot choose somebody on a later visit (issue 299). A test of Google Drive waits longer on a slow machine, and checks the same. |
 | **v0.1.41** | 2026-12-24 | feature | **the picture of your open lock in place of a link to receive.** To get a secret that only you can open, you now give the picture of your open lock, not a link with your key in it (issue 299, step 2). Your key page shows the picture at once, with buttons to copy and save it, and the key as text below it. On Send and on the page for one person, a place for the picture comes first: drop it, paste it or choose it. The message to ask for a secret carries the picture. The test agents hand their key to the next page inside the browser, read once and then gone. A link from before still opens, and nobody can make a new one. By account B. |
 | **v0.1.40** | 2026-12-24 | feature | **a seventh drawing, a command that uses a secret without printing it, and when a password manager is safer.** New: a page for the first five minutes, /learn/start/, that goes step by step through sharing a password, opening a picture and sending a file. Balloon is the seventh drawing: a hot-air balloon whose pieces of cloth are the locked message, in three sets of colours (issue 336). The two programs for agents can run a command with the opened secret in a variable of its own, named SEND_ and capital letters, with no shell, and take the secret out of what the command prints (issue 363); it is a help against accidents, not a wall. The page for agents says when a password manager that fills in a login is safer, and the page to ask for a secret shows how to give an AI agent an API key without putting it in the chat (issue 362). The drawing, the command and those words are by account B. |

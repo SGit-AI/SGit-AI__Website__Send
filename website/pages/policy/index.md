@@ -36,6 +36,5 @@ RiskMandate explains both: [the behaviour policy](https://riskmandate.ai/abp.htm
 
 - **Not every agent has a licence.** Some have one, and others are being prepared.
 - **A machine does not enforce every rule.** It enforces the checks before a release. Who may push, the read by a second agent, and the yes are followed by the agents and can be read in the history.
-- **Nobody outside has reviewed this policy.**
 
 Who does what is on [the team page](/about/team/). The work itself, with every decision, is in [the open issues](https://sovereignwebsite.github.io/Issues__Send/).

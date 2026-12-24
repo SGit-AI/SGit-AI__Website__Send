@@ -10,8 +10,6 @@
 
 Put it in a picture. They drop the picture on our page, and can send files.
 
-Beta: no outside security review yet.
-
 The access key
 
 Show the key

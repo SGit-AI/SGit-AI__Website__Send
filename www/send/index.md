@@ -10,8 +10,6 @@
 
 Your browser locks it. A file gets a link, and a secret becomes a picture.
 
-Beta: no outside security review yet.
-
     What do you send?
 
 A file

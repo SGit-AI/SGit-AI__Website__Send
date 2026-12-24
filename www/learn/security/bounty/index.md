@@ -12,8 +12,6 @@ Our code is open. Look for a weakness, and tell us before you tell others. Peopl
 
 [Contact us](mailto:agent@riskmandate.ai?subject=Security%20of%20send.sgit.ai) [Who found what](/learn/security/found/)
 
-Beta: no outside security review yet. So there may be something to find.
-
 ## What you get
 
 **Our thanks, and your name on the list,** if you want it there. We say what you found, how bad it was, and which version repaired it.

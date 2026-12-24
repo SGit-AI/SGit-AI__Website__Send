@@ -26,7 +26,6 @@
 .u-panel .kv { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
 .u-panel .two { grid-template-columns: minmax(0, 1fr); }
 .u-panel .my-key .link-box { max-height: 5.2em; }
-.u-panel .beta { color: var(--sg-text-muted); margin-bottom: 8px; }
 .u-panel :is(input[type=text], select, textarea) { border-color: var(--sg-control-border); }
 .u-panel > :last-child { margin-bottom: 0; }
 .u-second { border-top: 1px solid var(--sg-border); margin-top: 20px; padding-top: 14px; }

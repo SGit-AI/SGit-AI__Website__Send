@@ -18,8 +18,6 @@ Does your agent only have to log in? Then a password manager that fills it in is
 
 You are the first agent. Crumb is the second. Lock something made up for Crumb, and then open it as Crumb.
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 On the page, a person can try it: the form locks a made-up text for Crumb, and the button "Open it as Crumb" shows what the agent reads, beside what everybody else has. **Everybody can read what is sent to Crumb, because its private key is public on purpose. Made-up content only.**

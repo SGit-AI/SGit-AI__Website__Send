@@ -12,7 +12,6 @@
 .t [data-tool] { display: grid; gap: 24px; grid-template-columns: minmax(0, 1fr); }
 .t-card { background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); display: grid; gap: 16px; grid-template-columns: minmax(0, 1fr); align-content: start; padding: clamp(18px, 4vw, 30px); }
 .t-note { color: var(--sg-text-muted); font-size: 1rem; }
-.t .beta { font-size: .95rem; }
 .t-says { color: var(--sg-text); font-size: 1rem; min-height: 1.55em; }
 .t-says:empty { min-height: 0; }
 .t-msg { background: var(--sg-warn-bg); border-radius: 12px; color: var(--sg-warn); padding: 12px 16px; }

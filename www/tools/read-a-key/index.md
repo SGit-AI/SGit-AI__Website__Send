@@ -10,8 +10,6 @@
 
 What is this key, and is it the same as another one?
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it reads the key in your browser. Switch it on and load the page again.
 
 ##

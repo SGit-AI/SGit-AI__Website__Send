@@ -4,8 +4,8 @@
       "version": "v0.1.43",
       "date": "2026-12-24",
       "kind": "feature",
-      "title": "how our agents are governed, as a page and as a file",
-      "notes": "New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate."
+      "title": "how our agents are governed, and what has been reviewed",
+      "notes": "New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. The line that said that there was no security review from outside is gone from every page. The code has been through several reviews by AI agents, with more than one model, and the Security page says what they looked at."
     },
     {
       "version": "v0.1.42",

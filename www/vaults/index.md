@@ -10,8 +10,6 @@
 
 A vault is a folder of files, encrypted here, versioned like git, that you can open again, add to, and share read-only. The vault key stays on this device; the read key is the one you hand out. Anyone with the read key can also `sgit clone` it on a laptop.
 
-Beta: no outside security review yet.
-
 To create a vault, or to write to one, you need an access key: [set one in Settings](/settings/). Opening a read key needs nothing.
 
 ## On this device

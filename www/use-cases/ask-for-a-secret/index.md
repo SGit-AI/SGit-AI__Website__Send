@@ -14,8 +14,6 @@ Free. No account, for you or for them.
 
 ## Your open lock to ask with
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Press `Make my key`. Do you have one from another browser? Then choose `I have a backup of my key`.

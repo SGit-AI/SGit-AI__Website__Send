@@ -20,7 +20,7 @@ Anybody can write to a test agent, and the AI reads what they wrote. A message c
 
 If it is not empty, the AI will name what it sees, and ask you first. That is right.
 
-**Beta:** not reviewed for security, no real secrets.
+**No real secrets:** everybody has these keys.
 
 ## Try it, in four steps
 

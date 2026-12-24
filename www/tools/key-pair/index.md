@@ -10,8 +10,6 @@
 
 Two keys that belong together: a public key that you give away, and a private key that you keep.
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it makes the keys in your browser. Switch it on and load the page again.
 
 What is it for?

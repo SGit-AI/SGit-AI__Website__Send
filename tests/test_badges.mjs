@@ -177,7 +177,7 @@ describe('how it looks', { concurrency: 2, skip: skip('looks') }, () => {
     })
     test('with the keyboard: the switch and the button; and the words say it without the colours', async () => {
         const v = await visitor(), { page } = v; await go(page, '/404.html'); await page.evaluate(([k, x]) => localStorage.setItem(k, x), [KEY, JSON.stringify(STATES.some)]); await go(page, '/keys/'); await page.waitForSelector('#badges-on'); const text = await page.innerText('#badge-part')
-        assert.match(text, /You have\s+First secret[\s\S]*Earned on 21 December 2026[\s\S]*You can still get\s+Opened one[\s\S]*You have three so far/); assert.doesNotMatch(await page.innerText('main'), /unlock (a|more|large)|points|streak|level|reward/i); assert.match(await page.innerText('main'), /Beta: no outside security review yet\./)
+        assert.match(text, /You have\s+First secret[\s\S]*Earned on 21 December 2026[\s\S]*You can still get\s+Opened one[\s\S]*You have three so far/); assert.doesNotMatch(await page.innerText('main'), /unlock (a|more|large)|points|streak|level|reward/i)
         await page.focus('#badges-on'); await page.keyboard.press('Space'); await says(page, '#badges-off', /off/); await page.keyboard.press('Space'); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'remove-badges'); await page.keyboard.press('Enter'); await says(page, '#badge-says', /Removed/); assert.equal(await badges(page), null)
     })
 })

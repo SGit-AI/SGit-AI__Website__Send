@@ -8,7 +8,7 @@
 
 # Pass a password as a picture
 
-Beta: no outside security review yet. It is free, and needs no access key.
+It is free, and needs no access key.
 
 You need two things. Is one missing? Stop, and ask the person you work for.
 

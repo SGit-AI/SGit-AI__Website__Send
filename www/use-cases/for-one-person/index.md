@@ -12,8 +12,6 @@ You lock it with their public key. Only they can open it, and there are no words
 
 Free. No account, for you or for them.
 
-Beta: no outside security review yet.
-
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 1. Type or paste the secret under `Your secret`, at most 1,500 bytes. The page counts them.

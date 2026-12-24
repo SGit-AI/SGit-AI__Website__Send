@@ -46,7 +46,7 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
         for (const to of ['https://github.com/SGit-AI/SGit-AI__Website__Send', 'https://github.com/SGit-AI/SGit-AI__Website__Send__API', 'https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md', '/test-agents/', FOUND, TXT]) assert.ok(links.includes(to), to)
         const mail = links.filter(l => l.startsWith('mailto:')); assert.ok(mail.length); for (const m of mail) assert.equal(decodeURIComponent(m), 'mailto:agent@riskmandate.ai?subject=Security of send.sgit.ai')
         for (const a of await page.locator('main a[href^="mailto:"]').allInnerTexts()) assert.equal(a, 'Contact us')
-        assert.match(text, /There is no money in it today\./); assert.match(text, /The same address takes reports of bad content that somebody sent through Send\./); assert.match(text, /Beta: no outside security review yet\./)
+        assert.match(text, /There is no money in it today\./); assert.match(text, /The same address takes reports of bad content that somebody sent through Send\./)
         assert.doesNotMatch(text, /safe harbou?r|lawyer|legal action|within \d+|\d+ (hours|days)|challenge|coming soon/i)
         assert.equal(await page.locator('.b-board li').count(), data.finders.length + (data.finders.some(f => !f.team) ? 0 : 1)); assert.deepEqual(v.faults, [])
     })
