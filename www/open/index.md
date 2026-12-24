@@ -28,6 +28,8 @@ You got a link or a text? Paste it here
 
 Open
 
+Open it
+
 Open something else
 
  It opens in your browser. We cannot read it.

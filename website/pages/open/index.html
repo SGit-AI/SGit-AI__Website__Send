@@ -11,13 +11,13 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 <!-- part: hills -->
 <div class="h-wrap">
 <div class="u-words"><h1>Open what you got</h1><p class="h-lead">Somebody sent you a picture, a link or a text? Give it to this page.</p><p class="u-free">Free. No account.</p>
-<div class="o-pics" aria-hidden="true"><img src="/assets/home/monarch.webp" alt="" width="520" height="650"><img src="/assets/home/saturn.webp" alt="" width="720" height="900"><p>It may look like one of these</p></div></div>
+<div class="o-pics" aria-hidden="true"><img loading="lazy" src="/assets/home/monarch.webp" alt="" width="520" height="650"><img loading="lazy" src="/assets/home/saturn.webp" alt="" width="720" height="900"><p>It may look like one of these</p></div></div>
 <div class="u-side"><div class="u-panel o-panel">
 <div class="o-card"><h1 id="link-title" tabindex="-1">Somebody sent you a file</h1><p id="link-words">It is encrypted. It opens in your browser.</p></div>
 <form id="manual-form" class="sg-form o-form">
   <div class="o-drop">
     <p class="o-big"><span class="on-computer">Drop the picture here</span><span class="on-phone">You got a picture?</span></p>
-    <p><button class="btn" type="button" id="choose-picture">Choose a picture</button><input type="file" id="open-picture" accept="image/png,image/jpeg,image/webp,image/gif" aria-label="Choose a picture" hidden></p>
+    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif"><label class="btn" for="open-picture" id="choose-picture">Choose a picture</label></p>
     <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone">Is it in a chat? Save it there first.</span></p>
   </div>
   <label for="manual">You got a link or a text? Paste it here</label>
@@ -26,6 +26,7 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 </form>
 <canvas id="given" class="o-given" width="0" height="0" role="img" aria-label="The picture that you gave to this page" hidden></canvas>
 <div id="open-box"></div>
+<p id="early"><button type="button" class="btn" id="get-early">Open it</button></p>
 <p id="progress" class="progress" role="status"></p>
 <p class="o-another"><button type="button" class="btn secondary" id="another" hidden>Open something else</button></p>
 <p class="o-safe"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 10V7a5 5 0 0 1 10 0v3h1a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2zm2 0h6V7a3 3 0 0 0-6 0z"/></svg> It opens in your browser. We cannot read it.</p>

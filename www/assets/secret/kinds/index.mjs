@@ -13,6 +13,8 @@
  *                            brief: somebody only sends a photo, so look for a moment, and in no large size
  *                            When it reads none, it can throw an error with a code from PROBLEMS below
  *
+ *   ready()                only when reading needs something large: gets it. read waits for it, and a page can ask for it early
+ *
  * The bytes are those of the Send API's send-secret.js, for every kind. So the passphrase, the end date and the checksum work the same.
  * All the kinds are tried when a picture is opened. The first in the list is chosen when the sender chooses nothing.
  */
@@ -21,12 +23,16 @@ import strip from './strip.mjs'
 import qr from './qr.mjs'
 
 export const KINDS = [drawn, strip, qr]
+/** All that reading needs is here, or an error with the code ELOAD. */
+export const allHere = () => Promise.all(KINDS.map(k => k.ready?.()))
+/** For a page that reads pictures: once it stands there, all of it comes, so that it is here too when somebody turns off the internet to check us. */
+export const getSoon = () => requestAnimationFrame(() => setTimeout(() => allHere().catch(() => {})))
 
 /** The first of these that a kind reports is what we tell the person:
- *  made by a newer page, it took too long to look, several codes at once, there but not readable, and a code that is not ours.
+ *  made by a newer page, it took too long to look, several codes at once, there but not readable, a part of our own code did not arrive, and a code that is not ours.
  *  Too long comes before what another kind says: that kind did not look for this code, and the QR reader can take a few marks
  *  of the drawing on a card for the corners of a QR code. */
-const PROBLEMS = ['ENEWER', 'ESLOW', 'EMORE', 'EDAMAGED', 'EFOREIGN']
+const PROBLEMS = ['ENEWER', 'ESLOW', 'EMORE', 'EDAMAGED', 'ELOAD', 'EFOREIGN']
 
 /** The bytes in a picture, or an error with a code: one of PROBLEMS, ENONE, or ETWO when it holds two different secrets. */
 export async function readPicture(picture, kinds = KINDS, { brief = false } = {}) {

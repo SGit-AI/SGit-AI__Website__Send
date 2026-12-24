@@ -8,6 +8,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { execFileSync, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, send, origin, browser, start, end, visitor, says, saved, look, go, lockSecret, toSend, picture, openText } from './browser.mjs'
@@ -94,7 +95,7 @@ describe('make: a password and a passphrase', { skip: skip('make') }, () => {
     })
     test('the policy of each page is the strict one, and the browser refuses to send', async () => {
         for (const p of ['', ...TOOLS.map(t => t + '/')]) {
-            const html = await readFile(path.join(WWW, 'tools', p, 'index.html'), 'utf8'), rule = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1]; assert.match(rule, /^default-src (&#x27;|')none/); assert.doesNotMatch(rule, /connect-src|unsafe|\*/); assert.doesNotMatch(html, /<script(?![^>]*src=)(?! type="importmap")/)
+            const html = await readFile(path.join(WWW, 'tools', p, 'index.html'), 'utf8'), rule = /http-equiv="Content-Security-Policy" content="([^"]+)"/.exec(html)[1]; assert.match(rule, /^default-src (&#x27;|')none/); assert.doesNotMatch(rule, /connect-src|unsafe|\*/); const inline = [...html.matchAll(/<script(?![^>]*src=)(?! type="importmap")[^>]*>([^]*?)<\/script>/g)]; assert.equal(inline.length, 1); assert.ok(rule.includes(`sha256-${createHash('sha256').update(inline[0][1]).digest('base64')}`), p)
             const { page, faults } = await visitor(); await go(page, '/tools/' + p); assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused'); assert.ok(faults.some(f => /Content Security Policy/.test(f)))
         }
     })

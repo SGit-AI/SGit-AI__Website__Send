@@ -25,6 +25,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
+import gzip
 import hashlib
 import html
 import json
@@ -36,6 +37,8 @@ from pathlib import Path
 
 import free
 import keyscan
+import modules
+import sitekit
 
 ROOT = Path(__file__).resolve().parents[1]
 WWW  = ROOT / 'www'
@@ -117,6 +120,7 @@ class Gate:
                         tag = tagm.group(0)
                         if 'rel="canonical"' in tag or 'rel="license"' in tag or 'rel="alternate"' in tag or 'rel="me"' in tag: continue
                         if ref.startswith('https://api.send.sgit.ai/') and 'type="module"' in tag: continue   # the pinned release, checked by the manifest step
+                        if ref.startswith('https://api.send.sgit.ai/') and 'rel="modulepreload"' in tag: continue             # the same files, named early; address, hash and list checked in speed()
                         if ref.startswith('https://api.storyboards.sgit.ai/') and 'integrity="sha384-' in tag and 'crossorigin="anonymous"' in tag: continue   # the storyboard kit, pinned with integrity; checked in pin()
                         self.fail(f'{rel}: loads from another origin: {ref[:80]}')
                     continue
@@ -225,19 +229,47 @@ class Gate:
                 allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'")
                 want = {prefix + p: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for p, e in manifest['entries'].items() if p.endswith(('.js', '.mjs')) and not p.startswith('tests/')}
                 if json.loads(table.group(1)) != {'integrity': want}: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
-                if text.index('type="importmap"') > text.index('src='): self.fail(f'{rel}: a script loads before the hashes of the API')
+                if text.index('type="importmap"') > text.index(' src='): self.fail(f'{rel}: a script loads before the hashes of the API')
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
+            inline = [(m[1], m[2]) for m in re.finditer(r'<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>(.*?)</script>', text, re.S)]          # one script stands in the page, and it is our own files: sitekit.py start_script()
+            ours = [f for f in sitekit.STARTS if inline and sitekit.start_code(ROOT / 'website', [f]) in inline[0][1]]
+            if inline:
+                if len(inline) > 1 or inline[0][1] != sitekit.start_code(ROOT / 'website', ours) or 'assets/theme.js' not in ours: self.fail(f'{rel}: the script in the page is not the files that it is made of')
+                allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(inline[0][1].encode()).digest()).decode() + "'")
+                if not (text.index('http-equiv="Content-Security-Policy"') < (text.index('type="importmap"') if table else text.index('<script')) <= text.index(inline[0][1]) < text.index(' src=')): self.fail(f'{rel}: the script in the page is not the first one after the policy and the hashes')
             if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
             only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
-            if not back and not notes and ('connect-src' in rule) != ('src="/assets/policy.js"' in text): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            if not back and not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
-            if re.search(r'<script(?![^>]*\bsrc=)(?! type="importmap">)|<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
+            if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
         for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
+
+    def speed(self):
+        """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
+        And no page is over its budget: the most requests, and KB of our own files as they travel, before it works. The code of the API counts as requests here."""
+        print('== speed: the modules in the head, and tools/budget.json')
+        read, budget, (base, _) = lambda a: (WWW / a).read_text(encoding='utf-8'), json.loads((ROOT / 'tools' / 'budget.json').read_text(encoding='utf-8'))['pages'], modules.pinned()
+        for page in sorted(WWW.rglob('index.html')):
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW).as_posix()
+            named, need = re.findall(r'<link rel="modulepreload" href="([^"]+)"', text), modules.needed(text, read)
+            for a in sorted(set(need) - set(named)): self.fail(f'{rel}: needs {a}, and its head does not name it')
+            for a in sorted(set(named) - set(need)): self.fail(f'{rel}: its head names {a}, and it does not need that')
+            if len(named) != len(set(named)): self.fail(f'{rel}: names a module twice')
+            if ''.join(re.findall(r'<link rel="modulepreload".*\n', text)) != modules.links(text, read): self.fail(f'{rel}: a line for a module is not as tools/modules.py writes it, with the hash of the pinned release')
+            if any(a.startswith(base) for a in named) and 'type="importmap"' not in text[:text.index('rel="modulepreload"')]: self.fail(f'{rel}: names the API before its hashes, or without them')
+        for address, most in budget.items():
+            text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
+            files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
+            own = [WWW / f.lstrip('/') for f in files if not f.startswith('https:')]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))
+            requests, kb = 1 + len(files), round((len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own))) / 1024)
+            print(f"   {address} {requests} requests of {most['requests']}, {kb} KB of {most['kb']}")
+            if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
+            if kb > most['kb']: self.fail(f"{address}: {kb} KB before it works, and tools/budget.json allows {most['kb']}")
 
     def storyboards_pin(self):
         print('== the storyboard kit pin: tools/storyboards-api.json')
@@ -348,7 +380,7 @@ class Gate:
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

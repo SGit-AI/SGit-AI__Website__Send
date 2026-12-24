@@ -14,7 +14,7 @@
  */
 import { seal, open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
 import { TEMPLATES } from './templates.mjs'
-import { KINDS, readPicture } from './kinds/index.mjs'
+import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { drawCard } from './card.mjs'
 import { drawArt } from './drawn/engine.mjs'
@@ -307,6 +307,7 @@ const PROBLEMS = {
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
     ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
     EMORE: ['There may be more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
+    ELOAD: ['A part of this page did not arrive, so we could not look for every kind of code in this picture.', 'Load the page again, and choose the picture once more.'],
     ESLOW: ['It took too long to look for a secret in this picture.', 'Take a screenshot of only the card that says "send.sgit.ai", and choose the screenshot.'],
     EBROKEN: ['This picture is not complete.', 'Save it from the chat again. If that does not help, ask the sender to send it again.'],
     EKIND: ['Our page cannot read this kind of picture.', 'Take a screenshot of it, and choose the screenshot. A PNG or a JPEG works.'],
@@ -556,3 +557,4 @@ else {
         if (late) say('notice', 'You were away for more than ten minutes. This page has cleared your secret and the words.')
     })
 }
+getSoon()

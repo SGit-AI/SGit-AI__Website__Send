@@ -120,6 +120,7 @@ jobs:
           - { file: viewers, part: gallery }
           - { file: viewers, part: writer }
           - { file: viewers, part: looks }
+          - { file: speed, part: speed }      # a page works soon after it is painted
           - { file: free, part: free }
           - { file: contacts, part: contacts }
           - { file: agents, part: agents }
