@@ -25,6 +25,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
 """
 import base64
+import gzip
 import hashlib
 import html
 import json
@@ -36,6 +37,7 @@ from pathlib import Path
 
 import free
 import keyscan
+import modules
 
 ROOT = Path(__file__).resolve().parents[1]
 WWW  = ROOT / 'www'
@@ -117,6 +119,7 @@ class Gate:
                         tag = tagm.group(0)
                         if 'rel="canonical"' in tag or 'rel="license"' in tag or 'rel="alternate"' in tag or 'rel="me"' in tag: continue
                         if ref.startswith('https://api.send.sgit.ai/') and 'type="module"' in tag: continue   # the pinned release, checked by the manifest step
+                        if ref.startswith('https://api.send.sgit.ai/') and 'rel="modulepreload"' in tag: continue             # the same files, named early; address, hash and list checked in speed()
                         if ref.startswith('https://api.storyboards.sgit.ai/') and 'integrity="sha384-' in tag and 'crossorigin="anonymous"' in tag: continue   # the storyboard kit, pinned with integrity; checked in pin()
                         self.fail(f'{rel}: loads from another origin: {ref[:80]}')
                     continue
@@ -239,6 +242,28 @@ class Gate:
         for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
+    def speed(self):
+        """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
+        And no page is over its budget: the most requests, and KB of our own files as they travel, before it works. The code of the API counts as requests here."""
+        print('== speed: the modules in the head, and tools/budget.json')
+        read, budget, (base, _) = lambda a: (WWW / a).read_text(encoding='utf-8'), json.loads((ROOT / 'tools' / 'budget.json').read_text(encoding='utf-8'))['pages'], modules.pinned()
+        for page in sorted(WWW.rglob('index.html')):
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW).as_posix()
+            named, need = re.findall(r'<link rel="modulepreload" href="([^"]+)"', text), modules.needed(text, read)
+            for a in sorted(set(need) - set(named)): self.fail(f'{rel}: needs {a}, and its head does not name it')
+            for a in sorted(set(named) - set(need)): self.fail(f'{rel}: its head names {a}, and it does not need that')
+            if len(named) != len(set(named)): self.fail(f'{rel}: names a module twice')
+            if ''.join(re.findall(r'<link rel="modulepreload".*\n', text)) != modules.links(text, read): self.fail(f'{rel}: a line for a module is not as tools/modules.py writes it, with the hash of the pinned release')
+            if any(a.startswith(base) for a in named) and 'type="importmap"' not in text[:text.index('rel="modulepreload"')]: self.fail(f'{rel}: names the API before its hashes, or without them')
+        for address, most in budget.items():
+            text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
+            files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
+            own = [WWW / f.lstrip('/') for f in files if not f.startswith('https:')]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))
+            requests, kb = 1 + len(files), round((len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own))) / 1024)
+            print(f"   {address} {requests} requests of {most['requests']}, {kb} KB of {most['kb']}")
+            if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
+            if kb > most['kb']: self.fail(f"{address}: {kb} KB before it works, and tools/budget.json allows {most['kb']}")
+
     def storyboards_pin(self):
         print('== the storyboard kit pin: tools/storyboards-api.json')
         pin = json.loads((ROOT / 'tools' / 'storyboards-api.json').read_text(encoding='utf-8'))
@@ -348,7 +373,7 @@ class Gate:
         self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
-        self.syntax(); self.links(); self.pin(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

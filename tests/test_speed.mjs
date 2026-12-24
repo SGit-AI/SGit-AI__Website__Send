@@ -4,7 +4,9 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { existsSync } from 'node:fs'
-import { readFile } from 'node:fs/promises'
+import { spawnSync } from 'node:child_process'
+import { cp, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { start, end, browser, api, ROOT, WWW, WAIT, picture } from './browser.mjs'
 import { TYPES } from '../tools/serve.mjs'
@@ -40,4 +42,42 @@ test('when the QR reader does not arrive, the page says that and not that there 
     await page.goto(SITE + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', picture(qr, 'x.jpg', 'image/jpeg'))
     await page.waitForFunction(() => /A part of this page did not arrive/.test(document.querySelector('#open-error').innerText), null, { timeout: WAIT })
     gone = false; await page.setInputFiles('#file', picture(qr, 'x.jpg', 'image/jpeg')); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await v.context.close()
+})
+const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html')).sort(), named = async f => [...(await readFile(path.join(WWW, f), 'utf8')).matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)
+const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$/                    // after the page works, or after a press
+test('the head of each page names every module that the page loads by itself, and no other one', async () => {
+    const v = await visit({ html: t => t.replace(/<link rel="modulepreload"[^>]*>\n/g, '') }), { page } = v; let with_modules = 0
+    for (const f of pages) {
+        const text = await readFile(path.join(WWW, f), 'utf8'), list = await named(f); if (!text.includes('type="module"')) { assert.deepEqual(list, [], f); continue }
+        with_modules++; v.asked.length = 0; await page.goto(`${SITE}/${f.replace('index.html', '')}`); await page.waitForLoadState('networkidle')
+        const plain = new Set([...text.matchAll(/<script(?![^>]*type="module")[^>]* src="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)), asked = new Set(v.asked.filter(u => /\.m?js$/.test(u) && !plain.has(u) && !LATER.test(u) && !u.includes('/obs/config.js') && !u.includes('/obs/sg-obs.js')))
+        assert.deepEqual([...asked].sort(), [...list].sort(), f)
+    }
+    assert.ok(with_modules > 25); await v.context.close()
+})
+test('with those lines each module is asked for once, all before the page works, and the browser says nothing about them', async () => {
+    const said = [], v = await visit(), { page } = v; page.on('console', m => said.push(m.text()))
+    for (const p of ['', 'send/', 'open/', 'secret/share/', 'secret/', 'keys/', 'contacts/', 'use-cases/send-a-password/']) {
+        v.asked.length = 0; await page.goto(`${SITE}/${p}`); await page.waitForLoadState('networkidle'); const js = v.asked.filter(u => /\.m?js$/.test(u)); assert.equal(js.length, new Set(js).size, p + ' asks twice')
+        assert.equal(await page.evaluate(() => window.violations), undefined)
+    }
+    assert.deepEqual(v.faults, []); assert.deepEqual(said, []); await v.context.close()
+})
+test('the budget (tools/budget.json) counts what a browser really asks for', async () => {
+    const { pages: budget } = JSON.parse(await readFile(path.join(ROOT, 'tools/budget.json'), 'utf8')), v = await visit(), { page } = v
+    for (const [p, most] of Object.entries(budget)) {
+        v.asked.length = 0; await page.goto(SITE + p); await page.waitForLoadState('networkidle')
+        const asked = v.asked.filter(u => !LATER.test(u) && !u.startsWith(NOTES) && !/\/count\/|icon|webmanifest/.test(u) && !(p.startsWith('/secret/') && /\/obs\/(config|sg-obs)\.js$/.test(u)))          // not the counting frame of the closed pages
+        assert.ok(asked.length <= most.requests, `${p} asks for ${asked.length}`); assert.ok(asked.length > 8, p)
+    }
+    await v.context.close()
+})
+test('the gate finds a module that is not named, one too much, a wrong hash, and a page over its budget', async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), 'speed-')); try {
+        await cp(WWW, dir, { recursive: true }); const f = path.join(dir, 'open/index.html'), whole = await readFile(f, 'utf8'), line = '<link rel="modulepreload" href="/assets/app/ui.js">\n'
+        const gate = async text => { await writeFile(f, text); const r = spawnSync('python3', ['-c', 'import sys, pathlib; sys.path.insert(0, sys.argv[1]); import check; check.WWW = pathlib.Path(sys.argv[2]); g = check.Gate(); g.speed(); print("|".join(g.failures))', path.join(ROOT, 'tools'), dir], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim().split('\n').at(-1) }
+        assert.match(await gate(whole), /^ +\/|^$/); assert.match(await gate(whole.replace(line, '')), /open\/index\.html: needs \/assets\/app\/ui\.js/); assert.match(await gate(whole.replace(line, line + line.replace('ui.js', 'send.js'))), /names \/assets\/app\/send\.js, and it does not need that/)
+        assert.match(await gate(whole.replace(/(modulepreload[^>]*integrity="sha256-)..../, '$1AAAA')), /with the hash of the pinned release/)
+        assert.match(await gate(whole.replace('</main>', Array.from({ length: 9 }, (_, i) => `<img src="/assets/designs/${i + 1}.webp">`).join('') + '</main>')), /requests before it works.*KB before it works/)
+    } finally { await rm(dir, { recursive: true }) }
 })

@@ -22,6 +22,7 @@ ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
 import free
+import modules
 import people
 import rsakey
 PAGES = ROOT / 'website' / 'pages'
@@ -549,12 +550,14 @@ class Site:
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
 {counting}
 {page['meta'].get('head', '')}
-</head>
+{self.MODULES if '<script type="module"' in body_html else ''}</head>
 <body data-page="{html.escape(page['url'])}">
 {whole or self.frame(page, main, twin)}
 </body>
 </html>
 '''
+
+    MODULES = '<!-- modules -->\n'         # build() puts one line here for each module of the page, when all of them are written
 
     def frame(self, page, main, twin):
         """The top, the main part and the foot of every page that is not a design of its own."""
@@ -657,6 +660,9 @@ class Site:
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)
+        for page in self.pages:
+            f = out / page['out']; text = f.read_text(encoding='utf-8')
+            if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(self.count_frame(page), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
