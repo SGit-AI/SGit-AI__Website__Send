@@ -2,7 +2,7 @@
 
 > What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 
-*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/> · send.sgit.ai v0.1.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,6 +24,7 @@ It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/re
 | Roles and a board, as files | [/about/team/](/about/team/), `team/` |
 | A credentials tier that is never committed | nothing in this repository needs a credential; the tripwire scans every tracked file anyway |
 | Machine-readable twins | a `.md` beside every page, [/llms.txt](/llms.txt), [/llms-full.txt](/llms-full.txt) |
+| The policy for our agents | [/policy/](/policy/), and as a file [/policy/abp.json](/policy/abp.json) |
 | Licences and the disclosure | code Apache-2.0, content CC BY 4.0, [the participant disclosure](/about/participant/) |
 
 What only a person can do next is on [/about/needs/](/about/needs/).
