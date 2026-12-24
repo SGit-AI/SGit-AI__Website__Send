@@ -9,6 +9,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, send, agents, origin, choice, asSecret, ready, takePicture, intoVault } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part, KEY = 'send.sgit.ai.badges', LINE = '.badge-line', SECRET = 'tulip-ladder-42', FILE = 'quarterly-tulips.txt', NAME = 'Maren Tulipfield'
 const IDS = ['first-secret', 'opened-one', 'five-secrets', 'key-holder', 'for-one-person', 'contact'], crumb = agents.find(a => a.id === 'crumb')
@@ -39,8 +40,8 @@ const again = async (page, text) => { await page.click('#again'); return lockSec
 const later = async (page, ms) => page.clock.setFixedTime(await page.evaluate(() => Date.now()) + ms)
 /** A file on the server in memory, sent by somebody else on /send/. */
 async function sendFile(v) {
-    const { page } = v; await toSend(page); await page.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
-    return page.getAttribute('#result .link a', 'href')
+    const { page } = v; await toSend(page); await page.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await page.click('#go'); await oldLink(page)
+    return oldLink(page)
 }
 const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT }); const words = await page.innerText('#backup-words'); return { words, file: await saved(page, () => page.click('#save-backup')) } }
 const shelf = async (page, id) => { await go(page, '/keys/'); await page.waitForSelector('#badges-have', { timeout: WAIT }); return page.locator(`[data-badge="${id}"]`).innerText() }
@@ -74,7 +75,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
     test('for one person: a secret and a file for the key of somebody, and not for your own key', async () => {
         const v = await visitor({ token: true }), { page } = v; await go(page, '/keys/'); await makeKey(page); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const mine = await page.textContent('#receive-key')
         await toSend(page); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', mine); await page.waitForSelector('#their-print', { timeout: WAIT }); await lockSecret(page, SECRET); await says(page, LINE, /First secret/); assert.ok(!(await badges(page)).earned['for-one-person'], 'your own key')
-        const other = await visitor({ token: true }), p = other.page; await toSend(p); await forKey(p, maren.text, maren.print); await p.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await p.click('#go'); await p.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
+        const other = await visitor({ token: true }), p = other.page; await toSend(p); await forKey(p, maren.text, maren.print); await p.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await p.click('#go'); await oldLink(p)
         await says(p, LINE, /^New badge: For one person/); assert.deepEqual(await badges(p), { earned: await earned(p, 'for-one-person') }, 'a file is no secret')
         const third = await visitor(), q = third.page; await toSend(q); await asSecret(q); await q.fill('#secret-text', SECRET); await forKey(q, maren.text, maren.print); await lockSecret(q, SECRET); assert.match(await says(q, LINE, /new badges/), /^Two new badges: First secret and For one person\./)
         const all = JSON.stringify((await storage(q)).local); for (const w of [SECRET, maren.print, maren.print.slice(7), maren.text.slice(3, 40)]) assert.ok(!all.includes(w), w); only(third)
@@ -95,7 +96,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         await page.evaluate(() => { location.hash = '#hello' }); await says(page, '#open-box', /does not know/); assert.ok(await page.isVisible('#manual')); assert.equal(await page.innerText(LINE), '')
     })
     test('opened one: a file out of a vault that somebody shared, when it was really read; not your own vault', async () => {
-        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await intoVault(page); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT }); const link = await page.getAttribute('#result .link a', 'href')
+        const a = await visitor({ token: true }), { page } = a; await toSend(page); await page.setInputFiles('#file', ['a.txt', 'b.txt'].map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }))); await intoVault(page); await page.click('#go'); const link = await oldLink(page)
         const take = async p => { await go(p, link); await p.click('#get', { timeout: WAIT }); await p.waitForSelector('#files .btn', { timeout: WAIT }); assert.equal(await badges(p), null, 'only looking'); await saved(p, () => p.locator('#files .btn').first().click()) }
         await take(page); await page.waitForTimeout(300); assert.equal(await badges(page), null); const b = await visitor(); await take(b.page); await says(b.page, LINE, /Opened one/); assert.deepEqual(await badges(b.page), { earned: await earned(b.page, 'opened-one') })
     })

@@ -10,7 +10,7 @@
 import { h } from './ui.js'
 
 const LONGEST_TEXT = 10 * 1024 * 1024, SHOWN = 20_000          // a longer text is not looked at, and of a long one the beginning is shown
-const MOST_PIXELS = 100_000_000                                // a small file can hold a picture that no phone can draw
+export const MOST_PIXELS = 100_000_000                                // a small file can hold a picture that no phone can draw
 /** The ending of a name, in small letters, or nothing. */
 export const ends = name => /\.([a-z0-9]{1,8})$/i.exec(name)?.[1].toLowerCase() ?? ''
 const ascii = (bytes, from, to) => String.fromCharCode(...bytes.subarray(from, to))
@@ -54,7 +54,7 @@ const IN_ZIP = { docx: 'Word document', docm: 'Word document with macros', dotx:
     pages: 'Pages document', numbers: 'Numbers sheet', key: 'Keynote slides', epub: 'E-book', apk: 'Android app', ipa: 'iPhone app', jar: 'Java program', xpi: 'browser extension' }
 const isZip = bytes => /^PK(\x03\x04|\x05\x06)$/.test(ascii(bytes, 0, 4))
 /** What kind it is, in words. By its first bytes where we know them, and else only what its name says. */
-function kindOf(bytes, name) {
+export function kindOf(bytes, name) {
     const end = ends(name), start = ascii(bytes, 0, 4)
     if (!bytes.length) return 'Empty file'
     if (start === '%PDF') return 'PDF document'

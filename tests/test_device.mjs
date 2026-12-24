@@ -5,6 +5,7 @@
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 before(start, { timeout: WAIT }); after(end)
 
 /** What the browser says itself, and not what our page says. */
@@ -25,7 +26,7 @@ async function person(options) {
 async function used() {
     const v = await person(), { page } = v
     await go(page, '/keys/'); await page.click('#make-key'); await saved(page, async () => { await page.locator('#save-backup').waitFor({ timeout: WAIT }); await page.click('#save-backup') }); await page.waitForSelector('#copy-public-picture', { timeout: WAIT })
-    await toSend(page); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await page.waitForSelector('#result:not(.hidden) .link a', { timeout: WAIT })
+    await toSend(page); await page.setInputFiles('#file', { name: 'made-up.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await oldLink(page)
     await go(page, '/vaults/'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); await page.setInputFiles('#add-files', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }); await page.click('#add'); await page.waitForFunction(() => /Committed/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT })
     const read = await page.$eval('#vault-box .link a', a => new URL(a.href).hash); await go(page, '/open/' + read); await page.click('#get', { timeout: WAIT }); await page.waitForSelector('#files li button', { timeout: WAIT }); await saved(page, () => page.click('#files li button'))
     await toSend(page, '#' + agents[0].publicKey); await page.waitForSelector('#keep-button', { timeout: WAIT }); await page.click('#keep-button'); await page.waitForFunction(() => document.querySelector('#keep-them').classList.contains('hidden') || !document.querySelector('#keep-button')?.offsetParent, null, { timeout: WAIT })

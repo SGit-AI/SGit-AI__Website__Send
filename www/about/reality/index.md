@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,10 +14,12 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
+| Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
+| How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person | trial | v0.1.46 | `assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, and our security agent has not read it yet |
+| What you send, to look at before it goes, while it goes and after: a photo, the first image of a movie, the first lines of a text, the first pictures of a folder, or a sign. With a bar and Cancel, which leaves nothing behind | trial | v0.1.46 | `assets/app/send-look.js`, `assets/app/send.js` watch, `assets/app/google.js` undo, `tests/test_file.mjs` |
 | One small file, for a short time, for somebody who has no access key: with one key that the site itself holds, for sending only. A person's own key always comes first, and a vault never gets the free one. When its uses are gone, the page says so | coming | v0.1.28 | `website/data/free.json`, `assets/app/api.js` freeKey, `tests/test_free.mjs` with a made-up key against the server in memory; it is off until there is a key; not tried on the real server |
-| Friendly token instead of a random key; link-only with the key shown separately | shipped | v0.1.0 | `assets/app/send.js` |
-| A file for whoever has the link and knows a passphrase: the key of the file is encrypted with it, and travels encrypted in the link | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs` |
+| Old links in words open; the key of a file as text, for a link without it | shipped | v0.1.0 | `assets/app/send.js` |
+| A file for whoever has the picture and knows a passphrase: the address and the key of the file are encrypted with it | trial | v0.1.11 | `assets/app/lock.js`, `tests/test_lock.mjs` |
 | A file for one person: its key is encrypted to their public key, from this site or from sgit, and only their browser opens it | trial | v0.1.11 | `assets/app/lock.js`, `assets/app/who.js`, `tests/test_lock.mjs` |
 | A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, encrypted. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the encrypted secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70 | trial | v0.1.22 | `assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried |
 | An access key as a picture, for a person or a group: made on `/keys/access-card/`, always encrypted, with a passphrase or for one person, with an end date for the picture. The drawing, a large key on a ticket, is the encrypted data. `/send/`, `/open/`, `/secret/` and `/settings/` take it. They ask before the browser keeps the key, ask the server if it works, and take a key only for the server that this browser uses already. Another key that is there is named first, by its last letters. The end of the picture does not end the key | trial | v0.1.31 | `assets/app/access-card.js`, `assets/app/access-take.js`, `assets/secret/access-card.mjs`, `assets/secret/drawn/access.mjs`, `tests/test_access.mjs`, `tests/test_drawn.mjs`, in Chromium only and against the server in memory; no real chat was tried |
@@ -178,4 +180,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Returning devices (#201), where a visit came from (#202), country | absent |  | not sent; `assets/obs/config.js` has visitor and country off |
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | proposed | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 26 proposed, 38 shipped, 34 trial.
+**Counted, not remembered:** 9 absent, 1 coming, 26 proposed, 38 shipped, 36 trial.

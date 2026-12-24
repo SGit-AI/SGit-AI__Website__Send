@@ -15,6 +15,7 @@ let sendBox = null
 let boxReady = false
 const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; return m }, () => { sendBox = null })) : null
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
+document.getElementById('paste-button')?.addEventListener('click', e => { if (!boxReady) load().then(m => m && e.target.click()) })          // a press before the code is there goes on when it is
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
 if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
 /** The title says which journey this is, and the hero makes room for it. */
@@ -48,7 +49,7 @@ async function take(files) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the line above is on the screen
     const found = await look(files[0])
     if (mine !== latest) return
-    if (found.kind === 'secret' && await passOn(found.bytes, files[0])) return
+    if (found.kind === 'secret' && await passOn(found.bytes, files[0]) || found.kind === 'file' && await passOn(found.sealed, files[0], 'file')) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
@@ -70,7 +71,7 @@ const withFiles = e => !!e.dataTransfer && [...e.dataTransfer.types].includes('F
 /** A picture from another window may come as HTML or as our encrypted text, with no file (../secret/given.mjs). That code comes with the first drag. */
 let inside = null; const inField = e => !!e.target.closest?.('input:not([type=file]), textarea'), holds = e => withFiles(e) || !!inside?.mayHold(e.dataTransfer, inField(e))
 for (const ev of ['dragenter', 'paste']) addEventListener(ev, () => { import('../secret/given.mjs').then(m => { inside = m }, () => {}) }, { capture: true, passive: true, once: true })
-let ownDrag = false; document.getElementById('live-card')?.addEventListener('dragstart', e => { ownDrag = !e.defaultPrevented }); document.getElementById('live-card')?.addEventListener('dragend', () => { ownDrag = false })          // the picture of this page is for another one
+let ownDrag = false; const ownCard = e => !!e.target.closest?.('#live-card, #file-card'); document.addEventListener('dragstart', e => { if (ownCard(e)) ownDrag = !e.defaultPrevented }); document.addEventListener('dragend', e => { if (ownCard(e)) ownDrag = false })          // the picture of this page is for another one
 document.addEventListener('dragover', e => { if (!ownDrag && holds(e)) { e.preventDefault(); mark(true) } })
 async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) given([file], at); else if (got.sealed) passOn(got.sealed) }
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })

@@ -1,0 +1,46 @@
+/* send-file.css: a file that somebody sends, to look at, and how its key is handed over (issue 418). app/send-look.js and app/hand-over.js bring it with them, so no page waits for it.
+   Every colour is a token from themes.css. */
+.look { margin: 0; }
+.look-in { align-items: center; background: var(--sg-bg-secondary); border-radius: var(--sg-radius); display: flex; justify-content: center; max-height: 38svh; min-height: 7rem; overflow: hidden; }
+.look-in > :is(img, canvas) { display: block; height: auto; max-height: 38svh; max-width: 100%; object-fit: contain; width: auto; }
+.look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
+.look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
+.look-text { align-self: stretch; background: none; border: 0; box-sizing: border-box; color: var(--sg-text); font-size: var(--sg-fs-small); margin: 0; max-height: 38svh; overflow: hidden; overflow-wrap: anywhere; padding: var(--sg-sp-3); white-space: pre-wrap; width: 100%; }
+.look-tiles { display: grid; gap: 4px; grid-template-columns: 1fr 1fr; width: min(100%, 38svh); }
+.look-tiles canvas { aspect-ratio: 1; display: block; height: auto; width: 100%; }
+.look-tiles--1 { grid-template-columns: 1fr; }
+.look figcaption { margin-top: var(--sg-sp-2); overflow-wrap: anywhere; }
+#send-form[data-sending] #progress { color: var(--sg-text-heading); font-size: 1rem; font-variant-numeric: tabular-nums; font-weight: 600; margin: var(--sg-sp-2) 0 var(--sg-sp-3); min-height: 1.5em; }
+#result .sent-top { align-items: center; display: flex; gap: var(--sg-sp-3); }
+#result .sent-top > div { min-width: 0; }
+#result .sent-top :is(h2, p) { border: 0; margin: 0; padding: 0; }
+#result #old-link { margin-top: var(--sg-sp-2); }
+#result #old-link > summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
+#result .sent-top .look { flex: none; margin: 0; width: 104px; }
+#result .sent-top .look-in { max-height: 104px; min-height: 60px; }
+#result .sent-top .look-in > :is(img, canvas) { max-height: 104px; }
+#result .sent-top .look-text { font-size: .5rem; line-height: 1.3; max-height: 104px; padding: 6px; }
+#result .sent-top .look-sign { font-size: .72rem; line-height: 1.2; padding: 8px; text-align: center; }
+#result .sent-top .look-end { font-size: .95rem; min-width: 0; padding: 8px; }
+#result .sent-top figcaption { display: none; }
+#result #sent-name { overflow-wrap: anywhere; }
+#result #give-intro { margin: var(--sg-sp-3) 0 0; }
+#result #sent-note { margin: var(--sg-sp-4) 0 0; }
+#result .take-back + p { margin-top: var(--sg-sp-4); }
+#result .hand-out { margin-top: var(--sg-sp-3); }
+#result .cards { border: 0; display: grid; gap: var(--sg-sp-2); margin: var(--sg-sp-3) 0; padding: 0; }
+#result .cards legend { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
+#result .cards label { align-items: center; border: 2px solid var(--sg-control-border); border-radius: var(--sg-radius); cursor: pointer; display: flex; gap: var(--sg-sp-2); padding: var(--sg-sp-2) var(--sg-sp-3); }
+#result .cards label:has(input:checked) { background: var(--sg-accent-subtle); border-color: var(--sg-accent); }
+#result .cards label:has(input:focus-visible) { outline: 2px solid var(--sg-accent); outline-offset: 2px; }
+#result .cards :is(b, small) { color: var(--sg-text-heading); display: block; font-size: 1rem; }
+#result .cards small { color: var(--sg-text); }
+@media (min-width: 700px) { #result .cards { grid-template-columns: 1fr 1fr; } }
+#result #file-live { margin-top: 0; width: min(100%, 300px); }
+#result #file-live .live-says { margin-left: 0; margin-right: 0; }
+#result #two-link h3 { font-size: 1.1rem; margin: 0 0 var(--sg-sp-2); }
+#result #two-link { margin-top: var(--sg-sp-4); }
+#result #two-link .link { margin: var(--sg-sp-2) 0 var(--sg-sp-4); }
+#result :is(#who-more, #more-ways, .take-back) { margin-top: var(--sg-sp-3); }
+#result .take-back > summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
+@media (max-width: 600px) { #result :is(#give-share, #give-copy, #give-save, #share-link, #copy-link) { box-sizing: border-box; width: 100%; } #result #file-live { margin-left: auto; margin-right: auto; width: min(230px, 36svh); } }

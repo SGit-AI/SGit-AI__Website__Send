@@ -12,7 +12,6 @@ import { ACCESS_DRAWING } from '../secret/drawn/index.mjs'
 
 const send = await loadApi(), cfg = settings(send), who = whoCanOpen({ send, onChange: () => {} }), PAGE = 'https://send.sgit.ai/send/'
 const el = { form: $('#card-form'), key: $('#access-key'), keySays: $('#key-says'), show: $('#key-show'), name: $('#card-name'), nameSays: $('#name-says'), line: $('#card-line'), go: $('#card-make'), prog: $('#progress'), result: $('#result') }
-for (const x of $$('[data-secret]')) x.textContent = x.dataset.secret          // the words of who.html for a picture
 $('#card-server').textContent = new URL(cfg.endpoint).host
 who.start('passphrase'); el.go.disabled = false
 

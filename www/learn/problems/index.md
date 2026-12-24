@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,7 +24,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [The access key is missing or wrong](#access-key)
 - [The file is too large](#too-large)
 - [The text is too long for a picture](#too-long)
-- [I lost the link](#lost-link)
+- [I lost the picture or the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
 
 **On both sides**
@@ -104,14 +104,15 @@ On our page for files you see it after you press "Open it". The word in capital 
 
 ### It asks for a key, or the key is wrong {#key}
 
-**You see** a box with "The key, which travelled separately", or one of these:
+**You see** "Now drop the picture with the key here", a box with "The key, which travelled separately", or one of these:
 
+- "This picture is the key of another file. Look for the one that belongs to this link."
 - "This link has no key in it. Paste the key that you got apart from it. EKEY"
 - "This key does not open the file. EDECRYPT"
 
-**Why:** the sender gave you the link in one place and the key in another. Or the end of the link was lost, and the key was in it.
+**Why:** the sender gave you the link in one place, and the key in another: as a picture, or as text. Or the end of the link was lost, and the key was in it.
 
-**What to do:** look for a second message with 43 letters and digits. Copy all of it into the box. If there is none, ask the sender for the key.
+**What to do:** look in your other chats and in your e-mail for a picture that says "The key to a file". Save it, and drop it on the page of the link. Or look for 43 letters and digits, and copy all of them into the box under "I got the key as text". If there is neither, ask the sender.
 
 Without the key nobody can open the file. We do not have it.
 
@@ -174,9 +175,9 @@ A long film does not fit, and there is no way around it here today.
 
 **What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
 
-### I lost the link {#lost-link}
+### I lost the picture or the link {#lost-link}
 
-**You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", press "Open" beside the file. The address of the page that opens is the link. Or press "Copy link" beside it. Did you hand over the key apart from the link? Then there is "Copy key" too.
+**You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".
 
 **You sent several files, in a vault:** open [Vaults](/vaults/) in that browser. Press "Open", and then "Copy link".
 
@@ -186,7 +187,7 @@ A long film does not fit, and there is no way around it here today.
 
 ### I sent it to the wrong person {#wrong-person}
 
-**A file: you can stop the link.**
+**A file: you can stop it.**
 
 1. Open [Keys](/keys/) in the browser that you used.
 2. Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.

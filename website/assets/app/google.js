@@ -122,7 +122,7 @@ async function call(url, { headers = {}, ...init } = {}) {
     if (!t) fail('signed-out', 'Your sign-in with Google has ended. Sign in again.')
     let r
     try { r = await fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }) }
-    catch (e) { fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? 'Stopped. Nothing was saved in your Drive.' : OFFLINE) }
+    catch (e) { fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
     if (!r.ok) throw await refusal(r)
     return r
 }
@@ -149,32 +149,32 @@ export async function photoOf(address) {
 /** What the file is called in the person's Drive. It says nothing about what is inside. */
 export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
 
-/** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there. */
+/** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there.
+ *  onProgress(n, all, lost): n is what this browser has given to the network, and after each piece what Google says it has. */
 export async function put(bytes, { onProgress = () => {}, signal } = {}) {
     const total = bytes.length
     if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
-    const name = driveName()
+    const name = driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
     const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream' }), signal })
     const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
     if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
-    let at = 0, asking = false, failures = 0
+    let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there
     for (;;) {
         const end = Math.min(at + CHUNK, total)
         let r = null, saved = null
+        if (!asking && end === total) last = true
         try {
-            r = await fetch(session, { method: 'PUT', credentials: 'omit', signal, headers: { 'Content-Range': asking ? `bytes */${total}` : `bytes ${at}-${end - 1}/${total}` }, body: asking ? null : new Blob([bytes.subarray(at, end)]) })
+            r = await wire({ signal, sent: n => { if (!asking) onProgress(Math.min(at + n, end), total) } })(session, { method: 'PUT', credentials: 'omit', headers: { 'Content-Range': asking ? `bytes */${total}` : `bytes ${at}-${end - 1}/${total}` }, body: asking ? null : new Blob([bytes.subarray(at, end)]) })
             if (r.ok) saved = await r.json()
         } catch (e) { r = null }
-        if (signal && signal.aborted) {
-            fetch(session, { method: 'DELETE', credentials: 'omit' }).catch(() => {})
-            fail('stopped', 'Stopped. Nothing was saved in your Drive.')
-        }
+        if (signal?.aborted) await (saved && isFileId(saved.id) ? undo(saved.id, name) : dropUpload(session, total, name, last))
         if (saved) {
             if (!isFileId(saved.id)) fail('refused', 'Google saved the file but did not say where. Look for "' + name + '" in your Drive.')
             if (saved.sha256Checksum) {                       // a browser can repeat a piece by itself after a lost connection, so check the whole
                 const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
                 if (sum !== saved.sha256Checksum) { await remove(saved.id).catch(() => {}); fail('damaged', 'The file was damaged on its way to your Drive, so we did not share it. Send it again.') }
             }
+            if (signal?.aborted) await undo(saved.id, name)
             onProgress(total, total)
             return { fileId: saved.id, name }
         }
@@ -191,6 +191,23 @@ export async function put(bytes, { onProgress = () => {}, signal } = {}) {
         else throw await refusal(r)
         if (failures >= TRIES) fail('offline', 'The connection was lost, and it did not come back in time. The file was not sent. Try again.')
     }
+}
+
+const STOPPED = 'Stopped. Nothing was saved in your Drive.'
+/** Stopped in the middle. When the end of the file was on its way, Google may have all of it, and then the file is there: so it is asked, and what is there goes. */
+async function dropUpload(session, total, name, last) {
+    const ask = (method, more) => fetch(session, { method, credentials: 'omit', signal: AbortSignal.timeout(8000), ...more })
+    if (!last) { ask('DELETE').catch(() => {}); fail('stopped', STOPPED) }
+    let id = null
+    try { const r = await ask('PUT', { headers: { 'Content-Range': `bytes */${total}` } }); if (r.ok) id = (await r.json()).id; else await ask('DELETE').catch(() => {}) }
+    catch { fail('stopped', `Stopped, but Google could not be reached any more. Look for "${name}" in your Drive, and delete it if it is there. Nobody has a link to it.`) }
+    if (isFileId(id)) await undo(id, name)
+    fail('stopped', STOPPED)
+}
+/** Stopped when the file was in the Drive already. It was made a moment ago and nobody has it, so it goes for good, and not only into the bin. It always throws, and says what is left. */
+export async function undo(fileId, name) {
+    const { gone, binned } = await call(file(fileId), { method: 'DELETE' }).then(() => ({ gone: true }), e => e.why === 'gone' ? { gone: true } : remove(fileId).catch(() => ({})))
+    fail('stopped', gone ? STOPPED : binned ? 'Stopped. The encrypted file is in the bin of your Drive, because Google did not let us delete it.' : `Stopped, but we could not remove the encrypted file. It is in your Drive, as "${name}". Delete it there. Nobody has a link to it.`)
 }
 
 /** Wait, but not past the moment when the connection is back or the person stops. */
@@ -221,6 +238,12 @@ export async function remove(fileId) {
 
 // --- the other person's side: no account, no token --------------------------------------------------------------------
 
+/** Is a shared file still there, and how large is it? { size }. The same public key, and no token or cookie. */
+export async function about(fileId) {
+    let r; try { r = await fetch(`${file(fileId)}?fields=size&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
+    if (!r.ok) throw await refusal(r)
+    return { size: Number((await r.json()).size) || 0 }
+}
 /** The locked bytes of a shared file. Only this site's public key goes with the request, never a token or a cookie. */
 export async function get(fileId, { onProgress = () => {} } = {}) {
     if (!configured()) fail('off', 'This link leads to a file in somebody\'s Google Drive. Send cannot open those yet.')

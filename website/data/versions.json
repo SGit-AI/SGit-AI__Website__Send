@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.46",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "see your file, watch it go, and give it as a picture; and the new logo",
+      "notes": "You see what you send before, while and after you send it: a photo as a photo, a folder as its first pictures (issue 418). A bar shows how far it is, and Cancel takes it back at once. At the end you give a picture that opens the file, with a passphrase or for one person if you like, or a link and a picture with the key, in two chats. No key stands in an address any more, unless you ask for the old link, and old links keep opening. New: our logo, a swift folded from paper, with the name SGit Send (348)."
+    },
+    {
       "version": "v0.1.45",
       "date": "2026-12-24",
       "kind": "feature",

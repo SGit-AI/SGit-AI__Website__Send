@@ -2,13 +2,13 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.1.45 (2026-12-24). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.1.46 (2026-12-24). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
 ## Pages
 
-- [Send an encrypted file or password | Send](/index.md): Your browser encrypts the file before it leaves. Hand it over with a link or a QR code. Opening is free and needs no account.
+- [Send an encrypted file or password | Send](/index.md): Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 - [About this site](/about/index.md): What send.sgit.ai is, how it is run, what it carries as every repository in the estate does, and where each of those things is.
 - [The brief, in full](/about/brief/index.md): The four voice memos of 20 October 2026 that started this site and api.send.sgit.ai, published as spoken, with the status of each and what was done from it.
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
@@ -55,12 +55,12 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Who found what](/learn/security/found/index.md): The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
-- [Open an encrypted file, link or picture](/open/index.md): Open a picture with a secret in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
+- [Open an encrypted file, link or picture](/open/index.md): Open a picture with a secret or with the key of a file in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open a picture you got](/secret/index.md): Open a picture with a secret in it, or send one. It is encrypted and opened in your browser, and the address of the page carries nothing.
 - [What next, after a secret](/secret/done/index.md): What to do after you shared or opened a secret on send.sgit.ai, and the one thing this page counts.
 - [Share a secret or a password, encrypted](/secret/share/index.md): Send one secret as a picture. It is encrypted in your browser, and the address that you send with it carries nothing.
-- [Send a file or a secret, encrypted in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. A file gets a link, and a secret becomes a picture.
+- [Send a file or a secret, encrypted in your browser](/send/index.md): Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 - [Settings](/settings/index.md): Your access key, which SG/Send server this browser talks to, and which copy of the API the pages load. All of it stays in this browser.
 - [Send, as storyboards](/storyboards/index.md): How send.sgit.ai works, drawn: for everyone, the four things a person does (send a file, say a token aloud, keep files in a vault, keep the keys); under the hood, what the bytes look like, the two kinds of API, how an agent hands a result over, and what can go wrong. Each board links to the page where you can do it for real.
 - [A folder that remembers](/storyboards/a-folder-that-remembers/index.md): Ravi gets a new version every week; Maya puts the files in a vault, shares the read key once, and every version stays. 9 panels.

@@ -5,11 +5,25 @@
       "title": "Sending",
       "features": [
         {
-          "feature": "Send one file as a transfer: envelope, encrypt here, upload; a link with the key, a QR code",
+          "feature": "Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`, `tests/test_app.mjs`",
           "id": "send-file"
+        },
+        {
+          "id": "file-picture",
+          "feature": "How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person",
+          "status": "trial",
+          "since": "v0.1.46",
+          "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, and our security agent has not read it yet"
+        },
+        {
+          "id": "file-look",
+          "feature": "What you send, to look at before it goes, while it goes and after: a photo, the first image of a movie, the first lines of a text, the first pictures of a folder, or a sign. With a bar and Cancel, which leaves nothing behind",
+          "status": "trial",
+          "since": "v0.1.46",
+          "evidence": "`assets/app/send-look.js`, `assets/app/send.js` watch, `assets/app/google.js` undo, `tests/test_file.mjs`"
         },
         {
           "id": "free-file",
@@ -19,14 +33,14 @@
           "evidence": "`website/data/free.json`, `assets/app/api.js` freeKey, `tests/test_free.mjs` with a made-up key against the server in memory{{free:||; it is off until there is a key}}; not tried on the real server"
         },
         {
-          "feature": "Friendly token instead of a random key; link-only with the key shown separately",
+          "feature": "Old links in words open; the key of a file as text, for a link without it",
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`"
         },
         {
           "id": "who-passphrase",
-          "feature": "A file for whoever has the link and knows a passphrase: the key of the file is encrypted with it, and travels encrypted in the link",
+          "feature": "A file for whoever has the picture and knows a passphrase: the address and the key of the file are encrypted with it",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/lock.js`, `tests/test_lock.mjs`"

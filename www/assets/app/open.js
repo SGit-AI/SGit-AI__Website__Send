@@ -3,12 +3,12 @@
  * a file in the sender's own Google Drive (open-google.js; open-file.js has the card of every file), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
  * passphrase or with the private key of this person. A secret is taken here too: from a picture, from a block of text, or from an old link, which nobody
  * can make any more (issue 299). An access key in a picture is asked about by access-take.js (issue 343). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
- * to nobody (issue 315, ../secret/pass-on.mjs). It is not put in the address. Nothing is uploaded; opening needs no token. */
+ * to nobody (issue 315, ../secret/pass-on.mjs). The key of a file comes in a picture too (issue 418, ../secret/file-card.mjs): with the address of the file in it, or as one half,
+ * and then the link is the other half and has no key. It is not put in the address. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
 import { unlockKeyPart, unlockSecret } from './unlock.js'
-import { bothSides, onlyLocked } from './as-agent.js'
 import { testAgent } from './people.js'
 import { parseGoogleLink } from './google.js'
 import { openGoogle } from './open-google.js'
@@ -50,6 +50,8 @@ const openedFile = (own, current) => { if (current() && !cfg.ring.list().some(ow
 const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].replace(/(?:%[0-9a-f]{2}|[^\w-])+$/i, ''); return link === '#g' ? '#g.' : link }
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
+let wanted = null                                          // the address of the file whose link stands here and has no key: a picture brings it
+let half = null                                            // the picture with the key came first, and its link did not come yet: { part, key, as, file }
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
 let before = { pressed: early.dataset.pressed === 'yes', focus: early.contains(document.activeElement) }; early.remove()          // for the link that the page came with, and for no other one
 addEventListener('pagehide', () => forget())
@@ -70,8 +72,9 @@ el.form.addEventListener('submit', e => {
 window.addEventListener('hashchange', () => run())
 /** An old link for one person that was pasted on /secret/ comes as a note. One that /secret/ never came to read is only removed. */
 /** And the picture of one that was given to /secret/, small, so that it stands here too. */
-const passed = () => takeNote(['person'])
-const fromNote = ({ sealed, picture }) => { const file = picture && fromData(picture); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
+/** And the key of a file from a picture, 'file', or a file that this browser sent itself, 'own', from /keys/. */
+const passed = () => takeNote(['person', 'file', 'own'])
+const fromNote = ({ sealed, noun, picture }) => { const file = picture && fromData(picture); if (noun === 'own') return run('#' + sealed, 'own'); if (noun === 'file') return fileKey(sealed, file); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
 window.addEventListener('pageshow', e => { const note = e.persisted && passed(); if (note) fromNote(note) })
 const note = passed()
 if (note && location.hash.length < 2) fromNote(note); else run()
@@ -103,35 +106,57 @@ else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
 
 async function picture(files) {
-    const mine = ++round, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
-    missing(''); forget(); about1(false); showGiven()
-    el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname)
+    const want = wanted, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
+    let mine = round
+    const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
+    if (!want) clean()                                       // else the card that asks for the key stays, until it is there
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and encrypted text.')
-    status(el.prog, 'Reading the picture, in this browser…'); showGiven(files[0])
+    status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     let found
-    try { found = await inPicture(files[0]) } catch (e) { if (mine === round) showGiven(); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { if (mine === round && !want) showGiven(); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return
     status(el.prog, '')
+    if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
+    if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
     run(send.secret.toText(found.bytes), 'picture')
 }
 
-/** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. */
-async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text') {
+/** The key of a file, out of one of our pictures (issue 418): file-key.js. want: the address of the link that waits for a key. */
+async function fileKey(sealed, file, want) {
+    const mine = ++round, kept = want ? location.hash : ''
+    forget(); about1(true); showGiven(file); newBadges(); status(el.prog, ''); head('Somebody sent you a file', ''); const place = h('div', { id: 'unlock' }); el.box.replaceChildren(place)
+    /** The page as it was before this picture, with what was wrong. */
+    const back = text => { if (kept) run(kept); else { about1(false); el.box.replaceChildren() } status(el.prog, text, 'error') }
+    const { readKey } = await import('./file-key.js'), current = () => mine === round, got = await readKey({ send, box: place, sealed, want }); if (!current()) return
+    if (got.wrong) return back(got.wrong)
+    if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); return run(`#${got.address}/${got.key}`, 'file', got.as) }
+    half = { ...got, file }; about1(false); el.form.classList.add('o-half')
+    el.box.replaceChildren(h('h2', {}, 'This is the key. Now the link'), h('p', {}, 'This picture opens a file, but only together with its link. The sender gave you the link another way. Paste it here. Or click it, and drop the picture there.')); el.manual.focus()
+}
+
+/** from: what is after the # in the address, or the locked text of a secret. noun: what it came from. 'file' and 'own': the address and the key of a file, from a picture, and then it opens at once, or from /keys/. as: the test agent whose key opened the picture. */
+async function run(from = location.hash, noun = from === location.hash ? 'link' : 'text', as) {
     const mine = ++round, current = () => mine === round, { fail } = voice(current), now = pressed || before.pressed, was = before
     if (noun === 'link') from = tidy(from)
     const parsed = send.link.parseFragment(from), google = parseGoogleLink(from)          // the API does not know a link to Google
-    pressed = false; before = {}; missing(''); forget()
-    if (noun !== 'picture') showGiven()
+    const auto = noun === 'file', address = google ? google.fileId && `g.${google.fileId}` : parsed.kind === 'transfer' ? parsed.transferId : null, alone = address && !(google ? google.key : parsed.key || parsed.sealedKey)
+    pressed = false; before = {}; missing(''); forget(); wanted = null
+    if (alone && half) {                                     // the picture was here first
+        const { part, key, as, file } = half, { belongs } = await import('../secret/file-card.mjs'), fits = await belongs(address) === part; if (!current()) return
+        if (fits) { half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
+    }
+    half = null; el.form.classList.remove('o-half'); if (alone) wanted = address
+    if (noun !== 'picture' && noun !== 'file') showGiven()
     about1(!!google || LINKS.includes(parsed.kind) || (parsed.kind === 'secret' && noun === 'link'))
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed, focus: was.focus }
-    if (google) return openGoogle({ ...card, pressed: false, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
+    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture }
+    if (google) return openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
         broken: () => about1(false), opened: () => { tally('share.opened', 'file'); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
@@ -142,7 +167,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     }
     if (parsed.kind === 'secret') return secret(parsed.sealed, noun, current).catch(err => { if (current()) el.box.replaceChildren(); fail(err) })
     try {
-        if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, card)
+        if (parsed.kind === 'transfer' || parsed.kind === 'friendly') await transfer(parsed, card, auto)
         else if (now) { head('Somebody sent you files', ''); await vault(parsed, current) }
         else {
             head('Somebody sent you files', 'They are encrypted. They open in your browser.')
@@ -164,8 +189,9 @@ async function secret(sealed, noun, current) {
     }
     head('Somebody sent you a secret', '')
     if (!ended) el.box.replaceChildren(h('h2', { class: 'o-given-only' }, 'Somebody sent you a secret'), h('p', {}, person ? 'It is encrypted for one person. ' : '', 'Not sure who it is from? Call the person you think sent it, before you open it.'), place)
-    const { got, as } = await unlockSecret({ send, box: place, sealed })
+    const { got, as } = await unlockSecret({ send, box: place, sealed }), demo = as && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
     if (!current()) return
+    if (got.template === 'file') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is the key of a file in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     if (got.template === 'access-key') return el.box.replaceChildren(h('p', { class: 'sg-warn' }, 'There is an access key for sending files in this, but it did not come in one of our pictures for that. We did not take it, and we kept nothing. Ask for a new picture.'))
     tally('secret.opened')
     let text = got.text
@@ -176,7 +202,7 @@ async function secret(sealed, noun, current) {
     show(true)
     const ways = row(reveal, button('Copy', e => copy(text, e.currentTarget), 'secondary', { id: 'copy-secret' }), button('Close it', () => forget(), 'secondary', { id: 'close-secret' }))
     el.box.replaceChildren(h('h2', {}, 'It is open'), h('p', {}, as ? `The key of ${testAgent(as)} opened it, a test agent. Everybody has that key.` : [person ? 'Your key opened it, in this browser. ' : opens === 'open' ? 'It has no passphrase, so anyone else who has it can read it too.' : '']),
-        ...as ? [bothSides(as, [shown, ways], onlyLocked(sealed))] : [shown, ways],
+        ...as ? [demo.bothSides(as, [shown, ways], demo.onlyLocked(sealed))] : [shown, ways],
         h('p', { class: 'muted' }, `The sender wrote the text in this box, not us. We cannot say who the sender is. This page keeps nothing.${got.endsAt ? ` Our page opens it until ${got.endsAt.toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}, by the clock of your device.` : ''}`))
 }
 
@@ -188,16 +214,20 @@ function over(info) {
 }
 
 /** A file on our server. The server is asked first if the link still opens something: what it says costs no download. */
-async function transfer(parsed, card) {
+async function transfer(parsed, card, auto) {
     const { say } = voice(card.current), api = new send.SendTransfers({ endpoint: cfg.endpoint }), friendly = parsed.kind === 'friendly' ? { friendlyToken: parsed.token } : null
     const id = friendly ? await send.friendly.deriveTransferId(parsed.token) : parsed.transferId
     // Who sent it can ask how often it was opened, and that counts as nothing. Nobody else is offered this.
     const often = button('Was it opened?', async () => {
         try { const i = await api.info(id), ended = over(i); if (ended === 'ENOTFOUND') throw { code: ended }; say(`Downloads so far: ${i.download_count ?? '?'}${i.max_downloads ? ` of ${i.max_downloads}` : ''}.`) } catch (e) { voice(card.current).fail(e) }
     }, 'secondary', { id: 'how-often' })
+    // A link without its key: how large the file is, and if it is still there. And a file from a picture opens at once, but not when opening uses it up: that waits for a press.
+    const alone = !friendly && !parsed.key && !parsed.sealedKey, state = async () => { const i = await api.info(id), ended = over(i); if (ended) throw { code: ended }; const n = i.encrypted_size ?? i.file_size_bytes; return [n && `${bytesLabel(n)}, encrypted.`, i.max_downloads > 0 && `It can be opened ${i.max_downloads - (i.download_count ?? 0) === 1 ? 'one more time' : `${i.max_downloads - (i.download_count ?? 0)} more times`}.`].filter(Boolean).join(' ') || 'It is there, encrypted.' }
+    if (auto) card.pressed = await api.info(id).then(i => !(i.max_downloads > 0), () => false)
+    if (!card.current()) return
     let locked = null, last = false                        // fetched once, also when the first key was wrong: a link may open only one time
     return openFile({
-        ...card, keyPart: parsed.sealedKey || parsed.key, bare: !!friendly, more: cfg.ring.list().some(e => e.transferId === id) && often, fallback: `${id}.bin`,
+        ...card, keyPart: parsed.sealedKey || parsed.key, bare: !!friendly, state: alone && state, more: cfg.ring.list().some(e => e.transferId === id) && often, fallback: `${id}.bin`,
         noKey: () => failed(el.prog, { code: 'EKEY' }), gone: e => ['EGONE', 'ENOTFOUND'].includes(e.code),
         async get(key) {
             if (!friendly && !/^[\w-]{43}$/.test(key)) throw { code: 'EKEY' }        // before it costs a download

@@ -85,6 +85,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .sub .sl { font-size: 1rem; padding: 10px var(--sg-sp-3); }
 }
 @media (max-width: 379.9px) { .sg-logo__name { font-size: 1.1rem; } nav.site .row { gap: var(--sg-sp-2); } .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } }   /* the word beta stays, the number has no room */
+@media (max-width: 339.9px) { .sg-logo__name { font-size: 1rem; } nav.site .row { gap: var(--sg-sp-1); } nav.site .nav-toggle { padding-inline: var(--sg-sp-2); } }
 
 /* page */
 .sg-crumbs { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); margin: 0 auto; max-width: var(--sg-max-width); padding: var(--sg-sp-3) var(--sg-sp-4) 0; }
@@ -501,7 +502,7 @@ details.under { display: block; }
 html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form #start-again { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; font-weight: 600; padding: var(--sg-sp-1) 0; text-decoration: underline; }
 #send-form:not([data-stage="start"]) #paste-button { display: none; }
-#paste-button.waits, #choose-folder.waits { visibility: hidden; }          /* its place is kept, so that nothing moves under a finger when the code is there */
+#paste-button.waits, #choose-folder.waits { opacity: .7; }          /* there from the start and in their place, so that nothing moves under a finger when the code is there */
 @media not all and (hover: hover) and (pointer: fine) { #send-form #choose-folder { display: none; } }
 #send-form #paste-button { padding: var(--sg-sp-2) var(--sg-sp-5); }
 #send-form .words-line { color: var(--sg-text); margin: var(--sg-sp-2) 0 0; }
@@ -573,3 +574,8 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #send-form .several summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; }
 #send-form .several ul { margin: var(--sg-sp-2) 0 0; max-height: 14rem; overflow: auto; }
 #send-form .several li { overflow-wrap: anywhere; }
+
+/* a file: what is sent is seen before, while it goes and after it (issue 418). The look of it, and of the page after the sending, comes with its code: send-file.css */
+#send-form:not([data-stage="file"]) .file-look, .file-look:empty, #send-form:not([data-sending]) :is(#sending, #cancel-row, .look figcaption), #send-form[data-sending] > :not(.stage-bar, #file-look, #sending, #progress, #cancel-row), #send-form[data-sending] .stage-bar > :not(.stage-title) { display: none !important; }
+#send-form { scroll-margin-top: 90px; }
+#send-bar { accent-color: var(--sg-accent); display: block; height: 1.1rem; width: 100%; }

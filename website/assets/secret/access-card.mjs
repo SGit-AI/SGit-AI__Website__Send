@@ -5,7 +5,7 @@
  * of the maker and the end date are only words on the picture. The access key itself is in nothing that a person can read: not on the card, not in the words for a screen reader. */
 import { drawCard } from './drawn/engine.mjs'
 import { ACCESS_DRAWING } from './drawn/index.mjs'
-import { ACCESS } from './carry.mjs'
+import { ACCESS, withMark } from './carry.mjs'
 
 export const TEMPLATE = 'access-key', VERSION = '1', FILE = 'send-access-key.png'
 const fail = code => { throw Object.assign(new Error('This is not an access key that our page can take.'), { code }) }
@@ -22,7 +22,7 @@ export function unpack({ text, template }) {
     return { server, key }
 }
 /** The bytes for the picture, from the sealed secret. */
-export const toCard = sealed => { const out = new Uint8Array(ACCESS.length + sealed.length); out.set([...ACCESS].map(c => c.charCodeAt(0))); out.set(sealed, ACCESS.length); return out }
+export const toCard = sealed => withMark(ACCESS, sealed)
 
 /** All that the card says, in the order in which it is read. */
 export const cardWords = ({ name, line, opens, until }) => ({

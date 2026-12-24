@@ -116,3 +116,18 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
 .file-name--large strong { font-size: 1.35rem; line-height: 1.3; }
 .o-panel .send-one { border-top: 1px solid var(--sg-border); margin: 18px 0 0; padding-top: 14px; }
 @media (max-width: 480px) { .o-link .o-top .h-wrap { padding-bottom: 28px; padding-top: 16px; } .o-link .o-panel :is(#save-file, #share-file, #zip-save, #zip-share) { flex: 1 1 8rem; } }
+
+/* the key of a file as a picture (issue 418): a link that asks for it, and the file with the picture beside it */
+.o-panel #open-box .o-drop > p { margin: 0; }
+.o-panel #open-box .o-drop ~ :is(#file-state, .row-actions) { margin: 14px 0 0; }
+.o-panel #file-state:empty { display: none; }
+.o-panel #key-as-text { border-top: 1px solid var(--sg-border); margin-top: 14px; }
+.o-panel #key-as-text > summary { color: var(--sg-accent); cursor: pointer; font-weight: 600; padding: 12px 0; }
+.o-form.o-half :is(label[for=manual]) { display: block; } .o-form.o-half .o-line { display: grid; }
+.o-link .o-given { margin-bottom: 14px; max-width: 150px; }
+@media (min-width: 900px) {
+    .o-link .o-top .u-side:has(.o-given:not([hidden])) { max-width: 66rem; }
+    .o-link .o-panel:has(.o-given:not([hidden])) { column-gap: 36px; display: grid; grid-template-columns: 250px minmax(0, 1fr); grid-template-rows: repeat(5, auto) 1fr; }
+    .o-link .o-panel:has(.o-given:not([hidden])) > * { grid-column: 2; }
+    .o-link .o-panel:has(.o-given:not([hidden])) > .o-given { grid-column: 1; grid-row: 1 / 7; margin: 0; max-width: 100%; }
+}

@@ -2,7 +2,7 @@
 
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
-knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
+knows a passphrase, or one person with their key; hand over a file or a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
 keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.44.
 
@@ -25,6 +25,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.
+- **A file is handed over as a picture** (issue 418), and how is chosen after the sending: `app/hand-over.js`. `secret/file-card.mjs` has the words on the picture and what is encrypted in it: the address and the key, or for two chats the key alone and four letters
+  that belong to the address, which then stands in the link. No page makes an address with a key in it, unless somebody opens "One link with everything in it". `app/file-key.js` is the other side, on `/open/`: `/secret/` can fetch nothing and passes such a picture on.
+  `app/send-look.js` shows what is sent before it goes, `watch` in `send.js` is the bar and Cancel, and `app/wire.js` a request that says how far it is and can be stopped. Cancel deletes what was made. `tests/test_file.mjs` holds all of it.
 - **The free access key** (issue 279) is one key that the site itself holds, so that somebody without one can send one small file on `/send/`. It stands in
   [`website/data/free.json`](website/data/free.json) with its limits, and nowhere else: the gate looks. `null` is off. How many uses it has is set on the server. `freeKey` in `api.js` says who
   gets it, and only `send.js` sends with it. Where a page has to say something else while there is a free key, its source has `{{free:with a key||without one}}`: see `tools/free.py`.
@@ -89,6 +92,7 @@ node --test tests/test_problems.mjs    # /learn/problems/: each problem made for
 node --test tests/test_tools.mjs       # the tools: the spread of the random numbers, the internet off, keys against openssl, ssh-keygen and sgit; PART=make, keys or look runs one part; the same AXE
 node --test tests/test_bounty.mjs      # the bug bounty page, who found what, and security.txt, also as it will be a month before its end; the same AXE
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
+node --test tests/test_file.mjs        # a file, seen before, while and after it is sent, Cancel, and handed over as a picture or as a link and a picture; PART=look, going, ways, open, strangers or looks, and AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
 node tools/home-pictures.mjs           # draw the pictures of the home page again, after a change of a drawing; then the preview

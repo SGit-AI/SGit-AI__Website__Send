@@ -10,6 +10,7 @@ import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW, choice, another, asSecret } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -156,7 +157,7 @@ describe('contacts', { concurrency: 3 }, () => {
         await saved(page, () => page.click('#export')); await page.click('button:text("Rename") >> nth=0'); await page.fill('.person input', 'Maren Quillfeather'); await page.keyboard.press('Enter'); await says(page, '#people', /Quillfeather/)
         assert.equal(await page.evaluate(u => fetch(u).then(() => 'taken', () => 'refused'), origin + '/version.json'), 'refused'); assert.ok(v.faults.length && v.faults.every(f => /connect-src|default-src|Refused to connect|violates/.test(f))); v.faults.length = 0
         await page.click(card(maren.print) + ' button:text("Send to them")'); await says(page, '#their-key-says', /Quillfeather/)
-        await page.setInputFiles('#file', { name: 'plan-for-maren.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await page.waitForSelector('#result .link a', { timeout: WAIT }); const file = await page.getAttribute('#result .link a', 'href')
+        await page.setInputFiles('#file', { name: 'plan-for-maren.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); const file = await oldLink(page)
         const secret = await lockSecret(page, 'made up') + await page.inputValue('#message') + await page.getAttribute('#secret-picture', 'aria-label')
         assert.ok(v.sent.some(s => s.startsWith('POST ') || s.startsWith('PUT ')), 'the file did go to the server'); assert.ok(v.sent.length > 40)
         const stored = await page.evaluate(() => JSON.stringify(localStorage) + JSON.stringify(sessionStorage) + document.cookie), where = { sent: v.sent.join('\n'), said: v.said.join('\n'), stored, links: file + secret, address: page.url() }

@@ -485,8 +485,9 @@ class Site:
                           in Settings. That can be any https address, so this policy has to allow all of them, and
                           assets/policy.js adds a second one that names the server of this browser and the release it runs.
         `fonts: yes`      letters from this site, for a design that has its own.
-        `pictures: blob`  only /open/: it shows a picture, a movie or a sound that somebody sent, from an address that is made in this browser
-                          (issues 393 and 399). assets/app/file-look.js decides what it is, by its first bytes. A blob: address can hold nothing else there:
+        `pictures: blob`  /open/, the home page and /send/: a picture, a movie or a sound, from an address that is made in this browser. On /open/ it is what somebody sent
+                          (issues 393 and 399). On the other two it is the person's own file, to look at before it goes, and the picture that they hand over (issue 418).
+                          assets/app/file-look.js decides what it is, by its first bytes. A blob: address can hold nothing else there:
                           scripts, frames and styles have rules of their own, and those do not take it.
         `pictures: own`   the pages where a secret becomes a picture (issue 406): the card stands in an img, from an address that this browser made from bytes
                           that our own code drew, so that it can be copied, saved and dragged like any picture. No data: address, no movie, no sound, no other site.

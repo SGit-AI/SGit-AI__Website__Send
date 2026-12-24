@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.46** | 2026-12-24 | feature | **see your file, watch it go, and give it as a picture; and the new logo.** You see what you send before, while and after you send it: a photo as a photo, a folder as its first pictures (issue 418). A bar shows how far it is, and Cancel takes it back at once. At the end you give a picture that opens the file, with a passphrase or for one person if you like, or a link and a picture with the key, in two chats. No key stands in an address any more, unless you ask for the old link, and old links keep opening. New: our logo, a swift folded from paper, with the name SGit Send (348). |
 | **v0.1.45** | 2026-12-24 | feature | **start on the home page: send a file, a folder or a password, or open what you got.** The home page is the product now (issues 385 and 406). Drop, paste or choose a file or a folder, or type a password, and send it without leaving the page. While you type, the picture beside the box is already the message: copy it, save it or drag it into another window. A picture that you got opens when you drop it, with the picture and the secret side by side. A folder or several files go as one zip that your browser makes (399). Movies, sound, zips and galleries are shown on the page (399), a link opens with one press (393), and the pages load faster (395). We say "encrypted", and not "locked" (386). New in the counting: a random number in your browser joins your visits, for up to 30 days, and the privacy page says how to switch it off (408). |
 | **v0.1.44** | 2026-12-24 | feature | **send a file through your own Google Drive.** Everybody can now send a file of up to 100 MB through their own Google Drive (issues 182 and 72). Your browser locks the file and saves it in your Drive. We never have it, and it needs no access key. Send can see only the files that Send made. Take it back stops the sharing and puts the file in the bin. |
 | **v0.1.43** | 2026-12-24 | feature | **how our agents are governed, and what has been reviewed.** New: /policy/ says in plain words what the agents that build this site may do, what they never do, what needs a yes, and what is not in place yet. The policy itself is a file, /policy/abp.json. The team page says who does the work today. The foot of each page links the policy and RiskMandate. The line that said that there was no security review from outside is gone from every page. The code has been through several reviews by AI agents, with more than one model, and the Security page says what they looked at. |

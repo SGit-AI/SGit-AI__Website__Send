@@ -100,7 +100,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         waiting = inPicture(file).then(found => {
             if (mine !== latest) return
             if (found.kind === 'public-key') { box.value = found.text; return take('a picture') }
-            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
+            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
         }, e => { if (mine === latest) say(box, said, 'error', unread(e, 'no key')) })
     }
 
@@ -147,6 +147,11 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         now() {
             const phrase = send.secret.tidy(words.value)
             return opens() === 'open' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
+        },
+        /** What read() would give now, or null while something is missing. It says nothing and stops nobody. */
+        how() {
+            const { words: phrase, person } = this.now()
+            return opens() === 'person' ? person && { opens: 'person', to: recipient } : opens() === 'open' ? { opens: 'open' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
         },
         /** A page for one job has this answer chosen already. */
         start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },

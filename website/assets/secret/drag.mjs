@@ -16,7 +16,7 @@ export function dragOut(el, file, { more, done } = {}) {
         data.effectAllowed = 'copy'
         url = URL.createObjectURL(f); data.setData('DownloadURL', `${f.type}:${f.name}:${url}`)          // some browsers need this to drop it in a folder
         const has = more?.(); if (!has) return
-        data.setData('text/html', `<img src="data:${f.type};base64,${base64(has.bytes)}" alt="">`); data.setData(OWN, has.block)
+        data.setData('text/html', `<img src="data:${f.type};base64,${base64(has.bytes)}" alt="">`); if (has.block) data.setData(OWN, has.block)
     })
     el.addEventListener('dragend', e => { if (url) { setTimeout(URL.revokeObjectURL, 60000, url); if (e.dataTransfer?.dropEffect !== 'none') done?.() } url = null })
 }

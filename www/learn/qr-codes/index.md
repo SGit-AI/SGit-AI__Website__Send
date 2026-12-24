@@ -2,7 +2,7 @@
 
 > Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 
-*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/qr-codes/> · send.sgit.ai v0.1.46 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,13 +12,13 @@
 
 ## The QR code is the link
 
-Every file that you share by link comes with a QR code, drawn in your browser by the pinned release's QR module from the link itself. Nothing is sent to make it; it is an SVG of the same characters you can copy. A phone's camera opens the link, and the key in the fragment reaches the phone's browser and no server.
+A file goes as a picture, or as a link and a picture. Under "More choices" there is still the link from before, with the key in it, and it comes with a QR code, drawn in your browser by the pinned release's QR module from the link itself. Nothing is sent to make it; it is an SVG of the same characters you can copy. A phone's camera opens the link, and the key in the fragment reaches the phone's browser and no server.
 
 That makes the QR code the first way to hand a link over when the two people are in the same room, on a call with a screen, or when one of them is on a phone and the other is not. It replaces the step that broke most hand-overs before: reading out or pasting a long key. The code carries everything the link carries, so it is as secret as the link: do not put it on a slide you will publish.
 
 ## The QR code on a picture {#picture}
 
-**On a picture with a secret,** the code is only the way to our page: it leads to `send.sgit.ai/open/` or `send.sgit.ai/secret/`, and nowhere else. The secret is in the drawing. If a code on a picture leads to another address, the picture is not from us: type nothing there.
+**On a picture with a secret,** the code is only the way to our page: it leads to `send.sgit.ai/open/` or `send.sgit.ai/secret/`, and nowhere else. The secret, or the key of a file, is in the drawing. If a code on a picture leads to another address, the picture is not from us: type nothing there.
 
 ## Friendly tokens: we make no new ones {#tokens}
 
