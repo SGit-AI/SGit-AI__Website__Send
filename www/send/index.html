@@ -77,18 +77,18 @@
     </div>
     <ul id="picked" class="list hidden"></ul>
     <div id="token-notice" class="sg-warn hidden">
-      <p><strong>Your file stays chosen.</strong> To send a file through our server you need an access key. A key that you got as a picture: choose it here, as you chose the file.</p>
-      <p class="row-actions"><a class="btn secondary" href="/settings/">I have a key</a> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></p>
+      <p>To send a file you need an access key.</p>
+      <div class="row-actions"><details class="have-key"><summary class="btn secondary">I have a key</summary><p>Put it in <a href="/settings/">Settings</a>. Did you get it as a picture? Choose it here, as you chose the file.</p></details> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
     </div>
     <p id="many-note" class="muted hidden" role="status"></p>
     <div id="picture" role="status"></div>
     <div id="access" class="result hidden"></div>
   </div>
   <div id="a-secret" class="hidden">
-    <div class="counted"><label for="secret-text">Your secret</label> <span id="secret-count" class="muted">0 of 1,500 bytes</span></div>
-    <textarea id="secret-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
     <p id="secret-says" class="field-says error" role="alert"></p>
-    <p id="secret-note" class="muted">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+    <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
 
   <details id="more" class="more">

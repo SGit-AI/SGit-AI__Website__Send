@@ -122,9 +122,11 @@ Share a secret
       or paste it
       Under 4 MB for each file. Several files go into a vault.
 
-**Your file stays chosen.** To send a file through our server you need an access key. A key that you got as a picture: choose it here, as you chose the file.
+To send a file you need an access key.
 
-[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+I have a key
+Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
+ Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
@@ -4733,9 +4735,11 @@ Share a secret
       or paste it
       Under 4 MB for each file. Several files go into a vault.
 
-**Your file stays chosen.** To send a file through our server you need an access key. A key that you got as a picture: choose it here, as you chose the file.
+To send a file you need an access key.
 
-[I have a key](/settings/) Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
+I have a key
+Put it in [Settings](/settings/). Did you get it as a picture? Choose it here, as you chose the file.
+ Share a secret instead Use your own Google Drive [How to get a key](/use/pricing/#get-a-key)
 
 Your secret
  0 of 1,500 bytes
