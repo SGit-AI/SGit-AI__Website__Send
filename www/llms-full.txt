@@ -14,7 +14,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Brief corrections](/about/corrections/index.md): Where the brief was wrong, where the agent's reading of it was wrong, and what was done instead; the brief itself is never edited.
 - [What needs a human](/about/needs/index.md): The steps only the project lead can take for this site to be live and for the proposed rows to move, in order, with what each unblocks.
 - [Participant disclosure](/about/participant/index.md): Who publishes this site, what they are building, and why that matters when reading its claims.
-- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. What each note holds, who can read it, and the switch to turn it off.
+- [What this site counts](/about/privacy/index.md): send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 - [Reality, what exists](/about/reality/index.md): The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 - [The team](/about/team/index.md): Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 - [Admin](/admin/index.md): The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
@@ -438,7 +438,7 @@ Content is CC BY 4.0, code Apache-2.0. Source: [SGit-AI__Website__Send](https://
 
 # What this site counts
 
-> send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. What each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
 *Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.1.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -446,11 +446,21 @@ Content is CC BY 4.0, code Apache-2.0. Source: [SGit-AI__Website__Send](https://
 
 # What this site counts
 
-This site counts how its pages are used, without cookies and without knowing who you are. It never counts what you send: not a file, its name, a secret, a link or a key.
+This site counts how its pages are used, without cookies and without knowing who you are. A random number in this browser joins your visits together. It never counts what you send: not a file, its name, a secret, a link or a key.
 
 ## A note when you open a page
 
 When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+
+## A random number for this browser
+
+The first time that a page sends a note, it draws a random number and keeps it in this browser for up to 30 days. Then it draws a new one. The number goes with each note, so that we can see that the same browser opened one page and then another, and where people give up.
+
+- **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
+
+- **It is not used on the secret pages, Contacts, the tools and four use cases.** Their notes say that a page was opened, and cannot be joined to your visit.
+
+- **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
 ## Four steps
 
@@ -464,7 +474,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 ## What is not in the notes
 
-No name, email, account, internet address or number that lasts from one visit to the next: a random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
+No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
 
 ## Where the notes go
 

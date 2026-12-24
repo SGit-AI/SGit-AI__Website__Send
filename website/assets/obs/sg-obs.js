@@ -1,19 +1,43 @@
-/* sg-obs v1.4.0: as v1.3.1, with the visitor id given a lifetime and removed under Do Not Track or GPC.
+/* sg-obs v1.6.0: as v1.5.0, with an identity choice the person makes knowingly (Dinis Cruz, 24 Dec 2026, in
+ * cl-1.observability's session: "add an option for the user to choose to allow their actual email and their actual account
+ * ID to be shared with us ... a conscious decision by the user ... especially ... for our debugging users and also for our
+ * synthetic users ... could even be ... enabled by default for some deployments ... multiple deployment modes").
  *
- * From SovereignWebsite/Site__Template__Observability (cl-1.observability@dinis). Changes from v1.3.1, only when the
- * site's config says "visitor": true (Semgrep's conditions, via cl-1.health.site; Dinis Cruz's yes to the visitor id
- * on 15 December 2026, 22:08Z):
- *   - The id is stored as {"id": 16 hex, "made": "YYYY-MM-DD"} under `visitor_key` (default "sg.obs.vid"). After
- *     `visitor_days` days (default 30, from 1 to 365) the browser draws a new one. Only the id is sent, never the date.
- *     A value in the old v1.3 form (bare 16 hex) is replaced by a new id with today's date.
- *   - If the browser sends Do Not Track or Global Privacy Control, any stored id is deleted on every page load.
- *   - The Pause switch and the panel state the lifetime.
- * The id is random (crypto.getRandomValues), not derived from the device or the person, never a cookie, per site.
- * With it on, notes are pseudonymous, not anonymous. Everything else is v1.3.1, v1.2.0 and v1.1.0: read their headers.
+ * Change from v1.5.0 (cl-1.observability@dinis):
+ *   - Config "identity": "off" (the default: nothing changes), "opt-in" (shared only after the person says yes) or
+ *     "default-on" (for a deployment that says so in its terms: shared unless the person says no).
+ *   - The page calls SGObs.identify({ email, account }) when it knows who is signed in (for example after Google sign-in).
+ *     The values stay in this page's memory; they go into a note only while the choice is yes, and never under Do Not
+ *     Track, Global Privacy Control or Pause. The choice is kept in localStorage under identity_key (default "sg.obs.who")
+ *     as "yes" or "no"; the email and account id are never stored by sg-obs.
+ *   - SGObs.share(true|false) records the choice (the site's own consent UI calls it); SGObs.identity() says the mode, the
+ *     choice and whether an identity is known. The switch ([data-sg-obs-switch]) shows a checkbox for the choice.
+ *   - Notes then carry "email" (lower case, up to 254 characters) and "account" (letters, digits and ._:@-, up to 64),
+ *     sealed to the drain key like everything else. The "What this page sent" panel shows them.
+ *
+ * v1.5.0's header follows.
+ *
+ sg-obs v1.5.0: as v1.4.1, and every note now says which site address it came from (host), so one report can tell a
+ * site and its copies apart (Dinis Cruz, 22 Dec 2026: "we are able to see on the stats which site has what"; 23 Dec:
+ * "can you do the fixes so that we get the logs from test.mykneescore.com and mykneescore.com").
+ *
+ * Change from v1.4.1 (cl-8.omkneehealth.observability@dinis): each note carries host: location.host, which is always one
+ * of the config's hosts (the client sends nothing elsewhere). No new data about the reader. Everything else is v1.4.1.
+ *
+ * v1.4.1's header follows.
+ *
+ * sg-obs v1.4.1: as v1.4.0, with the "What this page sent" panel made keyboard friendly. Nothing sent changes.
+ *
+ * From SovereignWebsite/Site__Template__Observability (cl-8.health.observability@dinis). Changes from v1.4.0, found
+ * by cl-8.programme.dev on the Elbow and Shoulder sites:
+ *   - Closing the panel (its Close button, the Escape key or the opening button again) returns focus to the element
+ *     that was focused when it opened (normally the "What this page sent" button), if that element is still on the page.
+ *   - The Escape key closes the panel while it is open; the listener is removed when it closes.
+ * Everything else is v1.4.0 (visitor id lifetime, Do Not Track and GPC), v1.3.1, v1.2.0 and v1.1.0: read their headers.
  */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.4.0' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.0' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -56,13 +80,21 @@
         return rec.id
       } catch (e) { return '' }
     }
+    // v1.6.0: identity, only by the person's choice (or a deployment's default they can turn off)
+    var IDMODE = c.identity === 'opt-in' || c.identity === 'default-on' ? c.identity : 'off'
+    var WHO = c.identity_key || 'sg.obs.who'
+    var who = { email: '', account: '' }
+    var choice = function () { try { var v = localStorage.getItem(WHO); return v === 'yes' || v === 'no' ? v : '' } catch (e) { return '' } }
+    var sharing = function () { if (IDMODE === 'off' || whyNot()) return false; var ch = choice(); return IDMODE === 'default-on' ? ch !== 'no' : ch === 'yes' }
+    if (dnt) { try { localStorage.removeItem(WHO) } catch (e) { } }
     var common = function (type) {
-      var e = { v: 1, type: type, site: c.site, path: path, pv: pv, ref: ref, screen: w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop' }
+      var e = { v: 1, type: type, site: c.site, host: String(location.host).slice(0, 100), path: path, pv: pv, ref: ref, screen: w < 600 ? 'phone' : w < 1000 ? 'tablet' : 'desktop' }
       if (country) e.country = country
       var vid = visitor(); if (vid) e.vid = vid
       if (c.version) e.ver = String(c.version).slice(0, 20)
       if (via) e.via = via
       if (agent) e.agent = agent
+      if (sharing()) { if (who.email) e.email = who.email; if (who.account) e.account = who.account }
       return e
     }
 
@@ -153,6 +185,15 @@
     if (document.readyState === 'complete') setTimeout(view, 0); else window.addEventListener('load', view)
 
     api.sent = function () { return JSON.parse(JSON.stringify(log)) }
+    api.identify = function (o) {
+      if (IDMODE === 'off' || !o || typeof o !== 'object') return false
+      var em = typeof o.email === 'string' ? o.email.trim().toLowerCase() : '', ac = typeof o.account === 'string' ? o.account.trim() : ''
+      who.email = /^[^@\s<>"]{1,64}@[^@\s<>"]{1,189}$/.test(em) ? em : ''
+      who.account = /^[A-Za-z0-9._:@-]{1,64}$/.test(ac) ? ac : ''
+      drawSwitch(); return !!(who.email || who.account)
+    }
+    api.share = function (yes) { if (IDMODE === 'off' || dnt) return false; try { localStorage.setItem(WHO, yes ? 'yes' : 'no') } catch (e) { return false } drawSwitch(); return true }
+    api.identity = function () { return { mode: IDMODE, choice: choice() || (IDMODE === 'default-on' ? 'yes (default)' : 'no'), sharing: sharing(), known: !!(who.email || who.account) } }
     api.event = function (name, value) {
       if (typeof name !== 'string' || !/^[a-z][a-z0-9_.-]{0,39}$/.test(name)) return false
       if (value != null && (typeof value !== 'string' || !/^[a-z0-9_.-]{1,24}$/.test(value))) return false
@@ -163,7 +204,8 @@
     }
 
     // The reader's controls: the Pause switch (v1.0.0) and the transparency panel (v1.1.0)
-    var panel = null, list = null
+    var panel = null, list = null, opener = null
+    var onKey = function (e) { if (panel && (e.key === 'Escape' || e.key === 'Esc')) { e.preventDefault(); openPanel() } }
     var row = function (label, item) {
       var box = document.createElement('div'); box.style.cssText = 'border-top:1px solid rgba(127,127,127,.35);padding:8px 0'
       var h = document.createElement('div'); h.style.cssText = 'font-weight:600'; h.textContent = label
@@ -179,7 +221,13 @@
       if (!log.length && finished) list.appendChild(document.createTextNode('Nothing has been sent from this page.'))
     }
     var openPanel = function () {
-      if (panel) { panel.remove(); panel = null; list = null; return }
+      if (panel) {
+        panel.remove(); panel = null; list = null; document.removeEventListener('keydown', onKey)
+        var o = opener; opener = null
+        if (o && o.focus && document.body.contains(o)) o.focus()
+        return
+      }
+      opener = document.activeElement
       panel = document.createElement('aside'); panel.setAttribute('role', 'dialog'); panel.setAttribute('aria-label', 'What this page sent')
       panel.style.cssText = 'position:fixed;top:0;right:0;bottom:0;width:min(420px,100vw);overflow:auto;z-index:2147483000;padding:16px;box-sizing:border-box;background:Canvas;color:CanvasText;border-left:1px solid rgba(127,127,127,.5);box-shadow:-4px 0 16px rgba(0,0,0,.2);font:14px/1.45 system-ui,sans-serif'
       var close = document.createElement('button'); close.type = 'button'; close.textContent = 'Close'; close.style.cssText = 'float:right;font:inherit'; close.onclick = openPanel
@@ -191,7 +239,7 @@
       var sw = document.createElement('p'); sw.setAttribute('data-sg-obs-switch', ''); sw.style.cssText = 'margin:0 0 8px'
       list = document.createElement('div')
       panel.appendChild(close); panel.appendChild(h); panel.appendChild(p); panel.appendChild(links); panel.appendChild(sw); panel.appendChild(list)
-      document.body.appendChild(panel); drawSwitch(); redraw(); close.focus()
+      document.body.appendChild(panel); document.addEventListener('keydown', onKey); drawSwitch(); redraw(); close.focus()
     }
     var drawSwitch = function () {
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-switch]'), function (s) {
@@ -204,6 +252,14 @@
         b.textContent = paused() ? 'Resume' : 'Pause'
         b.onclick = function () { try { if (paused()) localStorage.removeItem(OFF); else { localStorage.setItem(OFF, '1'); localStorage.removeItem(VID) } } catch (e) { } drawSwitch(); redraw() }
         s.appendChild(t); s.appendChild(b)
+        if (IDMODE !== 'off' && !paused()) {
+          var lab = document.createElement('label'); lab.style.cssText = 'display:block;margin-top:6px'
+          var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = sharing(); cb.className = 'sg-obs-who'
+          cb.onchange = function () { api.share(cb.checked) }
+          var lt = document.createElement('span')
+          lt.textContent = ' Share my email and account id with the team in these notes (' + (IDMODE === 'default-on' ? 'on by default for this deployment; untick to stop' : 'off unless you tick it') + '). Only the people who keep the counts can read them. ' + (who.email || who.account ? 'Signed in as ' + (who.email || who.account) + '.' : 'Nothing is shared until this site knows who you are.')
+          lab.appendChild(cb); lab.appendChild(lt); s.appendChild(lab)
+        }
       })
       Array.prototype.forEach.call(document.querySelectorAll('[data-sg-obs-panel]'), function (s) {
         if (s.querySelector('button')) return

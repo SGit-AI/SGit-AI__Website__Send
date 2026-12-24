@@ -20,7 +20,7 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const SITE = 'https://send.sgit.ai', NOTES = 'dev.send.sgraph.ai'
 // Everything a note may hold. A field outside this list fails the test: nothing is counted that the privacy page does not name.
-const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll'])
+const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid'])
 let browser
 
 before(async () => { browser = await chromium.launch().catch(e => stop('Chromium: ' + e.message)) })
@@ -45,7 +45,7 @@ async function visitor(init) {
 }
 const policyOf = page => page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content)
 const notes = page => page.evaluate(() => window.SGObs ? window.SGObs.sent() : null)
-const settle = page => page.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => n.type === 'view'), null, { timeout: 10000 }).catch(() => { })
+const settle = page => page.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => (n.note || n).type === 'view'), null, { timeout: 10000 }).catch(() => { })
 const fields = list => new Set(list.flatMap(n => Object.keys(n.note || n)))
 
 test('a page view sends one note, with only the fields the privacy page names', async () => {
@@ -57,7 +57,7 @@ test('a page view sends one note, with only the fields the privacy page names', 
     const extra = [...fields(sent)].filter(k => !ALLOWED.has(k))
     assert.deepEqual(extra, [], 'no field beyond those named')
     const text = JSON.stringify(sent)
-    assert.doesNotMatch(text, /"(country|vid|visitor)"/, 'no country and no lasting number in this version')
+    assert.doesNotMatch(text, /"(country|email|account)"/, 'no country and no identity')
     assert.ok(posted.length >= 1, 'the note went to the note host, sealed')
     await context.close()
 })
@@ -126,13 +126,14 @@ for (const [why, init] of [
     ['Global Privacy Control', () => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true })],
     ['Do Not Track', () => Object.defineProperty(Navigator.prototype, 'doNotTrack', { get: () => '1' })],
     ['the pause switch', () => localStorage.setItem('sg.obs.off', '1')],
-]) test(`${why} stops every note`, async () => {
+]) test(`${why} stops every note, and keeps no number`, async () => {
     const { page, posted, context } = await visitor(init)
     await page.goto(SITE + '/about/privacy/')
     await page.waitForLoadState('load')
     await page.evaluate(async () => { const { count } = await import('/assets/obs/count.js'); count('file.sent', 'under-1mb') })
     await page.waitForTimeout(300)
     assert.equal(posted.length, 0, 'nothing reached the note host')
+    assert.equal(await page.evaluate(() => localStorage.getItem('sg.obs.vid')), null, 'no number is kept')
     await context.close()
 })
 
@@ -233,5 +234,55 @@ test('a frame of /count/ made without the sandbox can send its note, and nothing
     assert.equal(tried, 'refused', 'a transfer cannot be made from the counting frame')
     assert.ok(!posted.some(p => !p.startsWith('/api/vault/append/write/ug9ljyzp')), `only the box was reached: ${posted}`)
     assert.ok(posted.length >= 1, 'the note still goes')
+    await context.close()
+})
+
+const kept = page => page.evaluate(() => JSON.parse(localStorage.getItem('sg.obs.vid') || 'null'))
+const vidOf = async page => (await notes(page)).map(n => n.note || n).find(n => n.type === 'view').vid
+
+test('one number for this browser on two pages, a new one after 30 days, and only the number is sent (408)', async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + '/learn/'); await settle(page)
+    const first = await vidOf(page)
+    assert.match(first, /^[0-9a-f]{16}$/)
+    await page.goto(SITE + '/about/privacy/'); await settle(page)
+    assert.equal(await vidOf(page), first, 'the same browser, the same number')
+    assert.doesNotMatch(JSON.stringify(await notes(page)), /"made"/, 'the date it was made is not sent')
+    await page.evaluate(() => { const v = JSON.parse(localStorage.getItem('sg.obs.vid')); v.made = new Date(Date.now() - 31 * 864e5).toISOString().slice(0, 10); localStorage.setItem('sg.obs.vid', JSON.stringify(v)) })
+    await page.goto(SITE + '/learn/'); await settle(page)
+    assert.notEqual(await vidOf(page), first, 'after 30 days it is another number')
+    await context.close()
+})
+
+test('Pause deletes the number that is there, and so does Global Privacy Control (408)', async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + '/about/privacy/'); await settle(page)
+    assert.ok(await kept(page), 'there is a number')
+    await page.locator('[data-sg-obs-switch] button').first().click()
+    assert.equal(await kept(page), null, 'Pause deletes it')
+    await page.locator('[data-sg-obs-switch] button').first().click()
+    await page.goto(SITE + '/learn/'); await settle(page)
+    assert.ok(await kept(page), 'counting again makes a new one')
+    await context.addInitScript(() => Object.defineProperty(Navigator.prototype, 'globalPrivacyControl', { get: () => true }))
+    await page.goto(SITE + '/about/privacy/'); await page.waitForLoadState('load')
+    assert.equal(await kept(page), null, 'the signal deletes it')
+    await context.close()
+})
+
+test('nobody can be named: identity is off, whatever a page or a script asks (408)', async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + '/learn/'); await settle(page)
+    assert.deepEqual(await page.evaluate(() => [window.SGObs.identify({ email: 'made-up@example.com', account: 'made-up' }), window.SGObs.share(true), window.SGObs.identity().sharing]), [false, false, false])
+    assert.equal(await page.locator('.sg-obs-who').count(), 0, 'no box to tick yet')
+    await context.close()
+})
+
+test('a closed page makes no number, and its frame sends none (408)', async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + '/secret/')
+    const inside = await counting(page)
+    const list = await (inside?.evaluate ? inside : page.frames().find(f => f.url().includes('/count/'))).evaluate(() => window.SGObs.sent())
+    assert.doesNotMatch(JSON.stringify(list), /"vid"/)
+    assert.equal(await page.evaluate(() => localStorage.getItem('sg.obs.vid')), null)
     await context.close()
 })
