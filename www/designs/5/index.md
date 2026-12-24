@@ -6,7 +6,7 @@
 
 ---
 
-[Send](/designs/5/)
+[send.sgit.ai](/designs/5/)
 - [How it works](/learn/)
 - [Security](/learn/security/)
 - [Prices](/use/pricing/)

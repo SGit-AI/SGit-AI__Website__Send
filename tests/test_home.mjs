@@ -182,7 +182,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
             if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
             else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(to === 'send/index.html' && /^to\.[\w-]{736}$/.test(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
-            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, '')) && !/^send<span>/.test(words)) bad.push(`${f}: "${words}" goes to the home page`)
+            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, ''))) bad.push(`${f}: "${words}" goes to the home page`)
         }
         assert.deepEqual(bad, [])
     })
@@ -252,6 +252,20 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
             await page.goto(origin + p); await page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size); const b = await page.locator('.nav-toggle').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0, `${p} ${size}`)
             await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
         }
+    })
+    for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) test(`the logo stands in the top: one link with the name, the address in sight below it, and beside the version, ${width} px, ${colorScheme} (issue 348)`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: 800 } })
+        for (const p of ['/', '/learn/', '/secret/share/']) {
+            await page.goto(origin + p); const top = page.locator('nav.site .row'); assert.equal(await top.getByRole('link', { name: 'SGit Send, home', exact: true }).count(), 1); assert.equal(await top.locator('a[href="/"]').count(), 1); assert.equal(await top.locator('.sg-logo__site').innerText(), 'send.sgit.ai')
+            const [logo, site, ver, head] = await page.evaluate(() => ['.sg-logo svg', '.sg-logo__site', '.ver', '.sg-header'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height } }))
+            assert.ok(logo.right <= ver.left && site.right <= ver.left && logo.bottom <= site.top && site.bottom < head.bottom && site.height >= 12 && head.height <= 65, JSON.stringify([p, logo, site, ver, head]))
+        }
+        await page.locator('.sg-logo__site').click({ force: true }); await page.waitForURL(origin + '/')           // the link lies over the address too
+    })
+    test('one logo: the bird and the letters are the same in the top of the pages, on the cards and in the icon (issue 348)', async () => {
+        const read = f => readFile(path.join(ROOT, 'website', f), 'utf8'), of = t => [...t.matchAll(/["'](M\d[^"']+)["']/g)].map(m => m[1]), all = of(await read('logo.svg')), engine = await read('assets/secret/drawn/engine.mjs')
+        assert.equal(all.length, 10); for (const d of all) assert.ok(engine.includes(`'${d}'`), d); assert.deepEqual(of(await read('assets/icon.svg')), all.slice(0, 2))
+        for (const { src } of JSON.parse(await read('assets/app.webmanifest')).icons) assert.ok((await read(src.slice(1))).length, src)
     })
     test('the menu and the foot lead straight to sharing a secret', async () => {
         const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })

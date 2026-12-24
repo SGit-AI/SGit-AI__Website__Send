@@ -39,8 +39,15 @@ main:focus { outline: none; }
 .sg-header { background: var(--sg-bg-header); backdrop-filter: blur(8px); border-bottom: 1px solid var(--sg-border); container-type: inline-size; position: sticky; top: 0; z-index: 50; }
 nav.site .row { align-items: center; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-3); margin: 0 auto; max-width: max(var(--sg-max-width), 68.75rem); min-height: 64px; padding: 0 var(--sg-sp-4); }
 .product nav.site .row { padding: 0 20px; }
-nav.site .brand { color: var(--sg-text-heading); font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; text-decoration: none; white-space: nowrap; }
-nav.site .brand span { color: var(--sg-accent); }
+/* The logo keeps its size, because it is a drawing and the row has no more room, and the address below it grows with the letters. The link lies over both. */
+.sg-logo { color: var(--sg-logo); display: grid; line-height: 1; position: relative; white-space: nowrap; }
+.sg-logo__two { color: var(--sg-logo-two); }
+.sg-logo svg { display: block; }
+.sg-logo__name { font-size: 1.25rem; font-weight: 800; letter-spacing: -0.03em; }
+.sg-logo__site { color: var(--sg-text); font-size: var(--sg-fs-xs); margin-top: 3px; }
+.sg-logo svg + .sg-logo__site, .sg-logo a:has(svg) + .sg-logo__site { margin-left: 31px; }          /* below the letters, and not below the bird */
+nav.site .brand { color: inherit; text-decoration: none; }
+nav.site .brand::after { content: ""; inset: -6px 0; position: absolute; }
 .sg-badge { border: 1px solid var(--sg-border); border-radius: var(--sg-radius-pill); color: var(--sg-text-muted); font-size: var(--sg-fs-xs); padding: 2px 10px; text-decoration: none; white-space: nowrap; }
 .sg-badge b { color: var(--sg-text); font-weight: 650; }
 .sg-badge:hover { border-color: var(--sg-accent); }
@@ -77,7 +84,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .sub, nav.site .ni-theme .sub { background: none; border: 0; box-shadow: none; padding: 0 0 12px 8px; position: static; }
     nav.site .sub .sl { font-size: 1rem; padding: 10px var(--sg-sp-3); }
 }
-@media (max-width: 379.9px) { nav.site .brand { font-size: 1.1rem; } nav.site .row { gap: var(--sg-sp-2); } .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } }   /* the word beta stays, the number has no room */
+@media (max-width: 379.9px) { .sg-logo__name { font-size: 1.1rem; } nav.site .row { gap: var(--sg-sp-2); } .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } }   /* the word beta stays, the number has no room */
 
 /* page */
 .sg-crumbs { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); margin: 0 auto; max-width: var(--sg-max-width); padding: var(--sg-sp-3) var(--sg-sp-4) 0; }

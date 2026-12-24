@@ -1782,7 +1782,7 @@ In designs 2 to 8 the first button is Share a secret, because it needs no access
 
 ---
 
-**Send**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
+**send.sgit.ai**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
 
 # Send a file, encrypted before it leaves you
 
@@ -1961,7 +1961,7 @@ A design for issue 347, by account B. Not the page of today.
 
 ---
 
-[Send](/designs/2/)
+[send.sgit.ai](/designs/2/)
 
 # What do you want to do?
 
@@ -2078,7 +2078,7 @@ DayNight
 
 ---
 
-[Send](/designs/3/)
+[send.sgit.ai](/designs/3/)
 The post office that cannot read your post
 
 [How it works](/learn/)[Security](/learn/security/)[Prices](/use/pricing/)[Agents](/use/agents/)[Code](https://github.com/SGit-AI/SGit-AI__Website__Send)[Contents](#contents)
@@ -2450,7 +2450,7 @@ Content [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), code Apache-2
 
 ---
 
-[Send](/designs/5/)
+[send.sgit.ai](/designs/5/)
 - [How it works](/learn/)
 - [Security](/learn/security/)
 - [Prices](/use/pricing/)
@@ -3093,7 +3093,7 @@ send.sgit.ai
 
 ---
 
-**Send**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
+**send.sgit.ai**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
 
 # Send a file, encrypted before it leaves you
 

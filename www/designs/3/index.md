@@ -6,7 +6,7 @@
 
 ---
 
-[Send](/designs/3/)
+[send.sgit.ai](/designs/3/)
 The post office that cannot read your post
 
 [How it works](/learn/)[Security](/learn/security/)[Prices](/use/pricing/)[Agents](/use/agents/)[Code](https://github.com/SGit-AI/SGit-AI__Website__Send)[Contents](#contents)

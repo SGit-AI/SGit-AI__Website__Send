@@ -6,7 +6,7 @@
 
 ---
 
-[Send](/designs/2/)
+[send.sgit.ai](/designs/2/)
 
 # What do you want to do?
 

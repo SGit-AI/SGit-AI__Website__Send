@@ -1,9 +1,9 @@
 {
   "name": "send.sgit.ai",
-  "brand": [
-    "send",
-    ".sgit.ai"
-  ],
+  "brand": {
+    "name": "SGit Send",
+    "logo": "website/logo.svg"
+  },
   "host": "https://send.sgit.ai",
   "cname": "send.sgit.ai",
   "description": "Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.",

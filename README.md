@@ -40,6 +40,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **An access key as a picture** (issue 343). `/keys/access-card/` is `app/access-card.js`, and `app/access-take.js` asks about it on `/send/`, `/open/` and `/settings/`. `/secret/` can talk to nobody, so it passes the locked bytes to `/settings/` with
   `secret/pass-on.mjs`. `secret/access-card.mjs` has the words on it and what is locked in it, and `drawn/access.mjs` the drawing, for this and nothing else. It is never made without a lock, and never taken for another server than the one of this browser.
 - **The pictures of the home page** are real ones: `node tools/home-pictures.mjs` draws them into `website/assets/home/`, and then `node tools/preview.mjs` the picture for a chat.
+- **The logo** (issue 348) is `website/logo.svg`, named in `brand` in `website/site.json`. The build puts it in the top of every page, with the address below it, and `<!-- logo -->` puts it in a design. `drawLogo` in `secret/drawn/engine.mjs` draws the same on the
+  cards, and `website/assets/icon.svg` has the bird alone. Another name takes the place of the whole logo: no `logo` in `brand`, or `words.brand` on a card.
 - **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
   shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. "This device" on the same page (`device.js`, issue 71) takes everything out of the browser, whatever its name, so a new entry needs nothing there but words.
 - **For a demo** (issue 331), `app/as-agent.js` opens what is locked for one of the three test agents, and shows both sides. No other private key can come in there.
@@ -91,6 +93,7 @@ node --test tests/test_policy.mjs      # what the policy of the app pages refuse
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
 node tools/home-pictures.mjs           # draw the pictures of the home page again, after a change of a drawing; then the preview
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
+node tools/icons.mjs                   # draw the app icons again, after a change of assets/icon.svg
 node tools/serve.mjs                   # serve the built site on this machine; in Settings choose "a server on this machine". The live policy allows none, so this adds it
 ```
 

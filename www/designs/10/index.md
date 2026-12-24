@@ -6,7 +6,7 @@
 
 ---
 
-**Send**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
+**send.sgit.ai**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
 
 # Send a file, encrypted before it leaves you
 

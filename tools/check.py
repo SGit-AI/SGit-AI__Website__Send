@@ -60,14 +60,15 @@ PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f3205
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
-            '9f6385a26227ce648695bd7d6a0bee4a80a3e8485bbbdaa1c0fef5a1e4b416e5',
-            'eb3292df71caba2eaeaaa6c4c91a2a6d0d1788f5568c84ea95b205ff693b2ae8',
+            '90c678510c8667e887835700331eeba55af7ba98dfb8d1815efc99ca7e53dce3',
+            '7b5fe55b9bd4ff8c3d9c29aa01c4e2799267c5cfebce49395fd8548a26172521',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
-            'bac6b22b060492f61f488781f6eb129d56e9c1d8f89d08c73ad6f22682c4b009',
-            # the icon for a phone, 180, 192 and 512 pixels: assets/icon.svg on a full square. Phones take no SVG
-            '8ee6251260c974501241291f9793d891801a2f635d09f7ce485f5773e5dbc1ae',
-            '0ac0afe4792da13ed880bba4bf9c640eb42b19a680c8e7b1d01f25ab421fab4d',
-            'e0b89b71ea55810bd3361fcc7c41328a6dfbb2d5f3843ed25010895237bd0067'}
+            'b748542d425a5b3c1860d9b7e5bef7f6da8184c939eaf1e839366c6b3dd3a59f',
+            # the icon for a phone, 180, 192 and 512 pixels, and one that a phone may cut to a circle: node tools/icons.mjs
+            '0089c71a115b4baefb42ae7f7f95bb89e2d056627db6b89bab873d9d9dcf0bb7',
+            '11b847cc01b379033f5674988f0a43aedb2830dd4249ab52e54e6d67958b3279',
+            '68e90d730f7f681ae93327cffb979d521b93c7f1b8c975b43a8dad61c4e17eb2',
+            'e233468015ad54d033e421c57a59ce071df7eee6074d5a62331795cd34b22946'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed

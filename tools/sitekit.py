@@ -278,7 +278,7 @@ class Site:
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
-            return bounty.put(page['body']).replace('<!-- admin -->', self.admin_html()), []
+            return bounty.put(page['body']).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -596,7 +596,7 @@ class Site:
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
-<a class="brand" href="/">{html.escape(c['brand'][0])}<span>{html.escape(c['brand'][1])}</span></a>
+{self.logo('/')}
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
@@ -611,6 +611,14 @@ class Site:
 <p>{c['footer']}</p>
 <p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''
+
+    def logo(self, home=''):
+        """The logo and, small below it, the address of the site, so that people still read where they are. "brand" in site.json has the name and the file of the logo,
+        which is in the page itself: no request, and it is there with the first paint. Without a "logo" the name stands in letters, so another name never has our bird.
+        home: with one link to that page, which covers the address too, for the top of a page. Without it: for <!-- logo --> in a design of the home page."""
+        name, file, site = html.escape(self.cfg['brand']['name']), self.cfg['brand'].get('logo'), f'<span class="sg-logo__site">{html.escape(self.cfg["cname"])}</span>'
+        sign = (self.root / file).read_text(encoding='utf-8').strip().replace('<svg ', '<svg aria-hidden="true" ' if home else f'<svg role="img" aria-label="{name}" ', 1) if file else f'<b class="sg-logo__name">{name}</b>'
+        return f'<div class="sg-logo"><a class="brand" href="{home}" aria-label="{name}, home">{sign}</a>{site}</div>' if home else f'<span class="sg-logo">{sign}{site}</span>'
 
     def designs_bar(self, here):
         """The slim bar that leads from one design of the home page to the next."""

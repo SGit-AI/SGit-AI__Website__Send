@@ -16,5 +16,11 @@
 .d-legal p { margin: 0 auto; max-width: 74rem; }
 .d-legal a { color: var(--d-mark); text-decoration: underline; }
 .d-legal a:focus-visible { outline-color: var(--d-mark); }
+/* the logo, in the one colour that the design gives its name */
+.d .sg-logo { display: inline-grid; line-height: 1; vertical-align: middle; white-space: nowrap; }
+.d .sg-logo svg { display: block; }
+.d .sg-logo__site { font: 500 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal; margin-top: 3px; }
+.d .sg-logo svg + .sg-logo__site { margin-left: 31px; }
+@media (max-width: 479.9px) { :is(.d7, .d9, .d10) .sg-logo svg { height: 18px; width: 104px; } :is(.d7, .d9, .d10) .sg-logo svg + .sg-logo__site { margin-left: 24px; } .d10 .sg-logo svg { height: 16px; width: 92px; } .d10 .sg-logo svg + .sg-logo__site { margin-left: 21px; } }      /* their rows have no more room on a phone */
 /* in the pop-up of the designs, only the design itself (designs.js) */
 .d-shown .d-bar { display: none; }

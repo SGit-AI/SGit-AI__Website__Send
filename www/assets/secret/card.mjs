@@ -7,6 +7,8 @@
  *   locked     does it need a passphrase?
  *   bytes      the sealed secret, and kind: a module from kinds/ that draws it
  */
+import { drawLogo } from './drawn/engine.mjs'
+
 export const WIDTH = 1080, HEIGHT = 1350
 const PAD = 72, WIDE = WIDTH - 2 * PAD, NIGHT = '#0b1f33', CREAM = '#f6f2e9', SOFT = '#4B5468', LINK = '#0A6660'
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
@@ -23,7 +25,7 @@ export async function drawCard(canvas, { title, address, until, locked, bytes, k
     ctx.textBaseline = 'alphabetic'
 
     ctx.fillStyle = CREAM; ctx.fillRect(0, 0, WIDTH, HEIGHT); ctx.fillStyle = NIGHT; ctx.fillRect(0, 0, WIDTH, HEAD)
-    write('send', 80, '#fff', (type(38, 700), PAD)); write('.sgit.ai', 80, '#5fd6ca', PAD + ctx.measureText('send').width)
+    drawLogo(ctx, PAD, 35, 1, '#F8FCFF', '#56E6CA'); type(34); ctx.textAlign = 'right'; write('send.sgit.ai', 76, '#D3E0E7', WIDTH - PAD); ctx.textAlign = 'left'
 
     // Large enough to read in a chat, and in the order in which it is done. Who sent it, we cannot say.
     let y = TEXT
