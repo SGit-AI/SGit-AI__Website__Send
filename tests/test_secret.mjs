@@ -82,7 +82,7 @@ const comeBack = async page => { await page.evaluate(() => dispatchEvent(new Pag
 /** What a sender does on the page. Gives the picture as it is saved. */
 async function makePicture(page, { text = 'tulip-ladder-42', gmail, off, days, qr, strip } = {}) {
     await sender(page)
-    if (qr || strip) { await page.click('.kind summary'); await page.getByLabel(qr ? 'QR code' : 'Plain colour code').check() }
+    if (qr || strip) { await page.click('.kind summary'); await page.getByLabel(qr ? 'QR code' : 'Plain colour code', { exact: true }).check() }
     if (gmail && !AWAY) await page.getByLabel('Gmail').check()
     await page.fill('#secret', text)
     const words = await page.inputValue('#words')
