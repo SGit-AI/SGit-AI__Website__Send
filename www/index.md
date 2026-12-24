@@ -8,7 +8,7 @@
 
 # Send a file or a password, encrypted
 
-Encrypted in your browser, before it leaves your device.
+A file gets a link. A password gets a picture.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 

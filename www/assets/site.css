@@ -534,3 +534,8 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 .h-box #result .how-long summary { color: var(--sg-accent); cursor: pointer; }
 .h-hand .h-example { display: none; }
 html[data-stage="secret"] .h-hand .h-example { background: var(--sg-glow); border-radius: var(--sg-radius-pill); box-shadow: var(--sg-lift); color: var(--sg-stage); display: block; font-weight: 700; left: 50%; padding: 6px 16px; position: absolute; top: 12px; transform: translateX(-50%); z-index: 2; }
+
+/* the two ways in, the same size: one filled, one outlined (#385) */
+#send-form .drop-btn, #send-form #paste-button { border: 2px solid var(--sg-accent); border-radius: var(--sg-radius); box-sizing: border-box; font: inherit; font-weight: 600; line-height: 1.4; min-width: 9.5rem; padding: var(--sg-sp-2) var(--sg-sp-5); text-align: center; }
+#send-form #paste-button { background: none; color: var(--sg-accent); }
+#send-form .drop-row :is(.drop-btn, #paste-button) { align-items: center; display: inline-flex; font-size: 1rem; height: 2.9rem; justify-content: center; margin: 0; min-height: 0; padding: 0 var(--sg-sp-5); }
