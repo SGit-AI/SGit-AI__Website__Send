@@ -61,14 +61,14 @@ const sha256 = async bytes => new Uint8Array(await crypto.subtle.digest('SHA-256
 
 /** The dots of a picture: rgb of width × height, the card in its first rows, the drawing in the top `draw` bits below it.
  *  card: { width, height, rgb } or null. art(width, rows) gives rgb for the part below the card, or null for plain grey. */
-export async function makePixels({ keyPart = '', payload, width = 1500, draw = 2, card = null, art = null }) {
+export async function makePixels({ keyPart = '', payload, width = 1500, draw = 2, card = null, art = null, minRows = 0 }) {      // minRows: a drawing at least this tall, for small files
     if (![0, 1, 2].includes(draw)) throw new TypeError('draw is 0, 1 or 2')
     if (width < 32) throw new TypeError('a picture is at least 32 dots wide')
     if (payload.length > LIMITS.file + 65536) refuse('too-big', SAY.tooBig)
     const key = new TextEncoder().encode(keyPart); if (key.length > LIMITS.keyPart) throw new TypeError('key part too long')
     if (card && card.width !== width) throw new TypeError('the card has the width of the picture')
     const body = new Uint8Array(key.length + payload.length); body.set(key); body.set(payload, key.length)
-    const top = card ? card.height : 0, rows = Math.max(1, Math.ceil(body.length * 8 / (width * 3 * (8 - draw)))), height = top + rows + 1
+    const top = card ? card.height : 0, rows = Math.max(1, minRows, Math.ceil(body.length * 8 / (width * 3 * (8 - draw)))), height = top + rows + 1
     if (width > LIMITS.width || height > LIMITS.height || width * height > LIMITS.pixels) refuse('too-big', SAY.tooBig)
     const rgb = new Uint8Array(width * height * 3)
     if (card) rgb.set(card.rgb, 0)

@@ -34,6 +34,14 @@ the drawing is dithered, so that four levels per colour look soft.
 The body is the key part (UTF-8) followed by the payload. Its bits are laid in the data band first bit first, channel after
 channel: R, G, B of the first dot of the first data row, then the next dot, row after row. The unused bits after it are drawing.
 
+## The drawing (step 2)
+
+`file-picture-art.mjs` gives the drawing as numbers (no canvas): `waves('paper' | 'night' | 'dusk')`, and `photo(...)` for a
+person's own photo, cut to fill. `file-picture-card.mjs` draws the card (logo, "A file for you, 5 MB", who can open it, "Open this
+picture at send.sgit.ai", "Send it as a file, not as a photo"), never the file's name. `file-picture-worker.mjs` makes the picture
+off the main thread, with a drawing at least 1100 rows tall (`minRows`), so that a small file still has whole waves: the rows
+past the body carry no data and change nothing for the reader.
+
 ## The header, 52 bytes
 
 Written in the low 6 bits of the channels of the last row, from its first dot, first bit first, numbers big-endian.
