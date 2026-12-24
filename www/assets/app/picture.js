@@ -18,6 +18,7 @@ const UNSURE = {
     EMORE: 'There may be more than one code in this picture. If one is ours, choose the one picture that was sent to you.',
     ESLOW: 'It took too long to look for a secret in this picture.',
     ELARGE: 'This picture is too large for us to look for a secret in it.',
+    ELOAD: 'A part of this page did not arrive, so we could not look for every kind of secret in this picture. Load the page again.',
     EKIND: 'We cannot look for a secret in this kind of picture.',
     EBROKEN: 'This picture is not complete, so we could not look for a secret in it.',
 }

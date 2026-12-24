@@ -6,7 +6,7 @@
 import { $, h, show, leaving } from './common.mjs'
 import { readText, readBytes, isDer, isPrivate, privateBytes, publicHalf, prints, same } from './read.mjs'
 import { loadPicture } from '../secret/picture.mjs'
-import { readPicture } from '../secret/kinds/index.mjs'
+import { readPicture, allHere, getSoon } from '../secret/kinds/index.mjs'
 import { whatIs } from '../secret/carry.mjs'
 
 const MOST = 100000                                      // bytes of a file that can be a key
@@ -55,6 +55,7 @@ async function fromPicture(file) {
     try {
         const bytes = await readPicture(picture).catch(() => null)
         if (bytes) { const { kind, text } = whatIs(bytes); return kind === 'access-key' ? fail('This is an access key for sending files, and it is locked. Settings opens it.') : kind === 'secret' ? fail('There is a secret in this picture, and not a key. The page Share a secret opens it.') : text }
+        await allHere().catch(() => fail('A part of this page did not arrive, so we could not read this picture. Load the page again.'))
         for (const size of [1600, 1000]) { const image = picture.pixels(size), got = self.jsQR(image.data, image.width, image.height); if (got?.data) return got.data }      // jsQR comes with kinds/qr.mjs
         return fail('There is no key in this picture that we can read. Is it small or cut off? Then ask for the key as text.')
     } finally { picture.close() }
@@ -95,3 +96,4 @@ addEventListener('drop', e => {
 $('empty').addEventListener('click', () => { clear(); field(boxes[0]).focus() })
 leaving(clear, clear)
 clear()
+getSoon()
