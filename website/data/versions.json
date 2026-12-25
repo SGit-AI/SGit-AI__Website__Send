@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.58",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "From the tools: save it as a file, or make it for one person",
+      "notes": "Under the picture of a password or a passphrase: \"Save as a file\" saves the same encrypted text as the picture, opened by the six words, and /open/ now takes such a file. Plain text only when the person asks, with a sentence that it is not encrypted. \"For one person\" makes it for a contact, or for the owner of the picture of a key, and signs it when the two swapped keys. Nothing leaves the page (issue 415)."
+    },
+    {
       "version": "v0.1.57",
       "date": "2026-12-25",
       "kind": "fix",

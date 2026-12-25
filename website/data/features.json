@@ -582,6 +582,13 @@
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-hand-on-file-person",
+          "feature": "A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice)",
+          "status": "trial",
+          "since": "v0.1.58",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
+        },
+        {
           "id": "tool-uuid",
           "feature": "Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret",
           "status": "trial",

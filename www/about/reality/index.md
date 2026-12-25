@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -162,6 +162,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also an encrypted backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/` | trial | v0.1.21 | `/tools/key-pair/`, `tests/test_tools.mjs` |
 | Read a key: kind, size and fingerprint from PEM, DER, OpenSSH, JWK, the bundle of sgit, a link or a picture of Send; whether two keys are the same; a private key is recognised and does not stay in the box | trial | v0.1.21 | `/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs` |
 | What a tool made goes on with one press (Issues__Send #415): a password or a passphrase as the live picture, opened by six words; a key pair to `/keys/`, as its encrypted backup, and a key that was read to `/send/` with its owner chosen, both as the note of the tab and never in an address | trial | v0.1.56 | `assets/tools/hand-on.mjs`, `tests/test_tools.mjs` |
+| A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice) | trial | v0.1.58 | `assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs` |
 | Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
 | The tools work with the internet switched off; they store nothing, and make no request after they are loaded | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
 | A longer list of words for passphrases | proposed |  | Issues__Send #281 |
@@ -240,4 +241,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 54 trial.
+**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 55 trial.

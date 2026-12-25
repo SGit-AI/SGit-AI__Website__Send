@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.58** | 2026-12-25 | feature | **From the tools: save it as a file, or make it for one person.** Under the picture of a password or a passphrase: "Save as a file" saves the same encrypted text as the picture, opened by the six words, and /open/ now takes such a file. Plain text only when the person asks, with a sentence that it is not encrypted. "For one person" makes it for a contact, or for the owner of the picture of a key, and signs it when the two swapped keys. Nothing leaves the page (issue 415). |
 | **v0.1.57** | 2026-12-25 | fix | **what works today, what is on trial and what is not there, as three short lists.** The page "Reality, what exists" begins with three short lists, made from the same rows as the long one, and on a phone each row of the long list is a card (issue 291). The green word "shipped" is a little darker, so that it can be read by everybody. And a photo, a movie, a text or a zip that you open on the home page looks as it does on the page Open: its styles were missing there. |
 | **v0.1.56** | 2026-12-25 | feature | **The tools hand on what they made, and a new tool makes UUIDs.** On "Make a password" and "Make a passphrase" one press shows the live picture with what was just made in it, encrypted in the browser and opened by six words, to copy, drag or save. "Make a key pair" takes the key to Keys with one press, as its encrypted backup, and Keys asks for the words once. "Read a key" takes the key to Send, with its owner chosen. Both go as the note of the tab, never in an address, and the pages of the tools still reach no server (issue 415). A new tool, Make a UUID, makes one or up to 1,000, version 4 or 7, in the form that you need, and says that a UUID is a name and not a secret. |
 | **v0.1.55** | 2026-12-25 | fix | **the list of what exists says what is there today.** The page "Reality, what exists" said that the counting of visits was only planned, and it is there since v0.1.34. It also did not know files inside pictures, previews, signatures and swapping keys. 30 rows are new or put right, and a check stops a version with a new feature that has no row there (issue 291). |
