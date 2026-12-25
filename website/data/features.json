@@ -36,7 +36,7 @@
         },
         {
           "id": "photo-heic",
-          "feature": "HEIC photos (Issues__Send #450, security rounds 80 to 82): assets/secret/photo-heic.mjs writes over the Exif and XMP of a HEIC in place, at the same length, zeroes what no item points to, keeps the coded picture untouched, proves the result by reading it again and comparing every other byte, and leaves anything odd as it is with why; the XMP of an auxiliary picture stays only by a keep-list, empty until real files show the names. Not connected to any page yet",
+          "feature": "HEIC photos (Issues__Send #450, security rounds 80 to 82): assets/secret/photo-heic.mjs writes over the Exif and XMP of a HEIC in place, at the same length, zeroes what no item points to, keeps the coded picture untouched, proves the result by reading it again and comparing every other byte, and leaves anything odd as it is with why; the XMP of an auxiliary picture stays only by a keep-list, empty until real files show the names. Send, a zip, the photo tool and \"Save it without this\" on Open use it for a HEIC, loading it only then",
           "status": "trial",
           "since": "v0.1.69",
           "evidence": "`assets/secret/photo-heic.mjs`, `tests/photos/heif.py`, `tests/test_photo.mjs` (part heic)"

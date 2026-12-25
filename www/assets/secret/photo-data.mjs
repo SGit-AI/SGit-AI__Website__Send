@@ -1,7 +1,8 @@
 /* photo-data.mjs: the hidden data of a photo comes off before it is encrypted (Issues__Send #450, security round 71), and the tool of #451 reads it with the same
  * code. No page of its own, and no recursion.
  *
- *   await strip(blob)  ->  { kind, blob, found, removed, width, height } or { kind, blob, unchanged: why }
+ *   await strip(blob)  ->  { kind, blob, found, removed, width, height } or { kind, blob, unchanged: why }; for a HEIC, photo-heic.mjs: no width and height
+ *                          (most browsers cannot draw it: its proof is that it reads the result again), notes, and `say` when unchanged
  *     kind      'jpeg', 'png', 'webp'; 'heic', 'tiff', 'gif', 'raw', 'movie', 'zip', which are told and not changed; or '' when it is none of these
  *     blob      the photo with only what it needs to be shown, or the same blob when nothing came off. It is made of slices of the original, in their order, and
  *               the one minimal Exif written here, so a large photo is never read into memory as a whole: only the headers of its blocks, the small blocks of
@@ -56,10 +57,11 @@ export function kindOf(b) {
     if (ascii(b, 4, 4) === 'ftyp') { const brand = ascii(b, 8, 4); return /^(hei[cxms]|hev[cx]|mif1|msf1|avif|avis)$/.test(brand) ? 'heic' : brand === 'crx ' ? 'raw' : 'movie' }
     return ''
 }
-export const CLEANED = ['jpeg', 'png', 'webp']
+export const CLEANED = ['jpeg', 'png', 'webp'], WHOLE = [...CLEANED, 'heic']          // CLEANED: written again here, also one kind at a time (photo-edit.mjs); WHOLE: what strip() cleans, HEIC by photo-heic.mjs
 
 export async function strip(blob) {
     const kind = kindOf(new Uint8Array(await blob.slice(0, 16).arrayBuffer()))
+    if (kind === 'heic') return (await import('./photo-heic.mjs')).heic(blob)          // loaded only for a HEIC (AVIF too, which it refuses by name): { kind, blob, found, removed, notes } or { unchanged, say }
     if (!CLEANED.includes(kind)) return { kind, blob, unchanged: kind ? 'not this kind' : 'not a photo' }
     if (blob.size > MOST) return { kind, blob, unchanged: 'too large' }
     try {

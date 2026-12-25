@@ -21,11 +21,11 @@ export async function under(bytes, file, row) {
         h('details', {}, h('summary', {}, 'What is in it?'), list))
     if (!document.getElementById('photo-said-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('photo-said.css', import.meta.url).href, id: 'photo-said-css' }))
     row.before(line)
-    if (!data.CLEANED.includes(kind)) return void line.append(h('p', { class: 'muted' }, 'This kind of photo cannot be cleaned here yet.'))
+    if (!data.WHOLE.includes(kind)) return void line.append(h('p', { class: 'muted' }, 'This kind of photo cannot be cleaned here yet.'))
     const did = h('span', { class: 'muted', role: 'status' }), go = h('button', { type: 'button', class: 'btn secondary', id: 'save-without' }, 'Save it without this')
     go.addEventListener('click', async () => {
         go.disabled = true
-        try { const r = await data.strip(blob); if (r.unchanged) did.textContent = ' This photo does not read as it should, so it could not be cleaned.'; else { saveAs(r.blob, file, blob.type || { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp' }[kind]); did.textContent = ` Saved as ${file}, without it.` } }
+        try { const r = await data.strip(blob); if (r.unchanged) did.textContent = ` ${r.say ?? 'This photo does not read as it should, so it could not be cleaned.'}`; else { saveAs(r.blob, file, blob.type || { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', heic: 'image/heic' }[kind]); did.textContent = [` Saved as ${file}, without it.`, ...(r.notes ?? [])].join(' ') } }
         finally { go.disabled = false }
     })
     row.append(go, did)

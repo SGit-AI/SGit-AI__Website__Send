@@ -56,12 +56,12 @@ async function photoData(file, items, use) {
     const data = await import('../secret/photo-data.mjs'), kind = data.kindOf(await start(file).catch(() => new Uint8Array(0)))
     if (!kind) return /^image\/(?!svg)/.test(file.type) ? say(KIND_AS_IT_IS) : gone          // JPEG XL, and what else a browser calls an image
     if (kind === 'zip' && !/\.zip$/i.test(file.name)) return gone          // a document that is a zip inside
-    if (!data.CLEANED.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
+    if (!data.WHOLE.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
-    if (r.unchanged) return say(ODD)
+    if (r.unchanged) { if (kind !== 'heic') return say(ODD); line.append(h('p', {}, KIND_AS_IT_IS)); return say(r.say) }          // HEIC: the line of before, and why
     if (!r.removed.length) return gone
     let clean = r.removed.length ? new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }) : file
-    if (clean !== file) { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }
+    if (clean !== file && kind !== 'heic') { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }          // most browsers cannot draw HEIC: photo-heic.mjs proves its result by reading it again
     if (!r.found.length) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
     const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
     const box = document.querySelector('#file'), kept = box?.dataset.kept === String(file.size); delete box?.dataset.kept          // from the photo tool, with what the person kept or wrote (#451): said once, on the box, because a browser may make a new File of it
@@ -80,7 +80,7 @@ async function photoData(file, items, use) {
     const change = () => { use(now()); draw() }
     swap.addEventListener('click', () => { asIs = !asIs; change() }); name.addEventListener('click', () => { renamed = !renamed; change() })
     if (clean !== file && !asIs) use(clean)
-    draw(); line.append(more); row.after(line)
+    draw(); line.append(more, ...(r.notes ?? []).map(t => h('p', { class: 'muted' }, t))); row.after(line)          // a small preview that stays in a HEIC
     return gone
 }
 
