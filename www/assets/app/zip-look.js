@@ -35,6 +35,9 @@ export async function zipLook(bytes, name, lookAt) {
         zip.helpers > 0 && h('p', { class: 'muted', id: 'zip-helpers' }, `${files(zip.helpers)} that a program added by itself ${zip.helpers === 1 ? 'is' : 'are'} not shown. Save all has ${zip.helpers === 1 ? 'it' : 'them'}.`))
     const node = h('div', { class: 'zip', id: 'zip' }, both, one, says), put = () => { shown?.close(); shown = null; stage.replaceChildren() }
 
+    /** For a Markdown file (#467): a picture of this zip by its exact path, and a link to another file of it. Nothing outside the zip. */
+    const byPath = path => all.find(f => f.path === path && !f.stuck)
+    const nearby = () => ({ picture: async path => { const f = byPath(path); return f ? unpack(bytes, f) : null }, open: path => { const f = byPath(path); if (f) show(f, null) } })
     /** The pictures, or the list. Unpacks nothing by itself: the gallery asks for what is near the screen. */
     async function see(large) {
         if (large && !small) try { const { gallery } = await import('./gallery.js'); small ??= gallery(pictures, (f, most) => unpack(bytes, f, most), show); grid.replaceChildren(small.node) } catch { return say('The pictures did not load. Try again.', true) }
@@ -43,7 +46,7 @@ export async function zipLook(bytes, name, lookAt) {
     async function show(file, opener) {
         const mine = ++turn, first = one.hidden, slow = setTimeout(() => { if (mine === turn) say(`Opening ${file.name}…`) }, 400)
         let data, look, why
-        try { data = await unpack(bytes, file); if (mine === turn) look = await lookAt(data, file.name, { inside: true }) } catch (e) { why = STUCK[e.name === 'ZipError' ? e.code : 'browser'] }
+        try { data = await unpack(bytes, file); if (mine === turn) look = await lookAt(data, file.name, { inside: true, path: file.path, ...nearby() }) } catch (e) { why = STUCK[e.name === 'ZipError' ? e.code : 'browser'] }
         clearTimeout(slow)
         if (mine !== turn) return look?.close()
         const lost = !first && stage.contains(document.activeElement)

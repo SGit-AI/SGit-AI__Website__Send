@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.75",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A Markdown file opens as a page",
+      "notes": "When somebody sends you a Markdown file, or a zip with one in it, it now opens as a page: headings, lists, tables, code, quotes and links. The page is built by our code, so nothing of the file runs. Each link shows where it goes. Pictures come only from the same zip, never from the web, because a picture from the web would tell somebody that you opened the file. A link to another file of the zip opens it. Save still gives the file as it came (issue 467)."
+    },
+    {
       "version": "v0.1.74",
       "date": "2026-12-25",
       "kind": "feature",

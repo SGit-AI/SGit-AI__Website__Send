@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.74 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.75 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.75** | 2026-12-25 | feature | **A Markdown file opens as a page.** When somebody sends you a Markdown file, or a zip with one in it, it now opens as a page: headings, lists, tables, code, quotes and links. The page is built by our code, so nothing of the file runs. Each link shows where it goes. Pictures come only from the same zip, never from the web, because a picture from the web would tell somebody that you opened the file. A link to another file of the zip opens it. Save still gives the file as it came (issue 467). |
 | **v0.1.74** | 2026-12-25 | feature | **From Make a password on to your own Google Drive.** Under the picture of a password or a passphrase that you made there is one more way: "Or send it as a file that you can take back", through your own Google Drive, or through our server when this browser has an access key. It goes to the box on the home page, encrypted on the way. Six new words, or the person that you chose, are chosen already, and nothing is sent before you press there (issue 415). |
 | **v0.1.73** | 2026-12-25 | feature | **A HEIC photo as a JPEG: built, not switched on yet.** In a browser that can show a HEIC photo, the page can draw it again and send a JPEG, which everybody can open and which carries nothing hidden. It is built and tested, but switched off until it has been tried on a real iPhone: the size of a large photo, which way is up and the colours. Until then a HEIC is cleaned as in v0.1.69. On an iPhone, the page Try HEIC to JPEG on this device tries it and says what happened, and nothing of the photo leaves it (issue 461). |
 | **v0.1.72** | 2026-12-25 | fix | **A file that opens on the home page has one title, and room.** When you open a picture on the home page, the file stands in the middle, large, with one title, its name once, and Save beside it. Before, there were three titles, the name stood there twice, and the box stood to one side (issue 465). |
