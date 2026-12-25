@@ -49,8 +49,8 @@ export async function cleanPhotos(items, signal) {
         data ??= await import('../secret/photo-data.mjs'); const kind = data.kindOf(head)
         if (kind === 'heic' || kind === 'movie') { item.uncleaned = kind; continue }
         if (!kind) continue
-        const r = data.strip(new Uint8Array(await item.file.arrayBuffer()))
-        if (r.removed?.length) { item.file = new File([r.bytes], item.file.name, { type: item.file.type, lastModified: item.file.lastModified }); item.photo = r.found }
+        const r = await data.strip(item.file)
+        if (r.removed?.length) { item.file = new File([r.blob], item.file.name, { type: item.file.type, lastModified: item.file.lastModified }); item.photo = r.found }
     }
 }
 export async function makeZip(items, name, how) {

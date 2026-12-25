@@ -14,6 +14,8 @@ const skip = part => !!process.env.PART && process.env.PART !== part
 const folder = await mkdtemp(path.join(tmpdir(), 'send-450-'))
 execFileSync('python3', [path.join(ROOT, 'tests/photos/make.py'), folder])
 const photo = async name => new Uint8Array(await readFile(path.join(folder, name)))
+/** The module works on a Blob, as the page gives it a File: it reads the blocks it needs, and gives the cleaned photo as a Blob made of slices. */
+const cleaned = async (bytes, type = 'image/jpeg') => { const r = await strip(new Blob([bytes], { type })); return { ...r, bytes: new Uint8Array(await r.blob.arrayBuffer()) } }
 /** What Pillow finds left in the cleaned one, and whether every dot of every picture is the same as in the original. */
 async function check(name, cleaned) {
     const to = path.join(folder, `clean-${Math.random().toString(36).slice(2)}-${name}`); await writeFile(to, cleaned)
@@ -23,31 +25,34 @@ const NOTHING = { gps: 0, make: null, model: null, software: null, time: null, u
 
 describe('the module: what comes off, and what stays', { skip: skip('module') }, () => {
     for (const [name, frames, orientation, colours] of [['iphone.jpg', 2, 6, true], ['android.jpg', 1, 1, false], ['camera.jpg', 1, 3, true], ['photo.png', 1, 8, true], ['photo.webp', 1, 6, true]]) test(`${name}: place, time, phone and numbers are gone, every dot is the same, and which way is up and the colours stay (read by Pillow)`, async () => {
-        const r = strip(await photo(name)); assert.equal(r.unchanged, undefined, r.unchanged); assert.deepEqual(r.found.slice(0, 3), ['place', 'time', 'phone'], 'what it held, in this order')
+        const r = await cleaned(await photo(name)); assert.equal(r.unchanged, undefined, r.unchanged); assert.deepEqual(r.found.slice(0, 3), ['place', 'time', 'phone'], 'what it held, in this order')
         const c = await check(name, r.bytes)
         assert.deepEqual(c.left, NOTHING); for (const f of c.framesLeft) assert.deepEqual(f, { gps: 0, make: null, when: null }, 'nor in the pictures behind it')
         assert.deepEqual(c.frames, [frames, frames], 'every picture is still there'); assert.ok(c.sameDots.every(Boolean), 'not one dot changed'); assert.deepEqual(c.orientation, [orientation, orientation]); if (colours) assert.ok(c.sameColours, 'the colour profile stays')
-        assert.deepEqual(look(r.bytes), [], 'nothing is found in it any more'); assert.deepEqual(strip(r.bytes).removed, [], 'cleaning it again changes nothing')
+        assert.deepEqual(await look(new Blob([r.bytes])), [], 'nothing is found in it any more'); assert.deepEqual((await cleaned(r.bytes)).removed, [], 'cleaning it again changes nothing')
     })
     test('an iPhone photo: both pictures cleaned, MPF still finds the second one, and the data of an app behind them is cut off', async () => {
-        const r = strip(await photo('iphone.jpg')); assert.ok(r.removed.includes('Exif, picture 2')); assert.ok(r.removed.includes('what lies behind the pictures')); assert.ok(r.kept.includes('more pictures'))
+        const r = await cleaned(await photo('iphone.jpg')); assert.ok(r.removed.includes('Exif, picture 2')); assert.ok(r.removed.includes('what lies behind the pictures')); assert.ok(r.kept.includes('more pictures'))
         assert.ok(!Buffer.from(r.bytes).includes('MADEUP-APP-TRAILER')); assert.equal((await check('iphone.jpg', r.bytes)).format, 'MPO')
     })
     test('a photo with nothing in it stays byte for byte; HEIC and movies are only recognised; broken and hostile files are not changed and say why', async () => {
-        const plain = await photo('plain.jpg'), r = strip(plain); assert.deepEqual(r.removed, []); assert.equal(Buffer.compare(Buffer.from(r.bytes), Buffer.from(plain)), 0)
-        assert.deepEqual([strip(await photo('heic.heic')).unchanged, strip(await photo('movie.mov')).unchanged, kindOf(await photo('heic.heic')), kindOf(await photo('movie.mov'))], ['not cleaned yet', 'not cleaned yet', 'heic', 'movie'])
-        for (const name of ['cut.jpg', 'bad-mpf.jpg', 'long.png']) { const b = await photo(name), x = strip(b); assert.equal(x.unchanged, 'damaged', name); assert.equal(x.bytes, b) }
-        assert.equal(strip(new TextEncoder().encode('just text')).unchanged, 'not a photo')
+        const plain = await photo('plain.jpg'), r = await cleaned(plain); assert.deepEqual(r.removed, []); assert.equal(Buffer.compare(Buffer.from(r.bytes), Buffer.from(plain)), 0)
+        assert.deepEqual([(await cleaned(await photo('heic.heic'))).unchanged, (await cleaned(await photo('movie.mov'))).unchanged, kindOf(await photo('heic.heic')), kindOf(await photo('movie.mov'))], ['not cleaned yet', 'not cleaned yet', 'heic', 'movie'])
+        for (const name of ['cut.jpg', 'bad-mpf.jpg', 'long.png']) { const b = new Blob([await photo(name)]), x = await strip(b); assert.equal(x.unchanged, 'damaged', name); assert.equal(x.blob, b) }
+        assert.equal((await strip(new Blob(['just text']))).unchanged, 'not a photo')
     })
-    test('5,000 mangled photos: every one either comes out cleaned or unchanged, and none throws or runs away', async () => {
+    test('5,000 mangled photos: every one either comes out cleaned or unchanged, and none throws or runs away; a large photo is never read whole', async () => {
         let seed = 450; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
         for (const name of ['iphone.jpg', 'android.jpg', 'camera.jpg', 'photo.png', 'photo.webp']) {
             const good = await photo(name)
             for (let i = 0; i < 1000; i++) {
                 const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
-                const at = Date.now(), r = strip(b); assert.ok(r.unchanged || Array.isArray(r.removed), name); assert.ok(Date.now() - at < 1000, 'quick'); assert.ok(r.bytes.length <= b.length + 64, 'it never grows by more than the orientation')
+                const at = Date.now(), r = await strip(new Blob([b])); assert.ok(r.unchanged || Array.isArray(r.removed), name); assert.ok(Date.now() - at < 1000, 'quick'); assert.ok(r.blob.size <= b.length + 64, 'it never grows by more than the orientation')
             }
         }
+        const big = new Uint8Array(30 * 1024 * 1024), whole = await photo('android.jpg'), eoi = Buffer.from(whole).indexOf(Buffer.from([0xff, 0xd9])), head = whole.subarray(0, eoi); big.set(head); big.fill(0x11, head.length); big.set([0xff, 0xd9], big.length - 2)          // a long scan: the module reads it 256 KB at a time
+        let most = 0; const blob = new Blob([big]), slice = blob.slice.bind(blob); blob.slice = (...a) => { const s = slice(...a), all = s.arrayBuffer.bind(s); s.arrayBuffer = () => { most = Math.max(most, s.size); return all() }; return s }          // what is read, not the slices that the cleaned photo is made of
+        const r = await strip(blob); assert.equal(r.unchanged, undefined); assert.ok(most <= 256 * 1024, `the most read at once: ${most}`); assert.ok(r.found.includes('place'))
     })
 })
 
@@ -67,7 +72,7 @@ describe('the pages: a photo goes without its hidden data, unless the person say
         const v = await visitor(), { page } = v, original = await photo('iphone.jpg'); await choose(page, { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(original) })
         await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.equal(await page.innerText('#photo-data p'), 'Place, time, phone and its own numbers removed from this photo.')
         await page.click('#photo-data summary'); assert.match(await page.innerText('#photo-data ul'), /The place where it was taken/)
-        const got = await through(page, 'IMG_0001.jpg'); assert.equal(got.name, 'IMG_0001.jpg'); assert.equal(Buffer.compare(got.bytes, Buffer.from(strip(original).bytes)), 0, 'the cleaned photo, as the module makes it')
+        const got = await through(page, 'IMG_0001.jpg'); assert.equal(got.name, 'IMG_0001.jpg'); assert.equal(Buffer.compare(got.bytes, Buffer.from((await cleaned(original)).bytes)), 0, 'the cleaned photo, as the module makes it')
         const c = await check('iphone.jpg', got.bytes); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots.every(Boolean)); assert.deepEqual(c.orientation, [6, 6])
         assert.deepEqual(v.faults, []); await v.context.close()
     })

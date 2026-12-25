@@ -49,10 +49,10 @@ async function photoData(file, items, use) {
     const data = await import('../secret/photo-data.mjs'), kind = data.kindOf(await start(file).catch(() => new Uint8Array(0)))
     if (kind === 'heic' || kind === 'movie') { line.append(h('p', {}, kind === 'heic' ? 'A photo of this kind can hold the place where it was taken. We cannot take it off this kind yet, so it goes as it is.' : 'A movie can hold the place where it was filmed. We cannot take it off yet, so it goes as it is.')); row.after(line); return gone }
     if (!kind) return gone
-    const r = data.strip(new Uint8Array(await file.arrayBuffer()))
+    const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
     if (r.unchanged) { line.append(h('p', {}, 'We could not read the hidden data of this photo safely, so nothing was taken off. It goes as it is.')); row.after(line); return gone }
     if (!r.removed.length) return gone
-    const clean = new File([r.bytes], file.name, { type: file.type, lastModified: file.lastModified }); use(clean)
+    const clean = new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }); use(clean)
     if (!r.found.length) return gone                                                // nothing that says where, when or who: no line, no question
     const what = and(r.found.map(f => SAY[f])), says = h('p', {}), list = h('details', {}, h('summary', {}, 'What was in it?'), h('ul', {}, ...r.found.map(f => h('li', {}, upper(data.FOUND[f])))))
     const swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' })
