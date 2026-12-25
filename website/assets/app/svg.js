@@ -9,8 +9,12 @@
  *      element that is not on the allow-list (svg, g, defs, title, desc, path, rect, circle, ellipse, line, polyline, polygon, text, tspan,
  *      linearGradient, radialGradient, stop, symbol, use, style: nothing that animates, no marker, pattern, mask, clipPath or image), an on...
  *      attribute, a filter or a clip-path (round 111: a clip, like a use, draws its shapes again for each one that uses it, and nothing counted it), CSS with a backslash, an @ rule or image-set, any address that is not #id (url( in any case), a reference to itself, a
- *      use that holds a use, or uses that together draw over 10,000 elements (security round 108). Then exactly the checked tree is drawn, written
- *      out again, with the size set here
+ *      use that holds a use, or uses that together draw over 10,000 elements (security round 108); over 256 stops in a gradient, its inherited ones
+ *      too, with stops times the shapes that use it in the same budget of 10,000; opacity nested over 8 deep, through uses too (round 113)
+ *   2b round 113: attributes and CSS by an allow-list as well (ATTRS_ALLOWED; the same names for CSS properties, in a style attribute and in <style>,
+ *      whose selectors are only names, classes, ids, * and the combinators). What is not on it is left out when the tree is written, and does not
+ *      refuse the file: so a dash pattern or a pathLength is simply not drawn. Then exactly the checked tree is drawn, written out again, with the size
+ *      set here
  *   3  the size: width, height and viewBox are read; nonsense is refused; at most 4096 on the longer side, and at most 1:50
  *   5  it says what it is: a drawing that the sender made; links in it do not work here
  * (rule 4, in the gallery only on a press, holds in gallery.js: an SVG card keeps its sign.)
@@ -21,7 +25,11 @@ import { h } from './ui.js'
 export const MOST = 1024 * 1024
 const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 4096, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
 const ELEMENTS_ALLOWED = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop', 'symbol', 'use', 'style'])          // security round 108: an allow-list; nothing that animates, no marker, pattern, mask or image
-const ATTRIBUTES = 256, USE_BUDGET = 10_000
+const ATTRIBUTES = 256, USE_BUDGET = 10_000, STOPS = 256, OPACITY_DEPTH = 8
+const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'fill-rule', 'fill-opacity', 'stroke-opacity', 'opacity', 'stop-color', 'stop-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor']
+const ATTRS_ALLOWED = new Set(['id', 'class', 'd', 'points', 'x', 'y', 'x1', 'y1', 'x2', 'y2', 'cx', 'cy', 'r', 'rx', 'ry', 'width', 'height', 'viewBox', 'preserveAspectRatio', 'transform', 'offset', 'gradientUnits', 'gradientTransform', 'spreadMethod', 'fx', 'fy', 'dx', 'dy', 'href', 'xlink:href', 'xml:space', 'style', 'xmlns', 'xmlns:xlink', ...PAINT])          // round 113: an allow-list; anything else is left out
+const CSS_ALLOWED = new Set([...ATTRS_ALLOWED].filter(n => !/^(id|class|href|xlink:href|xml:space|style|xmlns|xmlns:xlink|viewBox|preserveAspectRatio|gradientUnits|gradientTransform|spreadMethod|points|offset)$/.test(n)))
+const SELECTOR = /^[\w\s.#,*>+~-]{0,500}$/          // no pseudo-class, no attribute selector, no function: nothing that costs to match
 
 /** Whether a text is an SVG: an optional XML head and comments, then <svg. Read from the start, without a pattern over the whole text. */
 export function isSvg(text) {
@@ -38,6 +46,28 @@ function addresses(value) {
 const allowed = a => /^#[\w.:-]{1,200}$/.test(a)          // only a place inside the file
 /** CSS that is refused (round 108): any backslash (an escape can hide a word), any @ rule, image-set, a filter; and a clip-path (round 111). */
 const badCss = css => /[\\@]|image-set|filter|clip-path/i.test(css)
+/** Declarations kept by the allow-list, written again; a quote that does not close drops its declaration. */
+function declarations(text) {
+    const kept = []
+    for (const one of text.split(';')) {
+        const colon = one.indexOf(':'); if (colon < 0) continue
+        const name = one.slice(0, colon).trim().toLowerCase(), value = one.slice(colon + 1).trim()
+        if (!CSS_ALLOWED.has(name) || !value || (value.split('"').length - 1) % 2 || (value.split("'").length - 1) % 2) continue
+        kept.push(`${name}: ${value}`)
+    }
+    return kept.join('; ')
+}
+/** A style sheet kept by the allow-list: rules whose selector is plain, with their kept declarations; null when it does not read (a brace too many). */
+function sheet(css) {
+    css = css.replace(/\/\*[^]*?\*\//g, ' '); const parts = css.split('}'), rules = []
+    if (parts.at(-1).trim()) return null
+    for (const part of parts.slice(0, -1)) {
+        const [selector, body, more] = part.split('{'); if (body === undefined || more !== undefined) return null
+        if (!SELECTOR.test(selector) || !selector.trim()) continue
+        const kept = declarations(body); if (kept) rules.push(`${selector.trim()} { ${kept} }`)
+    }
+    return rules.join('\n')
+}
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
 /** Text with its five entities and numbers made characters; null for any other entity (there is no DTD to name one). */
 function decoded(t) {
@@ -98,7 +128,7 @@ export function read(text) {
 /** The checked tree, or why not: read() and then the rules on what it holds. */
 export function checked(text) {
     const r = read(text); if (!r.root) return r
-    const ids = new Map(), all = [], walk = [r.root]
+    const ids = new Map(), all = [], walk = [r.root], sheets = []
     while (walk.length) {
         const el = walk.pop(); all.push(el); const name = el.name.toLowerCase()
         if (!ELEMENTS_ALLOWED.has(el.name)) return { why: `an element ${el.name}` }
@@ -114,19 +144,34 @@ export function checked(text) {
             if (local === 'id') ids.set(v, el)
             for (const x of (local === 'href' ? [v.trim(), ...addresses(v)] : addresses(v))) if (!allowed(x)) return { why: 'an address that is not inside the file' }
         }
-        if (name === 'style') { const css = el.children.filter(c => typeof c === 'string').join(''); if (badCss(css) || addresses(css).some(x => !allowed(x))) return { why: 'a style that is refused' } }
+        if (name === 'style') {
+            const css = el.children.filter(c => typeof c === 'string').join(''); if (badCss(css) || addresses(css).some(x => !allowed(x))) return { why: 'a style that is refused' }
+            const kept = sheet(css); if (kept === null) return { why: 'a style that is refused' }; el.children = [kept]; sheets.push(kept)
+        }
+        el.attrs = el.attrs.filter(([n]) => ATTRS_ALLOWED.has(n)).map(([n, v]) => [n, n === 'style' ? declarations(v) : v])          // round 113: what is not on the list is left out
         for (const c of el.children) if (typeof c !== 'string') walk.push(c)
     }
     const holds = (outer, inner) => { const w = [outer]; while (w.length) { const e = w.pop(); if (e === inner) return true; for (const c of e.children) if (typeof c !== 'string') w.push(c) } return false }
     const hasUse = e => e.name === 'use' || e.children.some(c => typeof c !== 'string' && hasUse(c))          // at most 64 deep
     const sizes = new Map(), size = e => { if (!sizes.has(e)) sizes.set(e, 1 + e.children.reduce((n, c) => n + (typeof c === 'string' ? 0 : size(c)), 0)); return sizes.get(e) }          // the elements below one, counted once
-    let budget = 0          // the sum over all uses of the size of what they point to (round 108)
+    let budget = 0          // the sum over all uses of the size of what they point to (round 108), and of the stops of each gradient used (round 113)
+    const stops = (g, seen = new Set()) => { const own = g.children.filter(c => typeof c !== 'string' && c.name === 'stop').length; if (own || seen.has(g) || seen.size > 64) return own; seen.add(g); const from = ids.get((g.attrs.find(([n]) => n.split(':').pop() === 'href')?.[1] ?? '').trim().slice(1)); return from && /Gradient$/.test(from.name) ? stops(from, seen) : 0 }          // its own stops, or those it inherits
     for (const el of all) for (const [n, v] of el.attrs) for (const x of (n.split(':').pop() === 'href' ? [v.trim()] : addresses(v))) {
         if (!x.startsWith('#')) continue
         const target = ids.get(x.slice(1)); if (!target) continue
         if (target === el || holds(target, el)) return { why: 'a reference to itself' }
         if (el.name === 'use') { if (hasUse(target)) return { why: 'a use that holds a use' }; if ((budget += size(target)) > USE_BUDGET) return { why: 'the uses draw over 10,000 elements' } }
+        if (/Gradient$/.test(target.name) && el !== target && !/Gradient$/.test(el.name)) { const n = stops(target); if (n > STOPS) return { why: 'over 256 stops in a gradient' }; if ((budget += n) > USE_BUDGET) return { why: 'the uses draw over 10,000 elements' } }
     }
+    for (const x of sheets.flatMap(addresses)) {          // a gradient named in <style> may be used by every element: counted so
+        const target = ids.get(x.slice(1)); if (!target || !/Gradient$/.test(target.name)) continue
+        const n = stops(target); if (n > STOPS) return { why: 'over 256 stops in a gradient' }; if ((budget += n * all.length) > USE_BUDGET) return { why: 'the uses draw over 10,000 elements' }
+    }
+    for (const g of all) if (/Gradient$/.test(g.name) && stops(g) > STOPS) return { why: 'over 256 stops in a gradient' }
+    // opacity nested: each element with an opacity is a layer of its own; through a use, its target is drawn inside it. Opacity in <style> counts on every element.
+    const everyOne = sheets.some(t => /(^|[\s;{])opacity\s*:/i.test(t)), has = e => everyOne || e.attrs.some(([n, v]) => n === 'opacity' || n === 'style' && /(^|;)\s*opacity\s*:/.test(v))
+    const deep = (e, d) => { d += has(e) ? 1 : 0; if (d > OPACITY_DEPTH) return true; const kids = e.children.filter(c => typeof c !== 'string'); if (e.name === 'use') { const t = ids.get((e.attrs.find(([n]) => n.split(':').pop() === 'href')?.[1] ?? '').trim().slice(1)); if (t) kids.push(t) } return kids.some(c => deep(c, d)) }
+    if (deep(r.root, 0)) return { why: 'opacity nested over 8 deep' }
     return { root: r.root }
 }
 const esc = (t, q) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(q ? /"/g : /$^/, '&quot;')
