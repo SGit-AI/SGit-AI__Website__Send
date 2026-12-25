@@ -273,7 +273,7 @@ const sharePicture = () => hand(async card => { const { file } = live.now() ?? a
     e => e.name === 'AbortError' ? 'Nothing was shared.' : e.name === 'NotAllowedError' && live.now() ? 'The picture is ready now. Press Share once more.' : 'Your browser did not let us share. Save the picture, and send it from your chat.')
 const savePicture = () => hand(async card => {
     const { file } = live.now() ?? await card, url = URL.createObjectURL(file), a = document.createElement('a')
-    a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000)
+    a.href = url; a.download = file.name; a.click(); document.dispatchEvent(new CustomEvent('saved', { detail: { blob: file, name: file.name } })); setTimeout(() => URL.revokeObjectURL(url), 60000)
 }, 'Picture saved. Send it in any chat.', () => 'Not saved.')
 const copyBlock = () => hand(async card => { $('block').value = (live.now() ?? await card).block; if (!await copy($('block').value, 'block-status', '', $('block'))) throw 0 }, `Encrypted text copied. ${PASTE}`, () => '')
 

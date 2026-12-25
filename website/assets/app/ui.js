@@ -24,6 +24,7 @@ export function saveAs(bytes, filename, type = 'application/octet-stream') {
     const url = URL.createObjectURL(blob)
     const a = document.createElement('a')
     a.href = url; a.download = filename || 'download'; document.body.appendChild(a); a.click(); a.remove()
+    document.dispatchEvent(new CustomEvent('saved', { detail: { blob, name: a.download } }))          // for inside.js, issue 430
     setTimeout(() => URL.revokeObjectURL(url), 10000)
 }
 

@@ -28,6 +28,7 @@ describe('inside another app', { concurrency: 2 }, () => {
         await page.click('#live-save'); await page.waitForSelector('#inside-save img', { timeout: M.WAIT }); assert.deepEqual(await page.evaluate(() => window.__lost), ['send-secret.png'], 'the app kept nothing, and gave no error')
         assert.match(await page.innerText('#inside-save'), /Did the picture arrive\?\s+Inside LinkedIn it may not be saved/); await M.look(page, 'inside-save')
         await page.waitForFunction(() => document.querySelector('#inside-save img').naturalWidth === 1200, null, { timeout: M.WAIT }); await page.getByRole('button', { name: 'Close' }).click(); assert.equal(await page.locator('#inside-save').count(), 0); assert.match(await page.innerText('#start'), /say these words to them/)
+        await page.goto(M.origin + '/secret/share/'); await page.fill('#secret', 'The made-up door code is 4072.'); await M.ready(page); await page.click('#save-picture'); await page.waitForSelector('#inside-save img', { timeout: M.WAIT }); assert.match(await page.innerText('#inside-save'), /hold your finger on this picture/)      // the other place that saves
         assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('a file: Google is not offered, the picture is chosen, and the swap says that the key stays in the app', async () => {

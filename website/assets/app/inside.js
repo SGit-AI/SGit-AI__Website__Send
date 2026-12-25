@@ -16,15 +16,14 @@ const line = el('details', { className: 'inside-app', id: 'inside-app' }, el('su
 document.head.append(el('link', { rel: 'stylesheet', href: '/assets/inside.css' })); const place = el('aside'); place.setAttribute('aria-label', 'Inside another app'); place.append(line); document.querySelector('main')?.before(place)
 root.dataset.insideName = app
 
-/** What a page saves is made by createObjectURL and a link that is pressed by the page. The save goes on as always, and after it stands what to do when nothing came. */
-const made = new Map(), makeUrl = URL.createObjectURL.bind(URL), press = HTMLAnchorElement.prototype.click
-URL.createObjectURL = what => { const url = makeUrl(what); if (what instanceof Blob) { made.set(url, what); if (made.size > 20) made.delete(made.keys().next().value) } return url }
-HTMLAnchorElement.prototype.click = function () { const blob = this.download && made.get(this.href), name = this.download; press.call(this); if (blob) show(blob, name) }
+/** The two places that save a file, saveAs() of ui.js and secret.mjs, say so with this event. The save goes on as always, and after it stands what to do when nothing came.
+ *  Only that one file is held, until the box is closed. */
+document.addEventListener('saved', e => show(e.detail.blob, e.detail.name))
 
 let open = null
 function show(blob, name) {
     open?.()
-    const picture = blob.type.startsWith('image/'), url = picture && makeUrl(blob), box = el('dialog', { className: 'inside-save', id: 'inside-save' }), close = el('button', { type: 'button', className: 'btn', textContent: 'Close' })
+    const picture = blob.type.startsWith('image/'), url = picture && URL.createObjectURL(blob), box = el('dialog', { className: 'inside-save', id: 'inside-save' }), close = el('button', { type: 'button', className: 'btn', textContent: 'Close' })
     box.setAttribute('aria-labelledby', 'inside-title')
     box.append(el('h2', { id: 'inside-title', textContent: picture ? 'Did the picture arrive?' : 'Did the file arrive?' }),
         el('p', { textContent: picture ? `Inside ${app} it may not be saved, and then nothing says so. If you do not find it, hold your finger on this picture, and save it from there.` : `Inside ${app} it may not be saved, and then nothing says so. Look for ${name} on your phone before you close this page.` }))
