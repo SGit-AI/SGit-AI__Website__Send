@@ -68,7 +68,7 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
     }, 'secondary', { id: 'swap-same' })
     const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
     return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.map(g => h('span', {}, g)))),
-        h('p', {}, 'Read it to each other on a call. You both see the same number. If not, do not send: somebody may be in between.'), row(same), says,
+        h('p', {}, 'Read it to each other on a call. You both see the same number. If not, do not send. Somebody may be in between, or one of you has made a new key: swap again.'), row(same), says,
         h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
 }
 
@@ -167,7 +167,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
         answer.disabled = true; status(says, 'Making the answer, in this browser…')
         try {
             const k = await mine(send), me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
-            expect = { expect: b64(ask) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
+            expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
                 beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
@@ -211,7 +211,7 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
     } catch (e) { wrong = e.message }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, wrong))
     const { title, other, warn } = await about(got.card), name = got.card.name
-    let kept = null; const extra = { echo: b64(got.ask) }
+    let kept = null; const extra = { echo: b64(got.ask), mineCard: hexOf(me.id) }
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const go = button(`Keep ${name} and write to them`, async () => {
         go.disabled = true

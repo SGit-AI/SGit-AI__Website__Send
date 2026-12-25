@@ -300,7 +300,7 @@ const handed = passed(['card', 'answer']); if (handed) swapOpen(m => m[handed.no
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
 function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
     signedFor = print; signer = null; live.clear(); if (!print) { finding = null; return feed(true) }          // the picture for the person before goes at once, before the lookup
-    const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; signer = s; feed(true) } }) }
+    const now = finding = import('./signed.js').then(m => m.signerFor(send, print)).catch(() => null).then(s => { if (finding === now) { finding = null; if (s?.say) { status(el.prog, s.say); s = null } signer = s; feed(true) } }) }
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = (picked, entries) => takeAny(picked, entries), typed = text => fromStart(text)
 let viaChosen = false

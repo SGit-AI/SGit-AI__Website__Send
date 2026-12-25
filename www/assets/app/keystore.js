@@ -55,10 +55,10 @@ const stay = () => { navigator.storage?.persist?.().catch(() => {}) }
 const others = place('contacts')
 export const contacts = {
     ...others,
-    async put({ fingerprint, publicText, name, from, created, compared, card = null, expect = null, echo = null, seen = [], last = 0, together = false, comparedCard = null }) {          // comparedCard: the id of the card that was compared (hex): "compared" belongs to a card          // card: their key card, version 2 (issue 410); expect, echo: the numbers of the round trip; seen: hashes of their records
+    async put({ fingerprint, publicText, name, from, created, compared, card = null, expect = null, echo = null, seen = [], last = 0, together = false, comparedCard = null, mineCard = null }) {          // comparedCard: the id of the card that was compared (hex): "compared" belongs to a card; mineCard: the id of my card that was used with them in the swap          // card: their key card, version 2 (issue 410); expect, echo: the numbers of the round trip; seen: hashes of their records
         if (!/^to\.[\w-]+$/.test(publicText) || !name) throw new TypeError('a contact is a name and a public key')
         const entry = { fingerprint, publicText, name, from, created, compared }
-        for (const [k, v] of Object.entries({ card, expect, echo, seen: seen.slice(-50), last, together, comparedCard })) if (Array.isArray(v) ? v.length : v) entry[k] = v          // only what a contact from a key card has
+        for (const [k, v] of Object.entries({ card, expect, echo, seen: seen.slice(-50), last, together, comparedCard, mineCard })) if (Array.isArray(v) ? v.length : v) entry[k] = v          // only what a contact from a key card has
         await others.put(entry)
         stay()
         return entry

@@ -22,16 +22,28 @@ const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey
 export const cardId = async cardB64 => [...(await (await card()).readCard(fromB64(cardB64))).id].map(x => x.toString(16).padStart(2, '0')).join('')
 /** For people.js: what the two compare. It is one number for the two of them, the same as in "Swap keys" and on the other person's screen (pair: true).
  *  Without a card of mine it is the text of their card. r: the recipient that was read from the contact; its key that encrypts has to be the one of the card. */
-export async function comparing(r, contact) {
-    const kc = await card(), theirs = await kc.readCard(fromB64(contact.card)), [mine] = await mineWithCards()
-    if (theirs.fingerprint !== r.fingerprint) return {}
-    return mine ? { compare: (await kc.pairCompare(await kc.readCard(fromB64(mine.card)), theirs)).join(' '), pair: true } : { compare: theirs.compare }
+/** Which of my keys goes with this contact: the one whose card was used at the swap (mineCard). None kept: the only key with a card, written
+ *  down at its first use (write); with several, { several } and none is taken. mine is undefined when the key that was kept is gone. */
+async function mineFor(c, write) {
+    const all = await mineWithCards().catch(() => []), ids = await Promise.all(all.map(k => cardId(k.card).catch(() => null)))
+    if (c.mineCard) return { mine: all[ids.indexOf(c.mineCard)] }
+    if (all.length > 1) return { several: all }
+    if (all[0] && write) { c.mineCard = ids[0]; await contacts.put({ ...c }).catch(() => {}) }          // c too: fileRecord puts it again after
+    return { mine: all[0] }
 }
+export async function comparing(r, contact) {
+    const kc = await card(), theirs = await kc.readCard(fromB64(contact.card)), { mine, several } = await mineFor(contact), over = async k => (await kc.pairCompare(await kc.readCard(fromB64(k.card)), theirs)).join(' ')
+    if (theirs.fingerprint !== r.fingerprint) return {}
+    if (several) return { compare: (await Promise.all(several.map(async k => `with your key ${k.fingerprint}: ${await over(k)}`))).join('; '), pair: true }          // one number for each key of mine, and none is picked
+    return mine ? { compare: await over(mine), pair: true } : { compare: theirs.compare }
+}
+const unsure = (n, name) => `You have ${n} keys, and this browser does not know which one you swapped with ${name}. So it goes out without your signature. Swap keys with them again to sign it.`
 
 /** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
  *  else null. wrap(text, template) gives what seal() locks: { text, template: 'signed' }. */
 export async function signerFor(send, fingerprint) {
-    const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
+    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+    if (several) return { say: unsure(several.length, c.name) }          // send.js says it, and the secret goes unsigned: never a guess
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)).catch(() => null), me = await kc.readCard(fromB64(mine.card)).catch(() => null)
     if (!to || !me) return null
@@ -47,7 +59,8 @@ export async function signerFor(send, fingerprint) {
 /** For hand-over.js: the record of a file for this contact, base64url, or null when they have no card or this browser has no key that signs.
  *  stored: the encrypted file as it is kept (at Send or in Google Drive); the record signs its SHA-256, its name and its kind. */
 export async function fileRecord(send, fingerprint, { stored, name, kind }) {
-    const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
+    const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
+    if (several) throw new Error(unsure(several.length, c.name))          // hand-over.js says that it goes without your signature
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
     const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })

@@ -58,6 +58,7 @@ async function visitor({ token = false, ...options } = {}) {
     return v
 }
 const home = async page => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }          // the box that sends is there
+const mineCardOf = (page, name) => page.evaluate(async name => { const { contacts, myKeys } = await import('/assets/app/keystore.js'), m = await import('/assets/app/signed.js'), c = (await contacts.list()).find(c => c.name === name); return c?.mineCard && c.mineCard === await m.cardId((await myKeys.list()).find(k => k.card).card) }, name)          // the contact remembers which card of mine was used (security, round 61)
 const give = (page, name, buffer) => page.setInputFiles('#file', { name, mimeType: 'image/png', buffer })
 const saved = async (page, selector) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click(selector)]); return readFile(await d.path()) }
 const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); const at = page.locator('#start, #open-box').first(); await (await at.count() ? at : page).screenshot({ path: path.join(SHOTS, `${name}.png`) }) }
@@ -99,7 +100,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
         await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
-        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false, 'More choices stays closed: the line above the box says for whom')
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.ok(await mineCardOf(page, benName), 'Ana keeps with Ben the card of hers that she swapped with'); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false, 'More choices stays closed: the line above the box says for whom')
         secret = await saved(page, '#live-save')
     })
     test('Ben opens it: "From Ana Made-Up, compared" (he pressed "It is the same"), and the secret', async () => {
@@ -115,6 +116,7 @@ describe('two browsers side by side: three messages, two drags', () => {
     })
     test('her card a second time: "You have them already", and one press writes to her', async () => {
         const { page } = ben
+        assert.ok(await mineCardOf(page, 'Ana Made-Up'), 'Ben keeps with Ana the card of his that he answered with')
         await home(page); await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-have', { timeout: WAIT })
         assert.match(await page.innerText('#swap-have'), /^You have them already\. Ana Made-Up is in your contacts with this card/); assert.ok(await page.isVisible('#swap-answer'), 'answering once more stays possible')
         await page.click('#swap-write'); await page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.match(await page.innerText('#to-notice'), /^For Ana Made-Up\./)
@@ -205,6 +207,39 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.equal(await dora.page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.match(await dora.page.innerText('#swap-other-card'), /with no key that signs/)
         await dora.page.click('#swap-answer'); await dora.page.click('#swap-replace', { timeout: WAIT }); assert.equal(await dora.page.innerText('#swap-replaced'), 'Kept as Ana Made-Up, not compared yet.')
         await mal.context.close(); await dora.context.close()
+    })
+    test('two keys of mine: the number and the signature take the key that was swapped with each contact; with none kept and two keys nothing is guessed (security, round 61)', async () => {
+        const v = await visitor(); await home(v.page)
+        const out = await v.page.evaluate(async () => {
+            const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), { myKeys, contacts } = await import('/assets/app/keystore.js'), swap = await import('/assets/app/swap.js'), kc = await import('/assets/secret/key-card.mjs'), m = await import('/assets/app/signed.js')
+            const b64 = x => btoa(String.fromCharCode(...x)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), fromB64 = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), hex = id => [...id].map(x => x.toString(16).padStart(2, '0')).join(''), enc = t => new TextEncoder().encode(t)
+            const first = await swap.mine(send); await myKeys.remove(first.fingerprint); const second = await swap.mine(send); await myKeys.put(first)          // two keys, each with its card
+            const A = await kc.readCard(fromB64(first.card)), B = await kc.readCard(fromB64(second.card))
+            const other = async name => { const p = await send.keys.makeKeyPair(), publicText = await send.keys.publicKeyText(p.publicKey), bytes = await kc.makeCard({ encryptKey: (await send.keys.readPublicKey(publicText)).publicKey, signing: await kc.makeSigningKey(), name }); return { read: await kc.readCard(bytes), bytes, publicText } }
+            const keep = (o, mineCard) => contacts.put({ fingerprint: o.read.fingerprint, publicText: o.publicText, name: o.read.name, from: 'a key card', created: new Date().toISOString(), card: b64(o.bytes), ...(mineCard ? { mineCard } : {}) })
+            const fred = await other('Fred Made-Up'), gus = await other('Gus Made-Up'), old = await other('Old Made-Up')
+            await keep(fred, hex(A.id)); await keep(gus, hex(B.id)); await keep(old)
+            const signs = async (o, from, k) => { try { await kc.readRecord({ bytes: fromB64(k.record), from, me: o.read, content: k.content }); return true } catch { return false } }
+            const secretBy = async o => { const s = await m.signerFor(send, o.read.fingerprint); if (!s?.wrap) return { say: s?.say ?? null }; const w = await s.wrap('a made-up secret', ''), [record] = w.text.split('\n'); return { record, content: enc('\na made-up secret') } }
+            const fileBy = async o => { const stored = enc('stored bytes'); try { return { record: await m.fileRecord(send, o.read.fingerprint, { stored, name: 'plan.txt', kind: 'text/plain' }), content: stored } } catch (e) { return { say: e.message } } }
+            const c = async o => (await m.comparing({ fingerprint: o.read.fingerprint }, await contacts.get(o.read.fingerprint))).compare
+            const fs = await secretBy(fred), gs = await secretBy(gus), ff = await fileBy(fred), gf = await fileBy(gus), os = await secretBy(old), of = await fileBy(old), oc = await c(old)
+            const res = {
+                fredNumber: await c(fred) === (await kc.pairCompare(A, fred.read)).join(' '), gusNumber: await c(gus) === (await kc.pairCompare(B, gus.read)).join(' '),
+                fredSecret: [await signs(fred, A, fs), await signs(fred, B, fs)], gusSecret: [await signs(gus, B, gs), await signs(gus, A, gs)], fredFile: [await signs(fred, A, ff), await signs(fred, B, ff)], gusFile: [await signs(gus, B, gf), await signs(gus, A, gf)],
+                oldNumber: oc.includes(first.fingerprint) && oc.includes(second.fingerprint) && oc.includes((await kc.pairCompare(A, old.read)).join(' ')) && oc.includes((await kc.pairCompare(B, old.read)).join(' ')),
+                oldSecret: os.say, oldFile: of.say, oldKept: (await contacts.get(old.read.fingerprint)).mineCard ?? null }
+            await myKeys.remove(second.fingerprint); const one = await secretBy(old)          // one key left: that one, and it is written down at this use
+            res.oneKey = await signs(old, A, one); res.oneKept = (await contacts.get(old.read.fingerprint)).mineCard === hex(A.id)
+            await myKeys.put(second); await keep(await other('Two Made-Up'))          // two keys again, and a contact with none kept, for the page below
+            return res
+        })
+        assert.deepEqual({ ...out, oldSecret: !!out.oldSecret, oldFile: !!out.oldFile }, { fredNumber: true, gusNumber: true, fredSecret: [true, false], gusSecret: [true, false], fredFile: [true, false], gusFile: [true, false], oldNumber: true, oldSecret: true, oldFile: true, oldKept: null, oneKey: true, oneKept: true })
+        const { page } = v; await page.goto(origin + '/contacts/'); await page.click('button[aria-label="Send to Two Made-Up"]', { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT }); await page.fill('#start-text', 'A made-up secret.')
+        await page.waitForFunction(() => /does not know which one you swapped with Two Made-Up\. So it goes out without your signature/.test(document.querySelector('#progress')?.textContent ?? ''), null, { timeout: WAIT })          // the page says it, and does not guess
+        assert.match(out.oldSecret, /^You have 2 keys, and this browser does not know which one you swapped with Old Made-Up\. So it goes out without your signature/); assert.equal(out.oldFile, out.oldSecret)
+        assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('your own card is told as your own, and nobody is kept; the number to compare is one number on every page of the two', async () => {
         const count = page => page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).length), before = await count(ana.page)
