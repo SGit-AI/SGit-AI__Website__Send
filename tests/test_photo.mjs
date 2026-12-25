@@ -99,9 +99,14 @@ describe('the reader of the tool: what a photo says, from made-up photos, and ho
         const i = await details(new Blob([await photo('iphone.jpg')])); assert.equal(i.time, '2026:12:24 10:11:12'); assert.ok(i.numbers.some(([w, n]) => w === 'This photo' && n === '0123456789abcdef0123456789abcdef')); assert.ok(i.rows.some(r => r.group === 'GPS' && r.name === 'GPSLatitude'))
         const p = await details(new Blob([await photo('plain.jpg')])); assert.equal(p.place, null); assert.deepEqual(p.rows, [])
     })
-    test('5,000 mangled photos: the reader never throws and never runs away', async () => {
+    test('data that is not in Exif is read too: names of people, a place in XMP, a place in words (XMP and IPTC)', async () => {
+        const read = async name => details(new Blob([await photo(name)]))
+        assert.deepEqual((await read('people.jpg')).people, ['Another Invented', 'Made Up Person']); const p = await read('xmp-place.jpg'); assert.deepEqual([p.place.lat, p.place.lon, p.place.within], [0.5, -0.5, 1]); assert.equal(p.where, '1 Invented Street, Madeupton'); assert.equal((await read('camera.jpg')).where, 'MadeUpX')
+        for (const name of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg']) { const r = await cleaned(await photo(name)), d = await details(new Blob([r.bytes])); assert.deepEqual([d.place, d.where, d.people, d.xmp], [null, '', [], ''], name); assert.ok((await check(name, r.bytes)).sameDots[0], name) }
+    })
+    test('7,000 mangled photos: the reader never throws and never runs away', async () => {
         let seed = 451; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
-        for (const name of ['iphone.jpg', 'photo.png', 'photo.webp', 'heic-place.heic', 'movie-place.mov']) {
+        for (const name of ['iphone.jpg', 'camera.jpg', 'xmp-place.jpg', 'photo.png', 'photo.webp', 'heic-place.heic', 'movie-place.mov']) {
             const good = await photo(name)
             for (let i = 0; i < 1000; i++) {
                 const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
@@ -258,6 +263,21 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         assert.ok(await page.evaluate(async b => (await import('/assets/app/photo-in.js')).put(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'IMG_0005.jpg', { type: 'image/jpeg' })), photo1)); await page.close()
         const later = await v.context.newPage(); await later.goto(origin + '/tools/'); const left = await later.evaluate(async () => { const db = await new Promise(ok => { const r = indexedDB.open('send.sgit.ai.photo-in', 1); r.onsuccess = () => ok(r.result) }), one = await new Promise(ok => { const r = db.transaction('photo').objectStore('photo').get('one'); r.onsuccess = () => ok(r.result) }); db.close(); return { fields: Object.keys(one).sort(), text: await one.locked.text(), note: sessionStorage.length } })
         assert.deepEqual(left.fields, ['at', 'iv', 'locked']); assert.equal(left.note, 0); assert.ok(left.text.length > 1000 && !/MadeUpPhone|JFIF|Exif|IMG_0005/.test(left.text)); await v.context.close()
+    })
+    test('a photo that says something outside Exif never gets "Nothing in it": the names, the place, or that there is something else, and the button', async () => {
+        const v = await open(), { page } = v
+        await give(page, ['a.jpg', 'people.jpg'], ['b.jpg', 'xmp-place.jpg'], ['c.jpg', 'other-data.jpg'], ['d.jpg', 'plain.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })
+        const cards = await page.$$eval('.t-photo', cs => cs.map(c => c.innerText)); assert.match(cards[0], /People in it: Another Invented, Made Up Person/); assert.match(cards[1], /The place: 0\.50000, -0\.50000[^]*The place, in words: 1 Invented Street, Madeupton/); assert.match(cards[2], /Something else: there is other data in it/); assert.match(cards[3], /Nothing in it says/)
+        assert.deepEqual(await page.$$eval('.t-photo', cs => cs.map(c => [...c.querySelectorAll('button')].filter(b => b.textContent === 'Remove it all and save').length)), [1, 1, 1, 0]); await axe(page, 'photo-data-other')
+        for (const [i, name] of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg'].entries()) {
+            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.locator('.t-photo').nth(i).getByRole('button', { name: 'Remove it all and save' }).click()]), c = await check(name, await readFile(await d.path())); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0]) }
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('51 photos: 50 are shown, and beside the button stands that one is left out, also after saving; a smaller choice takes the words away (#455)', async () => {
+        const v = await open({ viewport: { width: 320, height: 568 } }), { page } = v, b = Buffer.from(await photo('photo.png')), some = n => Array.from({ length: n }, (_, i) => ({ name: `made-up-${i + 1}.png`, mimeType: 'image/png', buffer: b }))
+        await page.setInputFiles('#photos', some(51)); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 50 && !document.querySelector('#all-row').hidden, null, { timeout: WAIT }); assert.equal(await page.innerText('#all-says'), 'The first 50 of 51 photos. Choose the others after these.')
+        await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#clean-all')]); await page.waitForFunction(() => /Saved 50 photos/.test(document.querySelector('#says').textContent), null, { timeout: WAIT }); assert.match(await page.innerText('#all-says'), /50 of 51/)
+        await page.setInputFiles('#photos', some(2)); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 2 && !document.querySelector('#all-row').hidden, null, { timeout: WAIT }); assert.equal(await page.textContent('#all-says'), ''); await v.context.close()
     })
     test('HEIC and movies: whether a place is in them, and that they are not cleaned; a photo with nothing in it says so; a damaged one is not changed', async () => {
         const v = await open(), { page } = v

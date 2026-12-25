@@ -2,7 +2,7 @@
 
 > Who builds send.sgit.ai. One person decides, AI agents on several accounts do the work, and each of them has a name, a task and rules.
 
-*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/team/> · send.sgit.ai v0.1.63 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

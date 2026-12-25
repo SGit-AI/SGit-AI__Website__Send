@@ -116,4 +116,10 @@ bad = bytearray(mpo); at = bytes(bad).find(b'MPF\0'); bad[at + 60:at + 80] = b'\
 (out / 'long.png').write_bytes(b'\x89PNG\r\n\x1a\n' + struct.pack('>I', 0x7FFFFFF0) + b'IHDR' + b'\0' * 20)
 (out / 'heic.heic').write_bytes(struct.pack('>I', 24) + b'ftypheic' + b'\0\0\0\0mif1heic' + b'\0' * 40)
 (out / 'movie.mov').write_bytes(struct.pack('>I', 20) + b'ftypqt  ' + b'\0\0\0\0qt  ' + b'\0' * 40)
+
+# photos that say something in other places than Exif: names of people, a place in XMP, a place in words, and GPS data with no place that can be shown
+def xmp_only(name, inside): (out / name).write_bytes(insert_after_soi((out / 'plain.jpg').read_bytes(), segment(0xE1, b'http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF>' + inside + b'</rdf:RDF></x:xmpmeta>')))
+xmp_only('people.jpg', b'<rdf:Description><mwg-rs:Regions><rdf:li mwg-rs:Name="Made Up Person" mwg-rs:Type="Face"/></mwg-rs:Regions><Iptc4xmpExt:PersonInImage><rdf:Bag><rdf:li>Another Invented</rdf:li></rdf:Bag></Iptc4xmpExt:PersonInImage></rdf:Description>')
+xmp_only('xmp-place.jpg', b'<rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"><Iptc4xmpCore:Location>1 Invented Street</Iptc4xmpCore:Location></rdf:Description>')
+xmp_only('other-data.jpg', b'<rdf:Description madeup:Thing="invented"/>')
 print('made', len(list(out.iterdir())))

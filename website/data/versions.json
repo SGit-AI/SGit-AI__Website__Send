@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.63",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "the photo tool reads names of people and places that are not in Exif",
+      "notes": "Programs that sort photos write the names of people, and a place in words or as numbers, into other parts of a photo. The photo tool shows them now, and it never says that a photo holds nothing when there is something that it would take off (issue 451). When more than 50 photos are chosen, it says beside the button how many are left out (455). Sending a photo took all of this off already."
+    },
+    {
       "version": "v0.1.62",
       "date": "2026-12-25",
       "kind": "feature",

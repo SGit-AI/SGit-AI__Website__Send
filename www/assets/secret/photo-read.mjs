@@ -6,6 +6,7 @@
  *     place     { lat, lon, alt, within, direction } in degrees and metres, or null. within: how near the numbers come, in metres
  *     time      when it was taken, as the photo says it (text), or ''
  *     phone     { make, model, software, lens }, names: { author, rights, title, description }, numbers: [what, value]
+ *     where     the place in words, as somebody or a program wrote it: street, city, country. people: names of people in the picture
  *     rows      "Everything": [{ group, name, value }], every tag of the Exif and of the GPS, as text; a long value is cut
  *     xmp       the start of the XMP, as text, or ''; notes: the text blocks of a PNG and the comments of a JPEG
  *     why       when it could not be read: in words
@@ -108,10 +109,37 @@ function iso6709(text) {
     return Math.abs(lat) <= 90 && Math.abs(lon) <= 180 ? { lat, lon, alt: m[3] ? Math.round(+m[3]) : null, within: Math.max(1, Math.round(111000 / 10 ** decimals)), direction: null } : null
 }
 
+/** Every value of one name in the XMP, as an attribute or as an element with or without a list in it. No pattern runs over the whole text twice. */
+function xmpAll(xmp, name) {
+    const got = []
+    for (let at = xmp.indexOf(name); at >= 0 && got.length < 20; at = xmp.indexOf(name, at + 1)) {
+        const after = at + name.length
+        if (xmp[after] === '=' && /["']/.test(xmp[after + 1])) { const end = xmp.indexOf(xmp[after + 1], after + 2); if (end > 0) got.push(xmp.slice(after + 2, end)) }
+        else if (xmp[at - 1] === '<' && /[\s>]/.test(xmp[after])) { const end = xmp.indexOf(`</${name}`, after); if (end > 0) got.push(...xmp.slice(xmp.indexOf('>', at) + 1, Math.min(end, at + 4000)).split(/<[^<>]*>/)) }
+    }
+    return [...new Set(got.map(x => cut(x)).filter(Boolean))].slice(0, 20)
+}
+/** A place in XMP: "51,30.5N" or "51,30,15N", degrees and minutes with a letter. */
+function xmpPlace(xmp) {
+    const one = name => { const m = /^(\d{1,3}),(\d{1,2}(?:\.(\d{1,12}))?)(?:,(\d{1,2}(?:\.\d{1,12})?))?([NSEW])$/.exec(xmpAll(xmp, name)[0] ?? ''); return m && { at: (+m[1] + m[2] / 60 + (m[4] ?? 0) / 3600) * (/[SW]/.test(m[5]) ? -1 : 1), step: m[4] ? 31 : 1852 / 10 ** (m[3]?.length ?? 0) } }
+    const lat = one('exif:GPSLatitude'), lon = one('exif:GPSLongitude'); if (!lat || !lon || Math.abs(lat.at) > 90 || Math.abs(lon.at) > 180) return null
+    return { lat: +lat.at.toFixed(6), lon: +lon.at.toFixed(6), alt: null, within: Math.max(1, Math.round(lat.step)), direction: null }
+}
+/** The words of IPTC, record 2: { number: [text] }. They stand behind "8BIM", 0x0404. */
+function iptcOf(d) {
+    const got = {}
+    for (let at = 14; at + 12 <= d.length && ascii(d, at, 4) === '8BIM';) {
+        const id = d[at + 4] << 8 | d[at + 5], name = d[at + 6] + 1, from = at + 6 + name + (name & 1), n = (d[from] << 24 | d[from + 1] << 16 | d[from + 2] << 8 | d[from + 3]) >>> 0, end = Math.min(d.length, from + 4 + n)
+        if (id === 0x0404) for (let k = from + 4; k + 5 <= end && d[k] === 0x1c;) { const len = d[k + 3] << 8 | d[k + 4]; if (len > 0x7fff) break; if (d[k + 1] === 2) (got[d[k + 2]] ??= []).push(cut(utf8(d.subarray(k + 5, Math.min(end, k + 5 + len))))); k += 5 + len }
+        at = from + 4 + n + (n & 1)
+    }
+    return got
+}
+
 // ---------------------------------------------------------------------------------------------------------- the blocks of data in each kind
 
 async function blocks(read, size, kind) {
-    const exif = [], xmp = [], notes = []
+    const exif = [], xmp = [], notes = [], iptc = {}
     if (kind === 'jpeg') {
         for (let at = 2; at + 4 <= size;) {
             const h = await read(at, 4); if (h[0] !== 0xff) odd('damaged'); if (h[1] === 0xff) { at++; continue }
@@ -122,7 +150,7 @@ async function blocks(read, size, kind) {
                 if (ascii(d, 0, 6) === 'Exif\0\0') exif.push(d.subarray(6))
                 else if (h[1] === 0xe1 && ascii(d, 0, 29) === 'http://ns.adobe.com/xap/1.0/\0') xmp.push(utf8(d.subarray(29)))
                 else if (h[1] === 0xfe) notes.push({ name: 'Comment', value: cut(utf8(d)) })
-                else if (h[1] === 0xed) notes.push({ name: 'IPTC', value: `${d.length.toLocaleString('en-GB')} bytes of IPTC` })
+                else if (h[1] === 0xed) { Object.assign(iptc, ascii(d, 0, 14) === 'Photoshop 3.0\0' ? iptcOf(d) : {}); notes.push({ name: 'IPTC', value: `${d.length.toLocaleString('en-GB')} bytes of IPTC` }) }
             }
             at += 2 + len
         }
@@ -155,23 +183,25 @@ async function blocks(read, size, kind) {
         }
         return { exif, xmp, notes, movie }
     }
-    return { exif, xmp, notes, movie: null }
+    return { exif, xmp, notes, iptc, movie: null }
 }
 
 export async function details(blob) {
-    const kind = kindOf(new Uint8Array(await blob.slice(0, 16).arrayBuffer())), empty = { kind, place: null, time: '', phone: {}, names: {}, numbers: [], rows: [], xmp: '', notes: [] }
+    const kind = kindOf(new Uint8Array(await blob.slice(0, 16).arrayBuffer())), empty = { kind, place: null, time: '', phone: {}, names: {}, where: '', people: [], numbers: [], rows: [], xmp: '', notes: [] }
     if (!kind || kind === 'zip' || kind === 'gif' || kind === 'tiff' || kind === 'raw') return { ...empty, why: kind ? 'This kind is not read here.' : 'This is not a photo.' }
     try {
         const read = reading(blob), b = await blocks(read, blob.size, kind), all = { groups: {}, rows: [] }
         for (const t of b.exif.slice(0, 2)) { try { const r = tiff(t); for (const [g, tags] of Object.entries(r.groups)) all.groups[g] = { ...all.groups[g], ...tags }; all.rows.push(...r.rows); all.steps ??= steps(t) } catch (e) { if (!(e instanceof Odd)) throw e } }
-        const { Image: i = {}, Exif: x = {}, GPS: g = {} } = all.groups, xmp = b.xmp.join('\n')
+        const { Image: i = {}, Exif: x = {}, GPS: g = {} } = all.groups, xmp = b.xmp.join('\n'), iptc = b.iptc ?? {}, words = names => names.flatMap(n => xmpAll(xmp, n)), list = (...x) => [...new Set(x.flat().filter(Boolean))]
         const fromXmp = name => cut((new RegExp(`${name}[^>]*>\\s*(?:<rdf:(?:Seq|Bag|Alt)>\\s*<rdf:li[^>]*>)?([^<]{1,300})`).exec(xmp) ?? new RegExp(`${name}="([^"]{1,300})"`).exec(xmp) ?? [])[1] ?? '')
         return {
             kind, rows: all.rows, notes: b.notes, xmp: cut(xmp, 4000),
-            place: Object.keys(g).length ? placeOf(g, all.steps ?? {}) : b.movie,
+            place: placeOf(g, all.steps ?? {}) ?? xmpPlace(xmp) ?? b.movie,
+            where: list(words(['Iptc4xmpCore:Location', 'Iptc4xmpExt:Sublocation']), iptc[92] ?? [], words(['photoshop:City', 'Iptc4xmpExt:City']), iptc[90] ?? [], words(['photoshop:State']), iptc[95] ?? [], words(['photoshop:Country', 'Iptc4xmpExt:CountryName']), iptc[101] ?? []).join(', '),
+            people: list(words(['Iptc4xmpExt:PersonInImage', 'mwg-rs:Name', 'MPReg:PersonDisplayName'])),
             time: [x[0x9003] ?? i[0x0132] ?? fromXmp('xmp:CreateDate'), x[0x9011] ?? ''].filter(Boolean).join(' '),
             phone: { make: i[0x010f] ?? '', model: i[0x0110] ?? '', software: i[0x0131] ?? fromXmp('xmp:CreatorTool'), lens: x[0xa434] ?? '' },
-            names: { author: i[0x013b] ?? i[0x9c9d] ?? x[0xa430] ?? fromXmp('dc:creator'), rights: i[0x8298] ?? fromXmp('dc:rights'), title: i[0x9c9b] ?? fromXmp('dc:title'), description: i[0x010e] ?? fromXmp('dc:description') },
+            names: { author: i[0x013b] ?? i[0x9c9d] ?? x[0xa430] ?? (fromXmp('dc:creator') || iptc[80]?.[0] || ''), rights: i[0x8298] ?? fromXmp('dc:rights'), title: i[0x9c9b] ?? fromXmp('dc:title'), description: i[0x010e] ?? fromXmp('dc:description') },
             numbers: [['This photo', x[0xa420]], ['The camera', x[0xa431]], ['The lens', x[0xa435]], ['The phone\'s own notes', x[0x927c]], ['The document', fromXmp('xmpMM:DocumentID')]].filter(([, n]) => n),
             why: kind === 'heic' || kind === 'movie' ? 'This kind can be read here, but not cleaned yet.' : '',
         }

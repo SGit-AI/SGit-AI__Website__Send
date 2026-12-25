@@ -10,17 +10,19 @@ let shown = [], round = 0
 function clear() { round++; for (const u of urls) URL.revokeObjectURL(u); urls.length = 0; shown = []; $('list').replaceChildren(); $('all-row').hidden = true; say($('says'), '') }
 
 async function take(files) {
-    const mine = ++round, picked = [...files].slice(0, MOST); clear(); round = mine
+    const mine = ++round, many = files.length, picked = [...files].slice(0, MOST); clear(); round = mine
     if (!picked.length) return
     import('../app/photo-in.js').then(m => m.sweep()).catch(() => {})          // a photo that was left behind on the way to Send, when a tab was closed: not at the load, so the page loads no more than its head says
     say($('says'), picked.length === 1 ? 'Reading the photo, in this browser…' : `Reading ${picked.length} photos, in this browser…`)
     const [{ details }, data] = await Promise.all([import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')]); if (mine !== round) return
     for (const file of picked) {
         const d = await details(file).catch(() => ({ why: 'This photo could not be read.', rows: [], numbers: [], notes: [], phone: {}, names: {} })); if (mine !== round) return
-        const one = { file, d }; shown.push(one); $('list').append(card(one, data))
+        const one = { file, d }
+        if (!said(d) && data.CLEANED.includes(d.kind) && !d.why) { one.clean = await data.strip(file).catch(() => undefined); d.other = !!one.clean?.removed?.length; if (mine !== round) return }          // what this page cannot read is told all the same
+        shown.push(one); $('list').append(card(one, data))
     }
     $('all-row').hidden = shown.filter(s => data.CLEANED.includes(s.d.kind)).length < 2
-    say($('says'), files.length > MOST ? `The first ${MOST} are shown.` : '')
+    say($('says'), many > MOST ? `The first ${MOST} are shown.` : ''); $('all-says').textContent = many > MOST ? `The first ${MOST} of ${many.toLocaleString('en-GB')} photos. Choose the others after these.` : ''          // counted before the field is emptied (#455)
 }
 
 const join = parts => parts.filter(Boolean).join(', ')
@@ -28,7 +30,7 @@ const size = n => n < 0.1 * 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)).t
 const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
 /** "2026:12:24 10:11:12 +01:00", as Exif writes it, as 24 December 2026, 10:11 (+01:00). What does not look like that stays as it is. */
 const when = t => { const m = /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?\s*(.*)$/.exec(t ?? ''); return m && +m[2] >= 1 && +m[2] <= 12 ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}, ${m[4]}:${m[5]}${m[6] ? ` (${m[6]})` : ''}` : t }
-const said = d => !!(d.place || d.time || join(Object.values(d.phone ?? {})) || join(Object.values(d.names ?? {})) || d.numbers?.length || d.notes?.length)
+const said = d => !!(d.place || d.where || d.people?.length || d.other || d.time || join(Object.values(d.phone ?? {})) || join(Object.values(d.names ?? {})) || d.numbers?.length || d.notes?.length)
 
 /** One photo: what it says, everything, and the clean copy. */
 function card(one, data) {
@@ -62,7 +64,7 @@ function card(one, data) {
 
 const CLEAN = 'Send it, without this'
 const KIND_WORDS = { place: 'The place', time: 'When', phone: 'The phone or camera', names: 'Names and words', numbers: 'Numbers of its own' }
-const has = (d, k) => k === 'place' ? !!d.place : k === 'time' ? !!d.time : k === 'phone' ? !!join(Object.values(d.phone ?? {})) : k === 'names' ? !!join(Object.values(d.names ?? {})) : !!d.numbers?.length
+const has = (d, k) => k === 'place' ? !!(d.place || d.where) : k === 'time' ? !!d.time : k === 'phone' ? !!join(Object.values(d.phone ?? {})) : k === 'names' ? !!(join(Object.values(d.names ?? {})) || d.people?.length) : !!d.numbers?.length
 const GOES_TOO = 'The XMP, notes and comments go too, because they can say the same again, and so do the phone\'s own notes, the small preview and the second picture for bright screens, because they cannot be moved. Which way is up and the colours stay.'
 /** A copy that is written again: checked first, by the browser and by the reader, then saved, and kept on this page for "Send it". */
 async function written(one, r, did, after) {
@@ -108,14 +110,17 @@ function says(d) {
     if (d.place) {
         const { lat, lon, alt, within, direction } = d.place, where = `${lat.toFixed(5)}, ${lon.toFixed(5)}`
         const map = h('a', { href: `https://www.openstreetmap.org/?mlat=${lat}&mlon=${lon}#map=17/${lat}/${lon}`, target: '_blank', rel: 'noopener noreferrer' }, 'Show it on OpenStreetMap')
-        item('The place:', h('span', { class: 'mono', translate: 'no' }, where), `, to within about ${within.toLocaleString('en-GB')} metres${alt !== null ? `, ${alt} metres high` : ''}${direction !== null ? `, looking ${direction}°` : ''}.`,
+        item('The place:', h('span', { class: 'mono', translate: 'no' }, where), `, to within about ${within === 1 ? 'a metre' : `${within.toLocaleString('en-GB')} metres`}${alt !== null ? `, ${alt} metres high` : ''}${direction !== null ? `, looking ${direction}°` : ''}.`,
             h('details', { class: 't-map' }, h('summary', {}, 'Show it on a map'), h('p', {}, 'OpenStreetMap gets to know this place, and that somebody looked at it, when you press this. This page tells nobody.'), h('p', {}, map)))
     }
+    if (d.where) item('The place, in words:', d.where)
+    if (d.people?.length) item('People in it:', join(d.people))
     if (d.time) item('When:', when(d.time))
     const phone = join([[d.phone?.make, d.phone?.model].filter(Boolean).join(' '), d.phone?.software, d.phone?.lens]); if (phone) item('The phone or camera:', phone)
     const names = join([d.names?.author, d.names?.rights, d.names?.title, d.names?.description]); if (names) item('Names and words:', names)
     if (d.numbers?.length) item('Numbers of its own:', join(d.numbers.map(([what, n]) => `${what} ${n}`)))
     if (d.notes?.length) item('Notes:', join(d.notes.map(n => `${n.name}: ${n.value}`)))
+    if (d.other) item('Something else:', 'there is other data in it, that this page cannot put into words. It can take it off.')
     if (!list.childNodes.length) list.append(h('li', {}, d.why ? 'Nothing is shown.' : 'Nothing in it says where, when or who.'))
     return list
 }
