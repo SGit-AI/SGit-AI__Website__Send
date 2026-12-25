@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.73",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A HEIC photo as a JPEG: built, not switched on yet",
+      "notes": "In a browser that can show a HEIC photo, the page can draw it again and send a JPEG, which everybody can open and which carries nothing hidden. It is built and tested, but switched off until it has been tried on a real iPhone: the size of a large photo, which way is up and the colours. Until then a HEIC is cleaned as in v0.1.69 (issue 461)."
+    },
+    {
       "version": "v0.1.72",
       "date": "2026-12-25",
       "kind": "fix",
