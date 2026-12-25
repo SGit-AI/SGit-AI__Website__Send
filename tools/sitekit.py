@@ -211,6 +211,11 @@ def start_script(page, website):
 
 # --- the site --------------------------------------------------------------------------------------------------------
 
+# the three short lists at the top of /about/reality/: a title, a sentence, and the status words of features.json that belong there
+REALITY = [('Works today', 'It has been here for a while, and it has tests.', ('shipped',)), ('On trial', 'It works and it has tests, and it is new. Please try it with something made up first.', ('trial',)),
+           ('Not there', 'Please do not plan with these. For some there is an idea, and for others not even that.', ('proposed', 'absent', 'coming'))]
+
+
 class Site:
 
     def __init__(self, root=ROOT, free_key=None):
@@ -378,10 +383,16 @@ class Site:
         f = self.root / 'website' / 'data' / 'features.json'
         if not f.exists(): return '*No features file.*'
         data = json.loads(self.words(f))
-        out = [f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
-               "**If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, and it is new), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet)."]
+        out = ['What you can do with Send, and what you cannot, in three short lists. Under them is every single thing, with its evidence. **If it is not listed on this page, it does not exist.**\n']
+        for title, says, kinds in REALITY:          # from the same rows, by their status, so that the short lists cannot say something else than the long one
+            out.append(f'## {title}\n\n{says}\n')
+            out += [f"- [{f['short']}]({f['at']})" if f.get('at') else f"- {f['short']}" for s in data['sections'] for f in s['features'] if f.get('short') and f['status'] in kinds]
+            out.append('')
+        out.append('## Everything, with its evidence\n')
+        out.append(f"Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on {data.get('audited', '')}. "
+               "Status words: *shipped* (code, tests, served), *trial* (it works and has tests, and it is new), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).")
         for section in data['sections']:
-            out.append(f"\n## {section['title']}\n")
+            out.append(f"\n### {section['title']}\n")
             out.append('| Feature | Status | Since | Evidence |')
             out.append('|---|---|---|---|')
             for ft in section['features']:

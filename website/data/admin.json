@@ -12,6 +12,11 @@
           "note": "What is live, who works on what, and which tasks are free."
         },
         {
+          "title": "The last 8 and 24 hours",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/",
+          "note": "What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code."
+        },
+        {
           "title": "Decisions",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
           "note": "What waits for a yes or a no from you, with what to look at."

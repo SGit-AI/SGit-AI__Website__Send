@@ -2,15 +2,59 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.57 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Reality: what exists
 
-Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0, by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; and from then on each new row with its version. On 2026-12-25, v0.1.54, we read the whole list again and brought 30 rows up to what the code and its tests say. The gate now stops a version with a new feature that has no row here. **If it is not listed here, it does not exist.** Status words: *shipped* (code, tests, served), *trial* (it works and has tests, and it is new), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+What you can do with Send, and what you cannot, in three short lists. Under them is every single thing, with its evidence. **If it is not listed on this page, it does not exist.**
 
-## Sending
+## Works today
+
+It has been here for a while, and it has tests.
+
+- [Send a file under 4 MB through our server, with an access key. You say when it ends](/send/)
+- [Open a file that somebody sent you, with no account](/open/)
+- [Keep files in a vault, and give others a key that can only read](/vaults/)
+- [Stop a file that you sent through our server](/keys/)
+- [Make a password, also with the internet off](/tools/password/)
+- [Use Send with a server of your own](/settings/)
+- [Take the code: it is open, for everybody](/use/embed/)
+
+## On trial
+
+It works and it has tests, and it is new. Please try it with something made up first.
+
+- [Send a file of up to 20 MB inside a picture, with no account](/send/)
+- [Send a folder or several files, as one zip](/send/)
+- [Send a password inside a picture, with six words or for one person](/send/)
+- See who sent it, from somebody with whom you swapped keys
+- [Send a file of up to 100 MB through your own Google Drive](/send/)
+- [Let an AI agent send or open a password as a picture](/use/agents/picture/)
+- [See a picture, a movie, a sound, a text or a zip that you got, on the page](/open/)
+- [Swap keys with somebody in three messages](/send/)
+- [Try all of it on a test agent](/test-agents/)
+- [We count visits, and not who you are. You can switch it off](/about/privacy/)
+
+## Not there
+
+Please do not plan with these. For some there is an idea, and for others not even that.
+
+- A passphrase for a vault
+- Send one thing to several people at once
+- Files over 4 MB through our server
+- Another language than English
+- A drop box where your clients leave files for you
+- See a PDF on the page
+- Your keys on another device, by themselves
+- Get an access key by yourself. Today we make each one by hand
+
+## Everything, with its evidence
+
+Generated from `website/data/features.json` on every build. We checked this list ourselves, against the code, on 2026-10-20, v0.1.0, by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; and from then on each new row with its version. On 2026-12-25, v0.1.54, we read the whole list again and brought 30 rows up to what the code and its tests say. The gate now stops a version with a new feature that has no row here. Status words: *shipped* (code, tests, served), *trial* (it works and has tests, and it is new), *coming* (the code and its tests are here, and it is switched off until something outside the code is ready), *proposed* (described in a brief, no code), *absent* (asked about, not built, not planned yet).
+
+### Sending
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -46,7 +90,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request | trial | v0.1.22 | `/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs` |
 | The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log | trial | v0.1.22 | `/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes |
 
-## Opening
+### Opening
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -61,7 +105,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save | trial | v0.1.45 | `assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs` |
 | A PDF, or Markdown as a page, shown here | absent |  | a text is shown as characters, and a PDF is saved |
 
-## A secret as a picture
+### A secret as a picture
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -75,7 +119,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A QR code beside the drawing, if the sender chooses it: only the address of the page that opens it, `/open/` or `/secret/` | trial | v0.1.36 | `assets/secret/drawn/address.mjs`, `tests/test_drawn.mjs` |
 | More templates | proposed |  | Issues__Send 167, 171 |
 
-## Vaults
+### Vaults
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -85,7 +129,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Folders, rename, delete, move inside a vault from this site | proposed |  | the library has them; the page writes to the root only |
 | Browsing a vault with pages, markdown and galleries | absent |  | that is vault.sgraph.ai's job, and this site links to sgit instead |
 
-## Keys
+### Keys
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -109,7 +153,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Keys encrypted at rest, opened with a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
 
-## Tools
+### Tools
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -123,7 +167,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A longer list of words for passphrases | proposed |  | Issues__Send #281 |
 | More tools: a random token, the fingerprint of a file, QR codes, encrypt a text, an SSH key, a photo without its hidden data | proposed |  | Issues__Send #304 |
 
-## Test agents
+### Test agents
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -133,7 +177,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | The two programs can run a command with the opened secret in a variable of its own, with no shell, and take the secret out of what the command prints. It is a help against accidents, and not a wall | trial | v0.1.40 | `tests/test_agents.mjs`, `/use/agents/picture/` |
 | Test agents that sign what they send | absent |  |  |
 
-## Settings and the code
+### Settings and the code
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -147,7 +191,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A brand in one settings file: name, logo, colours and address | proposed |  | Issues__Send #139 |
 | Examples to click: made-up companies, each with its own version | proposed |  | Issues__Send #117 |
 
-## Storyboards
+### Storyboards
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -159,7 +203,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | The Send series imported into storyboards.sgit.ai | proposed |  | the files are in the format its import_series.py reads; the import is that site's change |
 | Boards in other languages; a storyboard editor on the site | absent |  | the JSON is the editor |
 
-## The commercial model
+### The commercial model
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -167,7 +211,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Self-service access keys, a usage meter on the page, vault hosting fees, organisations, a reading meter | proposed |  | `/use/pricing/`, each row marked |
 | A version kept up to date by us; what is included is not written down yet | proposed |  | Issues__Send #149 |
 
-## The site and the pipeline
+### The site and the pipeline
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
@@ -186,7 +230,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
 
-## Counting
+### Counting
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
