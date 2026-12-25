@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* test_viewers.mjs: what /open/ shows of a file that somebody sent, beyond a picture and a text (issue 399): movies, sound, zips and the pictures in them.
- * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, markdown, looks.
+ * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, markdown, table, looks.
  *   PART=media node --test tests/test_viewers.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -389,6 +389,40 @@ if (part('markdown')) {
         assert.equal(await page.innerText('#file-markdown h3'), 'The plan'); assert.equal(await page.locator('#file-markdown ol li').count(), 2)
         const got = await saved(page, () => page.click('#zip-save')); assert.equal(got.body.toString(), plan, 'Save gives the file as it is')
         await look(page, 'markdown-in-zip'); assert.deepEqual(v.faults, [])
+    })
+}
+if (part('table')) {
+    /** csv.js in the page: the table as rows of cell texts, which cells stand right, the kind, the line below, and the time it took. */
+    const table = (page, text) => page.evaluate(async text => {
+        const m = await import('/assets/app/csv.js'), t = performance.now(), node = await m.page(text), ms = performance.now() - t
+        if (!node) return { node: null, ms }
+        return { ms, kind: node.kind, type: node.type, head: [...node.querySelectorAll('thead th')].map(c => c.textContent), rows: [...node.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.textContent)),
+            right: [...node.querySelectorAll('thead th')].map(c => c.classList.contains('md-right')), more: node.querySelector('#table-more')?.textContent ?? '', tags: [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() }
+    }, text)
+    test('a CSV or TSV as a table: the separator found from the first lines, quotes, "" and a line break inside quotes, numbers to the right, the head; every cell is text, = + - @ never worked out', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const comma = await table(page, 'Name,Amount,Note\n"Made, Up",12,"says ""hi""\nover two lines"\nOther,1.5,=SUM(A1:A2)\n@cmd,-3,+1+1\n')
+        assert.deepEqual(comma.head, ['Name', 'Amount', 'Note']); assert.deepEqual(comma.rows, [['Made, Up', '12', 'says "hi"\nover two lines'], ['Other', '1.5', '=SUM(A1:A2)'], ['@cmd', '-3', '+1+1']]); assert.deepEqual(comma.right, [false, true, false]); assert.match(comma.kind, /^CSV table, 3 rows$/); assert.equal(comma.type, 'text/csv')
+        assert.deepEqual(comma.tags, ['button', 'div', 'p', 'pre', 'table', 'tbody', 'td', 'th', 'thead', 'tr'], 'only our own elements: a cell is text')
+        const semi = await table(page, 'Ort;Betrag\r\nMadeupton;1,50\r\nElsewhere;12,00\r\n'); assert.deepEqual([semi.head, semi.rows, semi.right], [['Ort', 'Betrag'], [['Madeupton', '1,50'], ['Elsewhere', '12,00']], [false, true]])
+        const tab = await table(page, 'a\tb\n1\t2\n'); assert.deepEqual([tab.head, tab.rows], [['a', 'b'], [['1', '2']]]); assert.match(tab.kind, /^TSV table/); assert.equal(tab.type, 'text/tab-separated-values')
+        const html = await table(page, 'a,b\n<img src=x onerror=alert(1)>,<script>alert(1)</script>\n'); assert.deepEqual(html.rows, [['<img src=x onerror=alert(1)>', '<script>alert(1)</script>']]); assert.ok(!html.tags.includes('img') && !html.tags.includes('script'))
+        const turned = await table(page, 'name,x\nreport\u202Efdp.exe,1\n'); assert.deepEqual(turned.rows, [['reportfdp.exe', '1']], 'no mark turns a cell round')
+    })
+    test('limits: 500 rows and 50 columns with a line when there is more; 1 MB; patterns made to be slow stay fast', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const long = await table(page, ['n', ...Array.from({ length: 700 }, (_, i) => String(i))].join('\n')); assert.equal(long.rows.length, 500); assert.equal(long.more, 'The table goes on: 200 more rows. Save the file to see all of it.'); assert.match(long.kind, /^CSV table, 500\+ rows$/)
+        const wide = await table(page, `${Array.from({ length: 70 }, (_, i) => `c${i}`).join(',')}\n${Array.from({ length: 70 }, (_, i) => i).join(',')}\n`); assert.equal(wide.head.length, 50); assert.match(wide.more, /more than 50 columns/)
+        assert.equal((await table(page, 'a,b\n' + 'x'.repeat(1024 * 1024))).node, null, 'above 1 MB: the characters')
+        for (const slow of ['"'.repeat(900000), '"a'.repeat(400000), ','.repeat(900000), '\n'.repeat(900000), ('1,' + '2'.repeat(39) + '\n').repeat(20000), '"x""'.repeat(200000)]) { const r = await table(page, slow); assert.ok(r.ms < 2000, `${JSON.stringify(slow.slice(0, 6))}…: ${Math.round(r.ms)} ms`) }
+    })
+    test('on /open/: a CSV alone and in a zip opens as a table, with "See it as text" beside it; Save gives the file as it came', async () => {
+        const v = await visitor(), { page } = v, csv = 'Day,Distance\nMonday,12\nTuesday,7.5\n'
+        await open(page, Buffer.from(csv), 'walks.csv'); await page.waitForSelector('#file-table table', { timeout: WAIT }); assert.match(await page.innerText('#got'), /CSV table, 2 rows/); assert.match(await page.innerText('#file-table-frame'), /The sender wrote this table, not Send\. Nothing in it is worked out\./)
+        await page.click('#table-as-text'); assert.ok(await page.isVisible('#file-text')); assert.ok(await page.isHidden('#file-table')); assert.equal(await page.innerText('#table-as-text'), 'See it as a table'); await page.click('#table-as-text'); assert.ok(await page.isVisible('#file-table'))
+        assert.equal((await saved(page, () => page.click('#save-file'))).body.toString(), csv); await look(page, 'csv-alone')
+        await open(page, zip([{ name: 'trip/walks.csv', data: csv }, { name: 'trip/notes.txt', data: 'made up' }]), 'trip.zip'); await press(page, 'walks.csv'); await page.waitForSelector('#zip-stage #file-table table', { timeout: WAIT }); assert.deepEqual(await page.locator('#file-table tbody td.md-right').allInnerTexts(), ['12', '7.5'])
+        assert.equal((await saved(page, () => page.click('#zip-save'))).body.toString(), csv); assert.deepEqual(v.faults, []); await v.context.close()
     })
 }
 if (part('looks')) for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`a movie, a sound, the list, one file of it, the gallery and a large picture, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {

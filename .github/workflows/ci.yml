@@ -131,6 +131,7 @@ jobs:
           - { file: viewers, part: bomb }
           - { file: viewers, part: gallery }
           - { file: viewers, part: writer }
+          - { file: viewers, part: table }      # a CSV or TSV file as a table (Issues__Send #467, step 4)
           - { file: viewers, part: markdown }      # a Markdown file as a page, built from elements (Issues__Send #467)
           - { file: viewers, part: looks }
           - { file: file, part: look }      # a file is seen, sent, stopped, and handed over as a picture (Issues__Send #418)

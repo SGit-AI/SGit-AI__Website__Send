@@ -4,7 +4,7 @@
  *   a picture         PNG, JPEG, WebP or GIF, known by its first bytes, in an <img> from an address inside this browser (blob:)
  *   a movie, a sound  MP4, MOV, M4A, WebM, MP3, WAV or OGG, known by its first bytes, in the player of the browser: player.js
  *   a zip             as a list, and one file of it at a time, by these same rules: zip-look.js
- *   a text            valid UTF-8 with no control characters, as characters (textContent); HTML and SVG too. .md: a page, by markdown.js
+ *   a text            valid UTF-8 with no control characters, as characters (textContent); HTML and SVG too. .md, .csv: markdown.js, csv.js
  *
  * Everything else, a PDF too, has only its name, its size and its kind. Nothing here is uploaded, saved or parsed as a page. */
 import { h } from './ui.js'
@@ -80,8 +80,8 @@ export async function lookAt(bytes, name, near = {}) {
         const { player } = await import('./player.js'), { node, tag, close } = await player(bytes, media, name), kind = tag !== media.tag ? `${media.name}, only the sound` : `${media.name} ${tag === 'video' ? 'movie' : 'sound'}`
         return { node, kind: node ? kind : `${kind}, which your browser cannot play`, type: media.type, lies: lie(name, 'a movie'), close }
     }
-    const md = text && /^m(d|arkdown)$/.test(ends(name)) && await import('./markdown.js').then(m => m.page(text, near)).catch(() => 0)
-    if (md) return { node: md, kind: 'Markdown page', type: 'text/markdown', close: md.close }
+    const v = text && { md: 'markdown', markdown: 'markdown', csv: 'csv', tsv: 'csv' }[ends(name)], md = v && await import(`./${v}.js`).then(m => m.page(text, near)).catch(() => 0)
+    if (md) return { node: md, kind: md.kind, type: md.type, close: md.close }
     if (text !== null) return {
         node: h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file' }, text.slice(0, SHOWN).replace(/[\ud800-\udbff]$/, '')),
         kind: /^(txt|text|)$/.test(ends(name)) ? 'Text' : `.${ends(name)} file, shown as text`, type: 'text/plain', short: text.length > SHOWN, lies: lie(name, null), close() {} }

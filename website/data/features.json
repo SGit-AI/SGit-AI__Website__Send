@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "csv-table",
+          "feature": "A CSV or TSV file that somebody sent opens as a table on /open/, alone or in a zip (Issues__Send #467, step 4): walked once, quotes, \"\" and line breaks inside quotes, the separator (comma, semicolon or tab) found from the first lines, the first row as the head, numbers to the right, 500 rows and 50 columns with a line when there is more, every cell text made with textContent (= + - @ never worked out), 1 MB at most, \"See it as text\" beside it; loaded only for such a file",
+          "status": "trial",
+          "since": "v0.1.77",
+          "evidence": "`assets/app/csv.js`, `assets/app/file-look.js`, `tests/test_viewers.mjs` (part table)"
+        },
+        {
           "id": "zip-gallery",
           "feature": "Every file of a zip or a folder as a card on /open/ (Issues__Send #467, step 2): a small picture for a picture (one at a time), the first words of a text or Markdown file (valid UTF-8 only), a sign with the ending for the rest, the name and the size; cards filled only as they come into view, within limits, never for a file that is a trap; a switch between list and gallery kept only while the page is open; a press opens the file with the arrows and the Back of a phone; a README.md at the top offered as \"Read this first\", never opened by itself; marks that turn text round stripped from what is shown; loaded only when asked for",
           "status": "trial",
