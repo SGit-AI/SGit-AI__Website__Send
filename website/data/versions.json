@@ -1,8 +1,15 @@
 {
   "versions": [
     {
+      "version": "v0.1.78",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The folders of a zip as a tree",
+      "notes": "When somebody sends you a zip or a folder, its list now shows the folders as a tree: each folder inside the one that holds it, with the number of files below it, folded when there are many. A link from one Markdown file to another in the zip opens it (issue 467)."
+    },
+    {
       "version": "v0.1.77",
-      "date": "2026-12-26",
+      "date": "2026-12-25",
       "kind": "feature",
       "title": "A CSV file opens as a table",
       "notes": "When somebody sends you a CSV or TSV file, alone or in a zip, it now opens as a table: the first row as the head, numbers to the right, the first 500 rows and 50 columns, and a line when there is more. Commas, semicolons and tabs are found by themselves. Every cell is only shown, never worked out, so a cell that looks like a formula does nothing. \"See it as text\" shows the characters, and Save gives the file as it came (issue 467)."

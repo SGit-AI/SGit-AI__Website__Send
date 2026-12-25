@@ -88,9 +88,19 @@ export async function zipLook(bytes, name, lookAt) {
     return { node, kind, all: true, close() { turn++; put(); small?.close(); document.removeEventListener('keydown', keys); removeEventListener('popstate', goBack) } }
 }
 
-/** The files, below the folder that they are in. A folder is folded when there are many files. */
+/** The files as a tree of folders: a folder inside the one that holds it, with the number of files below it (#467, step 3). A folder is folded when
+ *  there are many files, all but the first. Below DEEP levels, the rest of a path stands as one folder, so a made-up path cannot make a deep page. */
+const DEEP = 6
 function listOf(all, show) {
-    const folders = new Map(); for (const f of all) { folders.has(f.folder) || folders.set(f.folder, []); folders.get(f.folder).push(f) }
+    const node = () => ({ folders: new Map(), files: [], count: 0 }), root = node()
+    for (const f of all) {
+        let at = root; at.count++; const parts = f.folder ? f.folder.split('/') : [], keys = parts.length > DEEP ? [...parts.slice(0, DEEP), parts.slice(DEEP).join('/')] : parts
+        for (const k of keys) { if (!at.folders.has(k)) at.folders.set(k, node()); at = at.folders.get(k); at.count++ }
+        at.files.push(f)
+    }
     const rows = list => h('ul', { class: 'zip-files' }, list.map(f => { const b = h('button', { type: 'button', onclick: () => show(f, b) }, h('span', { class: 'zip-end', 'aria-hidden': 'true' }, ends(f.name).slice(0, 4) || '?'), h('strong', {}, plain(f.name)), h('span', { class: 'muted' }, f.stuck ? STUCK[f.stuck][0] : bytesLabel(f.size))); return h('li', {}, b) }))
-    return [...folders].map(([folder, list], i) => folder ? h('details', { open: !i || all.length <= OPEN_ALL }, h('summary', {}, h('strong', {}, plain(folder).replaceAll('/', ' / ')), ' ', h('span', { class: 'muted' }, files(list.length))), rows(list)) : rows(list))
+    let first = true
+    const draw = at => [at.files.length > 0 && rows(at.files), ...[...at.folders].map(([name, sub]) => { const open = first || all.length <= OPEN_ALL; first = false; return h('details', { open, class: 'zip-folder' }, h('summary', {}, h('strong', {}, plain(name).replaceAll('/', ' / ')), ' ', h('span', { class: 'muted' }, files(sub.count))), ...draw(sub)) })].filter(Boolean)
+    if (!document.getElementById('zip-look-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('zip-look.css', import.meta.url).href, id: 'zip-look-css' }))
+    return draw(root)
 }
