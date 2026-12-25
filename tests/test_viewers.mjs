@@ -424,6 +424,8 @@ if (part('table')) {
         for (const cell of ['=SUM(A1:A2)', '@cmd', '+1+1', '-2+3', ' =HYPERLINK("https://example.org")', '+cmd|']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, LINE, cell)
         for (const cell of ['-3', '-1.5', '+44 20 7946 0000', '+1 (555) 010-0000', '12', 'plain words']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, '', cell)
         assert.equal((await table(page, '=head,x\na,1\n')).formulas, LINE, 'the head counts too')
+        assert.equal((await table(page, `${'a,b\n'.repeat(700)}=late,1\n`)).formulas, LINE, 'in a row that is not shown (security round 101): Save gives it too')
+        assert.equal((await table(page, `${'a,'.repeat(60)}@far\n`)).formulas, LINE, 'in a column that is not shown')
     })
     test('a long cell is cut without splitting a pair of UTF-16 units', async () => {
         const { page } = await visitor(); await go(page, '/open/')
@@ -434,7 +436,7 @@ if (part('table')) {
         const long = await table(page, ['n', ...Array.from({ length: 700 }, (_, i) => String(i))].join('\n')); assert.equal(long.rows.length, 500); assert.equal(long.more, 'The table goes on: 200 more rows. Save the file to see all of it.'); assert.match(long.kind, /^CSV table, 500\+ rows$/)
         const wide = await table(page, `${Array.from({ length: 70 }, (_, i) => `c${i}`).join(',')}\n${Array.from({ length: 70 }, (_, i) => i).join(',')}\n`); assert.equal(wide.head.length, 50); assert.match(wide.more, /more than 50 columns/)
         assert.equal((await table(page, 'a,b\n' + 'x'.repeat(1024 * 1024))).node, null, 'above 1 MB: the characters')
-        for (const slow of ['"'.repeat(900000), '"a'.repeat(400000), ','.repeat(900000), '\n'.repeat(900000), ('1,' + '2'.repeat(39) + '\n').repeat(20000), '"x""'.repeat(200000)]) { const r = await table(page, slow); assert.ok(r.ms < 2000, `${JSON.stringify(slow.slice(0, 6))}…: ${Math.round(r.ms)} ms`) }
+        for (const slow of ['"'.repeat(900000), '"a'.repeat(400000), ','.repeat(900000), '\n'.repeat(900000), ('1,' + '2'.repeat(39) + '\n').repeat(20000), '"x""'.repeat(200000), '-1,'.repeat(300000), ' '.repeat(1000000)]) { const r = await table(page, slow); assert.ok(r.ms < 2000, `${JSON.stringify(slow.slice(0, 6))}…: ${Math.round(r.ms)} ms`) }
     })
     test('on /open/: a CSV alone and in a zip opens as a table, with "See it as text" beside it; Save gives the file as it came', async () => {
         const v = await visitor(), { page } = v, csv = 'Day,Distance\nMonday,12\nTuesday,7.5\n'
