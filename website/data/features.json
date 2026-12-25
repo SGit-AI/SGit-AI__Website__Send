@@ -366,18 +366,18 @@
         },
         {
           "id": "file-shown",
-          "feature": "See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save",
+          "feature": "See what you got, on the page: a picture, a movie, a sound, a text, Markdown as a page, CSV as a table, and a zip or a folder as a tree and as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save",
           "status": "trial",
           "since": "v0.1.45",
           "evidence": "`assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs`",
-          "short": "See a picture, a movie, a sound, a text or a zip that you got, on the page",
+          "short": "See a picture, a movie, a sound, a text, a table or a zip that you got, on the page",
           "at": "/open/"
         },
         {
-          "feature": "A PDF, or Markdown as a page, shown here",
+          "feature": "A PDF, shown here",
           "status": "absent",
           "since": "",
-          "evidence": "a text is shown as characters, and a PDF is saved",
+          "evidence": "a PDF has its name, its size and Save",
           "short": "See a PDF on the page"
         }
       ]

@@ -51,7 +51,7 @@ Your browser encrypts the file first. Then it goes one of three ways:
    - **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo
    - **Google Drive, or our server:** press **Copy the picture**, and send it in any chat
 
-The other person drops the picture on [Open](/open/), with no account.
+The other person drops the picture on [Open](/open/), with no account. They see most files on the page before they save them: pictures, films, sound, text, tables, and what is in a zip or a folder.
 
 **The picture is the key.** Whoever has a picture with no passphrase can open the file, so do not put it where others can see it. A file inside a picture asks for six words, so tell them on a call. For the two other ways the page can also give you a link and a picture, for two different chats: only both together open the file.
 

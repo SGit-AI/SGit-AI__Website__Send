@@ -661,7 +661,7 @@ It works and it has tests, and it is new. Please try it with something made up f
 - See who sent it, from somebody with whom you swapped keys
 - [Send a file of up to 100 MB through your own Google Drive](/send/)
 - [Let an AI agent send or open a password as a picture](/use/agents/picture/)
-- [See a picture, a movie, a sound, a text or a zip that you got, on the page](/open/)
+- [See a picture, a movie, a sound, a text, a table or a zip that you got, on the page](/open/)
 - [Swap keys with somebody in three messages](/send/)
 - [Try all of it on a test agent](/test-agents/)
 - [We count visits, and not who you are. You can switch it off](/about/privacy/)
@@ -742,8 +742,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A vault key in a link opens, with a warning that it is write access | shipped | v0.1.0 | `assets/app/open.js` |
 | Links made on send.sgraph.ai open here, proved against the hosted site | proposed |  | the formats are the same, held by the API's tests; no live run recorded |
 | Open a link to a file in the sender's own Google Drive, with no Google account | trial | v0.1.11 | `assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19 |
-| See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save | trial | v0.1.45 | `assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs` |
-| A PDF, or Markdown as a page, shown here | absent |  | a text is shown as characters, and a PDF is saved |
+| See what you got, on the page: a picture, a movie, a sound, a text, Markdown as a page, CSV as a table, and a zip or a folder as a tree and as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save | trial | v0.1.45 | `assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs` |
+| A PDF, shown here | absent |  | a PDF has its name, its size and Save |
 
 ### A secret as a picture
 
@@ -4581,7 +4581,7 @@ Your browser encrypts the file first. Then it goes one of three ways:
    - **In a picture:** press **Save the picture**. In your chat, attach the saved picture as a **File** or a **Document**, not as a photo
    - **Google Drive, or our server:** press **Copy the picture**, and send it in any chat
 
-The other person drops the picture on [Open](/open/), with no account.
+The other person drops the picture on [Open](/open/), with no account. They see most files on the page before they save them: pictures, films, sound, text, tables, and what is in a zip or a folder.
 
 **The picture is the key.** Whoever has a picture with no passphrase can open the file, so do not put it where others can see it. A file inside a picture asks for six words, so tell them on a call. For the two other ways the page can also give you a link and a picture, for two different chats: only both together open the file.
 
