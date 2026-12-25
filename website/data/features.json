@@ -610,6 +610,13 @@
           "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-photo-data",
+          "feature": "See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. \"Change\" comes next",
+          "status": "trial",
+          "since": "v0.1.61",
+          "evidence": "`/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
+        },
+        {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
           "status": "shipped",
           "since": "v0.1.21",

@@ -83,6 +83,10 @@ e = Image.Exif(); e.get_ifd(0x8769)[0xA430] = 'Made-Up Owner'; buf = io.BytesIO(
 (out / 'unknown-marker.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xF3, b'made-up')))
 (out / 'second-soi.jpg').write_bytes(plain_jpeg[:2] + b'\xff\xd8' + plain_jpeg[2:])
 
+# a HEIC-like file with an Exif block inside, and a movie-like file with its place (ISO 6709, as phones write it): only read, never cleaned
+(out / 'heic-place.heic').write_bytes(struct.pack('>I', 24) + b'ftypheic' + b'\0\0\0\0mif1heic' + b'\0' * 100 + exif('MadeUpPhone', 'MU Phone 15').tobytes() + b'\0' * 100)
+(out / 'movie-place.mov').write_bytes(struct.pack('>I', 20) + b'ftypqt  ' + b'\0\0\0\0qt  ' + b'\0' * 200 + struct.pack('>I', 38) + b'\xa9xyz' + struct.pack('>HH', 26, 0x15c7) + b'+00.5000-000.5000+012.000/' + b'\0' * 100)
+
 # no data in it at all, and hostile or broken ones
 picture(30, 20, 50).save(out / 'plain.jpg', 'JPEG', quality=80)
 good = (out / 'android.jpg').read_bytes()

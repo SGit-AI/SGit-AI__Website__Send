@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.61** | 2026-12-25 | feature | **A tool to see and remove what a photo says.** A new tool, /tools/photo-data/, shows what a photo says about the person who took it: the place, as numbers and to within how many metres, with no map loaded and no address looked up; the time; the phone; names and numbers of its own; and everything as a table. For HEIC photos and movies it says whether a place is in them. One press saves a copy without it, made by the same code that Send uses before it encrypts a photo, and several photos go as one zip. The photo never leaves the device (issue 451). |
 | **v0.1.60** | 2026-12-25 | feature | **A photo goes without the place where it was taken.** A photo from a phone holds the place where it was taken, the time, the phone and numbers of its own. Before a photo is encrypted, Send now takes these off by default, in every way that a file goes, also inside a folder or a zip. Only those parts of the file are cut out: the picture, which way is up and its colours stay exactly as they were. A small preview and the second picture for bright screens go too. One line says what came off, and "Send it as it is" sends the original. A name with a date can become photo.jpg, if you want. A photo that does not read as it should, HEIC, TIFF, GIF and RAW photos, movies and a zip that you were given go as they are, and the page says so before you send (issue 450, security round 71). |
 | **v0.1.59** | 2026-12-25 | feature | **paste the picture that you got, and see what is left to do.** On a phone, a picture that you copied in a chat can be pasted: "Paste picture" stands beside "Choose a picture" on the home page and on the page Open. It reads only when you press it. After a file is saved in your Drive or on the server, the title says that nobody knows of it yet, and on a phone the buttons stand above the large picture (issue 448). |
 | **v0.1.58** | 2026-12-25 | feature | **From the tools: save it as a file, or make it for one person.** Under the picture of a password or a passphrase: "Save as a file" saves the same encrypted text as the picture, opened by the six words, and /open/ now takes such a file. Plain text only when the person asks, with a sentence that it is not encrypted. "For one person" makes it for a contact, or for the owner of the picture of a key, and signs it when the two swapped keys. Nothing leaves the page (issue 415). |

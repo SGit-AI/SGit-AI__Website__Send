@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.61",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A tool to see and remove what a photo says",
+      "notes": "A new tool, /tools/photo-data/, shows what a photo says about the person who took it: the place, as numbers and to within how many metres, with no map loaded and no address looked up; the time; the phone; names and numbers of its own; and everything as a table. For HEIC photos and movies it says whether a place is in them. One press saves a copy without it, made by the same code that Send uses before it encrypts a photo, and several photos go as one zip. The photo never leaves the device (issue 451)."
+    },
+    {
       "version": "v0.1.60",
       "date": "2026-12-25",
       "kind": "feature",

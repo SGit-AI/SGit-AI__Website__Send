@@ -1,0 +1,33 @@
+---
+title: See and remove what a photo says: an EXIF viewer and remover
+description: A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
+look: product
+strict: yes
+api: yes
+pictures: own
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>See and remove what a photo says</h1>
+<p class="h-lead">A photo from a phone can say where it was taken, when, and with which phone. See it here, and take it off. The photo stays on your device.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it reads the photo in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="photo-data" hidden>
+<div class="t-card t-drop" id="drop">
+<div class="h-btns"><button type="button" class="btn" id="choose">Choose photos</button></div>
+<input type="file" id="photos" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,video/*,.heic,.heif" aria-label="Photos to look at" tabindex="-1" hidden>
+<p class="t-note">Or drop them here, or paste one. JPEG, PNG and WebP can be cleaned. HEIC photos and movies are read, not cleaned yet.</p>
+<p class="t-says" id="says" role="status"></p>
+</div>
+<div id="list" class="t-photos"></div>
+<div class="h-btns" id="all-row" hidden><button type="button" class="btn secondary" id="clean-all">Remove it from all, and save them as one zip</button></div>
+<div class="t-next"><h2>Send a photo without it</h2>
+<p>When you send a photo with Send, this is taken off by itself, before the photo is encrypted. You can still choose to send it as it is.</p>
+<p><a class="btn secondary" href="/send/">Send a photo</a></p></div>
+</div>
+<section class="t-how"><h2>How it works</h2>
+<p>Your browser reads the parts of the file that hold this data, and nothing else of it leaves the page. To remove it, the page copies only what a photo needs to be shown: the picture itself, which way is up, and its colours. Not one dot of the picture changes.</p>
+<p><strong>The place, without telling anybody.</strong> The page shows the numbers, and how near they come. It loads no map and looks up no address, because that would tell a map service the place. "Show it on a map" says before the press who gets to know it.</p>
+<p>Such data can be changed by anybody, so it proves nothing about a photo. Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. <a href="/tools/#check">How to check that</a></p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/password/">Make a password</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/key-pair/">Make a key pair</a><a href="/tools/read-a-key/">Read a key</a><a href="/tools/uuid/">Make a UUID</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>
