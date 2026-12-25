@@ -19,12 +19,12 @@ const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffe
 
 /** A long name in the box that sends: on a small phone its start and its end, with the ending, and one press or key shows all of it (issue 437).
  *  A screen reader gets the whole name. send.js draws the list again at times, so a watch puts it back each time, before the page is painted. */
-const LONG = 24, part = (c, from, to) => c.slice(from, to).join('')
+const LONG = 20, part = (c, from, to) => c.slice(from, to).join('')
 function shortNames() {
     const box = document.querySelector('#picked'); if (!box) return () => {}
     const fit = () => { for (const s of box.querySelectorAll('li > span.mono:not([data-short])')) {
         const full = s.textContent, c = [...full]; if (c.length <= LONG) continue
-        const whole = h('span', { class: 'name-full', tabindex: '-1' }, full), b = h('button', { type: 'button', class: 'name-short', 'aria-label': `${full}. Show the whole name` }, `${part(c, 0, 10)}…${part(c, -10)}`)
+        const whole = h('span', { class: 'name-full', tabindex: '-1' }, full), b = h('button', { type: 'button', class: 'name-short', 'aria-label': `${full}. Show the whole name` }, h('span', {}, `${part(c, 0, 8)}…`), h('wbr'), h('span', {}, part(c, -8)))          // two short pieces that each stay whole: two lines at most, whatever the font
         b.addEventListener('click', () => { s.dataset.whole = ''; whole.focus() }); s.dataset.short = ''; s.replaceChildren(whole, b)
     } }
     fit(); const watch = new MutationObserver(fit); watch.observe(box, { childList: true, subtree: true }); return () => watch.disconnect()

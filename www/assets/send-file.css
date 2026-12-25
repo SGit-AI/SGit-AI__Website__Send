@@ -104,6 +104,7 @@
 /* a long name: its start and its end on a phone, and one press shows all of it (issue 437, send-look.js) */
 #picked .name-full { overflow-wrap: anywhere; }
 #picked .name-short { background: none; border: 0; color: inherit; cursor: pointer; display: none; font: inherit; padding: 0; text-align: start; text-decoration: underline dotted; }
+#picked .name-short span { white-space: nowrap; }
 @media (max-width: 700px) {
     #picked [data-short]:not([data-whole]) .name-full { display: none; }
     #picked [data-short]:not([data-whole]) .name-short { display: inline; }
