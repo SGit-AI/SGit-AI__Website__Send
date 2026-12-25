@@ -6,7 +6,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e)), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)

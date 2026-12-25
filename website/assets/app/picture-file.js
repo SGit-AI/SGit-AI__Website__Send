@@ -47,7 +47,8 @@ function small(design) {
 }
 /** A person's own photo as the design. Only its dots are used, at most 1600 wide or high, and made smaller while it is read, because a photo of 48 megapixels would take 190 MB (security round 89): nothing that is hidden in the file comes along. */
 async function ownPhoto(file) {
-    const b = await createImageBitmap(file, { resizeWidth: 1600, resizeQuality: 'high' }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), width = Math.max(1, Math.round(b.width * k)), height = Math.max(1, Math.round(b.height * k)), c = Object.assign(document.createElement('canvas'), { width, height }), x = c.getContext('2d')
+    const size = (await import('../secret/picture.mjs')).sizeOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer())), most = size && Math.max(size.width, size.height) > 1600 && { [size.width > size.height ? 'resizeWidth' : 'resizeHeight']: 1600, resizeQuality: 'high' }
+    const b = await (most ? createImageBitmap(file, most) : createImageBitmap(file)), k = Math.min(1, 1600 / Math.max(b.width, b.height)), width = Math.max(1, Math.round(b.width * k)), height = Math.max(1, Math.round(b.height * k)), c = Object.assign(document.createElement('canvas'), { width, height }), x = c.getContext('2d')
     x.fillStyle = '#fff'; x.fillRect(0, 0, width, height); x.drawImage(b, 0, 0, width, height); b.close(); const rgba = x.getImageData(0, 0, width, height).data; c.width = c.height = 0
     return { id: 'photo', name: 'Your own photo', look: 'night', art: () => photo({ width, height, rgba }) }
 }
