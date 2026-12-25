@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "v0.1.48",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "a file inside a picture: up to 20 MB, with no account and no server",
+      "notes": "Choose a file of up to 20 MB, and \"In a picture\". Your browser encrypts it and draws it into a picture that you send in any chat or e-mail, as a file and not as a photo. The other person drops the picture on our home page and tells it your six words. No server has the file or its key. A picture that a chat made smaller has lost its file, and a changed one is refused (issue 280). After a file is chosen the box has fewer words (385). When you gave a picture of a file away and choose another protection after it, the page says that the first picture still opens the file, and the browser asks before a sending is lost (418). And \"Save the picture\" for a password on the home page works again: since v0.1.45 it said \"Not saved\"."
+    },
+    {
+      "version": "v0.1.47",
+      "date": "2026-12-24",
+      "kind": "fix",
+      "title": "the browser asks before your six words are gone, and the guides name both ways to send a file",
+      "notes": "The six words of a passphrase that we made are on one page only. The browser asks now before you leave it, until you press \"I have told them\" (issues 385 and 399). Prices, the starter guide and the help say that a file goes through your own Google Drive with no access key, or through our server with one (420)."
+    },
+    {
+      "version": "v0.1.46",
+      "date": "2026-12-24",
+      "kind": "feature",
+      "title": "see your file, watch it go, and give it as a picture; and the new logo",
+      "notes": "You see what you send before, while and after you send it: a photo as a photo, a folder as its first pictures (issue 418). A bar shows how far it is, and Cancel takes it back at once. At the end you give a picture that opens the file, with a passphrase or for one person if you like, or a link and a picture with the key, in two chats. No key stands in an address any more, unless you ask for the old link, and old links keep opening. New: our logo, a swift folded from paper, with the name SGit Send (348)."
+    },
+    {
       "version": "v0.1.45",
       "date": "2026-12-24",
       "kind": "feature",

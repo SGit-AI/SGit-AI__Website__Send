@@ -2,7 +2,7 @@
 
 > Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
 
-*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/access-card/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -40,7 +40,7 @@ The passphrase
 
 Hide Make other words
 
-Tell it to them another way, on a call or in person. Not in the same chat as the link.
+Tell it to them another way, on a call or in person. **Not in the same chat as the picture.**
 
 Your contacts
 

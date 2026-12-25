@@ -42,6 +42,18 @@ export const holds = d => Math.min(LIMITS.bytes, plan(d, SIZES.at(-1)).room)
 export const mix = (a, b, t) => '#' + [1, 3, 5].map(i => Math.round(parseInt(a.slice(i, i + 2), 16) * (1 - t) + parseInt(b.slice(i, i + 2), 16) * t).toString(16).padStart(2, '0')).join('')
 const SANS = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif', SERIF = 'Georgia, "Times New Roman", "DejaVu Serif", serif', MONO = 'ui-monospace, Menlo, Consolas, "DejaVu Sans Mono", monospace'
 
+/** The logo of SGit Send: the bird, "SGit" and "Send", as in website/logo.svg. tests/test_home.mjs holds the two together. */
+const BIRD = ['M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z', 'M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z']
+const S = 'M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34', SGIT = [[80, S], [114, 'M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22'], [155, 'M4 15V38M4 2V7'], [167, 'M6 7V30Q6 40 17 38M1 15H16']]
+const SEND = [[203, S], [237, 'M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35'], [271, 'M4 15V41M4 25C4 11 26 10 26 24V41'], [305, 'M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5']]
+/** x and y are the top left corner, and k is the size: 1 is 334 wide and 58 high. two is the colour of the wings and of "SGit". */
+export function drawLogo(ctx, x, y, k, ink, two) {
+    ctx.save(); ctx.translate(x - 2 * k, y - 3 * k); ctx.scale(k, k); ctx.lineCap = 'butt'; ctx.lineJoin = 'round'
+    BIRD.forEach((d, i) => { ctx.fillStyle = [ink, two][i]; ctx.fill(new Path2D(d)) })
+    for (const [letters, c, w] of [[SGIT, two, 5], [SEND, ink, 7]]) for (const [at, d] of letters) { ctx.save(); ctx.translate(at, 11); ctx.strokeStyle = c; ctx.lineWidth = w; ctx.stroke(new Path2D(d)); ctx.restore() }
+    ctx.restore()
+}
+
 /** What a drawing paints with, all in the units of the plan. */
 function brush(ctx, { colours, night, ground }, small) {
     let seed = 649
@@ -84,9 +96,9 @@ export function* drawing(canvas, { bytes, words, drawing = 0, mood = 0, address 
 
     for (const [x, y] of CORNERS) for (const [r, c] of [[4.7, dark], [3.5, light], [2.5, dark], [1.5, colours[2]]]) dot(x, y, r * UNIT, c)
 
-    const L = 100, WIDE = W - 2 * L, LOW = address ? BOX.x - L - 24 : WIDE; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'; ctx.fillStyle = strong
-    for (const x of [L, L + 38]) { ctx.beginPath(); for (const [a, b] of [[0, 0], [25, 0], [50, 28], [25, 56], [0, 56], [25, 28]]) ctx.lineTo(x + a, 60 + b); ctx.fill() }
-    line(words.brand ?? 'SGit Send', L + 110, 104, 440, 46, ink, 700); ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
+    const L = 100, WIDE = W - 2 * L, LOW = address ? BOX.x - L - 24 : WIDE; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left'
+    if (words.brand) line(words.brand, L, 104, 550, 46, ink, 700); else drawLogo(ctx, L, 59, 1, ink, strong)             // another name takes the place of the whole logo
+    ctx.textAlign = 'right'; line(words.site ?? 'send.sgit.ai', W - L, 103, 440, 40, soft); ctx.textAlign = 'left'
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })

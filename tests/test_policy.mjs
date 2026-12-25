@@ -15,6 +15,7 @@ import { execSync, spawnSync } from 'node:child_process'
 import http from 'node:http'
 import path from 'node:path'
 import { TYPES, page as localPage } from '../tools/serve.mjs'
+import { oldLink } from './old-link.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', FAR = 'https://stranger.example'
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -58,8 +59,7 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
         const v = await visitor(), { page } = v, bytes = Buffer.from('a made-up file'); page.on('dialog', d => d.accept())
         await page.goto(SITE + '/settings/'); await page.waitForSelector('#endpoint option', { state: 'attached' }); assert.deepEqual(await page.locator('#endpoint option').allInnerTexts(), ['send.sgraph.ai (the hosted service)', 'dev.send.sgraph.ai (development)', 'another host'])
         await page.fill('#token', api.token); await page.click('#settings-form [type=submit]'); await says(page, '#progress', /send\.sgraph\.ai answers/)
-        await page.goto(SITE + '/send/'); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go'); await page.waitForSelector('#result .link a')
-        const link = await page.getAttribute('#result .link a', 'href'); await page.goto('about:blank'); await page.goto(link); await page.click('#get'); await page.waitForSelector('#save-file'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes))
+        await page.goto(SITE + '/send/'); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go'); const link = await oldLink(page); await page.goto('about:blank'); await page.goto(link); await page.click('#get'); await page.waitForSelector('#save-file'); const [d] = await Promise.all([page.waitForEvent('download'), page.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes))
         await page.goto(SITE + '/keys/'); await page.click('[data-revoke]'); await says(page, '#progress', /the server deleted it/)
         await page.goto(SITE + '/vaults/'); await page.waitForSelector('#vault-list li'); await page.fill('#new-name', 'Made up'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: 30000 }); const read = await page.getAttribute('#vault-box .link a', 'href')
         await page.goto('about:blank'); await page.goto(read); await page.click('#get'); await page.waitForSelector('#files li', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.violations), undefined)
@@ -97,9 +97,9 @@ describe('the policy of the app pages, as published', { concurrency: 3 }, () => 
             const second = await page.evaluate(() => [...document.querySelectorAll('meta[http-equiv=Content-Security-Policy]')].map(m => m.content)[1]); assert.match(second, new RegExp(`^script-src 'self' ${pin.host}/${pin.release}/; connect-src ${SERVER} `), p); assert.doesNotMatch(second, /sha256|unsafe/, p); await v.context.close()
         }
     })
-    test('only /open/ can show a picture, a movie or a sound from an address inside the browser (issues 393 and 399), and only as that; the pages where a secret becomes a picture show that picture, and nothing else (issue 406)', async () => {
-        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = ['', 'send', 'secret', 'secret/share', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/between-agents'].includes(p)          // the picture that they made themselves (issue 406)
-            assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' || own ? "'self' blob:" : "'self'", p); assert.equal(/media-src ([^;]*);/.exec(rule)?.[1], p === 'open' ? 'blob:' : undefined, p); assert.equal(rule.split('blob:').length, p === 'open' ? 3 : own ? 2 : 1, p) }
+    test('only /open/, and the home page and /send/ for the file that somebody sends (issue 418), can show a picture, a movie or a sound from an address inside the browser (issues 393 and 399), and only as that; the pages where a secret becomes a picture show that picture, and nothing else (issue 406)', async () => {
+        for (const p of ALL) { const rule = (await readFile(path.join(WWW, p, 'index.html'), 'utf8')).match(/<meta http-equiv[^>]*>/)[0]; const own = ['', 'send', 'secret', 'secret/share', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/between-agents'].includes(p), file = ['', 'send', 'open'].includes(p)          // the picture that they made themselves (issue 406)
+            assert.equal(/img-src ([^;]*);/.exec(rule)[1], p === 'open' || own ? "'self' blob:" : "'self'", p); assert.equal(/media-src ([^;]*);/.exec(rule)?.[1], file ? 'blob:' : undefined, p); assert.equal(rule.split('blob:').length, file ? 3 : own ? 2 : 1, p) }
         const v = await visitor(), { page } = v; await page.goto(SITE + '/open/'); assert.deepEqual(await page.evaluate(async () => {
             const url = (text, type) => URL.createObjectURL(new Blob([text], { type })), out = {}
             const add = (tag, set) => new Promise(ok => { const x = document.createElement(tag); x.onload = () => ok('shown'); x.onerror = () => ok('refused'); try { Object.assign(x, set) } catch { return ok('refused') } document.body.append(x); setTimeout(() => ok('refused'), 500) }), refused = async f => { window.violations = []; await f(); await new Promise(ok => setTimeout(ok, 100)); return window.violations.length > 0 }

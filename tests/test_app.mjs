@@ -13,6 +13,7 @@ import http from 'http'
 import path from 'path'
 import { execSync } from 'child_process'
 import { forThisMachine } from '../tools/serve.mjs'
+import { oldLink } from './old-link.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
@@ -109,8 +110,7 @@ try {
     // the file to send
     await page.setInputFiles('#file', { name: 'report.bin', mimeType: 'application/octet-stream', buffer: original })
     await page.click('#go')
-    await page.waitForSelector('#result:not(.hidden) .link a', { timeout: 60000 })
-    const link = await page.$eval('#result .link a', a => a.href)
+    const link = await oldLink(page)
     check(/\/open\/#[a-z0-9]{8,32}\/[A-Za-z0-9_-]{43}$/.test(link), `a link with the key was built: ${link.replace(/#.*/, '#…')}`)
     check(await page.$('#result .qr svg path') !== null, 'the QR code is drawn')
     check(api.transfers.size === 1 && ![...api.log].some(l => l.includes('report.bin')), 'one transfer on the server, and the name in no request')

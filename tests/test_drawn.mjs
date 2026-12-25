@@ -131,6 +131,14 @@ describe('pictures from strangers', { concurrency: 1, skip: skip('strangers') },
 })
 
 describe('the pages', { concurrency: 1, skip: skip('pages') }, () => {
+    test('our logo is on every card, and another name takes the place of all of it, also of the bird (issue 348)', async () => {
+        const v = await lab(), got = await v.page.evaluate(() => {
+            const shapes = [], ink = [], P = window.Path2D, f = CanvasRenderingContext2D.prototype.fillText; window.Path2D = class extends P { constructor(d) { super(d); shapes.push(d) } }; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { ink.push(t); return f.call(this, t, ...a) }
+            const words = { title: 'A secret for you', who: 'Made up.', how: '', note: '', until: '' }, one = (drawing, more) => { shapes.length = ink.length = 0; lab.E.drawCard(document.createElement('canvas'), { bytes: lab.random(90), drawing, words: { ...words, ...more } }); return [shapes.length, ink.includes('Marram'), ink.includes('send.sgit.ai')] }
+            return lab.ALL.map(d => [one(d), one(d, { brand: 'Marram', site: 'marram.example' })])
+        })
+        for (const g of got) assert.deepEqual(g, [[10, false, true], [0, true, false]]); assert.deepEqual(v.faults, [])
+    })
     test('no picture that a page makes has a block of code below a drawing: the reader of strips and the reader of QR codes find nothing in it', async () => {
         const v = await visitor(), { page } = v, others = png => page.evaluate(async b64 => { const [{ loadPicture }, { default: strip }, { default: qr }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/strip.mjs'), import('/assets/secret/kinds/qr.mjs')]), p = await loadPicture(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })), look = k => { try { return k.read(p).length ?? 0 } catch (e) { return e.code } }; return [look(strip), await qr.read(p).then(x => x.length, () => 0)] }, png.toString('base64'))
         await toSend(page); await asSecret(page); await page.fill('#secret-text', 'made up'); await choice(page, 'input[name=who][value=passphrase]'); await lockedText(page); const one = (await saved(page, () => page.click('#save-picture'))).body; assert.deepEqual(await others(one), [0, 0])

@@ -11,7 +11,7 @@ Nothing to install, and no account. Try it first with something made up.
 |---|---|---|
 | **Share a password** or a short secret | [Share a secret](/secret/share/) | nothing |
 | **Open a picture** that you got | [Open a picture](/secret/) | the picture, and the words if it asks |
-| **Send a file** | [Send](/send/) | an access key, see below |
+| **Send a file** | [Send](/send/) | your own Google Drive, or an access key, [see below](#file) |
 
 ## Share a password, inside a picture {#share}
 
@@ -35,13 +35,17 @@ The picture says "For one person"? Then it opens with [your key](/keys/), on [th
 
 ## Send a file {#file}
 
-A file goes through a server, encrypted, so you need an **access key**. We make each one by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks.
+Your browser encrypts the file first. Then it goes one of two ways:
+
+- **Your own Google Drive.** You sign in with Google, and need no access key. Up to 100 MB
+- **Through our server.** You need an **access key**, and the file has to be under 4 MB. We make each key by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks
 
 1. Open [Send](/send/) and choose your file
-2. Say who can open it: whoever has the link, whoever knows a passphrase, or one person with their key
-3. Press **Encrypt and send**, then **Copy link**, and send the link. The other person opens it, with no account
+2. Say who can open it: whoever has the picture, whoever knows a passphrase, or one person with their key
+3. Press **Sign in with Google and send**. With an access key the button is **Encrypt and send**
+4. Press **Copy the picture**, and send it in any chat. The other person drops it on [Open](/open/), with no account
 
-**The link is the key.** Whoever has a link with no passphrase can open the file, so do not put it where others can read it.
+**The picture is the key.** Whoever has a picture with no passphrase can open the file, so do not put it where others can see it. The page can also give you a link and a picture, for two different chats: only both together open the file.
 
 ## When it does not work {#help}
 

@@ -1,6 +1,6 @@
 /* send.js: the send box, on /send/. A file or a secret, who can open it (who.js), and for a file where it lives. It is
- * locked here (lock.js). For a file the person gets a link and a QR code: every byte that leaves this page is ciphertext, the name
- * goes inside it, and the key goes in the link's fragment or nowhere. A file needs an access key (Settings) to upload,
+ * locked here (lock.js). Every byte of a file that leaves this page is ciphertext, and the name goes inside it. What is sent is seen before it goes (send-look.js), while it goes, with a bar
+ * and Cancel (watch), and after it: then the person chooses how to hand over its key, as a picture or another way (hand-over.js, issue 418). A file needs an access key (Settings) to upload,
  * unless it goes to the person's own Google Drive (send-google.js). While the site has a free one, one small file goes with that (freeKey in api.js). A secret becomes a picture (paper.js), and the same as a block of text. It
  * does not come to us, and is never put in a link (issue 299). The chat that carries the picture keeps it, locked.
  * The form is website/parts/send.html. A page can set it up for one job (issue 303), in the attributes of the box around it, .job:
@@ -8,8 +8,9 @@
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
+import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
 import { takeNote } from '../for.js'
 import { leaveNote } from '../secret/pass-on.mjs'
@@ -19,7 +20,6 @@ import { testAgent } from './people.js'
 import { makePicture, asImage, handOut, otherDrawings } from './paper.js'
 import { ROOM, untilLine } from '../secret/carry.mjs'
 import { googleWay } from './send-google.js'
-import { demoSecret, demoFile } from './as-agent.js'
 import { myKeys } from './keystore.js'
 import { earn, lockedSecret } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
@@ -31,7 +31,8 @@ const el = {
     zone: $('#drop'), input: $('#file'), picked: $('#picked'), form: $('#send-form'), go: $('#go'), prog: $('#progress'), picture: $('#picture'),
     result: $('#result'), token: $('#token-notice'), free: $('#free-note'), expires: $('#expires'), secret: $('#secret-text'), secretSays: $('#secret-says'), count: $('#secret-count'), many: $('#many-note'), vaultPick: $('#vault-pick'), vaultName: $('#vault-name-row'),
 }
-const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]')
+const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]'), pictureWay = $('input[name=where][value=picture]')
+const FIRST_WAY = 'google'          // or 'picture'
 let files = []
 const access = $('#access')           // an access key that came as a picture is asked about here
 let bundle = null         // several files or a folder: { items: [{ path, file }], label }. What goes is one zip of them, and that is in `files` like any other file (issue 406)
@@ -58,8 +59,10 @@ function toStage(to) {
     document.dispatchEvent(new CustomEvent('send-stage', { detail: to }))
 }
 const stageNow = () => el.form.dataset.stage
+let over = null                   // a file was sent, and is handed over now: hand-over.js
+const whoBox = $('#who-box'), whoHome = whoBox.previousElementSibling
 let whoChosen = false             // a secret goes with six words, and a file with its link, until the person chooses (issue 385)
-const who = whoCanOpen({ send, onChange: draw, onEdit: () => { if (what() === 'secret') draw() } }), google = googleWay({ send, cfg, el, showResult, redraw: () => draw() }), more = $('#more')
+const who = whoCanOpen({ send, onChange: () => { draw(); over?.feed(true) }, onEdit: () => { if (what() === 'secret') draw(); over?.feed() } }), google = googleWay({ send, cfg, el, again: backWith, redraw: () => draw() }), more = $('#more')
 
 $('#endpoint-label').textContent = new URL(cfg.endpoint).host
 
@@ -69,8 +72,10 @@ el.vaultPick.replaceChildren(h('option', { value: 'new' }, 'a new vault'), ...va
 el.vaultPick.addEventListener('change', () => el.vaultName.classList.toggle('hidden', el.vaultPick.value !== 'new'))
 
 fileDrop(el.zone, el.input, takeAny)
+/** The two buttons are there from the start, paler, and work from now on. */
+const ready = b => { b.classList.remove('waits'); b.removeAttribute('aria-disabled') }
 const folder = $('#folder'), chooseFolder = $('#choose-folder'), several = $('#several')
-if ('webkitdirectory' in folder && matchMedia('(hover: hover) and (pointer: fine)').matches) chooseFolder.classList.remove('waits'); else chooseFolder.classList.add('hidden')          // a phone has no folders to choose, and site.css shows no link there from the start
+if ('webkitdirectory' in folder && matchMedia('(hover: hover) and (pointer: fine)').matches) ready(chooseFolder); else chooseFolder.classList.add('hidden')          // a phone has no folders to choose, and site.css shows no link there from the start
 chooseFolder.addEventListener('click', e => { e.preventDefault(); e.stopPropagation(); folder.click() })
 folder.addEventListener('change', () => { const all = [...folder.files]; folder.value = ''; if (all.length) takeAny(all); else saySeveral('This folder is empty.') })
 document.addEventListener('paste', e => {                 // a paste into a field that somebody types in is only a paste (issue 385)
@@ -83,6 +88,7 @@ document.addEventListener('paste', e => {                 // a paste into a fiel
 
 /** One loose file stays as it is. Several, or a folder, become one zip in this browser. entries: what was dropped or pasted, see entriesIn. */
 async function takeAny(picked, entries = []) {
+    if (busy) return                                         // something is being sent: Cancel first
     const folders = entries.some(x => x?.isDirectory), inOne = picked.some(f => f.webkitRelativePath)
     if (picked.length === 1 && !folders && !inOne) {
         const [file] = picked, [entry] = entries          // a browser that cannot say what it is: a folder is a file that cannot be read
@@ -107,8 +113,17 @@ function begun1() {
     latest++; looking = null; maker?.abort(); maker = null; bundle = null; access.classList.add('hidden'); access.replaceChildren(); el.picture.replaceChildren(); el.input.value = ''
     list([]); fileStage()
 }
+/** What was chosen, to look at: in the box, while it goes, and small after it. A folder shows its first pictures. When this does not load, its name and size are there all the same. */
+const lookPlace = $('#file-look'); let looked = null
+async function showLook() {
+    const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
+    looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
+    const made = await import('./send-look.js').then(m => m.lookBefore(file, items)).catch(() => null); if (!made) return
+    if (looked !== mine) return made.close()
+    mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node)
+}
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
-function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) { r.checked = true; byDefault() } if (google.canSend() && !cfg.token && !freeKey(cfg)) google.radio.checked = true; toStage('file'); draw() } }
+function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw() } }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
@@ -125,6 +140,8 @@ function take(picked) {
 }
 async function lookAt(file, mine, before) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the name of the file is on the screen
+    if (await import('./picture-file-look.js').then(m => m.inBox({ send, file, current: () => mine === latest, box: el.picture, place: openCard, open: () => { el.input.value = ''; list([]); toStage('open') } }), () => 0)) return !(looking = null)
+    if (mine !== latest) return false
     const found = await glance(file)
     if (mine !== latest) return false
     looking = null
@@ -134,6 +151,10 @@ async function lookAt(file, mine, before) {
         const ways = () => row(button(files.length ? 'Go on with your file' : 'Choose a file', () => { access.classList.add('hidden'); if (files.length) el.go.focus(); else el.input.click() }, ''))
         import('./access-take.js').then(({ takeAccess }) => takeAccess({ send, box: access, sealed: found.sealed, current: () => mine === latest, kept: keyAgain, ways })).catch(e => { if (mine === latest) failed(el.prog, e) })
         return true
+    }
+    if (found.kind === 'file') {                             // the key of a file that somebody sent. It opens on /open/, which can fetch the file
+        toStage('open'); if ($('#got')) { ask(el.picture, 'This picture opens a file that somebody sent. Going there', []); if (await passOn(found.sealed, file, 'file')) return true }
+        ask(el.picture, 'This is one of our pictures. It opens a file that somebody sent you.', [['Open it', async () => { if (!await passOn(found.sealed, file, 'file')) location.href = '/open/' }], ['Send it as a file', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
     if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Send it as a file', close]])
@@ -146,7 +167,7 @@ async function lookAt(file, mine, before) {
 function list(picked) {
     files = picked
     el.picked.replaceChildren(...files.map(f => h('li', {}, h('span', { class: 'mono' }, f.name), ' ', h('span', { class: 'muted' }, bundle ? bundle.label : bytesLabel(f.size)))))
-    el.picked.classList.toggle('hidden', !files.length)
+    el.picked.classList.toggle('hidden', !files.length); showLook()
     draw()               // a browser sends no change event for a choice the code makes
     if (files.length) anyFreeLeft()
 }
@@ -155,7 +176,7 @@ function list(picked) {
 let asked = false
 async function anyFreeLeft() {
     const free = freeKey(cfg)
-    if (!free || asked || google.radio.checked) return
+    if (!free || asked || google.radio.checked || pictureWay.checked) return
     asked = true
     if (await keyWorks(new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: free.key })).catch(() => true)) return
     el.free.className = 'sg-warn'; el.free.replaceChildren(...noneLeft()); draw()
@@ -174,9 +195,9 @@ function freeLife(free) {
 
 /** Everything that depends on another choice, in one place. Called after every change. */
 function draw() {
-    const secret = what() === 'secret', free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
+    const secret = what() === 'secret', pic = !secret && pictureWay.checked, free = freeKey(cfg), apart = bundle && vault.checked ? bundle.items.map(i => i.file) : files, large = pic ? files.find(f => f.size > 20971520) : google.radio.checked ? files.find(f => f.size > google.MOST) : tooLarge(send, apart, !free ? undefined : free.megabytes * 1024 * 1024), open = who.opens() === 'open'
     freeLife(free)
-    for (const [id, on] of [['#a-file', !secret], ['#where-box', !secret], ['#hand-over', open], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
+    for (const [id, on] of [['#via-google', google.canSend()], ['#via-transfer', cfg.token || free], ['#have-key', !cfg.token], ['#a-file', !secret], ['#file-look', !secret], ['#where-box', !secret], ['#a-secret', secret], ['#secret-options', secret], ['#vault-why', !open || free]]) $(id).classList.toggle('hidden', !on)
     // A vault opens for whoever has its link, and needs an access key of the person's own. It takes several files one by one, where that is chosen under "More choices"; every other way takes one zip of them (issue 406).
     if (vault.checked && (!open || free)) transfer.checked = true
     vault.disabled = !open || !!free
@@ -185,35 +206,34 @@ function draw() {
     const drive = google.radio.checked
     // Tried on the real server: a vault takes no larger file than a link does. So a larger one is stopped here, and nobody waits for nothing.
     const over = !!large, inVault = bundle && vault.checked, tell = over || inVault, wrong = over, zip = bundle && !inVault
-    el.many.textContent = !tell ? '' : over ? `${inVault ? large.name : zip ? 'The zip of them' : 'This file'} is ${bytesLabel(large.size)}. ${drive ? `Your own Google Drive takes up to ${bytesLabel(google.MOST)} for now.` : free ? `A free file has to be under ${free.megabytes} MB.` : zip ? 'A link takes less than 4 MB. Your own Google Drive takes 100 MB, and a vault takes them one by one: that is under "More choices".' : 'A file has to be under 4 MB, also in a vault.'}` : 'The files go into the vault one by one.'
+    el.many.textContent = !tell ? '' : over ? `${inVault ? large.name : zip ? 'The zip of them' : 'This file'} is ${bytesLabel(large.size)}. ${pic ? 'A picture takes up to 20 MB, your own Google Drive 100 MB.' : drive ? `Your own Google Drive takes up to ${bytesLabel(google.MOST)} for now.` : free ? `A free file has to be under ${free.megabytes} MB.` : zip ? 'A link takes less than 4 MB. Your own Google Drive takes 100 MB, and a vault takes them one by one: that is under "More choices".' : 'A file has to be under 4 MB, also in a vault.'}` : 'The files go into the vault one by one.'
     if (over) el.many.append(' ', helpLink('too-large'))
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
-    for (const x of $$('#send-form [data-secret]')) { x.dataset.file ??= x.textContent; x.textContent = x.dataset[secret ? 'secret' : 'file'] }      // a file goes with a link, and a secret is a picture
-    el.go.textContent = secret ? canCopy ? 'Copy the picture' : 'Save the picture' : 'Encrypt and send'
+    el.go.textContent = secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
     const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
     $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
-    const noKey = secret || drive || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
+    const noKey = secret || drive || pic || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
     el.go.disabled = busy || !!maker || !!noKey || (!secret && (!files.length || wrong))
     if (!secret && drive && !google.signedIn()) el.go.textContent = 'Sign in with Google and send'      // one press for both: the person said so with it (issue 385)
     $('#google-what').classList.toggle('hidden', secret || !drive)
-    el.token.classList.toggle('hidden', secret || drive || !!free || !!cfg.token)
-    el.free?.classList.toggle('hidden', drive || !free)
+    el.token.classList.toggle('hidden', secret || drive || pic || !!free || !!cfg.token)
+    el.free?.classList.toggle('hidden', drive || pic || !free)
     if (secret && stageNow() === 'start') toStage('secret')      // something chose a secret already, an agent's key for example
     const words = secret && who.opens() === 'passphrase' && $('#phrase').value, wl = $('#words-line')      // the six words stand with the secret, before the button (issue 385)
     wl.classList.toggle('hidden', !words); if (words) wl.replaceChildren('The words that open it: ', h('b', {}, words), '. Say them on a call, not in the same chat.')
-    $('#via-box').classList.toggle('hidden', secret || !google.canSend() || files.length !== 1)
-    for (const v of $$('input[name=via]')) v.checked = v.value === (drive ? 'google' : transfer.checked ? 'transfer' : '')
+    $('#via-box').classList.toggle('hidden', secret || files.length !== 1)
+    for (const v of $$('input[name=via]')) v.checked = v.value === (drive ? 'google' : pic ? 'picture' : transfer.checked ? 'transfer' : '')
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'A file, several files or a folder: up to 100 MB.' : free ? `A file, several files or a folder: under ${free.megabytes} MB.` : 'A file, several files or a folder.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `The link works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
+    $('#goes').textContent = pic ? open ? 'Anyone who has the picture can open the file, for ever. It cannot be taken back.' : 'It is encrypted, and nothing leaves this browser.' : secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) whoChosen = true }))
-const byDefault = () => { if (!whoChosen && who.opens() !== 'person') who.start(what() === 'secret' ? 'passphrase' : 'open') }
-$$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what') byDefault(); draw() }))
+const byDefault = () => { if (!whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }
+$$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what' || r.name === 'where') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
 /** What is encrypted goes on to the page that opens it as a note in this tab, read once and for a minute: never the words or a key (issue 385). */
 function handOver(sealed, noun, forOne, fallback) {
@@ -243,7 +263,7 @@ el.secret.addEventListener('paste', e => {                // a link or an encryp
     const text = (e.clipboardData?.getData('text/plain') || '').trim(); if (job.what || el.secret.value || !(LINK.test(text) || LOCKED.test(text))) return
     e.preventDefault(); begin(); fromStart(text)
 })
-if (navigator.clipboard?.read) pasteButton.classList.remove('waits'); else pasteButton.classList.add('hidden')        // a phone has no Ctrl and V
+if (navigator.clipboard?.read) ready(pasteButton); else pasteButton.classList.add('hidden')        // a phone has no Ctrl and V
 pasteButton.addEventListener('click', async e => {
     e.preventDefault(); e.stopPropagation(); status(pasteSays, '')
     try {
@@ -254,8 +274,8 @@ pasteButton.addEventListener('click', async e => {
 })
 /** Start again: everything goes, and only the box is there. */
 function begin() {
-    counted = false; maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
-    newBadges(); files = []; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
+    counted = false; whoBack(); maker?.abort(); maker = null; bundle = null; latest++; several.className = 'several hidden'; several.replaceChildren(); live?.clear(); if (waking) liveBox.classList.remove('hidden')
+    newBadges(); bundle = null; list([]); el.input.value = ''; viaChosen = false; el.picture.replaceChildren(); openCard.replaceChildren(); openCard.classList.add('hidden'); status(pasteSays, '')
     el.secret.value = ''; startText.value = ''; count(); access.classList.add('hidden'); access.replaceChildren(); el.result.classList.add('hidden'); el.result.replaceChildren(); el.form.classList.remove('hidden'); status(el.prog, '')
     const r = $(`input[name=what][value=${job.what || 'file'}]`); r.checked = true; r.dispatchEvent(new Event('change')); toStage(job.what === 'secret' ? 'secret' : 'start'); fill(); draw()      // a page for one job starts where it started
 }
@@ -263,7 +283,7 @@ startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** For the home page, which loads this at the first touch: what was dropped, pasted or typed before is not lost. */
 export const given = (picked, entries) => takeAny(picked, entries), typed = text => fromStart(text)
 let viaChosen = false
-$$('input[name=via]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) viaChosen = true; (r.value === 'google' ? google.radio : transfer).checked = true; draw() }))      // the cards choose the place (issue 385)
+$$('input[name=via]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) viaChosen = true; $(`input[name=where][value=${r.value}]`).checked = true; byDefault(); draw() }))      // the cards choose the place (issue 385)
 const toSecret = () => { const r = $('input[name=what][value=secret]'); r.checked = true; r.dispatchEvent(new Event('change')); toStage('secret'); el.secret.focus() }
 $('#try-secret').addEventListener('click', toSecret)
 $('#try-google').addEventListener('click', () => { google.radio.checked = true; more.open = true; draw(); $('#google-sign-in').focus() })
@@ -301,7 +321,8 @@ const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days')
 function feed(soon) { if (live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */
-const out = () => { if (!counted) { counted = true; tally('secret.made') } }
+let taken = false          // did the picture that stands there leave this page, copied, shared, saved or dragged?
+const out = () => { taken = true; if (!counted) { counted = true; tally('secret.made') } }
 /** What starts in the press itself, because some browsers only allow it there. The picture may still be on its way: then a promise goes in. */
 function start(way) {
     const card = live?.now() ? Promise.resolve(live.now()) : wake().then(l => l.ready()), file = live?.now()?.file; card.catch(() => {})
@@ -318,7 +339,7 @@ el.form.addEventListener('submit', async e => {
     if (busy || el.go.disabled || !secretFits()) return
     const secretNow = what() === 'secret' && who.now(), gone = secretNow && secretNow.words !== '' && secretNow.person !== null && start(to)
     if (what() === 'file' && google.radio.checked && !google.signedIn()) { google.signIn().then(() => { if (google.signedIn()) el.form.requestSubmit() }, () => {}); return }      // the window opens in this press; then it goes on by itself
-    busy = true; begun = usedFree = false; draw(); newBadges()
+    busy = true; begun = usedFree = false; draw(); newBadges(); let view = null
     el.result.classList.add('hidden')
     status(el.prog, '')
     try {
@@ -330,23 +351,64 @@ el.form.addEventListener('submit', async e => {
         }
         if (what() === 'file') el.picture.replaceChildren()
         const how = await who.read()                                                        // who can open it, for lock.js
-        const hand = how.opens === 'open' ? $('input[name=how]:checked').value : 'link'       // link or link-only
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
         if (secret) { if (await makeSecret(how, gone) === false) return }
-        else if (where === 'google') await google.send(files[0], how, hand)
-        else if (where === 'transfer') await sendTransfer(files[0], how, hand)
-        else await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })))
-        who.clear()
+        else {
+            view = watch(); const file = files[0], next = ['vault', 'picture'].includes(where) ? null : import('./hand-over.js').catch(() => null)          // it comes while the file goes
+            if (where === 'picture') { over = await (await import('./picture-file.js')).sent({ send, file, how, view, box: el.result, look: looked?.file === file ? looked.node : null, again: againRow() }); status(el.prog, ''); showIt(over.heading) }
+            else if (where === 'vault') await sendVault(bundle ? bundle.items : files.map(file => ({ path: file.name, file })), view)
+            else { const sent = await (where === 'google' ? google.send(file, how, view) : sendTransfer(file, how, view)); await handOverFile(file, how, sent, await next) }
+        }
+        if (secret) who.clear()                                 // for a file the words are still needed: they go with the next one
         if (!job.what) noteIt(secret, how)                       // a page for one job keeps no badges
     } catch (err) {
         const ours = what() === 'file' && !google.radio.checked        // Google has words of its own
-        if (usedFree && err.code === 'EAUTH') {
+        if (view?.signal.aborted) status(el.prog, err.why === 'stopped' ? err.message : 'Stopped. Nothing was sent.')          // Cancel. The file is still chosen
+        else if (usedFree && err.code === 'EAUTH') {
             status(el.prog, '', 'error'); el.prog.append(...noneLeft(begun ? 'The sending was not finished, so there is no link. ' : 'Nothing was sent. '))
             el.free.className = 'sg-warn'; el.free.textContent = 'No free files are left for now.'
         } else if (!err.shown) failed(el.prog, err, ours && noAnswer(err) ? `No connection to the server. ${begun ? 'The sending was not finished, so there is no link.' : 'Nothing was sent.'} Try again.` : undefined)
-    } finally { busy = false; draw() }
+    } finally { view?.end(); busy = false; draw(); if (view?.signal.aborted) el.go.focus() }
 })
+
+// ---------- while a file goes: the box is about that and nothing else (issue 418) ----------
+const megabytes = (n, all) => all < 1048576 ? `${Math.floor(n / 1024)} of ${Math.ceil(all / 1024)} KB` : `${all < 10485760 ? (n / 1048576).toFixed(1) : Math.floor(n / 1048576)} of ${all < 10485760 ? (all / 1048576).toFixed(1) : Math.ceil(all / 1048576)} MB`
+/** Shows the preview, a bar and Cancel, and hides the rest: site.css. step(name): what is done now, with no number. bytes(n, all, lost): how much is on its way. signal: the person pressed Cancel. */
+function watch() {
+    const stop = new AbortController(), bar = $('#send-bar'), cancel = $('#send-cancel'), STEPS = { encrypt: 'Encrypting', key: 'Encrypting', create: 'Sending', upload: 'Sending', complete: 'Almost there' }
+    let said = ''
+    const say = (text, value) => { if (text !== said) status(el.prog, said = text); bar.setAttribute('aria-valuetext', text); if (value === undefined) bar.removeAttribute('value'); else bar.value = value }
+    const pressed = () => { stop.abort(); cancel.disabled = true; say('Stopping') }
+    cancel.disabled = false; cancel.addEventListener('click', pressed); el.form.dataset.sending = 'yes'; $('#stage-title').textContent = 'Sending'; say('Encrypting'); let over = false; askFirst(cancel, () => over); cancel.focus({ preventScroll: true }); el.form.scrollIntoView({ block: 'nearest' })
+    return {
+        signal: stop.signal,
+        step: name => { if (!stop.signal.aborted) say(STEPS[name] ?? 'Sending') },
+        // The numbers change often. A screen reader hears that it is sending, and reads the bar when the person asks for it
+        bytes(n, all, lost) { if (stop.signal.aborted) return; el.prog.setAttribute('aria-live', lost ? 'polite' : 'off'); say(lost ? 'The connection was lost. Carrying on from where it stopped.' : n >= all ? 'Almost there' : `Sending, ${megabytes(n, all)}`, all ? n / all : 0) },
+        made(f) { if (!stop.signal.aborted) say(`Making the picture, ${Math.floor(f * 100)}%`, f) },
+        last() { cancel.disabled = true },
+        end() { over = true; cancel.removeEventListener('click', pressed); delete el.form.dataset.sending; el.prog.removeAttribute('aria-live'); if (stageNow() === 'file') $('#stage-title').textContent = TITLES.file },
+    }
+}
+/** The page after a file was sent. Without its code, on a connection that broke just now, the link from before is there, because the file is sent already. */
+async function handOverFile(file, how, sent, code) {
+    const node = looked?.file === file ? looked.node : null
+    try {
+        over = await code.handOver({ send, cfg, who, whoBox, file, look: node, how, sent, box: el.result, again: againRow() })
+        showIt(over.heading)
+    } catch {
+        whoBack(); const key = sent.locked.keyPart, google = sent.address.startsWith('g.') && await import('./google.js'), link = google ? google.googleLink({ openUrl: openUrl(), fileId: sent.address.slice(2), key }) : send.link.transferLink({ openUrl: openUrl(), transferId: sent.address, key })
+        showResult({ link, how, title: `${file.name} is sent`, note: `The picture could not be made, so this is a link with the key in it. ${sent.note}`, extra: sent.back })
+    }
+}
+/** "Who can open it?" and the look at the file go back into the form. The bare key leaves the memory of the page. */
+function whoBack() {
+    if (!over && whoHome.nextElementSibling === whoBox) return
+    over?.close(); over = null; whoHome.after(whoBox); if (looked?.node) lookPlace.replaceChildren(looked.node); who.clear()
+}
+/** After "Take it back": what happened, and the form under it, with the same file. */
+function backWith(...nodes) { whoBack(); el.result.replaceChildren(...nodes); status(el.prog, ''); el.form.classList.remove('hidden'); draw() }
 
 /** The badges (badge-keep.js), when the work is done. Nothing about the secret, the file or the person goes there. Your own key is not somebody else's. */
 async function noteIt(secret, how) {
@@ -389,7 +451,7 @@ async function makeSecret(how, gone) {
     message.value = `I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
-    const sides = name && demoSecret(send, print, sealed, made)              // for a test agent only
+    const sides = name && (await import('./as-agent.js')).demoSecret(send, print, sealed, made)              // for a test agent only
     if (sides) card.redrawn = sides.draw
     const asText = [h('label', { for: 'locked-text' }, 'The encrypted text'), text, row(copyButton(sealed, 'Copy the encrypted text', 'secondary', { id: 'copy-locked' })), h('p', { class: 'muted' }, `It holds the same as the picture. They paste it at ${page}`)]
     asText[2].firstChild.addEventListener('click', out)
@@ -405,40 +467,46 @@ async function makeSecret(how, gone) {
         sides ? sides.box : '',
         made.wrong ? '' : h('details', { class: 'as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), asText),
         againRow())
+    taken = !!went?.ok; askFirst(heading, () => taken)          // a picture that nobody took is nowhere else
     showIt(heading)
 }
 
-async function sendTransfer(file, how, hand) {
-    const free = freeKey(cfg), api = new send.SendTransfers({ endpoint: cfg.endpoint, accessToken: free ? free.key : cfg.token })
-    const chosen = Number(el.expires.value), days = free ? Math.min(chosen || free.days, free.days) : chosen
+async function sendTransfer(file, how, view) {
+    const free = freeKey(cfg), at = { endpoint: cfg.endpoint, accessToken: free ? free.key : cfg.token }, api = new send.SendTransfers(at), { signal } = view
+    const chosen = Number(el.expires.value), days = free ? Math.min(chosen || free.days, free.days) : chosen, expiresAt = days ? Date.now() + days * 86400e3 : 0
     usedFree = !!free
-    const labels = { encrypt: 'Encrypting the file and its name in this browser', key: 'Encrypting the key', create: 'Asking the server for a transfer id', upload: 'Uploading ciphertext', complete: 'Finishing' }
-    const onProgress = step => { begun ||= step === 'upload'; status(el.prog, labels[step] + '…') }
-    const locked = await lockFile(send, file, how, { onProgress })
-    const r = await api.store({
-        payload: locked.payload, fileSizeBytes: locked.size,
-        maxDownloads: Number($('#downloads').value), expiresAt: days ? Date.now() + days * 86400e3 : 0, revocable: true, onProgress,
-    })
+    const locked = await orStop(signal, lockFile(send, file, how, { onProgress: view.step })), all = locked.payload.length
+    // The steps of api.store(), one by one, so that Cancel can take back what was made. The secret for that is made here, and the server gets only its hash.
+    const deleteSecret = send.crypto.bytesToBase64url(send.crypto.randomBytes(24)), deleteAuthHash = await send.crypto.sha256Hex(deleteSecret); let id = null
+    try {
+        view.step('create'); id = (await api.create({ fileSizeBytes: locked.size, maxDownloads: Number($('#downloads').value), expiresAt, deleteAuthHash })).transfer_id
+        if (!id) throw Object.assign(new Error('The server gave no place for the file. Try again.'), { code: 'EPROTOCOL' })
+        signal.throwIfAborted(); begun = true; view.bytes(0, all)
+        await new send.SendTransfers({ ...at, fetch: wire({ signal, sent: n => view.bytes(Math.min(n, all), all) }) }).upload(id, locked.payload)
+        view.step('complete'); await api.complete(id); signal.throwIfAborted(); view.last()
+    } catch (e) {
+        if (!signal.aborted) throw e
+        const gone = !id || await api.remove(id, deleteSecret).then(() => true, x => x.code === 'ENOTFOUND')
+        throw Object.assign(new Error(gone ? 'Stopped. Nothing was sent.' : `Stopped, but we could not remove the encrypted file from ${new URL(cfg.endpoint).host}. Nobody has a link to it${days ? ', and it ends by itself' : ''}.`), { why: 'stopped' })
+    }
     if (free) { el.free.className = 'sg-note'; el.free.textContent = freeLine }          // there are some again
     tally('file.sent', sizeBand(file.size))
-    status(el.prog, `Sent: ${bytesLabel(locked.payload.length)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
-    const base = openUrl()
-    let link, keyLine = ''
-    if (hand === 'link-only') { link = send.link.transferLink({ openUrl: base, transferId: r.transferId }); keyLine = locked.keyPart }
-    else link = send.link.transferLink({ openUrl: base, transferId: r.transferId, key: locked.keyPart })
-    // The keyring is plain text. For a locked key it holds what the link holds, and never the bare key.
-    cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: file.name + lockedHow(how), value: `${r.transferId}/${locked.keyPart}`, transferId: r.transferId, link, deleteSecret: r.deleteSecret, endpoint: cfg.endpoint, size: file.size })
-    showResult({ link, keyLine, how, sides: how.to && testAgent(how.to.fingerprint) && demoFile(send, how.to.fingerprint, locked), title: `${file.name} is ready to hand over`, note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', extra: h('p', { class: 'muted' }, 'Kept in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') })
+    status(el.prog, `Sent: ${bytesLabel(all)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
+    // The keyring is plain text. For a locked key it holds what was handed over, and never the bare key: hand-over.js changes it when the person chooses another way.
+    const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size })
+    return { address: id, place: 'send', until: untilLine(expiresAt || null).replace(/^Our page opens it/, 'It works'), note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', locked, entry, label,
+        back: h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there. Press "Revoke transfer".') }
 }
 
-async function sendVault(picked) {
+async function sendVault(picked, view) {
+    const { signal } = view, left = () => { if (signal.aborted) throw Object.assign(new Error(choice === 'new' && begun ? `Stopped. The files are not in it, but the new vault "${label}" is in your keys. You can forget it there.` : 'Stopped. Nothing was added to the vault.'), { why: 'stopped' }) }
     await send.vault.ready()
     const sg = send.vault.client({ endpoint: cfg.endpoint, accessToken: cfg.token })
     let vault, vaultKey, readKey, label
     const choice = el.vaultPick.value
     if (choice === 'new') {
         label = $('#vault-name').value.trim() || `Vault ${new Date().toISOString().slice(0, 10)}`
-        status(el.prog, 'Creating the vault: deriving keys (about a second) and writing the first commit…')
+        view.step('encrypt')
         ;({ vault, vaultKey, readKey } = await send.vault.createVault(sg, { name: label }))
         begun = true
         cfg.ring.add({ kind: send.KEYRING_KINDS.VAULT_KEY, label, value: vaultKey, vaultId: vault.vaultId, endpoint: cfg.endpoint })
@@ -446,39 +514,37 @@ async function sendVault(picked) {
     } else {
         const entry = cfg.ring.get(choice)
         label = entry.label
-        status(el.prog, 'Opening the vault…')
+        view.step('encrypt')
         vault = await send.vault.openVault(sg, entry.value)
         vaultKey = entry.value
         readKey = await send.vault.readKeyOf(vault)
         begun = true
     }
-    status(el.prog, `Encrypting ${picked.length} file(s) and committing…`)
-    const w = await writeAll(send, vault, picked)
-    status(el.prog, 'Publishing with compare-and-swap…')
+    left(); view.bytes(0, picked.reduce((n, { file }) => n + file.size, 0))
+    const w = await writeAll(send, vault, picked, { signal, done: view.bytes })
+    left(); view.step('complete'); view.last()          // from here on it is one step that nobody can stop halfway
     const p = await send.vault.publish(vault)
     tally('file.sent', sizeBand(picked.reduce((n, { file }) => n + file.size, 0)))
     status(el.prog, `Committed ${w.added} new and ${w.updated} updated file(s) to "${label}"${p.merged ? ', merged with what another device had published' : ''}.`, 'ok')
     const link = send.link.vaultLink({ openUrl: openUrl(), credential: readKey })
-    showResult({ link, keyLine: '', title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',
+    showResult({ link, title: `"${label}" has the file(s)`, note: 'This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.',
                  extra: [h('p', {}, 'Clone it with sgit: ', h('code', { class: 'mono' }, `sgit clone ${readKey}`)), h('p', { class: 'muted' }, 'Open it in ', h('a', { href: '/vaults/' }, 'Vaults'), ' to add, update or share again.')] })
 }
 
-/** A file or a vault, with its link. how: who can open it. Without it, for a vault for example, `note` has to say that. */
-function showResult({ link, keyLine, title, note, extra, how, sides }) {
+/** A vault with its link, and a file when hand-over.js did not arrive. how: who can open it. Without it, for a vault for example, `note` has to say that. */
+function showResult({ link, title, note, extra, how }) {
     const muted = (...text) => h('span', { class: 'muted' }, ...text), strong = text => h('strong', {}, text), opened = more => h('a', { href: link, target: '_blank', rel: 'noopener', ...more }, more ? 'Open in a new tab' : link)
     const heading = h('h2', { tabindex: '-1' }, title)
     // Share and Copy first; the link small and cut in the middle; the QR code; Take it back behind one line (issue 385)
     const share = navigator.share && matchMedia('(pointer: coarse)').matches && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' })
     const short = link.length > 56 ? link.slice(0, 34) + '…' + link.slice(-16) : link
-    el.result.replaceChildren(heading, how && !keyLine ? whoLine(how) : '', h('div', { class: 'two' },
+    el.result.replaceChildren(heading, how ? whoLine(how) : '', h('div', { class: 'two' },
         h('div', { id: 'result-main' },
             row(share || '', copyButton(link, 'Copy link', share ? 'secondary' : '')),
             h('p', { class: 'link' }, h('a', { href: link, target: '_blank', rel: 'noopener', class: 'link-short', title: link }, short)),
-            h('p', {}, muted(note)),
-            keyLine && [h('p', {}, strong('Key, to send by a second channel'), ' ', muted('(the link alone opens nothing)')), h('p', { class: 'mono', id: 'key-apart' }, keyLine), h('p', {}, copyButton(keyLine, 'Copy key'))]),
+            h('p', {}, muted(note))),
         h('div', {}, h('p', {}, strong('Scan to open')), qrOf(send, link), h('p', { class: 'muted' }, 'The QR code is the link, drawn here; nothing was sent to make it.'))),
         extra ? h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), extra) : '',
-        sides || '',
         againRow())
     showIt(heading)
 }
@@ -507,9 +573,9 @@ async function arrive() {
 }
 addEventListener('hashchange', arrive)
 /** The access key can come while this page is open: in another tab, or in Settings and back again. */
-const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; if (cfg.token && !viaChosen && google.radio.checked) transfer.checked = true; draw() } }      // a key that comes now: through Send, unless Google was chosen by the person (issue 385)
+const keyAgain = () => { const now = settings(send); if (now.endpoint === cfg.endpoint && now.token !== cfg.token) { cfg.token = now.token; if (cfg.token && !viaChosen && (google.radio.checked || pictureWay.checked)) transfer.checked = true; draw() } }      // a key that comes now: through Send, unless Google was chosen by the person (issue 385)
 addEventListener('storage', keyAgain); addEventListener('pageshow', keyAgain)
-addEventListener('pagehide', () => { el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren() })       // the picture and the text go too
+addEventListener('pagehide', e => { el.secret.value = ''; if ($('#locked-text')) el.result.replaceChildren(); if (!e.persisted) { looked?.close?.(); over?.close() } })       // the picture and the text go too
 const fill = () => { if (job.text) el.secret.value = job.text; count() }
 if (job.what) $(`input[name=what][value=${job.what}]`).checked = true
 fill()

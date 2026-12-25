@@ -2,7 +2,7 @@
 
 > Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 
-*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/ai-agents/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -66,7 +66,7 @@ There is a page written for agents, and an example in Python. Sending needs an a
 [See it: An agent sends and opens files](/use/agents/)
 
 - **Send a file, encrypted first**
-Under 4 MB with a link, or a code to scan. On our site, sending needs an access key, which we make by hand.
+Under 4 MB with a link, or a code to scan. Through our server, sending needs an access key, which we make by hand.
 [See it: Send a file, encrypted first](/send/)
 
 - **Files with an end**

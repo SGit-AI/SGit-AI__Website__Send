@@ -93,6 +93,13 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
         }
     })
+    test('"Save the picture" beside it saves the picture of a secret at once, and what was saved opens', async () => {
+        for (const width of [1280, 390]) {
+            const v = await visitor({ viewport: { width, height: 844 }, acceptDownloads: true }), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); const words = await page.innerText('#words-line b')
+            const [file] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#live-save')]); assert.equal(file.suggestedFilename(), 'send-secret.png'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#picture-says'), /^Picture saved\./)
+            const o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', await file.path().then(async f => ({ name: 'x.png', mimeType: 'image/png', buffer: await readFile(f) }))); await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'made-up'); await v.context.close(); await o.context.close()
+        }
+    })
     test('"Sign in" stands beside "Start here" from the start, on a phone too; a note that nobody took goes at the next load when it is stale (#385)', async () => {
         const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('#sign-in > summary')); assert.equal(await page.innerText('#stage-title'), 'Start here')
         const key = 'send.sgit.ai.pass-on', put = n => page.evaluate(([k, n]) => sessionStorage.setItem(k, n), [key, n]), left = () => page.evaluate(k => sessionStorage.getItem(k), key)
@@ -160,7 +167,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             await page.setViewportSize({ width, height: 844 }); await page.goto(origin + '/use/pricing/'); await page.evaluate(css => { document.body.style.cssText = css }, letters)
             const get = await page.locator('main a[href^="mailto:"]').boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
         }
-        const text = await page.innerText('main'); assert.match(text, FREE ? /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending one small file is free,[\s\S]*For more you need an access key:[^\n]*\s+How to get an access key/ : /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
+        const text = await page.innerText('main'); assert.match(text, FREE ? /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending one small file is free,[\s\S]*For more you need an access key:[^\n]*\s+How to get an access key/ : /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file through your own Google Drive is free,[\s\S]*Sending a file through our server needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
         const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Plans'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
     })
     test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
@@ -182,7 +189,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
             if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
             else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(to === 'send/index.html' && /^to\.[\w-]{736}$/.test(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
-            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, '')) && !/^send<span>/.test(words)) bad.push(`${f}: "${words}" goes to the home page`)
+            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, ''))) bad.push(`${f}: "${words}" goes to the home page`)
         }
         assert.deepEqual(bad, [])
     })
@@ -253,6 +260,20 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
             await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
         }
     })
+    for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) test(`the logo stands in the top: one link with the name, the address in sight below it, and beside the version, ${width} px, ${colorScheme} (issue 348)`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: 800 } })
+        for (const p of ['/', '/learn/', '/secret/share/']) {
+            await page.goto(origin + p); const top = page.locator('nav.site .row'); assert.equal(await top.getByRole('link', { name: 'SGit Send, home', exact: true }).count(), 1); assert.equal(await top.locator('a[href="/"]').count(), 1); assert.equal(await top.locator('.sg-logo__site').innerText(), 'send.sgit.ai')
+            const [logo, site, ver, head] = await page.evaluate(() => ['.sg-logo svg', '.sg-logo__site', '.ver', '.sg-header'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height } }))
+            assert.ok(logo.right <= ver.left && site.right <= ver.left && logo.bottom <= site.top && site.bottom < head.bottom && site.height >= 12 && head.height <= 65, JSON.stringify([p, logo, site, ver, head]))
+        }
+        await page.locator('.sg-logo__site').click({ force: true }); await page.waitForURL(origin + '/')           // the link lies over the address too
+    })
+    test('one logo: the bird and the letters are the same in the top of the pages, on the cards and in the icon (issue 348)', async () => {
+        const read = f => readFile(path.join(ROOT, 'website', f), 'utf8'), of = t => [...t.matchAll(/["'](M\d[^"']+)["']/g)].map(m => m[1]), all = of(await read('logo.svg')), engine = await read('assets/secret/drawn/engine.mjs')
+        assert.equal(all.length, 10); for (const d of all) assert.ok(engine.includes(`'${d}'`), d); assert.deepEqual(of(await read('assets/icon.svg')), all.slice(0, 2))
+        for (const { src } of JSON.parse(await read('assets/app.webmanifest')).icons) assert.ok((await read(src.slice(1))).length, src)
+    })
     test('the menu and the foot lead straight to sharing a secret', async () => {
         const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
     })
@@ -316,7 +337,7 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
     })
     test('on a computer with double text the menu button takes over from the row, and the keyboard reaches and opens Admin and Theme', async () => {
         for (const [p, theme] of [['/', true], ['/open/', true], ['/secret/', false]]) {
-            const { page } = await visitor({ viewport: { width: 1280, height: 800 } }), press = k => page.keyboard.press(k); await page.goto(origin + p); assert.ok(await page.isHidden('.nav-toggle')); await twice(page); await page.waitForSelector('.nav-toggle'); assert.ok(await page.isHidden('.nav-items'))
+            const { page } = await visitor({ viewport: { width: 1280, height: 800 } }), press = k => page.keyboard.press(k); await page.goto(origin + p); assert.ok(await page.isHidden('.nav-toggle')); await twice(page); await page.waitForSelector('.nav-toggle'); await page.waitForFunction(() => document.querySelector('nav.site .ni-has > .nl').getAttribute('aria-expanded') === 'false', null, { timeout: 5000 }); assert.ok(await page.isHidden('.nav-items'))          // nav.js hears of the new size a frame later, and closes the menu then
             await page.focus('.nav-toggle'); await press('Enter'); const seen = [], here = () => page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { what: a.textContent.trim().replace(/\W+$/, ''), inMenu: !!a.closest('.nav-items'), seen: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (a === t || a.contains(t)) } })
             for (let i = 0, f; i < 12; i++) { await press('Tab'); f = await here(); if (!f.inMenu) break; assert.ok(f.seen, `${p} ${JSON.stringify(f)}`); seen.push(f.what); if (f.what === 'Theme') { await press('Enter'); await press('Tab'); f = await here(); assert.ok(f.seen && /^Night/.test(f.what), JSON.stringify(f)); await press('Tab'); await press('Enter'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); break } }
             assert.ok(seen.includes('Admin'), String(seen)); assert.equal(seen.includes('Theme'), theme, p)

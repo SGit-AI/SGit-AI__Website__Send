@@ -1,7 +1,7 @@
-/* carry.mjs: what else a picture can hold. Beside a sealed secret that is a public key, an access key that is locked (access-card.mjs), and the private key of a
- * test agent, which is published on purpose. The strip then starts with the mark of the text form, "to." or "private.",
+/* carry.mjs: what else a picture can hold. Beside a sealed secret that is a public key, an access key that is locked (access-card.mjs), the key of a file that was sent
+ * (file-card.mjs), and the private key of a test agent, which is published on purpose. The strip then starts with the mark of the text form, "to." or "private.",
  * and after it stand the bytes of that text. The first byte of a sealed secret is its version and type, 17, 18 or 19 today,
- * and never a letter. So a reader knows which of the three it has before it does anything with it. */
+ * and never a letter. So a reader knows which of them it has before it does anything with it. */
 /** The most bytes of text in a secret from /send/. The cells of the strip are still 6 pixels wide then, so a chat may make the picture smaller
  *  and save it again as JPEG: tests/test_agents.mjs does that. */
 export const ROOM = 1500
@@ -18,6 +18,10 @@ export function untilLine(endsAt, now = Date.now()) {
 
 /** In front of a sealed access key. */
 export const ACCESS = 'access.'
+/** In front of the sealed key of a file (issue 418). */
+export const FILE = 'file.'
+/** The bytes for a picture: the mark, and then the sealed bytes. */
+export const withMark = (mark, sealed) => { const out = new Uint8Array(mark.length + sealed.length); out.set([...mark].map(c => c.charCodeAt(0))); out.set(sealed, mark.length); return out }
 const MARKS = { 'public-key': 'to.', 'private-key': 'private.' }
 const base64url = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 
@@ -28,10 +32,11 @@ export function toBytes(text) {
     return Uint8Array.from(mark + atob(text.slice(mark.length).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 }
 
-/** { kind: 'public-key' | 'private-key', text }, { kind: 'access-key', sealed: the bytes to open } or { kind: 'secret' }. Nothing here is checked: the Send API does that. */
+/** { kind: 'public-key' | 'private-key', text }, { kind: 'access-key' | 'file', sealed: the bytes to open } or { kind: 'secret' }. Nothing here is checked: the Send API does that. */
 export function whatIs(bytes) {
     const starts = mark => [...mark].every((c, i) => bytes[i] === c.charCodeAt(0))
     if (starts(ACCESS)) return { kind: 'access-key', sealed: bytes.slice(ACCESS.length) }
+    if (starts(FILE)) return { kind: 'file', sealed: bytes.slice(FILE.length) }
     for (const [kind, mark] of Object.entries(MARKS)) if (starts(mark)) return { kind, text: mark + base64url(bytes.subarray(mark.length)) }
     return { kind: 'secret' }
 }

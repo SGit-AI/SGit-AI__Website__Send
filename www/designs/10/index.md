@@ -2,11 +2,11 @@
 
 > A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.
 
-*Source: <https://send.sgit.ai/designs/10/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/designs/10/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-**Send**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
+**send.sgit.ai**[How it works](/learn/)[Prices](/use/pricing/)[Open](/open/)
 
 # Send a file, encrypted before it leaves you
 

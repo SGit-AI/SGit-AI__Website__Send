@@ -2,7 +2,7 @@
 
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
-knows a passphrase, or one person with their key; hand over a file as a link, or a QR code of it, and a secret as a picture; or
+knows a passphrase, or one person with their key; hand over a file or a secret as a picture; or
 keep the files in a vault you can open again, update, share read-only and clone with sgit; and keep every key in a
 keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and keeps its formats. Current version v0.1.44.
 
@@ -25,6 +25,9 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **Test agents** are three made-up agents on `/test-agents/`. **Their private keys are published on purpose**, in one file, [`website/data/agents.json`](website/data/agents.json).
   The gate accepts these three by fingerprint and refuses every other private key. `tools/agents.mjs` made them and draws their pictures; the prompt
   is in `website/data/prompts/test-agent.md`, and the two programs are in `website/static/test-agents/`.
+- **A file is handed over as a picture** (issue 418), and how is chosen after the sending: `app/hand-over.js`. `secret/file-card.mjs` has the words on the picture and what is encrypted in it: the address and the key, or for two chats the key alone and four letters
+  that belong to the address, which then stands in the link. No page makes an address with a key in it, unless somebody opens "One link with everything in it". `app/file-key.js` is the other side, on `/open/`: `/secret/` can fetch nothing and passes such a picture on.
+  `app/send-look.js` shows what is sent before it goes, `watch` in `send.js` is the bar and Cancel, and `app/wire.js` a request that says how far it is and can be stopped. Cancel deletes what was made. `tests/test_file.mjs` holds all of it.
 - **The free access key** (issue 279) is one key that the site itself holds, so that somebody without one can send one small file on `/send/`. It stands in
   [`website/data/free.json`](website/data/free.json) with its limits, and nowhere else: the gate looks. `null` is off. How many uses it has is set on the server. `freeKey` in `api.js` says who
   gets it, and only `send.js` sends with it. Where a page has to say something else while there is a free key, its source has `{{free:with a key||without one}}`: see `tools/free.py`.
@@ -40,6 +43,8 @@ keyring on the device. It grew from [send.sgraph.ai](https://send.sgraph.ai) and
 - **An access key as a picture** (issue 343). `/keys/access-card/` is `app/access-card.js`, and `app/access-take.js` asks about it on `/send/`, `/open/` and `/settings/`. `/secret/` can talk to nobody, so it passes the locked bytes to `/settings/` with
   `secret/pass-on.mjs`. `secret/access-card.mjs` has the words on it and what is locked in it, and `drawn/access.mjs` the drawing, for this and nothing else. It is never made without a lock, and never taken for another server than the one of this browser.
 - **The pictures of the home page** are real ones: `node tools/home-pictures.mjs` draws them into `website/assets/home/`, and then `node tools/preview.mjs` the picture for a chat.
+- **The logo** (issue 348) is `website/logo.svg`, named in `brand` in `website/site.json`. The build puts it in the top of every page, with the address below it, and `<!-- logo -->` puts it in a design. `drawLogo` in `secret/drawn/engine.mjs` draws the same on the
+  cards, and `website/assets/icon.svg` has the bird alone. Another name takes the place of the whole logo: no `logo` in `brand`, or `words.brand` on a card.
 - **The badges** (issue 316) are in three modules: `badges.js` has their names, words and drawings, `badge-keep.js` keeps them in one entry of the browser's storage, and `badge-shelf.js`
   shows the shelf on `/keys/` and the quiet line. A page calls `earn()` after the work is done. A page that says it keeps nothing never calls it. "This device" on the same page (`device.js`, issue 71) takes everything out of the browser, whatever its name, so a new entry needs nothing there but words.
 - **For a demo** (issue 331), `app/as-agent.js` opens what is locked for one of the three test agents, and shows both sides. No other private key can come in there.
@@ -87,10 +92,12 @@ node --test tests/test_problems.mjs    # /learn/problems/: each problem made for
 node --test tests/test_tools.mjs       # the tools: the spread of the random numbers, the internet off, keys against openssl, ssh-keygen and sgit; PART=make, keys or look runs one part; the same AXE
 node --test tests/test_bounty.mjs      # the bug bounty page, who found what, and security.txt, also as it will be a month before its end; the same AXE
 node --test tests/test_google.mjs      # a file through the sender's Google Drive, against a pretend Google; the same AXE
+node --test tests/test_file.mjs        # a file, seen before, while and after it is sent, Cancel, and handed over as a picture or as a link and a picture; PART=look, going, ways, open, strangers or looks, and AXE
 node --test tests/test_policy.mjs      # what the policy of the app pages refuses, on the pages exactly as they are published
 node tools/agents.mjs                  # draw the pictures of the test agents again, after a change of assets/secret/papers.mjs
 node tools/home-pictures.mjs           # draw the pictures of the home page again, after a change of a drawing; then the preview
 node tools/preview.mjs                 # draw the preview picture again, after a change of the drawing on the home page
+node tools/icons.mjs                   # draw the app icons again, after a change of assets/icon.svg
 node tools/serve.mjs                   # serve the built site on this machine; in Settings choose "a server on this machine". The live policy allows none, so this adds it
 ```
 

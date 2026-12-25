@@ -2,7 +2,7 @@
 
 > What happens to a file between the drop zone and the recipient, step by step, with what each party holds at every step.
 
-*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.45 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,15 +32,16 @@ The server could not read the file at any step, and never learned its name. [Sec
 
 ## Who can open it {#who}
 
-On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret. A file has a link, and a secret is a picture.
+On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret. You hand over a picture. A secret is in it, encrypted. For a file it holds the address of the encrypted file, and its key. After a file is sent you can still change this, and nothing is sent again.
 
-| Who | What is in the link or the picture | What they need |
+**Or in two parts:** a link in one chat, with only the address of the file, and a picture with the key in another. Each of them alone opens nothing.
+| Who | How the key is in the picture | What they need |
 |---|---|---|
-| Whoever has it | the key itself | the link or the picture |
-| Whoever has it and knows the passphrase | the key, encrypted with the passphrase | the link or the picture, and the words, which you tell them another way |
-| One person, with their key | the key, encrypted to their public key | the link or the picture, and the browser that has their private key |
+| Whoever has it | the key itself | the picture |
+| Whoever has it and knows the passphrase | the key, encrypted with the passphrase | the picture, and the words, which you tell them another way |
+| One person, with their key | the key, encrypted to their public key | the picture, and the browser that has their private key |
 
-- **A passphrase** protects the link or the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
+- **A passphrase** protects the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
 - **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
 - **It does not say who sent it.** Everybody who has somebody's public half can encrypt something for them.

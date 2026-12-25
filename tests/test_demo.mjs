@@ -6,6 +6,7 @@ import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, lockedText, picture, give, agents, send, asFile } from './browser.mjs'
+import { oldLink } from './old-link.mjs'
 
 const TEXT = 'Bread at noon. Made up.', crumb = agents.find(a => a.id === 'crumb'), KEYS = /test-private-keys\.js/, skip = part => !!process.env.PART && process.env.PART !== part
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' }
@@ -51,7 +52,7 @@ describe('/open/', { concurrency: 2, skip: skip('open') }, () => {
         }
     })
     test('a file for Crumb opens too, and both sides are there', async () => {
-        const a = await visitor({ token: true }); await sendFile(a.page, { name: 'menu.txt', mimeType: 'text/plain', buffer: Buffer.from(TEXT) }); const link = new URL(await a.page.$eval('#result .link a', x => x.href)), v = await visitor(PHONE), { page } = v; await go(page, link.pathname + link.hash); await page.waitForSelector('#open-as', { timeout: WAIT })
+        const a = await visitor({ token: true }); await sendFile(a.page, { name: 'menu.txt', mimeType: 'text/plain', buffer: Buffer.from(TEXT) }); const link = new URL(await oldLink(a.page)), v = await visitor(PHONE), { page } = v; await go(page, link.pathname + link.hash); await page.waitForSelector('#open-as', { timeout: WAIT })
         await page.click('#open-as'); await says(page, '#agent-text, #file-text', /Bread/); const got = await saved(page, () => page.click('#save-agent-file')); assert.equal(got.name, 'menu.txt'); assert.equal(String(got.body), TEXT); await says(page, '#agent-side', /menu\.txt[\s\S]*Bread/); await says(page, '#others-side', /an encrypted file of/); await oneGlance(page); await look(page, 'demo-open-file'); assert.deepEqual(v.faults, [])
     })
 })

@@ -62,6 +62,7 @@ export function read(x) {
 }
 function mark(b) {                                                       // what a picture holds: a key starts with its mark, a message does not
     for (const m of ['to', 'private']) if (b.toString('latin1', 0, m.length + 1) === m + '.') return [m, b.subarray(m.length + 1)]
+    if (b.toString('latin1', 0, 5) === 'file.') fail('This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.')
     return ['s', b]
 }
 function sort(m, b) {

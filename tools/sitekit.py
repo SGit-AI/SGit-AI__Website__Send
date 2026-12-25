@@ -278,7 +278,7 @@ class Site:
             if page['meta'].get('prompt'): return self.prompt_page(page), []
             if page['meta'].get('people'): self.people_module(page)
             if '<!-- designs -->' in page['body']: self.designs_page(page)
-            return bounty.put(page['body']).replace('<!-- admin -->', self.admin_html()), []
+            return bounty.put(page['body']).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -485,8 +485,9 @@ class Site:
                           in Settings. That can be any https address, so this policy has to allow all of them, and
                           assets/policy.js adds a second one that names the server of this browser and the release it runs.
         `fonts: yes`      letters from this site, for a design that has its own.
-        `pictures: blob`  only /open/: it shows a picture, a movie or a sound that somebody sent, from an address that is made in this browser
-                          (issues 393 and 399). assets/app/file-look.js decides what it is, by its first bytes. A blob: address can hold nothing else there:
+        `pictures: blob`  /open/, the home page and /send/: a picture, a movie or a sound, from an address that is made in this browser. On /open/ it is what somebody sent
+                          (issues 393 and 399). On the other two it is the person's own file, to look at before it goes, and the picture that they hand over (issue 418).
+                          assets/app/file-look.js decides what it is, by its first bytes. A blob: address can hold nothing else there:
                           scripts, frames and styles have rules of their own, and those do not take it.
         `pictures: own`   the pages where a secret becomes a picture (issue 406): the card stands in an img, from an address that this browser made from bytes
                           that our own code drew, so that it can be copied, saved and dragged like any picture. No data: address, no movie, no sound, no other site.
@@ -596,7 +597,7 @@ class Site:
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
-<a class="brand" href="/">{html.escape(c['brand'][0])}<span>{html.escape(c['brand'][1])}</span></a>
+{self.logo('/')}
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
@@ -611,6 +612,14 @@ class Site:
 <p>{c['footer']}</p>
 <p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''
+
+    def logo(self, home=''):
+        """The logo and, small below it, the address of the site, so that people still read where they are. "brand" in site.json has the name and the file of the logo,
+        which is in the page itself: no request, and it is there with the first paint. Without a "logo" the name stands in letters, so another name never has our bird.
+        home: with one link to that page, which covers the address too, for the top of a page. Without it: for <!-- logo --> in a design of the home page."""
+        name, file, site = html.escape(self.cfg['brand']['name']), self.cfg['brand'].get('logo'), f'<span class="sg-logo__site">{html.escape(self.cfg["cname"])}</span>'
+        sign = (self.root / file).read_text(encoding='utf-8').strip().replace('<svg ', '<svg aria-hidden="true" ' if home else f'<svg role="img" aria-label="{name}" ', 1) if file else f'<b class="sg-logo__name">{name}</b>'
+        return f'<div class="sg-logo"><a class="brand" href="{home}" aria-label="{name}, home">{sign}</a>{site}</div>' if home else f'<span class="sg-logo">{sign}{site}</span>'
 
     def designs_bar(self, here):
         """The slim bar that leads from one design of the home page to the next."""

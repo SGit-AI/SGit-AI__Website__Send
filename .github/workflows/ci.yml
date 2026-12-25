@@ -113,6 +113,8 @@ jobs:
           - { file: designs, part: designs }
           - { file: lock, part: lock }
           - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
+          - { file: file_picture, part: all }      # a file inside a lossless picture, made and read (Issues__Send #280)
+          - { file: file_picture_page, part: all }      # a file in a picture, in the box that sends and on /open/ (Issues__Send #280)
           - { file: open, part: open }
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
           - { file: viewers, part: back }
@@ -121,6 +123,12 @@ jobs:
           - { file: viewers, part: gallery }
           - { file: viewers, part: writer }
           - { file: viewers, part: looks }
+          - { file: file, part: look }      # a file is seen, sent, stopped, and handed over as a picture (Issues__Send #418)
+          - { file: file, part: going }
+          - { file: file, part: ways }
+          - { file: file, part: open }
+          - { file: file, part: strangers }
+          - { file: file, part: looks }
           - { file: speed, part: speed }      # a page works soon after it is painted
           - { file: free, part: free }
           - { file: contacts, part: contacts }

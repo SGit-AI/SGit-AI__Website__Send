@@ -11,12 +11,15 @@
     </div>
   </fieldset>
 
+  <!-- what was chosen, to look at: before, and while it goes (issue 418): ../assets/app/send-look.js -->
+  <div id="file-look" class="file-look"></div>
+  <div id="sending" class="sending"><progress id="send-bar" max="1" aria-label="Sending the file"></progress></div>
   <div id="a-file">
 {{free:    <div id="free-note" class="sg-note" role="status">Free, with no access key: one file, under {size}, for {life}.</div>
 ||}}    <label id="drop" class="drop" for="file" tabindex="0">
       <input id="file" type="file" multiple>
       <span class="big">Drop or paste anything here</span>
-      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button">Paste</button> <button type="button" class="link waits" id="choose-folder">or a folder</button></span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button" aria-disabled="true">Paste</button> <button type="button" class="link waits" id="choose-folder" aria-disabled="true">or a folder</button></span>
       <span class="hint" id="drop-hint">A file, several files or a folder.</span>
     </label>
     <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
@@ -26,12 +29,14 @@
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
     <div id="several" class="several hidden"></div>
     <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
-      <label><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, no access key</small></span></label>
-      <label><input type="radio" name="via" value="transfer"><span><b>A link through Send</b> <small>with an access key</small></span></label>
+      <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, no server, up to 20 MB</small></span></label>
+      <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
+      <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <p id="have-key" class="have-key-line"><a href="/settings/" target="_blank" rel="noopener">I have an access key</a></p>
     </fieldset>
     <div id="google-options" class="card hidden">
         <div id="google-me" class="g-me hidden"><canvas id="google-photo" width="96" height="96" aria-hidden="true"></canvas><span><b id="google-name"></b> <small id="google-mail"></small></span></div>
-        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button></p>
         <p id="google-says" class="progress" role="status"></p>
       </div>
     <div id="token-notice" class="sg-warn hidden">
@@ -58,8 +63,8 @@
   <fieldset id="who-box">
     <legend>Who can open it?</legend>
     <div class="tiles">
-      <label><input type="radio" name="who" value="open" checked><span><span data-secret="Whoever has the picture">Whoever has the link</span> <small data-secret="the simplest way. Phones often keep pictures from a chat in the gallery and its backup">the simplest way</small></span></label>
-      <label><input type="radio" name="who" value="passphrase"><span><span data-secret="Whoever has the picture and a passphrase">Whoever has the link and a passphrase</span> <small>you tell them the words another way</small></span></label>
+      <label><input type="radio" name="who" value="open" checked><span><span>Whoever has the picture</span> <small>the simplest way. Phones often keep pictures from a chat in the gallery and its backup</small></span></label>
+      <label><input type="radio" name="who" value="passphrase"><span><span>Whoever has the picture and a passphrase</span> <small>you tell them the words another way</small></span></label>
       <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
@@ -72,7 +77,7 @@
     </div>
     <div id="where-box" class="sg-form">
       <div id="transfer-options" class="two">
-        <div><label for="expires">The link works</label>
+        <div><label for="expires">It works</label>
           <select id="expires"><option value="1">for 1 day</option><option value="7" selected>for 7 days</option><option value="30">for 30 days</option><option value="0">with no end date</option></select></div>
         <div><label for="downloads">It can be downloaded</label>
           <select id="downloads"><option value="0" selected>as often as they like</option><option value="1">once</option><option value="5">five times</option></select></div>
@@ -80,7 +85,8 @@
       <fieldset>
         <legend>Where the encrypted file is kept</legend>
         <div class="choice">
-          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until the link ends</label>
+          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until it ends</label>
+          <input type="radio" name="where" value="picture" hidden>
           <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
           <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
         </div>
@@ -90,23 +96,17 @@
         <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
         <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
       </div>
-      <fieldset id="hand-over">
-        <legend>How you hand it over</legend>
-        <div class="choice">
-          <label><input type="radio" name="how" value="link" checked> A link, and a QR code of it</label>
-          <label><input type="radio" name="how" value="link-only"> A link, and its key apart from it</label>
-        </div>
-      </fieldset>
       <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
     </div>
   </details>
 
   <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
   <p id="progress" class="progress" role="status"></p>
+  <p class="row-actions" id="cancel-row"><button type="button" class="btn secondary" id="send-cancel">Cancel</button></p>
   <div id="google-what" class="hidden"><details class="g-what"><summary>What Send can see</summary>
         <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>
         <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.</p>
-        <p>For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
+        <p>For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
   <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser, before it leaves your device.</p>
 </form>
 

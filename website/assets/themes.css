@@ -15,6 +15,8 @@ html[data-theme="night"] {
     --sg-text:                    #E0E0E0;
     --sg-text-heading:            #FFFFFF;
     --sg-text-muted:              #8892A0;
+    --sg-logo:                    #F8FCFF;
+    --sg-logo-two:                #56E6CA;
     --sg-accent:                  #4ECDC4;
     --sg-accent-hover:            #3DB8B0;
     --sg-accent-subtle:           rgba(78, 205, 196, 0.12);
@@ -46,6 +48,8 @@ html[data-theme="day"] {
     --sg-text:                    #23283A;
     --sg-text-heading:            #0F1424;
     --sg-text-muted:              #5C6577;
+    --sg-logo:                    #102B47;
+    --sg-logo-two:                #007D73;
     --sg-accent:                  #0B7570;
     --sg-accent-hover:            #095E5A;
     --sg-accent-subtle:           rgba(15, 142, 134, 0.10);

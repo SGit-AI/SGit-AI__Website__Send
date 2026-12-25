@@ -122,6 +122,7 @@
 <link rel="modulepreload" href="/assets/app/api.js">
 <link rel="modulepreload" href="/assets/app/ui.js">
 <link rel="modulepreload" href="/assets/app/size.js">
+<link rel="modulepreload" href="/assets/app/wire.js">
 <link rel="modulepreload" href="/assets/app/picture.js">
 <link rel="modulepreload" href="/assets/for.js">
 <link rel="modulepreload" href="/assets/secret/pass-on.mjs">
@@ -131,7 +132,6 @@
 <link rel="modulepreload" href="/assets/app/paper.js">
 <link rel="modulepreload" href="/assets/secret/carry.mjs">
 <link rel="modulepreload" href="/assets/app/send-google.js">
-<link rel="modulepreload" href="/assets/app/as-agent.js">
 <link rel="modulepreload" href="/assets/app/keystore.js">
 <link rel="modulepreload" href="/assets/app/badge-keep.js">
 <link rel="modulepreload" href="/assets/app/badge-shelf.js">
@@ -162,8 +162,8 @@
 <header class="sg-header">
 <nav class="site" aria-label="Site">
 <div class="row">
-<a class="brand" href="/">send<span>.sgit.ai</span></a>
-<a class="sg-badge ver" href="/versions/" data-version="v0.1.45" title="released 2026-12-24">v0.1.45 <b>beta</b></a>
+<div class="sg-logo"><a class="brand" href="/" aria-label="SGit Send, home"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__site">send.sgit.ai</span></div>
+<a class="sg-badge ver" href="/versions/" data-version="v0.1.48" title="released 2026-12-24">v0.1.48 <b>beta</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items"><div class="ni ni-has"><a class="nl here" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/use-cases/">Use cases, one page for each job</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples: a page, curl, Python</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/policy/">How our agents are governed</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
 </div>
@@ -189,11 +189,14 @@
     </div>
   </fieldset>
 
+  <!-- what was chosen, to look at: before, and while it goes (issue 418): ../assets/app/send-look.js -->
+  <div id="file-look" class="file-look"></div>
+  <div id="sending" class="sending"><progress id="send-bar" max="1" aria-label="Sending the file"></progress></div>
   <div id="a-file">
     <label id="drop" class="drop" for="file" tabindex="0">
       <input id="file" type="file" multiple>
       <span class="big">Drop or paste anything here</span>
-      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button">Paste</button> <button type="button" class="link waits" id="choose-folder">or a folder</button></span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button" aria-disabled="true">Paste</button> <button type="button" class="link waits" id="choose-folder" aria-disabled="true">or a folder</button></span>
       <span class="hint" id="drop-hint">A file, several files or a folder.</span>
     </label>
     <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
@@ -203,12 +206,14 @@
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
     <div id="several" class="several hidden"></div>
     <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
-      <label><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, no access key</small></span></label>
-      <label><input type="radio" name="via" value="transfer"><span><b>A link through Send</b> <small>with an access key</small></span></label>
+      <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, no server, up to 20 MB</small></span></label>
+      <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
+      <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <p id="have-key" class="have-key-line"><a href="/settings/" target="_blank" rel="noopener">I have an access key</a></p>
     </fieldset>
     <div id="google-options" class="card hidden">
         <div id="google-me" class="g-me hidden"><canvas id="google-photo" width="96" height="96" aria-hidden="true"></canvas><span><b id="google-name"></b> <small id="google-mail"></small></span></div>
-        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button> <button id="google-stop" class="btn secondary hidden" type="button">Stop</button></p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button></p>
         <p id="google-says" class="progress" role="status"></p>
       </div>
     <div id="token-notice" class="sg-warn hidden">
@@ -235,8 +240,8 @@
   <fieldset id="who-box">
     <legend>Who can open it?</legend>
     <div class="tiles">
-      <label><input type="radio" name="who" value="open" checked><span><span data-secret="Whoever has the picture">Whoever has the link</span> <small data-secret="the simplest way. Phones often keep pictures from a chat in the gallery and its backup">the simplest way</small></span></label>
-      <label><input type="radio" name="who" value="passphrase"><span><span data-secret="Whoever has the picture and a passphrase">Whoever has the link and a passphrase</span> <small>you tell them the words another way</small></span></label>
+      <label><input type="radio" name="who" value="open" checked><span><span>Whoever has the picture</span> <small>the simplest way. Phones often keep pictures from a chat in the gallery and its backup</small></span></label>
+      <label><input type="radio" name="who" value="passphrase"><span><span>Whoever has the picture and a passphrase</span> <small>you tell them the words another way</small></span></label>
       <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
     </div>
     <div id="who-open" class="hidden"></div>
@@ -245,7 +250,7 @@
       <input id="phrase" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="phrase-note phrase-how">
       <p id="phrase-note" class="field-says" role="status"></p>
       <p class="row-actions"><button type="button" class="btn secondary" id="phrase-show">Hide</button> <button type="button" class="btn secondary" id="phrase-make">Make other words</button></p>
-      <p id="phrase-how">Tell it to them another way, on a call or in person. <strong data-secret="Not in the same chat as the picture.">Not in the same chat as the link.</strong></p>
+      <p id="phrase-how">Tell it to them another way, on a call or in person. <strong>Not in the same chat as the picture.</strong></p>
     </div>
     <div id="who-person" class="under hidden">
       <div id="contact-row" class="hidden"><label for="contact">Your contacts</label>
@@ -278,7 +283,7 @@
     </div>
     <div id="where-box" class="sg-form">
       <div id="transfer-options" class="two">
-        <div><label for="expires">The link works</label>
+        <div><label for="expires">It works</label>
           <select id="expires"><option value="1">for 1 day</option><option value="7" selected>for 7 days</option><option value="30">for 30 days</option><option value="0">with no end date</option></select></div>
         <div><label for="downloads">It can be downloaded</label>
           <select id="downloads"><option value="0" selected>as often as they like</option><option value="1">once</option><option value="5">five times</option></select></div>
@@ -286,7 +291,8 @@
       <fieldset>
         <legend>Where the encrypted file is kept</legend>
         <div class="choice">
-          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until the link ends</label>
+          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until it ends</label>
+          <input type="radio" name="where" value="picture" hidden>
           <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
           <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
         </div>
@@ -296,23 +302,17 @@
         <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
         <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
       </div>
-      <fieldset id="hand-over">
-        <legend>How you hand it over</legend>
-        <div class="choice">
-          <label><input type="radio" name="how" value="link" checked> A link, and a QR code of it</label>
-          <label><input type="radio" name="how" value="link-only"> A link, and its key apart from it</label>
-        </div>
-      </fieldset>
       <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
     </div>
   </details>
 
   <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
   <p id="progress" class="progress" role="status"></p>
+  <p class="row-actions" id="cancel-row"><button type="button" class="btn secondary" id="send-cancel">Cancel</button></p>
   <div id="google-what" class="hidden"><details class="g-what"><summary>What Send can see</summary>
         <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>
         <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.</p>
-        <p>For one file of up to 100 MB. Anyone with the link can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
+        <p>For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
   <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser, before it leaves your device.</p>
 </form>
 
