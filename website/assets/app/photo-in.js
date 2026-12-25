@@ -2,7 +2,7 @@
  * the tab (../secret/pass-on.mjs), so it waits in a place of its own in IndexedDB, encrypted, and the key to it is in that note only. So when the tab is
  * closed on the way, what is left behind can be read by nobody. The home page takes it once, and the place is deleted in the same moment. It is never in an address, and nothing is sent: the box shows it, and the person sends it or not.
  *   put(file, own)  ->  true when it is there and the note is left. own: the person decided what stays in this photo, so Send does not take it off again
- *   take(sealed)    ->  the photo, with asItIs for own, or null; it is gone from this browser after that */
+ *   take(sealed)    ->  { file, own }, or null; it is gone from this browser after that */
 import { leaveNote } from '../secret/pass-on.mjs'
 
 const DB = 'send.sgit.ai.photo-in', FRESH = 60 * 1000
@@ -27,7 +27,7 @@ export async function take(sealed) {
         db.close(); await forget()
         if (!(got?.locked instanceof Blob && Date.now() - got.at >= 0 && Date.now() - got.at <= FRESH)) return null
         const plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: got.iv }, await crypto.subtle.importKey('raw', bytes(key), 'AES-GCM', false, ['decrypt']), await got.locked.arrayBuffer())
-        return Object.assign(new File([plain], name, { type }), { asItIs: own })
+        return { file: new File([plain], name, { type }), own: own === true }
     } catch { await forget(); return null }
 }
 /** A place that was left behind, when somebody closed the tab between the two pages: it goes, and is not made when it is not there. */

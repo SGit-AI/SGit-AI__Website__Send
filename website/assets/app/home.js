@@ -16,7 +16,7 @@ const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxR
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
 document.getElementById('paste-button')?.addEventListener('click', e => { if (!boxReady) load().then(m => m && e.target.click()) })          // a press before the code is there goes on when it is
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
-const photo = sendInput && /"noun":"photo"/.test(sessionStorage.getItem('send.sgit.ai.pass-on')) && takeNote(['photo']); if (photo) import('./photo-in.js').then(m => m.take(photo.sealed)).then(f => f && toBox([f]))          // a photo from /tools/photo-data/ (#451): the box shows it, and nothing is sent. A note for another page stays
+const photo = sendInput && /"noun":"photo"/.test(sessionStorage.getItem('send.sgit.ai.pass-on')) && takeNote(['photo']); if (photo) import('./photo-in.js').then(m => m.take(photo.sealed)).then(f => { if (f?.own) sendInput.dataset.kept = f.file.size; if (f) toBox([f.file]) })          // a photo from /tools/photo-data/ (#451): the box shows it, and nothing is sent. A note for another page stays
 if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
 /** The title says which journey this is, and the hero makes room for it. */
 document.addEventListener('send-stage', e => {

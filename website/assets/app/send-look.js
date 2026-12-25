@@ -64,7 +64,8 @@ async function photoData(file, items, use) {
     if (clean !== file) { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }
     if (!r.found.length) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
     const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
-    let asIs = !!file.asItIs, renamed = false          // from the photo tool, with what the person kept or wrote (#451)
+    const box = document.querySelector('#file'), kept = box?.dataset.kept === String(file.size); delete box?.dataset.kept          // from the photo tool, with what the person kept or wrote (#451): said once, on the box, because a browser may make a new File of it
+    let asIs = kept, renamed = false
     const now = () => { const f = asIs ? file : clean; return renamed ? new File([f], plain, { type: f.type, lastModified: f.lastModified }) : f }
     // One line, and all the rest behind it: what is taken care of already does not ask for anything (Issues__Send #450)
     const says = h('summary', {}), swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' }), name = h('button', { type: 'button', class: 'link', id: 'photo-name' }), note = h('p', { class: 'muted' })
