@@ -18,7 +18,7 @@ async function take(files) {
     for (const file of picked) {
         const d = await details(file).catch(() => ({ why: 'This photo could not be read.', rows: [], numbers: [], notes: [], phone: {}, names: {} })); if (mine !== round) return
         const one = { file, d }
-        if (!said(d) && data.WHOLE.includes(d.kind) && !d.why) { one.clean = await data.strip(file).catch(() => undefined); d.other = !!one.clean?.removed?.length; if (mine !== round) return }          // what this page cannot read is told all the same
+        if (!said(d) && data.WHOLE.includes(d.kind) && !d.why) { const c = await data.strip(file).catch(() => undefined); d.other = !!c?.removed?.length; if (d.kind !== 'heic') one.clean = c; if (mine !== round) return }          // what this page cannot read is told all the same
         shown.push(one); $('list').append(card(one, data))
     }
     $('all-row').hidden = shown.filter(s => data.WHOLE.includes(s.d.kind)).length < 2
@@ -45,16 +45,16 @@ function card(one, data) {
         const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save'), send = one.send = h('button', { type: 'button', class: 'btn secondary' }, CLEAN)
         const busy = async (button, work) => { button.disabled = true; try { await work() } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { button.disabled = false } }
         go.addEventListener('click', () => busy(go, async () => {
-            const r = one.clean ??= await data.strip(file)
+            const r = one.clean ??= await cleaned(file, d, data)
             if (r.unchanged) { did.textContent = r.say ? `${r.say} Nothing of it was saved.` : 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
-            one.current = r.blob; one.own = false; send.textContent = CLEAN; saveAs(r.blob, file.name, file.type || (d.kind === 'heic' ? 'image/heic' : 'image/jpeg'))
+            one.current = r.blob; one.name = r.name; one.type = r.type; one.own = false; send.textContent = CLEAN; saveAs(r.blob, r.name ?? file.name, r.type ?? (file.type || (d.kind === 'heic' ? 'image/heic' : 'image/jpeg')))
             const left = await (await import('../secret/photo-read.mjs')).details(r.blob)
-            did.textContent = [said(left) ? 'Saved. Something is still in the copy: look at it before you send it.' : 'Saved, as a copy with nothing of this left in it. Not one dot of the picture changed.', ...(r.notes ?? [])].join(' ')          // a small preview that stays in a HEIC
+            did.textContent = [said(left) ? 'Saved. Something is still in the copy: look at it before you send it.' : r.type === 'image/jpeg' && d.kind === 'heic' ? 'Saved, as a JPEG with nothing of this left in it.' : 'Saved, as a copy with nothing of this left in it. Not one dot of the picture changed.', ...(r.notes ?? [])].join(' ')          // a small preview that stays in a HEIC
         }))
         // "Send it": the copy as it is now on this page, or else the clean one, goes on to the box that sends (../app/photo-in.js)
         send.addEventListener('click', () => busy(send, async () => {
-            if (!one.current) { const r = one.clean ??= await data.strip(file); if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed, and does not go on.'; return } one.current = r.blob }
-            if (await (await import('../app/photo-in.js')).put(new File([one.current], file.name, { type: file.type || 'image/jpeg' }), !!one.own)) location.href = '/'
+            if (!one.current) { const r = one.clean ??= await cleaned(file, d, data); if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed, and does not go on.'; return } one.current = r.blob; one.name = r.name; one.type = r.type }
+            if (await (await import('../app/photo-in.js')).put(new File([one.current], one.name ?? file.name, { type: one.type ?? (file.type || 'image/jpeg') }), !!one.own)) location.href = '/'
             else did.textContent = 'This browser keeps nothing for the next page. Save the copy, and choose it on Send.'
         }))
         box.append(h('div', { class: 'h-btns' }, go, send), did, ...(data.CLEANED.includes(d.kind) ? [kinds(one, d, did), changes(one, d, did)] : []))          // one kind at a time and changes: not for HEIC, which is only written over
@@ -63,6 +63,11 @@ function card(one, data) {
 }
 
 const CLEAN = 'Send it, without this'
+/** The clean copy: a HEIC that this browser can show is drawn again as a JPEG (#461); else strip(), which cleans a HEIC in place (#450). */
+async function cleaned(file, d, data) {
+    if (d.kind === 'heic') { const j = await import('../secret/heic-jpeg.mjs').then(m => m.toJpeg(file)).catch(() => ({})); if (j.blob) return { blob: j.blob, name: `${file.name.replace(/\.(heic|heif|hif)$/i, '') || 'photo'}.jpg`, type: 'image/jpeg', removed: ['all'], found: [], notes: ['Made into a JPEG, drawn again by this browser, so nothing hidden came along. A little quality did not either, because a JPEG is compressed again.'] } }
+    return data.strip(file)
+}
 const KIND_WORDS = { place: 'The place', time: 'When', phone: 'The phone or camera', names: 'Names and words', numbers: 'Numbers of its own' }
 const has = (d, k) => k === 'place' ? !!(d.place || d.where) : k === 'time' ? !!d.time : k === 'phone' ? !!join(Object.values(d.phone ?? {})) : k === 'names' ? !!(join(Object.values(d.names ?? {})) || d.people?.length) : !!d.numbers?.length
 const GOES_TOO = 'The XMP, notes and comments go too, because they can say the same again, and so do the phone\'s own notes, the small preview and the second picture for bright screens, because they cannot be moved. Which way is up and the colours stay.'
@@ -136,7 +141,7 @@ async function all() {
     $('clean-all').disabled = true
     try {
         const data = await import('../secret/photo-data.mjs'), files = []; let skipped = 0
-        for (const s of shown) { if (!data.WHOLE.includes(s.d.kind)) { skipped++; continue } const r = s.clean ??= await data.strip(s.file); if (r.unchanged) { skipped++; continue } files.push({ path: s.file.name, file: r.blob }) }
+        for (const s of shown) { if (!data.WHOLE.includes(s.d.kind)) { skipped++; continue } const r = s.clean ??= await cleaned(s.file, s.d, data); if (r.unchanged) { skipped++; continue } files.push({ path: r.name ?? s.file.name, file: r.blob }) }
         const { writeZip } = await import('../app/zip.js'), zip = await writeZip(files)
         saveAs(zip, 'photos-without-their-data.zip', 'application/zip')
         say($('says'), `Saved ${files.length} photos in one zip.${skipped ? ` ${skipped} could not be cleaned, and are not in it.` : ''}`)

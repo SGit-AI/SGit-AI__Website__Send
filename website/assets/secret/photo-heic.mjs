@@ -86,7 +86,12 @@ async function parse(blob) {
     const iprp = one('iprp')
     if (iprp) for (const b of boxes(m, iprp.start, iprp.end)) {
         if (b.type === 'ipco') { for (const prop of boxes(m, b.start, b.end)) if (!PROPERTIES.has(prop.type)) stop(`a property ${prop.type}`, CANNOT) }
-        else if (b.type !== 'ipma') stop(`a box ${b.type} in iprp`, CANNOT)
+        else if (b.type === 'ipma') {          // a small parse that has to end exactly (round 87); the contents of the properties themselves are not read
+            const v = m[b.start], large = m[b.start + 3] & 1; let p = b.start + 4; const count = num(m, p, 4); p += 4
+            for (let i = 0; i < count; i++) { if (i >= ITEMS) stop('too many items'); p += v < 1 ? 2 : 4; const k = num(m, p, 1); p += 1 + k * (large ? 2 : 1); if (p > b.end) stop('damaged') }
+            if (p !== b.end) stop('bytes after the entries of ipma', CANNOT)
+        }
+        else stop(`a box ${b.type} in iprp`, CANNOT)
     }
     const grpl = one('grpl'); if (grpl) for (const g of boxes(m, grpl.start, grpl.end)) if (!GROUPS.has(g.type)) stop(`a group ${g.type}`, CANNOT)
     const spare = [...top.filter(b => b.type === 'free' || b.type === 'skip').map(b => ({ from: b.start, to: b.end })), ...kids.filter(k => k.type === 'free' || k.type === 'skip').map(k => ({ from: base + k.start, to: base + k.end }))]
@@ -135,7 +140,7 @@ async function parse(blob) {
         const rv = m[iref.start], w = rv === 0 ? 2 : 4; let total = 0
         for (const b of boxes(m, iref.start + 4, iref.end)) {
             const from = num(m, b.start, w), n = num(m, b.start + w, 2); if ((total += n) > REFS) stop('too many references')
-            if (b.start + w + 2 + n * w > b.end) stop('damaged')
+            if (b.start + w + 2 + n * w > b.end) stop('damaged'); if (b.start + w + 2 + n * w !== b.end) stop(`bytes after the entries of a reference ${b.type}`, CANNOT)          // round 87
             const to = Array.from({ length: n }, (_, k) => num(m, b.start + w + 2 + k * w, w))
             for (const id of [from, ...to]) if (!items.has(id)) stop('a reference to no item')
             refs.push({ type: b.type, from, to })

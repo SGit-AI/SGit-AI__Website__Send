@@ -42,6 +42,22 @@ const ODD = 'We could not read this photo safely, so its hidden data was not tak
 const dated = name => /(19|20)\d{2}[-_.]?[01]\d[-_.]?[0-3]\d/.test(name)
 /** What the browser draws: its width and height, or null. The result has to be the same size as the original, or the original goes (security round 71). */
 async function drawn(blob) { const u = URL.createObjectURL(blob), i = new Image(); i.src = u; try { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}` } catch { return null } finally { URL.revokeObjectURL(u) } }
+const LOST = { quality: 'A little quality, because a JPEG is compressed again', hdr: 'The extra brightness for HDR screens', depth: 'The depth, which some apps use to blur the background' }
+const mb = n => n < 0.1 * 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('en-GB')} KB` : `${(n / 1024 / 1024).toLocaleString('en-GB', { maximumFractionDigits: 1 })} MB`
+/** A HEIC that this browser drew again as a JPEG (Issues__Send #461): one line, and behind it the sizes, what does not come along, and "Send it as it is". */
+function asJpeg(file, j, line, row, use, gone) {
+    const jpeg = new File([j.blob], `${file.name.replace(/\.(heic|heif|hif)$/i, '') || 'photo'}.jpg`, { type: 'image/jpeg', lastModified: file.lastModified })
+    const box = document.querySelector('#file'); let asIs = box?.dataset.kept === String(file.size); delete box?.dataset.kept          // from the photo tool, kept on purpose (#451)
+    const says = h('summary', {}), note = h('p', { class: 'muted' }), list = h('ul', {}, ...j.lost.map(k => h('li', {}, LOST[k]))), swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' })
+    const draw = () => {
+        says.textContent = asIs ? 'This photo goes as a HEIC, as it is' : 'Made into a JPEG, without place, time and phone'
+        note.textContent = asIs ? 'It goes with all that it holds, with the place where it was taken if it holds one.' : 'This browser drew the picture again, so nothing hidden comes along. Nor does this:'
+        list.hidden = asIs; swap.textContent = asIs ? 'Make it a JPEG again' : 'Send it as it is'
+    }
+    swap.addEventListener('click', () => { asIs = !asIs; use(asIs ? file : jpeg); draw() })
+    line.append(h('details', {}, says, note, list, h('p', { id: 'photo-sizes' }, `HEIC ${mb(file.size)}, JPEG ${mb(jpeg.size)}, both ${j.width.toLocaleString('en-GB')} by ${j.height.toLocaleString('en-GB')} dots.`), h('p', {}, swap)))
+    use(asIs ? file : jpeg); draw(); row.after(line); return gone
+}
 /** The line under the file. use(file): the file that goes now. It stands there before the press on send, so that the person decides. Gives a function that takes the line away. */
 async function photoData(file, items, use) {
     const row = document.querySelector('#send-form .picked-row'); if (!row) return () => {}
@@ -50,6 +66,8 @@ async function photoData(file, items, use) {
         const done = items.filter(i => i.photo?.length), raw = items.filter(i => i.uncleaned)
         const what = and([...new Set(done.flatMap(i => i.photo))].map(f => SAY[f]))
         if (done.length) line.append(h('p', {}, `${upper(what)} removed from ${done.length === 1 ? 'one photo' : `${done.length.toLocaleString('en-GB')} photos`} in it. To send a photo as it is, choose it alone.`))
+        const jpegs = items.filter(i => i.jpeg).length          // HEIC photos that this browser drew again as JPEG (#461)
+        if (jpegs) line.append(h('p', {}, `${jpegs === 1 ? 'One HEIC photo' : `${jpegs.toLocaleString('en-GB')} HEIC photos`} in it made into ${jpegs === 1 ? 'a JPEG' : 'JPEGs'}, without place, time and phone.`))
         const small = items.filter(i => i.preview).length          // a HEIC with a small preview that stays (security round 86)
         if (small) line.append(h('p', {}, `A small preview stays in ${small === 1 ? 'one photo' : `${small.toLocaleString('en-GB')} photos`} in it. It can show the picture before it was cropped.`))
         if (raw.length) line.append(h('p', {}, `${raw.length === 1 ? 'One file' : `${raw.length.toLocaleString('en-GB')} files`} in it can hold the place where they were taken, and we could not take it off: ${raw.slice(0, 3).map(i => i.path).join(', ')}${raw.length > 3 ? ' and more' : ''}. They go as they are.`))
@@ -59,6 +77,7 @@ async function photoData(file, items, use) {
     if (!kind) return /^image\/(?!svg)/.test(file.type) ? say(KIND_AS_IT_IS) : gone          // JPEG XL, and what else a browser calls an image
     if (kind === 'zip' && !/\.zip$/i.test(file.name)) return gone          // a document that is a zip inside
     if (!data.WHOLE.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
+    if (kind === 'heic') { const j = await import('../secret/heic-jpeg.mjs').then(m => m.toJpeg(file)).catch(() => ({})); if (j.blob && await drawn(j.blob) === `${j.width}x${j.height}`) return asJpeg(file, j, line, row, use, gone) }          // the JPEG goes through the check that draws it, as every cleaned photo does          // where this browser can show a HEIC, it goes as a JPEG (#461); else it is cleaned in place
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
     if (r.unchanged) { if (kind !== 'heic') return say(ODD); line.append(h('p', {}, KIND_AS_IT_IS)); return say(r.say) }          // HEIC: the line of before, and why
     const notes = () => { for (const t of r.notes ?? []) line.append(h('p', {}, t)); if (line.childNodes.length) row.after(line); return gone }          // the small preview of a HEIC, said also when nothing else is (round 86)
