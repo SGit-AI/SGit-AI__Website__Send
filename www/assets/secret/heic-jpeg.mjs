@@ -58,7 +58,7 @@ export async function shownSize(blob) {
             }
         }
         const mine = of.get(primary) ?? [], ispe = mine.find(p => p.type === 'ispe'); if (!ispe) return null
-        let width = u32(m, ispe.start + 4), height = u32(m, ispe.start + 8)
+        let width = u32(m, ispe.start + 4), height = u32(m, ispe.start + 8); const rawW = width, rawH = height
         const clap = mine.find(p => p.type === 'clap'); if (clap) { const r = k => u32(m, clap.start + k * 4) / (u32(m, clap.start + k * 4 + 4) || 1); width = Math.round(r(0)); height = Math.round(r(2)) }
         const irot = mine.find(p => p.type === 'irot'), turn = irot ? m[irot.start] & 3 : 0, mirror = mine.some(p => p.type === 'imir'); if (turn & 1) [width, height] = [height, width]
         const aux = [], iref = one('iref')
@@ -71,10 +71,56 @@ export async function shownSize(blob) {
                 aux.push(/hdrgainmap|gainmap/i.test(urn) ? 'hdr' : /depth|disparity|auxid:2$/i.test(urn) ? 'depth' : /alpha|auxid:1$/i.test(urn) ? 'alpha' : 'other')
             }
         }
-        return width > 0 && height > 0 ? { width, height, aux, turn, mirror } : null
+        if (!(width > 0 && height > 0)) return null
+        // How many dots a decoder would have to hold, read before any decode (security round 105). A grid: its output size and its tiles, read from its
+        // descriptor and its dimg references, must agree with its ispe; else, or when any of it cannot be read, no size (and the photo is not drawn).
+        let pixels = rawW * rawH
+        const type = itemType(m, one('iinf'), primary)
+        if (type === 'grid') {
+            const d = await itemStart(blob, m, meta.start, one('iloc'), one('idat'), primary); if (!d || d[0] !== 0) return null
+            const wide = d[1] & 1, rows = d[2] + 1, cols = d[3] + 1, outW = wide ? u32(d, 4) : d[4] << 8 | d[5], outH = wide ? u32(d, 8) : d[6] << 8 | d[7]
+            const tiles = refsFrom(m, iref, primary, 'dimg'), tile = tiles.length && (of.get(tiles[0]) ?? []).find(p => p.type === 'ispe')
+            if (!tile || tiles.length !== rows * cols || tiles.length > TILES || outW !== rawW || outH !== rawH) return null
+            pixels = Math.max(outW * outH, tiles.length * u32(m, tile.start + 4) * u32(m, tile.start + 8))
+        } else if (type !== 'hvc1' && type !== 'av01') return null
+        return { width, height, aux, turn, mirror, pixels }
     } catch { return null }
 }
 
+const TILES = 4096          // the most tiles of a grid that we let a decoder put together
+/** The type of an item, from iinf (item info entries of version 2 and 3), or ''. */
+function itemType(m, iinf, id) {
+    if (!iinf) return ''
+    for (const e of boxes(m, iinf.start + 4 + (m[iinf.start] === 0 ? 2 : 4), iinf.end)) { if (e.type !== 'infe' || m[e.start] < 2) continue; const v3 = m[e.start] === 3, n = v3 ? u32(m, e.start + 4) : m[e.start + 4] << 8 | m[e.start + 5]; if (n === id) return ascii(m, e.start + (v3 ? 10 : 8), 4) }
+    return ''
+}
+/** The items that one item points to by a reference of this type. */
+function refsFrom(m, iref, from, kind) {
+    if (!iref) return []
+    const w = m[iref.start] === 0 ? 2 : 4, id = p => w === 2 ? m[p] << 8 | m[p + 1] : u32(m, p)
+    for (const r of boxes(m, iref.start + 4, iref.end)) { if (r.type !== kind || id(r.start) !== from) continue; const n = m[r.start + w] << 8 | m[r.start + w + 1]; if (r.start + w + 2 + n * w > r.end) return []; return Array.from({ length: n }, (_, k) => id(r.start + w + 2 + k * w)) }
+    return []
+}
+/** The first 12 bytes of an item, by iloc (versions 0 to 2; in the file or in idat), or null. */
+async function itemStart(blob, m, metaStart, iloc, idat, want) {
+    if (!iloc) return null
+    const v = m[iloc.start]; if (v > 2) return null
+    let p = iloc.start + 4; const off = m[p] >> 4, len = m[p] & 15, base = m[p + 1] >> 4, idx = v ? m[p + 1] & 15 : 0; p += 2
+    const num = size => { let x = 0; for (let i = 0; i < size; i++) x = x * 256 + m[p + i]; p += size; return x }
+    const count = num(v < 2 ? 2 : 4)
+    for (let i = 0; i < count && p < iloc.end; i++) {
+        const id = num(v < 2 ? 2 : 4), method = v ? num(2) & 15 : 0; num(2); const b = num(base), n = num(2)
+        for (let e = 0; e < n; e++) {
+            num(idx); const o = num(off); num(len)
+            if (id === want && e === 0) {
+                if (method === 0) return bytes(blob, b + o, Math.min(blob.size, b + o + 12))
+                if (method === 1 && idat) { const from = idat.start + b + o; return m.subarray(from, Math.min(idat.end, from + 12)) }
+                return null
+            }
+        }
+    }
+    return null
+}
 /** The browser's own decoder, found by trying, never by the name of the browser: createImageBitmap first, then an <img>. Both turn the picture by irot. */
 export async function browserDecode(blob) {
     try { const b = await createImageBitmap(blob, { imageOrientation: 'from-image' }); return { width: b.width, height: b.height, source: b, done: () => b.close(), by: 'createImageBitmap' } } catch { /* then an <img> */ }
