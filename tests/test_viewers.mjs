@@ -296,7 +296,7 @@ if (part('markdown')) {
         const m = await import('/assets/app/markdown.js'), asked = [], opened = []
         const gif = Uint8Array.from(atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='), c => c.charCodeAt(0)), svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
         const t = performance.now(), node = await m.page(text, { path: o.name ?? 'notes/README.md', picture: o.zip ? async p => { asked.push(p); return p.endsWith('.svg') ? svg : p.endsWith('/dot.gif') ? gif : null } : null, open: o.zip ? p => opened.push(p) : null })
-        if (node) { document.body.append(node); for (const a of node.querySelectorAll('a.md-inside')) a.click(); node.remove() }
+        if (node) { document.body.append(node); for (const a of node.querySelectorAll('button.md-inside')) a.click(); node.remove() }
         return { html: node?.outerHTML ?? null, text: node?.textContent ?? null, asked, opened, ms: performance.now() - t, tags: node ? [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() : [] }
     }, [text, options])
     test('Markdown as a page: headings h2 to h4 with our own ids, lists, a table, code, quotes and rules, every element made by us; HTML in the file stays text', async () => {
@@ -311,14 +311,16 @@ if (part('markdown')) {
         const { page } = await visitor(); await go(page, '/open/')
         const r = await render(page, ['[ok](https://example.org/a)', '[mail](mailto:someone@example.org)', '[paypal.com](https://xn--pypal-4ve.com/login)', '[bank](https://bаnk.example/)', '[plain](http://example.org)', '[js](javascript:alert(1))', '[data](data:text/html,x)', '[next](other.md)', '[up](../secret.md)', '[root](/etc/passwd)', '[deep](docs/a%20b.md#part)', '<https://example.net/x>'].join('\n\n'), { zip: true })
         const html = r.html
-        assert.match(html, /<a href="https:\/\/example\.org\/a" rel="noopener noreferrer nofollow" target="_blank" class="md-link">ok<\/a><span class="md-host"> \(example\.org\)<\/span>/)
-        assert.match(html, /href="mailto:someone@example\.org"[^>]*>mail<\/a><span class="md-host"> \(someone@example\.org\)<\/span>/)
-        assert.match(html, />paypal\.com<\/a><span class="md-host"> \(it goes to https:\/\/xn--pypal-4ve\.com\/login\)<\/span>/, 'words that look like another address: the real one is shown')
+        assert.match(html, /<a href="https:\/\/example\.org\/a" rel="noopener noreferrer nofollow" target="_blank" class="md-link">ok<\/a><bdi class="md-host" dir="ltr"> \(example\.org\)<\/bdi>/)
+        assert.match(html, /href="mailto:someone@example\.org"[^>]*>mail<\/a><bdi class="md-host" dir="ltr"> \(someone@example\.org\)<\/bdi>/)
+        assert.match(html, />paypal\.com<\/a><bdi class="md-host" dir="ltr"> \(it goes to https:\/\/xn--pypal-4ve\.com\/login\)<\/bdi>/, 'words that look like another address: the real one is shown')
         const tricks = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'), one = async t => (await make(t)).querySelector('.md-host').textContent; return [await one('[bank.example.com.evil.test](https://evil.test/)'), await one('[evil.test](https://evil.test/a)'), await one('[www.evil.test](https://evil.test/a)'), await one('[https://good.test/evil.test](https://evil.test/)')] })
         assert.deepEqual(tricks, [' (it goes to https://evil.test/)', ' (evil.test)', ' (evil.test)', ' (it goes to https://evil.test/)'], 'the same host, and not only a part of it')
         const many = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'); let asked = 0; const el = await make(Array.from({ length: 300 }, (_, i) => `![p](${i}.png)`).join('\n\n'), { path: 'a.md', picture: async p => { asked++; if (p === '3.png') throw new Error('made up'); return null } }); return [asked, el.querySelectorAll('.md-picture-missing').length] })
+        const round = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'), hosts = async t => [...(await make(t)).querySelectorAll('.md-host')].map(e => e.textContent), el = await make('[look \u202ehere](https://moc.example/) \u2067x'); let asked = 0; const same = await make('![a](p.png)\n\n'.repeat(80), { path: 'a.md', picture: async () => { asked++; return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) } }); return { turned: /[\u202a-\u202e\u2066-\u2069]/.test(el.textContent), mail: await hosts('[m](mailto:a@b.example?cc=c@d.example)'), ours: await hosts(`[o](${location.origin.replace('http:', 'https:')}/open/#abc)`), asked, shown: same.querySelectorAll('.md-picture').length, sources: new Set([...same.querySelectorAll('.md-picture')].map(i => i.src)).size } })
+        assert.equal(round.turned, false, 'no sign that turns the letters round'); assert.deepEqual(round.mail, [' (a@b.example?cc=c@d.example)']); assert.match(round.ours[0], /^ \(a link to Send: 127\.0\.0\.1:\d+\/open\/#abc\)$/); assert.deepEqual([round.asked, round.shown, round.sources], [1, 80, 1], 'a picture that is named 80 times is unpacked once')
         assert.deepEqual(many, [100, 300], 'at most 100 pictures are looked for, and one that fails stays its words')
-        assert.match(html, />bank<\/a><span class="md-host"> \(xn--bnk-[a-z0-9]+\.example\)<\/span>/, 'a look-alike letter shows as ASCII')
+        assert.match(html, />bank<\/a><bdi class="md-host" dir="ltr"> \(xn--bnk-[a-z0-9]+\.example\)<\/bdi>/, 'a look-alike letter shows as ASCII')
         for (const dead of ['plain', 'js', 'data', 'up', 'root']) assert.match(html, new RegExp(`<span class="md-dead"[^>]*>${dead}</span>`), dead)
         assert.doesNotMatch(html, /javascript:|data:text|http:\/\/example/, 'no such address is kept anywhere')
         assert.deepEqual(r.opened, ['notes/other.md', 'notes/docs/a b.md'], 'relative links open files of the same zip, from the folder of the file')
@@ -337,7 +339,7 @@ if (part('markdown')) {
         assert.equal((await render(page, 'x'.repeat(1024 * 1024 + 1))).html, null, 'above 1 MB: shown as characters')
         assert.equal((await render(page, Array.from({ length: 30000 }, (_, i) => `- ${i}`).join('\n'))).html, null, 'too many elements: as characters')
         const t = await render(page, ['| a | b |', '|---|---|', ...Array.from({ length: 900 }, (_, i) => `| ${i} | x |`)].join('\n')); assert.equal((t.html.match(/<tr>/g) ?? []).length, 501); assert.match(t.text, /The table goes on/)
-        for (const slow of ['*'.repeat(19000), '[' .repeat(19000), '`'.repeat(19000), '*a '.repeat(6000), '[a](' .repeat(4000), '> '.repeat(5000) + 'x', Array.from({ length: 4000 }, () => '  ').join('- ') + 'x', '_'.repeat(9000) + 'a' + '_'.repeat(9000)]) {
+        for (const slow of ['*'.repeat(19000), '[' .repeat(19000), '`'.repeat(19000), '*a '.repeat(6000), '[a](' .repeat(4000), '> '.repeat(5000) + 'x', Array.from({ length: 4000 }, () => '  ').join('- ') + 'x', '_'.repeat(9000) + 'a' + '_'.repeat(9000), 'a|b\n|-' + ' '.repeat(1_000_000) + 'x']) {
             const r = await render(page, slow); assert.ok(r.ms < 1500, `${slow.slice(0, 12)}…: ${Math.round(r.ms)} ms`)
         }
     })
@@ -346,7 +348,7 @@ if (part('markdown')) {
         await open(page, zip([{ name: 'trip/README.md', data: readme }, { name: 'trip/plan.md', data: plan }, { name: 'trip/pics/dot.gif', data: GIF }]), 'trip.zip')
         await press(page, 'README.md'); await page.waitForSelector('#file-markdown', { timeout: WAIT }); assert.equal(await page.innerText('#file-markdown h2'), 'Made-up trip')
         await page.waitForSelector('#file-markdown img.md-picture', { timeout: WAIT }); assert.match(await page.innerText('#zip-one'), /The sender wrote this page, not Send\./); assert.match(await page.innerText('#zip-kind'), /^Markdown page/)
-        assert.equal(await page.locator('#file-markdown script').count(), 0); await page.click('#file-markdown a.md-inside'); await page.waitForFunction(() => document.querySelector('#zip-name')?.textContent === 'trip/plan.md', null, { timeout: WAIT })
+        assert.equal(await page.locator('#file-markdown script').count(), 0); await page.click('#file-markdown button.md-inside'); await page.waitForFunction(() => document.querySelector('#zip-name')?.textContent === 'trip/plan.md', null, { timeout: WAIT })
         assert.equal(await page.innerText('#file-markdown h3'), 'The plan'); assert.equal(await page.locator('#file-markdown ol li').count(), 2)
         const got = await saved(page, () => page.click('#zip-save')); assert.equal(got.body.toString(), plan, 'Save gives the file as it is')
         await look(page, 'markdown-in-zip'); assert.deepEqual(v.faults, [])
