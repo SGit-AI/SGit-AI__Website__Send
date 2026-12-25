@@ -54,7 +54,7 @@ describe('what this browser sent', () => {
     test('stop it for everybody: the server deletes it, the list says so, and only "Forget it here" is left', async () => {
         const v = await visitor({ token: true }), { page } = v; await sendOne(page, 'stop.txt', 'made-up'); await go(page, '/sent/'); await says(page, '#sent', /stop\.txt/)
         const [e] = (await kept(page)).filter(x => x.kind === 'send-transfer'), there = async () => { const r = await fetch(`${M.api.base}/api/transfers/info/${e.transferId}`); return r.ok && (await r.json()).status !== 'deleted' }
-        v.accept = false; await page.click('[data-stop]'); assert.match(v.asked, /cannot undo/); assert.equal(await there(), true)
+        v.accept = false; await page.click('[data-stop]'); assert.match(v.asked, /^Stop "stop\.txt", sent on [\s\S]*cannot undo/); assert.equal(await there(), true)
         v.accept = true; await page.click('[data-stop]'); await says(page, '#progress', /Stopped for everybody: stop\.txt/); assert.equal(await there(), false)
         assert.match(await item(page, 'stop.txt').innerText(), /You stopped it on /); assert.deepEqual(await item(page, 'stop.txt').getByRole('button').allInnerTexts(), ['Forget it here']); await look(page, 'sent-stopped'); clean(v); await v.context.close()
     })
@@ -80,6 +80,16 @@ describe('what this browser sent', () => {
             assert.match(await all('back.pdf'), /You stopped it on 2 December 2026/); assert.match(await all('over.pdf'), /It ended on /); assert.equal(await has('over.pdf', '[data-again]'), 0)
             assert.match(await all('(final) (2).pdf'), /We do not know its end date here/); assert.equal(await has('(final) (2).pdf', '[data-again]'), 1)
             await look(page, 'sent-why-' + viewport.width); clean(v); await v.context.close()
+        }
+    })
+    test('two files with the same name on the same day: the time tells them apart in the list, in the questions and in the names of the buttons; the same minute is counted (#458)', async () => {
+        const two = (a, b) => [{ label: 'photo.jpg', value: `id1/${A}`, transferId: 'id1', created: a }, { label: 'photo.jpg', value: `id2/${A}`, transferId: 'id2', created: b }]
+        for (const width of [320, 390, 1280]) for (const [list, told] of [[two('2026-12-24T09:10:00.000Z', '2026-12-24T14:20:00.000Z'), [/09:10/, /14:20/]], [two('2026-12-24T09:10:05.000Z', '2026-12-24T09:10:40.000Z'), [/09:10, number 1 of 2/, /09:10, number 2 of 2/]]]) {
+            const v = await visitor({ viewport: { width, height: 640 }, timezoneId: 'UTC' }), { page } = v; await have(page, list)
+            const older = page.locator('[data-forget="t0"]'), newer = page.locator('[data-forget="t1"]'), texts = await page.locator('#sent li').allInnerTexts(); assert.notEqual(texts[0], texts[1])
+            for (const [b, t] of [[older, told[0]], [newer, told[1]]]) { assert.match(await b.getAttribute('aria-label'), /^Forget it here: photo\.jpg, sent on 24 December 2026/); assert.match(await b.getAttribute('aria-label'), t); v.accept = false; await b.focus(); await page.keyboard.press('Enter'); assert.match(v.asked, t); assert.equal((await kept(page)).length, 2) }
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `no scrolling sideways at ${width}`)
+            v.accept = true; await older.click(); await says(page, '#how-many', /One file/); assert.deepEqual((await kept(page)).map(e => e.id), ['t1']); assert.equal(await page.evaluate(() => document.activeElement.dataset.forget), 't1', 'the keyboard is on the one that is left'); clean(v); await v.context.close()
         }
     })
     test('many files: twenty first, and all with one press; a file that another tab removes goes here too', async () => {

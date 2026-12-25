@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.66",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "What you sent: two files with the same name are told apart",
+      "notes": "The list shows the time as well as the day, and the questions of \"Forget it here\" and \"Stop it for everybody\" say it too. Two with the same name in the same minute are counted. For a screen reader each button names its file (issue 458)."
+    },
+    {
       "version": "v0.1.65",
       "date": "2026-12-25",
       "kind": "feature",
