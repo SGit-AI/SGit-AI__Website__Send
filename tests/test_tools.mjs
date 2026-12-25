@@ -238,7 +238,9 @@ describe('hand on: what a tool made goes on, and the tools still reach no server
         assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused', 'the policy still refuses every connection')
         assert.equal(await opens(picture, words), made, 'it opens on another device, with the words')
         await page.click('#another'); const next = await text(page, 'made'); assert.notEqual(next, made); await page.waitForSelector('#tool-card[data-state=ready]', { timeout: WAIT })
-        const again = await saved(page, () => page.click('#save-tool-card')); assert.equal(await opens(again, words), next, 'the picture follows the new one'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), [])
+        const newer = await page.textContent('#tool-words b'); assert.notEqual(newer, words, 'words that went out with one picture never open another'); assert.match(await page.textContent('#tool-card-did'), new RegExp(`you took opens with: ${words}`), 'and those of the first are still there')
+        const leaves = () => page.evaluate(() => !dispatchEvent(new Event('beforeunload', { cancelable: true }))); assert.ok(await leaves(), 'the browser asks before the words are lost')
+        const again = await saved(page, () => page.click('#save-tool-card')); assert.equal(await opens(again, newer), next, 'the picture follows the new one'); await page.click('#tool-told'); assert.ok(!await leaves(), 'told: nothing to ask'); assert.ok(await page.isHidden('#tool-told')); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), [])
         await v.context.close()
     })
     test('/tools/read-a-key/: one press takes a public key to /send/, with its owner chosen, by the note of this tab and not in the address', async () => {

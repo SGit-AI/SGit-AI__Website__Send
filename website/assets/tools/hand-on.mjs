@@ -8,7 +8,7 @@
  *
  * What goes on to another page goes as the note of this tab (../secret/pass-on.mjs and ../for.js): one tab, one minute, read once, never in an address.
  * Nothing here sends anything: the pages of the tools refuse every connection (their policy), and tests/test_tools.mjs proves it. */
-import { h, saveAs } from '../app/ui.js'
+import { h, saveAs, askFirst } from '../app/ui.js'
 import { keepCard } from '../secret/live.mjs'
 import { ROOM } from '../secret/carry.mjs'
 import { randomWords } from '../secret/api.mjs'
@@ -21,20 +21,24 @@ const canCopy = () => !!(navigator.clipboard?.write && window.ClipboardItem)
 
 export function asPicture(place, { name = 'send-secret.png' } = {}) {
     const image = h('img', { id: 'tool-card', alt: 'The picture with what you made, encrypted', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'tool-card-says' })
-    const did = h('p', { class: 't-says', id: 'tool-card-did', role: 'status' }), words = randomWords(WORDS).join(' ')
-    const live = keepCard({ image, name, limit: ROOM, changed: state => { says.textContent = SAYS[state] ?? '' }, taken: (card, how) => { if (how === 'drag') did.textContent = 'You dragged the picture out of this page.' } })
+    const did = h('p', { class: 't-says', id: 'tool-card-did', role: 'status' }), fresh = () => randomWords(WORDS).join(' ')
+    let words = fresh(), taken = false, told = true          // words that went out with one picture never open another one
+    const live = keepCard({ image, name, limit: ROOM, changed: state => { says.textContent = SAYS[state] ?? '' }, taken: (card, how) => { gone(); if (how === 'drag') did.textContent = 'You dragged the picture out of this page.' } })
+    const line = h('b', {}, words), said = h('button', { type: 'button', class: 'btn secondary', id: 'tool-told', hidden: true }, 'I have told them')
+    const gone = () => { taken = true; told = false; said.hidden = false; askFirst(line, () => told) }          // the words are on this page only
+    said.addEventListener('click', () => { told = true; said.hidden = true; did.textContent = 'Good. You can close this page.' })
     const card = () => live.now() ? Promise.resolve(live.now()) : live.ready()
     const copy = canCopy() && h('button', { type: 'button', class: 'btn', id: 'copy-tool-card' }, 'Copy the picture'), save = h('button', { type: 'button', class: copy ? 'btn secondary' : 'btn', id: 'save-tool-card' }, 'Save the picture')
     copy?.addEventListener('click', async () => {          // the promise goes in at once, in the press, because some browsers allow it only there
-        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': card().then(c => c.file) })]); did.textContent = 'Picture copied. Paste it in the chat.' } catch { did.textContent = 'Not copied. Save the picture instead.' }
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': card().then(c => c.file) })]); gone(); did.textContent = 'Picture copied. Paste it in the chat.' } catch { did.textContent = 'Not copied. Save the picture instead.' }
     })
-    save.addEventListener('click', async () => { try { const c = await card(); saveAs(c.file, c.file.name, 'image/png'); did.textContent = 'Picture saved. Send it in any chat.' } catch { did.textContent = 'There is no picture yet.' } })
+    save.addEventListener('click', async () => { try { const c = await card(); saveAs(c.file, c.file.name, 'image/png'); gone(); did.textContent = 'Picture saved. Send it in any chat.' } catch { did.textContent = 'There is no picture yet.' } })
     place.replaceChildren(h('div', { class: 'live', id: 'tool-live' }, image, says),
-        h('p', { id: 'tool-words', translate: 'no' }, 'The words that open it: ', h('b', {}, words), '. Say them on a call, not in the same chat.'),
-        h('div', { class: 'h-btns' }, copy || '', save), did,
+        h('p', { id: 'tool-words', translate: 'no' }, 'The words that open it: ', line, '. Say them on a call, not in the same chat.'),
+        h('div', { class: 'h-btns' }, copy || '', save, said), did,
         h('p', { class: 'muted' }, `Whoever has the picture and the words opens it at send.sgit.ai, for ${DAYS} days. It was encrypted in this browser, and nothing was sent.`))
     return {
-        set: text => { did.textContent = ''; live.set({ text, words, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART }, { soon: true }) },
+        set: text => { did.textContent = taken ? `The picture that you took opens with: ${words}` : did.textContent.startsWith('The picture that') ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false } live.set({ text, words, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART }, { soon: true }) },
         clear: () => live.clear(),
     }
 }
