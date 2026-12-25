@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "heic-shown",
+          "feature": "A HEIC that somebody sent is shown on /open/ where the browser's own decoder draws it (Issues__Send #467, step 5): known by its first bytes, the photo in an img from blob: (or a PNG of what the decoder drew), within the limit of dots of every picture, with photo-said under it; where it cannot, one honest sentence and Save; a gallery card gets its small picture only where the browser draws one. Not tried in Safari: tested with a decoder put in its place. Late viewers are one table, viewers.js, that costs the first load of /open/ nothing",
+          "status": "trial",
+          "since": "v0.1.80",
+          "evidence": "`assets/app/heic-show.js`, `assets/app/viewers.js`, `assets/app/file-look.js`, `tests/test_photo.mjs` (part heic)"
+        },
+        {
           "id": "zip-tree",
           "feature": "The list of a zip or a folder as a tree of folders on /open/ (Issues__Send #467, step 3): a folder inside the one that holds it, the number of files below it, folded when there are many but the first; below six levels the rest of a path stands as one folder; links from one Markdown file to another in the zip open it",
           "status": "trial",

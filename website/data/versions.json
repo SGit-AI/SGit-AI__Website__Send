@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.80",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A HEIC photo is shown where the browser can",
+      "notes": "When somebody sends you a HEIC photo, the kind an iPhone makes, it is now shown as a picture in a browser that can draw one, with the line about the place under it when it holds one. Most browsers cannot, and then one sentence says so and how to open it, and Save gives it as it came. In a zip, its card gets a small picture where the browser can draw it (issue 467)."
+    },
+    {
       "version": "v0.1.79",
       "date": "2026-12-25",
       "kind": "fix",

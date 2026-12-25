@@ -9,7 +9,7 @@ import { pictureType, ends } from './file-look.js'
 
 const SIDE = 320, MOST_BYTES = 40 * 1024 * 1024, MOST_PIXELS = 25_000_000        // of a small picture, and of the picture that it is made from. A larger one keeps its sign and opens with a press: drawing many large ones would hold a phone up (security round 97)
 const MOST_TEXT = 256 * 1024, WORDS = 180, AT_ONCE = 2, MOST_CARDS = 2000           // a text is unpacked for its words only up to this size; the first words; how many cards are filled at a time; cards in all
-const PICTURE = /^(png|jpe?g|webp|gif)$/, TEXT = /^(txt|text|md|markdown|csv|tsv|json|log|xml|ya?ml|ini|cfg|conf|toml|rst|tex|html?|css|m?js|ts|py|rb|go|rs|java|c|h|cpp|sh|sql)$/
+const PICTURE = /^(png|jpe?g|webp|gif|heic|heif)$/, TEXT = /^(txt|text|md|markdown|csv|tsv|json|log|xml|ya?ml|ini|cfg|conf|toml|rst|tex|html?|css|m?js|ts|py|rb|go|rs|java|c|h|cpp|sh|sql)$/
 export const plain = s => s.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g, '')
 
 /** The middle of a picture, as a small square canvas, or null when it is too large. An error when the browser cannot show it. */
@@ -60,7 +60,7 @@ export function gallery(all, unpack, open, label = f => bytesLabel(f.size)) {
     async function small(file) {          // one picture at a time, so never two large ones stand in the memory at once; texts go beside it
         const before = drawing; let done; drawing = new Promise(ok => { done = ok }); await before
         try {
-            const bytes = await unpack(file, MOST_BYTES), type = pictureType(bytes); if (!type || closed) return null
+            const bytes = await unpack(file, MOST_BYTES), type = pictureType(bytes) ?? (String.fromCharCode(...bytes.subarray(4, 12)).match(/^ftyp(hei[cxs]|mif1)$/) && 'image/heic'); if (!type || closed) return null          // a HEIC gets its small picture only where this browser draws one (#467, step 5)
             const one = await square(new Blob([bytes], { type })); return one && await new Promise(ok => one.toBlob(ok, 'image/webp', 0.8))
         } finally { done() }
     }
