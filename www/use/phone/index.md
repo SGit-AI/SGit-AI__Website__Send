@@ -2,7 +2,7 @@
 
 > Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
 
-*Source: <https://send.sgit.ai/use/phone/> · send.sgit.ai v0.1.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/phone/> · send.sgit.ai v0.1.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

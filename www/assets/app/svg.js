@@ -1,0 +1,154 @@
+/* svg.js: an SVG that somebody sent, shown as a drawing on /open/ (Issues__Send #467, step 7), by the rules of security on the issue. Loaded only for a
+ * valid text whose first element is <svg> (viewers.js). When any rule cannot be held, it gives null, and the SVG stays text, with Save, as before.
+ *
+ *   1  never a document: one <img> that is never put on the page, its blob: address let go as soon as it has loaded or failed; only a canvas is shown.
+ *      Never object, embed, iframe, inline SVG or a link to it. Save gives the file itself
+ *   2  checked before it is drawn, because a browser cannot stop a drawing that hangs: read by our own small XML reader (no DOMParser, which the
+ *      Trusted Types of /open/ do not allow, and which would read more than we check), and refused with a parse error, a DOCTYPE or an ENTITY,
+ *      a processing instruction, over 1 MB, over 10,000 elements, nesting over 64, any filter, foreignObject, script, an on... attribute, a use that
+ *      holds a use, a reference to itself or to what holds it, any address that is not #id or a PNG, JPEG or WebP inside the file, @import, or one
+ *      attribute over 64 KB. Then exactly the checked tree is drawn, serialised again, with the size set here
+ *   3  the size: width, height and viewBox are read; nonsense is refused; at most 4096 on the longer side, and at most 1:50
+ *   5  it says what it is: a drawing that the sender made; links in it do not work here
+ * (rule 4, in the gallery only on a press, holds in gallery.js: an SVG card keeps its sign.)
+ *
+ *   await page(text)  ->  an element with .kind, .type and .close, or null */
+import { h } from './ui.js'
+
+export const MOST = 1024 * 1024
+const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 4096, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
+const NEVER = new Set(['script', 'foreignobject', 'filter', 'iframe', 'object', 'embed', 'audio', 'video', 'canvas', 'handler', 'listener'])
+const IMAGE = /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=\s]*$/i
+
+/** Whether a text is an SVG: an optional XML head and comments, then <svg. Read from the start, without a pattern over the whole text. */
+export function isSvg(text) {
+    let at = 0; const skip = () => { while (at < text.length && /\s/.test(text[at])) at++ }
+    skip(); if (text.startsWith('<?xml ', at)) { const e = text.indexOf('?>', at); if (e < 0 || e - at > 200) return false; at = e + 2 }
+    for (let n = 0; n < 20; n++) { skip(); if (!text.startsWith('<!--', at)) break; const e = text.indexOf('-->', at); if (e < 0) return false; at = e + 3 }
+    return /^<svg[\s>]/.test(text.slice(at, at + 5))
+}
+/** Every address in a value: url(...) and the value of an href. */
+function addresses(value) {
+    const got = []; for (let at = value.indexOf('url('); at >= 0; at = value.indexOf('url(', at + 4)) { const end = value.indexOf(')', at); got.push(end < 0 ? value.slice(at + 4) : value.slice(at + 4, end)) }
+    return got.map(a => a.trim().replace(/^['"]|['"]$/g, '').trim())
+}
+const allowed = a => /^#[\w.:-]{1,200}$/.test(a) || IMAGE.test(a)
+const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
+/** Text with its five entities and numbers made characters; null for any other entity (there is no DTD to name one). */
+function decoded(t) {
+    let out = '', at = 0
+    for (let amp = t.indexOf('&'); amp >= 0; amp = t.indexOf('&', at)) {
+        const semi = t.indexOf(';', amp); if (semi < 0 || semi - amp > 10) return null
+        const name = t.slice(amp + 1, semi), code = /^#x[0-9a-f]{1,6}$/i.test(name) ? parseInt(name.slice(2), 16) : /^#[0-9]{1,7}$/.test(name) ? +name.slice(1) : null
+        const c = code !== null ? (code > 0 && code <= 0x10ffff && !(code >= 0xd800 && code <= 0xdfff) ? String.fromCodePoint(code) : null) : ENTITIES[name]; if (c == null) return null
+        out += t.slice(at, amp) + c; at = semi + 1
+    }
+    return out + t.slice(at)
+}
+/** Our own small reader of XML, walked once: elements, attributes, text and comments. Anything else is refused: DOCTYPE, ENTITY, CDATA, a processing
+ *  instruction (the XML head at the very start is not one), a prefixed element, an unknown entity, a tag that does not close. No DOMParser: what is
+ *  drawn is exactly the tree read here, written out again. Gives { root } or { why }. */
+export function read(text) {
+    if (text.length > MOST) return { why: 'over 1 MB' }
+    let at = 0, count = 0; const NAME = /^[A-Za-z_][\w.-]*(?::[A-Za-z_][\w.-]*)?/, stack = [], top = { children: [] }
+    const ws = () => { while (at < text.length && ' \t\r\n'.includes(text[at])) at++ }
+    ws(); if (text.startsWith('<?xml ', at)) { const e = text.indexOf('?>', at); if (e < 0 || e - at > 200) return { why: 'a processing instruction' }; at = e + 2 }
+    for (;;) {
+        const lt = text.indexOf('<', at), here = stack.at(-1) ?? top
+        const words = text.slice(at, lt < 0 ? text.length : lt)
+        if (words.trim()) { if (!stack.length) return { why: 'it does not read as an SVG' }; const d = decoded(words); if (d === null) return { why: 'a DOCTYPE or an ENTITY' }; here.children.push(d) }
+        if (lt < 0) break
+        at = lt
+        if (text.startsWith('<!--', at)) { const e = text.indexOf('-->', at + 4); if (e < 0) return { why: 'it does not read as an SVG' }; at = e + 3; continue }
+        if (text.startsWith('<!', at)) return { why: /^<!(DOCTYPE|ENTITY)/i.test(text.slice(at, at + 9)) ? 'a DOCTYPE or an ENTITY' : 'it does not read as an SVG' }
+        if (text.startsWith('<?', at)) return { why: 'a processing instruction' }
+        if (text.startsWith('</', at)) {
+            const m = NAME.exec(text.slice(at + 2, at + 202)), close = m && text.indexOf('>', at); if (!m || stack.at(-1)?.name !== m[0] || text.slice(at + 2 + m[0].length, close).trim()) return { why: 'it does not read as an SVG' }
+            stack.pop(); at = close + 1; if (!stack.length) { if (text.slice(at).replace(/<!--[^]*?-->/g, '').trim()) return { why: 'it does not read as an SVG' }; break } continue
+        }
+        const m = NAME.exec(text.slice(at + 1, at + 201)); if (!m) return { why: 'it does not read as an SVG' }
+        if (++count > ELEMENTS) return { why: 'over 10,000 elements' }
+        if (stack.length + 1 > DEPTH) return { why: 'nesting over 64' }
+        const el = { name: m[0], attrs: [], children: [] }; at += 1 + m[0].length
+        for (;;) {
+            ws(); if (text[at] === '>' || text.startsWith('/>', at)) break
+            const a = NAME.exec(text.slice(at, at + 200)); if (!a) return { why: 'it does not read as an SVG' }; at += a[0].length; ws()
+            if (text[at] !== '=') return { why: 'it does not read as an SVG' }; at++; ws(); const q = text[at]; if (q !== '"' && q !== "'") return { why: 'it does not read as an SVG' }
+            const end = text.indexOf(q, at + 1); if (end < 0) return { why: 'it does not read as an SVG' }; const raw = text.slice(at + 1, end)
+            if (raw.length > ATTRIBUTE) return { why: 'an attribute over 64 KB' }; if (raw.includes('<')) return { why: 'it does not read as an SVG' }
+            const v = decoded(raw); if (v === null) return { why: 'a DOCTYPE or an ENTITY' }; if (el.attrs.some(([n]) => n === a[0])) return { why: 'it does not read as an SVG' }
+            el.attrs.push([a[0], v]); at = end + 1
+        }
+        if (el.name.includes(':')) return { why: `an element ${el.name}` }
+        if (!stack.length && top.children.some(c => typeof c !== 'string')) return { why: 'it does not read as an SVG' }
+        here.children.push(el)
+        if (text.startsWith('/>', at)) { at += 2; if (!stack.length) break } else { at++; stack.push(el) }
+    }
+    if (stack.length) return { why: 'it does not read as an SVG' }
+    const root = top.children.find(c => typeof c !== 'string')
+    if (!root || root.name !== 'svg' || root.attrs.find(([n]) => n === 'xmlns')?.[1] !== SVG) return { why: 'it does not read as an SVG' }
+    return { root }
+}
+/** The checked tree, or why not: read() and then the rules on what it holds. */
+export function checked(text) {
+    const r = read(text); if (!r.root) return r
+    const ids = new Map(), all = [], walk = [r.root]
+    while (walk.length) {
+        const el = walk.pop(); all.push(el); const name = el.name.toLowerCase()
+        if (NEVER.has(name) || name.startsWith('fe')) return { why: `an element ${el.name}` }
+        for (const [n0, v] of el.attrs) {
+            const n = n0.toLowerCase(), local = n.split(':').pop()
+            if (n.includes(':') && !/^(xlink|xml|xmlns):/.test(n)) return { why: `an attribute ${n0}` }
+            if (n.startsWith('xmlns') && n !== 'xmlns' && n !== 'xmlns:xlink') return { why: `an attribute ${n0}` }
+            if ((n === 'xmlns' && v !== SVG) || (n === 'xmlns:xlink' && v !== XLINK)) return { why: `an attribute ${n0}` }
+            if (local.startsWith('on')) return { why: `an attribute ${n0}` }
+            if (local === 'filter' || (local === 'style' && /filter|@import/i.test(v))) return { why: 'a filter' }
+            if (local === 'id') ids.set(v, el)
+            for (const x of (local === 'href' ? [v.trim(), ...addresses(v)] : addresses(v))) if (!allowed(x)) return { why: 'an address that is not inside the file' }
+        }
+        if (name === 'style') { const css = el.children.filter(c => typeof c === 'string').join(''); if (/@import|filter/i.test(css) || addresses(css).some(x => !allowed(x))) return { why: 'a style that reaches out' } }
+        for (const c of el.children) if (typeof c !== 'string') walk.push(c)
+    }
+    const holds = (outer, inner) => { const w = [outer]; while (w.length) { const e = w.pop(); if (e === inner) return true; for (const c of e.children) if (typeof c !== 'string') w.push(c) } return false }
+    const hasUse = e => e.name === 'use' || e.children.some(c => typeof c !== 'string' && hasUse(c))          // at most 64 deep
+    for (const el of all) for (const [n, v] of el.attrs) for (const x of (n.split(':').pop() === 'href' ? [v.trim()] : addresses(v))) {
+        if (!x.startsWith('#')) continue
+        const target = ids.get(x.slice(1)); if (!target) continue
+        if (target === el || holds(target, el)) return { why: 'a reference to itself' }
+        if (el.name === 'use' && hasUse(target)) return { why: 'a use that holds a use' }
+    }
+    return { root: r.root }
+}
+const esc = (t, q) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(q ? /"/g : /$^/, '&quot;')
+/** The checked tree written out again: only what was read and checked. */
+const written = el => `<${el.name}${el.attrs.map(([n, v]) => ` ${n}="${esc(v, true)}"`).join('')}>${el.children.map(c => typeof c === 'string' ? esc(c) : written(c)).join('')}</${el.name}>`
+/** The size to draw at: from width and height, or the viewBox; at most SIDE on the longer side and at most 1:RATIO. Null for nonsense. */
+export function sizeOf(root) {
+    const attr = n => root.attrs.find(([k]) => k === n)?.[1], num = v => { const m = /^\s*([0-9]*\.?[0-9]+(?:e[+-]?\d+)?)\s*(px)?\s*$/i.exec(v ?? ''); return m ? +m[1] : null }
+    const vb = attr('viewBox'), box = (vb ?? '').trim().split(/[\s,]+/).map(Number)
+    let w = num(attr('width')), t = num(attr('height'))
+    if (attr('width') !== undefined && w === null || attr('height') !== undefined && t === null) return null
+    if (vb !== undefined) { if (box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0) return null; if (w === null && t === null) [w, t] = [box[2], box[3]]; else if (w === null) w = t * box[2] / box[3]; else if (t === null) t = w * box[3] / box[2] }
+    if (w === null || t === null || !(w > 0 && t > 0) || w > 1e6 || t > 1e6 || Math.max(w, t) / Math.min(w, t) > RATIO) return null
+    const k = Math.min(1, SIDE / Math.max(w, t)); return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(t * k)) }
+}
+
+export async function page(text) {
+    if (!isSvg(text)) return null
+    const c = checked(text); if (!c.root) return null
+    const size = sizeOf(c.root); if (!size) return null
+    c.root.attrs = [...c.root.attrs.filter(([n]) => n !== 'width' && n !== 'height'), ['width', String(size.width)], ['height', String(size.height)]]
+    const blob = new Blob([written(c.root)], { type: 'image/svg+xml' }), url = URL.createObjectURL(blob), img = new Image()          // never put on the page
+    const drawn = await new Promise(ok => {
+        const done = good => { clearTimeout(slow); URL.revokeObjectURL(url); img.onload = img.onerror = null; ok(good) }, slow = setTimeout(() => done(false), WAIT)          // the address lives only while it loads
+        img.onload = () => done(true); img.onerror = () => done(false); img.src = url
+    })
+    if (!drawn) return null
+    const canvas = h('canvas', { width: size.width, height: size.height, class: 'file-picture svg-drawing', role: 'img', 'aria-label': 'The drawing in the file' })
+    canvas.getContext('2d').drawImage(img, 0, 0, size.width, size.height); img.removeAttribute('src')
+    const asText = h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file', hidden: true }, text.slice(0, 20_000).replace(/[\ud800-\udbff]$/, ''))
+    const swap = h('button', { type: 'button', class: 'btn secondary', id: 'svg-as-text' }, 'See it as text'), wrap = h('div', { class: 'svg-wrap', id: 'file-svg' }, canvas)
+    swap.addEventListener('click', () => { const t = asText.hidden; asText.hidden = !t; wrap.hidden = t; swap.textContent = t ? 'See it as a drawing' : 'See it as text' })
+    const frame = h('div', { class: 'md-frame', id: 'file-svg-frame' }, h('p', { class: 'muted md-from' }, 'A drawing that the sender made, not Send. Links in it do not work here.'), h('p', { class: 'row-actions' }, swap), wrap, asText)
+    return Object.assign(frame, { kind: 'SVG drawing', type: 'image/svg+xml', close() {} })
+}

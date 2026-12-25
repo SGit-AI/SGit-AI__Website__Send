@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.82 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.82** | 2026-12-25 | feature | **An SVG drawing is shown as a picture.** When somebody sends you an SVG drawing, it is now shown as a picture, drawn once and copied, so nothing in it can run and nothing is fetched from elsewhere. It is checked before it is drawn: a drawing with scripts, filters, outside addresses or anything that could make it hang stays as text, with Save, as before. A line says that the sender made it, and links in it do not work here. In a zip, its card keeps its sign until you open it (issue 467). |
 | **v0.1.81** | 2026-12-25 | feature | **A HEIC photo is shown where the browser can.** When somebody sends you a HEIC photo, the kind an iPhone makes, it is now shown as a picture in a browser that can draw one, with the line about the place under it when it holds one. Most browsers cannot, and then one sentence says so and how to open it, and Save gives it as it came. In a zip, its card gets a small picture where the browser can draw it (issue 467). |
 | **v0.1.80** | 2026-12-25 | fix | **A gallery that is easier to read and to use with the keyboard.** Two files with the same name in a zip now show the folder that tells them apart. The arrow keys move a wide table sideways, and no longer change the file while you read it. A Markdown table with many columns scrolls, and its words stay whole (issues 470 and 471). |
 | **v0.1.79** | 2026-12-25 | fix | **A table says when a cell looks like a formula.** Under a CSV file that is shown as a table, one line says it when a cell begins with = or a sign like it, because a spreadsheet app may run it. Send itself runs nothing (issue 467). |

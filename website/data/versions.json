@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.82",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "An SVG drawing is shown as a picture",
+      "notes": "When somebody sends you an SVG drawing, it is now shown as a picture, drawn once and copied, so nothing in it can run and nothing is fetched from elsewhere. It is checked before it is drawn: a drawing with scripts, filters, outside addresses or anything that could make it hang stays as text, with Save, as before. A line says that the sender made it, and links in it do not work here. In a zip, its card keeps its sign until you open it (issue 467)."
+    },
+    {
       "version": "v0.1.81",
       "date": "2026-12-25",
       "kind": "feature",
