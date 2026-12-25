@@ -584,3 +584,7 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #send-form:not([data-stage="file"]) .file-look, .file-look:empty, #send-form:not([data-sending]) :is(#sending, #cancel-row, .look figcaption), #send-form[data-sending] > :not(.stage-bar, #file-look, #sending, #progress, #cancel-row), #send-form[data-sending] .stage-bar > :not(.stage-title) { display: none !important; }
 #send-form { scroll-margin-top: 90px; }
 #send-bar { accent-color: var(--sg-accent); display: block; height: 1.1rem; width: 100%; }
+
+/* the picture of a sent file, made again on /keys/ (Issues__Send #418) */
+.keys-picture-place { flex-basis: 100%; }
+.keys-picture-place img { display: block; height: auto; margin: var(--sg-sp-2) 0; max-width: min(100%, 300px); }
