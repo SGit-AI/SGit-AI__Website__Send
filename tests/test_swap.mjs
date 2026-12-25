@@ -85,7 +85,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.innerText('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer')
         await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT })          // they read the text to each other on a call
         assert.equal(await page.innerText('#swap-who'), 'Ana Made-Up, compared', 'the line above changes with it')
-        assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap')
+        assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap'); assert.match(await page.innerText('#swap-backup'), /only moment to save a backup: once this tab closes, this key can never be saved again/)
         await shot(page, '1280-3-answer'); await checkAxe(page, 'the answer')
         answer = await saved(page, '#save-answer')
         benName = (await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); return (await myKeys.list())[0].name }))
@@ -135,6 +135,15 @@ describe('two browsers side by side: three messages, two drags', () => {
             return [(await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('other bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'other.txt' })).state]
         }, record)
         assert.deepEqual(states, ['compared', 'bad', 'bad'])
+    })
+    test('when the person changes, the picture for the one before goes at once, before the lookup', async () => {
+        const { page } = ana
+        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
+        await page.fill('#start-text', 'A made-up second secret.'); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
+        await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? '') && document.querySelector('#live-card')?.getAttribute('src'), null, { timeout: WAIT })
+        const srcNow = await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return document.querySelector('#live-card').getAttribute('src') })
+        assert.equal(srcNow, null, 'nothing to copy for a moment: not the picture for Ben')
     })
     test('compared belongs to a card: another card with the same key that encrypts never says compared, never takes its place unasked, as a card or as an answer', async () => {
         const mal = await visitor(); await home(mal.page)

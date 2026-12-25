@@ -149,7 +149,7 @@ function backupLine(send) {
                 h('p', {}, 'Whoever has the file and the words can open what is sent to you, and sign in your name.')))
         } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, 'secondary', { id: 'swap-save-backup' })
-    place.append(h('p', {}, fresh.enc ? 'A key can be lost without a backup. ' : 'Your key signs now too. Your old backup does not hold that part. ', go), says)
+    place.append(h('p', {}, fresh.enc ? 'Now is the only moment to save a backup: once this tab closes, this key can never be saved again. Without one, clearing this browser loses everything encrypted for it, and your signature with it. ' : 'Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it. ', go), says)
     return place
 }
 

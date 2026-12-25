@@ -48,7 +48,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     let record = null, recordFor = '', finding = null
     function signFor() {
         const print = who.now().person?.print ?? ''; if (print === recordFor) return
-        recordFor = print; record = null; if (!print) return void (finding = null)
+        recordFor = print; record = null; live.clear(); if (!print) return void (finding = null)          // the picture for the person before goes at once
         const now = finding = import('./signed.js').then(m => m.fileRecord(send, print, { stored: locked.payload, name: file.name, kind: file.type })).catch(() => null).then(r => { if (finding === now) { finding = null; record = r; feed(true) } })
     }
     function feed(soon) {
