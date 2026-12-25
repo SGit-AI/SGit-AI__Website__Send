@@ -76,6 +76,7 @@ export function gallery(all, unpack, open, label = f => bytesLabel(f.size)) {
         const before = drawing; let done; drawing = new Promise(ok => { done = ok }); await before
         try {
             const bytes = await unpack(file, MOST_BYTES), type = pictureType(bytes) ?? (String.fromCharCode(...bytes.subarray(4, 12)).match(/^ftyp(hei[cxs]|mif1)$/) && 'image/heic'); if (!type || closed) return null          // a HEIC gets its small picture only where this browser draws one (#467, step 5)
+            if (type === 'image/heic') { const size = await import('../secret/heic-jpeg.mjs').then(m => m.shownSize(new Blob([bytes]))); if (!size || size.pixels > MOST_PIXELS) return null }          // read before any decode, the limit of a card (security round 105)
             const one = await square(new Blob([bytes], { type })); return one && await new Promise(ok => one.toBlob(ok, 'image/webp', 0.8))
         } finally { done() }
     }

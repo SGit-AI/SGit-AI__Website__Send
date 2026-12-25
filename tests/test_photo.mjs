@@ -620,6 +620,20 @@ describe('a HEIC that somebody sent, shown on /open/ where the browser can draw 
         await page.waitForSelector('#photo-said', { timeout: WAIT }); const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0)
         await axe(page, 'heic-shown'); assert.deepEqual(v.faults, []); await v.context.close()
     })
+    test('a HEIC that claims too many dots is refused before any decode (security round 105): ispe 60,000 by 60,000, a grid of 256 by 256 tiles, a small ispe with a large grid; in the view and in the gallery', async () => {
+        const v = await visitor({ acceptDownloads: true }), { page } = v
+        await v.context.addInitScript(() => { window.heicUrls = 0; const make = URL.createObjectURL; URL.createObjectURL = b => { if (b?.type === 'image/heic') window.heicUrls++; return make.call(URL, b) } })
+        const counting = () => page.evaluate(async () => { const m = await import('/assets/secret/heic-jpeg.mjs'); window.decoded = 0; window.heicUrls = 0; m.use.decode = async () => { window.decoded++; return null } })          // a link that differs only after # opens in the same page: counted from here
+        for (const name of ['heic-claims-huge.heic', 'heic-grid-many.heic', 'heic-grid-large.heic']) {
+            const bytes = await file(name); await page.goto(await linkTo(bytes, 'IMG_0001.HEIC')); await counting(); await page.click('#get', { timeout: WAIT })
+            await page.waitForSelector('#heic-cannot', { timeout: WAIT }); assert.equal(await page.innerText('#heic-cannot'), 'This HEIC photo is too large to show here. Save it and open it on your phone or computer.', name)
+            assert.deepEqual(await page.evaluate(() => [window.decoded, window.heicUrls]), [0, 0], `${name}: no decoder was asked, and no address of it was made for an img`)
+            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0, `${name}: Save gives it as it came`)
+        }
+        const zipped = path.join(made, 'large.zip'); execFileSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); [z.write(f, f.split("/")[-1]) for f in sys.argv[2:]]; z.close()', zipped, ...['heic-claims-huge.heic', 'heic-grid-many.heic', 'heic-grid-large.heic'].map(n => path.join(made, n))])
+        await page.goto(await linkTo(await readFile(zipped), 'large.zip')); await page.evaluate(() => { window.heicUrls = 0 }); await page.click('#get', { timeout: WAIT }); await page.click('#zip-other', { timeout: WAIT }); await page.waitForTimeout(1200)
+        assert.deepEqual(await page.locator('.zip-card .zip-sign').allInnerTexts(), ['HEIC', 'HEIC', 'HEIC']); assert.equal(await page.evaluate(() => window.heicUrls), 0, 'the gallery never hands such a file to an img'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('in a zip: the card of a HEIC keeps its sign where the browser cannot draw it, and a press shows the sentence; a name that lies does not make a HEIC of a text', async () => {
         const v = await visitor(), { page } = v; await page.goto(await linkTo(Buffer.from(await (async () => { const { execFileSync: run } = await import('node:child_process'); const z = path.join(made, 'two.zip'); run('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.write(sys.argv[2],"trip/IMG_0001.HEIC"); z.writestr("trip/fake.heic","made-up words"); z.close()', z, path.join(made, 'heic-simple.heic')]); return readFile(z) })()), 'trip.zip')); await page.click('#get', { timeout: WAIT })
         await page.click('#zip-other', { timeout: WAIT }); await page.waitForTimeout(800); assert.deepEqual(await page.locator('.zip-card .zip-sign').allInnerTexts(), ['HEIC', 'HEIC'])

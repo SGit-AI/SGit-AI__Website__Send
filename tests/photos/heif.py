@@ -177,6 +177,12 @@ def make(out):
     put('heic-mirror.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'imir', bytes([0]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')          # for #461: kept out of the cases above
     put('heic-half.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([2]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')
     put('heic-huge.heic', build([{**base_items()[0], 'props': [p if p[4:8] != b'ispe' else ispe(8064, 6048) for p in main['props'] if p[4:8] != b'clap']}] + base_items()[1:], REFS, 1), 'jpeg-test')          # says 48 MP
+    # sizes read before any decode (security round 105): kept out of the cases above
+    put('heic-claims-huge.heic', build([{**base_items()[0], 'props': [p if p[4:8] != b'ispe' else ispe(60000, 60000) for p in main['props'] if p[4:8] != b'clap']}] + base_items()[1:], REFS, 1), 'size-test')
+    many = bytes([0, 0, 255, 255]) + n(64, 2) + n(48, 2)          # says 256 by 256 tiles, and points to two
+    put('heic-grid-many.heic', build([{**grid[0], 'data': many}] + grid[1:], [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
+    large = bytes([0, 1, 0, 1]) + n(60000, 4) + n(60000, 4)          # a small ispe, and a grid that says 60,000 by 60,000
+    put('heic-grid-large.heic', build([{**grid[0], 'data': large}] + grid[1:], [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
     put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
