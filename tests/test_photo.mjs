@@ -42,14 +42,14 @@ function blocks(b) {
 function orderedSubset(before, after) {
     const old = blocks(before); let from = 0
     for (const x of blocks(after)) {
-        if (/^ffe10022457869660000/.test(x) || /^0000001a65584966/.test(x) || /^455849461a000000/.test(x) || /^56503858/.test(x)) continue          // the new Exif in JPEG, PNG and WebP; VP8X
+        if (/^ffe10022457869660000/.test(x) || /^ffe000104a46494600.{14}0000$/.test(x) || /^0000001a65584966/.test(x) || /^455849461a000000/.test(x) || /^56503858/.test(x)) continue          // the new Exif in JPEG, PNG and WebP; VP8X
         const at = old.indexOf(x, from); if (at < 0) return false; from = at + 1
     }
     return true
 }
 
 describe('the module: a keep-list, and what stays (security round 71)', { skip: skip('module') }, () => {
-    for (const [name, frames, orientation, colours] of [['iphone.jpg', [2, 1], 6, true], ['android.jpg', [1, 1], 1, false], ['camera.jpg', [1, 1], 3, true], ['preview.jpg', [1, 1], 1, false], ['photo.png', [1, 1], 8, true], ['anim.png', [3, 3], 1, false], ['photo.webp', [1, 1], 6, true], ['anim.webp', [3, 3], 1, false]]) test(`${name}: nothing of its data is left, every dot is the same, which way is up and the colours stay, and its blocks are an ordered subset (read by Pillow)`, async () => {
+    for (const [name, frames, orientation, colours] of [['iphone.jpg', [2, 1], 6, true], ['android.jpg', [1, 1], 1, false], ['camera.jpg', [1, 1], 3, true], ['preview.jpg', [1, 1], 1, false], ['adobe-rgb.jpg', [1, 1], 1, false], ['unread-exif.jpg', [1, 1], 1, false], ['owner.jpg', [1, 1], 1, false], ['photo.png', [1, 1], 8, true], ['anim.png', [3, 3], 1, false], ['photo.webp', [1, 1], 6, true], ['anim.webp', [3, 3], 1, false]]) test(`${name}: nothing of its data is left, every dot is the same, which way is up and the colours stay, and its blocks are an ordered subset (read by Pillow)`, async () => {
         const before = await photo(name), r = await cleaned(before); assert.equal(r.unchanged, undefined, r.unchanged); assert.ok(r.removed.length)
         const c = await check(name, r.bytes)
         assert.deepEqual(c.left, NOTHING); for (const f of c.framesLeft) assert.deepEqual(f, { gps: 0, make: null, when: null })
@@ -60,10 +60,11 @@ describe('the module: a keep-list, and what stays (security round 71)', { skip: 
         assert.deepEqual((await cleaned(await photo('iphone.jpg'))).found, ['place', 'time', 'phone', 'numbers', 'picture', 'text'])
         assert.deepEqual((await cleaned(await photo('preview.jpg'))).found, ['phone', 'preview'])
         const i = await cleaned(await photo('iphone.jpg')); assert.ok(i.removed.includes('MPF') && i.removed.includes('what lies behind the picture')); assert.ok(!Buffer.from(i.bytes).includes('MADEUP-APP-TRAILER'))
+        assert.deepEqual((await cleaned(await photo('owner.jpg'))).found, ['text']); const u = await cleaned(await photo('unread-exif.jpg')); assert.ok(u.removed.includes('Exif') && !Buffer.from(u.bytes).includes('MADE-UP-HIDDEN'), 'what nobody can read goes too (security round 73)')
         const a = await cleaned(await photo('android.jpg')); assert.ok(a.removed.includes('XMP')); assert.ok(!Buffer.from(a.bytes).includes('made-up-0001'))
     })
     test('odd files and other kinds are not changed, and say why: no end, a length past the end, a second SOI, an unknown marker, colours stored as RGB; GIF, TIFF, HEIC, movies, text', async () => {
-        for (const [name, why] of [['cut.jpg', 'no end'], ['long.png', 'damaged'], ['second-soi.jpg', 'a second SOI'], ['unknown-marker.jpg', 'an unknown marker'], ['adobe-rgb.jpg', 'colours stored another way'], ['anim.gif', 'not this kind'], ['photo.tiff', 'not this kind'], ['heic.heic', 'not this kind'], ['movie.mov', 'not this kind']]) {
+        for (const [name, why] of [['cut.jpg', 'no end'], ['long.png', 'damaged'], ['second-soi.jpg', 'a second SOI'], ['unknown-marker.jpg', 'an unknown marker'], ['long-adobe.jpg', 'colours stored another way'], ['anim.gif', 'not this kind'], ['photo.tiff', 'not this kind'], ['heic.heic', 'not this kind'], ['movie.mov', 'not this kind']]) {
             const b = new Blob([await photo(name)]), x = await strip(b); assert.equal(x.unchanged, why, name); assert.equal(x.blob, b, name)
         }
         assert.equal((await strip(new Blob(['just text']))).unchanged, 'not a photo'); assert.equal(kindOf(await photo('anim.gif')), 'gif')
@@ -107,7 +108,7 @@ describe('the pages: a photo goes without its hidden data, unless the person say
     })
     test('when the code for it does not load, nothing is silent: the line says that the data is still there; and without the code that looks at files, the photo does not go', async () => {
         for (const [file, says] of [['photo-data.mjs', '#photo-data'], ['send-look.js', '#progress']]) {
-            const v = await visitor(), { page } = v; await v.context.route(u => u.href.includes(file), r => r.abort()); await choose(page, { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('iphone.jpg')) }); if (file === 'send-look.js') { await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go') }
+            const v = await visitor(), { page } = v; await v.context.route(u => u.href.includes(file), r => r.abort()); await choose(page, { name: 'IMG_0001', mimeType: file === 'send-look.js' ? 'application/octet-stream' : 'image/jpeg', buffer: Buffer.from(await photo('iphone.jpg')) }); if (file === 'send-look.js') { await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go') }
             await page.waitForFunction(s => /hidden data (was not taken off|is still in it)/.test(document.querySelector(s)?.textContent ?? ''), says, { timeout: WAIT }); assert.equal(await page.locator('#result:not(.hidden)').count(), 0); await v.context.close()
         }
     })
@@ -123,6 +124,11 @@ describe('the pages: a photo goes without its hidden data, unless the person say
         await choose(page, { name: 'holiday.zip', mimeType: 'application/zip', buffer: Buffer.from('PK\x03\x04made-up') }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^Photos inside a zip that you were given go as they were: we do not open it/)
         await choose(page, { name: 'odd.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('second-soi.jpg')) }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^We could not read this photo safely, so its hidden data was not taken off\. It goes as it is/); assert.ok(await page.isVisible('#go'), 'before the press: the person decides')
         assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('no place goes out without a word (security round 73): a new kind of image, a zip inside a folder; a Word document is not called a zip', async () => {
+        const v = await visitor(), { page } = v; await choose(page, { name: 'new.jxl', mimeType: 'image/jxl', buffer: Buffer.from(await photo('new-kind.jxl')) }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^A photo of this kind can hold the place where it was taken/)
+        assert.deepEqual(await page.evaluate(async () => { const zip = new Uint8Array([80, 75, 3, 4, 0, 0]), items = ['trip/photos.zip', 'trip/plan.docx', 'trip/x.jxl', 'trip/notes.txt'].map((path, i) => ({ path, file: new File([i < 2 ? zip : 'made up'], path.split('/')[1], { type: i === 2 ? 'image/jxl' : '' }) })); await (await import('/assets/app/several.js')).cleanPhotos(items); return items.map(i => i.uncleaned !== undefined) }), [true, false, true, false])
+        await choose(page, { name: 'plan.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('PK\x03\x04made-up') }); await page.waitForSelector('#look', { timeout: WAIT }); assert.equal(await page.locator('#photo-data').count(), 0); await v.context.close()
     })
     test('photos in a zip are cleaned too, and the line says how many; a HEIC photo is told that it goes as it is', async () => {
         const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0002.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('camera.jpg')) }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])

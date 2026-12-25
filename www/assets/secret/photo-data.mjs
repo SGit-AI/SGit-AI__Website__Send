@@ -12,13 +12,14 @@
  *   kindOf(first16Bytes)  ->  kind
  *
  * A KEEP-list, never a drop-list. Whatever is not on it goes, and the picture data is copied as it is, so every dot stays the same:
- *   JPEG  SOI, DQT, DHT, DAC, DRI, SOFn, SOS with its data, EOI, and the colour profile (APP2 ICC_PROFILE). Every other APPn goes (Exif and its small preview,
- *         XMP, IPTC, JFIF with its preview, MPF with the second picture for bright screens), COM too, and everything after EOI (a motion photo puts a movie there)
+ *   JPEG  SOI, DQT, DHT, DAC, DRI, SOFn, SOS with its data, EOI, the colour profile (APP2 ICC_PROFILE), and the two headers that say how the colours
+ *         are stored: JFIF (APP0) without its preview, and the 12 bytes of Adobe (APP14). Every other APPn goes (Exif and its small preview,
+ *         XMP, IPTC, JFXX, MPF with the second picture for bright screens), COM too, and everything after EOI (a motion photo puts a movie there)
  *   PNG   IHDR, PLTE, IDAT, IEND, tRNS, gAMA, cHRM, sRGB, iCCP, and the frames of an APNG: acTL, fcTL, fdAT. Everything after IEND goes
  *   WebP  VP8, VP8L, ALPH, ANIM, ANMF, ICCP, and VP8X with its EXIF and XMP flags cleared
- * Which way is up: a new, minimal Exif with only the orientation, never the old one. In a JPEG with an Adobe block that says how its colours are stored
- * (CMYK, or RGB that is not YCbCr), leaving that block out would change the colours: such a photo is not changed.
- * When nothing that it holds says anything (only a JFIF with no preview, or an Adobe block that changes nothing), the photo stays as it is, byte for byte.
+ * Which way is up: a new, minimal Exif with only the orientation, never the old one.
+ * When there is nothing to take off, the photo stays as it is, byte for byte. `found` is for the words alone: when a block went that nobody
+ * here can read, the cleaned photo goes all the same (security round 73). A colour profile stays, and some name the maker of the screen or the camera.
  * Anything odd means: not changed, with why. A length past the end, an unknown marker before SOS, a second SOI, no EOI or IEND, a wrong RIFF size, an
  * unknown critical PNG chunk, too many parts, too long. The result is then read again: when anything in it is not on the list, or its size differs from
  * the original's, the original is given back, not changed. */
@@ -63,7 +64,7 @@ export async function strip(blob) {
     if (blob.size > MOST) return { kind, blob, unchanged: 'too large' }
     try {
         const r = await clean(kind, blob)
-        if (!r.found.length) return { kind, blob, found: [], removed: [], width: r.width, height: r.height }          // nothing that says anything went (a JFIF without a preview, Adobe): the photo stays byte for byte
+        if (!r.removed.length) return { kind, blob, found: [], removed: [], width: r.width, height: r.height }          // nothing to take off: byte for byte
         const out = blobOf(blob, r.out.parts, blob.type), again = await clean(kind, out)          // read again: nothing off the list, and the same size
         if (again.removed.length || again.width !== r.width || again.height !== r.height) odd('not the same when read again')
         return { kind, blob: out, found: Object.keys(FOUND).filter(f => r.found.includes(f)), removed: r.removed, width: r.width, height: r.height }
@@ -85,7 +86,7 @@ function exif(t) {
         if ([0x010f, 0x0110, 0x0131].includes(tag)) found.push('phone')
         if (tag === 0x0132) found.push('time')
         if (tag === 0x8825 && ifd(u32(v)).length) found.push('place')
-        if (tag === 0x8769) for (const [inner] of ifd(u32(v))) { if ([0x9003, 0x9004, 0x9010, 0x9011].includes(inner)) found.push('time'); if ([0x927c, 0xa420, 0xa431, 0xa435].includes(inner)) found.push('numbers'); if ([0xa433, 0xa434].includes(inner)) found.push('phone') }
+        if (tag === 0x8769) for (const [inner] of ifd(u32(v))) { if ([0x9003, 0x9004, 0x9010, 0x9011].includes(inner)) found.push('time'); if ([0x927c, 0xa420, 0xa431, 0xa435].includes(inner)) found.push('numbers'); if ([0xa433, 0xa434].includes(inner)) found.push('phone'); if ([0xa430, 0x9286].includes(inner)) found.push('text') }
         if ([0x013b, 0x8298, 0x010e].includes(tag)) found.push('text')
     }
     const next = first >= 8 && first + 2 + tags.length * 12 + 4 <= t.length ? u32(first + 2 + tags.length * 12) : 0
@@ -130,13 +131,14 @@ async function jpeg(read, size) {
         else if (m >= 0xe0 && m <= 0xef || m === 0xfe) {
             const data = await read(at + 4, len - 2)
             if (m === 0xe2 && ascii(data, 0, 12) === 'ICC_PROFILE\0') out.range(at, at + 2 + len)
+            else if (m === 0xe0 && ascii(data, 0, 5) === 'JFIF\0' && data.length === 14 && !data[12] && !data[13]) out.range(at, at + 2 + len)          // without it a browser can read the colours another way
+            else if (m === 0xee && ascii(data, 0, 5) === 'Adobe') { if (data.length !== 12) odd('colours stored another way'); out.range(at, at + 2 + len) }
             else if (m === 0xe1 && ascii(data, 0, 6) === 'Exif\0\0' && ours(data.subarray(6))) { if (exifAt < 0) { exifAt = out.parts.length; out.range(at, at + 2 + len) } }          // ours, from an earlier cleaning
             else {
                 if (m === 0xe1 && ascii(data, 0, 6) === 'Exif\0\0') { const e = exif(data.subarray(6)); found.push(...e.found); orientation = e.orientation; removed.push('Exif') }
                 else if (m === 0xe1 && (ascii(data, 0, XMP.length) === XMP || ascii(data, 0, XMP_MORE.length) === XMP_MORE)) { found.push(...xmpSays(data)); removed.push('XMP') }
                 else if (m === 0xe2 && ascii(data, 0, 4) === 'MPF\0') { found.push('picture'); removed.push('MPF') }
-                else if (m === 0xe0) { if (ascii(data, 0, 5) === 'JFIF\0' && data.length > 13 && data[12] && data[13]) found.push('preview'); removed.push('JFIF') }
-                else if (m === 0xee) { if (ascii(data, 0, 5) === 'Adobe' && data.length >= 12 && data[11] !== 1) odd('colours stored another way'); removed.push('Adobe') }
+                else if (m === 0xe0 && ascii(data, 0, 5) === 'JFIF\0' && data.length >= 14) { out.bytes(Uint8Array.of(0xff, 0xe0, 0, 16, ...data.subarray(0, 12), 0, 0)); if (data[12] && data[13]) found.push('preview'); removed.push('the preview in JFIF') }          // the same header, without its preview
                 else { found.push('text'); removed.push(m === 0xfe ? 'comment' : m === 0xed ? 'IPTC' : `APP${m - 0xe0}`) }
             }
         }

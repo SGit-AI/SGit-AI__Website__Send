@@ -70,10 +70,16 @@ frames[0].save(out / 'anim.webp', 'WEBP', save_all=True, append_images=frames[1:
 frames[0].convert('P').save(out / 'anim.gif', save_all=True, append_images=[f.convert('P') for f in frames[1:]], duration=100)
 picture(30, 20, 80).save(out / 'photo.tiff', exif=exif('MadeUpCamera', 'MC 1'))
 
-# odd ones, which stay as they are: colours stored as RGB (Adobe, transform 0), an unknown marker before the scan, a second SOI
+# colours stored as RGB (Adobe, transform 0): that block stays, and the rest goes. Odd ones, which stay as they are: an Adobe block that is too long, an unknown marker before the scan, a second SOI
 buf = io.BytesIO(); picture(32, 24, 90).save(buf, 'JPEG', quality=85, exif=exif('MadeUpCamera', 'MC 1'))
 plain_jpeg = buf.getvalue()
 (out / 'adobe-rgb.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xEE, b'Adobe\0\x64\0\0\0\0\x00')))
+(out / 'long-adobe.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xEE, b'Adobe\0\x64\0\0\0\0\x00' + b'made-up')))
+# Exif that no one can read: its first list lies past the end. And a name and a note in the camera's part of Exif
+buf = io.BytesIO(); picture(30, 20, 50).save(buf, 'JPEG', quality=80); bare = buf.getvalue()
+(out / 'unread-exif.jpg').write_bytes(insert_after_soi(bare, segment(0xE1, b'Exif\0\0' + b'II*\0' + struct.pack('<I', 4) + b'MADE-UP-HIDDEN')))
+e = Image.Exif(); e.get_ifd(0x8769)[0xA430] = 'Made-Up Owner'; buf = io.BytesIO(); picture(30, 20, 50).save(buf, 'JPEG', quality=80, exif=e); (out / 'owner.jpg').write_bytes(buf.getvalue())
+(out / 'new-kind.jxl').write_bytes(b'\0\0\0\x0cJXL \r\n\x87\n' + b'made-up')
 (out / 'unknown-marker.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xF3, b'made-up')))
 (out / 'second-soi.jpg').write_bytes(plain_jpeg[:2] + b'\xff\xd8' + plain_jpeg[2:])
 

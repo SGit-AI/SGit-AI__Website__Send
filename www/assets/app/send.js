@@ -370,7 +370,7 @@ el.form.addEventListener('submit', async e => {
             if (await Promise.race([pending, new Promise(ok => setTimeout(ok, 3000))])) return status(el.prog, '')
             latest++; looking = null; status(el.prog, '')
         }
-        if (what() === 'file') { el.picture.replaceChildren(); if (await looked?.wait === null && files.some(f => /^image/.test(f.type))) return status(el.prog, 'We could not look at this photo, so its hidden data is still in it. Nothing was sent. Load the page again.', 'error') }          // a photo goes without its hidden data: wait until it is off
+        if (what() === 'file') { el.picture.replaceChildren(); if (await looked?.wait === null && /^(\xff\xd8\xff|\x89PNG|RIFF....WEBP|....ftyp|II\*|MM\0)/s.test(String.fromCharCode(...new Uint8Array(await files[0].slice(0, 12).arrayBuffer())))) return status(el.prog, 'We could not look at this photo, so its hidden data is still in it. Nothing was sent. Load the page again.', 'error') }          // a photo goes without its hidden data: wait until it is off
         const how = await who.read()                                                        // who can open it, for lock.js
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'

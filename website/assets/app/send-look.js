@@ -54,7 +54,8 @@ async function photoData(file, items, use) {
         if (line.childNodes.length) row.after(line); return gone
     }
     const data = await import('../secret/photo-data.mjs'), kind = data.kindOf(await start(file).catch(() => new Uint8Array(0)))
-    if (!kind) return gone
+    if (!kind) return /^image\/(?!svg)/.test(file.type) ? say(KIND_AS_IT_IS) : gone          // JPEG XL, and what else a browser calls an image
+    if (kind === 'zip' && !/\.zip$/i.test(file.name)) return gone          // a document that is a zip inside
     if (!data.CLEANED.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
     if (r.unchanged) return say(ODD)
