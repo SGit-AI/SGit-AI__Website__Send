@@ -1,7 +1,7 @@
 /* carry.mjs: what else a picture can hold. Beside a sealed secret that is a public key, an access key that is locked (access-card.mjs), the key of a file that was sent
  * (file-card.mjs), and the private key of a test agent, which is published on purpose. The strip then starts with the mark of the text form, "to." or "private.",
  * and after it stand the bytes of that text. The first byte of a sealed secret is its version and type, 17, 18 or 19 today,
- * and never a letter. So a reader knows which of them it has before it does anything with it. */
+ * and never a letter. So a reader knows which it has. */
 /** The most bytes of text in a secret from /send/. The cells of the strip are still 6 pixels wide then, so a chat may make the picture smaller
  *  and save it again as JPEG: tests/test_agents.mjs does that. */
 export const ROOM = 1500

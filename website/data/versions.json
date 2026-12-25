@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.64",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "What you sent: a list on this device",
+      "notes": "The new page /sent/ lists the files that this browser sent, with the day, the place and how long each one works. Share the picture again, forget a file here, or stop it for everybody. No key is shown, and our server is asked only when you press \"Check if they still work\". You reach it from the page after a sending, from the menu and from Keys. On a phone, Keys can share the picture of a file too (issue 448, point 4)."
+    },
+    {
       "version": "v0.1.63",
       "date": "2026-12-25",
       "kind": "fix",

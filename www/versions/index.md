@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.63 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.64** | 2026-12-25 | feature | **What you sent: a list on this device.** The new page /sent/ lists the files that this browser sent, with the day, the place and how long each one works. Share the picture again, forget a file here, or stop it for everybody. No key is shown, and our server is asked only when you press "Check if they still work". You reach it from the page after a sending, from the menu and from Keys. On a phone, Keys can share the picture of a file too (issue 448, point 4). |
 | **v0.1.63** | 2026-12-25 | fix | **the photo tool reads names of people and places that are not in Exif.** Programs that sort photos write the names of people, and a place in words or as numbers, into other parts of a photo. The photo tool shows them now, and it never says that a photo holds nothing when there is something that it would take off (issue 451). When more than 50 photos are chosen, it says beside the button how many are left out (455). Sending a photo took all of this off already. |
 | **v0.1.62** | 2026-12-25 | feature | **The photo tool: one kind at a time, changes, and Send it.** On /tools/photo-data/ you can now take off only one kind, the place for example, and keep the rest. You can write another time, a title, an author, the rights or a place, and the page says that such data proves nothing. "Send it" takes the copy to the box that sends, on this device, and nothing is sent until you send it. Sizes under 0.1 MB are in KB, and the time reads as 24 December 2026, 10:11 (issue 451). |
 | **v0.1.61** | 2026-12-25 | feature | **A tool to see and remove what a photo says.** A new tool, /tools/photo-data/, shows what a photo says about the person who took it: the place, as numbers and to within how many metres, with no map loaded and no address looked up; the time; the phone; names and numbers of its own; and everything as a table. For HEIC photos and movies it says whether a place is in them. One press saves a copy without it, made by the same code that Send uses before it encrypts a photo, and several photos go as one zip. The photo never leaves the device (issue 451). The page Open says that it takes a file too, and the tools for a password name what you saved, the picture, the file or both (452). |

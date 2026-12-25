@@ -133,7 +133,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))))), intro,
             twoLink, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, h('div', { class: 'live', id: 'file-live' }, image, says)), main),
             sides,
-            h('p', { class: 'muted', id: 'sent-note' }, note, ' Kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.'),
+            h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
             h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'More choices'), h('div', {}, drawings, oldLink)),
             h('details', { class: 'take-back' }, h('summary', {}, 'Take it back, now or later'), back),
             again)

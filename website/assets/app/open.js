@@ -1,7 +1,7 @@
 /* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text (issues 387 and 393). After the # it opens a transfer
  * link, with or without its key, a friendly token, a file in the sender's own Google Drive (open-google.js), a read key or a vault key. open-file.js has the card of every file, and unlock.js opens a
  * locked key first. A secret for one person opens here, where their key is. Any other goes on to /secret/, which can talk to nobody (issue 315, ../secret/pass-on.mjs). An access key in a picture:
- * access-take.js. The key of a file in a picture (issue 418): with the address, or as one half, and then the link is the other half. Nothing is uploaded; opening needs no token. */
+ * access-take.js. The key of a file in a picture (issue 418): with the address, or as one half, and then the link is the other half. Nothing is uploaded. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'

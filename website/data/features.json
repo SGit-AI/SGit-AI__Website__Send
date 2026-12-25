@@ -446,6 +446,12 @@
           "evidence": "`assets/app/keys-picture.js`, `assets/app/keys.js`"
         },
         {
+          "feature": "What you sent, at /sent/: the files that this browser sent, with the day, the place and if each one still works. Share the picture again, forget the file here, or stop it for everybody. No key is shown, and the list goes nowhere",
+          "status": "trial",
+          "since": "v0.1.64",
+          "evidence": "`assets/app/sent.js`, `/sent/`, `tests/test_sent.mjs` (Issues__Send #448)"
+        },
+        {
           "id": "contacts",
           "feature": "Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode",
           "status": "trial",

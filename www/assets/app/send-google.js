@@ -107,7 +107,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         })
         return [h('p', {}, 'This stops the sharing and puts the encrypted file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
             h('p', {}, back), tells,
-            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. The address and the key are kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.')]
+            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.')]
     }
     drawTop()      // "Sign in" is in the bar from the start
     return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }

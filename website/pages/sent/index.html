@@ -1,0 +1,22 @@
+---
+title: What you sent
+description: The files that this browser sent with Send. The day, where each one is, and if it still works. Share a picture again, forget a file here, or stop it for everybody. The list stays in this browser.
+policy: [server, keyring]
+pictures: own
+---
+<h1>What you sent</h1>
+<p class="sg-lead">The files that you sent from this browser. The list stays here. It is on no other device, and we cannot see it.</p>
+<p id="ask-row" class="row-actions hidden"><button type="button" id="ask-all" class="btn secondary">Check if they still work</button></p>
+<p id="progress" class="progress" role="status"></p>
+<div id="sent"><p>Looking in this browser…</p></div>
+<noscript><p>This page needs JavaScript, because the list is kept only in your browser.</p></noscript>
+
+<h2 id="two-things">Forget it here, or stop it for everybody</h2>
+<ul>
+<li><strong>Forget it here</strong> takes the file out of this list. The file still works for whoever has the picture.</li>
+<li><strong>Stop it for everybody</strong> deletes the encrypted file on our server. Then no picture opens it. What somebody saved before that stays with them.</li>
+</ul>
+<h2 id="not-here">What is not in this list</h2>
+<p>A secret that you typed, and a file that is whole inside its picture. This browser keeps nothing of them, so we cannot show them, and nobody can stop them. Files in a vault are in <a href="/vaults/">Vaults</a>.</p>
+<p>Whoever uses this browser can see this list, and can open the files. The keys are under <a href="/keys/">Keys</a>. There you can also save them, or remove everything from this browser.</p>
+<script type="module" src="/assets/app/sent.js"></script>
