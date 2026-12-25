@@ -24,9 +24,11 @@ export async function square(blob) {
     } finally { picture.removeAttribute('src'); URL.revokeObjectURL(url) }
 }
 /** The first words of a text: valid UTF-8 without control characters, the marks of Markdown at the start of a line left out, the spaces made one. */
-function wordsOf(bytes) {
+function wordsOf(bytes, page) {
     let text; for (const cut of [4096, 4095, 4094, 4093]) { try { text = new TextDecoder('utf-8', { fatal: true }).decode(bytes.subarray(0, cut)); break } catch { /* a letter cut at the end is not a fault */ } }
     if (text === undefined || /[\u0000-\u0008\u000b\u000e-\u001f\u007f]/.test(text)) return null
+    // Of a Markdown file the words alone: a picture goes, a link keeps its words. Only the first 4 KB are here, and each piece has a limit
+    if (page) text = text.replace(/!\[[^\[\]\n]{0,200}\]\([^()\n]{0,500}\)/g, '').replace(/\[([^\[\]\n]{0,200})\]\([^()\n]{0,500}\)/g, '$1').replace(/\*\*|__|~~|`+|\*(?=\w)|(?<=\w)\*/g, '')
     const words = plain(text).split('\n').map(l => l.replace(/^[\s#>*+|-]+/, '')).join(' ').replace(/\s+/g, ' ').trim()
     return words ? (words.length > WORDS ? `${words.slice(0, WORDS)}…` : words) : null
 }
@@ -48,7 +50,7 @@ export function gallery(all, unpack, open, label = f => bytesLabel(f.size)) {
         busy++
         for (let b; !closed && ([b] = waiting) && b;) {
             waiting.delete(b); near.unobserve(b); const file = fileOf.get(b), look = b.firstChild
-            const made = await (b.kind === 'picture' ? small(file) : unpack(file, MOST_TEXT).then(wordsOf)).catch(() => null)          // one unpacking for each card
+            const made = await (b.kind === 'picture' ? small(file) : unpack(file, MOST_TEXT).then(x => wordsOf(x, /\.(md|markdown)$/i.test(file.name)))).catch(() => null)          // one unpacking for each card
             if (closed) break
             if (made instanceof Blob) { const url = URL.createObjectURL(made); urls.push(url); look.replaceChildren(h('img', { src: url, alt: '' })); b.classList.add('zip-card--picture') }
             else if (typeof made === 'string') { look.replaceChildren(h('span', { class: 'zip-words' }, made)); b.classList.add('zip-card--words') }

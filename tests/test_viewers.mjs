@@ -255,7 +255,7 @@ if (part('gallery')) {
         await page.click('#zip-other'); await page.waitForFunction(() => document.querySelectorAll('.zip-card img').length === 3 && document.querySelectorAll('.zip-words').length === 2, null, { timeout: WAIT }); await page.waitForTimeout(300)
         const cards = await page.$$eval('.zip-card', all => all.map(c => [c.getAttribute('aria-label'), c.querySelector('img') ? 'picture' : c.querySelector('.zip-words')?.textContent ?? c.querySelector('.zip-sign').textContent, c.querySelector('.zip-card-size').textContent]))
         const of = name => cards.find(c => c[0] === name)
-        assert.equal(of('notes.md')[1], 'Made-up trip Walk** to the *made-up* hill and back'); assert.equal(of('plan.txt')[1], 'Day one: rest.'); assert.equal(of('a.jpg')[1], 'picture')
+        assert.equal(of('notes.md')[1], 'Made-up trip Walk to the made-up hill and back'); assert.equal(of('plan.txt')[1], 'Day one: rest.'); assert.equal(of('a.jpg')[1], 'picture')
         assert.deepEqual([of('report.pdf')[1], of('film.mov')[1], of('binary.txt')[1]], ['PDF', 'MOV', 'TXT'], 'a sign: the bytes of a text that is not one give no words'); assert.deepEqual(of('locked.txt').slice(1), ['TXT', 'encrypted'], 'a trap: its sign, and why')
         assert.ok(of('invoicefdp.exe'), 'the mark that turns text round is gone'); assert.equal(await page.locator('.zip-card').evaluateAll(all => all.some(c => /[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/.test(c.textContent + c.getAttribute('aria-label')))), false)
         assert.match(of('a.jpg')[2], /KB$/); assert.equal(await page.evaluate(() => document.title.includes('\u202E')), false); assert.deepEqual(v.faults, []); await v.context.close()
@@ -327,6 +327,15 @@ if (part('markdown')) {
         if (node) { document.body.append(node); for (const a of node.querySelectorAll('button.md-inside')) a.click(); node.remove() }
         return { html: node?.outerHTML ?? null, text: node?.textContent ?? null, asked, opened, ms: performance.now() - t, tags: node ? [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() : [] }
     }, [text, options])
+    test('the card of a Markdown file has its words and not its marks; one made to be slow is made at once (#467)', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const got = await page.evaluate(async () => {
+            const { gallery } = await import('/assets/app/gallery.js'), enc = t => new TextEncoder().encode(t), texts = { 'a.md': '# Trip\n\nA **short** *plan*, see [the budget](budget.md) and ![x](p.png)`code`.\n- one', 'a.txt': 'two ** stars [a](b)', 'slow.md': '['.repeat(4096), 'slow2.md': '![a]('.repeat(900) }
+            const files = Object.keys(texts).map(name => ({ name, path: name, size: 9 })), g = gallery(files, async f => enc(texts[f.name]), () => {}); document.body.prepend(g.node); const t = performance.now()
+            while (document.querySelectorAll('.zip-words').length < 4 && performance.now() - t < 5000) await new Promise(ok => setTimeout(ok, 20)); const ms = performance.now() - t, out = [...document.querySelectorAll('.zip-words')].map(e => e.textContent); g.close(); g.node.remove(); return { out, ms }
+        })
+        assert.equal(got.out[0], 'Trip A short plan, see the budget and code. one'); assert.equal(got.out[1], 'two ** stars [a](b)', 'a text stays as it is'); assert.ok(got.ms < 1500, `${got.ms} ms`)
+    })
     test('Markdown as a page: headings h2 to h4 with our own ids, lists, a table, code, quotes and rules, every element made by us; HTML in the file stays text', async () => {
         const { page } = await visitor(); await go(page, '/open/')
         const r = await render(page, ['# Title {#evil}', '## Part', '#### Deep', '', 'Some **bold**, *italic*, `code <b>` and ~~old~~.', '', '- one', '- two', '  - inside', '', '3. three', '4. four', '', '> a quote', '> with **more**', '', '---', '', '```', '<script>alert(1)</script>', '```', '', '| Name | Size |', '|:-----|-----:|', '| a | 1 |', '| b \\| c | 2 |', '', '- [ ] not done', '- [x] done', '', '<img src=x onerror=alert(1)> <iframe src="https://example.com"></iframe>'].join('\n'))
