@@ -33,6 +33,7 @@ function wordsOf(bytes, page) {
     return words ? (words.length > WORDS ? `${words.slice(0, WORDS)}…` : words) : null
 }
 
+const cut = s => s?.length > 80 ? `${s.slice(0, 40)}…${s.slice(-39)}` : s          // a made-up folder can be thousands of letters long (security round 103). The opened file shows all of it
 /** For files with the same name: the end of the folder that tells them apart, as short as it can be (#471). A file with a name of its own is not in it. */
 export function placesOf(files) {
     const same = new Map(), places = new Map()
@@ -53,7 +54,7 @@ export function gallery(all, unpack, open, label = f => bytesLabel(f.size)) {
     if (!document.getElementById('gallery-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('gallery.css', import.meta.url).href, id: 'gallery-css' }))
     const files = all.slice(0, MOST_CARDS), waiting = new Set(), urls = [], places = placesOf(files); let busy = 0, closed = false, drawing = Promise.resolve()
     const buttons = files.map(f => {
-        const end = ends(f.name), name = plain(f.name), place = places.get(f), look = h('span', { class: 'zip-card-look', 'aria-hidden': 'true' }, h('span', { class: 'zip-sign' }, end.slice(0, 4).toUpperCase() || '?'))
+        const end = ends(f.name), name = plain(f.name), place = cut(places.get(f)), look = h('span', { class: 'zip-card-look', 'aria-hidden': 'true' }, h('span', { class: 'zip-sign' }, end.slice(0, 4).toUpperCase() || '?'))
         const b = h('button', { type: 'button', class: `zip-tile zip-card${f.stuck ? ' zip-card--stuck' : ''}`, 'aria-label': place ? `${name}, ${place}` : name, onclick: () => open(f, b) }, look, place && h('span', { class: 'zip-card-place' }, place), h('span', { class: 'zip-card-name' }, name), h('span', { class: 'zip-card-size' }, label(f)))
         b.kind = f.stuck ? null : PICTURE.test(end) ? 'picture' : TEXT.test(end) || !end ? 'text' : null; return b
     }), fileOf = new Map(buttons.map((b, i) => [b, files[i]]))
