@@ -1,0 +1,3 @@
+/* zip-look.css: the tree of folders in the list of a zip (Issues__Send #467, step 3), loaded with zip-look.js */
+.zip-folder .zip-folder { margin-left: var(--sg-sp-4); }
+.zip-folder > summary { cursor: pointer; padding: var(--sg-sp-1) 0; }

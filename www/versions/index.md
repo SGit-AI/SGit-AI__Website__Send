@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.77 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.78 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.78** | 2026-12-26 | feature | **The folders of a zip as a tree.** When somebody sends you a zip or a folder, its list now shows the folders as a tree: each folder inside the one that holds it, with the number of files below it, folded when there are many. A link from one Markdown file to another in the zip opens it (issue 467). |
 | **v0.1.77** | 2026-12-26 | feature | **A CSV file opens as a table.** When somebody sends you a CSV or TSV file, alone or in a zip, it now opens as a table: the first row as the head, numbers to the right, the first 500 rows and 50 columns, and a line when there is more. Commas, semicolons and tabs are found by themselves. Every cell is only shown, never worked out, so a cell that looks like a formula does nothing. "See it as text" shows the characters, and Save gives the file as it came (issue 467). |
 | **v0.1.76** | 2026-12-25 | feature | **A gallery of every file in a zip or a folder.** When somebody sends you a zip or a folder, you can see every file in it as a card: a small picture for a photo, the first words of a text or a Markdown file, and a sign with its ending for the rest, with its name and size. One press opens it, and the arrows go on to the next. You choose between the list and the gallery, and the page keeps your choice while it is open. A README at the top is offered first, as "Read this first". Cards are made only as they come into view, and a file that cannot be opened safely keeps only its sign (issue 467). |
 | **v0.1.75** | 2026-12-25 | feature | **A Markdown file opens as a page.** When somebody sends you a Markdown file, or a zip with one in it, it now opens as a page: headings, lists, tables, code, quotes and links. The page is built by our code, so nothing of the file runs. Each link shows where it goes. Pictures come only from the same zip, never from the web, because a picture from the web would tell somebody that you opened the file. A link to another file of the zip opens it. Save still gives the file as it came (issue 467). |

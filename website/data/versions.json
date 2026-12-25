@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.78",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "The folders of a zip as a tree",
+      "notes": "When somebody sends you a zip or a folder, its list now shows the folders as a tree: each folder inside the one that holds it, with the number of files below it, folded when there are many. A link from one Markdown file to another in the zip opens it (issue 467)."
+    },
+    {
       "version": "v0.1.77",
       "date": "2026-12-26",
       "kind": "feature",
