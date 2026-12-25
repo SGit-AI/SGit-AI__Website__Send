@@ -59,6 +59,14 @@ describe('inside another app', { concurrency: 2 }, () => {
             assert.deepEqual(v.faults, [], at); await v.context.close()
         }
     })
+    test('on /open/ an address with something after # says that it can hold the key; other addresses do not', async () => {
+        const v = await inside({}, () => { delete Navigator.prototype.clipboard }), { page } = v
+        for (const [p, says] of [['/open/#made-up', true], ['/open/', false], ['/keys/#made-up', false]]) {
+            await M.go(page, p); await page.waitForSelector('#inside-app', { timeout: M.WAIT }); await page.click('#inside-app summary'); await page.click('#inside-app .btn'); await page.waitForSelector('#inside-app .inside-address', { timeout: M.WAIT })
+            assert.equal(/can hold the key/.test(await page.innerText('#inside-app')), says, p)
+        }
+        await v.context.close()
+    })
     test('a file over 20 MB: beside it, how to reach Google Drive from the browser, only when it fits Drive; a small file still makes the picture (#441)', async () => {
         for (const [p, size] of [['/', { width: 320, height: 568 }], ['/send/', { width: 390, height: 844 }]]) {
             const v = await inside({ viewport: size }), { page } = v; await page.goto(M.origin + p); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); const at = `${p} ${size.width}`

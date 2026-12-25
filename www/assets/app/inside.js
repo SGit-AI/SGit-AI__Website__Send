@@ -6,7 +6,7 @@ const app = /LinkedInApp/.test(ua) ? 'LinkedIn' : /Instagram/.test(ua) ? 'Instag
 const el = (tag, set = {}, ...inside) => { const e = Object.assign(document.createElement(tag), set); e.append(...inside); return e }
 const address = () => {
     const says = el('span', { role: 'status' }), b = el('button', { type: 'button', className: 'btn secondary', textContent: 'Copy the address' })
-    const by = () => { const a = el('span', { className: 'inside-address', textContent: location.href }); says.replaceChildren(` Select the address, copy it, and paste it in ${real}: `, a); getSelection()?.selectAllChildren(a) }          // no clipboard here, none that writes text, or it was refused (#440)
+    const by = () => { const a = el('span', { className: 'inside-address', textContent: location.href }); says.replaceChildren(` Select the address, copy it, and paste it in ${real}: `, a, location.pathname === '/open/' && location.hash.length > 1 ? ' This address can hold the key, and then whoever sees it can open the file.' : ''); getSelection()?.selectAllChildren(a) }          // no clipboard here, none that writes text, or it was refused (#440)
     b.addEventListener('click', () => new Promise(ok => ok(navigator.clipboard.writeText(location.href))).then(() => { says.textContent = ` Copied. Paste it in ${real}.` }, by))          // "Copied" only after a write that worked
     return el('p', {}, b, says)
 }
