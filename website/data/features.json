@@ -459,6 +459,12 @@
           "evidence": "`assets/app/sent.js`, `/sent/`, `tests/test_sent.mjs` (Issues__Send #448)"
         },
         {
+          "feature": "\"Drive connected\", after a sign-in with Google: which account the files go to, before one sends, a way to the files in Drive, another account, and Disconnect. It loads after the sign-in, and the account is kept nowhere",
+          "status": "trial",
+          "since": "v0.1.68",
+          "evidence": "`assets/app/drive-menu.js`, `assets/app/send-google.js`, `tests/test_google.mjs` (Issues__Send #448)"
+        },
+        {
           "id": "contacts",
           "feature": "Contacts: the public keys of the people you send to, in this browser only, each with a name, its fingerprint, where it came from, the date and whether you compared it. Add one from a link, a pasted key or a picture; rename, remove, export and import as one file, after which they count as not compared. A private key is refused, and a changed key is a warning. A name that looks like one that is there is a warning too, with both keys; that uses a small table of Latin, Cyrillic and Greek letters, and not the full list of Unicode",
           "status": "trial",

@@ -130,3 +130,12 @@
 #photo-data [hidden] { display: none; }
 #photo-data ul { margin: 2px 0 0; padding-left: 1.2em; }
 #send-form[data-sending] #photo-data { display: none; }
+
+/* "Drive connected" and its menu, ../app/drive-menu.js (issue 448). Open, it is over the box below, which makes room */
+#send-form .sign-menu .btn { text-align: center; }
+#send-form .who-is { align-items: center; display: flex; gap: var(--sg-sp-2); }
+#send-form .who-is canvas { border-radius: 50%; flex: none; height: 40px; width: 40px; }
+#send-form .who-is span { display: block; min-width: 0; overflow-wrap: anywhere; }
+#google-me { margin: 0; overflow-wrap: anywhere; }
+.h-hero:has(.sign-in[open]) { z-index: 3; }
+.h-hero:has(.sign-in[open]) ~ * .h-got { margin-top: 0; }

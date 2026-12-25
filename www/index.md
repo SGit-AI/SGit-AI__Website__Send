@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.67 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -17,7 +17,9 @@ Sign in
 Sign in with Google [I have an access key](/settings/)
 Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
 
- Sign outStart again
+Drive connected
+
+Start again
 
     What do you send?
 
@@ -45,7 +47,9 @@ Change
 
 [I have an access key](/settings/)
 
-Sign in with Google Sign out
+It goes to the Drive of
+
+Sign in with Google Disconnect
 
 To send a file you need an access key.
 

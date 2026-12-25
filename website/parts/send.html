@@ -2,7 +2,7 @@
 <noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
 
 <form id="send-form" class="sg-form" autocomplete="off" novalidate data-stage="start" data-empty="yes">
-  <div class="stage-bar"><p class="stage-title" id="stage-title">Start here</p><details id="sign-in" class="sign-in"><summary>Sign in</summary><div class="sign-menu"><button type="button" class="btn hidden" id="sign-in-google">Sign in with Google</button> <a class="btn secondary" href="/settings/">I have an access key</a><p class="muted">Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.</p></div></details><span id="signed-as" class="signed-as hidden"><canvas id="signed-photo" width="64" height="64" aria-hidden="true"></canvas><span id="signed-name"></span> <button type="button" class="link" id="signed-out">Sign out</button></span><button type="button" class="link hidden" id="start-again">Start again</button></div>
+  <div class="stage-bar"><p class="stage-title" id="stage-title">Start here</p><details id="sign-in" class="sign-in"><summary>Sign in</summary><div class="sign-menu"><button type="button" class="btn hidden" id="sign-in-google">Sign in with Google</button> <a class="btn secondary" href="/settings/">I have an access key</a><p class="muted">Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.</p></div></details><details id="signed-as" class="sign-in hidden"><summary>Drive connected</summary><div class="sign-menu"></div></details><button type="button" class="link hidden" id="start-again">Start again</button></div>
   <fieldset id="what-box" class="tabs hidden">
     <legend class="tabs-legend">What do you send?</legend>
     <div class="tabs-row">
@@ -36,8 +36,8 @@
       <p id="have-key" class="have-key-line"><a href="/settings/" target="_blank" rel="noopener">I have an access key</a></p>
     </fieldset>
     <div id="google-options" class="card hidden">
-        <div id="google-me" class="g-me hidden"><canvas id="google-photo" width="96" height="96" aria-hidden="true"></canvas><span><b id="google-name"></b> <small id="google-mail"></small></span></div>
-        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Sign out</button></p>
+        <p id="google-me" class="hidden">It goes to the Drive of <b id="google-mail" translate="no"></b></p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Disconnect</button></p>
         <p id="google-says" class="progress" role="status"></p>
       </div>
     <div id="token-notice" class="sg-warn hidden">

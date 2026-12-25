@@ -55,14 +55,14 @@ export const isSignedIn = () => !!live()
 /**
  * Call it straight from a click: a browser blocks a window that opens later. Google's page can cut the tie between the
  * two windows, so the answer comes over a BroadcastChannel whose name holds the random state: only the page that asked
- * hears it. For the same reason a window can look closed while the person is still typing in it. So onClosed is a hint
- * for the page, and the answer still counts when it comes.
+ * hears it. So a window can look closed while the person still types in it: onClosed is a hint, and the answer still counts.
+ * another: Google asks which account.
  */
-export function signIn({ onClosed = () => {} } = {}) {
+export function signIn({ onClosed = () => {}, another = false } = {}) {
     if (!configured()) return Promise.reject(new GoogleError('off', 'Google Drive is not switched on here yet.'))
     if (waiting) waiting(new GoogleError('again', 'A newer sign-in took over.'))
     const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state })
+    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state, ...another && { prompt: 'select_account' } })
     const win = window.open(`${GOOGLE.signIn}?${ask}`, 'send-google', 'popup,width=520,height=680')
     if (!win) return Promise.reject(new GoogleError('blocked', 'Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.'))
     return new Promise((resolve, reject) => {
@@ -86,7 +86,7 @@ function keep(m) {
     if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
     if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
     if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
-    token = m.token
+    token = m.token; me = null
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000
 }
 
@@ -131,14 +131,16 @@ const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
 
-/** Who is signed in, for the card on the page (issue 385): { name, email, photo }. Drive's about.get works with drive.file, so no
- *  new permission. It stays in this module's memory, as the token does: never in storage, a note, a log or an address. */
+/** Who is signed in (issue 385): { name, email, photo }. Drive's about.get needs no more than drive.file. It stays in this module's memory, as the
+ *  token does: never in storage, a log or an address. */
 let me = null
 const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
-export async function whoAmI() {
+export function whoAmI() {          // me: the promise, one for each sign-in
     if (me) return me
-    const u = (await (await call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`)).json()).user || {}
-    return me = { name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '' }
+    const mine = me = call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`).then(r => r.json()).then(({ user: u = {} }) =>
+        ({ name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '' }))
+    mine.catch(() => { if (me === mine) me = null })
+    return mine
 }
 /** The photo as a picture to draw, fetched from that one host with no cookies, no referrer and never the token. null when it fails. */
 export async function photoOf(address) {
