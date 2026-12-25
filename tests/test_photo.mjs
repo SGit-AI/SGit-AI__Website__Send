@@ -601,3 +601,29 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
         assert.deepEqual(v.faults, []); await v.context.close()
     })
 })
+
+describe('a HEIC that somebody sent, shown on /open/ where the browser can draw it (#467, step 5); Safari was not tried: the drawing is tested with a decoder put in its place', { skip: skip('heic') }, () => {
+    const made = path.join(folder, 'heic-show'); const file = async name => Buffer.from(await readFile(path.join(made, name)))
+    before(async () => { execFileSync('python3', [path.join(ROOT, 'tests/photos/heif.py'), 'make', made]); await start() }); after(end)
+    const linkTo = async (bytes, filename) => { const { send, api } = await import('./browser.mjs'), { payload, keyString } = await send.lockFile({ bytes, filename }), { transferId } = await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).store({ payload, fileSizeBytes: bytes.length }); return `${origin}/open/#${transferId}/${keyString}` }
+    /** Stands in for Safari's decoder: a canvas of the size that the photo says. */
+    const pretend = page => page.evaluate(async () => { const m = await import('/assets/secret/heic-jpeg.mjs'); m.use.decode = async blob => { const s = await m.shownSize(blob); if (!s) return null; const c = new OffscreenCanvas(s.width, s.height), g = c.getContext('2d'); g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, s.width, s.height); return { width: s.width, height: s.height, source: c } } })
+    test('in a browser that cannot draw HEIC (Chromium): one honest sentence, Save gives it as it came, and the line about the place stands under it', async () => {
+        const v = await visitor({ acceptDownloads: true }), { page } = v, bytes = await file('heic-simple.heic'); await page.goto(await linkTo(bytes, 'IMG_0001.HEIC')); await page.click('#get', { timeout: WAIT })
+        await page.waitForSelector('#heic-cannot', { timeout: WAIT }); assert.equal(await page.innerText('#heic-cannot'), 'This browser cannot show a HEIC photo. Save it and open it on your phone or computer, or open this page in Safari.'); assert.match(await page.innerText('#got'), /HEIC picture, which this browser cannot show/)
+        await page.waitForSelector('#photo-said', { timeout: WAIT }); assert.match(await page.innerText('#photo-said p'), /^This photo says where it was taken\./)
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0, 'as it came'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('where the browser can draw it: the photo as a picture, larger with a press like any picture, the line about the place under it; Save gives the HEIC as it came', async () => {
+        const v = await visitor({ acceptDownloads: true }), { page } = v, bytes = await file('heic-turned.heic'); await page.goto(await linkTo(bytes, 'IMG_0002.HEIC')); await pretend(page); await page.click('#get', { timeout: WAIT })
+        await page.waitForSelector('img.file-picture', { timeout: WAIT }); assert.deepEqual(await page.$eval('img.file-picture', i => [i.naturalWidth, i.naturalHeight, i.alt, i.src.startsWith('blob:')]), [48, 64, 'The picture IMG_0002.HEIC', true]); assert.match(await page.innerText('#got'), /HEIC picture/); assert.equal(await page.locator('#heic-cannot').count(), 0)
+        await page.waitForSelector('#photo-said', { timeout: WAIT }); const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0)
+        await axe(page, 'heic-shown'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('in a zip: the card of a HEIC keeps its sign where the browser cannot draw it, and a press shows the sentence; a name that lies does not make a HEIC of a text', async () => {
+        const v = await visitor(), { page } = v; await page.goto(await linkTo(Buffer.from(await (async () => { const { execFileSync: run } = await import('node:child_process'); const z = path.join(made, 'two.zip'); run('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.write(sys.argv[2],"trip/IMG_0001.HEIC"); z.writestr("trip/fake.heic","made-up words"); z.close()', z, path.join(made, 'heic-simple.heic')]); return readFile(z) })()), 'trip.zip')); await page.click('#get', { timeout: WAIT })
+        await page.click('#zip-other', { timeout: WAIT }); await page.waitForTimeout(800); assert.deepEqual(await page.locator('.zip-card .zip-sign').allInnerTexts(), ['HEIC', 'HEIC'])
+        await page.locator('.zip-card', { hasText: 'IMG_0001.HEIC' }).click(); await page.waitForSelector('#zip-stage #heic-cannot', { timeout: WAIT }); await page.keyboard.press('Escape')
+        await page.locator('.zip-card', { hasText: 'fake.heic' }).click(); await page.waitForSelector('#zip-stage #file-text', { timeout: WAIT }); assert.equal(await page.locator('#zip-stage #heic-cannot').count(), 0, 'known by its first bytes, never by its name'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})
