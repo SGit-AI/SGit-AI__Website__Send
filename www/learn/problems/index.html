@@ -54,9 +54,9 @@
 <h1 id="when-something-goes-wrong">When something goes wrong</h1>
 <p>Find what you see. Each answer says why it happens and what to do. Sometimes nothing can be done, and then we say that.</p>
 <p><strong>You got something</strong></p>
-<ul><li><a href="#full-link">I only got the home page, or a piece of a link or of encrypted text</a></li><li><a href="#picture">The picture does not open</a></li><li><a href="#passphrase">The passphrase does not open it</a></li><li><a href="#ended">The link ended, or was used up</a></li><li><a href="#key">It asks for a key, or the key is wrong</a></li><li><a href="#other-key">It is for me, and this browser does not have my key</a></li></ul>
+<ul><li><a href="#full-link">I only got the home page, or a piece of a link or of encrypted text</a></li><li><a href="#picture">The picture does not open</a></li><li><a href="#paste">"Paste picture" finds nothing</a></li><li><a href="#passphrase">The passphrase does not open it</a></li><li><a href="#ended">The link ended, or was used up</a></li><li><a href="#key">It asks for a key, or the key is wrong</a></li><li><a href="#other-key">It is for me, and this browser does not have my key</a></li></ul>
 <p><strong>You send something</strong></p>
-<ul><li><a href="#access-key">The access key is missing or wrong</a></li><li><a href="#too-large">The file is too large</a></li><li><a href="#too-long">The text is too long for a picture</a></li><li><a href="#lost-link">I lost the picture or the link</a></li><li><a href="#wrong-person">I sent it to the wrong person</a></li></ul>
+<ul><li><a href="#access-key">The access key is missing or wrong</a></li><li><a href="#too-large">The file is too large</a></li><li><a href="#too-long">The text is too long for a picture</a></li><li><a href="#photo">It says something about the place where a photo was taken</a></li><li><a href="#lost-link">I lost the picture or the link</a></li><li><a href="#wrong-person">I sent it to the wrong person</a></li></ul>
 <p><strong>On both sides</strong></p>
 <ul><li><a href="#connection">No connection</a></li><li><a href="#cleared">I cleared my browser</a></li></ul>
 <h2 id="you-got-something">You got something</h2>
@@ -74,6 +74,11 @@
 <p><strong>What to do:</strong></p>
 <ol><li>Open the picture large in the chat, and save it from there.</li><li>Choose the saved picture on <a href="/open/">Open</a>.</li><li>If that does not help, ask the sender to send it again. As a file is best, if the chat can do that.</li></ol>
 <p>A picture that was cut cannot be repaired. The missing part is not in it.</p>
+<h3 id="paste">"Paste picture" finds nothing</h3>
+<p><strong>You see</strong> one of these:</p>
+<ul><li>"There is no picture in what you copied. In the chat, hold your finger on the picture and choose Copy. Then press Paste once more. Or save the picture there, and choose the saved one here."</li><li>"This browser did not let the page read what you copied. Save the picture in the chat, and choose the saved one here."</li></ul>
+<p><strong>Why:</strong> some chats copy a link or a name, and not the picture. And a browser can ask you first, or say no to a page that wants to read what you copied. Our page reads it only when you press.</p>
+<p><strong>What to do:</strong> save the picture in the chat, and choose the saved one on <a href="/open/">Open</a>.</p>
 <h3 id="passphrase">The passphrase does not open it</h3>
 <p><strong>You see:</strong> "It did not open. Check each word, and the order, with the sender."</p>
 <p><strong>Why:</strong> a word is wrong or missing, the order is different, or the words belong to something else. Each new link or picture has its own words, unless the sender typed the same ones again.</p>
@@ -121,15 +126,26 @@
 <p><strong>You see:</strong> "This is too long for a picture. Make it shorter, or send it as a file."</p>
 <p><strong>Why:</strong> a chat makes a picture smaller. Then small marks cannot be read any more. So a picture has room for 1,500 bytes on <a href="/send/">Send</a>, and for 240 on <a href="/secret/share/">the page with the drawings</a>. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
 <p><strong>What to do:</strong> make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.</p>
+<h3 id="photo">It says something about the place where a photo was taken</h3>
+<p>Phones write into a photo where and when it was taken, and with what. Before you send a photo, our page takes that off, in your browser. The picture itself stays the same.</p>
+<p><strong>You see</strong> one of these under the photo:</p>
+<ul><li>"Place, time and phone removed", or some of these words. All is well. Press the line to see what was in it.</li><li>"This photo says where it was taken". You chose "Send it as it is". Press "Take it off again" if you do not want that.</li><li>"A photo of this kind can hold the place where it was taken. We cannot take it off this kind, so it goes as it is."</li><li>"A movie can hold the place where it was filmed. We cannot take it off a movie, so it goes as it is."</li><li>"Photos inside a zip that you were given go as they were: we do not open it. To take their hidden data off, choose the photos themselves."</li><li>"We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one."</li></ul>
+<p><strong>Why:</strong> we take it off JPEG, PNG and WebP. With other kinds we say, before you send, that we did not.</p>
+<p><strong>What to do:</strong> do you mind that somebody learns the place? Then do not send that file as it is. Make a screenshot of the photo, and choose that one: a screenshot does not know where the photo was taken. <a href="/tools/photo-data/">See and remove what a photo says</a> shows what is in a photo.</p>
+<p><strong>You opened a photo, and see</strong> "This photo says where it was taken. Think before you pass it on." The sender left it in. "Save it without this" gives you a copy that does not say it.</p>
 <h3 id="lost-link">I lost the picture or the link</h3>
-<p><strong>You sent a file:</strong> open <a href="/keys/">Keys</a> in the browser that you used. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".</p>
+<p><strong>You sent a file:</strong> open <a href="/sent/">What you sent</a> in the browser that you used. Press "Share again" beside the file, and you have the same picture once more. Is there no such button? Then the page says why. Send the file again.</p>
+<p><strong>You want the link and the key apart:</strong> open <a href="/keys/">Keys</a> in that browser. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".</p>
 <p><strong>You sent several files, in a vault:</strong> open <a href="/vaults/">Vaults</a> in that browser. Press "Open", and then "Copy link".</p>
 <p><strong>You sent a secret:</strong> our page kept no copy. If the picture is not in your chat, make a new one.</p>
 <p><strong>Somebody sent it to you:</strong> ask them for it. We cannot look it up.</p>
 <h3 id="wrong-person">I sent it to the wrong person</h3>
-<p><strong>A file: you can stop it.</strong></p>
-<ol><li>Open <a href="/keys/">Keys</a> in the browser that you used.</li><li>Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.</li><li>Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".</li></ol>
-<p>It needs your access key in the same browser. Without it you see "Revoking needs the access key".</p>
+<p><strong>A file on our server: you can stop it.</strong></p>
+<ol><li>Open <a href="/sent/">What you sent</a> in the browser that you used.</li><li>Do you want to know if somebody opened it? Press "Check if they still work". It says "Nobody opened it yet", or how often it was opened.</li><li>Press "Stop it for everybody". The server deletes the encrypted file. Whoever opens the picture or the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".</li></ol>
+<p>It needs your access key in the same browser. Without it that button is not there, and the page says so. "Forget it here" stops nothing: it only takes the file out of your list.</p>
+<p><a href="/keys/">Keys</a> has the same with more detail. "Was it opened?" says "Downloads so far". "Revoke transfer" stops the file, and then the page says "the server deleted it", or "Revoking needs the access key".</p>
+<p><strong>A file in your own Google Drive: you can stop it too.</strong> On <a href="/sent/">What you sent</a>, press "open it in your Google Drive". Stop sharing it there, or delete it.</p>
+<p><strong>A file that is whole inside its picture: nobody can stop it.</strong> Nothing of it is on a server. If it has a passphrase and you did not say the words yet, do not say them.</p>
 <p><strong>What that does not undo:</strong> whoever downloaded the file before still has it. We cannot take it back from them.</p>
 <p><strong>Several files, in a vault:</strong> our pages have no button that stops a link to a vault. Whoever has the link can read all files in it. Put nothing more into that vault.</p>
 <p><strong>A secret: nobody can take it back.</strong> It is in the picture itself. If it is a password, change the password now. If it has a passphrase and you did not say the words yet, do not say them.</p>
