@@ -2,7 +2,7 @@
 
 > A password generator, a passphrase generator, a tool that makes a public and a private key, and one that reads a key and its fingerprint. Free, in your browser, with no ads, no tracking and no account.
 
-*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/> · send.sgit.ai v0.1.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -19,6 +19,8 @@ What do you want to do?
 - [**Read a key** What is it, what is its fingerprint, and are these two the same?](/tools/read-a-key/)
 
 - [**Make a UUID** One, or 1,000. A name for a thing, not a secret](/tools/uuid/)
+
+- [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 

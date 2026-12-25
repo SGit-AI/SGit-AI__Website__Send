@@ -69,6 +69,10 @@
           "href": "/keys/"
         },
         {
+          "title": "What you sent",
+          "href": "/sent/"
+        },
+        {
           "title": "Your contacts",
           "href": "/contacts/"
         },

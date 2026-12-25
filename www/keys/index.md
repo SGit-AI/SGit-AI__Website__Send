@@ -2,7 +2,7 @@
 
 > Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
 
-*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/keys/> · send.sgit.ai v0.1.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -15,6 +15,8 @@ Your own key, so that people can send you something that only you can open. Belo
 The keys of other people are in [your contacts](/contacts/). To try the whole way with nothing real, there are [test agents](/test-agents/).
 
 ## The keyring on this device
+
+Do you look for a file that you sent? [What you sent](/sent/) lists them, with no keys to see.
 
 Every other key this site made or was given, in this browser. A vault key that is not written down is a vault that is lost, and a key pasted into a chat is a key that is kept by someone else.
 

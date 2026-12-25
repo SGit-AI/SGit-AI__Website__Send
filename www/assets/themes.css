@@ -59,7 +59,7 @@ html[data-theme="day"] {
     --sg-selected:                rgba(15, 142, 134, 0.18);
     --sg-danger:                  #C3263F;
     --sg-danger-subtle:           rgba(195, 38, 63, 0.10);
-    --sg-status-shipped:          #0F8E86;
+    --sg-status-shipped:          #0B7D76;
     --sg-status-proposed:         #8A6A0E;
     --sg-status-proposed-subtle:  rgba(138, 106, 14, 0.12);
     --sg-status-absent:           #5C6577;

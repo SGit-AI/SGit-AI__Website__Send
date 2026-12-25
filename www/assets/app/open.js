@@ -1,10 +1,7 @@
-/* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text
- * (issues 387 and 393; the look is by cl-2.send.conductor). It opens whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
- * a file in the sender's own Google Drive (open-google.js; open-file.js has the card of every file), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
- * passphrase or with the private key of this person. A secret is taken here too: from a picture, from a block of text, or from an old link, which nobody
- * can make any more (issue 299). An access key in a picture is asked about by access-take.js (issue 343). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
- * to nobody (issue 315, ../secret/pass-on.mjs). The key of a file comes in a picture too (issue 418, ../secret/file-card.mjs): with the address of the file in it, or as one half,
- * and then the link is the other half and has no key. It is not put in the address. Nothing is uploaded; opening needs no token. */
+/* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text (issues 387 and 393). After the # it opens a transfer
+ * link, with or without its key, a friendly token, a file in the sender's own Google Drive (open-google.js), a read key or a vault key. open-file.js has the card of every file, and unlock.js opens a
+ * locked key first. A secret for one person opens here, where their key is. Any other goes on to /secret/, which can talk to nobody (issue 315, ../secret/pass-on.mjs). An access key in a picture:
+ * access-take.js. The key of a file in a picture (issue 418): with the address, or as one half, and then the link is the other half. Nothing is uploaded. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
@@ -102,6 +99,11 @@ document.addEventListener('paste', e => {
     if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && lockedText(got.text)) { e.preventDefault(); takeGiven(got) }
 })
 
+// issue 448
+const pastePicture = $('#paste-picture')
+if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat? Copy it there, or save it.' }
+pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })) })
+
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
 else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
@@ -112,7 +114,7 @@ async function picture(files) {
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
-    if (!isPicture(files[0])) return tell('That is not a picture. This page opens links, pictures and encrypted text.')
+    if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('There is no message from Send in this file. Choose the picture, or the encrypted .txt file, that you got.') }          // #415
     status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas

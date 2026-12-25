@@ -77,3 +77,21 @@
 .t-how strong { color: var(--sg-text); }
 .t-more { border-top: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 4px 22px; padding-top: 18px; }
 .t-more a { padding: 6px 0; }
+
+/* /tools/photo-data/: one card for each photo (Issues__Send #451) */
+.t-drop.t-over { outline: 3px dashed var(--sg-accent); outline-offset: 4px; }
+.t-photos { display: grid; gap: 20px; }
+.t-photo-head { align-items: center; display: flex; gap: 16px; }
+.t-photo-look { border-radius: 10px; flex: none; height: auto; max-height: 120px; max-width: 120px; object-fit: contain; }
+.t-photo-name { font-size: 1.15rem; margin: 0; overflow-wrap: anywhere; }
+.t-says-list { display: grid; gap: 8px; margin: 0; padding-left: 1.2em; }
+.t-says-list li { overflow-wrap: anywhere; }
+.t-map summary, .t-everything summary { color: var(--sg-accent); cursor: pointer; }
+.t-table-wrap { max-height: 24rem; max-width: 100%; overflow: auto; }
+.t-table { border-collapse: collapse; font-size: .95rem; width: 100%; }
+.t-table th, .t-table td { border-bottom: 1px solid var(--sg-border); overflow-wrap: anywhere; padding: 4px 8px; text-align: left; vertical-align: top; }
+.t-xmp { background: var(--sg-tint); border-radius: 10px; font-size: .85rem; max-height: 16rem; overflow: auto; padding: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.t-kinds summary, .t-change summary { color: var(--sg-accent); cursor: pointer; }
+.t-change-fields { display: grid; gap: 6px; max-width: 28rem; }
+.t-change-fields input { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text); font: inherit; max-width: 100%; min-height: 44px; padding: 6px 10px; }
+.t-change-fields .t-label { margin: 8px 0 0; }

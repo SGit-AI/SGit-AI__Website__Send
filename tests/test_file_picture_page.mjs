@@ -181,3 +181,22 @@ describe('sizes, Cancel and looks', () => {
         assert.ok(await w.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing is wider than the screen'); assert.deepEqual(w.faults, []); await w.context.close()
     })
 })
+
+test('a photo that is opened on the home page looks as on /open/: its styles come with it, and no bare button of the browser stands behind it', async () => {
+    const a = await visitor({ viewport: { width: 390, height: 844 } }), { page } = a; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+    const photo = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 }); c.getContext('2d').fillRect(0, 0, 600, 900); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
+    await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#look', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT })
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), body = await readFile(await d.path()), six = (await page.innerText('#result')).match(/([a-z]+(?: [a-z]+){5})\s+This page does not keep/)[1]; await a.context.close()
+    const b = await visitor({ viewport: { width: 390, height: 844 } }), p = b.page; await p.goto(origin + '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: body })
+    await p.locator('#open-card input:visible').first().fill(six, { timeout: WAIT }); await p.keyboard.press('Enter'); await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
+    assert.deepEqual(await p.$eval('#open-card .file-larger', x => { const s = getComputedStyle(x), i = getComputedStyle(x.firstChild); return [s.backgroundColor, s.borderTopWidth, s.paddingTop, i.borderTopLeftRadius] }), ['rgba(0, 0, 0, 0)', '0px', '0px', '14px']); assert.deepEqual(b.faults, []); await b.context.close()
+})
+
+test('the steps for agents on /use/agents/ hold: a file goes into a picture and comes out, by the names that the page gives', async () => {
+    const guide = await readFile(path.join(WWW, 'use/agents/index.md'), 'utf8'); for (const n of ['#vault-pick', '#file', 'input[name=via][value=picture]', '#phrase', '#go', '#give-save', '#open-picture', '#unlock-phrase', '#save-file']) assert.ok(guide.includes('`' + n + '`'), n)
+    const a = await visitor(), { page } = a, data = Buffer.from('made up, by an agent'), down = async (p, at) => { await p.waitForSelector(at, { timeout: WAIT }); const [d] = await Promise.all([p.waitForEvent('download', { timeout: WAIT }), p.click(at)]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+    await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await page.setInputFiles('#file', { name: 'result.bin', mimeType: 'application/octet-stream', buffer: data }); await page.check('input[name=via][value=picture]')
+    const words = await page.inputValue('#phrase'); assert.equal(words.split(' ').length, 6); await page.click('#go'); const picture = await down(page, '#give-save'); await a.context.close()
+    const b = await visitor(), p = b.page; await p.goto(origin + '/open/'); await p.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture.body }); await p.waitForSelector('#unlock-phrase', { timeout: WAIT }); await p.fill('#unlock-phrase', words); await p.press('#unlock-phrase', 'Enter')
+    const got = await down(p, '#save-file'); assert.equal(got.name, 'result.bin'); assert.ok(got.body.equals(data)); await b.context.close()
+})

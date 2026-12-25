@@ -51,8 +51,10 @@ export async function zipLook(bytes, name, lookAt) {
         back.setAttribute('aria-label', at < 0 ? 'Back to the list' : 'Back to the pictures'); around.hidden = at < 0 || pictures.length < 2
         place.replaceChildren(...at < 0 ? [] : [h('span', { class: 'o-hide' }, `${file.name}, picture `), `${at + 1} of ${pictures.length}`])
         const { near, after } = look ? notesOf(look, 'zip-lies') : {}
-        stage.append(...(look ? [look.node?.tagName === 'IMG' ? larger(look.node) : look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
+        let save = null
+        stage.append(...(look ? [look.node?.tagName === 'IMG' ? larger(look.node) : look.node, ...near, h('p', { class: 'muted', id: 'zip-kind' }, `${look.kind}, ${bytesLabel(data.length)}`), ...after, save = saveRow({ bytes: data, file: file.name, type: look.type, say, ids: ['zip-save', 'zip-share'] })]
             : [h('p', { class: 'sg-warn', id: 'zip-why' }, `${why[1]} Go back and save all, and open the zip on your device.`)]).filter(Boolean))
+        if (save) import('./photo-said.js').then(m => m.under(data, file.name, save)).catch(() => {})          // a photo in the zip that says where it was taken (#450)
         both.hidden = true; one.hidden = false
         if (first && !history.state?.zip) history.pushState({ zip: true }, '')          // so the Back of a phone comes to the list too, and does not leave the page
         if (first || lost) title.focus({ preventScroll: true })

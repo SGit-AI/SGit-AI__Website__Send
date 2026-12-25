@@ -39,7 +39,7 @@
 .h-hand__say::after{content:"";position:absolute;left:26px;bottom:-15px;border:16px solid transparent;border-bottom-width:0;border-left-width:0;border-top-color:var(--sg-glow)}
 /* doors under the picture */
 .h-got{display:grid;gap:14px 28px;background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:22px;box-shadow:var(--sg-lift);padding:24px 26px;margin-top:-34px;position:relative;z-index:2}
-.h-got b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-got p{color:var(--sg-text-muted)}@media(max-width:480px){.h-got b{font-size:1.1rem}}
+.h-got b{color:var(--sg-text-heading);font-size:1.25rem;letter-spacing:-.02em}.h-got p{color:var(--sg-text-muted)}@media(max-width:480px){.h-got b{font-size:1.1rem}.h-got .h-btns{gap:10px}.h-got .h-btns button{flex:1 1 auto;min-height:48px;padding:9px 10px}}
 @media(min-width:1000px){.h-got{grid-template-columns:1fr auto;align-items:center}}
 .h-steps{display:grid;gap:36px 28px}.h-steps svg{border-radius:20px;margin-bottom:20px}.h-steps h3{margin-bottom:6px}.h-steps p,.h-feat p{color:var(--sg-text-muted)}
 .h-steps h3 span{color:var(--sg-accent);margin-right:8px}

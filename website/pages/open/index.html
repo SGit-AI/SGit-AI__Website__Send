@@ -5,7 +5,7 @@ policy: [server, vault-files, drive]
 pictures: blob
 look: product
 first: <script src="/assets/app/open-first.js"></script>
-head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet" href="/assets/open.css">
+head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet" href="/assets/open.css"><link rel="stylesheet" href="/assets/viewers.css">
 ---
 <section class="h-stage u-top o-top">
 <!-- part: hills -->
@@ -16,9 +16,9 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 <div class="o-card"><h1 id="link-title" tabindex="-1">Somebody sent you a file</h1><p id="link-words">It is encrypted. It opens in your browser.</p></div>
 <form id="manual-form" class="sg-form o-form">
   <div class="o-drop">
-    <p class="o-big"><span class="on-computer">Drop the picture here</span><span class="on-phone">You got a picture?</span></p>
-    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif"><label class="btn" for="open-picture" id="choose-picture">Choose a picture</label></p>
-    <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone">Is it in a chat? Save it there first.</span></p>
+    <p class="o-big"><span class="on-computer">Drop it here, a picture or a file</span><span class="on-phone">You got a picture or a file?</span></p>
+    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif,text/plain,.txt"><label class="btn" for="open-picture" id="choose-picture">Choose a picture or a file</label> <button type="button" class="btn secondary" id="paste-picture" hidden>Paste picture</button></p>
+    <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone" id="paste-how">Is it in a chat? Save it there first.</span></p>
   </div>
   <label for="manual">You got a link or a text? Paste it here</label>
   <div class="o-line"><input id="manual" type="text" class="mono" placeholder="https://send.sgit.ai/open/…" autocomplete="off" aria-describedby="manual-says manual-help"><button class="btn secondary" type="submit" id="open-it">Open</button></div>

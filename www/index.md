@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -141,9 +141,9 @@ For one file of up to 100 MB. Anyone with its address can fetch the encrypted fi
 Encrypted in your browser, before it leaves your device.
 
 **Did somebody send you something?**
-Open the link, or paste it. A picture from Send? Choose it here, or drop it on this page.
+A picture from Send? Choose it here, or drop it on this page.
 
-[Open what I got](/open/)Choose a picture
+[Open what I got](/open/)Paste pictureChoose a picture
 
 The words, on a call:**maple river candle orbit velvet stone**
 

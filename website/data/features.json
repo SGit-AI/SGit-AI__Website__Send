@@ -9,7 +9,16 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`, `tests/test_app.mjs`",
-          "id": "send-file"
+          "id": "send-file",
+          "short": "{{free:Send a file under 4 MB through our server: free while there are some, or with a key||Send a file under 4 MB through our server, with an access key. You say when it ends}}",
+          "at": "/send/"
+        },
+        {
+          "id": "paste-picture",
+          "feature": "Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then",
+          "status": "trial",
+          "since": "v0.1.59",
+          "evidence": "`assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried"
         },
         {
           "id": "home-box",
@@ -19,18 +28,36 @@
           "evidence": "`website/parts/send.html`, `assets/app/send.js`, `assets/app/home.js`, `tests/test_home.mjs`"
         },
         {
+          "id": "photo-data",
+          "feature": "A photo goes without its hidden data by default (Issues__Send #450, security round 71): a keep-list for JPEG, PNG (also APNG) and WebP (also animated) keeps only what it needs to be shown, so the place, the time, the phone, its numbers, the small preview and the second picture for bright screens go, before it is encrypted, in every way that a file goes and for each photo that the page zips. The picture, its orientation (as a new minimal Exif) and its colour profile stay byte for byte. One line says what came off, before the press; \"Send it as it is\" sends the original, and \"photo.jpg\" is offered for a name with a date. An odd file, HEIC, AVIF, TIFF, GIF, RAW, movies and a zip that was given are not changed, and the line says so",
+          "status": "trial",
+          "since": "v0.1.60",
+          "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
+        },
+        {
+          "id": "photo-said",
+          "feature": "Who opens a photo that says where it was taken (Issues__Send #450) sees one quiet line under it, on /open/, in the box of the home page and for a photo in a zip: what is in it behind the line, and \"Save it without this\" beside \"Save the file\", cleaned in the browser by the same code that Send uses. Loaded only when such a photo is opened, so no page is heavier; a photo that holds nothing gets no word",
+          "status": "trial",
+          "since": "v0.1.65",
+          "evidence": "`assets/app/photo-said.js`, `assets/app/open-file.js`, `assets/app/zip-look.js`, `tests/test_photo.mjs`"
+        },
+        {
           "id": "file-in-picture",
           "feature": "A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so",
           "status": "trial",
           "since": "v0.1.48",
-          "evidence": "`assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried"
+          "evidence": "`assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried",
+          "short": "Send a file of up to 20 MB inside a picture, with no account",
+          "at": "/send/"
         },
         {
           "id": "folder-zip",
           "feature": "Several files, or a folder with its folders, as one zip that the browser makes. It then goes like any other file, within the limit of the way",
           "status": "trial",
           "since": "v0.1.45",
-          "evidence": "`assets/app/several.js`, `assets/app/zip.js`, `tests/test_google.mjs`, `tests/test_viewers.mjs`"
+          "evidence": "`assets/app/several.js`, `assets/app/zip.js`, `tests/test_google.mjs`, `tests/test_viewers.mjs`",
+          "short": "Send a folder or several files, as one zip",
+          "at": "/send/"
         },
         {
           "id": "file-picture",
@@ -78,7 +105,9 @@
           "feature": "A secret on `/send/`, up to 1,500 bytes, as a picture: for whoever has it, with a passphrase, or for one person; no access key. We get nothing and keep nothing; the chat that carries the picture keeps it, encrypted. It is never in a link: no page here makes a link with a secret in it. The drawing on it is the encrypted secret itself, with no block of code below: the ring of Saturn at the start, and the sender can take one of five others. We measured all six down to 640 pixels on the longest side, at JPEG quality 70",
           "status": "trial",
           "since": "v0.1.22",
-          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried"
+          "evidence": "`assets/app/send.js` makeSecret, `assets/secret/message-card.mjs`, `assets/secret/drawn/`, `tests/test_drawn.mjs`, `tests/test_lock.mjs`, `tests/test_pictures.mjs`, `tests/test_agents.mjs`, in Chromium only; no real chat was tried",
+          "short": "Send a password inside a picture, with six words or for one person",
+          "at": "/send/"
         },
         {
           "id": "access-card",
@@ -110,20 +139,23 @@
           "feature": "A passphrase or one person for a vault",
           "status": "absent",
           "since": "",
-          "evidence": "the page says so; several files as one zip can have both"
+          "evidence": "the page says so; several files as one zip can have both",
+          "short": "A passphrase for a vault"
         },
         {
           "feature": "Several people as the recipients of one thing",
           "status": "absent",
           "since": "",
-          "evidence": "send it once for each"
+          "evidence": "send it once for each",
+          "short": "Send one thing to several people at once"
         },
         {
           "id": "signed",
           "feature": "Who sent it: a secret or a file for somebody with whom you swapped keys is signed by you, and opens as from you. The page says if the two of you compared the number, and it never takes a name from the message itself. When this browser cannot tell which of your keys to sign with, it says so, and it goes unsigned. A link with everything in it is not signed",
           "status": "trial",
           "since": "v0.1.50",
-          "evidence": "`assets/app/signed.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, `tests/test_key_card.mjs`; a link and a picture since v0.1.52; read by our own security agent"
+          "evidence": "`assets/app/signed.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, `tests/test_key_card.mjs`; a link and a picture since v0.1.52; read by our own security agent",
+          "short": "See who sent it, from somebody with whom you swapped keys"
         },
         {
           "id": "ask-first",
@@ -151,13 +183,16 @@
           "feature": "Send one file of up to 100 MB through your own Google Drive: encrypted here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent"
+          "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent",
+          "short": "Send a file of up to 100 MB through your own Google Drive",
+          "at": "/send/"
         },
         {
           "feature": "Files over 4 MB through our server (presigned multipart)",
           "status": "proposed",
           "since": "",
-          "evidence": "a larger file goes in a picture (20 MB) or through your own Google Drive (100 MB). On our server the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277)"
+          "evidence": "a larger file goes in a picture (20 MB) or through your own Google Drive (100 MB). On our server the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277)",
+          "short": "Files over 4 MB through our server"
         },
         {
           "feature": "Folder transfers in the format of send.sgraph.ai",
@@ -169,7 +204,8 @@
           "feature": "Locales other than en-GB",
           "status": "absent",
           "since": "",
-          "evidence": "one language; send.sgraph.ai has seventeen"
+          "evidence": "one language; send.sgraph.ai has seventeen",
+          "short": "Another language than English"
         },
         {
           "id": "inside-app",
@@ -183,14 +219,17 @@
           "feature": "A drop folder with a brand: clients drop files and only the company opens them, with no account for the client",
           "status": "proposed",
           "since": "",
-          "evidence": "Issues__Send #119"
+          "evidence": "Issues__Send #119",
+          "short": "A drop box where your clients leave files for you"
         },
         {
           "id": "agent-secrets",
           "feature": "The steps for an agent to send or open a made-up password as a picture, with a script and a browser, and without leaving it in its own log",
           "status": "trial",
           "since": "v0.1.15",
-          "evidence": "`/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes"
+          "evidence": "`/use/agents/picture/`; `tests/test_secret.mjs` follows them, and fails when a name on that page changes",
+          "short": "Let an AI agent send or open a password as a picture",
+          "at": "/use/agents/picture/"
         },
         {
           "feature": "A function in the API that makes and opens such a picture without a page",
@@ -221,7 +260,9 @@
           "feature": "Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs`"
+          "evidence": "`assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs`",
+          "short": "Open a file that somebody sent you, with no account",
+          "at": "/open/"
         },
         {
           "feature": "Open a file with an encrypted key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept",
@@ -272,13 +313,16 @@
           "feature": "See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save",
           "status": "trial",
           "since": "v0.1.45",
-          "evidence": "`assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs`"
+          "evidence": "`assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs`",
+          "short": "See a picture, a movie, a sound, a text or a zip that you got, on the page",
+          "at": "/open/"
         },
         {
           "feature": "A PDF, or Markdown as a page, shown here",
           "status": "absent",
           "since": "",
-          "evidence": "a text is shown as characters, and a PDF is saved"
+          "evidence": "a text is shown as characters, and a PDF is saved",
+          "short": "See a PDF on the page"
         }
       ]
     },
@@ -364,7 +408,9 @@
           "feature": "Share read-only: the read-key link and its QR code; the sgit clone line",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/vaults.js`"
+          "evidence": "`assets/app/vaults.js`",
+          "short": "Keep files in a vault, and give others a key that can only read",
+          "at": "/vaults/"
         },
         {
           "feature": "Folders, rename, delete, move inside a vault from this site",
@@ -395,7 +441,9 @@
           "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody has to type a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
           "status": "trial",
           "since": "v0.1.50",
-          "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet"
+          "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet",
+          "short": "Swap keys with somebody in three messages",
+          "at": "/send/"
         },
         {
           "id": "picture-again",
@@ -403,6 +451,12 @@
           "status": "trial",
           "since": "v0.1.52",
           "evidence": "`assets/app/keys-picture.js`, `assets/app/keys.js`"
+        },
+        {
+          "feature": "What you sent, at /sent/: the files that this browser sent, with the day, the place and if each one still works. Share the picture again, forget the file here, or stop it for everybody. No key is shown, and the list goes nowhere",
+          "status": "trial",
+          "since": "v0.1.64",
+          "evidence": "`assets/app/sent.js`, `/sent/`, `tests/test_sent.mjs` (Issues__Send #448)"
         },
         {
           "id": "contacts",
@@ -430,7 +484,8 @@
           "feature": "The same keys and the same list on another device by themselves, kept in your own Google Drive",
           "status": "proposed",
           "since": "",
-          "evidence": "issue 74. Today the keyring is exported and imported as a file"
+          "evidence": "issue 74. Today the keyring is exported and imported as a file",
+          "short": "Your keys on another device, by themselves"
         },
         {
           "id": "way-tab",
@@ -495,7 +550,9 @@
           "feature": "Revoke a transfer sent from this device; it is marked as stopped in the list",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`assets/app/keys.js`, the delete secret kept with the entry"
+          "evidence": "`assets/app/keys.js`, the delete secret kept with the entry",
+          "short": "Stop a file that you sent through our server",
+          "at": "/keys/"
         },
         {
           "feature": "Keys encrypted at rest, opened with a passkey",
@@ -519,7 +576,9 @@
           "feature": "Make a password: 4 to 100 characters, which kinds, without letters that look alike; at least one of each kind, every password that fits equally likely, the strength as an exact count",
           "status": "shipped",
           "since": "v0.1.21",
-          "evidence": "`/tools/password/`, `assets/tools/chance.mjs`, `tests/test_tools.mjs`"
+          "evidence": "`/tools/password/`, `assets/tools/chance.mjs`, `tests/test_tools.mjs`",
+          "short": "Make a password, also with the internet off",
+          "at": "/tools/password/"
         },
         {
           "id": "tool-passphrase",
@@ -550,11 +609,32 @@
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-hand-on-file-person",
+          "feature": "A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice)",
+          "status": "trial",
+          "since": "v0.1.58",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
+        },
+        {
           "id": "tool-uuid",
           "feature": "Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret",
           "status": "trial",
           "since": "v0.1.56",
           "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-photo-data",
+          "feature": "See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. \"Change\" comes next",
+          "status": "trial",
+          "since": "v0.1.61",
+          "evidence": "`/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
+        },
+        {
+          "id": "tool-photo-data-change",
+          "feature": "In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; \"Send it\" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo",
+          "status": "trial",
+          "since": "v0.1.62",
+          "evidence": "`assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
         },
         {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
@@ -584,7 +664,9 @@
           "feature": "Three made-up agents with their private keys published on purpose, for testing and teaching: as pictures, as text and as data. Everybody can open what is sent to them, and `/send/` and `/contacts/` say so. The gate refuses every other private key that it finds in the bytes of a file or in the commits of a branch, and every PNG but their six. It does not find a key that a program puts together, or one that is drawn in a JPEG",
           "status": "trial",
           "since": "v0.1.12",
-          "evidence": "`website/data/agents.json`, `tools/agents.mjs`, `tools/check.py`, `tools/keyscan.py`, `tests/test_agents.mjs`"
+          "evidence": "`website/data/agents.json`, `tools/agents.mjs`, `tools/check.py`, `tools/keyscan.py`, `tests/test_agents.mjs`",
+          "short": "Try all of it on a test agent",
+          "at": "/test-agents/"
         },
         {
           "feature": "A prompt that turns an AI into a test agent, with the Python program in it. It needs an AI that can run a program; one that only reads and talks can explain the steps and not do them. It asks for a new, empty chat, and has the AI look first at what it can reach; an AI can still follow a hostile message",
@@ -619,7 +701,9 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`assets/app/settings.js`, `tests/test_problems.mjs` against the server in memory; on dev.send.sgraph.ai the answer to a key that works was tried on 23 December 2026, and the answer to a wrong one was not",
-          "id": "own-server"
+          "id": "own-server",
+          "short": "Use Send with a server of your own",
+          "at": "/settings/"
         },
         {
           "feature": "The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference",
@@ -652,7 +736,9 @@
           "feature": "The code is open under Apache-2.0: anyone may take it, change it and offer it, also for a fee",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "`LICENSE`, `/use/pricing/`"
+          "evidence": "`LICENSE`, `/use/pricing/`",
+          "short": "Take the code: it is open, for everybody",
+          "at": "/use/embed/"
         },
         {
           "id": "agent-files",
@@ -738,7 +824,8 @@
           "feature": "Self-service access keys, a usage meter on the page, vault hosting fees, organisations, a reading meter",
           "status": "proposed",
           "since": "",
-          "evidence": "`/use/pricing/`, each row marked"
+          "evidence": "`/use/pricing/`, each row marked",
+          "short": "Get an access key by yourself. Today we make each one by hand"
         },
         {
           "id": "kept-up-to-date",
@@ -849,7 +936,9 @@
           "feature": "It counts, since v0.1.34: page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
           "status": "trial",
           "since": "v0.1.34",
-          "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
+          "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)",
+          "short": "We count visits, and not who you are. You can switch it off",
+          "at": "/about/privacy/"
         },
         {
           "feature": "A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once",

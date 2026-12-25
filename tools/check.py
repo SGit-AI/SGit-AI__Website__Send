@@ -250,7 +250,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'tools/photo-data', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def speed(self):
@@ -345,6 +345,9 @@ class Gate:
         for v in V['versions']:
             if v['version'] == 'v0.1.37': break          # the list was brought up to date by hand until here
             if v.get('kind') == 'feature' and v['version'] not in named: self.fail(f"website/data/features.json: {v['version']} brought a feature, \"{v['title']}\", and no row names it")
+        for name, kinds in (('Works today', ('shipped',)), ('On trial', ('trial',)), ('Not there', ('proposed', 'absent', 'coming'))):
+            short = [f['short'] for f in rows if f.get('short') and f['status'] in kinds]
+            if not 5 <= len(short) <= 12 or any(len(y) > 90 for x in short for y in re.sub(r'^\{\{free:|\}\}$', '', x).split('||')): self.fail(f'website/data/features.json: "{name}" has {len(short)} short lines. It has to be 5 to 12, of at most 90 letters each')
         for f in rows:
             for e in re.findall(r'`(/?[\w.-]+/[\w./-]*)`', f.get('evidence', '')):
                 if e != 'send/send-secret.js' and not any((ROOT / x).exists() for x in ((e, f'website/{e}') if e[0] != '/' else (f'www{e}',))): self.fail(f"website/data/features.json: \"{f['feature'][:60]}\" names {e}, and it is not there")

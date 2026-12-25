@@ -1,6 +1,76 @@
 {
   "versions": [
     {
+      "version": "v0.1.66",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "What you sent: two files with the same name are told apart",
+      "notes": "The list shows the time as well as the day, and the questions of \"Forget it here\" and \"Stop it for everybody\" say it too. Two with the same name in the same minute are counted. For a screen reader each button names its file (issue 458)."
+    },
+    {
+      "version": "v0.1.65",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A photo that says where it was taken, when you open it",
+      "notes": "When you open a photo that somebody sent you and it holds the place where it was taken, one quiet line under it says so. \"What is in it?\" shows the place, the time, the phone and the names in it, and \"Save it without this\" saves a copy without them, made in your browser. It works on /open/, on the home page and for a photo in a zip. And before you send a photo, the line about it now names the place too when the place stands in the notes of a PNG or in IPTC (issue 450)."
+    },
+    {
+      "version": "v0.1.64",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "What you sent: a list on this device",
+      "notes": "The new page /sent/ lists the files that this browser sent, with the day, the place and how long each one works. Share the picture again, forget a file here, or stop it for everybody. No key is shown, and our server is asked only when you press \"Check if they still work\". You reach it from the page after a sending, from the menu and from Keys. On a phone, Keys can share the picture of a file too (issue 448, point 4)."
+    },
+    {
+      "version": "v0.1.63",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "the photo tool reads names of people and places that are not in Exif",
+      "notes": "Programs that sort photos write the names of people, and a place in words or as numbers, into other parts of a photo. The photo tool shows them now, and it never says that a photo holds nothing when there is something that it would take off (issue 451). When more than 50 photos are chosen, it says beside the button how many are left out (455). Sending a photo took all of this off already."
+    },
+    {
+      "version": "v0.1.62",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The photo tool: one kind at a time, changes, and Send it",
+      "notes": "On /tools/photo-data/ you can now take off only one kind, the place for example, and keep the rest. You can write another time, a title, an author, the rights or a place, and the page says that such data proves nothing. \"Send it\" takes the copy to the box that sends, on this device, and nothing is sent until you send it. Sizes under 0.1 MB are in KB, and the time reads as 24 December 2026, 10:11 (issue 451)."
+    },
+    {
+      "version": "v0.1.61",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A tool to see and remove what a photo says",
+      "notes": "A new tool, /tools/photo-data/, shows what a photo says about the person who took it: the place, as numbers and to within how many metres, with no map loaded and no address looked up; the time; the phone; names and numbers of its own; and everything as a table. For HEIC photos and movies it says whether a place is in them. One press saves a copy without it, made by the same code that Send uses before it encrypts a photo, and several photos go as one zip. The photo never leaves the device (issue 451). The page Open says that it takes a file too, and the tools for a password name what you saved, the picture, the file or both (452)."
+    },
+    {
+      "version": "v0.1.60",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A photo goes without the place where it was taken",
+      "notes": "A photo from a phone holds the place where it was taken, the time, the phone and numbers of its own. Before a photo is encrypted, Send now takes these off by default, in every way that a file goes, also inside a folder or a zip. Only those parts of the file are cut out: the picture, which way is up and its colours stay exactly as they were. A small preview and the second picture for bright screens go too. One line says what came off, and \"Send it as it is\" sends the original. A name with a date can become photo.jpg, if you want. A photo that does not read as it should, HEIC, TIFF, GIF and RAW photos, movies and a zip that you were given go as they are, and the page says so before you send (issue 450, security round 71)."
+    },
+    {
+      "version": "v0.1.59",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "paste the picture that you got, and see what is left to do",
+      "notes": "On a phone, a picture that you copied in a chat can be pasted: \"Paste picture\" stands beside \"Choose a picture\" on the home page and on the page Open. It reads only when you press it. After a file is saved in your Drive or on the server, the title says that nobody knows of it yet, and on a phone the buttons stand above the large picture (issue 448)."
+    },
+    {
+      "version": "v0.1.58",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "From the tools: save it as a file, or make it for one person",
+      "notes": "Under the picture of a password or a passphrase: \"Save as a file\" saves the same encrypted text as the picture, opened by the six words, and /open/ now takes such a file. Plain text only when the person asks, with a sentence that it is not encrypted. \"For one person\" makes it for a contact, or for the owner of the picture of a key, and signs it when the two swapped keys. Nothing leaves the page (issue 415)."
+    },
+    {
+      "version": "v0.1.57",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "what works today, what is on trial and what is not there, as three short lists",
+      "notes": "The page \"Reality, what exists\" begins with three short lists, made from the same rows as the long one, and on a phone each row of the long list is a card (issue 291). The green word \"shipped\" is a little darker, so that it can be read by everybody. And a photo, a movie, a text or a zip that you open on the home page looks as it does on the page Open: its styles were missing there."
+    },
+    {
       "version": "v0.1.56",
       "date": "2026-12-25",
       "kind": "feature",

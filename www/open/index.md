@@ -2,7 +2,7 @@
 
 > Open a picture with a secret or with the key of a file in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.1.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -18,9 +18,10 @@ It may look like one of these
 
 It is encrypted. It opens in your browser.
 
-Drop the picture hereYou got a picture?
+Drop it here, a picture or a fileYou got a picture or a file?
 
-Choose a picture
+Choose a picture or a file
+ Paste picture
 
 or paste itIs it in a chat? Save it there first.
 

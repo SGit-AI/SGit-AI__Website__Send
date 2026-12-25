@@ -120,7 +120,7 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await import('./send-look.js').then(m => m.lookBefore(file, items)).catch(() => null); if (!made) return
+    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
@@ -370,7 +370,7 @@ el.form.addEventListener('submit', async e => {
             if (await Promise.race([pending, new Promise(ok => setTimeout(ok, 3000))])) return status(el.prog, '')
             latest++; looking = null; status(el.prog, '')
         }
-        if (what() === 'file') el.picture.replaceChildren()
+        if (what() === 'file') { el.picture.replaceChildren(); if (await looked?.wait === null && /^(\xff\xd8\xff|\x89PNG|RIFF....WEBP|....ftyp|II\*|MM\0)/s.test(String.fromCharCode(...new Uint8Array(await files[0].slice(0, 12).arrayBuffer())))) return status(el.prog, 'We could not look at this photo, so its hidden data is still in it. Nothing was sent. Load the page again.', 'error') }          // a photo goes without its hidden data: wait until it is off
         const how = await who.read()                                                        // who can open it, for lock.js
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
@@ -514,9 +514,9 @@ async function sendTransfer(file, how, view) {
     tally('file.sent', sizeBand(file.size))
     status(el.prog, `Sent: ${bytesLabel(all)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     // The keyring is plain text. For a locked key it holds what was handed over, and never the bare key: hand-over.js changes it when the person chooses another way.
-    const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size })
+    const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size, ends: expiresAt, most: Number($('#downloads').value) })
     return { address: id, place: 'send', until: untilLine(expiresAt || null).replace(/^Our page opens it/, 'It works'), note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', locked, entry, label,
-        back: h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/keys/' }, 'your keys'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there. Press "Revoke transfer".') }
+        back: h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/sent/' }, 'your list'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') }
 }
 
 async function sendVault(picked, view) {

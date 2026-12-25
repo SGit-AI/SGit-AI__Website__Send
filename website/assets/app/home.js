@@ -3,7 +3,7 @@
  * It also draws the six example cards, with the code that draws the real ones, when they come near the screen. */
 import { isPicture, look, ask, about, passOn } from './picture.js'
 import { entriesIn } from './ui.js'
-import '../secret/pass-on.mjs'      // a note for another page that nobody took, and that is stale now, goes
+import { takeNote } from '../secret/pass-on.mjs'      // a note for another page that nobody took, and that is stale now, goes
 
 const byId = (...ids) => ids.map(x => document.getElementById(x)).find(Boolean)        // the home page has the box that sends, so its own are got-*; the designs keep the old ids
 const box = byId('got-picture', 'picture'), input = byId('got-file', 'file'), choose = byId('choose')
@@ -16,6 +16,7 @@ const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxR
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
 document.getElementById('paste-button')?.addEventListener('click', e => { if (!boxReady) load().then(m => m && e.target.click()) })          // a press before the code is there goes on when it is
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
+const photo = sendInput && /"noun":"photo"/.test(sessionStorage.getItem('send.sgit.ai.pass-on')) && takeNote(['photo']); if (photo) import('./photo-in.js').then(m => m.take(photo.sealed)).then(f => { if (f?.own) sendInput.dataset.kept = f.file.size; if (f) toBox([f.file]) })          // a photo from /tools/photo-data/ (#451): the box shows it, and nothing is sent. A note for another page stays
 if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
 /** The title says which journey this is, and the hero makes room for it. */
 document.addEventListener('send-stage', e => {
@@ -63,6 +64,9 @@ function say(text, actions) {
 try { if (JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token')) document.querySelectorAll('.h-no-key').forEach(x => { x.hidden = true }) } catch { /* no keyring */ }
 
 choose.hidden = false
+const pasteGot = byId('paste-got')          // only where the page can read what was copied, and only with the press (issue 448)
+if (pasteGot && navigator.clipboard?.read) { pasteGot.hidden = false; byId('got-how').textContent = 'Copy it in the chat, and paste it here' }
+pasteGot?.addEventListener('click', () => { const mine = ++latest; import('./clip.js').then(m => m.paste({ current: () => mine === latest, files: take, sealed: passOn, link: to => { location.href = to }, say: text => say(text, [another]) })) })
 choose.addEventListener('click', () => input.click())
 input.addEventListener('change', () => { if (input.files.length) take([...input.files]) })
 

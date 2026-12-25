@@ -1,0 +1,346 @@
+/* test_photo.mjs: the hidden data of a photo comes off before it is encrypted (Issues__Send #450, assets/secret/photo-data.mjs). The photos are made up by
+ * tests/photos/make.py, with made-up phones and a place in the open sea, and what is left is read by Pillow, a program that is not ours (tests/photos/check.py).
+ *   node --test tests/test_photo.mjs   (python3 with Pillow; SEND_API as for the other tests)   PART=module, pages, tool or open */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
+import { execFileSync } from 'node:child_process'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
+import { ROOT, WAIT, origin, start, end, visitor, look as axe } from './browser.mjs'
+import { strip, look, kindOf } from '../website/assets/secret/photo-data.mjs'
+import { details } from '../website/assets/secret/photo-read.mjs'
+import { edit } from '../website/assets/secret/photo-edit.mjs'
+
+const skip = part => !!process.env.PART && process.env.PART !== part
+const folder = await mkdtemp(path.join(tmpdir(), 'send-450-'))
+execFileSync('python3', [path.join(ROOT, 'tests/photos/make.py'), folder])
+const photo = async name => new Uint8Array(await readFile(path.join(folder, name)))
+/** The module works on a Blob, as the page gives it a File: it reads the blocks it needs, and gives the cleaned photo as a Blob made of slices. */
+const cleaned = async (bytes, type = 'image/jpeg') => { const r = await strip(new Blob([bytes], { type })); return { ...r, bytes: new Uint8Array(await r.blob.arrayBuffer()) } }
+/** What Pillow finds left in the cleaned one, and whether every dot of every picture is the same as in the original. */
+async function check(name, cleaned) {
+    const to = path.join(folder, `clean-${Math.random().toString(36).slice(2)}-${name}`); await writeFile(to, cleaned)
+    return JSON.parse(execFileSync('python3', [path.join(ROOT, 'tests/photos/check.py'), path.join(folder, name), to]).toString())
+}
+const NOTHING = { gps: 0, make: null, model: null, software: null, time: null, unique: null, serial: null, maker: false, xmp: false, comment: false, text: [] }
+
+/** The blocks of a file, each as its bytes in hex, in their order: JPEG segments (a scan with its data as one), PNG chunks, WebP chunks. For "an ordered subset". */
+function blocks(b) {
+    const B = Buffer.from(b), list = []
+    if (B[0] === 0xff && B[1] === 0xd8) {
+        let at = 2
+        while (at + 4 <= B.length) {
+            if (B[at + 1] === 0xd9) { list.push('ffd9'); break }
+            const len = B.readUInt16BE(at + 2); let end = at + 2 + len
+            if (B[at + 1] === 0xda) { while (end + 1 < B.length && !(B[end] === 0xff && B[end + 1] !== 0 && !(B[end + 1] >= 0xd0 && B[end + 1] <= 0xd7))) end++ }
+            list.push(B.subarray(at, end).toString('hex')); at = end
+        }
+    } else if (B.subarray(1, 4).toString() === 'PNG') { for (let at = 8; at + 12 <= B.length;) { const len = B.readUInt32BE(at); list.push(B.subarray(at, at + 12 + len).toString('hex')); at += 12 + len } }
+    else for (let at = 12; at + 8 <= B.length;) { const len = B.readUInt32LE(at + 4), step = 8 + len + (len & 1); list.push(B.subarray(at, at + step).toString('hex')); at += step }
+    return list
+}
+/** Every block of the result is a block of the original, in the same order, but for the one new minimal Exif and the flags of VP8X. */
+function orderedSubset(before, after) {
+    const old = blocks(before); let from = 0
+    for (const x of blocks(after)) {
+        if (/^ffe10022457869660000/.test(x) || /^ffe000104a46494600.{14}0000$/.test(x) || /^0000001a65584966/.test(x) || /^455849461a000000/.test(x) || /^56503858/.test(x)) continue          // the new Exif in JPEG, PNG and WebP; VP8X
+        const at = old.indexOf(x, from); if (at < 0) return false; from = at + 1
+    }
+    return true
+}
+
+describe('the module: a keep-list, and what stays (security round 71)', { skip: skip('module') }, () => {
+    for (const [name, frames, orientation, colours] of [['iphone.jpg', [2, 1], 6, true], ['android.jpg', [1, 1], 1, false], ['camera.jpg', [1, 1], 3, true], ['preview.jpg', [1, 1], 1, false], ['adobe-rgb.jpg', [1, 1], 1, false], ['unread-exif.jpg', [1, 1], 1, false], ['owner.jpg', [1, 1], 1, false], ['photo.png', [1, 1], 8, true], ['anim.png', [3, 3], 1, false], ['photo.webp', [1, 1], 6, true], ['anim.webp', [3, 3], 1, false], ['jfif-preview.jpg', [1, 1], 1, false], ['jfxx.jpg', [1, 1], 1, false], ['unknown.jpg', [1, 1], 1, false], ['unknown.png', [1, 1], 1, false], ['unknown.webp', [1, 1], 1, false], ['makernote.jpg', [1, 1], 1, false]]) test(`${name}: nothing of its data is left, every dot is the same, which way is up and the colours stay, and its blocks are an ordered subset (read by Pillow)`, async () => {
+        const before = await photo(name), r = await cleaned(before); assert.equal(r.unchanged, undefined, r.unchanged); assert.ok(r.removed.length)
+        const c = await check(name, r.bytes)
+        assert.deepEqual(c.left, NOTHING); for (const f of c.framesLeft) assert.deepEqual(f, { gps: 0, make: null, when: null })
+        assert.deepEqual(c.frames, frames, frames[1] < frames[0] ? 'the second picture for bright screens goes' : 'every frame stays'); assert.ok(c.sameDots.every(Boolean), 'not one dot of what is shown changed'); assert.deepEqual(c.orientation, [orientation, orientation]); if (colours) assert.ok(c.sameColours, 'the colour profile stays')
+        assert.ok(orderedSubset(before, r.bytes), 'an ordered subset of the blocks of the original'); assert.deepEqual(await look(new Blob([r.bytes])), []); assert.deepEqual((await cleaned(r.bytes)).removed, [], 'cleaning it again changes nothing')
+    })
+    test('what it held is named, in this order: the place, the GPS of XMP, the preview, the second picture, a trailer', async () => {
+        assert.deepEqual((await cleaned(await photo('iphone.jpg'))).found, ['place', 'time', 'phone', 'numbers', 'picture', 'text'])
+        assert.deepEqual((await cleaned(await photo('preview.jpg'))).found, ['phone', 'preview'])
+        const i = await cleaned(await photo('iphone.jpg')); assert.ok(i.removed.includes('MPF') && i.removed.includes('what lies behind the picture')); assert.ok(!Buffer.from(i.bytes).includes('MADEUP-APP-TRAILER'))
+        assert.deepEqual((await cleaned(await photo('owner.jpg'))).found, ['text']); const u = await cleaned(await photo('unread-exif.jpg')); assert.ok(u.removed.includes('Exif') && !Buffer.from(u.bytes).includes('MADE-UP-HIDDEN'), 'what nobody can read goes too (security round 73)')
+        assert.deepEqual((await cleaned(await photo('makernote.jpg'))).found, ['numbers'], "the phone's own numbers (MakerNote) are named")
+        for (const [name, gone, what] of [['jfif-preview.jpg', 'the preview in JFIF', 'preview'], ['jfxx.jpg', 'APP0', 'preview'], ['unknown.jpg', 'APP4', 'text'], ['unknown.png', 'prVt', 'text'], ['unknown.png', 'caBX', 'text'], ['unknown.webp', 'ABCD', 'text']]) { const r = await cleaned(await photo(name)); assert.ok(r.removed.includes(gone), `${name}: ${gone} goes, ${JSON.stringify(r.removed)}`); assert.ok(r.found.includes(what), name) }
+        assert.ok(Buffer.from((await cleaned(await photo('jfif-preview.jpg'))).bytes).includes(Buffer.from('JFIF\0')), 'plain JFIF stays, without its preview')
+        for (const name of ['xmp-place.jpg', 'xmp-place.png', 'camera.jpg']) assert.ok((await cleaned(await photo(name))).found.includes('place'), `${name}: a place outside Exif is called a place`); assert.ok((await cleaned(await photo('unknown.png'))).found.every(f => f !== 'place'))
+        const a = await cleaned(await photo('android.jpg')); assert.ok(a.removed.includes('XMP')); assert.ok(!Buffer.from(a.bytes).includes('made-up-0001'))
+    })
+    test('odd files and other kinds are not changed, and say why: no end, a length past the end, a second SOI, an unknown marker, colours stored as RGB; GIF, TIFF, HEIC, movies, text', async () => {
+        for (const [name, why] of [['cut.jpg', 'no end'], ['long.png', 'damaged'], ['second-soi.jpg', 'a second SOI'], ['unknown-marker.jpg', 'an unknown marker'], ['long-adobe.jpg', 'colours stored another way'], ['critical.png', 'an unknown critical chunk'], ['anim.gif', 'not this kind'], ['photo.tiff', 'not this kind'], ['heic.heic', 'not this kind'], ['movie.mov', 'not this kind']]) {
+            const b = new Blob([await photo(name)]), x = await strip(b); assert.equal(x.unchanged, why, name); assert.equal(x.blob, b, name)
+        }
+        assert.equal((await strip(new Blob(['just text']))).unchanged, 'not a photo'); assert.equal(kindOf(await photo('anim.gif')), 'gif')
+        const original = await photo('plain.jpg'), plain = await cleaned(original); assert.deepEqual([plain.found, plain.removed], [[], []], 'only a JFIF with no preview: nothing that says anything'); assert.equal(Buffer.compare(Buffer.from(plain.bytes), Buffer.from(original)), 0, 'so it stays byte for byte')
+    })
+    test('5,000 mangled photos: every one either comes out cleaned and an ordered subset, or unchanged; none throws or runs away; a large photo is never read whole', async () => {
+        let seed = 450; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+        for (const name of ['iphone.jpg', 'android.jpg', 'camera.jpg', 'photo.png', 'photo.webp']) {
+            const good = await photo(name)
+            for (let i = 0; i < 1000; i++) {
+                const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
+                const at = Date.now(), r = await strip(new Blob([b])); assert.ok(r.unchanged || Array.isArray(r.removed), name); assert.ok(Date.now() - at < 2000, 'quick'); assert.ok(r.blob.size <= b.length + 64, 'it never grows by more than the orientation')
+                if (!r.unchanged && r.removed.length && i % 10 === 0) assert.ok(orderedSubset(b, new Uint8Array(await r.blob.arrayBuffer())), `${name}, ${i}`)
+            }
+        }
+        const big = new Uint8Array(30 * 1024 * 1024), whole = await photo('android.jpg'), eoi = Buffer.from(whole).indexOf(Buffer.from([0xff, 0xd9])), head = whole.subarray(0, eoi); big.set(head); big.fill(0x11, head.length); big.set([0xff, 0xd9], big.length - 2)          // a long scan: read 256 KB at a time
+        let most = 0; const blob = new Blob([big]), slice = blob.slice.bind(blob); blob.slice = (...a) => { const x = slice(...a), all = x.arrayBuffer.bind(x); x.arrayBuffer = () => { most = Math.max(most, x.size); return all() }; return x }
+        const r = await strip(blob); assert.equal(r.unchanged, undefined); assert.ok(most <= 256 * 1024, `the most read at once: ${most}`); assert.ok(r.found.includes('place'))
+    })
+})
+
+describe('the reader of the tool: what a photo says, from made-up photos, and hostile ones do no harm (#451)', { skip: skip('module') }, () => {
+    test('each kind: the place in degrees and how near, the time, the phone and the numbers; HEIC and movies: the place; text stays text', async () => {
+        for (const [name, phone] of [['iphone.jpg', 'MadeUpPhone'], ['photo.png', 'MadeUpPhone'], ['photo.webp', 'MadeUpPhone'], ['heic-place.heic', 'MadeUpPhone'], ['movie-place.mov', '']]) {
+            const d = await details(new Blob([await photo(name)])); assert.deepEqual([d.place.lat, d.place.lon], [0.5, -0.5], name); assert.ok(d.place.within >= 1, name); assert.equal(d.phone.make ?? '', phone, name)
+        }
+        const i = await details(new Blob([await photo('iphone.jpg')])); assert.equal(i.time, '2026:12:24 10:11:12'); assert.ok(i.numbers.some(([w, n]) => w === 'This photo' && n === '0123456789abcdef0123456789abcdef')); assert.ok(i.rows.some(r => r.group === 'GPS' && r.name === 'GPSLatitude'))
+        const p = await details(new Blob([await photo('plain.jpg')])); assert.equal(p.place, null); assert.deepEqual(p.rows, [])
+    })
+    test('data that is not in Exif is read too: names of people, a place in XMP, a place in words (XMP and IPTC)', async () => {
+        const read = async name => details(new Blob([await photo(name)]))
+        assert.deepEqual((await read('people.jpg')).people, ['Another Invented', 'Made Up Person']); const p = await read('xmp-place.jpg'); assert.deepEqual([p.place.lat, p.place.lon, p.place.within], [0.5, -0.5, 1]); assert.equal(p.where, '1 Invented Street, Madeupton'); assert.equal((await read('camera.jpg')).where, 'MadeUpX')
+        for (const name of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg']) { const r = await cleaned(await photo(name)), d = await details(new Blob([r.bytes])); assert.deepEqual([d.place, d.where, d.people, d.xmp], [null, '', [], ''], name); assert.ok((await check(name, r.bytes)).sameDots[0], name) }
+    })
+    test('7,000 mangled photos: the reader never throws and never runs away', async () => {
+        let seed = 451; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+        for (const name of ['iphone.jpg', 'camera.jpg', 'xmp-place.jpg', 'photo.png', 'photo.webp', 'heic-place.heic', 'movie-place.mov']) {
+            const good = await photo(name)
+            for (let i = 0; i < 1000; i++) {
+                const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
+                const at = Date.now(), d = await details(new Blob([b])); assert.ok(Array.isArray(d.rows) && d.rows.length <= 410, name); assert.ok(Date.now() - at < 2000); assert.ok(d.rows.every(r => typeof r.value === 'string' && r.value.length <= 301), 'every value is short text')
+            }
+        }
+    })
+})
+
+describe('one kind at a time, and changes (#451, second slice)', { skip: skip('module') }, () => {
+    const pillow = async (bytes, name) => { const f = path.join(folder, `edit-${Math.random().toString(36).slice(2)}-${name}`); await writeFile(f, bytes); return JSON.parse(execFileSync('python3', ['-c', 'import sys,json\nfrom PIL import Image\nim=Image.open(sys.argv[1]); e=im.getexif(); x=e.get_ifd(0x8769)\nprint(json.dumps({"gps": len(e.get_ifd(0x8825)), "make": e.get(0x010F), "time": x.get(0x9003), "unique": x.get(0xA420), "maker": bool(x.get(0x927C)), "orientation": e.get(0x0112, 1), "dots": im.convert("RGBA").tobytes().hex()}))', f]).toString()) }
+    for (const name of ['iphone.jpg', 'photo.png', 'photo.webp']) test(`${name}: each kind goes alone, the others stay, what cannot move goes, and every dot and which way is up stay (Pillow)`, async () => {
+        const original = await photo(name), before = await pillow(original, name)
+        for (const [drop, want] of [[['place'], { gps: 0, make: 'MadeUpPhone', time: '2026:12:24 10:11:12' }], [['time'], { gps: before.gps, make: 'MadeUpPhone', time: null }], [['phone'], { make: null, time: '2026:12:24 10:11:12' }], [['numbers'], { unique: null, time: '2026:12:24 10:11:12' }]]) {
+            const r = await edit(new Blob([original]), { drop }); assert.equal(r.unchanged, undefined, `${name} ${drop}`); const after = await pillow(new Uint8Array(await r.blob.arrayBuffer()), name)
+            for (const [k, v] of Object.entries(want)) assert.deepEqual(after[k], v, `${name}, without ${drop}: ${k}`)
+            assert.equal(after.maker, false, 'the phone\'s own notes cannot move, and go'); assert.equal(after.dots, before.dots, 'every dot'); assert.equal(after.orientation, before.orientation, 'which way is up')
+        }
+    })
+    test('odd photos and other kinds are not changed; 2,000 mangled photos never throw', async () => {
+        for (const name of ['cut.jpg', 'second-soi.jpg', 'heic.heic', 'movie.mov']) { const b = new Blob([await photo(name)]), r = await edit(b, { drop: ['place'] }); assert.ok(r.unchanged, name); assert.equal(r.blob, b) }
+        await assert.doesNotReject(edit(new Blob([await photo('android.jpg')]), { set: { time: 'not a time' } }).then(r => assert.equal(r.unchanged, 'a time that does not read')))
+        let seed = 452; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+        for (const name of ['iphone.jpg', 'photo.png', 'photo.webp', 'android.jpg']) { const good = await photo(name); for (let i = 0; i < 500; i++) { const b = good.slice(); for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256; const r = await edit(new Blob([b]), { drop: ['place'], set: { author: 'x' } }); assert.ok(r.unchanged || r.blob instanceof Blob) } }
+    })
+    test('the reader stops at its limits: a JPEG of 30,000 tiny blocks keeps the tab busy for no longer than that (security round 75)', async () => {
+        const block = Uint8Array.of(0xff, 0xfe, 0, 3, 0x41), many = new Uint8Array(2 + 30000 * 5 + 2); many.set([0xff, 0xd8]); for (let i = 0; i < 30000; i++) many.set(block, 2 + i * 5); many.set([0xff, 0xd9], many.length - 2)
+        const at = Date.now(), d = await details(new Blob([many])); assert.match(d.why, /does not read as it should/); assert.ok(Date.now() - at < 21000)
+    })
+})
+
+describe('the pages: a photo goes without its hidden data, unless the person says otherwise', { skip: skip('pages') }, () => {
+    before(start); after(end)
+    const choose = async (page, files) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', files) }
+    /** Makes the picture of the file, opens it in another browser with its six words, and gives the bytes that come out. */
+    async function through(page, name) {
+        await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
+        const o = await visitor(); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
+        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter'); await o.page.waitForSelector('#got', { timeout: WAIT })
+        const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file')]); const out = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return out
+    }
+    test('by default: the line says what came off, "What was in it?" lists it, and what arrives has no place, the same dots, and the same orientation', async () => {
+        const v = await visitor(), { page } = v, original = await photo('iphone.jpg'); await choose(page, { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(original) })
+        await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.equal(await page.innerText('#photo-data summary'), 'Place, time and phone removed'); assert.ok(await page.isHidden('#photo-as-is'), 'one line, and the rest behind it')
+        await page.click('#photo-data summary'); assert.match(await page.innerText('#photo-data ul'), /The place where it was taken/)
+        const got = await through(page, 'IMG_0001.jpg'); assert.equal(got.name, 'IMG_0001.jpg'); assert.equal(Buffer.compare(got.bytes, Buffer.from((await cleaned(original)).bytes)), 0, 'the cleaned photo, as the module makes it')
+        const c = await check('iphone.jpg', got.bytes); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots.every(Boolean)); assert.deepEqual(c.orientation, [6, 6])
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('when the code for it does not load, nothing is silent: the line says that the data is still there; and without the code that looks at files, the photo does not go', async () => {
+        for (const [file, says] of [['photo-data.mjs', '#photo-data'], ['send-look.js', '#progress']]) {
+            const v = await visitor(), { page } = v; await v.context.route(u => u.href.includes(file), r => r.abort()); await choose(page, { name: 'IMG_0001', mimeType: file === 'send-look.js' ? 'application/octet-stream' : 'image/jpeg', buffer: Buffer.from(await photo('iphone.jpg')) }); if (file === 'send-look.js') { await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go') }
+            await page.waitForFunction(s => /hidden data (was not taken off|is still in it)/.test(document.querySelector(s)?.textContent ?? ''), says, { timeout: WAIT }); assert.equal(await page.locator('#result:not(.hidden)').count(), 0); await v.context.close()
+        }
+    })
+    test('"Send it as it is": one press, the line says what goes with it, and the original arrives byte for byte', async () => {
+        const v = await visitor(), { page } = v, original = await photo('android.jpg'); await choose(page, { name: 'PXL_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(original) })
+        await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is'); assert.equal(await page.innerText('#photo-data summary'), 'This photo says where it was taken')
+        const got = await through(page, 'PXL_0001.jpg'); assert.equal(Buffer.compare(got.bytes, Buffer.from(original)), 0, 'byte for byte'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a name that holds the date: "photo.jpg" is offered, not forced; a zip that was given is said to go as it was; an odd photo says so before the press on send', async () => {
+        const v = await visitor(), { page } = v, original = await photo('android.jpg'); await choose(page, { name: 'IMG_20261225_101112.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(original) })
+        await page.click('#photo-data summary', { timeout: WAIT }); assert.equal(await page.innerText('#photo-name'), 'Its name says when it was taken. Call it photo.jpg'); await page.click('#photo-name'); assert.equal(await page.innerText('#photo-name'), 'Keep the name IMG_20261225_101112.jpg')
+        const got = await through(page, 'photo.jpg'); assert.equal(got.name, 'photo.jpg'); assert.equal(Buffer.compare(got.bytes, Buffer.from((await cleaned(original)).bytes)), 0, 'renamed, and cleaned')
+        await choose(page, { name: 'holiday.zip', mimeType: 'application/zip', buffer: Buffer.from('PK\x03\x04made-up') }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^Photos inside a zip that you were given go as they were: we do not open it/)
+        await choose(page, { name: 'odd.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('second-soi.jpg')) }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^We could not read this photo safely, so its hidden data was not taken off\. It goes as it is/); assert.ok(await page.isVisible('#go'), 'before the press: the person decides')
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('no place goes out without a word (security round 73): a new kind of image, a zip inside a folder; a Word document is not called a zip', async () => {
+        const v = await visitor(), { page } = v; await choose(page, { name: 'new.jxl', mimeType: 'image/jxl', buffer: Buffer.from(await photo('new-kind.jxl')) }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^A photo of this kind can hold the place where it was taken/)
+        assert.deepEqual(await page.evaluate(async () => { const zip = new Uint8Array([80, 75, 3, 4, 0, 0]), items = ['trip/photos.zip', 'trip/plan.docx', 'trip/x.jxl', 'trip/notes.txt'].map((path, i) => ({ path, file: new File([i < 2 ? zip : 'made up'], path.split('/')[1], { type: i === 2 ? 'image/jxl' : '' }) })); await (await import('/assets/app/several.js')).cleanPhotos(items); return items.map(i => i.uncleaned !== undefined) }), [true, false, true, false])
+        await choose(page, { name: 'plan.docx', mimeType: 'application/octet-stream', buffer: Buffer.from('PK\x03\x04made-up') }); await page.waitForSelector('#look', { timeout: WAIT }); assert.equal(await page.locator('#photo-data').count(), 0); await v.context.close()
+    })
+    test('photos in a zip are cleaned too, and the line says how many; a HEIC photo is told that it goes as it is', async () => {
+        const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0002.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('camera.jpg')) }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
+        await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^Place, time, phone, its own numbers and notes removed from one photo in it\. To send a photo as it is, choose it alone\./)
+        const got = await through(page, 'files.zip'); const zipped = path.join(folder, 'got.zip'); await writeFile(zipped, got.bytes)
+        const inside = execFileSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1]); open(sys.argv[2],"wb").write(z.read([n for n in z.namelist() if n.endswith(".jpg")][0]))', zipped, path.join(folder, 'from-zip.jpg')])
+        const c = await check('camera.jpg', await readFile(path.join(folder, 'from-zip.jpg'))); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots.every(Boolean)); assert.ok(inside !== undefined)
+        await choose(page, { name: 'IMG_0003.heic', mimeType: 'image/heic', buffer: Buffer.from(await photo('heic.heic')) }); await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /can hold the place where it was taken\. We cannot take it off this kind, so it goes as it is\./)
+        await choose(page, { name: 'drawing.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('plain.jpg')) }); await page.waitForSelector('#file-look .look', { timeout: WAIT }); assert.equal(await page.locator('#photo-data').count(), 0, 'nothing in it: no line')
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})
+
+describe('the tool: /tools/photo-data/ shows what a photo says and removes it, and reaches no server (#451)', { skip: skip('tool') }, () => {
+    before(start); after(end)
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
+    const open = async (options = {}) => { const v = await visitor({ acceptDownloads: true, ...options }); await v.page.goto(origin + '/tools/photo-data/'); await v.page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await v.page.waitForLoadState('networkidle'); return v }
+    const give = async (page, ...names) => page.setInputFiles('#photos', await Promise.all(names.map(async ([name, file, mimeType = 'image/jpeg']) => ({ name, mimeType, buffer: Buffer.from(await photo(file)) }))))
+    test('one photo: the place as numbers and how near, no map loaded, the time, the phone, its own numbers, everything; one press saves a clean copy that Pillow finds clean, with every dot the same', async () => {
+        const v = await open(), { page } = v, before = v.sent.length
+        await give(page, ['IMG_0001.jpg', 'iphone.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT })
+        const text = await page.innerText('.t-photo .t-says-list')
+        assert.match(text, /The place: 0\.50000, -0\.50000, to within about 31 metres, 13 metres high\./); assert.match(text, /When: 24 December 2026, 10:11\n/); assert.match(text, /The phone or camera: MadeUpPhone MU Phone 15/); assert.match(text, /Numbers of its own: This photo 0123456789abcdef/)
+        assert.match(await page.innerText('.t-map'), /Show it on a map/); await page.click('.t-map summary'); assert.match(await page.innerText('.t-map'), /OpenStreetMap gets to know this place/)
+        await page.click('.t-everything summary'); assert.match(await page.innerText('.t-table'), /GPSLatitude[^]*0, 30, 0/)
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove it all and save' }).click()]); const got = await readFile(await d.path())
+        assert.equal(d.suggestedFilename(), 'IMG_0001.jpg'); await page.waitForFunction(() => /^Saved, as a copy with nothing of this left in it/.test(document.querySelector('.t-photo [role=status]').textContent), null, { timeout: WAIT })
+        const c = await check('iphone.jpg', got); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0])
+        assert.deepEqual(v.sent.slice(before).filter(r => !ours(r)), [], 'nothing left the page: no map, no address, no photo'); assert.ok(!v.sent.some(r => /openstreetmap|^(POST|PUT)/i.test(r)))
+        assert.equal(await page.evaluate(() => fetch('/icon').then(() => 'sent', () => 'refused')), 'refused', 'the policy refuses every connection')
+        await axe(page, 'photo-data-one'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('several photos, at 320 px: each card, and "Remove it from all" saves one zip in which Pillow finds every photo clean', async () => {
+        const v = await open({ viewport: { width: 320, height: 700 } }), { page } = v
+        await give(page, ['a.jpg', 'android.jpg'], ['b.png', 'photo.png', 'image/png'], ['c.webp', 'photo.webp', 'image/webp']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 3, null, { timeout: WAIT })
+        assert.ok(await page.isVisible('#clean-all')); await axe(page, 'photo-data-several-320')
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#clean-all')]); const zipped = path.join(folder, 'tool.zip'); await writeFile(zipped, await readFile(await d.path()))
+        assert.equal(d.suggestedFilename(), 'photos-without-their-data.zip')
+        for (const [inside, original] of [['a.jpg', 'android.jpg'], ['b.png', 'photo.png'], ['c.webp', 'photo.webp']]) {
+            const out = path.join(folder, `from-tool-${inside}`); execFileSync('python3', ['-c', 'import sys,zipfile; open(sys.argv[3],"wb").write(zipfile.ZipFile(sys.argv[1]).read(sys.argv[2]))', zipped, inside, out])
+            const c = await check(original, await readFile(out)); assert.deepEqual(c.left, NOTHING, inside); assert.ok(c.sameDots.every(Boolean), inside)
+        }
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('one kind at a time: only the place goes, and Pillow finds the time and the phone still there; the size is in KB', async () => {
+        const v = await open(), { page } = v; await give(page, ['IMG_0001.jpg', 'iphone.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT })
+        assert.match(await page.innerText('.t-photo-head .t-note'), /^\d+ KB$/)
+        await page.click('.t-kinds summary'); await page.check('.t-kinds input[value=place]'); assert.match(await page.innerText('.t-kinds'), /The XMP, notes and comments go too/)
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove these and save' }).click()]); const got = await readFile(await d.path())
+        await page.waitForFunction(() => /^Saved\. The copy says now: when, the phone or camera/.test(document.querySelector('.t-photo [role=status]').textContent), null, { timeout: WAIT })
+        const c = await check('iphone.jpg', got); assert.equal(c.left.gps, 0, 'the place is gone'); assert.equal(c.left.make, 'MadeUpPhone', 'the phone stays'); assert.equal(c.left.time, '2026:12:24 10:11:12', 'the time stays'); assert.ok(c.sameDots[0]); assert.deepEqual(c.orientation, [6, 6])
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('change: a time, an author, rights and a typed place go into the copy, and Pillow reads them; the page says that such data proves nothing', async () => {
+        const v = await open(), { page } = v; await give(page, ['PXL_0001.jpg', 'android.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT })
+        await page.click('.t-change summary'); assert.match(await page.innerText('.t-change'), /Anybody can change this data, so it proves nothing about a photo/); await axe(page, 'photo-data-change')
+        await page.fill('.t-change input[type=datetime-local]', '2026-06-01T09:30'); await page.getByLabel('Author').fill('A Made-Up Name'); await page.getByLabel('Rights').fill('Made up, 2026'); await page.getByLabel('A place, as two numbers').fill('-12.5, 45.25')
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Save with these changes' }).click()]); const got = path.join(folder, 'changed.jpg'); await writeFile(got, await readFile(await d.path()))
+        const said = JSON.parse(execFileSync('python3', ['-c', 'import sys,json\nfrom PIL import Image\ne=Image.open(sys.argv[1]).getexif(); g=e.get_ifd(0x8825)\nprint(json.dumps({"artist": e.get(0x013B), "rights": e.get(0x8298), "time": e.get_ifd(0x8769).get(0x9003), "lat": [float(x) for x in g.get(2, [])], "ns": g.get(1), "lon": [float(x) for x in g.get(4, [])], "ew": g.get(3)}))', got]).toString())
+        assert.deepEqual(said, { artist: 'A Made-Up Name', rights: 'Made up, 2026', time: '2026:06:01 09:30:00', lat: [12, 30, 0], ns: 'S', lon: [45, 15, 0], ew: 'E' })
+        await page.getByLabel('A place, as two numbers').fill('north of here'); await page.getByRole('button', { name: 'Save with these changes' }).click(); assert.match(await page.innerText('.t-photo [role=status]'), /Write the place as two numbers/)
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('"Send it": the clean copy goes on to the box that sends, with one press, and nothing is left behind in this browser', async () => {
+        const v = await open(), { page } = v; await give(page, ['IMG_0003.jpg', 'iphone.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT })
+        await page.getByRole('button', { name: 'Send it, without this' }).click(); await page.waitForURL(origin + '/', { timeout: WAIT })
+        await page.waitForFunction(() => /IMG_0003\.jpg/.test(document.querySelector('#picked')?.textContent ?? ''), null, { timeout: WAIT })
+        const left = await page.evaluate(async () => ({ note: sessionStorage.getItem('send.sgit.ai.pass-on'), dbs: (await indexedDB.databases()).map(d => d.name) })); assert.equal(left.note, null); assert.ok(!left.dbs.includes('send.sgit.ai.photo-in'), JSON.stringify(left.dbs))
+        assert.equal(await page.locator('#photo-data').count(), 0, 'it is clean already: the box has nothing to say')
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('what the person kept on purpose is not taken off by Send: "Send this copy", and the box says that the place is still in it', async () => {
+        const v = await open(), { page } = v; await give(page, ['IMG_0004.jpg', 'iphone.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT }); await page.click('.t-kinds summary'); await page.check('.t-kinds input[value=time]')
+        await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove these and save' }).click()]); await page.getByRole('button', { name: 'Send this copy' }).click(); await page.waitForURL(origin + '/', { timeout: WAIT })
+        await page.waitForSelector('#photo-data summary', { timeout: WAIT }); assert.equal(await page.innerText('#photo-data summary'), 'This photo says where it was taken'); await page.click('#photo-data summary'); assert.equal(await page.innerText('#photo-as-is'), 'Take it off again')
+        assert.equal(await page.getAttribute('#file', 'data-kept'), null, 'said once'); await page.setInputFiles('#file', { name: 'IMG_0006.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('iphone.jpg')) }); await page.waitForFunction(() => document.querySelector('#photo-data summary')?.textContent === 'Place, time and phone removed', null, { timeout: WAIT }); await v.context.close()
+    })
+    test('a photo that is left behind on the way, because the tab was closed, can be read by nobody: it is encrypted, and the key was in that tab', async () => {
+        const v = await open(), { page } = v, photo1 = Buffer.from(await photo('iphone.jpg')).toString('base64')
+        assert.ok(await page.evaluate(async b => (await import('/assets/app/photo-in.js')).put(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'IMG_0005.jpg', { type: 'image/jpeg' })), photo1)); await page.close()
+        const later = await v.context.newPage(); await later.goto(origin + '/tools/'); const left = await later.evaluate(async () => { const db = await new Promise(ok => { const r = indexedDB.open('send.sgit.ai.photo-in', 1); r.onsuccess = () => ok(r.result) }), one = await new Promise(ok => { const r = db.transaction('photo').objectStore('photo').get('one'); r.onsuccess = () => ok(r.result) }); db.close(); return { fields: Object.keys(one).sort(), text: await one.locked.text(), note: sessionStorage.length } })
+        assert.deepEqual(left.fields, ['at', 'iv', 'locked']); assert.equal(left.note, 0); assert.ok(left.text.length > 1000 && !/MadeUpPhone|JFIF|Exif|IMG_0005/.test(left.text)); await v.context.close()
+    })
+    test('a photo that says something outside Exif never gets "Nothing in it": the names, the place, or that there is something else, and the button', async () => {
+        const v = await open(), { page } = v
+        await give(page, ['a.jpg', 'people.jpg'], ['b.jpg', 'xmp-place.jpg'], ['c.jpg', 'other-data.jpg'], ['d.jpg', 'plain.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })
+        const cards = await page.$$eval('.t-photo', cs => cs.map(c => c.innerText)); assert.match(cards[0], /People in it: Another Invented, Made Up Person/); assert.match(cards[1], /The place: 0\.50000, -0\.50000[^]*The place, in words: 1 Invented Street, Madeupton/); assert.match(cards[2], /Something else: there is other data in it/); assert.match(cards[3], /Nothing in it says/)
+        assert.deepEqual(await page.$$eval('.t-photo', cs => cs.map(c => [...c.querySelectorAll('button')].filter(b => b.textContent === 'Remove it all and save').length)), [1, 1, 1, 0]); await axe(page, 'photo-data-other')
+        for (const [i, name] of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg'].entries()) {
+            const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.locator('.t-photo').nth(i).getByRole('button', { name: 'Remove it all and save' }).click()]), c = await check(name, await readFile(await d.path())); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots[0]) }
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('51 photos: 50 are shown, and beside the button stands that one is left out, also after saving; a smaller choice takes the words away (#455)', async () => {
+        const v = await open({ viewport: { width: 320, height: 568 } }), { page } = v, b = Buffer.from(await photo('photo.png')), some = n => Array.from({ length: n }, (_, i) => ({ name: `made-up-${i + 1}.png`, mimeType: 'image/png', buffer: b }))
+        await page.setInputFiles('#photos', some(51)); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 50 && !document.querySelector('#all-row').hidden, null, { timeout: WAIT }); assert.equal(await page.innerText('#all-says'), 'The first 50 of 51 photos. Choose the others after these.')
+        await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#clean-all')]); await page.waitForFunction(() => /Saved 50 photos/.test(document.querySelector('#says').textContent), null, { timeout: WAIT }); assert.match(await page.innerText('#all-says'), /50 of 51/)
+        await page.setInputFiles('#photos', some(2)); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 2 && !document.querySelector('#all-row').hidden, null, { timeout: WAIT }); assert.equal(await page.textContent('#all-says'), ''); await v.context.close()
+    })
+    test('HEIC and movies: whether a place is in them, and that they are not cleaned; a photo with nothing in it says so; a damaged one is not changed', async () => {
+        const v = await open(), { page } = v
+        await give(page, ['IMG_0002.heic', 'heic-place.heic', 'image/heic'], ['MOV_0001.mov', 'movie-place.mov', 'video/quicktime'], ['drawing.jpg', 'plain.jpg'], ['cut.jpg', 'cut.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })
+        const cards = await page.$$eval('.t-photo', cs => cs.map(c => c.innerText))
+        assert.match(cards[0], /The place: 0\.50000, -0\.50000[^]*This kind can be read here, but not cleaned yet/); assert.match(cards[1], /The place: 0\.50000, -0\.50000/); assert.match(cards[2], /Nothing in it says where, when or who/)
+        assert.equal(await page.locator('.t-photo').nth(0).getByRole('button', { name: 'Remove it all and save' }).count(), 0, 'no button for a kind that is not cleaned')
+        await page.locator('.t-photo').nth(3).getByRole('button', { name: 'Remove it all and save' }).click(); await page.waitForFunction(() => /not changed/.test(document.querySelectorAll('.t-photo')[3].querySelector('[role=status]').textContent), null, { timeout: WAIT })
+        assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+})
+
+
+describe('who opens a photo that says where it was taken sees one quiet line, on /open/, on the home page and in a zip (#450, v0.1.65)', { skip: skip('open') }, () => {
+    before(start); after(end)
+    /** Sends a file as a picture with six words, as it is when asIs, and gives the picture and the words. */
+    async function send(file, asIs) {
+        const v = await visitor(), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', file)
+        if (asIs) { await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is') }
+        await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path()); await v.context.close()
+        return { words, picture: { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png } }
+    }
+    /** Opens what was sent on /open/ or in the box of the home page. */
+    async function open(at, { words, picture }) {
+        const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + at)
+        if (at === '/') { await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#send-form #file', picture) } else await page.setInputFiles('#open-picture', picture)
+        await page.waitForSelector('#unlock input', { timeout: WAIT }); await page.fill('#unlock input', words); await page.keyboard.press('Enter'); await page.waitForSelector('#save-file', { timeout: WAIT }); return v
+    }
+    const saved = async (page, at) => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click(at)]); return { name: d.suggestedFilename(), bytes: await readFile(await d.path()) } }
+    test('/open/ and the home page: the line, what is in it, and "Save it without this" gives a copy that Pillow finds clean, with every dot the same; "Save the file" still gives it as it came', { timeout: 200000 }, async () => {
+        const original = await photo('iphone.jpg'), sent = await send({ name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(original) }, true)
+        for (const at of ['/open/', '/']) {
+            const v = await open(at, sent), { page } = v; await page.waitForSelector('#photo-said', { timeout: WAIT })
+            assert.match(await page.innerText('#photo-said p'), /^This photo says where it was taken\. Think before you pass it on\.$/, at); assert.ok(await page.isHidden('#photo-said ul'), 'one line, and the rest behind it')
+            await page.click('#photo-said summary'); const list = await page.innerText('#photo-said ul'); assert.match(list, /The place: -?\d+\.\d{5}, -?\d+\.\d{5}, to within about [\d,]+ metres/); assert.match(list, /When: \d+ \w+ \d{4}, \d\d:\d\d/); assert.match(list, /The phone or camera: /)
+            assert.equal(await page.locator('#save-without').evaluate(b => b.parentElement === document.querySelector('#save-file').parentElement), true, 'beside "Save the file"')
+            const clean = await saved(page, '#save-without'); assert.equal(clean.name, 'IMG_0001.jpg'); const c = await check('iphone.jpg', clean.bytes); assert.deepEqual(c.left, NOTHING); assert.ok(c.sameDots.every(Boolean)); assert.deepEqual(c.orientation, [6, 6])
+            assert.match(await page.innerText('#photo-said ~ * [role=status], #save-without ~ [role=status]'), /Saved as IMG_0001\.jpg, without it/)
+            const as = await saved(page, '#save-file'); assert.equal(Buffer.compare(as.bytes, Buffer.from(original)), 0, 'as it came, byte for byte')
+            assert.ok(await page.evaluate(() => document.querySelector('#photo-said-css') && getComputedStyle(document.querySelector('#photo-said')).borderLeftStyle === 'solid'), 'its look came late, with it')
+            await axe(page, `photo-said-${at.length}`); assert.deepEqual(v.faults, [], at); await v.context.close()
+        }
+    })
+    test('a place or names outside Exif: the line says so too', { timeout: 200000 }, async () => {
+        for (const [name, line, inside] of [['xmp-place.png', /^This photo says where it was taken\./, /The place: 0\.50000, -0\.50000, to within about a metre/], ['camera.jpg', /^This photo says where it was taken\./, /The place, in words: MadeUpX/], ['people.jpg', /^This photo names the people in it\./, /People in it: Another Invented, Made Up Person/]]) {
+            const v = await open('/open/', await send({ name, mimeType: name.endsWith('png') ? 'image/png' : 'image/jpeg', buffer: Buffer.from(await photo(name)) }, true)), { page } = v
+            await page.waitForSelector('#photo-said', { timeout: WAIT }); assert.match(await page.innerText('#photo-said p'), line, name); await page.click('#photo-said summary'); assert.match(await page.innerText('#photo-said ul'), inside, name); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
+    test('never a word about a photo that holds nothing: one cleaned as it went, and a drawing that held nothing', { timeout: 200000 }, async () => {
+        for (const [name, asIs] of [['android.jpg', false], ['plain.jpg', false]]) {
+            const v = await open('/open/', await send({ name: `x-${name}`, mimeType: 'image/jpeg', buffer: Buffer.from(await photo(name)) }, asIs)), { page } = v
+            await page.waitForLoadState('networkidle'); await page.waitForTimeout(500); assert.equal(await page.locator('#photo-said').count(), 0, name); assert.equal(await page.locator('#save-without').count(), 0); await v.context.close()
+        }
+    })
+    test('a photo in a zip that was given: the line under it when it is opened from the list, and "Save it without this" beside its save', { timeout: 200000 }, async () => {
+        const zipped = path.join(folder, 'trip.zip'); execFileSync('python3', ['-c', 'import sys,zipfile; z=zipfile.ZipFile(sys.argv[1],"w"); z.write(sys.argv[2],"IMG_0001.jpg"); [z.writestr(f"notes-{i}.txt","made-up notes") for i in range(3)]; z.close()', zipped, path.join(folder, 'iphone.jpg')])
+        const v = await open('/open/', await send({ name: 'trip.zip', mimeType: 'application/zip', buffer: await readFile(zipped) })), { page } = v
+        await page.locator('#zip-files button', { hasText: 'IMG_0001.jpg' }).click({ timeout: WAIT }); await page.waitForSelector('#zip-stage #photo-said', { timeout: WAIT })
+        assert.match(await page.innerText('#photo-said p'), /^This photo says where it was taken\./); const clean = await saved(page, '#save-without'); assert.deepEqual((await check('iphone.jpg', clean.bytes)).left, NOTHING)
+        assert.equal(await page.locator('#save-without').evaluate(b => b.parentElement.contains(document.querySelector('#zip-save'))), true); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})
