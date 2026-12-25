@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.72",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A file that opens on the home page has one title, and room",
+      "notes": "When you open a picture on the home page, the file stands in the middle, large, with one title, its name once, and Save beside it. Before, there were three titles, the name stood there twice, and the box stood to one side (issue 465)."
+    },
+    {
       "version": "v0.1.71",
       "date": "2026-12-25",
       "kind": "fix",

@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.71 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.72 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.72** | 2026-12-25 | fix | **A file that opens on the home page has one title, and room.** When you open a picture on the home page, the file stands in the middle, large, with one title, its name once, and Save beside it. Before, there were three titles, the name stood there twice, and the box stood to one side (issue 465). |
 | **v0.1.71** | 2026-12-25 | fix | **A finger that rests on a button presses it.** On a phone or a tablet, a longer press on "Paste" selected the word on the button, and nothing was pasted. Now a finger that rests on a button presses it when it lifts, and the words on buttons cannot be selected (issue 464). |
 | **v0.1.70** | 2026-12-25 | feature | **The swift in the picture that holds a file, and a choice of designs.** A file that travels inside a picture gets the folded swift over paper waves. Beside the finished picture, "Another design" draws it again: the swift at night or at dusk, the waves alone, or your own photo. The file and the words that open it stay the same. Of your own photo only the dots are used, so nothing hidden in it comes along; and everybody who sees the picture sees that photo (issue 463). |
 | **v0.1.69** | 2026-12-25 | feature | **A HEIC photo loses its place too.** HEIC is the kind of photo an iPhone makes. Before you send one, our page now takes off the place where it was taken, when, and with which phone, as it does for JPEG, PNG and WebP, in your browser. The picture itself is not touched: we only write over what we know, and check the result. When a HEIC holds something that we cannot read, it goes as it is, and the line under it says so before you send. This works on Send, for photos in a zip that we make, in the photo tool, and with "Save it without this" when you open a photo. When something goes wrong explains each line. Packed text in a PNG is now read in small pieces (issue 450). |
