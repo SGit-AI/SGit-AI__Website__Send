@@ -76,7 +76,7 @@ export async function zipLook(bytes, name, lookAt) {
     function goBack() { if (one.hidden) return; turn++; put(); say(''); at = -1; one.hidden = true; both.hidden = false; from?.focus() }
     const keys = e => {
         if (one.hidden || !one.isConnected || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || !(e.target === document.body || one.contains(e.target))) return
-        if (e.key === 'Escape') leave(); else if (/^Arrow(Left|Right)$/.test(e.key) && at >= 0 && !e.target.closest('audio, video, pre')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1) }
+        if (e.key === 'Escape') leave(); else if (/^Arrow(Left|Right)$/.test(e.key) && at >= 0 && !e.target.closest('audio, video, pre, .md-table-wrap')) { e.preventDefault(); step(e.key === 'ArrowLeft' ? -1 : 1) }
     }
     document.addEventListener('keydown', keys); addEventListener('popstate', goBack)
     let finger = null                                          // one finger, over a picture that is not made larger with two

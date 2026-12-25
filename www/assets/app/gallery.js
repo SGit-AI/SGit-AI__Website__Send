@@ -8,7 +8,7 @@ import { h, bytesLabel } from './ui.js'
 import { pictureType, ends } from './file-look.js'
 
 const SIDE = 320, MOST_BYTES = 40 * 1024 * 1024, MOST_PIXELS = 25_000_000        // of a small picture, and of the picture that it is made from. A larger one keeps its sign and opens with a press: drawing many large ones would hold a phone up (security round 97)
-const MOST_TEXT = 256 * 1024, WORDS = 180, AT_ONCE = 2, MOST_CARDS = 2000           // a text is unpacked for its words only up to this size; the first words; how many cards are filled at a time; cards in all
+const MOST_TEXT = 256 * 1024, WORDS = 180, AT_ONCE = 2, MOST_CARDS = 2000, DEPTH = 8           // a text is unpacked for its words only up to this size; the first words; how many cards are filled at a time; cards in all; how many folders are compared for two files with one name
 const PICTURE = /^(png|jpe?g|webp|gif)$/, TEXT = /^(txt|text|md|markdown|csv|tsv|json|log|xml|ya?ml|ini|cfg|conf|toml|rst|tex|html?|css|m?js|ts|py|rb|go|rs|java|c|h|cpp|sh|sql)$/
 export const plain = s => s.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g, '')
 
@@ -33,14 +33,28 @@ function wordsOf(bytes, page) {
     return words ? (words.length > WORDS ? `${words.slice(0, WORDS)}…` : words) : null
 }
 
+/** For files with the same name: the end of the folder that tells them apart, as short as it can be (#471). A file with a name of its own is not in it. */
+export function placesOf(files) {
+    const same = new Map(), places = new Map()
+    for (const f of files) { const n = plain(f.name); if (!same.has(n)) same.set(n, []); same.get(n).push(f) }
+    for (const group of same.values()) if (group.length > 1) {
+        const folders = group.map(f => plain(f.folder).split('/'))
+        for (let n = 1; n <= DEPTH; n++) {
+            const last = folders.map(p => (n === DEPTH ? p : p.slice(-n)).join(' / ')), times = new Map(); for (const x of last) times.set(x, (times.get(x) ?? 0) + 1)
+            group.forEach((f, i) => { if (!places.has(f) && (times.get(last[i]) === 1 || n === DEPTH)) places.set(f, last[i] || 'Not in a folder') })
+        }
+    }
+    return places
+}
+
 /** all: every file of the zip, in order. unpack(file, most): its bytes. open(file, button): shows it, as a press on the list does. label(file): the size,
  *  or why it cannot be opened. { node, buttons, files, close }: buttons in the order of files. */
 export function gallery(all, unpack, open, label = f => bytesLabel(f.size)) {
     if (!document.getElementById('gallery-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('gallery.css', import.meta.url).href, id: 'gallery-css' }))
-    const files = all.slice(0, MOST_CARDS), waiting = new Set(), urls = []; let busy = 0, closed = false, drawing = Promise.resolve()
+    const files = all.slice(0, MOST_CARDS), waiting = new Set(), urls = [], places = placesOf(files); let busy = 0, closed = false, drawing = Promise.resolve()
     const buttons = files.map(f => {
-        const end = ends(f.name), name = plain(f.name), look = h('span', { class: 'zip-card-look', 'aria-hidden': 'true' }, h('span', { class: 'zip-sign' }, end.slice(0, 4).toUpperCase() || '?'))
-        const b = h('button', { type: 'button', class: `zip-tile zip-card${f.stuck ? ' zip-card--stuck' : ''}`, 'aria-label': name, onclick: () => open(f, b) }, look, h('span', { class: 'zip-card-name' }, name), h('span', { class: 'zip-card-size' }, label(f)))
+        const end = ends(f.name), name = plain(f.name), place = places.get(f), look = h('span', { class: 'zip-card-look', 'aria-hidden': 'true' }, h('span', { class: 'zip-sign' }, end.slice(0, 4).toUpperCase() || '?'))
+        const b = h('button', { type: 'button', class: `zip-tile zip-card${f.stuck ? ' zip-card--stuck' : ''}`, 'aria-label': place ? `${name}, ${place}` : name, onclick: () => open(f, b) }, look, place && h('span', { class: 'zip-card-place' }, place), h('span', { class: 'zip-card-name' }, name), h('span', { class: 'zip-card-size' }, label(f)))
         b.kind = f.stuck ? null : PICTURE.test(end) ? 'picture' : TEXT.test(end) || !end ? 'text' : null; return b
     }), fileOf = new Map(buttons.map((b, i) => [b, files[i]]))
     const near = new IntersectionObserver(seen => { for (const { target, isIntersecting } of seen) waiting[isIntersecting ? 'add' : 'delete'](target); for (let k = busy; k < AT_ONCE; k++) work() }, { rootMargin: '300px' })

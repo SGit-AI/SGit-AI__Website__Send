@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.80",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A gallery that is easier to read and to use with the keyboard",
+      "notes": "Two files with the same name in a zip now show the folder that tells them apart. The arrow keys move a wide table sideways, and no longer change the file while you read it. A Markdown table with many columns scrolls, and its words stay whole (issues 470 and 471)."
+    },
+    {
       "version": "v0.1.79",
       "date": "2026-12-25",
       "kind": "fix",

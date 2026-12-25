@@ -235,6 +235,31 @@ async function photos(page, n, type = 'image/jpeg', wide = 1200, high = 800) {
 }
 const tiles = page => page.locator('.zip-tile')
 if (part('gallery')) {
+    test('arrow keys read a wide table and do not change the file, at its edges too; from the heading they go to the next card (#470)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, cells = [Array.from({ length: 24 }, (_, i) => `Station${i + 1}`), Array.from({ length: 24 }, () => 'Low')], rows = by => cells.map(r => r.join(by)).join('\n')
+        await open(page, zip([{ name: 'a.csv', data: rows(',') }, { name: 'b.tsv', data: rows('\t') }, { name: 'c.md', data: `| ${cells[0].join(' | ')} |\n|${'---|'.repeat(24)}\n| ${cells[1].join(' | ')} |\n` }, { name: 'd.txt', data: 'words' }]), 'tide.zip')
+        const name = () => page.innerText('#zip-name'), left = () => page.$eval('#zip-stage .md-table-wrap', e => e.scrollLeft); if (await page.isHidden('#zip-pictures')) await page.click('#zip-other')
+        for (const file of ['a.csv', 'b.tsv', 'c.md']) {
+            await page.click(`.zip-tile[aria-label="${file}"]`); await page.waitForSelector('#zip-stage .md-table-wrap', { timeout: WAIT }); await page.focus('#zip-stage .md-table-wrap')
+            await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.querySelector('#zip-stage .md-table-wrap').scrollLeft > 20, null, { timeout: WAIT }); assert.equal(await name(), file)
+            await page.$eval('#zip-stage .md-table-wrap', e => { e.scrollLeft = 1e6 }); const end = await left(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); assert.equal(await name(), file, 'at the right edge'); assert.equal(await left(), end)
+            await page.focus('#zip-name'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(was => document.querySelector('#zip-name').textContent !== was, file, { timeout: WAIT }); await page.click('#zip-back'); await page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT })
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('two files with the same name show the folder that tells them apart, to the eye and in the name of the card; a name of its own stays short (#471)', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 800 } }), { page } = v, deep = 'made-up-folder-with-a-long-name/'.repeat(5)
+        await open(page, zip([['Tides.csv', 'top'], ['East/Tides.csv', 'east'], ['West/Tides.csv', 'west'], ['North/May/Plan.txt', 'n'], ['South/May/Plan.txt', 's'], ['May/Plan.txt', 'm'], [`${deep}x/One.txt`, '1'], [`${deep}y/One.txt`, '2'], ['East/Alone.txt', 'a']].map(([name, data]) => ({ name, data }))), 'tides.zip')
+        if (await page.isHidden('#zip-pictures')) await page.click('#zip-other')
+        await tiles(page).first().waitFor({ timeout: WAIT })
+        const cards = await tiles(page).evaluateAll(all => all.map(b => [b.querySelector('.zip-card-name').textContent, b.querySelector('.zip-card-place')?.textContent ?? null, b.getAttribute('aria-label')])), of = n => cards.filter(c => c[0] === n).map(c => c[1]).sort()
+        assert.deepEqual(of('Tides.csv'), ['East', 'Not in a folder', 'West']); assert.deepEqual(of('Plan.txt'), ['May', 'North / May', 'South / May']); assert.deepEqual(of('One.txt'), ['x', 'y']); assert.deepEqual(of('Alone.txt'), [null])
+        assert.equal(new Set(cards.map(c => c[2])).size, cards.length, 'every card has a name of its own'); assert.ok(cards.some(c => c[2] === 'Tides.csv, East')); assert.ok(cards.some(c => c[2] === 'Alone.txt'))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll')
+        await page.click('.zip-tile[aria-label="Tides.csv, West"]'); await page.waitForSelector('#zip-one:not([hidden])', { timeout: WAIT }); assert.equal(await page.innerText('#zip-name'), 'West/Tides.csv'); await page.click('#zip-back'); await page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Tides.csv, West')
+        const ms = await page.evaluate(async () => { const { placesOf } = await import('/assets/app/gallery.js'), files = Array.from({ length: 2000 }, (_, i) => ({ name: 'a.txt', folder: `${'x/'.repeat(500)}${i}/${'y/'.repeat(500)}z` })), t = performance.now(), n = placesOf(files).size; return n === 2000 ? performance.now() - t : -1 }); assert.ok(ms >= 0 && ms < 2000, `${ms} ms`)
+        await look(page, 'gallery-same-names'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('the gallery comes first when half of the files are pictures: a card for every file; one press opens it, and buttons, arrow keys and a finger go on through all of them', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true }), { page } = v, all = await photos(page, 5), bytes = zip([...all.map((data, i) => ({ name: `Beach/${[10, 2, 1, 3, 4][i]}.jpg`, data })), { name: 'read me.txt', data: 'words' }, { name: 'Beach/liar.png', data: EVIL }, { name: 'Beach/broken.jpg', data: all[0], crc: 1 }]); await open(page, bytes, 'beach.zip')
         assert.deepEqual(await tiles(page).evaluateAll(all => all.map(b => b.getAttribute('aria-label'))), ['read me.txt', '1.jpg', '2.jpg', '3.jpg', '4.jpg', '10.jpg', 'broken.jpg', 'liar.png']); assert.ok(await page.isHidden('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See the list')
