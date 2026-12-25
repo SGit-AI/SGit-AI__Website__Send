@@ -114,7 +114,7 @@ async function picture(files) {
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
-    if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('That is not a picture. This page opens links, pictures and encrypted text.') }          // #415
+    if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('There is no message from Send in this file. Choose the picture, or the encrypted .txt file, that you got.') }          // #415
     status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas

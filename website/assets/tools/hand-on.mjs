@@ -22,18 +22,18 @@ const canCopy = () => !!(navigator.clipboard?.write && window.ClipboardItem)
 export function asPicture(place, { name = 'send-secret.png' } = {}) {
     const image = h('img', { id: 'tool-card', alt: 'The picture with what you made, encrypted', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'tool-card-says' })
     const did = h('p', { class: 't-says', id: 'tool-card-did', role: 'status' }), fresh = () => randomWords(WORDS).join(' ')
-    let words = fresh(), taken = false, told = true          // words that went out with one picture never open another one
+    let words = fresh(), taken = false, told = true, took = new Set()          // words that went out with one picture never open another one
     let text = '', forOne = false, person = null, sign = null          // for one person: who it is ({ to, print, name }), and their signer when they swapped keys (../app/signed.js)
-    const live = keepCard({ image, name, limit: ROOM, changed: state => { says.textContent = SAYS[state] ?? '' }, taken: (card, how) => { gone(); if (how === 'drag') did.textContent = 'You dragged the picture out of this page.' } })
+    const live = keepCard({ image, name, limit: ROOM, changed: state => { says.textContent = SAYS[state] ?? '' }, taken: (card, how) => { gone('picture'); if (how === 'drag') did.textContent = 'You dragged the picture out of this page.' } })
     const line = h('b', {}, words), said = h('button', { type: 'button', class: 'btn secondary', id: 'tool-told', hidden: true }, 'I have told them')
-    const gone = () => { if (forOne) return; taken = true; told = false; said.hidden = false; askFirst(line, () => told) }          // the words are on this page only
+    const gone = what => { if (forOne) return; taken = true; took.add(what); told = false; said.hidden = false; askFirst(line, () => told) }          // the words are on this page only
     said.addEventListener('click', () => { told = true; said.hidden = true; did.textContent = 'Good. You can close this page.' })
     const card = () => live.now() ? Promise.resolve(live.now()) : live.ready()
     const copy = canCopy() && h('button', { type: 'button', class: 'btn', id: 'copy-tool-card' }, 'Copy the picture'), save = h('button', { type: 'button', class: copy ? 'btn secondary' : 'btn', id: 'save-tool-card' }, 'Save the picture')
     copy?.addEventListener('click', async () => {          // the promise goes in at once, in the press, because some browsers allow it only there
-        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': card().then(c => c.file) })]); gone(); did.textContent = 'Picture copied. Paste it in the chat.' } catch { did.textContent = 'Not copied. Save the picture instead.' }
+        try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': card().then(c => c.file) })]); gone('picture'); did.textContent = 'Picture copied. Paste it in the chat.' } catch { did.textContent = 'Not copied. Save the picture instead.' }
     })
-    save.addEventListener('click', async () => { try { const c = await card(); saveAs(c.file, c.file.name, 'image/png'); gone(); did.textContent = 'Picture saved. Send it in any chat.' } catch { did.textContent = 'There is no picture yet.' } })
+    save.addEventListener('click', async () => { try { const c = await card(); saveAs(c.file, c.file.name, 'image/png'); gone('picture'); did.textContent = 'Picture saved. Send it in any chat.' } catch { did.textContent = 'There is no picture yet.' } })
 
     // ---------- save as a file: the same encrypted text as the picture, which /open/ takes; plain only when the person says so ----------
     const file = h('button', { type: 'button', class: 'btn secondary', id: 'save-tool-file' }, 'Save as a file'), plain = h('button', { type: 'button', class: 'btn secondary', id: 'save-tool-plain' }, 'Save it, not encrypted')
@@ -43,7 +43,7 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
             const c = await card()
             save8([forOne ? 'A secret for send.sgit.ai, encrypted for one person. Only their key opens it.' : `A secret for send.sgit.ai, encrypted. ${WORDS} words open it, and they are not in this file.`, '',
                 'To open it: go to https://send.sgit.ai/open/ and give it this file, or paste the text below.', '', c.block, ''], txt)
-            gone(); did.textContent = forOne ? 'Saved, encrypted for them. Send the file in any chat or e-mail.' : 'Saved, encrypted. Send the file, and say the words on a call.'
+            gone('file'); did.textContent = forOne ? 'Saved, encrypted for them. Send the file in any chat or e-mail.' : 'Saved, encrypted. Send the file, and say the words on a call.'
         } catch { did.textContent = 'There is nothing to save yet.' }
     })
     plain.addEventListener('click', () => { if (!text) return; save8([text, ''], txt.replace(/^send-/, 'plain-')); did.textContent = 'Saved, not encrypted. Whoever finds the file can read it: keep it in a safe place.' })
@@ -90,7 +90,7 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
         h('details', { class: 't-plain' }, h('summary', {}, 'Save it as plain text instead'), h('p', {}, 'Not encrypted: whoever finds the file can read it. Only for a place that is safe already, such as your password manager.'), h('p', {}, plain)),
         h('p', { class: 'muted' }, `Whoever has the picture or the file opens it at send.sgit.ai, for ${DAYS} days: with the words, or with their key when it is for one person. It was encrypted in this browser, and nothing was sent.`))
     return {
-        set: next => { text = next; did.textContent = taken ? `The picture that you took opens with: ${words}` : did.textContent.startsWith('The picture that') ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false } feed() },
+        set: next => { text = next; did.textContent = taken ? `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: ${words}` : /^The (picture|file) /.test(did.textContent) ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },
         clear: () => { text = ''; live.clear() },
     }
 }
