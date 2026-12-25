@@ -93,6 +93,15 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
         }
     })
+    test('after a file is chosen the ways and the main button are seen together, also on a small phone; nothing moves again after that (issue 426)', async () => {
+        const maker = await visitor(), photo = Buffer.from(await maker.page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 80, height: 60 }); c.getContext('2d').fillRect(0, 0, 40, 60); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64'); await maker.context.close()
+        for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 800]]) for (const [name, mimeType, buffer] of [['notes.txt', 'text/plain', Buffer.from('invented file')], ['a photo.jpg', 'image/jpeg', photo]]) {
+            const { page, context } = await visitor({ viewport: { width, height } }), at = `${width} x ${height}, ${name}`; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name, mimeType, buffer }); await page.waitForSelector('#look', { timeout: WAIT }); await page.waitForTimeout(300)
+            const see = () => page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), top = document.querySelector('.sg-header').offsetHeight; return { go: r('#go').bottom <= innerHeight && r('#go').top >= top, ways: r('#via-box').top >= top, name: r('#picked').top >= top, wide: document.documentElement.scrollWidth <= innerWidth, y: Math.round(scrollY) } })
+            const { y, ...seen } = await see(); assert.deepEqual(seen, { go: true, ways: true, name: true, wide: true }, at)
+            await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, at); assert.equal(await page.innerText('#go'), 'Make the picture'); assert.ok((await see()).go, at); await context.close()
+        }
+    })
     test('"Save the picture" beside it saves the picture of a secret at once, and what was saved opens', async () => {
         for (const width of [1280, 390]) {
             const v = await visitor({ viewport: { width, height: 844 }, acceptDownloads: true }), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); const words = await page.innerText('#words-line b')

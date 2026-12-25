@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.49 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/two-kinds-of-api/> · send.sgit.ai v0.1.50 · generated from the same data as the page, so the two cannot drift.*
 
 # Two kinds of API
 

@@ -583,4 +583,14 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 /* a file: what is sent is seen before, while it goes and after it (issue 418). The look of it, and of the page after the sending, comes with its code: send-file.css */
 #send-form:not([data-stage="file"]) .file-look, .file-look:empty, #send-form:not([data-sending]) :is(#sending, #cancel-row, .look figcaption), #send-form[data-sending] > :not(.stage-bar, #file-look, #sending, #progress, #cancel-row), #send-form[data-sending] .stage-bar > :not(.stage-title) { display: none !important; }
 #send-form { scroll-margin-top: 90px; }
+/* on a phone the file is small beside its name until it goes, so that the ways and the main button are on the first screen (issue 426) */
+@media (max-width: 700px) {
+    html[data-stage="file"] .h-hero .h-lead { display: none; }
+    #send-form[data-stage="file"]:not([data-sending]) #file-look { display: block; height: 0; margin-bottom: calc(-1 * var(--sg-sp-3)); width: 64px; }
+    #send-form[data-stage="file"]:not([data-sending]) .picked-row { min-height: 64px; padding-left: calc(64px + var(--sg-sp-3)); }
+    #send-form[data-stage="file"]:not([data-sending]) #picked { font-size: 1rem; line-height: 1.35; }
+    #send-form[data-stage="file"]:not([data-sending]) #picked li { padding: 0; }
+    #send-form[data-stage="file"] #via-box { margin-bottom: 0; }
+}
+@media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
 #send-bar { accent-color: var(--sg-accent); display: block; height: 1.1rem; width: 100%; }
