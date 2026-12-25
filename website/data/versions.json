@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.79",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A table says when a cell looks like a formula",
+      "notes": "Under a CSV file that is shown as a table, one line says it when a cell begins with = or a sign like it, because a spreadsheet app may run it. Send itself runs nothing (issue 467)."
+    },
+    {
       "version": "v0.1.78",
       "date": "2026-12-25",
       "kind": "feature",

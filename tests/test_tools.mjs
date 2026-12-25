@@ -287,7 +287,7 @@ describe('hand on: what a tool made goes on, and the tools still reach no server
         const maker = await tool('key-pair'); await makePair(maker.page); const pub = await text(maker.page, 'public'); await maker.context.close()
         const v = await tool('read-a-key'), { page } = v; await page.fill('#one-text', pub); await page.waitForSelector('#on-send:not([hidden])', { timeout: WAIT })
         await page.click('#to-send'); await page.waitForURL(/\/send\/$/, { timeout: WAIT }); await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
-        assert.match(await page.innerText('#to-notice'), /came here with somebody's key/); assert.ok(!page.url().includes('#'), 'nothing in the address'); assert.equal((await send.keys.readPublicKey(await page.inputValue('#their-key'))).fingerprint, (await send.keys.readPublicKey(pub)).fingerprint)
+        await says(page, '#to-notice', /came here with somebody's key/); assert.ok(!page.url().includes('#'), 'nothing in the address'); assert.equal((await send.keys.readPublicKey(await page.inputValue('#their-key'))).fingerprint, (await send.keys.readPublicKey(pub)).fingerprint)
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
 })

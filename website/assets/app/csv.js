@@ -29,7 +29,7 @@ export function separatorOf(text) {
 /** The rows, read once. Gives { rows, more, wide }: at most ROWS + 1 rows of at most COLS cells; more: rows left out; wide: a row had more columns. */
 export function rowsOf(text, sep) {
     const rows = []; let row = [], cell = '', quoted = false, more = 0, wide = false, i = 0
-    const endCell = () => { if (row.length < COLS) row.push(cell.length > CELL ? `${cell.slice(0, CELL)}…` : cell); else wide = true; cell = '' }
+    const endCell = () => { if (row.length < COLS) row.push(cell.length > CELL ? `${cell.slice(0, CELL).replace(/[\ud800-\udbff]$/, '')}…` : cell); else wide = true; cell = '' }          // a cut never splits a pair of UTF-16 units
     const endRow = () => { endCell(); if (rows.length <= ROWS) rows.push(row); else more++; row = [] }
     for (; i < text.length; i++) {
         const c = text[i]
@@ -43,6 +43,8 @@ export function rowsOf(text, sep) {
     return { rows, more, wide }
 }
 const isNumber = s => s.length <= 40 && /^[-+]?[\d.,\s]*\d%?$/.test(s.trim())
+/** A cell that a spreadsheet app may run as a formula: it begins with = or @, or with + or - and is not a number (a phone number such as +44 20 7946 0000 is one). */
+export const formulaLike = s => { const t = s.trimStart(), c = t[0]; return c === '=' || c === '@' || ((c === '+' || c === '-') && !(t.length <= 40 && /^[-+][\d.,\s()-]*\d%?$/.test(t.trimEnd()))) }
 
 export async function page(text) {
     if (text.length > MOST) return null
@@ -57,8 +59,9 @@ export async function page(text) {
     const asText = h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file', hidden: true }, text.replace(TURNS, '').slice(0, SHOWN).replace(/[\ud800-\udbff]$/, ''))
     const swap = h('button', { type: 'button', class: 'btn secondary', id: 'table-as-text' }, 'See it as text')
     swap.addEventListener('click', () => { const t = asText.hidden; asText.hidden = !t; wrap.hidden = t; swap.textContent = t ? 'See it as a table' : 'See it as text' })
+    const formulas = [head, ...shown].some(r => r.some(c => c && formulaLike(c))) && h('p', { class: 'muted', id: 'table-formulas' }, 'Some cells begin with = or a sign like it. A spreadsheet app may run them as formulas: open the file there only if you trust the sender.')          // security round 99
     const goesOn = (left > 0 || wide) && h('p', { class: 'muted', id: 'table-more' }, `The table goes on${left > 0 ? `: ${left.toLocaleString('en-GB')} more ${left === 1 ? 'row' : 'rows'}` : ''}${wide ? `${left > 0 ? ', and' : ':'} more than ${COLS} columns` : ''}. Save the file to see all of it.`)
     if (!document.getElementById('markdown-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('markdown.css', import.meta.url).href, id: 'markdown-css' }))
-    const frame = h('div', { class: 'md-frame', id: 'file-table-frame' }, h('p', { class: 'muted md-from' }, 'The sender wrote this table, not Send. Nothing in it is worked out.'), h('p', { class: 'row-actions' }, swap), wrap, asText, goesOn)
+    const frame = h('div', { class: 'md-frame', id: 'file-table-frame' }, h('p', { class: 'muted md-from' }, 'The sender wrote this table, not Send. Nothing in it is worked out.'), h('p', { class: 'row-actions' }, swap), wrap, asText, goesOn, formulas)
     return Object.assign(frame, { kind: `${end === 'tsv' ? 'TSV' : 'CSV'} table, ${shown.length.toLocaleString('en-GB')}${left > 0 ? '+' : ''} ${shown.length === 1 ? 'row' : 'rows'}`, type: end === 'tsv' ? 'text/tab-separated-values' : 'text/csv', close() {} })
 }
