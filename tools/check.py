@@ -337,6 +337,18 @@ class Gate:
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         if v['version'] not in readme: self.advisories.append(f'README.md does not mention {v["version"]}')
 
+    def reality(self):
+        """The page /about/reality/ says "If it is not listed here, it does not exist". So a version that brings a feature has a row, or is named in one, and what a row names as evidence is there."""
+        print('== the list of what exists: every version with a new feature is in it, and its evidence is there (Issues__Send #291)')
+        F, V = (json.loads((ROOT / 'website' / 'data' / f'{n}.json').read_text(encoding='utf-8')) for n in ('features', 'versions'))
+        rows = [f for s in F['sections'] for f in s['features']]; named = set(re.findall(r'v\d+\.\d+\.\d+', ' '.join(f"{f['feature']} {f.get('since', '')} {f.get('evidence', '')}" for f in rows)))
+        for v in V['versions']:
+            if v['version'] == 'v0.1.37': break          # the list was brought up to date by hand until here
+            if v.get('kind') == 'feature' and v['version'] not in named: self.fail(f"website/data/features.json: {v['version']} brought a feature, \"{v['title']}\", and no row names it")
+        for f in rows:
+            for e in re.findall(r'`(/?[\w.-]+/[\w./-]*)`', f.get('evidence', '')):
+                if e != 'send/send-secret.js' and not any((ROOT / x).exists() for x in ((e, f'website/{e}') if e[0] != '/' else (f'www{e}',))): self.fail(f"website/data/features.json: \"{f['feature'][:60]}\" names {e}, and it is not there")
+
     def groups(self):
         print('== who it is for: each live page is what the data says, and shows what works by features.json and nothing else')
         G = json.loads((ROOT / 'website' / 'data' / 'groups.json').read_text(encoding='utf-8'))
@@ -408,7 +420,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

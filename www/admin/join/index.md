@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/admin/join/> · send.sgit.ai v0.1.54 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/admin/join/> · send.sgit.ai v0.1.55 · generated from the same data as the page, so the two cannot drift.*
 
 # Bring in another account
 

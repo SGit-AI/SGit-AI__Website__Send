@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.55",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "the list of what exists says what is there today",
+      "notes": "The page \"Reality, what exists\" said that the counting of visits was only planned, and it is there since v0.1.34. It also did not know files inside pictures, previews, signatures and swapping keys. 30 rows are new or put right, and a check stops a version with a new feature that has no row there (issue 291)."
+    },
+    {
       "version": "v0.1.54",
       "date": "2026-12-25",
       "kind": "fix",
