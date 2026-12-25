@@ -10,7 +10,7 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
-import { readFile } from 'node:fs/promises'
+import { readdir, readFile } from 'node:fs/promises'
 import { existsSync, mkdirSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
@@ -70,8 +70,8 @@ async function makeIt(v, buffer, prefix = '') {
     await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT })
     const words = (await page.innerText('#result .words')).trim()
     assert.equal(words.split(/\s+/).length, 6); assert.ok(await page.locator('#told-them').isVisible())
-    const order = await page.$$eval('#result-main .row-actions > *', xs => xs.map(x => x.id))
-    assert.deepEqual(order.slice(0, 1), ['give-save']); assert.ok(order.indexOf('as-file') > order.indexOf('give-copy'), 'the note stands beside Copy')
+    const order = await page.$$eval('#give-save, #as-file, #give-copy', xs => xs.map(x => x.id))
+    assert.deepEqual(order, ['give-save', 'as-file', 'give-copy'], 'Save, and the note right below it'); assert.ok(await page.isHidden('#give-copy'), 'a pasted picture is a photo in many chats: Copy is behind that warning'); assert.match(await page.innerText('#as-file'), /"Document" or "File"/)
     await shot(page, `${prefix}after`)
     const [download] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')])
     const png = await readFile(await download.path())
@@ -117,6 +117,26 @@ describe('a file in a picture, in the box that sends', () => {
         await w.page.goto(origin + '/'); await w.page.setInputFiles('#file', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: bad })
         await w.page.waitForFunction(() => /changed on its way|not whole/.test(document.querySelector('#picture')?.textContent ?? ''), null, { timeout: WAIT })
         assert.equal(await w.page.locator('#open-card #got').count(), 0); await w.context.close()
+    })
+    test('a photo that a chat made of it is known by its card: the page says what to ask for, and does not offer to send it; and no other picture is taken for one', async () => {
+        const w = await visitor(), { page } = w; await page.goto(origin + '/404.html')
+        const seen = await page.evaluate(async png => {
+            const { lost, LOST } = await import('/assets/app/picture-file-look.js'), { pictureCard } = await import('/assets/secret/file-picture-card.mjs'), { waves } = await import('/assets/secret/file-picture-art.mjs'), out = { LOST, missed: [], wrong: [] }
+            const file = async (c, type, k) => { const d = Object.assign(document.createElement('canvas'), { width: Math.round(c.width * k), height: Math.round(c.height * k) }), x = d.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(c, 0, 0, d.width, d.height); return new File([await new Promise(ok => d.toBlob(ok, type, .72))], 'x') }
+            const put = (c, rgb, w, rows, top) => { const i = new ImageData(w, rows); for (let a = 0, b = 0; b < rgb.length; b += 3, a += 4) { i.data[a] = rgb[b]; i.data[a + 1] = rgb[b + 1]; i.data[a + 2] = rgb[b + 2]; i.data[a + 3] = 255 } c.getContext('2d').putImageData(i, 0, top) }
+            for (const look of ['paper', 'night', 'dusk']) for (const width of [1000, 1500, 2400, 2828]) for (const opens of ['passphrase', 'open', 'person']) {
+                const card = pictureCard({ width, look, size: width > 2000 ? '20 MB' : '25 KB', opens }), c = Object.assign(document.createElement('canvas'), { width, height: Math.round(width * 1.4) }); c.getContext('2d').fillRect(0, 0, c.width, c.height); put(c, card.rgb, width, card.height, 0)
+                for (const [type, k] of [['image/jpeg', 1], ['image/jpeg', 1080 / c.height], ['image/png', 1600 / c.height], ['image/webp', 480 / c.height]]) if (!await lost(await file(c, type, Math.min(1, k)))) out.missed.push([look, width, opens, type, k])
+            }
+            const plain = (w, h, paint) => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }); paint(c.getContext('2d'), w, h); return c }
+            for (const [name, paint] of Object.entries({ white: x => { x.fillStyle = '#fff'; x.fillRect(0, 0, 9999, 9999) }, paper: x => { x.fillStyle = '#f3efe6'; x.fillRect(0, 0, 9999, 9999) }, night: x => { x.fillStyle = '#0b2036'; x.fillRect(0, 0, 9999, 9999) }, sky: (x, w, h) => { const g = x.createLinearGradient(0, 0, 0, h); g.addColorStop(0, '#f3efe6'); g.addColorStop(1, '#254f66'); x.fillStyle = g; x.fillRect(0, 0, w, h) }, page: (x, w, h) => { x.fillStyle = '#f3efe6'; x.fillRect(0, 0, w, h); x.fillStyle = '#254f66'; for (let y = 60; y < h; y += 90) x.fillRect(80, y, w * .6, 30) } })) if (await lost(await file(plain(900, 1300, paint), 'image/jpeg', 1))) out.wrong.push(name)
+            return out
+        }); assert.deepEqual(seen.missed, []); assert.deepEqual(seen.wrong, [])
+        for (const name of (await readdir(path.join(ROOT, 'tests/old-pictures')))) { const b = await readFile(path.join(ROOT, 'tests/old-pictures', name)); assert.equal(await page.evaluate(async b64 => (await import('/assets/app/picture-file-look.js')).lost(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'x')), b.toString('base64')), false, name) }
+        const photo = Buffer.from(await page.evaluate(async b64 => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), c = document.createElement('canvas'), k = 1600 / i.height; c.width = i.width * k; c.height = 1600; c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .72).split(',')[1] }, made.png.toString('base64')), 'base64'), given = { name: 'IMG-0001.jpg', mimeType: 'image/jpeg', buffer: photo }
+        await page.goto(origin + '/'); await page.setInputFiles('#file', given); await page.waitForFunction(t => document.querySelector('#picture').textContent.includes(t), seen.LOST, { timeout: WAIT }); assert.ok(await page.isHidden('#go'), 'no "Sign in with Google and send"'); await checkAxe(page, 'lost')
+        await page.getByRole('button', { name: 'Send it as a file anyway' }).click(); assert.ok(await page.isVisible('#go')); assert.match(await page.innerText('#picked'), /IMG-0001/)
+        await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', given); await page.waitForFunction(t => document.querySelector('#progress').textContent.includes(t), seen.LOST, { timeout: WAIT }); assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('the page after holds the accessibility check', async () => { await checkAxe(v.page, 'after'); assert.deepEqual(v.faults, []) })
 })

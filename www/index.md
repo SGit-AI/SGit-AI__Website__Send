@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.1.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -264,7 +264,7 @@ The code is open. Take it, change it and offer it to your customers. You pay us 
 
 [Take the code](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
-## Opening is free
+## Sending and opening are free
 
 The person who gets a file does not pay, and does not sign up.
 
@@ -274,9 +274,9 @@ For everybody. The picture or a link is enough.
 [Open what I got](/open/)
 
 ### Send a file
-**With a key**
-You need an access key. We make each one by hand: write and say what you want to send, and how often.
-[How to get a key](/use/pricing/#get-a-key)
+**Free**
+Up to 20 MB inside a picture, with no account. Up to 100 MB in your own Google Drive. Only to send through our server do you need [an access key](/use/pricing/#get-a-key).
+[Send a file](/send/)
 
 ### Your own server
 **Free**

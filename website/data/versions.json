@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.49",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "when a chat made a photo of a file picture, the page says so, and what to ask for",
+      "notes": "A picture with a file in it has to travel as a file. When a chat turned it into a photo, the file in it is gone. The home page and the page to open things know such a photo now, and say what to ask the sender for (issue 280). After a picture was made, \"Save the picture\" stands first and alone, and Copy and Share are one press away, with a warning. The home page and the use cases say that sending a file is free: in a picture, or through your own Google Drive."
+    },
+    {
       "version": "v0.1.48",
       "date": "2026-12-24",
       "kind": "feature",
