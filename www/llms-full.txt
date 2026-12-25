@@ -3869,6 +3869,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 - [I only got the home page, or a piece of a link or of encrypted text](#full-link)
 - [The picture does not open](#picture)
+- ["Paste picture" finds nothing](#paste)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
 - [It asks for a key, or the key is wrong](#key)
@@ -3879,6 +3880,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [The access key is missing or wrong](#access-key)
 - [The file is too large](#too-large)
 - [The text is too long for a picture](#too-long)
+- [It says something about the place where a photo was taken](#photo)
 - [I lost the picture or the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
 
@@ -3926,6 +3928,17 @@ We cannot find the missing part for you. We do not have it.
 3. If that does not help, ask the sender to send it again. As a file is best, if the chat can do that.
 
 A picture that was cut cannot be repaired. The missing part is not in it.
+
+### "Paste picture" finds nothing {#paste}
+
+**You see** one of these:
+
+- "There is no picture in what you copied. In the chat, hold your finger on the picture and choose Copy. Then press Paste once more. Or save the picture there, and choose the saved one here."
+- "This browser did not let the page read what you copied. Save the picture in the chat, and choose the saved one here."
+
+**Why:** some chats copy a link or a name, and not the picture. And a browser can ask you first, or say no to a page that wants to read what you copied. Our page reads it only when you press.
+
+**What to do:** save the picture in the chat, and choose the saved one on [Open](/open/).
 
 ### The passphrase does not open it {#passphrase}
 
@@ -4043,9 +4056,30 @@ A long film does not fit, and there is no way around it here today.
 
 **What to do:** make it shorter until the count is right, or send it in two pictures. Or save the text in a file, and send the file. For that you need an access key.
 
+### It says something about the place where a photo was taken {#photo}
+
+Phones write into a photo where and when it was taken, and with what. Before you send a photo, our page takes that off, in your browser. The picture itself stays the same.
+
+**You see** one of these under the photo:
+
+- "Place, time and phone removed", or some of these words. All is well. Press the line to see what was in it.
+- "This photo says where it was taken". You chose "Send it as it is". Press "Take it off again" if you do not want that.
+- "A photo of this kind can hold the place where it was taken. We cannot take it off this kind, so it goes as it is."
+- "A movie can hold the place where it was filmed. We cannot take it off a movie, so it goes as it is."
+- "Photos inside a zip that you were given go as they were: we do not open it. To take their hidden data off, choose the photos themselves."
+- "We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one."
+
+**Why:** we take it off JPEG, PNG and WebP. With other kinds we say, before you send, that we did not.
+
+**What to do:** do you mind that somebody learns the place? Then do not send that file as it is. Make a screenshot of the photo, and choose that one: a screenshot does not know where the photo was taken. [See and remove what a photo says](/tools/photo-data/) shows what is in a photo.
+
+**You opened a photo, and see** "This photo says where it was taken. Think before you pass it on." The sender left it in. "Save it without this" gives you a copy that does not say it.
+
 ### I lost the picture or the link {#lost-link}
 
-**You sent a file:** open [Keys](/keys/) in the browser that you used. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".
+**You sent a file:** open [What you sent](/sent/) in the browser that you used. Press "Share again" beside the file, and you have the same picture once more. Is there no such button? Then the page says why. Send the file again.
+
+**You want the link and the key apart:** open [Keys](/keys/) in that browser. Under "Transfers sent", there are "Copy link" and "Copy key" beside the file. Send them in two different chats. The page that opens the link takes the key under "I got the key as text".
 
 **You sent several files, in a vault:** open [Vaults](/vaults/) in that browser. Press "Open", and then "Copy link".
 
@@ -4055,13 +4089,19 @@ A long film does not fit, and there is no way around it here today.
 
 ### I sent it to the wrong person {#wrong-person}
 
-**A file: you can stop it.**
+**A file on our server: you can stop it.**
 
-1. Open [Keys](/keys/) in the browser that you used.
-2. Do you want to know if somebody downloaded it? Press "Open" first, and then "Was it opened?". It says "Downloads so far". Do not press "Open it": that counts too.
-3. Press "Revoke transfer". The page then says: "the server deleted it". In your list it says "stopped on" and the day. Whoever opens the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
+1. Open [What you sent](/sent/) in the browser that you used.
+2. Do you want to know if somebody opened it? Press "Check if they still work". It says "Nobody opened it yet", or how often it was opened.
+3. Press "Stop it for everybody". The server deletes the encrypted file. Whoever opens the picture or the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 
-It needs your access key in the same browser. Without it you see "Revoking needs the access key".
+It needs your access key in the same browser. Without it that button is not there, and the page says so. "Forget it here" stops nothing: it only takes the file out of your list.
+
+[Keys](/keys/) has the same with more detail. "Was it opened?" says "Downloads so far". "Revoke transfer" stops the file, and then the page says "the server deleted it", or "Revoking needs the access key".
+
+**A file in your own Google Drive: you can stop it too.** On [What you sent](/sent/), press "open it in your Google Drive". Stop sharing it there, or delete it.
+
+**A file that is whole inside its picture: nobody can stop it.** Nothing of it is on a server. If it has a passphrase and you did not say the words yet, do not say them.
 
 **What that does not undo:** whoever downloaded the file before still has it. We cannot take it back from them.
 
