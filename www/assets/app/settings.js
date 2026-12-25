@@ -43,6 +43,7 @@ el.form.addEventListener('submit', e => {
     try { if (wanted) localStorage.setItem(API_BASE_KEY, wanted); else localStorage.removeItem(API_BASE_KEY) } catch (err) { /* none */ }
     location.hash = 'check'; location.reload()        // the page starts again, because its policy names the one server that it may talk to
 })
+for (const b of el.form.querySelectorAll('[type=submit]')) b.disabled = false       // off in the page: a press before this code is here would do nothing, and say nothing
 // Only after a press: that loads the page again. Somebody's link to #check asks the server nothing.
 if (location.hash === '#check') { history.replaceState(null, '', location.pathname); if (performance.getEntriesByType('navigation')[0]?.type === 'reload') check(cfg.endpoint) }
 

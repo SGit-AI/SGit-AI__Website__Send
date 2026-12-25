@@ -74,3 +74,13 @@ test('the pause of the counting goes too, and the list says so (Issues__Send #20
     await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT })
     assert.equal(await page.evaluate(() => localStorage.getItem('sg.obs.off')), null)
 })
+
+test('on a slow connection a button waits until the page is ready, and no press is lost', async () => {
+    const v = await visitor({ token: true }), { page } = v; let slow; await v.context.route(/send-api\.js/, async r => { await slow; return r.fallback() })
+    for (const [at, buttons] of [['/vaults/', ['#create']], ['/settings/', ['#settings-form [type=submit] >> nth=0', '#server-part [type=submit]']], ['/contacts/', ['#team-choose', '#import']]]) {
+        let let_go; slow = new Promise(ok => { let_go = ok }); await go(page, at)
+        for (const b of buttons) assert.equal(await page.locator(b).isDisabled(), true, at + b + ' before')
+        let_go(); await page.waitForFunction(s => [...document.querySelectorAll(s)].every(b => !b.disabled), buttons.map(b => b.replace(/ >> .*/, '')).join(), { timeout: WAIT })
+    }
+    slow = new Promise(ok => setTimeout(ok, 1500)); await go(page, '/vaults/'); await page.fill('#new-name', 'Made up early'); await page.click('#create'); await page.waitForSelector('#vault-box .link a', { timeout: WAIT }); assert.match(await page.innerText('#vault-list'), /Made up early/)
+})

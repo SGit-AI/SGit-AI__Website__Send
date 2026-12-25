@@ -180,7 +180,7 @@
 
 <h2 id="team">Add a team from a file</h2>
 <p>Somebody in the team saves their contacts with "Save all contacts as a file", below, and gives you the file. You see who is in it, and you choose who to add. All of them count as not compared, because a file cannot prove whose key it is.</p>
-<p class="row-actions"><button type="button" class="btn secondary" id="team-choose">Choose the file of a team</button><input id="team-file" type="file" accept="application/json,.json" aria-label="The file of a team" hidden></p>
+<p class="row-actions"><button type="button" class="btn secondary" id="team-choose" disabled>Choose the file of a team</button><input id="team-file" type="file" accept="application/json,.json" aria-label="The file of a team" hidden></p>
 <div id="team-says" class="field-says" role="status"></div>
 <div id="team-list" class="card hidden" role="group" aria-label="Who is in the file"></div>
 
@@ -213,7 +213,7 @@
 
 <h2 id="file">Take them along</h2>
 <p>One file with all of them: the names and the public keys. It opens nothing, but it says who you send to. Save one now and then: when you clear this browser, the contacts are gone, and Safari clears by itself when you do not use a site for 7 days.</p>
-<p class="row-actions"><button type="button" class="btn secondary" id="export">Save all contacts as a file</button> <button type="button" class="btn secondary" id="import">Bring contacts back from a file</button><input id="import-file" type="file" accept="application/json,.json" aria-label="A file of contacts" hidden></p>
+<p class="row-actions"><button type="button" class="btn secondary" id="export" disabled>Save all contacts as a file</button> <button type="button" class="btn secondary" id="import" disabled>Bring contacts back from a file</button><input id="import-file" type="file" accept="application/json,.json" aria-label="A file of contacts" hidden></p>
 <p class="muted">Bring back only a file that you saved yourself, because it adds everybody in it. For the file of somebody else there is <a href="#team">Add a team from a file</a>, where you choose. Everybody who comes from a file counts as not compared.</p>
 <div id="file-says" class="field-says" role="status"></div>
 

@@ -38,6 +38,7 @@ el.create.addEventListener('submit', async e => {
     } catch (err) { failed(el.prog, err) }
     $('#create').disabled = false
 })
+$('#create').disabled = false       // off in the page: a press before this code is here would do nothing, and say nothing
 
 async function open(entry, keep = '') {
     try {

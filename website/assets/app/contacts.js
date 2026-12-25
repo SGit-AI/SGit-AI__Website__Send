@@ -125,7 +125,7 @@ function drawReady(all) {
 /** team: who is in the file, each { name, publicKey, fingerprint, ticked, error }, or null. Nobody is ticked at first, and only a press adds them. */
 let team = null, turn = 0, adding = false
 const TEAM_BYTES = 500000, teamFile = $('#team-file')
-$('#team-choose').addEventListener('click', () => teamFile.click())
+$('#team-choose').addEventListener('click', () => teamFile.click()); $('#team-choose').disabled = false       // off in the page: a press before this code is here would do nothing
 teamFile.addEventListener('change', async () => {
     const [chosen] = teamFile.files; teamFile.value = ''
     if (!chosen) return
@@ -220,7 +220,7 @@ const input = $('#import-file')
 $('#export').addEventListener('click', async () => {
     try { saveAs(new TextEncoder().encode(await exportContacts()), `send.sgit.ai-contacts-${day(new Date().toISOString())}.json`, 'application/json'); field(el.file, 'ok', 'Saved. Keep the file where you keep other private papers.') } catch (e) { field(el.file, 'error', errorText(e)) }
 })
-$('#import').addEventListener('click', () => input.click())
+$('#import').addEventListener('click', () => input.click()); $('#import').disabled = false
 input.addEventListener('change', async () => {
     const [file] = input.files; input.value = ''
     if (!file) return
