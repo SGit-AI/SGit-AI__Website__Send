@@ -40,13 +40,22 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
 
     // ---------- the picture ----------
     const image = h('img', { id: 'file-card', alt: '', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'file-card-says' }), did = h('p', { class: 'progress', role: 'status', id: 'give-says' })
-    const live = keepCard({ image, name: 'send-file.png', taken: (card, by) => { gone(); if (by === 'drag') status(did, 'You dragged the picture out of this page.', 'ok') },
+    const live = keepCard({ image, name: 'send-file.png', limit: 800,          // room for the record of a signed file (issue 410): sealed for one person it stays under the 1,500 bytes that survive a chat
+        taken: (card, by) => { gone(); if (by === 'drag') status(did, 'You dragged the picture out of this page.', 'ok') },
         changed: (state, card) => { says.textContent = state === 'ready' ? way === 'one' ? 'Ready. This picture opens your file.' : 'Ready. This picture is the key.' : SAYS[state] ?? ''; if (state === 'ready') keep().catch(() => {}) } })
     /** what: who.now(), with everything else that is on the card. */
+    /** A file for a contact with a key card is signed (issue 410, signed.js): the record goes into the key, and no picture is made before it is known. */
+    let record = null, recordFor = '', finding = null
+    function signFor() {
+        const print = who.now().person?.print ?? ''; if (print === recordFor) return
+        recordFor = print; record = null; if (!print) return void (finding = null)
+        const now = finding = import('./signed.js').then(m => m.fileRecord(send, print, { stored: locked.payload, name: file.name, kind: file.type })).catch(() => null).then(r => { if (finding === now) { finding = null; record = r; feed(true) } })
+    }
     function feed(soon) {
         if (!keyString) return
+        signFor(); if (finding) return
         const two = way === 'two', name = two ? 'send-key.png' : 'send-file.png'
-        live.set({ text: pack({ where: two ? part : address, key: keyString }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })
+        live.set({ text: pack({ where: two ? part : address, key: keyString, record: two ? null : record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })
         draw()
     }
     /** The keyring follows the picture. Never the bare key when a passphrase or a person was chosen, and never the words. */

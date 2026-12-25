@@ -51,6 +51,7 @@ const tidy = text => { const link = text.replace(/^[^]*#/, '#').split(/\s/)[0].r
 let round = 0                                              // a slow answer for an earlier link says nothing any more
 let forget = () => {}                                      // takes an opened secret out of the page and out of memory, and gives the address of an opened picture back
 let wanted = null                                          // the address of the file whose link stands here and has no key: a picture brings it
+let record = null                                          // the record of a signed file, from its picture (issue 410): checked by open-file.js after the download
 let half = null                                            // the picture with the key came first, and its link did not come yet: { part, key, as, file }
 let pressed = false                                        // the next link was pasted here, and the person pressed Open
 let before = { pressed: early.dataset.pressed === 'yes', focus: early.contains(document.activeElement) }; early.remove()          // for the link that the page came with, and for no other one
@@ -140,7 +141,7 @@ async function fileKey(sealed, file, want) {
     const back = text => { if (kept) run(kept); else { about1(false); el.box.replaceChildren() } status(el.prog, text, 'error') }
     const { readKey } = await import('./file-key.js'), current = () => mine === round, got = await readKey({ send, box: place, sealed, want }); if (!current()) return
     if (got.wrong) return back(got.wrong)
-    if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); return run(`#${got.address}/${got.key}`, 'file', got.as) }
+    if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); record = got.record; return run(`#${got.address}/${got.key}`, 'file', got.as) }
     half = { ...got, file }; about1(false); el.form.classList.add('o-half')
     el.box.replaceChildren(h('h2', {}, 'This is the key. Now the link'), h('p', {}, 'This picture opens a file, but only together with its link. The sender gave you the link another way. Paste it here. Or click it, and drop the picture there.')); el.manual.focus()
 }
@@ -154,7 +155,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     pressed = false; before = {}; missing(''); forget(); wanted = null
     if (alone && half) {                                     // the picture was here first
         const { part, key, as, file } = half, { belongs } = await import('../secret/file-card.mjs'), fits = await belongs(address) === part; if (!current()) return
-        if (fits) { half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
+        if (fits) { record = half.record ?? null; half = null; showGiven(file); return run(`#${address}/${key}`, 'file', as) }
     }
     half = null; el.form.classList.remove('o-half'); if (alone) wanted = address
     if (noun !== 'picture' && noun !== 'file') showGiven()
@@ -162,7 +163,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     el.form.classList.toggle('o-text', noun === 'text')
     el.box.replaceChildren(); newBadges()
     status(el.prog, '')
-    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture }
+    const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
     if (google) return openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
         broken: () => about1(false), opened: () => { tally('share.opened', 'file'); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
     if (parsed.kind === 'empty') return
@@ -249,7 +250,7 @@ async function transfer(parsed, card, auto) {
                 if (friendly) { got = await api.receive(friendly); got.size = info.encrypted_size } else locked = await api.download(id).catch(e => { throw last && noAnswer(e) ? Object.assign(new Error('The connection broke. This link opens only once, so it may be used up now. Try again, and if it has ended, ask the sender to send it once more.'), { code: 'ESERVER' }) : e })
             }
             say('Opening it in this browser…')
-            return { ...got ?? { ...await send.openFile(locked, key), size: locked.length }, last }
+            return { ...got ?? { ...await send.openFile(locked, key), size: locked.length }, last, stored: locked }
         },
         opened: () => { tally('share.opened', 'file'); openedFile(e => e.transferId === id, card.current) } })
 }

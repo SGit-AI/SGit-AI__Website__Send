@@ -23,16 +23,18 @@ export async function belongs(address) {
     return 'for.' + [...sum.subarray(0, 2)].map(b => b.toString(16).padStart(2, '0')).join('')
 }
 /** What is encrypted in the picture. where: the address, or what belongs() gave. */
-export const pack = ({ where, key }) => [VERSION, where, key].join('\n')
+export const SIGNED_VERSION = '2'
+/** Version 2 adds a fourth line, the record of a signed file in base64url (issue 410, ../app/signed.js). Without a record it stays version 1, which the pages of today open. */
+export const pack = ({ where, key, record = null }) => (record ? [SIGNED_VERSION, where, key, record] : [VERSION, where, key]).join('\n')
 /** { address, key } or { part, key } from an opened secret, or an error: EFILE when it is not one of these, EFILENEW when a newer page made it. It comes from a stranger, so only the plain form of each line is taken, and no address of a server. */
 export function unpack({ text, template }) {
     if (template !== TEMPLATE) fail('EFILE')
-    const [version, where = '', key = '', ...more] = text.split('\n')
-    if (version !== VERSION) fail(/^\d{1,3}$/.test(version) ? 'EFILENEW' : 'EFILE')
-    if (more.length || !KEY.test(key)) fail('EFILE')
-    if (PART.test(where)) return { part: where, key }
+    const [version, where = '', key = '', ...more] = text.split('\n'), signed = version === SIGNED_VERSION, record = signed ? more.shift() ?? '' : null
+    if (version !== VERSION && !signed) fail(/^\d{1,3}$/.test(version) ? 'EFILENEW' : 'EFILE')
+    if (more.length || !KEY.test(key) || signed && !/^[\w-]{100,1200}$/.test(record)) fail('EFILE')
+    if (PART.test(where)) return { part: where, key, record }
     if (!ADDRESS.test(where)) fail('EFILE')
-    return { address: where, key }
+    return { address: where, key, record }
 }
 /** The bytes for the picture, from the sealed secret. */
 export const toCard = sealed => withMark(FILE, sealed)

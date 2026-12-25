@@ -183,6 +183,26 @@ key that signs costs no secret: a new one makes a new card, and the contacts see
   file and the words can open and sign in your name). /keys/ says that a key has no backup yet. A key whose tab was closed before its
   backup cannot get one later, as today.
 
+## A signed file (Issues__Send #410, after the swap)
+
+- **Where the record goes:** in the key of the file, which is already encrypted for that one person (`file-card.mjs`). Version 2 adds a
+  fourth line, the record in base64url; without a record the key stays version 1, so files and pictures of before keep opening, and the
+  pages of today open every unsigned file as they did. A page of today refuses a version 2 key with "made by a newer page". The way with
+  a link and a separate picture of the key does not carry a record yet.
+- **What it signs:** SHA-256 of the encrypted file as it is stored (at Send or in Google Drive), its name and its kind, for whom, and the
+  two numbers (`signed.js` `fileRecord`, by `hand-over.js`; the picture waits for the record, so none goes out unsigned by a race).
+- **What the one who stores it could learn:** the record names a hash of what is stored, so whoever stores the file (Google, our server)
+  and later saw the record could tie the two together. The record is inside what is encrypted for the person, so they do not see it.
+- **Opening it** (`open-file.js`, `signed.js` `checkFile`): after the download the hash of what came, and after it is opened its name, are
+  checked against the record. Two cases stay apart, in words and in tests:
+  - **No record:** the file opens as before, with nothing said. The page cannot say "Not signed" here, because without a record it does
+    not know who sent it.
+  - **A record that does not fit** (another file, another name, another signer or person): the file is **not shown**, with a sentence of
+    its own, code `ESIGNED`: "This file is not shown. … Something was changed on its way: ask the sender for it again."
+  - A record from a key that is not in the contacts: the file is shown, with "Signed by a key that is not in your contacts."
+  - Otherwise "From Ana, compared." or "From somebody who calls themselves Ana, not compared yet.", repeats and odd times flagged, as for a
+    secret.
+
 ## Limits
 
 A card at most 1,100 bytes, an answer at most 1,500 (with its mark), a record at most 600. A name at most 64 bytes, a mailbox at

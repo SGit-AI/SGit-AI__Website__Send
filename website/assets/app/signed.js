@@ -32,6 +32,38 @@ export async function signerFor(send, fingerprint) {
     }
 }
 
+/** For hand-over.js: the record of a file for this contact, base64url, or null when they have no card or this browser has no key that signs.
+ *  stored: the encrypted file as it is kept (at Send or in Google Drive); the record signs its SHA-256, its name and its kind. */
+export async function fileRecord(send, fingerprint, { stored, name, kind }) {
+    const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
+    if (!c?.card || !mine) return null
+    const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
+    const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: String(name).slice(0, 200), kind: String(kind ?? '').slice(0, 100), echo: c.echo ? fromB64(c.echo) : null })
+    await contacts.put({ ...c, expect: b64(ask) }).catch(() => {})
+    return b64(bytes)
+}
+/** For /open/: a file whose key came with a record. stored: what was downloaded, before it was opened; name: the name inside it, after.
+ *  The same answer as unwrap(); 'bad' means that something was changed, and the page does not show the file. */
+export async function checkFile(send, record, { stored, name }) {
+    const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
+    const s = await verify(send, bytes, stored)
+    if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== name) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
+    return s
+}
+async function verify(send, bytes, content) {
+    const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
+    const signer = bytes.subarray(6, 22); let from = null, contact = null
+    for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
+    if (!from) return { state: 'unknown' }
+    let got = null, problem = kc.SAY.record
+    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content }); break } catch (e) { problem = e.message } }
+    if (!got) return { state: 'bad', problem }
+    const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
+    const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
+    await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
+    return { state: contact.compared ? 'compared' : 'named', name: contact.name, together, repeat, odd, got }
+}
+
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
  *  state is 'compared', 'named' (calls themselves, not compared yet), 'unknown' (a key that is not in the contacts) or 'bad'. */
 export async function unwrap(send, sealedText) {

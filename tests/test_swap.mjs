@@ -22,13 +22,15 @@ const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_A
 const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg', '.woff2': 'font/woff2' }
 const WAIT = Number(process.env.WAIT) || 60000, SHOTS = process.env.SHOTS, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 const SECRET = 'The made-up door code is 4071.'
-let server, origin, browser
+let server, origin, browser, api
 
 before(async () => {
+    api = await startServer()
     server = http.createServer(async (q, r) => {
         const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
         try { if (!f.startsWith(WWW)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'text/plain' }); r.end(f.endsWith('.html') ? forThisMachine(String(b)) : b) } catch { r.writeHead(404); r.end() }
@@ -36,10 +38,15 @@ before(async () => {
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
 })
-after(async () => { await browser?.close(); server?.close() })
+after(async () => { await browser?.close(); server?.close(); await api?.close?.() })
 
-async function visitor(options = {}) {
+async function visitor({ token = false, ...options } = {}) {
     const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, acceptDownloads: true, ...options })
+    await context.addInitScript(([base, token]) => {          // our own API server, in memory; an access key only for who sends a file
+        if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
+        localStorage.setItem('send.sgit.ai.endpoint', base)
+        if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
+    }, [api.base, token && api.token])
     const v = { context, faults: [], sent: [] }
     context.on('request', r => v.sent.push(r.url()))
     context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) }); p.on('dialog', d => d.accept()) })
@@ -58,7 +65,7 @@ const checkAxe = async (page, where) => { if (!axe) return; const r = await page
 
 describe('two browsers side by side: three messages, two drags', () => {
     let ana, ben, card, answer, secret, benName, benPair, took
-    before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await Promise.all([home(ana.page), home(ben.page)]) })
+    before(async () => { [ana, ben] = await Promise.all([visitor({ token: true }), visitor()]); await Promise.all([home(ana.page), home(ben.page)]) })
     after(async () => { await ana?.context.close(); await ben?.context.close() })
     test('nothing of it loads before it is used', () => { assert.deepEqual(ana.sent.filter(u => /swap|key-card|signed\.js/.test(u)), []) })
     test('1. Ana: her key as a picture at once, with a made-up name that she changes as she types', async () => {
@@ -104,6 +111,30 @@ describe('two browsers side by side: three messages, two drags', () => {
         took = Date.now() - took; console.log(`# the loop took ${(took / 1000).toFixed(1)} s, with no name typed by Ben, no words written down and no backup saved`)
         await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')
         assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
+    })
+    test('then a file: Ana sends it to Ben through Send, and it opens on /open/ as "From Ana Made-Up, compared", byte for byte', async () => {
+        const bytes = Buffer.from('A made-up plan for Ben, signed by Ana.\n'.repeat(40)), { page } = ana
+        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
+        await page.setInputFiles('#file', { name: 'plan-for-ben.txt', mimeType: 'text/plain', buffer: bytes })
+        await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=transfer]'); await page.click('#go')
+        await page.waitForSelector('#give-save', { timeout: WAIT }); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
+        const picture = await saved(page, '#give-save')
+        const b = ben.page; await b.goto(origin + '/open/'); await b.setInputFiles('#open-picture', { name: 'send-file.png', mimeType: 'image/png', buffer: picture })
+        await b.waitForSelector('#signed-by', { timeout: WAIT }); assert.match(await b.innerText('#signed-by'), /^From Ana Made-Up, compared\./)
+        const [d] = await Promise.all([b.waitForEvent('download', { timeout: WAIT }), b.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0)
+        assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
+    })
+    test('a record that does not fit is refused: another file, another name (files with no record open as before: test_lock and test_open)', async () => {
+        const record = await ana.page.evaluate(async name => {
+            const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), { contacts } = await import('/assets/app/keystore.js'), m = await import('/assets/app/signed.js')
+            const ben = (await contacts.list()).find(c => c.name === name); return m.fileRecord(send, ben.fingerprint, { stored: new TextEncoder().encode('the stored bytes'), name: 'plan.txt', kind: 'text/plain' })
+        }, benName)
+        const states = await ben.page.evaluate(async record => {
+            const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), m = await import('/assets/app/signed.js'), e = s => new TextEncoder().encode(s)
+            return [(await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('other bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'other.txt' })).state]
+        }, record)
+        assert.deepEqual(states, ['compared', 'bad', 'bad'])
     })
     test('an answer given to a third browser is refused with its sentence', async () => {
         const carl = await visitor(); await home(carl.page); await carl.page.click('#swap-keys'); await carl.page.waitForSelector('#swap-picture img', { timeout: WAIT })

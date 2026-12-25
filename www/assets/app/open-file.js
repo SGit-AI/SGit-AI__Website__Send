@@ -26,7 +26,7 @@ export function saveRow({ bytes, file, type, say, label = 'Save', ids = ['save-f
  *  as: the test agent whose key opened a picture with this file in it, for a demo. keyPicture: takes the files that somebody chose as the picture with the key (issue 418).
  *  state: says how the file is, for a link without its key, after a press: a server is asked nothing before one.
  *  opened: called when it was really opened. more: something quiet below the button, or nothing. */
-export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state }) {
+export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state, record = null }) {          // record: of a signed file (issue 410), checked before anything is shown
     const sealed = keyPart && send.link.parseKeyPart(keyPart)?.sealedKey, needsKey = !keyPart && !bare
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') openIt() } }), place = h('div', { id: 'unlock' })
@@ -49,9 +49,15 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
             if (needsKey && send.link.parseKeyPart(typed)?.sealedKey) { const open = await unlockKeyPart({ send, box: place, keyPart: typed }); if (!current()) return; use = open.keyString; agent = open.as ?? agent }          // the key as text can be encrypted too
             const got = await fetched(use)
             if (!current()) return
+            let signed = null
+            if (record) {          // a record that does not fit means that something was changed: the file is not shown
+                const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: got.stored, name: got.filename }); if (!current()) return
+                if (s.state === 'bad') throw Object.assign(new Error(`This file is not shown. ${s.problem} Something was changed on its way: ask the sender for it again.`), { code: 'ESIGNED' })
+                signed = m.fromLine(h, s, 'Your key opened it, in this browser. ')
+            }
             const name = plainName(got.filename), look = await lookAt(got.bytes, name), demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
             if (!current()) return look.close()
-            show(got, name, look, demo)
+            show(got, name, look, demo); if (signed) el.box.prepend(signed)
             opened()
         } catch (e) {
             if (!current()) return
