@@ -561,11 +561,33 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
         await page.setInputFiles('#file', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }); await page.waitForFunction(() => /removed/.test(document.querySelector('#photo-data summary')?.textContent ?? ''), null, { timeout: WAIT })
         assert.equal(await page.innerText('#photo-data summary'), 'Place, time and phone removed'); assert.deepEqual(v.faults, []); await v.context.close()
     })
-    test('a zip of several files: each HEIC in it goes as a JPEG, renamed, and the line counts them', async () => {
+    test('/tools/heic-test/ measures it, also what Send skips (upside down, mirrored), says it in plain words, copies the results without the name, sends nothing, and is not listed', async () => {
+        const v = await visitor({ permissions: ['clipboard-read', 'clipboard-write'] }), { page } = v, before = v.sent.length
+        await page.goto(origin + '/tools/heic-test/'); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.waitForLoadState('networkidle')
+        assert.equal(await page.locator('meta[name=robots][content=noindex]').count(), 1); const tools = await (await fetch(origin + '/tools/')).text(); assert.doesNotMatch(tools, /heic-test/, 'not in the list of tools')
+        const tried = async (name, how, ...want) => {
+            await pretend(page, how); await page.evaluate(async () => { (await import('/assets/secret/heic-jpeg.mjs')).use.on = false }); await page.setInputFiles('#photo', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file(name) })
+            await page.waitForFunction(w => { const t = document.querySelector('#results:not([hidden]) #lines')?.innerText ?? ''; return new RegExp(w).test(t) }, want[0].source, { timeout: WAIT })
+            const lines = await page.innerText('#lines'); for (const w of want) assert.match(lines, w, `${name} ${how}`); return lines
+        }
+        await tried('heic-simple.heic', 'ok', /Drawn by this browser\s+yes, with the test, 64 by 48 dots: the size of the photo/, /On the canvas\s+(Display P3|srgb), drawn/, /The JPEG\s+[\d.]+ KB, 64 by 48 dots, colour profile: \w+/, /What Send would do, switched on\s+send a JPEG/, /What Send does today\s+cleans it in place: making a JPEG is switched off/, /Time\s+decoding \d+ ms, drawing \d+ ms, writing the JPEG \d+ ms/)
+        assert.equal(await page.locator('#pictures img[alt^="The JPEG"]').count(), 1, 'the JPEG is shown, to see if it is upright')
+        await tried('heic-half.heic', 'ok', /turned upside down/, /Our limits\s+which way is up cannot be checked here/, /Drawn by this browser\s+yes/, /What Send would do, switched on\s+clean it in place, because which way is up/)
+        await tried('heic-mirror.heic', 'ok', /not turned, mirrored/, /Drawn by this browser\s+yes/)
+        await tried('heic-simple.heic', 'none', /Drawn by this browser\s+no/, /clean it in place, because this browser cannot show a HEIC/)
+        await page.click('#copy'); await page.waitForFunction(() => /Copied/.test(document.querySelector('#copied').textContent), null, { timeout: WAIT })
+        const copied = await page.evaluate(() => navigator.clipboard.readText()); assert.match(copied, /^The photo: HEIC, /); assert.doesNotMatch(copied, /IMG_0001|Madeupton|MadeUp|0\.5/, 'no name, no place')
+        assert.deepEqual(v.sent.slice(before).filter(r => !/^GET (http:\/\/127\.0\.0\.1:\d+\/(assets\/[\w./-]+|tools\/heic-test\/|favicon[\w.]*)|blob:\S+) /.test(r)), [], 'only our own page and its code; nothing of the photo goes out')
+        await axe(page, 'heic-test'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('a zip of several files: each HEIC in it goes as a JPEG, renamed, and the line counts them; a.jpg beside a.heic gets a number', async () => {
         const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }, { name: 'IMG_0002.heic', mimeType: 'image/heic', buffer: await file('heic-grid.heic') }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
         await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^2 HEIC photos in it made into JPEGs, without place, time and phone\./)
         const got = await through(page), zipped = path.join(made, 'got.zip'); await writeFile(zipped, got.bytes)
         const names = JSON.parse(execFileSync('python3', ['-c', 'import sys,json,zipfile; print(json.dumps(sorted(zipfile.ZipFile(sys.argv[1]).namelist())))', zipped]).toString()); assert.deepEqual(names.filter(n => !n.endsWith('/')).map(n => n.split('/').pop()), ['IMG_0001.jpg', 'IMG_0002.jpg', 'notes.txt'])
+        await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }, { name: 'IMG_0001.jpg', mimeType: 'image/jpeg', buffer: Buffer.from(await photo('plain.jpg')) }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
+        await page.waitForSelector('#photo-data', { timeout: WAIT }); const again = await through(page); await writeFile(zipped, again.bytes)
+        const both = JSON.parse(execFileSync('python3', ['-c', 'import sys,json,zipfile; print(json.dumps(sorted(zipfile.ZipFile(sys.argv[1]).namelist())))', zipped]).toString()); assert.deepEqual(both.filter(n => !n.endsWith('/')).map(n => n.split('/').pop()), ['IMG_0001 (2).jpg', 'IMG_0001.jpg', 'notes.txt'], 'a.jpg beside a.heic: the new one gets a number')
         assert.deepEqual(v.faults, []); await v.context.close()
     })
 })

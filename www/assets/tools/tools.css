@@ -95,3 +95,12 @@
 .t-change-fields { display: grid; gap: 6px; max-width: 28rem; }
 .t-change-fields input { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text); font: inherit; max-width: 100%; min-height: 44px; padding: 6px 10px; }
 .t-change-fields .t-label { margin: 8px 0 0; }
+
+/* /tools/heic-test/: what happened, in lines, and the pictures (Issues__Send #461) */
+.t-lines { display: grid; grid-template-columns: minmax(8rem, max-content) 1fr; gap: var(--sg-sp-2) var(--sg-sp-4); margin: var(--sg-sp-3) 0 }
+.t-lines dt { font-weight: 600 }
+.t-lines dd { margin: 0; overflow-wrap: anywhere }
+.t-pictures { display: flex; flex-wrap: wrap; gap: var(--sg-sp-4); margin-top: var(--sg-sp-4) }
+.t-pictures figure { margin: 0; max-width: 100% }
+.t-pictures img { max-width: min(100%, 24rem); height: auto; display: block }
+@media (max-width: 30rem) { .t-lines { grid-template-columns: 1fr } }

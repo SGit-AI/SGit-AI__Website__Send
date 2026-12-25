@@ -76,6 +76,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Where the keys live](/storyboards/where-the-keys-live/index.md): The thing that was missing before: a keyring on the device, what it is, what it is not, and the one rule about which key may travel. 8 panels.
 - [Test agents](/test-agents/index.md): Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
 - [Free tools: make a password, a passphrase or a key pair](/tools/index.md): A password generator, a passphrase generator, a tool that makes a public and a private key, and one that reads a key and its fingerprint. Free, in your browser, with no ads, no tracking and no account.
+- [Try HEIC to JPEG on this device](/tools/heic-test/index.md): A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing leaves the page.
 - [Make a key pair: a public key and a private key](/tools/key-pair/index.md): Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 - [Make a passphrase: random words that you can remember](/tools/passphrase/index.md): A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
 - [Make a password: a strong, random password generator](/tools/password/index.md): A free password generator that runs in your browser. Choose the length and the characters, and see how strong the password is, as a number. Nothing that you type or make is sent or kept, no ads, no account.
@@ -690,10 +691,10 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
 | The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box | trial | v0.1.45 | `website/parts/send.html`, `assets/app/send.js`, `assets/app/home.js`, `tests/test_home.mjs` |
 | A photo goes without its hidden data by default (Issues__Send #450, security round 71): a keep-list for JPEG, PNG (also APNG) and WebP (also animated) keeps only what it needs to be shown, so the place, the time, the phone, its numbers, the small preview and the second picture for bright screens go, before it is encrypted, in every way that a file goes and for each photo that the page zips. The picture, its orientation (as a new minimal Exif) and its colour profile stay byte for byte. One line says what came off, before the press; "Send it as it is" sends the original, and "photo.jpg" is offered for a name with a date. An odd file, HEIC, AVIF, TIFF, GIF, RAW, movies and a zip that was given are not changed, and the line says so | trial | v0.1.60 | `assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs` |
-| A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with "Send it as it is" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone | coming | v0.1.73 | `assets/secret/heic-jpeg.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` (part heic) |
+| A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with "Send it as it is" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone; /tools/heic-test/ (noindex, not listed) measures it there, also above the canvas limit, upside down and mirrored, and copies the results without the name or the place | coming | v0.1.73 | `assets/secret/heic-jpeg.mjs`, `assets/tools/heic-test.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` (part heic) |
 | HEIC photos (Issues__Send #450, security rounds 80 to 82): assets/secret/photo-heic.mjs writes over the Exif and XMP of a HEIC in place, at the same length, zeroes what no item points to, keeps the coded picture untouched, proves the result by reading it again and comparing every other byte, and leaves anything odd as it is with why; the XMP of an auxiliary picture stays only by a keep-list, empty until real files show the names. Send, a zip, the photo tool and "Save it without this" on Open use it for a HEIC, loading it only then | trial | v0.1.69 | `assets/secret/photo-heic.mjs`, `tests/photos/heif.py`, `tests/test_photo.mjs` (part heic) |
 | Who opens a photo that says where it was taken (Issues__Send #450) sees one quiet line under it, on /open/, in the box of the home page and for a photo in a zip: what is in it behind the line, and "Save it without this" beside "Save the file", cleaned in the browser by the same code that Send uses. Loaded only when such a photo is opened, so no page is heavier; a photo that holds nothing gets no word | trial | v0.1.65 | `assets/app/photo-said.js`, `assets/app/open-file.js`, `assets/app/zip-look.js`, `tests/test_photo.mjs` |
-| The picture that holds a file has a design: the folded swift over paper waves is what one gets, and beside the finished picture one can choose another, at night, at dusk, the waves alone, or an own photo (Issues__Send #463). The file and what opens it stay the same | trial | v0.1.73 | `assets/secret/file-picture-art.mjs`, `assets/app/picture-file.js`, `tests/test_file_picture_page.mjs` |
+| The picture that holds a file has a design: the folded swift over paper waves is what one gets, and beside the finished picture one can choose another, at night, at dusk, the waves alone, or an own photo (Issues__Send #463). The file and what opens it stay the same | trial | v0.1.70 | `assets/secret/file-picture-art.mjs`, `assets/app/picture-file.js`, `tests/test_file_picture_page.mjs` |
 | A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so | trial | v0.1.48 | `assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried |
 | Several files, or a folder with its folders, as one zip that the browser makes. It then goes like any other file, within the limit of the way | trial | v0.1.45 | `assets/app/several.js`, `assets/app/zip.js`, `tests/test_google.mjs`, `tests/test_viewers.mjs` |
 | How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person | trial | v0.1.46 | `assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, read by our own security agent before it went live (rounds 43 and 44 of its report, and the link with a picture in rounds 51, 52 and 62) |
@@ -6117,6 +6118,37 @@ One note says that the page was opened and left. It holds which page, and nothin
 
 ==============================================================================
 
+# Try HEIC to JPEG on this device
+
+> A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing leaves the page.
+
+*Source: <https://send.sgit.ai/tools/heic-test/> · send.sgit.ai v0.1.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Try HEIC to JPEG on this device
+
+Send can make a JPEG of a HEIC photo, in a browser that can draw one. It is switched off until it has been tried on a real iPhone. This page tries it, and says what happened.
+
+This page needs JavaScript, because it draws the photo in your browser. Switch it on and load the page again.
+
+Choose a HEIC photo
+
+Choose a photo without people, and of a place that you do not mind. Nothing of it leaves this page. The results below do not say its name, or the place in it.
+
+## What happened
+
+Copy the results
+
+## What it tries
+
+Your browser draws the photo, the page puts it on a canvas, and the canvas writes a JPEG. The page measures each step: the size, which way is up, the colours, and the time it took. It also tries what Send does not do today: a photo larger than about 16.7 million dots, a photo turned upside down, and a mirrored one. So we learn whether those limits are needed.
+
+Nothing is sent and nothing is kept. "Copy the results" copies the words above, without the name of the photo and without its place.
+
+
+==============================================================================
+
 # Make a key pair: a public key and a private key
 
 > Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
@@ -6325,7 +6357,7 @@ This page needs JavaScript, because it reads the photo in your browser. Switch i
 
 Choose photos
 
-Or drop them here, or paste one. JPEG, PNG and WebP can be cleaned. HEIC photos and movies are read, not cleaned yet.
+Or drop them here, or paste one. JPEG, PNG, WebP and HEIC can be cleaned. Movies are read, not cleaned yet.
 
 Remove it from all, and save them as one zip
 
@@ -6342,6 +6374,8 @@ Your browser reads the parts of the file that hold this data. Nothing of the pho
 **The place, without telling anybody.** The page shows the numbers, and how near they come. It loads no map and looks up no address, because that would tell a map service the place. "Show it on a map" says before the press who gets to know it.
 
 **One kind at a time, or changed.** You can take off only the place, for example, or write another time, a title, an author, the rights or a place. Then the data is written again, and what cannot stay right goes with it: the XMP, the notes, the phone's own notes, the small preview and the second picture for bright screens. **Send it** takes the copy to the box that sends, on this device, and nothing is sent until you send it.
+
+**HEIC as a JPEG.** Send can make a JPEG of a HEIC photo in a browser that can draw one. It is switched off until it has been tried on a real iPhone. On an iPhone, you can help: [try HEIC to JPEG on this device](/tools/heic-test/).
 
 Such data can be changed by anybody, so it proves nothing about a photo. Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. [How to check that](/tools/#check)
 
@@ -7352,7 +7386,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.1.73** | 2026-12-25 | feature | **A HEIC photo as a JPEG: built, not switched on yet.** In a browser that can show a HEIC photo, the page can draw it again and send a JPEG, which everybody can open and which carries nothing hidden. It is built and tested, but switched off until it has been tried on a real iPhone: the size of a large photo, which way is up and the colours. Until then a HEIC is cleaned as in v0.1.69 (issue 461). |
+| **v0.1.73** | 2026-12-25 | feature | **A HEIC photo as a JPEG: built, not switched on yet.** In a browser that can show a HEIC photo, the page can draw it again and send a JPEG, which everybody can open and which carries nothing hidden. It is built and tested, but switched off until it has been tried on a real iPhone: the size of a large photo, which way is up and the colours. Until then a HEIC is cleaned as in v0.1.69. On an iPhone, the page Try HEIC to JPEG on this device tries it and says what happened, and nothing of the photo leaves it (issue 461). |
 | **v0.1.72** | 2026-12-25 | fix | **A file that opens on the home page has one title, and room.** When you open a picture on the home page, the file stands in the middle, large, with one title, its name once, and Save beside it. Before, there were three titles, the name stood there twice, and the box stood to one side (issue 465). |
 | **v0.1.71** | 2026-12-25 | fix | **A finger that rests on a button presses it.** On a phone or a tablet, a longer press on "Paste" selected the word on the button, and nothing was pasted. Now a finger that rests on a button presses it when it lifts, and the words on buttons cannot be selected (issue 464). |
 | **v0.1.70** | 2026-12-25 | feature | **The swift in the picture that holds a file, and a choice of designs.** A file that travels inside a picture gets the folded swift over paper waves. Beside the finished picture, "Another design" draws it again: the swift at night or at dusk, the waves alone, or your own photo. The file and the words that open it stay the same. Of your own photo only the dots are used, so nothing hidden in it comes along; and everybody who sees the picture sees that photo (issue 463). |

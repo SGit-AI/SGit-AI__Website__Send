@@ -36,10 +36,10 @@
         },
         {
           "id": "heic-jpeg",
-          "feature": "A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with \"Send it as it is\" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone",
+          "feature": "A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with \"Send it as it is\" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone; /tools/heic-test/ (noindex, not listed) measures it there, also above the canvas limit, upside down and mirrored, and copies the results without the name or the place",
           "status": "coming",
           "since": "v0.1.73",
-          "evidence": "`assets/secret/heic-jpeg.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` (part heic)"
+          "evidence": "`assets/secret/heic-jpeg.mjs`, `assets/tools/heic-test.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` (part heic)"
         },
         {
           "id": "photo-heic",
@@ -59,7 +59,7 @@
           "id": "file-picture-designs",
           "feature": "The picture that holds a file has a design: the folded swift over paper waves is what one gets, and beside the finished picture one can choose another, at night, at dusk, the waves alone, or an own photo (Issues__Send #463). The file and what opens it stay the same",
           "status": "trial",
-          "since": "v0.1.73",
+          "since": "v0.1.70",
           "evidence": "`assets/secret/file-picture-art.mjs`, `assets/app/picture-file.js`, `tests/test_file_picture_page.mjs`"
         },
         {

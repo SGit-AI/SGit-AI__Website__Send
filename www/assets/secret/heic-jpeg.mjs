@@ -77,10 +77,10 @@ export async function shownSize(blob) {
 
 /** The browser's own decoder, found by trying, never by the name of the browser: createImageBitmap first, then an <img>. Both turn the picture by irot. */
 export async function browserDecode(blob) {
-    try { const b = await createImageBitmap(blob, { imageOrientation: 'from-image' }); return { width: b.width, height: b.height, source: b, done: () => b.close() } } catch { /* then an <img> */ }
+    try { const b = await createImageBitmap(blob, { imageOrientation: 'from-image' }); return { width: b.width, height: b.height, source: b, done: () => b.close(), by: 'createImageBitmap' } } catch { /* then an <img> */ }
     if (typeof Image === 'undefined') return null
     const u = URL.createObjectURL(blob), i = new Image(); i.src = u
-    try { await i.decode(); return { width: i.naturalWidth, height: i.naturalHeight, source: i, done: () => URL.revokeObjectURL(u) } } catch { URL.revokeObjectURL(u); return null }
+    try { await i.decode(); return { width: i.naturalWidth, height: i.naturalHeight, source: i, done: () => URL.revokeObjectURL(u), by: 'an img element' } } catch { URL.revokeObjectURL(u); return null }
 }
 /** The width and height that a JPEG says in its frame header (SOFn), read from its first 64 KB: the JPEG is not drawn a second time. */
 async function jpegSize(blob) {
@@ -97,26 +97,45 @@ export const use = { decode: browserDecode, on: false }
 const canvasOf = (w, h) => typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h })
 const written = (c, quality) => c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality }) : new Promise(r => c.toBlob(r, 'image/jpeg', quality))
 
-export async function toJpeg(blob, { decode = use.decode, quality = 0.92 } = {}) {
-    if (!use.on) return { why: 'not switched on yet' }
-    const size = await shownSize(blob); if (!size) return { why: 'its size could not be read' }
-    if (size.aux.includes('alpha')) return { why: 'it has see-through parts, which a JPEG cannot hold' }          // a HEIC with alpha stays a HEIC
-    if (size.width * size.height > CANVAS) return { why: 'too large for a canvas on some phones' }
-    if (size.turn === 2 || size.mirror) return { why: 'which way is up cannot be checked here for a half turn or a mirror' }          // a quarter turn shows in the width and height; these do not
-    let pic = null
+/** One try, with everything measured on the way: for toJpeg, and for /tools/heic-test/, where measure: true also tries what the rules skip (a photo above
+ * the canvas limit, a half turn, a mirror), only to learn whether those limits are needed. Gives { size, rule, decoder, drawn, colorSpace, empty, jpeg,
+ * times, blob, why }: why is what Send does instead of a JPEG ('' when it would make one); rule is a limit of ours that this photo meets. */
+export async function attempt(blob, { decode = use.decode, quality = 0.92, measure = false } = {}) {
+    const r = { size: await shownSize(blob), times: {}, why: '' }, now = () => (typeof performance !== 'undefined' ? performance.now() : Date.now())
+    if (!r.size) return { ...r, why: 'its size could not be read' }
+    const { width, height } = r.size
+    r.rule = r.size.aux.includes('alpha') ? 'it has see-through parts, which a JPEG cannot hold' : width * height > CANVAS ? 'too large for a canvas on some phones' : r.size.turn === 2 || r.size.mirror ? 'which way is up cannot be checked here for a half turn or a mirror' : ''          // a HEIC with alpha stays a HEIC; a quarter turn shows in the width and height
+    if (r.rule && !measure) return { ...r, why: r.rule }
+    let pic = null, t = now()
+    const stop = why => ({ ...r, why })
     try {
-        pic = await decode(blob); if (!pic) return { why: 'this browser cannot show a HEIC' }
-        if (pic.width !== size.width || pic.height !== size.height) return { why: `the drawing is ${pic.width} x ${pic.height}, the photo ${size.width} x ${size.height}` }
-        const c = canvasOf(size.width, size.height), g = c.getContext('2d', { colorSpace: 'display-p3' }) ?? c.getContext('2d'); if (!g) return { why: 'no canvas this large' }
-        g.drawImage(pic.source, 0, 0)
+        pic = await decode(blob); r.times.decode = Math.round(now() - t); if (!pic) return stop('this browser cannot show a HEIC')
+        r.decoder = pic.by ?? 'the test'; r.drawn = { width: pic.width, height: pic.height }
+        if (pic.width !== width || pic.height !== height) return stop(`the drawing is ${pic.width} by ${pic.height}, the photo ${width} by ${height}`)
+        t = now(); const c = canvasOf(width, height), g = c.getContext('2d', { colorSpace: 'display-p3' }) ?? c.getContext('2d'); if (!g) return stop('no canvas this large')
+        r.colorSpace = g.getContextAttributes?.().colorSpace ?? 'srgb'
+        g.drawImage(pic.source, 0, 0); pic.done?.(); pic = null          // drawn once; the bitmap is let go before anything else
         const dot = (x, y) => g.getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3]
-        if (![[0, 0], [size.width / 2, size.height / 2], [size.width - 1, size.height - 1]].every(([x, y]) => dot(x, y) === 255)) return { why: 'the canvas stayed empty' }          // too large a canvas draws nothing on some phones
-        const out = await written(c, quality); if (!out) return { why: 'no JPEG was written' }
-        const head = new Uint8Array(await out.slice(0, 16).arrayBuffer()); if (kindOf(head) !== 'jpeg') return { why: 'what was written is not a JPEG' }
-        pic.done?.(); pic = null          // drawn once; the bitmap is let go before anything else
-        const j = await jpegSize(out); if (!j || j.width !== size.width || j.height !== size.height) return { why: 'the JPEG is not the size of the photo' }
-        const r = await strip(out); if (r.unchanged) return { why: 'the JPEG does not read as it should' }          // a canvas writes no Exif; if a browser ever does, it comes off here
-        return { blob: r.blob, width: size.width, height: size.height, lost: ['quality', ...new Set(size.aux.filter(a => a === 'hdr' || a === 'depth'))] }
-    } catch { return { why: 'this browser could not draw it' } }
+        r.empty = ![[0, 0], [width / 2, height / 2], [width - 1, height - 1]].every(([x, y]) => dot(x, y) === 255); r.times.draw = Math.round(now() - t)
+        if (r.empty) return stop('the canvas stayed empty')          // too large a canvas draws nothing on some phones
+        t = now(); const out = await written(c, quality); r.times.jpeg = Math.round(now() - t); if (!out) return stop('no JPEG was written')
+        const head = new Uint8Array(await out.slice(0, 65536).arrayBuffer()); if (kindOf(head.subarray(0, 16)) !== 'jpeg') return stop('what was written is not a JPEG')
+        const j = await jpegSize(out); r.jpeg = { bytes: out.size, ...j, profile: profileOf(head) }
+        if (!j || j.width !== width || j.height !== height) return stop('the JPEG is not the size of the photo')
+        const s = await strip(out); if (s.unchanged) return stop('the JPEG does not read as it should')          // a canvas writes no Exif; if a browser ever does, it comes off here
+        return { ...r, blob: s.blob, why: r.rule }
+    } catch { return stop('this browser could not draw it') }
     finally { pic?.done?.() }
+}
+/** The colour profile in the APP2 blocks of a JPEG, by the words in its description: 'Display P3', 'sRGB', 'another', or 'none'. */
+function profileOf(d) {
+    let words = ''
+    for (let at = 2; at + 4 < d.length;) { if (d[at] !== 0xff) break; const m = d[at + 1], len = d[at + 2] << 8 | d[at + 3]; if (m === 0xda) break; if (m === 0xe2 && ascii(d, at + 4, 12) === 'ICC_PROFILE\0') words += new TextDecoder('latin1').decode(d.subarray(at + 18, at + 2 + len)).replace(/\0/g, ''); at += 2 + len }
+    return !words ? 'none' : /Display P3/i.test(words) ? 'Display P3' : /sRGB/i.test(words) ? 'sRGB' : 'another'
+}
+
+export async function toJpeg(blob, options = {}) {
+    if (!use.on) return { why: 'not switched on yet' }
+    const r = await attempt(blob, options); if (!r.blob || r.why) return { why: r.why || 'not made' }
+    return { blob: r.blob, width: r.size.width, height: r.size.height, lost: ['quality', ...new Set(r.size.aux.filter(a => a === 'hdr' || a === 'depth'))] }
 }
