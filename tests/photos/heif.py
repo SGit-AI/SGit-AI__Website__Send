@@ -132,8 +132,9 @@ def picture(w, h, seed):
 
 def ispe(w, h): return full(b'ispe', 0, n(w, 4) + n(h, 4))
 
-def sps_says(props, w, h):
-    """The properties with the SPS in hvcC changed to say w by h, and no cut of its own (no decoder ever reads it: only shownSize)."""
+def sps_says(props, w, h, second=False):
+    """The properties with the SPS in hvcC changed to say w by h, and no cut of its own (no decoder ever reads it: only shownSize); with second, the
+    first SPS stays and one that says w by h comes after it."""
     def bits(b): return ''.join(f'{x:08b}' for x in b)
     def ue(v): v += 1; return '0' * (v.bit_length() - 1) + f'{v:b}'
     def resize(nal):
@@ -164,9 +165,10 @@ def sps_says(props, w, h):
     def hvcc(p):
         d = bytearray(p[8:22 + 8]); q = 8 + 22; arrays = p[q]; d.append(arrays); q += 1
         for _ in range(arrays):
-            t, cnt = p[q] & 63, int.from_bytes(p[q + 1:q + 3], 'big'); d += p[q:q + 3]; q += 3
+            t, cnt = p[q] & 63, int.from_bytes(p[q + 1:q + 3], 'big'); d += p[q:q + 1] + n(cnt + (1 if t == 33 and second else 0), 2); q += 3
             for _ in range(cnt):
                 ln = int.from_bytes(p[q:q + 2], 'big'); nal = p[q + 2:q + 2 + ln]; q += 2 + ln
+                if t == 33 and second: d += n(len(nal), 2) + nal
                 if t == 33: nal = resize(nal)
                 d += n(len(nal), 2) + nal
         return box(b'hvcC', bytes(d))
@@ -221,6 +223,7 @@ def make(out):
     put('heic-claims-huge.heic', build([{**base_items()[0], 'props': sps_says([p if p[4:8] != b'ispe' else ispe(60000, 60000) for p in main['props'] if p[4:8] != b'clap'], 60000, 60000)}] + base_items()[1:], REFS, 1), 'size-test')
     # the SPS in hvcC is what a decoder uses: one that says more than ispe, and a picture with no hvcC (security, issue 467)
     put('heic-sps-larger.heic', build([{**base_items()[0], 'props': sps_says(main['props'], 16384, 16384)}] + base_items()[1:], REFS, 1), 'size-test')
+    put('heic-sps-second.heic', build([{**base_items()[0], 'props': sps_says(main['props'], 16384, 16384, second=True)}] + base_items()[1:], REFS, 1), 'size-test')          # round 113: a second SPS that says more
     put('heic-no-hvcc.heic', build([{**base_items()[0], 'props': [p for p in main['props'] if p[4:8] != b'hvcC']}] + base_items()[1:], REFS, 1), 'size-test')
     tall = [{**g, 'props': sps_says(g['props'], 32, 4096)} if g['id'] == 5 else g for g in grid]
     put('heic-grid-sps.heic', build(tall, [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')

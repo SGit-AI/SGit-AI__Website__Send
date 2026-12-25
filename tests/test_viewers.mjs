@@ -502,6 +502,13 @@ if (part('svg')) {
             [/^(an element clipPath|a clip-path)$/, svg(`<defs><clipPath id="c">${'<rect width="1" height="1"/>'.repeat(1000)}</clipPath></defs>${'<rect width="9" height="9" clip-path="url(#c)"/>'.repeat(1000)}`)],          // round 111: a clip of 1,000 shapes on 1,000 shapes
             ['a clip-path', svg(`<defs><g id="c">${'<rect width="1" height="1"/>'.repeat(1000)}</g></defs>${'<rect width="9" height="9" clip-path="url(#c)"/>'.repeat(1000)}`)], ['a style that is refused', svg(`<style>*{clip-path:url(#c)}</style><g id="c">${'<rect width="1" height="1"/>'.repeat(1000)}</g>${'<rect width="9" height="9"/>'.repeat(1000)}`)],
             ['a style that is refused', svg('<rect width="9" height="9" style="CLIP-PATH: circle(4px)"/>')],
+            ['over 256 stops in a gradient', svg(`<defs><linearGradient id="g">${'<stop offset="0.5" stop-color="#3a7bd5"/>'.repeat(4990)}</linearGradient></defs>${'<rect width="9" height="9" fill="url(#g)"/>'.repeat(5000)}`)],          // round 113
+            ['over 256 stops in a gradient', svg(`<defs><linearGradient id="a">${'<stop offset="0.5"/>'.repeat(257)}</linearGradient><radialGradient id="b" href="#a"/></defs><rect width="9" height="9" style="fill: url(#b)"/>`)],
+            ['the uses draw over 10,000 elements', svg(`<defs><linearGradient id="g">${'<stop offset="0.5"/>'.repeat(200)}</linearGradient></defs>${'<rect width="9" height="9" fill="url(#g)"/>'.repeat(60)}`)],
+            ['the uses draw over 10,000 elements', svg(`<style>rect { fill: url(#g) }</style><defs><linearGradient id="g">${'<stop offset="0.5"/>'.repeat(200)}</linearGradient></defs>${'<rect width="9" height="9"/>'.repeat(60)}`)],
+            ['opacity nested over 8 deep', svg('<g opacity="0.9">'.repeat(62) + '<rect width="9" height="9"/>' + '</g>'.repeat(62))], ['opacity nested over 8 deep', svg('<g style="opacity: 0.9">'.repeat(9) + '<rect width="9" height="9"/>' + '</g>'.repeat(9))],
+            ['opacity nested over 8 deep', svg('<defs><g id="t">' + '<g opacity="0.9">'.repeat(32) + '<rect width="9" height="9"/>' + '</g>'.repeat(32) + '</g></defs>' + '<g opacity="0.9">'.repeat(32) + '<use href="#t"/>' + '</g>'.repeat(32))],          // 64 nested opacities, through a use (62 is the most that nesting itself allows)
+            ['opacity nested over 8 deep', svg('<style>g { opacity: 0.9 }</style>' + '<g>'.repeat(12) + '<rect width="9" height="9"/>' + '</g>'.repeat(12))],
             ['the uses draw over 10,000 elements', svg(`<defs><g id="big">${'<rect width="1" height="1"/>'.repeat(4990)}</g></defs>${'<use href="#big"/>'.repeat(5000)}`)],
             ['an element set', svg('<rect id="r" width="1" height="1"/><use href="#r"><set attributeName="href" to="https://example.org/"/></use>')], ['an element animate', svg('<rect width="1" height="1"><animate attributeName="href" values="#a;https://example.org/"/></rect>')],
             ['an element marker', svg(`<marker id="m"><circle r="9"/></marker><polyline marker-mid="url(#m)" points="${Array.from({ length: 1000 }, (_, i) => `${i},${i % 7}`).join(' ')}"/>`)],
@@ -514,6 +521,21 @@ if (part('svg')) {
         for (const head of ['width="1000000000" height="10"', 'width="0" height="10"', 'width="-1" height="10"', 'viewBox="0 0 1 100000"', 'viewBox="0 0 0 0"', 'width="10em" height="10"', 'viewBox="nonsense"']) { const r = await tried(page, svg('<rect width="1" height="1"/>', head)); assert.equal(r.drawn, false, head) }
         const many = await tried(page, svg('<rect width="1" height="1"/>'.repeat(9999))); assert.equal(many.why, ''); assert.ok(many.ms < 4000, `10,000 plain elements: ${Math.round(many.ms)} ms`)
         assert.equal(await page.evaluate(() => window.ran), undefined)
+    })
+    test('round 113: attributes and CSS by an allow-list; what is not on it is left out and the drawing is drawn, quickly (dash patterns, pathLength, plain selectors only)', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const long = 'M0 0' + ' L120 80 L0 80 L120 0'.repeat(1000), kept = text => page.evaluate(text => import('/assets/app/svg.js').then(m => { const c = m.checked(text), out = []; const walk = e => { out.push([e.name, e.attrs.map(([n, v]) => `${n}=${v.slice(0, 40)}`).join(' '), e.children.filter(x => typeof x === 'string').join('')]); e.children.forEach(x => typeof x !== 'string' && walk(x)) }; if (c.root) walk(c.root); return out }), text)
+        for (const text of [
+            svg(Array.from({ length: 10 }, () => `<path d="${long}" stroke="#3a7bd5" stroke-dasharray="0.01"/>`).join('')),
+            svg(`<path d="${long}" stroke="#3a7bd5" pathLength="100000" stroke-dasharray="1" stroke-dashoffset="3"/>`),
+            svg(`<path d="${long}" style="stroke: #3a7bd5; stroke-dasharray: 0.01; stroke-width: 2"/>`),
+            svg(`<style>path { stroke-dasharray: 0.01; stroke: #3a7bd5 } path:has(+ path) { fill: red } [d] { fill: red }</style>${Array.from({ length: 10 }, () => `<path d="${long}"/>`).join('')}`),
+        ]) {
+            const r = await tried(page, text), all = JSON.stringify(await kept(text)); assert.equal(r.why, ''); assert.equal(r.drawn, true); assert.ok(r.ms < 1500, `${Math.round(r.ms)} ms`)
+            assert.doesNotMatch(all, /dash|pathLength|:has|\[d\]|fill: red/i, all.slice(0, 200)); assert.match(all, /stroke/)
+        }
+        assert.equal((await tried(page, svg('<g opacity="0.9">'.repeat(8) + '<rect width="9" height="9"/>' + '</g>'.repeat(8)))).drawn, true, 'opacity 8 deep is drawn')
+        assert.deepEqual((await kept(svg('<rect width="9" height="9" version="1" data-x="1" fill="#3a7bd5"/>')))[1], ['rect', 'width=9 height=9 fill=#3a7bd5', ''])
     })
     test('on /open/: the drawing on a canvas with the line that the sender made it, "See it as text", Save as it came; no request leaves, no address of the SVG is left; UTF-16 and svgz stay files; in the gallery an SVG keeps its sign', async () => {
         const v = await visitor(), { page } = v, text = svg('<circle id="c" cx="60" cy="40" r="30" fill="#3a7bd5"/><text x="5" y="75">made up</text>')
