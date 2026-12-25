@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.51 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -155,7 +155,7 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 2. Press "Save and check". The page asks the server about the key, and that does not use it up. When all is well it says "this access key works".
 3. You have no access key? [Request one by email](/use/pricing/#get-a-key). We make each one by hand, so it is not there at once.
 
-You need no access key to send a file through your own Google Drive: choose "In your own Google Drive" on [Send](/send/). And none for a short text, such as a password: choose "Share a secret" there.
+You need no access key to send a file of up to 20 MB inside a picture, or one of up to 100 MB through your own Google Drive: choose it on [Send](/send/). And none for a short text, such as a password: choose "Share a secret" there.
 
 ### The file is too large {#too-large}
 

@@ -18,6 +18,16 @@ const card = () => import('../secret/key-card.mjs')
 export function cutName(name, most = 255) { let s = String(name ?? ''); while (enc(s).length > most) s = [...s].slice(0, -1).join(''); return s }
 const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey && k.card)
 
+/** The id of a card, as hex: what "compared" belongs to. cardB64: as it is kept with a contact. */
+export const cardId = async cardB64 => [...(await (await card()).readCard(fromB64(cardB64))).id].map(x => x.toString(16).padStart(2, '0')).join('')
+/** For people.js: what the two compare. It is one number for the two of them, the same as in "Swap keys" and on the other person's screen (pair: true).
+ *  Without a card of mine it is the text of their card. r: the recipient that was read from the contact; its key that encrypts has to be the one of the card. */
+export async function comparing(r, contact) {
+    const kc = await card(), theirs = await kc.readCard(fromB64(contact.card)), [mine] = await mineWithCards()
+    if (theirs.fingerprint !== r.fingerprint) return {}
+    return mine ? { compare: (await kc.pairCompare(await kc.readCard(fromB64(mine.card)), theirs)).join(' '), pair: true } : { compare: theirs.compare }
+}
+
 /** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
  *  else null. wrap(text, template) gives what seal() locks: { text, template: 'signed' }. */
 export async function signerFor(send, fingerprint) {
@@ -82,5 +92,5 @@ export function fromLine(h, s, opened = '') {          // opened: how it was ope
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
         (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
-            s.state === 'compared' ? 'You compared the key with them.' : 'Compare the text on their card with them, on a call or in person, to be sure that it is them.')))
+            s.state === 'compared' ? 'You compared the key with them.' : 'Compare the number beside their name in your contacts with them, on a call or in person, to be sure that it is them.')))
 }

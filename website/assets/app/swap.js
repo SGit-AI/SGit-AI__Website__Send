@@ -49,6 +49,7 @@ const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await sen
 const STEPS = { asker: ['Your key', 'Their answer', 'Write to them'], answerer: ['Their key', 'Your answer', 'Write to them'] }
 function screen(place, { step, role, title, intro }, ...rest) {
     const stage = document.querySelector('#stage-title'); if (stage) stage.textContent = 'Swap keys'
+    const [top, lead] = document.querySelectorAll('.h-hero__w [data-start]'); if (lead) { top.textContent = 'Swap keys with somebody'; lead.textContent = 'Two pictures, and then you can send each other anything, encrypted.' }          // home.js puts them back with the next stage
     place.replaceChildren(h('ol', { class: 'swap-steps', 'aria-label': 'Where you are' }, ...STEPS[role].map((t, i) => h('li', i + 1 === step ? { class: 'now', 'aria-current': 'step' } : {}, `${i + 1} ${t}`))),
         h('h2', { tabindex: '-1', id: 'swap-title' }, title), intro ? h('p', { class: 'swap-intro' }, intro) : '', ...rest)
     place.querySelector('#swap-title').focus()
@@ -67,7 +68,7 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
     }, 'secondary', { id: 'swap-same' })
     const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
     return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.map(g => h('span', {}, g)))),
-        h('p', {}, 'Read it to each other on a call. You both see the same number.'), row(same), says,
+        h('p', {}, 'Read it to each other on a call. You both see the same number. If not, do not send: somebody may be in between.'), row(same), says,
         h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
 }
 
@@ -77,15 +78,16 @@ export async function showCard({ send, box }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
+    const backup = backupLine(send)          // here too: their answer comes hours later, and then this tab is closed and the key can be saved no more
     const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, backup))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
         const wanted = name.value.trim(); if (!wanted || wanted === k.name) return
-        try { const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
+        try { if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) throw new Error('This name is too long for the card. Take a shorter one.'); const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
@@ -157,6 +159,7 @@ function backupLine(send) {
 export async function cardGiven({ send, bytes, place }) {
     await styled()
     let read; try { read = await kc.readCard(bytes) } catch (e) { place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, e.message)); return }
+    for (const k of await myKeys.list().catch(() => [])) if (k.card && await idOf(k.card) === hexOf(read.id)) return place.replaceChildren(h('p', { class: 'sg-note', id: 'swap-own' }, h('strong', {}, 'This is your own key.'), ' Send this picture to the other person. When their answer comes, drop it here.'))
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn } = await about(read)
     let kept = null, expect = {}
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
@@ -186,6 +189,14 @@ export async function answerOld({ send, text, place }) {
     } catch (e) { status(says, e.message, 'error') }
 }
 
+/** The box chooses them, and a line above it says for whom it is, until another person or another way is chosen. */
+async function writeTo(sendTo, c) {
+    await sendTo(c.publicText); const line = document.querySelector('#to-notice'), form = document.querySelector('#send-form'); if (!line || !form) return
+    line.replaceChildren(h('strong', {}, `For ${c.name}.`), ' Type a secret or choose a file. Only they can open it.'); line.classList.remove('hidden')
+    const still = () => { if (form.querySelector('#contact').value === c.fingerprint && form.querySelector('input[name=who][value=person]').checked) return; line.classList.add('hidden'); form.removeEventListener('change', soon) }, soon = () => setTimeout(still, 50)
+    form.addEventListener('change', soon)
+}
+
 /** 3. Their answer, given to the box where you asked. sendTo(publicText): the box chooses them, for the next message. */
 export async function answerGiven({ send, bytes, place, sendTo }) {
     await styled()
@@ -203,7 +214,7 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const go = button(`Keep ${name} and write to them`, async () => {
         go.disabled = true
-        try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; sendTo(c.publicText) })); return } kept = r.contact; sendTo(kept.publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
+        try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; writeTo(sendTo, c) })); return } kept = r.contact; writeTo(sendTo, kept) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
     screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }

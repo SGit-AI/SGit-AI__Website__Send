@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.51",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "after swapping keys, both see the same number on every page, and the backup is offered in time",
+      "notes": "Two people who compare their keys see one number, the same on both screens, now also in Contacts and in the box that sends. The line about the backup stands under your own key from the start, because after the tab is closed that key can never be saved. Your own card, dropped in your own browser, is told as your own (issue 410). Prices and the starter guide name all three ways to send a file: inside a picture, through your own Google Drive, and through our server (433)."
+    },
+    {
       "version": "v0.1.50",
       "date": "2026-12-25",
       "kind": "feature",
