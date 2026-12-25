@@ -87,6 +87,27 @@ e = Image.Exif(); e.get_ifd(0x8769)[0xA430] = 'Made-Up Owner'; buf = io.BytesIO(
 (out / 'heic-place.heic').write_bytes(struct.pack('>I', 24) + b'ftypheic' + b'\0\0\0\0mif1heic' + b'\0' * 100 + exif('MadeUpPhone', 'MU Phone 15').tobytes() + b'\0' * 100)
 (out / 'movie-place.mov').write_bytes(struct.pack('>I', 20) + b'ftypqt  ' + b'\0\0\0\0qt  ' + b'\0' * 200 + struct.pack('>I', 38) + b'\xa9xyz' + struct.pack('>HH', 26, 0x15c7) + b'+00.5000-000.5000+012.000/' + b'\0' * 100)
 
+# previews in APP0: a JFIF with a preview of its own (2 x 1 dots), and a JFXX block with one; and a block with a name nobody knows in each kind
+buf = io.BytesIO(); picture(40, 30, 100).save(buf, 'JPEG', quality=85); body = buf.getvalue()
+at = body.find(b'JFIF\0'); seg = at - 4; old_len = struct.unpack('>H', body[seg + 2:seg + 4])[0]
+jfif = body[at:at + 14][:12] + bytes([2, 1]) + bytes([255, 0, 0, 0, 255, 0])
+(out / 'jfif-preview.jpg').write_bytes(body[:seg] + segment(0xE0, jfif) + body[seg + 2 + old_len:])
+small = io.BytesIO(); picture(8, 6, 100).save(small, 'JPEG', quality=50)
+(out / 'jfxx.jpg').write_bytes(insert_after_soi(body, segment(0xE0, b'JFXX\0\x10' + small.getvalue())))
+(out / 'unknown.jpg').write_bytes(insert_after_soi(body, segment(0xE4, b'MadeUpApp\0made-up data of an app')))
+pn = io.BytesIO(); picture(20, 10, 100).save(pn, 'PNG'); p = pn.getvalue(); end = p.rfind(b'IEND') - 4
+def png_chunk(t, d):
+    import zlib; return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+(out / 'unknown.png').write_bytes(p[:end] + png_chunk(b'prVt', b'made-up private data') + png_chunk(b'caBX', b'made-up claims') + p[end:])
+(out / 'critical.png').write_bytes(p[:end] + png_chunk(b'MUST', b'a chunk a reader must know') + p[end:])
+wb = io.BytesIO(); picture(20, 10, 100).save(wb, 'WEBP', lossless=True, exif=exif('MadeUpPhone', 'MU Phone 15')); w = wb.getvalue()
+extra = b'ABCD' + struct.pack('<I', 10) + b'made-up-ab'
+(out / 'unknown.webp').write_bytes(w[:4] + struct.pack('<I', len(w) - 8 + len(extra)) + w[8:] + extra)
+
+# only the phone's own numbers (MakerNote) in its Exif
+mn = Image.Exif(); mn.get_ifd(0x8769)[0x927C] = b'MADEUP-MAKERNOTE-0002'
+buf = io.BytesIO(); picture(24, 16, 110).save(buf, 'JPEG', exif=mn); (out / 'makernote.jpg').write_bytes(buf.getvalue())
+
 # no data in it at all, and hostile or broken ones
 picture(30, 20, 50).save(out / 'plain.jpg', 'JPEG', quality=80)
 good = (out / 'android.jpg').read_bytes()
