@@ -4060,7 +4060,7 @@ A link made here opens on [send.sgraph.ai](https://send.sgraph.ai), and one made
 
 ## Who can open my file?
 
-**Anyone with the complete link.** Check who you are sending it to. If you chose a passphrase or one person, the link alone is not enough.
+**Whoever has the picture or the link, and what you chose to go with it.** With a passphrase they need the words too, and for one person they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
 
 **You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
 
@@ -4083,12 +4083,15 @@ The server is a capability-checked ciphertext store: every access decision it ma
 There is no unencrypted copy on any server. An encrypted one is kept by whoever carries it:
 
 - **A secret or an access key as a picture:** we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.
-- **A file on the Send page:** SG/Send keeps the encrypted file until it ends, and cannot read it.
+- **A file inside a picture:** the same. The encrypted file is in the picture, up to 20 MB, and no server of ours gets it.
+- **A file through our server:** SG/Send keeps the encrypted file until it ends, and cannot read it.
 - **A file through your own Google Drive:** your Google Drive keeps the encrypted file until you remove it, and Google cannot read it.
 
 ## This site
 
-This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Nothing is stored except what you can see on [Keys](/keys/), your settings and the theme you picked. [Share a secret](/secret/) stores nothing at all.
+This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, comes from [api.send.sgit.ai](https://api.send.sgit.ai), pinned to one release whose every file is hashed in [the manifest](https://api.send.sgit.ai/v0.1.3/manifest.json). Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the [storyboards](/storyboards/) comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Your browser keeps your keys, your contacts, your badges, your settings and how the site looks. [Keys](/keys/) has a button that removes all of it. The site also counts visits, with a random number in this browser and without what you send: [what this site counts](/about/privacy/). [Share a secret](/secret/) stores nothing at all.
+
+**Inside another app, the app can look too.** LinkedIn and some others open a link in a small browser of their own. Such an app can read the page, with what you type there, and nothing that we build can stop that. Open Send in your usual browser.
 
 ## A file in your own Google Drive {#google-drive}
 
@@ -4121,7 +4124,9 @@ The **access key** says who may upload. It goes in a request header to the serve
 
 The key is RSA-OAEP with 4,096 bits, the same as sgit's. A link or a picture for one person shows for which key it is. The end date of a secret is checked with the clock of the device that opens it, and with nothing else.
 
-Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is encrypted for them is not secret at all.
+Your [contacts](/contacts/) are in this browser only, as names and public keys that anyone with this device and this profile can read. No name and no key of them is in a request. A public key cannot say whose it is, so a contact is worth as much as the comparing that you did. **Swapping keys shows if somebody stands in between.** Each of you sends the other a picture, and then both pages show the same number. Compare it on a call: if it differs, somebody changed a key on the way, so stop. The number proves that these two keys belong together, and the call is what proves who has them. After a swap, what you send that person is signed with your key (ECDSA P-256), and their page says from whom it is, and whether they have compared your key.
+
+The three [test agents](/test-agents/) are the one place where we publish private keys, on purpose: what is encrypted for them is not secret at all.
 
 ## What a friendly token costs
 
@@ -4135,7 +4140,7 @@ The keyring on [Keys](/keys/) is plaintext in your browser's storage. It makes t
 
 You decide what you send, and this is what you decide with.
 
-- **Our own security agent reads the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. From 22 to 24 December 2026 it read every change of this site from v0.1.5 to v0.1.43, most of them before they went live, and v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. A weakness that is not repaired yet stays private until it is. [Who found what](/learn/security/found/) has the repaired ones in plain words.
+- **Our own security agent reads the code.** It is an AI agent of this project, and not one of those that wrote the code. It read by hand and with a scanner: secrets, passphrases, the keys of one person, contacts, Google Drive, the test agents and the policy of the pages. From 22 to 25 December 2026 it read every change of this site from v0.1.5 to v0.1.53, most of them before they went live, and v0.1.2 and v0.1.3 of the API. The code from before that is not part of its report. [Its report](https://github.com/SovereignWebsite/Site__Platform__Semgrep/blob/dev/case-studies/send/README.md) is public: what it found, what we repaired and what is still open. A weakness that is not repaired yet stays private until it is. [Who found what](/learn/security/found/) has the repaired ones in plain words.
 - **Other agents review it too,** with more than one AI model, each on its own: [issue 173](https://github.com/SovereignWebsite/Issues__Send/issues/173).
 - **In use already.** SG/Send, the service that this site grew from, has been in production for a while.
 
