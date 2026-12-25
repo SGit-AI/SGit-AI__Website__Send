@@ -7,8 +7,8 @@
  *      Trusted Types of /open/ do not allow, and which would read more than we check), and refused with a parse error, a DOCTYPE or an ENTITY, CDATA,
  *      a processing instruction, over 1 MB, over 10,000 elements, nesting over 64, over 256 attributes on an element, one attribute over 64 KB, an
  *      element that is not on the allow-list (svg, g, defs, title, desc, path, rect, circle, ellipse, line, polyline, polygon, text, tspan,
- *      linearGradient, radialGradient, stop, clipPath, symbol, use, style: nothing that animates, no marker, pattern, mask or image), an on...
- *      attribute, a filter, CSS with a backslash, an @ rule or image-set, any address that is not #id (url( in any case), a reference to itself, a
+ *      linearGradient, radialGradient, stop, symbol, use, style: nothing that animates, no marker, pattern, mask, clipPath or image), an on...
+ *      attribute, a filter or a clip-path (round 111: a clip, like a use, draws its shapes again for each one that uses it, and nothing counted it), CSS with a backslash, an @ rule or image-set, any address that is not #id (url( in any case), a reference to itself, a
  *      use that holds a use, or uses that together draw over 10,000 elements (security round 108). Then exactly the checked tree is drawn, written
  *      out again, with the size set here
  *   3  the size: width, height and viewBox are read; nonsense is refused; at most 4096 on the longer side, and at most 1:50
@@ -20,7 +20,7 @@ import { h } from './ui.js'
 
 export const MOST = 1024 * 1024
 const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 4096, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
-const ELEMENTS_ALLOWED = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'symbol', 'use', 'style'])          // security round 108: an allow-list; nothing that animates, no marker, pattern, mask or image
+const ELEMENTS_ALLOWED = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop', 'symbol', 'use', 'style'])          // security round 108: an allow-list; nothing that animates, no marker, pattern, mask or image
 const ATTRIBUTES = 256, USE_BUDGET = 10_000
 
 /** Whether a text is an SVG: an optional XML head and comments, then <svg. Read from the start, without a pattern over the whole text. */
@@ -36,8 +36,8 @@ function addresses(value) {
     return got.map(a => a.trim().replace(/^['"]|['"]$/g, '').trim())
 }
 const allowed = a => /^#[\w.:-]{1,200}$/.test(a)          // only a place inside the file
-/** CSS that is refused (round 108): any backslash (an escape can hide a word), any @ rule, image-set, and a filter. */
-const badCss = css => /[\\@]|image-set|filter/i.test(css)
+/** CSS that is refused (round 108): any backslash (an escape can hide a word), any @ rule, image-set, a filter; and a clip-path (round 111). */
+const badCss = css => /[\\@]|image-set|filter|clip-path/i.test(css)
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
 /** Text with its five entities and numbers made characters; null for any other entity (there is no DTD to name one). */
 function decoded(t) {
@@ -109,6 +109,7 @@ export function checked(text) {
             if ((n === 'xmlns' && v !== SVG) || (n === 'xmlns:xlink' && v !== XLINK)) return { why: `an attribute ${n0}` }
             if (local.startsWith('on')) return { why: `an attribute ${n0}` }
             if (local === 'filter') return { why: 'a filter' }
+            if (local === 'clip-path') return { why: 'a clip-path' }
             if (local === 'style' && badCss(v)) return { why: 'a style that is refused' }
             if (local === 'id') ids.set(v, el)
             for (const x of (local === 'href' ? [v.trim(), ...addresses(v)] : addresses(v))) if (!allowed(x)) return { why: 'an address that is not inside the file' }
