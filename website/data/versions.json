@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.71",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A finger that rests on a button presses it",
+      "notes": "On a phone or a tablet, a longer press on \"Paste\" selected the word on the button, and nothing was pasted. Now a finger that rests on a button presses it when it lifts, and the words on buttons cannot be selected (issue 464)."
+    },
+    {
       "version": "v0.1.70",
       "date": "2026-12-25",
       "kind": "feature",

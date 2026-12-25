@@ -1,11 +1,12 @@
-// nav.js: the menu. On a wide screen a group opens in CSS alone. This file does the menu button, its groups, and a finger, which has
-// no hover, and closes what the keyboard left open. site.css decides when the button is there: when the row does not fit.
+// nav.js: the menu button, its groups, and a finger, which has no hover. On a wide screen a group opens in CSS alone, and site.css decides when
+// the button is there. The first touch of a page loads rest.js.
 (function () {
     'use strict'
     var nav = document.querySelector('nav.site')
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
+    document.addEventListener('touchstart', e => import('/assets/rest.js').then(m => m.start(e)), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -17,7 +18,7 @@
     }
     function mark() { groups.forEach(function (g) { if (small.matches) set(g, false); else { g.classList.remove('open'); g.querySelector('.nl').removeAttribute('aria-expanded') } }) }
     var was = small.matches, head = nav.closest('.sg-header')
-    // The height of the top, for a jump to a heading and for the menu under it; and the change between row and button.
+    // The height of the top, for a jump to a heading; and the change between row and button.
     function measure() {
         document.documentElement.style.setProperty('--sg-head', head.offsetHeight + 'px')
         if (small.matches !== was) { was = !was; menu(false); mark() }
