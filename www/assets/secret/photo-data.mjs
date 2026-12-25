@@ -191,10 +191,13 @@ async function pngText(type, d) {
     if (type === 'iTXt') { packed = d[at] === 1; at += 2; for (let n = 0; n < 2; n++) { const z = d.indexOf(0, at); if (z < 0) return ''; at = z + 1 } }
     return text(packed ? await unpack(d.subarray(at)) : d.subarray(at))
 }
-/** Packed (deflate) bytes, unpacked, at most `most` of them; cut short or damaged: what came. Also for photo-read.mjs. */
+/** Packed (deflate) bytes, unpacked, at most `most` of them; cut short or damaged: what came. Also for photo-read.mjs. The packed bytes go in 8 KB at a time, so
+ * one read holds what 8 KB can unpack to, never what all of them can (security round 81). */
 export async function unpack(bytes, most = 65536) {
-    const got = new Uint8Array(most); let n = 0
-    try { const r = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(); for (let x; n < most && !(x = await r.read()).done;) { const k = Math.min(x.value.length, most - n); got.set(x.value.subarray(0, k), n); n += k } r.cancel().catch(() => {}) } catch { }
+    const got = new Uint8Array(most), ds = new DecompressionStream('deflate'), w = ds.writable.getWriter(), r = ds.readable.getReader(); let n = 0
+    const feed = (async () => { for (let at = 0; at < bytes.length && n < most; at += 8192) await w.write(bytes.subarray(at, at + 8192)); await w.close() })().catch(() => {})
+    try { for (let x; n < most && !(x = await r.read()).done;) { const k = Math.min(x.value.length, most - n); got.set(x.value.subarray(0, k), n); n += k } } catch { }
+    await r.cancel().catch(() => {}); await feed
     return got.subarray(0, n)
 }
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })

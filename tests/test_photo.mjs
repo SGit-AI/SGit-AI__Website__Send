@@ -111,6 +111,10 @@ describe('the reader of the tool: what a photo says, from made-up photos, and ho
         const d = await details(new Blob([await photo(name)])); assert.deepEqual([d.place?.lat, d.place?.lon, d.where], [0.5, -0.5, 'Madeupton']); assert.deepEqual(d.notes, [{ name: 'Comment', value: 'made-up packed words' }])
         const { unpack } = await import('../website/assets/secret/photo-data.mjs'), { deflateSync } = await import('node:zlib'), bomb = deflateSync(Buffer.alloc(50 * 1024 * 1024))
         assert.equal((await unpack(bomb)).length, 65536, 'a packed bomb gives 64 KB, no more'); assert.equal((await unpack(new Uint8Array([1, 2, 3]))).length, 0, 'damaged: nothing')
+        const Real = globalThis.DecompressionStream; let biggest = 0          // the packed bytes go in 8 KB at a time (security round 81)
+        globalThis.DecompressionStream = class extends Real { constructor(f) { super(f); const w = this.writable.getWriter(), real = w.write.bind(w); w.write = c => { biggest = Math.max(biggest, c.length); return real(c) }; w.releaseLock = () => {}; Object.defineProperty(this, 'writable', { value: { getWriter: () => w } }) } }
+        try { assert.equal((await unpack(bomb)).length, 65536) } finally { globalThis.DecompressionStream = Real }
+        assert.ok(biggest > 0 && biggest <= 8192, `${biggest}`)
     })
     test('8,000 mangled photos: the reader never throws and never runs away', async () => {
         let seed = 451; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
