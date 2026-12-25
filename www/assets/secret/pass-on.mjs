@@ -23,3 +23,4 @@ export function takeNote(from = FROM) {
     try { note = sessionStorage.getItem(NOTE); sessionStorage.removeItem(NOTE) } catch { return null }          // it could not be removed, so it does not count
     try { const { sealed, noun, at, picture } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun, picture: typeof picture === 'string' && picture.length < 3e6 ? picture : undefined } : null } catch { return null }      // read once, and only for a minute (issue 385)
 }
+sweep()          // wherever a page can leave or take a note, a stale one goes at once

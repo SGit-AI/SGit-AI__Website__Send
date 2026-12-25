@@ -3724,7 +3724,7 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 - **A passphrase** protects the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
 - **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
-- **Who sent it?** Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on [the home page](/)), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. Without that, nothing says who sent it.
+- **Who sent it?** Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on [the home page](/)), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. When your browser cannot sign it, it says so, and it goes unsigned. Without a signature, nothing says who sent it.
 
 ## Sending a secret
 
