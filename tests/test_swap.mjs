@@ -119,8 +119,11 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.setInputFiles('#file', { name: 'plan-for-ben.txt', mimeType: 'text/plain', buffer: bytes })
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=transfer]'); await page.click('#go')
         await page.waitForSelector('#give-save', { timeout: WAIT }); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
-        await page.check('input[name=hand][value=two]'); assert.ok(await page.locator('#two-unsigned').isVisible(), 'a link and a picture: the page says that this way is not signed')
-        await page.check('input[name=hand][value=one]'); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT }); assert.ok(!await page.locator('#two-unsigned').isVisible())
+        await page.check('input[name=hand][value=two]'); await page.waitForFunction(() => /the key/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
+        const keyPicture = await saved(page, '#give-save'), link = await page.innerText('#address-link'), b2 = ben.page, signedBoth = async () => { await b2.waitForSelector('#signed-by', { timeout: WAIT }); assert.match(await b2.innerText('#signed-by'), /^From Ana Made-Up, compared\./, 'a link and a picture are signed too') }
+        await b2.goto(origin + '/open/'); await b2.setInputFiles('#open-picture', { name: 'send-key.png', mimeType: 'image/png', buffer: keyPicture }); await b2.waitForSelector('.o-half', { timeout: WAIT }); await b2.fill('#manual', link); await b2.click('#open-it'); await signedBoth()          // the picture first, then the link
+        await b2.goto('about:blank'); await b2.goto(link); await b2.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT }); await b2.setInputFiles('#open-picture', { name: 'send-key.png', mimeType: 'image/png', buffer: keyPicture }); await signedBoth()          // the link first, as a click in a chat opens it, then the picture
+        await page.check('input[name=hand][value=one]'); await page.waitForFunction(() => /Ready. This picture opens/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
         const picture = await saved(page, '#give-save')
         const b = ben.page; await b.goto(origin + '/open/'); await b.setInputFiles('#open-picture', { name: 'send-file.png', mimeType: 'image/png', buffer: picture })
         await b.waitForSelector('#signed-by', { timeout: WAIT }); assert.match(await b.innerText('#signed-by'), /^From Ana Made-Up, compared\./)

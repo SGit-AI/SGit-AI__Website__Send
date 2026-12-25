@@ -55,7 +55,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         if (!keyString) return
         signFor(); if (finding) return
         const two = way === 'two', name = two ? 'send-key.png' : 'send-file.png'
-        live.set({ text: pack({ where: two ? part : address, key: keyString, record: two ? null : record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })
+        live.set({ text: pack({ where: two ? part : address, key: keyString, record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })          // the key picture of way B carries the record too: /open/ checks it once it has the link
         draw()
     }
     /** The keyring follows the picture. Never the bare key when a passphrase or a person was chosen, and never the words. */
@@ -90,11 +90,11 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const wayOf = (value, title, small) => h('label', {}, h('input', { type: 'radio', name: 'hand', value, checked: value === way, autocomplete: 'off', onchange: () => { way = value; status(did, ''); feed(true) } }), h('span', {}, h('b', {}, title), ' ', h('small', {}, small)))
     const link = linkTo(send, address), twoLink = h('div', { id: 'two-link' }, h('h3', {}, '1. The link, in one chat'), row(navigator.share && touch && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' }), copyButton(link, 'Copy the link', touch && navigator.share ? 'secondary' : '', { id: 'copy-link' })), h('p', { class: 'link mono', id: 'address-link' }, link), h('h3', {}, '2. This picture with the key, in another chat'))
     const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), main = h('div', { id: 'result-main' }, buttons, did, before, line, whoMore)
-    const intro = h('p', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' }), unsigned = h('p', { class: 'muted hidden', id: 'two-unsigned' }, 'A link and a picture are not signed yet. One picture is.')
+    const intro = h('p', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' })
     let agent = ''
     function draw() {
         const now = who.how(), two = way === 'two', opens = now?.opens ?? who.opens()
-        twoLink.classList.toggle('hidden', !two); unsigned.classList.toggle('hidden', !two || !record)          // this way carries no record yet
+        twoLink.classList.toggle('hidden', !two)
         heading.textContent = two ? 'It is sent. Now give them a link and a picture' : 'It is sent. Now give them this picture'
         intro.textContent = two ? 'Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'It holds the address of the encrypted file and its key.'
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
@@ -129,7 +129,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
 
     main.append(h('fieldset', { class: 'cards', id: 'hand-ways' }, h('legend', {}, 'How do you give it to them?'), wayOf('one', 'One picture', 'it opens the file'), wayOf('two', 'A link and a picture', 'in two chats: only both together open it')))      // the picture and its button come first, also on a phone
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))))), intro,
-            twoLink, unsigned, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, h('div', { class: 'live', id: 'file-live' }, image, says)), main),
+            twoLink, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, h('div', { class: 'live', id: 'file-live' }, image, says)), main),
             sides,
             h('p', { class: 'muted', id: 'sent-note' }, note, ' Kept in ', h('a', { href: '/keys/' }, 'your keys'), ' on this device.'),
             h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'More choices'), h('div', {}, drawings, oldLink)),
