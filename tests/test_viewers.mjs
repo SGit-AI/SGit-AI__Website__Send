@@ -407,7 +407,7 @@ if (part('table')) {
         const m = await import('/assets/app/csv.js'), t = performance.now(), node = await m.page(text), ms = performance.now() - t
         if (!node) return { node: null, ms }
         return { ms, kind: node.kind, type: node.type, head: [...node.querySelectorAll('thead th')].map(c => c.textContent), rows: [...node.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.textContent)),
-            right: [...node.querySelectorAll('thead th')].map(c => c.classList.contains('md-right')), more: node.querySelector('#table-more')?.textContent ?? '', tags: [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() }
+            right: [...node.querySelectorAll('thead th')].map(c => c.classList.contains('md-right')), more: node.querySelector('#table-more')?.textContent ?? '', formulas: node.querySelector('#table-formulas')?.textContent ?? '', lone: [...node.querySelectorAll('td, th')].some(c => /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(c.textContent)), tags: [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() }
     }, text)
     test('a CSV or TSV as a table: the separator found from the first lines, quotes, "" and a line break inside quotes, numbers to the right, the head; every cell is text, = + - @ never worked out', async () => {
         const { page } = await visitor(); await go(page, '/open/')
@@ -418,6 +418,16 @@ if (part('table')) {
         const tab = await table(page, 'a\tb\n1\t2\n'); assert.deepEqual([tab.head, tab.rows], [['a', 'b'], [['1', '2']]]); assert.match(tab.kind, /^TSV table/); assert.equal(tab.type, 'text/tab-separated-values')
         const html = await table(page, 'a,b\n<img src=x onerror=alert(1)>,<script>alert(1)</script>\n'); assert.deepEqual(html.rows, [['<img src=x onerror=alert(1)>', '<script>alert(1)</script>']]); assert.ok(!html.tags.includes('img') && !html.tags.includes('script'))
         const turned = await table(page, 'name,x\nreport\u202Efdp.exe,1\n'); assert.deepEqual(turned.rows, [['reportfdp.exe', '1']], 'no mark turns a cell round')
+    })
+    test('a cell that a spreadsheet app may run as a formula gets one quiet line under the table (security round 99); a negative number or a phone number does not', async () => {
+        const { page } = await visitor(), LINE = 'Some cells begin with = or a sign like it. A spreadsheet app may run them as formulas: open the file there only if you trust the sender.'; await go(page, '/open/')
+        for (const cell of ['=SUM(A1:A2)', '@cmd', '+1+1', '-2+3', ' =HYPERLINK("https://example.org")', '+cmd|']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, LINE, cell)
+        for (const cell of ['-3', '-1.5', '+44 20 7946 0000', '+1 (555) 010-0000', '12', 'plain words']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, '', cell)
+        assert.equal((await table(page, '=head,x\na,1\n')).formulas, LINE, 'the head counts too')
+    })
+    test('a long cell is cut without splitting a pair of UTF-16 units', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await table(page, `a\n${'x'.repeat(9999)}\u{1F600}y\n`); assert.equal(r.lone, false); assert.equal(r.rows[0][0], `${'x'.repeat(9999)}…`)
     })
     test('limits: 500 rows and 50 columns with a line when there is more; 1 MB; patterns made to be slow stay fast', async () => {
         const { page } = await visitor(); await go(page, '/open/')
