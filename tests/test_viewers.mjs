@@ -478,9 +478,9 @@ if (part('svg')) {
     const svg = (inside, head = 'width="120" height="80"') => `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" ${head}>${inside}</svg>`
     /** svg.js in the page: what checked() says, and whether page() draws it, with the time it took. */
     const tried = (page, text) => page.evaluate(async text => { const m = await import('/assets/app/svg.js'), t = performance.now(), why = m.checked(text).why ?? '', node = await m.page(text); return { why, drawn: !!node, kind: node?.kind ?? null, canvas: node ? [node.querySelector('canvas').width, node.querySelector('canvas').height] : null, ms: performance.now() - t } }, text)
-    test('an SVG that holds to the rules is drawn on a canvas at its size, at most 4096 on the longer side and 1:50; a picture inside it may be PNG, JPEG or WebP; it says what it is', async () => {
+    test('an SVG that holds to the rules is drawn on a canvas at its size, at most 4096 on the longer side and 1:50; it says what it is', async () => {
         const { page } = await visitor(); await go(page, '/open/')
-        const good = await tried(page, `<?xml version="1.0"?>\n<!-- made up -->\n${svg(`<defs><g id="leaf"><circle r="10"/></g></defs><use href="#leaf" x="20" y="20"/><a href="#leaf"><rect width="10" height="10"/></a><image href="${DOT}" width="5" height="5"/><text x="5" y="70">Made-up words</text>`)}`)
+        const good = await tried(page, `<?xml version="1.0"?>\n<!-- made up -->\n${svg(`<defs><g id="leaf"><circle r="10"/></g><linearGradient id="sky"><stop offset="0" stop-color="#3a7bd5"/></linearGradient></defs><use href="#leaf" x="20" y="20"/><rect width="10" height="10" fill="url(#sky)"/><text x="5" y="70">Made-up <tspan>words</tspan></text><style>rect { stroke: #000 }</style>`)}`)
         assert.deepEqual([good.why, good.drawn, good.kind, good.canvas], ['', true, 'SVG drawing', [120, 80]])
         assert.deepEqual((await tried(page, svg('<rect width="1" height="1"/>', 'viewBox="0 0 8000 2000"'))).canvas, [4096, 1024]); assert.deepEqual((await tried(page, svg('<rect width="1" height="1"/>', 'width="10" height="20"'))).canvas, [10, 20])
     })
@@ -489,15 +489,22 @@ if (part('svg')) {
         for (const [why, text] of [
             ['a use that holds a use', svg(uses(10, 10))],
             [/^(an element (filter|feTurbulence)|a filter)$/, svg('<filter id="f"><feTurbulence baseFrequency="0.9"/><feGaussianBlur stdDeviation="1000000"/></filter><rect width="9" height="9" filter="url(#f)"/>')],
-            ['a filter', svg('<rect width="9" height="9" style="filter: blur(1000000px)"/>')],
+            ['a style that is refused', svg('<rect width="9" height="9" style="filter: blur(1000000px)"/>')],
             ['a DOCTYPE or an ENTITY', `<!DOCTYPE svg [<!ENTITY a "aaaaaaaaaa"><!ENTITY b "&a;&a;&a;&a;&a;&a;&a;&a;&a;&a;"><!ENTITY c "&b;&b;&b;&b;&b;&b;&b;&b;&b;&b;">]>${svg('<text>&c;</text>')}`],
             ['a processing instruction', `<?xml version="1.0"?><?xml-stylesheet href="https://example.org/s.css"?>${svg('<rect width="1" height="1"/>')}`],
-            ['a reference to itself', svg('<mask id="m"><rect width="9" height="9" mask="url(#m)"/></mask><rect width="9" height="9" mask="url(#m)"/>')],
+            ['an element mask', svg('<mask id="m"><rect width="9" height="9" mask="url(#m)"/></mask><rect width="9" height="9" mask="url(#m)"/>')], ['a reference to itself', svg('<g id="g"><rect width="1" height="1"/><use href="#g"/></g>')], ['a reference to itself', svg('<clipPath id="c"><rect width="9" height="9" clip-path="url(#c)"/></clipPath>')],
             ['an element script', svg('<script>window.ran = 1</script>')], ['an element foreignObject', svg('<foreignObject><div xmlns="http://www.w3.org/1999/xhtml">made up</div></foreignObject>')],
             ['an attribute onload', svg('<rect width="1" height="1" onload="window.ran = 1"/>')],
-            ['an address that is not inside the file', svg('<image href="https://example.org/track.png" width="1" height="1"/>')], ['an address that is not inside the file', svg('<a xlink:href="https://example.org/"><rect width="1" height="1"/></a>')],
-            ['an address that is not inside the file', svg('<rect width="1" height="1" fill="url(https://example.org/p)"/>')], ['an address that is not inside the file', svg('<image href="data:image/svg+xml;base64,PHN2Zy8+" width="1" height="1"/>')],
-            ['a style that reaches out', svg('<style>@import url(https://example.org/x.css); rect { fill: red }</style>')], ['a style that reaches out', svg('<style>@font-face { src: url(https://example.org/f.woff) }</style>')],
+            ['an element image', svg('<image href="https://example.org/track.png" width="1" height="1"/>')], ['an element a', svg('<a xlink:href="https://example.org/"><rect width="1" height="1"/></a>')], ['an element image', svg(`<image href="${DOT}" width="1" height="1"/>`)],
+            ['an address that is not inside the file', svg('<rect width="1" height="1" fill="url(https://example.org/p)"/>')], ['an address that is not inside the file', svg('<use href="data:image/svg+xml;base64,PHN2Zy8+"/>')],
+            ['a style that is refused', svg('<style>@import url(https://example.org/x.css); rect { fill: red }</style>')], ['a style that is refused', svg('<style>@font-face { src: url(https://example.org/f.woff) }</style>')],
+            ['over 256 attributes on an element', svg(`<rect ${Array.from({ length: 80000 }, (_, i) => `a${i}="1"`).join(' ')}/>`)],
+            ['the uses draw over 10,000 elements', svg(`<defs><g id="big">${'<rect width="1" height="1"/>'.repeat(4990)}</g></defs>${'<use href="#big"/>'.repeat(5000)}`)],
+            ['an element set', svg('<rect id="r" width="1" height="1"/><use href="#r"><set attributeName="href" to="https://example.org/"/></use>')], ['an element animate', svg('<rect width="1" height="1"><animate attributeName="href" values="#a;https://example.org/"/></rect>')],
+            ['an element marker', svg(`<marker id="m"><circle r="9"/></marker><polyline marker-mid="url(#m)" points="${Array.from({ length: 1000 }, (_, i) => `${i},${i % 7}`).join(' ')}"/>`)],
+            ['a style that is refused', svg('<rect width="9" height="9" style="filt\\65r: blur(400px)"/>')], ['an address that is not inside the file', svg('<rect width="1" height="1" fill="URL(https://example.org/p)"/>')],
+            ['a style that is refused', svg('<style>@\\69mport url(https://example.org/x.css);</style>')], ['a style that is refused', svg('<style>rect { fill: image-set("https://example.org/a.png" 1x) }</style>')],
+            ['an element mask', svg('<mask id="m"><rect width="9" height="9"/></mask>')], ['an element pattern', svg('<pattern id="p"><rect width="1" height="1"/></pattern>')],
             ['an attribute over 64 KB', svg(`<rect width="1" height="1" class="${'x'.repeat(70000)}"/>`)], ['nesting over 64', svg('<g>'.repeat(70) + '</g>'.repeat(70))],
             ['over 10,000 elements', svg('<rect/>'.repeat(10001))], ['it does not read as an SVG', svg('<rect') ], ['it does not read as an SVG', '<html xmlns="http://www.w3.org/1999/xhtml"><svg/></html>'],
         ]) { const r = await tried(page, text); if (why instanceof RegExp) assert.match(r.why, why); else assert.equal(r.why, why, text.slice(0, 80)); assert.equal(r.drawn, false); assert.ok(r.ms < 1500, `${why}: ${Math.round(r.ms)} ms`) }
@@ -506,7 +513,7 @@ if (part('svg')) {
         assert.equal(await page.evaluate(() => window.ran), undefined)
     })
     test('on /open/: the drawing on a canvas with the line that the sender made it, "See it as text", Save as it came; no request leaves, no address of the SVG is left; UTF-16 and svgz stay files; in the gallery an SVG keeps its sign', async () => {
-        const v = await visitor(), { page } = v, text = svg('<circle id="c" cx="60" cy="40" r="30" fill="#3a7bd5"/><a href="#c"><text x="5" y="75">made up</text></a>')
+        const v = await visitor(), { page } = v, text = svg('<circle id="c" cx="60" cy="40" r="30" fill="#3a7bd5"/><text x="5" y="75">made up</text>')
         await v.context.addInitScript(() => { const make = URL.createObjectURL, free = URL.revokeObjectURL; window.svgs = []; window.freed = new Set(); URL.createObjectURL = b => { const u = make.call(URL, b); if (b?.type === 'image/svg+xml') window.svgs.push(u); return u }; URL.revokeObjectURL = u => { window.freed.add(u); free.call(URL, u) } })
         await open(page, Buffer.from(text), 'drawing.svg'); await page.waitForSelector('#file-svg canvas', { timeout: WAIT }); assert.match(await page.innerText('#got'), /SVG drawing/); assert.match(await page.innerText('#file-svg-frame'), /A drawing that the sender made, not Send\. Links in it do not work here\./)
         assert.equal(await page.locator('#file-svg-frame svg, #file-svg-frame img, #file-svg-frame a, object, embed, iframe').count(), 0, 'never a document, an img or a link: only a canvas')

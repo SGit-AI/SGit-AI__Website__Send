@@ -4,10 +4,13 @@
  *   1  never a document: one <img> that is never put on the page, its blob: address let go as soon as it has loaded or failed; only a canvas is shown.
  *      Never object, embed, iframe, inline SVG or a link to it. Save gives the file itself
  *   2  checked before it is drawn, because a browser cannot stop a drawing that hangs: read by our own small XML reader (no DOMParser, which the
- *      Trusted Types of /open/ do not allow, and which would read more than we check), and refused with a parse error, a DOCTYPE or an ENTITY,
- *      a processing instruction, over 1 MB, over 10,000 elements, nesting over 64, any filter, foreignObject, script, an on... attribute, a use that
- *      holds a use, a reference to itself or to what holds it, any address that is not #id or a PNG, JPEG or WebP inside the file, @import, or one
- *      attribute over 64 KB. Then exactly the checked tree is drawn, serialised again, with the size set here
+ *      Trusted Types of /open/ do not allow, and which would read more than we check), and refused with a parse error, a DOCTYPE or an ENTITY, CDATA,
+ *      a processing instruction, over 1 MB, over 10,000 elements, nesting over 64, over 256 attributes on an element, one attribute over 64 KB, an
+ *      element that is not on the allow-list (svg, g, defs, title, desc, path, rect, circle, ellipse, line, polyline, polygon, text, tspan,
+ *      linearGradient, radialGradient, stop, clipPath, symbol, use, style: nothing that animates, no marker, pattern, mask or image), an on...
+ *      attribute, a filter, CSS with a backslash, an @ rule or image-set, any address that is not #id (url( in any case), a reference to itself, a
+ *      use that holds a use, or uses that together draw over 10,000 elements (security round 108). Then exactly the checked tree is drawn, written
+ *      out again, with the size set here
  *   3  the size: width, height and viewBox are read; nonsense is refused; at most 4096 on the longer side, and at most 1:50
  *   5  it says what it is: a drawing that the sender made; links in it do not work here
  * (rule 4, in the gallery only on a press, holds in gallery.js: an SVG card keeps its sign.)
@@ -17,8 +20,8 @@ import { h } from './ui.js'
 
 export const MOST = 1024 * 1024
 const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 4096, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
-const NEVER = new Set(['script', 'foreignobject', 'filter', 'iframe', 'object', 'embed', 'audio', 'video', 'canvas', 'handler', 'listener'])
-const IMAGE = /^data:image\/(png|jpeg|webp);base64,[a-z0-9+/=\s]*$/i
+const ELEMENTS_ALLOWED = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop', 'clipPath', 'symbol', 'use', 'style'])          // security round 108: an allow-list; nothing that animates, no marker, pattern, mask or image
+const ATTRIBUTES = 256, USE_BUDGET = 10_000
 
 /** Whether a text is an SVG: an optional XML head and comments, then <svg. Read from the start, without a pattern over the whole text. */
 export function isSvg(text) {
@@ -29,10 +32,12 @@ export function isSvg(text) {
 }
 /** Every address in a value: url(...) and the value of an href. */
 function addresses(value) {
-    const got = []; for (let at = value.indexOf('url('); at >= 0; at = value.indexOf('url(', at + 4)) { const end = value.indexOf(')', at); got.push(end < 0 ? value.slice(at + 4) : value.slice(at + 4, end)) }
+    const low = value.toLowerCase(), got = []; for (let at = low.indexOf('url('); at >= 0; at = low.indexOf('url(', at + 4)) { const end = value.indexOf(')', at); got.push(end < 0 ? value.slice(at + 4) : value.slice(at + 4, end)) }          // URL( in capitals too
     return got.map(a => a.trim().replace(/^['"]|['"]$/g, '').trim())
 }
-const allowed = a => /^#[\w.:-]{1,200}$/.test(a) || IMAGE.test(a)
+const allowed = a => /^#[\w.:-]{1,200}$/.test(a)          // only a place inside the file
+/** CSS that is refused (round 108): any backslash (an escape can hide a word), any @ rule, image-set, and a filter. */
+const badCss = css => /[\\@]|image-set|filter/i.test(css)
 const ENTITIES = { lt: '<', gt: '>', amp: '&', quot: '"', apos: "'" }
 /** Text with its five entities and numbers made characters; null for any other entity (there is no DTD to name one). */
 function decoded(t) {
@@ -64,20 +69,21 @@ export function read(text) {
         if (text.startsWith('<?', at)) return { why: 'a processing instruction' }
         if (text.startsWith('</', at)) {
             const m = NAME.exec(text.slice(at + 2, at + 202)), close = m && text.indexOf('>', at); if (!m || stack.at(-1)?.name !== m[0] || text.slice(at + 2 + m[0].length, close).trim()) return { why: 'it does not read as an SVG' }
-            stack.pop(); at = close + 1; if (!stack.length) { if (text.slice(at).replace(/<!--[^]*?-->/g, '').trim()) return { why: 'it does not read as an SVG' }; break } continue
+            stack.pop(); at = close + 1; if (!stack.length) { if (text.slice(at).replace(/<!-{2}[^]*?-->/g, '').trim()) return { why: 'it does not read as an SVG' }; break } continue
         }
         const m = NAME.exec(text.slice(at + 1, at + 201)); if (!m) return { why: 'it does not read as an SVG' }
         if (++count > ELEMENTS) return { why: 'over 10,000 elements' }
         if (stack.length + 1 > DEPTH) return { why: 'nesting over 64' }
-        const el = { name: m[0], attrs: [], children: [] }; at += 1 + m[0].length
+        const el = { name: m[0], attrs: [], children: [] }, seen = new Set(); at += 1 + m[0].length
         for (;;) {
             ws(); if (text[at] === '>' || text.startsWith('/>', at)) break
             const a = NAME.exec(text.slice(at, at + 200)); if (!a) return { why: 'it does not read as an SVG' }; at += a[0].length; ws()
             if (text[at] !== '=') return { why: 'it does not read as an SVG' }; at++; ws(); const q = text[at]; if (q !== '"' && q !== "'") return { why: 'it does not read as an SVG' }
             const end = text.indexOf(q, at + 1); if (end < 0) return { why: 'it does not read as an SVG' }; const raw = text.slice(at + 1, end)
             if (raw.length > ATTRIBUTE) return { why: 'an attribute over 64 KB' }; if (raw.includes('<')) return { why: 'it does not read as an SVG' }
-            const v = decoded(raw); if (v === null) return { why: 'a DOCTYPE or an ENTITY' }; if (el.attrs.some(([n]) => n === a[0])) return { why: 'it does not read as an SVG' }
-            el.attrs.push([a[0], v]); at = end + 1
+            const v = decoded(raw); if (v === null) return { why: 'a DOCTYPE or an ENTITY' }; if (seen.has(a[0])) return { why: 'it does not read as an SVG' }
+            if (el.attrs.length >= ATTRIBUTES) return { why: 'over 256 attributes on an element' }
+            seen.add(a[0]); el.attrs.push([a[0], v]); at = end + 1
         }
         if (el.name.includes(':')) return { why: `an element ${el.name}` }
         if (!stack.length && top.children.some(c => typeof c !== 'string')) return { why: 'it does not read as an SVG' }
@@ -95,27 +101,30 @@ export function checked(text) {
     const ids = new Map(), all = [], walk = [r.root]
     while (walk.length) {
         const el = walk.pop(); all.push(el); const name = el.name.toLowerCase()
-        if (NEVER.has(name) || name.startsWith('fe')) return { why: `an element ${el.name}` }
+        if (!ELEMENTS_ALLOWED.has(el.name)) return { why: `an element ${el.name}` }
         for (const [n0, v] of el.attrs) {
             const n = n0.toLowerCase(), local = n.split(':').pop()
             if (n.includes(':') && !/^(xlink|xml|xmlns):/.test(n)) return { why: `an attribute ${n0}` }
             if (n.startsWith('xmlns') && n !== 'xmlns' && n !== 'xmlns:xlink') return { why: `an attribute ${n0}` }
             if ((n === 'xmlns' && v !== SVG) || (n === 'xmlns:xlink' && v !== XLINK)) return { why: `an attribute ${n0}` }
             if (local.startsWith('on')) return { why: `an attribute ${n0}` }
-            if (local === 'filter' || (local === 'style' && /filter|@import/i.test(v))) return { why: 'a filter' }
+            if (local === 'filter') return { why: 'a filter' }
+            if (local === 'style' && badCss(v)) return { why: 'a style that is refused' }
             if (local === 'id') ids.set(v, el)
             for (const x of (local === 'href' ? [v.trim(), ...addresses(v)] : addresses(v))) if (!allowed(x)) return { why: 'an address that is not inside the file' }
         }
-        if (name === 'style') { const css = el.children.filter(c => typeof c === 'string').join(''); if (/@import|filter/i.test(css) || addresses(css).some(x => !allowed(x))) return { why: 'a style that reaches out' } }
+        if (name === 'style') { const css = el.children.filter(c => typeof c === 'string').join(''); if (badCss(css) || addresses(css).some(x => !allowed(x))) return { why: 'a style that is refused' } }
         for (const c of el.children) if (typeof c !== 'string') walk.push(c)
     }
     const holds = (outer, inner) => { const w = [outer]; while (w.length) { const e = w.pop(); if (e === inner) return true; for (const c of e.children) if (typeof c !== 'string') w.push(c) } return false }
     const hasUse = e => e.name === 'use' || e.children.some(c => typeof c !== 'string' && hasUse(c))          // at most 64 deep
+    const sizes = new Map(), size = e => { if (!sizes.has(e)) sizes.set(e, 1 + e.children.reduce((n, c) => n + (typeof c === 'string' ? 0 : size(c)), 0)); return sizes.get(e) }          // the elements below one, counted once
+    let budget = 0          // the sum over all uses of the size of what they point to (round 108)
     for (const el of all) for (const [n, v] of el.attrs) for (const x of (n.split(':').pop() === 'href' ? [v.trim()] : addresses(v))) {
         if (!x.startsWith('#')) continue
         const target = ids.get(x.slice(1)); if (!target) continue
         if (target === el || holds(target, el)) return { why: 'a reference to itself' }
-        if (el.name === 'use' && hasUse(target)) return { why: 'a use that holds a use' }
+        if (el.name === 'use') { if (hasUse(target)) return { why: 'a use that holds a use' }; if ((budget += size(target)) > USE_BUDGET) return { why: 'the uses draw over 10,000 elements' } }
     }
     return { root: r.root }
 }
