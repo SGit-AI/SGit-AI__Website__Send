@@ -3681,7 +3681,19 @@ Make the picture It is made in this browser.
 
 Four parties: **you**, in your browser; **the recipient**, in theirs; **the server**, which stores ciphertext; and **this site**, which serves pages and code and receives nothing. Here is what each holds at every step.
 
-## Sending a file as a transfer
+## Sending a file: three ways {#ways}
+
+Your browser encrypts the file first, whichever way you choose. Then it goes:
+
+| Way | Who keeps the encrypted file | You need | Up to |
+|---|---|---|---|
+| **In a picture** | whoever carries the picture. No server of ours gets anything | nothing | 20 MB |
+| **Your own Google Drive** | your Drive, until you remove it. Google cannot read it | a Google account | 100 MB |
+| **Through our server** | the server, until the end date. It cannot read it | an access key | under 4 MB |
+
+**A file in a picture** is really in there: the small dots of the picture are the encrypted file. So send it as a file or a document. A chat that makes a photo of it makes it smaller, and then the file is lost.
+
+## Through our server, step by step {#transfer}
 
 | Step | Where it happens | You hold | The server holds |
 |---|---|---|---|
@@ -3689,15 +3701,15 @@ Four parties: **you**, in your browser; **the recipient**, in theirs; **the serv
 | 2. The name is wrapped in front of the file in an envelope | your browser | file and name, as one buffer | nothing |
 | 3. A fresh AES-256-GCM key is made and the buffer is encrypted | your browser | the key, the ciphertext | nothing |
 | 4. The ciphertext is uploaded: create, upload, complete | your browser to the server | the key | the ciphertext, its size, the time, a hashed IP, a content type hint |
-| 5. The link is built with the key after `#`, and drawn as a QR code | your browser | the link | nothing: browsers never send the fragment |
-| 6. You hand the link over, by any channel | you to the recipient | the link, in your keys | the ciphertext |
+| 5. A picture is drawn with the address of the file and its key. A link with both is made only when you ask for it | your browser | the picture | nothing |
+| 6. You hand the picture over, by any channel | you to the recipient | the picture, and the key in your keys | the ciphertext |
 | 7. The recipient opens it: download, decrypt, unwrap | their browser | | the ciphertext, and a download count |
 
 The server could not read the file at any step, and never learned its name. [Security: what the server sees](/learn/security/) is the full list.
 
 ## Who can open it {#who}
 
-On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret. You hand over a picture. A secret is in it, encrypted. For a file it holds the address of the encrypted file, and its key. After a file is sent you can still change this, and nothing is sent again.
+On [the send page](/send/) you choose one of three. It works in the same way for a file and for a secret. You hand over a picture. A secret is in it, encrypted. For a file in Google Drive or on our server it holds the address of the encrypted file, and its key. A file in a picture is in there itself. After a file is sent you can still change this, and nothing is sent again.
 
 **Or in two parts:** a link in one chat, with only the address of the file, and a picture with the key in another. Each of them alone opens nothing.
 | Who | How the key is in the picture | What they need |
@@ -3709,7 +3721,7 @@ On [the send page](/send/) you choose one of three. It works in the same way for
 - **A passphrase** protects the picture when somebody else sees it. But whoever has that can let a program try passphrases, as fast as they can pay for. So take the six words that the page makes.
 - **One person** makes a key once, on [Keys](/keys/). It has two halves. The public half is a key that they give to everybody, as a picture. The private half is the only thing that opens it, and it stays in their browser. If they clear the browser and have no backup, what was encrypted for them stays encrypted.
 - **Is it really their key?** Whoever can change the link that they sent you can put another key in it. So compare the fingerprint with them, on a call. It is short: `sha256:` and 16 letters and digits.
-- **It does not say who sent it.** Everybody who has somebody's public half can encrypt something for them.
+- **Who sent it?** Everybody who has somebody's public half can encrypt something for them. After you swapped keys with a person ("Swap keys with somebody" on [the home page](/)), what you send them is also signed with your key, and their page says from whom it is, and if they compared your key. Without that, nothing says who sent it.
 
 ## Sending a secret
 
@@ -3729,6 +3741,7 @@ Steps 1 to 3 are the same, per file. Instead of one transfer, the files are comm
 
 | Form | Carries | Good for |
 |---|---|---|
+| The picture | the address and the key, or the file or secret itself | any chat. It is what the page gives you |
 | A link with the key | `#id/key`, a 43-character random key | a link in a message; a QR code on a screen |
 | A friendly token | `river-cloud-3847`: the id and the key both derive from it | opening what was sent before 23 December 2026. The Send page makes no new ones |
 | A link with an encrypted key | `#id/s.…`: the key, encrypted with a passphrase or to one person | when the link may be seen by others; [who can open it](#who) |
