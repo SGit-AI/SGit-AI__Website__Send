@@ -13,7 +13,7 @@ import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
 import { takeNote } from '../for.js'
-import { leaveNote } from '../secret/pass-on.mjs'
+import { leaveNote, takeNote as passed } from '../secret/pass-on.mjs'
 import { lockFile, lockSecret, lockedHow } from './lock.js'
 import { whoCanOpen, whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -49,6 +49,7 @@ const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
 // ---------- one box (issue 385): it takes a file, a picture or a text, sees what it is, and shows only that journey ----------
 const startText = $('#start-text'), openCard = $('#open-card'), pasteButton = $('#paste-button'), pasteSays = $('#paste-says'), startAgain = $('#start-again')
+let shut = false          // the swap chose the person, and the line above the box says so: More choices stays closed
 const TITLES = { start: 'Start here', file: 'Send a file', secret: 'Share a secret', open: 'Open what you got' }
 /** start: only the box. file, secret: that journey and nothing of the others. open: what was given is ours, and opens elsewhere. */
 function toStage(to) {
@@ -220,7 +221,7 @@ function draw() {
     el.many.className = `${wrong ? 'error' : 'muted'}${tell ? '' : ' hidden'}`
     el.go.textContent = secret ? canCopy ? 'Copy the picture' : 'Save the picture' : pic ? 'Make the picture' : 'Encrypt and send'
     $('#live-share').classList.toggle('hidden', !secret || !canShare); $('#live-save').classList.toggle('hidden', !secret || !canCopy); if (secret) feed(true)
-    const person = who.opens() === 'person'; if (person) more.open = true      // somebody's key is chosen: it stays in sight
+    const person = who.opens() === 'person'; if (!person) shut = false; else if (!shut) more.open = true      // somebody's key is chosen: it stays in sight, unless the swap chose them and says so above
     $('#send-form').dataset.empty = !secret && !files.length && !person ? 'yes' : 'no'; $('#send-form').dataset.what = secret ? 'secret' : 'file'      // first only the box: the rest comes with the file (issue 385)
     const noKey = secret || drive || pic || free ? '' : !cfg.token ? 'To send a file you need an access key.' : canBeKey(cfg.token) ? '' : 'Your access key has a letter or a sign that cannot be right. Paste the whole key again.'
     el.go.disabled = busy || !!maker || !!noKey || (!secret && (!files.length || wrong))
@@ -291,9 +292,10 @@ function begin() {
 startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** Swap keys with somebody (issue 410): swap.js, in the place of the box. sendTo: the box chooses the person whose answer came, for the next message. */
 const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./swap.js').then(f).catch(e => failed(el.prog, e)) }
-const sendTo = text => { begin(); startText.focus(); return who.choose(text) }
+const sendTo = text => { begin(); startText.focus(); shut = true; more.open = false; return who.choose(text) }
 
 $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
+const handed = passed(['card', 'answer']); if (handed) swapOpen(m => m[handed.noun === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: Uint8Array.from(atob(handed.sealed), c => c.charCodeAt(0)), place: openCard, sendTo }))          // a key card, or its answer, that /open/ was given (pass-on.mjs)
 /** A contact with a key card gets a secret signed by this browser's key that signs: signed.js. */
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
 function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page

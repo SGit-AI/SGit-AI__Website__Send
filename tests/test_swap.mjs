@@ -99,6 +99,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
         await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })
         await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.match(await page.innerText('#to-notice'), new RegExp(`^For ${benName}\\.`)); assert.equal(await page.evaluate(() => document.querySelector('#more').open), false, 'More choices stays closed: the line above the box says for whom')
         secret = await saved(page, '#live-save')
     })
     test('Ben opens it: "From Ana Made-Up, compared" (he pressed "It is the same"), and the secret', async () => {
@@ -111,6 +112,13 @@ describe('two browsers side by side: three messages, two drags', () => {
         took = Date.now() - took; console.log(`# the loop took ${(took / 1000).toFixed(1)} s, with no name typed by Ben, no words written down and no backup saved`)
         await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')
         assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
+    })
+    test('her card a second time: "You have them already", and one press writes to her', async () => {
+        const { page } = ben
+        await home(page); await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-have', { timeout: WAIT })
+        assert.match(await page.innerText('#swap-have'), /^You have them already\. Ana Made-Up is in your contacts with this card/); assert.ok(await page.isVisible('#swap-answer'), 'answering once more stays possible')
+        await page.click('#swap-write'); await page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); assert.ok(await page.isChecked('input[name=who][value=person]')); assert.match(await page.innerText('#to-notice'), /^For Ana Made-Up\./)
+        assert.deepEqual(ben.faults, [])
     })
     test('then a file: Ana sends it to Ben through Send, and it opens on /open/ as "From Ana Made-Up, compared", byte for byte', async () => {
         const bytes = Buffer.from('A made-up plan for Ben, signed by Ana.\n'.repeat(40)), { page } = ana
@@ -209,6 +217,8 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.click('#start-again'); assert.notEqual(await page.innerText('h1'), 'Swap keys with somebody')
         await page.goto(origin + '/contacts/'); await page.setInputFiles('#key-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => /This is a key card/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
         await page.goto(origin + '/secret/'); await page.waitForLoadState('networkidle'); await page.locator('input[type=file]').first().setInputFiles({ name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => /This is a key card/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
+        await page.goto(origin + '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForURL(origin + '/', { timeout: WAIT }); await page.waitForSelector('#swap-answer', { timeout: WAIT })          // /open/ passes a key card on to the home page by itself
+        assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note was read once and removed')
         assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('an answer given to a third browser is refused with its sentence', async () => {

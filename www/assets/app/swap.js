@@ -133,7 +133,7 @@ async function about(read) {
     const title = compared ? `${known.name}, compared` : `Calls themselves ${read.name}, not compared yet`
     const warns = [other && h('div', { class: 'sg-danger', id: 'swap-same-name' }, h('p', {}, h('strong', {}, `You have a contact called ${other.name} with another key.`), ' This card may not be from the same person. Compare the number with them before you trust it.')),
         known && !sameCard && h('div', { class: 'sg-danger', id: 'swap-other-card' }, h('p', {}, h('strong', {}, known.card ? `This card has another signing key than the one that you have for ${known.name}.` : `You have ${known.name} from before, with no key that signs. This card brings one.`), ' Compare the number with them before you use it.'))].filter(Boolean)
-    return { title, other, warn: warns.length ? h('div', {}, ...warns) : null }
+    return { title, other, warn: warns.length ? h('div', {}, ...warns) : null, have: sameCard && known }
 }
 /** The line about the backup, after the first swap: one sentence and the button. */
 function backupLine(send) {
@@ -156,11 +156,11 @@ function backupLine(send) {
 }
 
 /** 2. Their card, given to the box. place: where the page shows it. */
-export async function cardGiven({ send, bytes, place }) {
+export async function cardGiven({ send, bytes, place, sendTo }) {
     await styled()
     let read; try { read = await kc.readCard(bytes) } catch (e) { place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, e.message)); return }
     for (const k of await myKeys.list().catch(() => [])) if (k.card && await idOf(k.card) === hexOf(read.id)) return place.replaceChildren(h('p', { class: 'sg-note', id: 'swap-own' }, h('strong', {}, 'This is your own key.'), ' Send this picture to the other person. When their answer comes, drop it here.'))
-    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn } = await about(read)
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn, have } = await about(read)
     let kept = null, expect = {}
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const answer = button('Answer with my key', async () => {
@@ -172,8 +172,9 @@ export async function cardGiven({ send, bytes, place }) {
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
                 beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
-    }, '', { id: 'swap-answer' })
-    screen(place, { step: 1, role: 'answerer', title, intro: 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', row(answer), says, await compareBox({ read, keep }))
+    }, have ? 'secondary' : '', { id: 'swap-answer' })
+    const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', row(again?.[1], answer), says, await compareBox({ read, keep }))
 }
 
 /** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no

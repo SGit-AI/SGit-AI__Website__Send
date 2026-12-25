@@ -2,7 +2,7 @@
  * The encrypted bytes go as a note in the session storage of this tab, and never in an address. /secret/ reads the note once and removes it at
  * once. The other way round: an old link for one person, pasted on /secret/, goes to /open/ as 'person' (issue 299). And 'again' has no secret in it: a page that only
  * looks found one of our pictures, and /secret/ asks for it once more. A locked access key goes to /settings/ in the same way, from /secret/ (issue 343). The sealed key of a file goes to /open/ as 'file', from every page that
- * found one in a picture (issue 418), and /keys/ gives /open/ the address and the key of a file that this browser sent itself as 'own', so that neither is in an address. A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. */
+ * found one in a picture (issue 418), and /keys/ gives /open/ the address and the key of a file that this browser sent itself as 'own', so that neither is in an address. A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. A key card, or its answer, goes from /open/ to the home page as 'card' or 'answer' (issue 410). */
 const NOTE = 'send.sgit.ai.pass-on'
 export const FROM = ['picture', 'text', 'link'], AGAIN = 'again'
 
