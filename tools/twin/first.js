@@ -2,9 +2,16 @@
  *
  * Every way out of a page goes through here: fetch, XMLHttpRequest, and the window for the sign-in with Google. door.mjs gives each request to the twin of
  * our server or the twin of Google Drive, which keep everything in this browser. The pages do not know: their code is the same, byte for byte. If something
- * went past this script, the policy above it stops it: this copy may reach nothing. */
+ * went past this script, the policy above it stops it: this copy may reach nothing.
+ *
+ * It works on this machine, and at the one address that tools/twin.py was given (data-address). Anywhere else, on every real address of ours, and in a frame of
+ * another page, it does nothing: it puts no key in the storage, and "Empty it" empties nothing. */
 (function () {
     'use strict'
+    var host = location.hostname, mine = document.currentScript.dataset.address
+    var real = /^(www\.|dev\.|api\.|qa\.|main\.)*(send\.)?(sgit\.ai|sgraph\.ai)$/.test(host)          // tools/twin.py has the same
+    if (real || window.top !== window || !(host === '127.0.0.1' || host === 'localhost' || mine && host === mine)) return
+    Object.defineProperty(window, 'SEND_TRIAL', { value: true })
     var door = import('/twin/door.mjs')
     window.fetch = function (address, init) { return door.then(function (d) { return d.answer(address, init) }) }
 
@@ -39,5 +46,7 @@
         var RING = 'send.sgit.ai.keyring.v1'
         if (!localStorage.getItem(RING)) localStorage.setItem(RING, JSON.stringify({ version: 1, entries: [{ id: 'twin', kind: 'send-access-token', label: 'made up, for this trial copy', value: 'twin-key-that-opens-nothing-real', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString() }] }))
     } catch (e) { /* no storage: secrets as pictures still work */ }
+    var title = function () { if (!/^Trial copy: /.test(document.title)) document.title = 'Trial copy: ' + document.title }          // some pages give themselves another title
+    document.addEventListener('DOMContentLoaded', function () { title(); new MutationObserver(title).observe(document.head, { childList: true, subtree: true, characterData: true }) })
     document.addEventListener('click', function (e) { if (e.target.closest && e.target.closest('[data-twin-empty]')) door.then(function (d) { d.empty() }) })
 })()

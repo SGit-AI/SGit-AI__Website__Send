@@ -8,7 +8,7 @@ export const SETTINGS = 'twin.settings', DRIVE = 'https://www.googleapis.com', W
 export const chosen = () => { try { return JSON.parse(localStorage.getItem(SETTINGS)) ?? {} } catch { return {} } }
 const now = chosen()
 const send = twin({ clock: (Number(now.days) || 0) * 86400e3, slow: now.slow ? 2000 : 0, offline: !!now.offline })
-const google = drive({ driveFull: !!now.full, dropOnce: !!now.drop, signIn: now.wider ? 'wider' : 'accepted' })
+const google = drive({ driveFull: !!now.full, dropOnce: !!now.drop, blockSharing: !!now.work, signIn: now.wider ? 'wider' : 'accepted' })
 let token = ''
 
 export async function answer(address, init = {}) {
@@ -22,10 +22,13 @@ export async function answer(address, init = {}) {
 async function toGoogle(url, { method, body, signal, headers }) {
     const asks = headers.get('authorization'), path = url.pathname.replace(/^\/(upload\/)?drive\/v3\//, (_, up) => up ? '/upload/' : '/drive/')
     if (asks && asks !== 'Bearer ' + token) return Response.json({ error: { code: 401, errors: [{ reason: 'authError' }] } }, { status: 401 })
-    if (path === '/drive/about') return Response.json({ user: WHO })
+    if (path === '/drive/about') return asks ? Response.json({ user: WHO }) : Response.json({ error: { code: 401, errors: [{ reason: 'authError' }] } }, { status: 401 })
+    if (now.busy && method === 'POST') return Response.json({ error: { code: 403, message: 'Rate Limit Exceeded', errors: [{ domain: 'usageLimits', reason: 'rateLimitExceeded' }] } }, { status: 403 })
     url.searchParams.delete('key')          // the public key of our site
     const keep = {}; for (const name of ['content-range', 'content-type']) if (headers.has(name)) keep[name] = headers.get(name)
     const r = await google.request(path + url.search, { method, body, signal, headers: keep }), at = r.headers.get('location')
+    // As Google's page on errors has it, for an organisation that does not allow it: https://developers.google.com/workspace/drive/api/guides/handle-errors
+    if (now.work && path.endsWith('/permissions') && method === 'POST' && r.status === 403) return Response.json({ error: { code: 400, message: 'Bad Request', errors: [{ domain: 'global', reason: 'invalidSharingRequest', message: 'Bad Request. User message: "ACL change not allowed."' }] } }, { status: 400 })
     return at ? new Response(r.body, { status: r.status, headers: { location: DRIVE + '/upload/drive/v3/' + at.replace('/upload/', '') } }) : r
 }
 
@@ -48,6 +51,7 @@ export function signIn(address, win) {
 
 /** Takes out everything that this copy keeps, and starts again. */
 export async function empty() {
+    if (window.SEND_TRIAL !== true) return          // only where first.js is at work, and never on the real site
     localStorage.clear(); sessionStorage.clear()
     for (const { name } of await indexedDB.databases?.().catch(() => []) ?? []) indexedDB.deleteDatabase(name)
     location.href = '/'

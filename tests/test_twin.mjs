@@ -24,7 +24,7 @@ after(async () => { server?.closeAllConnections(); server?.close(); await M.end(
 /** One browser. It has nothing of the settings that browser.mjs gives for the tests with a server: this copy needs none. */
 async function visitor(options) {
     const v = await M.visitor(options); await v.context.addInitScript(() => { try { if (localStorage.getItem('send.sgit.ai.endpoint')?.startsWith('http://127')) localStorage.removeItem('send.sgit.ai.endpoint') } catch { /* a frame with no storage */ } })
-    v.quiet = () => { assert.deepEqual(v.sent.map(s => s.split(' ')).filter(([m, u]) => !(m === 'GET' && (u.startsWith(at + '/') || u.startsWith('blob:') || u.startsWith('https://api.send.sgit.ai/v')))).map(x => x.slice(0, 2)), [], 'nothing but the files of the copy, and the released code'); assert.deepEqual(v.faults, []) }
+    v.quiet = () => { assert.deepEqual(v.sent.map(s => s.split(' ')).filter(([m, u]) => !(m === 'GET' && (u.startsWith(at + '/') || u.startsWith('blob:')))).map(x => x.slice(0, 2)), [], 'nothing but the files of the copy'); assert.deepEqual(v.faults, []) }
     return v
 }
 const file = { name: 'made-up-plan.txt', mimeType: 'text/plain', buffer: Buffer.from('A made-up plan for the trial copy.\n'.repeat(40)) }
@@ -40,8 +40,12 @@ describe('the trial copy of Send', () => {
         const texts = async (dir, kind) => Promise.all((await readdir(dir, { recursive: true })).filter(f => kind.test(f)).map(async f => [f, await readFile(path.join(dir, f), 'utf8')]))
         for (const [f, t] of await texts(M.WWW, /\.(html|m?js|css)$/)) assert.ok(!/\/twin\/|twin-bar/.test(t), f)
         const pages = (await texts(folder, /\.html$/)).filter(([f]) => f !== 'twin/index.html'); assert.ok(pages.length > 80)
-        for (const [f, t] of pages) { assert.ok(t.includes(`content="connect-src 'none'"`) && t.includes('class="twin-bar"') && t.includes('/twin/first.js'), f); assert.ok(!/<script src="\/assets\/obs\//.test(t), f + ' counts'); assert.ok(t.indexOf("connect-src 'none'") < t.indexOf('<script'), f + ': the policy comes first') }
-        const code = await texts(path.join(folder, 'assets'), /\.m?js$/); for (const [f, t] of code) assert.equal(t, await readFile(path.join(M.WWW, 'assets', f), 'utf8'), f + ' is the same, byte for byte')
+        for (const [f, t] of pages) {
+            assert.match(t, /<meta charset="?utf-8"?>\n?<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'( 'sha256-[\w+/=]+')*; [^"]*frame-src 'none'; connect-src 'none';/, f + ': the policy comes first')
+            assert.ok(t.includes('class="twin-bar"') && t.includes('/twin/first.js'), f); assert.match(t, /<title>Trial copy: /, f); assert.ok(!/<script src="\/assets\/obs\/|rel="(manifest|canonical|apple-touch-icon)"/.test(t), f)
+            assert.ok(!/(src|href)="https:\/\/api\.send\.sgit\.ai\/v[^"]*\.m?js"/.test(t), f + ' loads code from us'); assert.ok(!/<meta[^>]*Policy[^>]*https:/.test(t), f + ': no address in a policy') }
+        const live = /374618197906|AIza/; for (const [f, t] of await texts(folder, /\.(html|m?js)$/)) assert.ok(!live.test(t), f + ' has what Google knows the real site by')
+        for (const [f, t] of await texts(path.join(folder, 'assets'), /\.m?js$/)) if (f !== 'app/google-config.js') assert.equal(t, await readFile(path.join(M.WWW, 'assets', f), 'utf8'), f + ' is the same, byte for byte')
     })
     test('a file through Google Drive: the question in place of the window, "no" and "closed" as always, and it opens in another tab, byte for byte', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await chosen(page); assert.match(await page.innerText('.twin-bar'), /trial copy[\s\S]*Nothing leaves this browser/)
@@ -61,11 +65,31 @@ describe('the trial copy of Send', () => {
         await page.goto(at + '/vaults/'); await page.getByRole('button', { name: 'Open' }).first().click(); await says(page, '#files', /made-up-plan\.txt/); const got = await saved(page, () => page.locator('#files button').first().click()); assert.ok(got.body.equals(file.buffer))
         const kept = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith('send.twin.v1/v/')).length); assert.ok(kept > 0, 'it is in the twin'); v.quiet(); await v.context.close()
     })
-    test('what goes wrong when somebody wants it: a full Drive, a server that does not answer, too much access', async () => {
+    test('what goes wrong when somebody wants it: a full Drive, a work account, a busy Google, too much access, a server that does not answer', async () => {
         const v = await visitor(), { page } = v, wrong = async name => { await page.goto(at + '/twin/'); for (const c of await page.locator('#twin-set input:checked').all()) await c.uncheck(); await page.check(`input[name=${name}]`); await chosen(page) }
         await wrong('full'); await google(page); await page.click('[data-twin=yes]'); await says(page, '#progress', /Your Google Drive is full/)
+        await wrong('work'); await google(page); await page.click('[data-twin=yes]'); await says(page, '#progress', /did not let this file be shared by link[\s\S]*in the bin/)
+        await wrong('busy'); await google(page); await page.click('[data-twin=yes]'); await says(page, '#progress', /too many requests/)
         await wrong('wider'); await google(page); await page.click('[data-twin=yes]'); await says(page, '#google-says', /more access than we asked for/)
         await wrong('offline'); await page.locator('#via-transfer').click(); await page.click('#go'); await says(page, '#progress', /No connection to the server/); v.quiet(); await v.context.close()
+    })
+    test('it works only here and at its own address: on a real address of ours and in a frame it puts nothing in the storage, and "Empty it" empties nothing', async () => {
+        for (const bad of ['send.sgit.ai', 'dev.send.sgraph.ai', 'sgit.ai', 'not an address']) assert.throws(() => execFileSync('python3', [path.join(M.ROOT, 'tools/twin.py'), path.join(tmpdir(), 'send-twin-never'), '--address=' + bad], { stdio: 'ignore' }), bad)
+        const other = await mkdtemp(path.join(tmpdir(), 'send-twin-')); execFileSync('python3', [path.join(M.ROOT, 'tools/twin.py'), other, '--address=try.example.org'])
+        for (const [host, works] of [['send.sgit.ai', false], ['www.send.sgit.ai', false], ['dev.send.sgraph.ai', false], ['somewhere.example.org', false], ['try.example.org', true]]) {
+            const v = await M.visitor(), { page } = v; await v.context.route(`https://${host}/**`, async r => { const u = new URL(r.request().url()), p = u.pathname === '/outer' ? { type: 'text/html', body: '<iframe src="/settings/"></iframe>' } : await local(other, u.pathname); return r.fulfill({ status: p ? 200 : 404, contentType: p?.type, body: p?.body ?? '' }) })
+            await page.goto(`https://${host}/404.html`); await page.evaluate(() => { localStorage.clear(); localStorage.setItem('mine', 'stays') }); await page.goto(`https://${host}/settings/`); await page.waitForLoadState('networkidle')
+            const state = () => page.evaluate(() => [Object.keys(localStorage).sort().join(), window.SEND_TRIAL === true]); assert.deepEqual(await state(), works ? ['mine,send.sgit.ai.keyring.v1', true] : ['mine', false], host)
+            assert.equal(await page.evaluate(() => fetch('https://send.sgraph.ai/api/info/health').then(r => r.ok, () => 'refused')), works ? true : 'refused', host); await page.click('[data-twin-empty]'); if (works) await page.waitForURL(`https://${host}/`); else await page.waitForTimeout(300)
+            assert.equal(await page.evaluate(() => localStorage.getItem('mine')), works ? null : 'stays', host)
+            if (works) { await page.evaluate(() => localStorage.clear()); await page.goto(`https://${host}/outer`); await page.waitForTimeout(500); assert.equal(await page.evaluate(() => localStorage.length), 0, 'in a frame it does nothing') }
+            await v.context.close()
+        }
+        await rm(other, { recursive: true })
+    })
+    test('with no internet: a secret as a picture, the tools and a file work, and all code of the API comes with the copy', async () => {
+        const v = await visitor(), { page } = v; await page.goto(at + '/tools/password/'); await page.click('#as-picture'); await page.waitForSelector('#tool-card[data-state=ready]', { timeout: WAIT }); for (const p of ['/', '/secret/', '/secret/share/', '/keys/', '/contacts/', '/settings/', '/open/', '/use/']) { await page.goto(at + p); await page.waitForLoadState('networkidle'); assert.match(await page.title(), /^Trial copy: /) }
+        v.quiet(); assert.ok(v.sent.some(s => s.includes('/twin/api/v')), 'the code came from the copy'); await v.context.close()
     })
     test('nothing gets past it: the policy refuses what does not go through the door; and "Empty it" leaves nothing', async () => {
         const v = await visitor(), { page } = v; await page.goto(at + '/send/'); await page.waitForLoadState('networkidle')
