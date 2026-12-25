@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "zip-gallery",
+          "feature": "Every file of a zip or a folder as a card on /open/ (Issues__Send #467, step 2): a small picture for a picture (one at a time), the first words of a text or Markdown file (valid UTF-8 only), a sign with the ending for the rest, the name and the size; cards filled only as they come into view, within limits, never for a file that is a trap; a switch between list and gallery kept only while the page is open; a press opens the file with the arrows and the Back of a phone; a README.md at the top offered as \"Read this first\", never opened by itself; marks that turn text round stripped from what is shown; loaded only when asked for",
+          "status": "trial",
+          "since": "v0.1.76",
+          "evidence": "`assets/app/gallery.js`, `assets/app/zip-look.js`, `tests/test_viewers.mjs` (part gallery)"
+        },
+        {
           "id": "markdown-page",
           "feature": "A Markdown file that somebody sent opens as a page on /open/, alone or in a zip (Issues__Send #467, step 1): read into a tree, every element made with createElement and textContent, never innerHTML; h2 to h4, lists, tables (500 rows), code, quotes, rules, links (https: and mailto: only, the ASCII host after the words, the real address when the words look like another), pictures only from the same zip by the exact path and their first bytes, never SVG, never from the web; our own ids; 1 MB, depth, element and cell limits; loaded only for such a file",
           "status": "trial",

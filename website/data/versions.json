@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.76",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A gallery of every file in a zip or a folder",
+      "notes": "When somebody sends you a zip or a folder, you can see every file in it as a card: a small picture for a photo, the first words of a text or a Markdown file, and a sign with its ending for the rest, with its name and size. One press opens it, and the arrows go on to the next. You choose between the list and the gallery, and the page keeps your choice while it is open. A README at the top is offered first, as \"Read this first\". Cards are made only as they come into view, and a file that cannot be opened safely keeps only its sign (issue 467)."
+    },
+    {
       "version": "v0.1.75",
       "date": "2026-12-25",
       "kind": "feature",
