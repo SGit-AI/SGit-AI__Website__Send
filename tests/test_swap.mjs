@@ -129,7 +129,9 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.setInputFiles('#file', { name: 'plan-for-ben.txt', mimeType: 'text/plain', buffer: bytes })
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=transfer]'); await page.click('#go')
         await page.waitForSelector('#give-save', { timeout: WAIT }); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.match(await page.innerText('#file-message p'), /^Save this picture, and open it at [\w.:-]+\. Only your key opens it\.$/, 'a line to go with the picture'); assert.ok(await page.isVisible('#copy-file-message'))
         await page.check('input[name=hand][value=two]'); await page.waitForFunction(() => /the key/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.match(await page.innerText('#file-message p'), /^Click the link that I send you, and drop this picture there\. Only your key opens it\.$/)
         const keyPicture = await saved(page, '#give-save'), link = await page.innerText('#address-link'), b2 = ben.page, signedBoth = async () => { await b2.waitForSelector('#signed-by', { timeout: WAIT }); assert.match(await b2.innerText('#signed-by'), /^From Ana Made-Up, compared\./, 'a link and a picture are signed too') }
         await b2.goto(origin + '/open/'); await b2.setInputFiles('#open-picture', { name: 'send-key.png', mimeType: 'image/png', buffer: keyPicture }); await b2.waitForSelector('.o-half', { timeout: WAIT }); await b2.fill('#manual', link); await b2.click('#open-it'); await signedBoth()          // the picture first, then the link
         await b2.goto('about:blank'); await b2.goto(link); await b2.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT }); await b2.setInputFiles('#open-picture', { name: 'send-key.png', mimeType: 'image/png', buffer: keyPicture }); await signedBoth()          // the link first, as a click in a chat opens it, then the picture
@@ -230,10 +232,12 @@ describe('two browsers side by side: three messages, two drags', () => {
                 oldNumber: oc.includes(first.fingerprint) && oc.includes(second.fingerprint) && oc.includes((await kc.pairCompare(A, old.read)).join(' ')) && oc.includes((await kc.pairCompare(B, old.read)).join(' ')),
                 oldSecret: os.say, oldFile: of.say, oldKept: (await contacts.get(old.read.fingerprint)).mineCard ?? null }
             await myKeys.remove(second.fingerprint); const one = await secretBy(old)          // one key left: that one, and it is written down at this use
+            res.gusGone = [(await secretBy(gus)).say, (await fileBy(gus)).say]          // the key that was swapped with Gus is gone: said, and nothing signs
             res.oneKey = await signs(old, A, one); res.oneKept = (await contacts.get(old.read.fingerprint)).mineCard === hex(A.id)
             await myKeys.put(second); await keep(await other('Two Made-Up'))          // two keys again, and a contact with none kept, for the page below
             return res
         })
+        for (const say of out.gusGone) assert.match(say ?? '', /^The key that you swapped with Gus Made-Up is not in this browser any more\. So it goes out without your signature/); delete out.gusGone
         assert.deepEqual({ ...out, oldSecret: !!out.oldSecret, oldFile: !!out.oldFile }, { fredNumber: true, gusNumber: true, fredSecret: [true, false], gusSecret: [true, false], fredFile: [true, false], gusFile: [true, false], oldNumber: true, oldSecret: true, oldFile: true, oldKept: null, oneKey: true, oneKept: true })
         const { page } = v; await page.goto(origin + '/contacts/'); await page.click('button[aria-label="Send to Two Made-Up"]', { timeout: WAIT })
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT }); await page.fill('#start-text', 'A made-up secret.')
