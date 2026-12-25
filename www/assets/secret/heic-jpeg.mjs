@@ -1,0 +1,111 @@
+/* heic-jpeg.mjs: a HEIC photo goes out as a JPEG, drawn again by this browser, so that everybody can open it and nothing hidden goes with it (Issues__Send #461).
+ * Only where the browser itself can show a HEIC (Safari, by what is written about it); no decoder library. Anywhere else, or when anything is not as it
+ * should be, it gives { why } and the cleaning in place of photo-heic.mjs (#450) is used instead. Never a smaller photo without a word.
+ *
+ *   await toJpeg(blob, { decode, quality })  ->  { blob, width, height, lost } or { why }
+ *     decode    use.decode by default, which is the browser's decoder (an <img>, which turns the picture the right way up); a test gives its own: blob -> { width, height, source,
+ *               done } or null, where source is anything that drawImage takes
+ *     lost      what does not come along, as words for the person: always 'quality'; 'hdr' and 'depth' when the photo holds them
+ *   await shownSize(blob)  ->  { width, height, aux: ['hdr', 'depth', 'alpha', ...] } or null: what the photo says about itself, read leniently, only to
+ *               check the drawing: the size of its primary picture (ispe), cut (clap) and turned (irot)
+ *
+ * What only a real iPhone or iPad can show (our tests have no Safari, so these are open until tried there; issue 461, "Done when"):
+ *   - whether Safari decodes a HEIC in an <img> in every case that a phone writes (grid of tiles, HDR gain map, depth, 10 bits)
+ *   - the canvas limit: a photo of 48 megapixels (8064 x 6048) is above the area that Safari on iOS has allowed a canvas (about 16.7 million pixels);
+ *     when the canvas is too large, it may draw nothing, so the drawing is checked (its size, and that it is not empty) and else { why }
+ *   - which way is up: HEIC turns its picture by irot and imir, not by Exif; that the <img> applies them, and that naturalWidth is after turning
+ *   - the colours: iPhone photos are Display P3; whether a canvas with colorSpace 'display-p3' writes a JPEG that keeps them, or turns them to sRGB
+ *   - the size of the JPEG at quality 0.92 against the HEIC (it must stay under what fits into a picture), and memory on an older phone
+ */
+import { kindOf, strip } from './photo-data.mjs'
+
+const WINDOW = 256 * 1024, META = 4 * 1024 * 1024
+const ascii = (d, at, n) => String.fromCharCode(...d.subarray(at, at + n))
+const u32 = (d, at) => (d[at] << 24 | d[at + 1] << 16 | d[at + 2] << 8 | d[at + 3]) >>> 0
+async function bytes(blob, from, to) { const out = new Uint8Array(to - from); for (let at = from; at < to; at += WINDOW) out.set(new Uint8Array(await blob.slice(at, Math.min(to, at + WINDOW)).arrayBuffer()), at - from); return out }
+function boxes(d, from, to) {
+    const list = []
+    for (let at = from; at + 8 <= to && list.length < 4096;) {
+        let size = u32(d, at), head = 8; if (size === 1) { if (u32(d, at + 8)) return list; size = u32(d, at + 12); head = 16 } else if (size === 0) size = to - at
+        if (size < head || at + size > to) return list
+        list.push({ type: ascii(d, at + 4, 4), start: at + head, end: at + size }); at += size
+    }
+    return list
+}
+
+export async function shownSize(blob) {
+    try {
+        let meta = null
+        for (let at = 0, n = 0; at + 8 <= blob.size && n < 4096; n++) {
+            const h = await bytes(blob, at, Math.min(blob.size, at + 16)); let size = u32(h, 0), head = 8
+            if (size === 1) { size = u32(h, 8) * 2 ** 32 + u32(h, 12); head = 16 } else if (size === 0) size = blob.size - at
+            if (size < head || at + size > blob.size) break
+            if (ascii(h, 4, 4) === 'meta') { meta = { start: at + head, end: at + size }; break }
+            at += size
+        }
+        if (!meta || meta.end - meta.start > META) return null
+        const m = await bytes(blob, meta.start, meta.end), kids = boxes(m, 4, m.length), one = t => kids.find(k => k.type === t)
+        const pitm = one('pitm'), iprp = one('iprp'); if (!pitm || !iprp) return null
+        const primary = m[pitm.start] === 0 ? m[pitm.start + 4] << 8 | m[pitm.start + 5] : u32(m, pitm.start + 4)
+        const parts = boxes(m, iprp.start, iprp.end), ipco = parts.find(p => p.type === 'ipco'), props = ipco ? boxes(m, ipco.start, ipco.end) : [], of = new Map()
+        for (const ipma of parts.filter(p => p.type === 'ipma')) {
+            const v = m[ipma.start], large = m[ipma.start + 3] & 1; let p = ipma.start + 4; const count = u32(m, p); p += 4
+            for (let i = 0; i < count && p < ipma.end; i++) {
+                const id = v < 1 ? m[p] << 8 | m[p + 1] : u32(m, p); p += v < 1 ? 2 : 4; const k = m[p++], list = []
+                for (let j = 0; j < k; j++) { list.push(large ? (m[p] << 8 | m[p + 1]) & 0x7fff : m[p] & 0x7f); p += large ? 2 : 1 }
+                of.set(id, list.map(x => props[x - 1]).filter(Boolean))
+            }
+        }
+        const mine = of.get(primary) ?? [], ispe = mine.find(p => p.type === 'ispe'); if (!ispe) return null
+        let width = u32(m, ispe.start + 4), height = u32(m, ispe.start + 8)
+        const clap = mine.find(p => p.type === 'clap'); if (clap) { const r = k => u32(m, clap.start + k * 4) / (u32(m, clap.start + k * 4 + 4) || 1); width = Math.round(r(0)); height = Math.round(r(2)) }
+        const irot = mine.find(p => p.type === 'irot'); if (irot && m[irot.start] & 1) [width, height] = [height, width]
+        const aux = [], iref = one('iref')
+        if (iref) {
+            const w = m[iref.start] === 0 ? 2 : 4, id = p => w === 2 ? m[p] << 8 | m[p + 1] : u32(m, p)
+            for (const r of boxes(m, iref.start + 4, iref.end)) {
+                if (r.type !== 'auxl') continue; const n = m[r.start + w] << 8 | m[r.start + w + 1], to = Array.from({ length: n }, (_, k) => id(r.start + w + 2 + k * w))
+                if (!to.includes(primary)) continue
+                const auxC = (of.get(id(r.start)) ?? []).find(p => p.type === 'auxC'), urn = auxC ? ascii(m, auxC.start + 4, Math.min(200, auxC.end - auxC.start - 4)).split('\0')[0] : ''
+                aux.push(/hdrgainmap|gainmap/i.test(urn) ? 'hdr' : /depth|disparity|auxid:2$/i.test(urn) ? 'depth' : /alpha|auxid:1$/i.test(urn) ? 'alpha' : 'other')
+            }
+        }
+        return width > 0 && height > 0 ? { width, height, aux } : null
+    } catch { return null }
+}
+
+/** The browser's own decoder: an <img>, which turns the picture by irot and imir as a browser that can show a HEIC does. */
+export async function browserDecode(blob) {
+    if (typeof Image === 'undefined') return null
+    const u = URL.createObjectURL(blob), i = new Image(); i.src = u
+    try { await i.decode(); return { width: i.naturalWidth, height: i.naturalHeight, source: i, done: () => URL.revokeObjectURL(u) } } catch { URL.revokeObjectURL(u); return null }
+}
+
+/** The decoder that toJpeg uses when it is given none: a test without Safari puts its own here. on: OFF until it is tried on a real iPhone or iPad (#461,
+ * "to be measured before it is switched on"); until then every HEIC is cleaned in place, as in v0.1.69. */
+export const use = { decode: browserDecode, on: false }
+
+const canvasOf = (w, h) => typeof OffscreenCanvas !== 'undefined' ? new OffscreenCanvas(w, h) : Object.assign(document.createElement('canvas'), { width: w, height: h })
+const written = (c, quality) => c.convertToBlob ? c.convertToBlob({ type: 'image/jpeg', quality }) : new Promise(r => c.toBlob(r, 'image/jpeg', quality))
+
+export async function toJpeg(blob, { decode = use.decode, quality = 0.92 } = {}) {
+    if (!use.on) return { why: 'not switched on yet' }
+    const size = await shownSize(blob); if (!size) return { why: 'its size could not be read' }
+    if (size.aux.includes('alpha')) return { why: 'it has see-through parts, which a JPEG cannot hold' }
+    let pic = null
+    try {
+        pic = await decode(blob); if (!pic) return { why: 'this browser cannot show a HEIC' }
+        if (pic.width !== size.width || pic.height !== size.height) return { why: `the drawing is ${pic.width} x ${pic.height}, the photo ${size.width} x ${size.height}` }
+        const c = canvasOf(size.width, size.height), g = c.getContext('2d', { colorSpace: 'display-p3' }) ?? c.getContext('2d'); if (!g) return { why: 'no canvas this large' }
+        g.drawImage(pic.source, 0, 0)
+        const dot = (x, y) => g.getImageData(Math.floor(x), Math.floor(y), 1, 1).data[3]
+        if (![[0, 0], [size.width / 2, size.height / 2], [size.width - 1, size.height - 1]].every(([x, y]) => dot(x, y) === 255)) return { why: 'the canvas stayed empty' }          // too large a canvas draws nothing on some phones
+        const out = await written(c, quality); if (!out) return { why: 'no JPEG was written' }
+        const head = new Uint8Array(await out.slice(0, 16).arrayBuffer()); if (kindOf(head) !== 'jpeg') return { why: 'what was written is not a JPEG' }
+        const again = await decode(out); if (!again) return { why: 'the JPEG does not open' }
+        const same = again.width === size.width && again.height === size.height; again.done?.(); if (!same) return { why: 'the JPEG is not the size of the photo' }
+        const r = await strip(out); if (r.unchanged) return { why: 'the JPEG does not read as it should' }          // a canvas writes no Exif; if a browser ever does, it comes off here
+        return { blob: r.blob, width: size.width, height: size.height, lost: ['quality', ...new Set(size.aux.filter(a => a === 'hdr' || a === 'depth'))] }
+    } catch { return { why: 'this browser could not draw it' } }
+    finally { pic?.done?.() }
+}

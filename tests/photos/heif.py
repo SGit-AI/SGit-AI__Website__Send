@@ -173,6 +173,7 @@ def make(out):
     put('heic-orphan-only.heic', build(base_items()[:1], [], 1, mdat_extra=EX), 'clean', zeroed=True)
     put('heic-hdlr-name.heic', build(base_items(), REFS, 1, hdlr_name=b'Picture handler'), 'clean')
     put('heic-mime-coding.heic', build(base_items()[:2] + [{**base_items()[2], 'tail': b'\0'}], REFS, 1), 'clean')
+    put('heic-turned.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([1]))]}] + base_items()[1:], REFS, 1), 'clean', shown=[48, 64])          # a quarter turn: shown 48 wide, 64 high
     put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)

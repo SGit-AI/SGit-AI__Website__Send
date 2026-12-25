@@ -496,3 +496,70 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
 })
+
+describe('HEIC as a JPEG where the browser can show it (#461): the decode is replaced here, because our tests have no Safari', { skip: skip('heic') }, () => {
+    const made = path.join(folder, 'heic-jpeg'); const file = async name => Buffer.from(await readFile(path.join(made, name)))
+    before(async () => { execFileSync('python3', [path.join(ROOT, 'tests/photos/heif.py'), 'make', made]); await start() }); after(end)
+    /** Stands in for Safari: a HEIC is "drawn" as a canvas of the size the photo says, or as the test asks (how: 'ok', 'none', 'wrong', 'empty'). A JPEG goes to the real decoder. */
+    const pretend = (page, how = 'ok') => page.evaluate(async how => {
+        const m = await import('/assets/secret/heic-jpeg.mjs'); m.use.on = true          // switched on for the test; on the site it waits for a real iPhone
+        m.use.decode = async blob => {
+            if (String.fromCharCode(...new Uint8Array(await blob.slice(4, 8).arrayBuffer())) !== 'ftyp') return m.browserDecode(blob)
+            if (how === 'none') return null
+            const s = await m.shownSize(blob), w = s.width + (how === 'wrong' ? 1 : 0), c = new OffscreenCanvas(w, s.height), g = c.getContext('2d')
+            if (how !== 'empty') { g.fillStyle = '#3a7bd5'; g.fillRect(0, 0, w, s.height); g.fillStyle = '#f5c542'; g.fillRect(0, 0, w / 2, s.height / 3) }
+            return { width: w, height: s.height, source: c }
+        }
+    }, how)
+    const choose = async (page, files, how) => { await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await pretend(page, how); await page.setInputFiles('#file', files) }
+    async function through(page) {
+        await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go')
+        await page.waitForSelector('#result:not(.hidden) #file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim()
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), png = await readFile(await d.path())
+        const o = await visitor({ acceptDownloads: true }); await o.page.goto(origin + '/open/'); await o.page.setInputFiles('#open-picture', { name: 'a-file-for-you.png', mimeType: 'image/png', buffer: png })
+        await o.page.waitForSelector('#unlock input', { timeout: WAIT }); await o.page.fill('#unlock input', words); await o.page.keyboard.press('Enter')
+        const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-file', { timeout: WAIT })]); const got = { name: s.suggestedFilename(), bytes: await readFile(await s.path()) }; await o.context.close(); return got
+    }
+    const pillow = async bytes => { const to = path.join(made, `got-${Math.random().toString(36).slice(2)}.jpg`); await writeFile(to, bytes); return JSON.parse(execFileSync('python3', ['-c', 'import sys,json; from PIL import Image; i=Image.open(sys.argv[1]); print(json.dumps({"format": i.format, "size": i.size, "exif": len(i.info.get("exif", b"")), "xmp": bool(i.info.get("xmp")), "keys": sorted(k for k in i.info if k not in ("jfif", "jfif_version", "jfif_unit", "jfif_density", "dpi", "progressive", "progression", "icc_profile"))}))', to]).toString()) }
+    test('Send: one line, "Made into a JPEG, without place, time and phone"; behind it what does not come along and the sizes; what arrives is a JPEG of the same size, with no Exif and no XMP (Pillow)', async () => {
+        const v = await visitor(), { page } = v; await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-depth.heic') })
+        await page.waitForFunction(() => /JPEG/.test(document.querySelector('#photo-data summary')?.textContent ?? ''), null, { timeout: WAIT }); assert.equal(await page.innerText('#photo-data summary'), 'Made into a JPEG, without place, time and phone')
+        await page.click('#photo-data summary'); const inside = await page.innerText('#photo-data'); assert.match(inside, /A little quality, because a JPEG is compressed again/); assert.match(inside, /The depth, which some apps use to blur the background/); assert.match(inside, /HEIC [\d.]+ KB, JPEG [\d.]+ KB, both 64 by 48 dots\./)
+        const got = await through(page); assert.equal(got.name, 'IMG_0001.jpg'); const p = await pillow(got.bytes); assert.deepEqual([p.format, p.size, p.exif, p.xmp, p.keys], ['JPEG', [64, 48], 0, false, []])
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('"Send it as it is" sends the HEIC byte for byte; a turned photo is made at its shown size', async () => {
+        const v = await visitor(), { page } = v, original = await file('heic-simple.heic'); await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: original })
+        await page.click('#photo-data summary', { timeout: WAIT }); await page.click('#photo-as-is'); assert.equal(await page.innerText('#photo-data summary'), 'This photo goes as a HEIC, as it is')
+        const got = await through(page); assert.equal(got.name, 'IMG_0001.HEIC'); assert.equal(Buffer.compare(got.bytes, original), 0, 'byte for byte')
+        await choose(page, { name: 'IMG_0002.HEIC', mimeType: 'image/heic', buffer: await file('heic-turned.heic') }); await page.click('#photo-data summary', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /both 48 by 64 dots/)
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('anything not as it should be takes the way of v0.1.69, never a smaller photo without a word: no decoder, a drawing of another size, an empty canvas, see-through parts', async () => {
+        const v = await visitor(), { page } = v
+        for (const [how, name] of [['none', 'heic-simple.heic'], ['wrong', 'heic-simple.heic'], ['empty', 'heic-simple.heic'], ['ok', 'heic-alpha.heic']]) {
+            await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file(name) }, how); await page.waitForFunction(() => /removed/.test(document.querySelector('#photo-data summary')?.textContent ?? ''), null, { timeout: WAIT })
+            assert.equal(await page.innerText('#photo-data summary'), 'Place, time and phone removed', `${how} ${name}: cleaned in place`)
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the photo tool: "Remove it all and save" gives a JPEG of the same size with nothing in it, and says so', async () => {
+        const v = await visitor({ acceptDownloads: true }), { page } = v; await page.goto(origin + '/tools/photo-data/'); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await pretend(page)
+        await page.setInputFiles('#photos', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }); await page.waitForSelector('.t-photo', { timeout: WAIT })
+        const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove it all and save' }).click()]); assert.equal(d.suggestedFilename(), 'IMG_0001.jpg')
+        const p = await pillow(await readFile(await d.path())); assert.deepEqual([p.format, p.size, p.exif, p.xmp], ['JPEG', [64, 48], 0, false])
+        await page.waitForFunction(() => /Made into a JPEG/.test(document.querySelector('.t-photo [role=status]')?.textContent ?? ''), null, { timeout: WAIT }); assert.doesNotMatch(await page.innerText('.t-photo [role=status]'), /Not one dot/, 'a JPEG is drawn again: that is not said'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
+    })
+    test('as shipped it is switched off: without the switch, a HEIC is cleaned in place, as in v0.1.69, even where a decoder answers', async () => {
+        const v = await visitor(), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await pretend(page); await page.evaluate(async () => { (await import('/assets/secret/heic-jpeg.mjs')).use.on = false })
+        await page.setInputFiles('#file', { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }); await page.waitForFunction(() => /removed/.test(document.querySelector('#photo-data summary')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.equal(await page.innerText('#photo-data summary'), 'Place, time and phone removed'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a zip of several files: each HEIC in it goes as a JPEG, renamed, and the line counts them', async () => {
+        const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }, { name: 'IMG_0002.heic', mimeType: 'image/heic', buffer: await file('heic-grid.heic') }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
+        await page.waitForSelector('#photo-data', { timeout: WAIT }); assert.match(await page.innerText('#photo-data'), /^2 HEIC photos in it made into JPEGs, without place, time and phone\./)
+        const got = await through(page), zipped = path.join(made, 'got.zip'); await writeFile(zipped, got.bytes)
+        const names = JSON.parse(execFileSync('python3', ['-c', 'import sys,json,zipfile; print(json.dumps(sorted(zipfile.ZipFile(sys.argv[1]).namelist())))', zipped]).toString()); assert.deepEqual(names.filter(n => !n.endsWith('/')).map(n => n.split('/').pop()), ['IMG_0001.jpg', 'IMG_0002.jpg', 'notes.txt'])
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})

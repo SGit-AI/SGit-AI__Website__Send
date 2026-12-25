@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.70 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.70** | 2026-12-25 | feature | **A HEIC photo as a JPEG: built, not switched on yet.** In a browser that can show a HEIC photo, the page can draw it again and send a JPEG, which everybody can open and which carries nothing hidden. It is built and tested, but switched off until it has been tried on a real iPhone: the size of a large photo, which way is up and the colours. Until then a HEIC is cleaned as in v0.1.69 (issue 461). |
 | **v0.1.69** | 2026-12-25 | feature | **A HEIC photo loses its place too.** HEIC is the kind of photo an iPhone makes. Before you send one, our page now takes off the place where it was taken, when, and with which phone, as it does for JPEG, PNG and WebP, in your browser. The picture itself is not touched: we only write over what we know, and check the result. When a HEIC holds something that we cannot read, it goes as it is, and the line under it says so before you send. This works on Send, for photos in a zip that we make, in the photo tool, and with "Save it without this" when you open a photo. When something goes wrong explains each line. Packed text in a PNG is now read in small pieces (issue 450). |
 | **v0.1.68** | 2026-12-25 | feature | **Drive connected: which account your files go to.** After you sign in with Google, the box says "Drive connected". A press shows which account it is, with the way to your files in Drive, another account, and Disconnect. Before you send, a line says which Drive the file goes to. The account is kept nowhere (issue 448, point 3). |
 | **v0.1.67** | 2026-12-25 | fix | **A place in the packed text of a PNG is called a place.** Some programs pack the notes of a PNG. They always came off before sending. Now the line about the photo names what was in them, the place for example, so "Send it as it is" says that the place goes with it. The photo tool, and the line under a photo that you open, read them too (issue 450). |
