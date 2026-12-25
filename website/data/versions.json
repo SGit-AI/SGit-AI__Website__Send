@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.0",
+      "date": "2026-12-25",
+      "kind": "release",
+      "title": "The first release: send a file, a folder or a password, encrypted, as a picture",
+      "notes": "Everything since the site began in October 2026, gathered in one release: three ways for a file, three ways to say who can open it, photos that lose their hidden data on the way, files that are shown before they are saved, keys to swap with somebody, and small tools. The notes of the release say what is in it, and what was not tried (issue 59)."
+    },
+    {
       "version": "v0.1.81",
       "date": "2026-12-25",
       "kind": "feature",

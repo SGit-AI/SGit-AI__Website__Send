@@ -151,7 +151,7 @@ def problems(www, today):
     # A folder that starts with a dot is only served when nothing takes it out on the way.
     if not (www / '.nojekyll').exists(): yield 'www/.nojekyll is not there, and then GitHub Pages can leave out .well-known/'
     deploy = (ROOT / '.github' / 'workflows' / 'deploy-pages.yml').read_text(encoding='utf-8')
-    if not re.search(r'upload-pages-artifact@v3\b', deploy) and 'include-hidden-files: true' not in deploy: yield 'deploy-pages.yml: a newer upload-pages-artifact can leave out .well-known/; it needs include-hidden-files: true'
+    if not re.search(r'upload-pages-artifact@(v3\b|56afc609e74202658d3ffba0e8f6dda462b719fa\b)', deploy) and 'include-hidden-files: true' not in deploy: yield 'deploy-pages.yml: a newer upload-pages-artifact can leave out .well-known/; it needs include-hidden-files: true'          # the commit is v3.0.1
 
 
 if __name__ == '__main__':

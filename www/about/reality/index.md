@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.81 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.0 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,7 +32,7 @@ It works and it has tests, and it is new. Please try it with something made up f
 - See who sent it, from somebody with whom you swapped keys
 - [Send a file of up to 100 MB through your own Google Drive](/send/)
 - [Let an AI agent send or open a password as a picture](/use/agents/picture/)
-- [See a picture, a movie, a sound, a text or a zip that you got, on the page](/open/)
+- [See a picture, a movie, a sound, a text, a table or a zip that you got, on the page](/open/)
 - [Swap keys with somebody in three messages](/send/)
 - [Try all of it on a test agent](/test-agents/)
 - [We count visits, and not who you are. You can switch it off](/about/privacy/)
@@ -113,8 +113,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A vault key in a link opens, with a warning that it is write access | shipped | v0.1.0 | `assets/app/open.js` |
 | Links made on send.sgraph.ai open here, proved against the hosted site | proposed |  | the formats are the same, held by the API's tests; no live run recorded |
 | Open a link to a file in the sender's own Google Drive, with no Google account | trial | v0.1.11 | `assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19 |
-| See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save | trial | v0.1.45 | `assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs` |
-| A PDF, or Markdown as a page, shown here | absent |  | a text is shown as characters, and a PDF is saved |
+| See what you got, on the page: a picture, a movie, a sound, a text, Markdown as a page, CSV as a table, and a zip or a folder as a tree and as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save | trial | v0.1.45 | `assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs` |
+| A PDF, shown here | absent |  | a PDF has its name, its size and Save |
 
 ### A secret as a picture
 

@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.1.81 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.2.0 · generated from the same data as the page, so the two cannot drift.*
 
 # An agent hands over
 
