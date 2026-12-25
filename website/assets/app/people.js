@@ -50,12 +50,20 @@ export const lookAlikes = (list, { name, fingerprint }) => list.filter(c => c.fi
 
 export const allContacts = async () => (await contacts.list()).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))
 export const removeContact = fingerprint => contacts.remove(fingerprint)
-export const markCompared = async c => contacts.put({ ...c, compared: new Date().toISOString() })
+export async function markCompared(c) {          // with a key card, what was compared is that card (both of its keys), and it is named by its id (issue 410)
+    let comparedCard = null
+    if (c.card) try { const id = (await (await import('../secret/key-card.mjs')).readCard(Uint8Array.from(atob(c.card.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))).id; comparedCard = [...id].map(b => b.toString(16).padStart(2, '0')).join('') } catch { /* then the key that encrypts only */ }
+    return contacts.put({ ...c, compared: new Date().toISOString(), comparedCard })
+}
 
 /** A contact as the recipient of who.js. The key is read again, so that what is kept cannot name another key than it holds. */
 export async function asRecipient(send, c) {
     const r = await recipientFrom(send, c.publicText)
     if (r.fingerprint !== c.fingerprint) fail('EFINGERPRINT', 'This contact is damaged in this browser. Remove it, and add it again.')
+    if (c.card) try {          // a contact from a key card (issue 410): the text to compare is over both of its keys, and its key that encrypts is the one above
+        const read = await (await import('../secret/key-card.mjs')).readCard(Uint8Array.from(atob(c.card.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0)))
+        if (read.fingerprint === r.fingerprint) r.compare = read.compare
+    } catch { /* then the text of the key that encrypts, as before */ }
     return { ...r, label: c.name, known: true, compared: !!c.compared }
 }
 

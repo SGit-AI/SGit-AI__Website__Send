@@ -115,6 +115,8 @@ jobs:
           - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
           - { file: file_picture, part: all }      # a file inside a lossless picture, made and read (Issues__Send #280)
           - { file: file_picture_page, part: all }      # a file in a picture, in the box that sends and on /open/ (Issues__Send #280)
+          - { file: key_card, part: all }      # the card with which two people swap keys, version 2 (Issues__Send #410)
+          - { file: swap, part: all }      # swap keys in three messages: two browsers side by side (Issues__Send #410)
           - { file: open, part: open }
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
           - { file: viewers, part: back }

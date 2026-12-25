@@ -45,7 +45,7 @@ export function status(el, text, kind = '') {
 }
 
 /** Errors about a secret or a person's key say what to do in plain words already, so they are shown as they are. */
-const WORDED = new Set(['EDAMAGED', 'EVERSION', 'ETYPE', 'ESERVER', 'EENDED', 'EPERSON', 'EPASSPHRASE', 'EOPEN', 'ECONTENT', 'EMARK', 'EDATE', 'ERECIPIENT', 'ENOKEY', 'EPRIVATE', 'EKEYTYPE', 'EFINGERPRINT', 'ESTORE'])
+const WORDED = new Set(['EDAMAGED', 'EVERSION', 'ETYPE', 'ESERVER', 'EENDED', 'EPERSON', 'EPASSPHRASE', 'EOPEN', 'ECONTENT', 'EMARK', 'EDATE', 'ERECIPIENT', 'ENOKEY', 'EPRIVATE', 'EKEYTYPE', 'EFINGERPRINT', 'ESTORE', 'ESIGNED'])          // ESIGNED: a signed file whose record does not fit (issue 410)
 
 /** All other errors: a sentence for the person. The code stands after it, small, because /learn/problems/ and agents look for it. */
 const SENTENCE = {

@@ -1,0 +1,86 @@
+/* signed.js: a secret for one person, signed by its sender (Issues__Send #410). The record of ../secret/key-card.mjs is signed first and then
+ * encrypted together with the secret, in the text that seal() locks for the person, with the template "signed":
+ *
+ *   <the record, base64url>\n<the template of the secret inside>\n<the secret>
+ *
+ * The record signs the template and the secret. A name comes only from the contact, never from the card or the message, and the page says
+ * which of the two states stands behind it: "compared" (the two people did it), or "calls themselves, not compared yet". That the number
+ * came back ("the keys belong together") is said only in the details, and it never looks like a compare (security, round 50). */
+import { contacts, myKeys } from './keystore.js'
+
+export const TEMPLATE = 'signed'
+const enc = s => new TextEncoder().encode(s)
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
+const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
+const card = () => import('../secret/key-card.mjs')
+/** A name cut to at most `most` bytes of UTF-8, at a whole letter: what a record signs, and what is compared with it. */
+export function cutName(name, most = 255) { let s = String(name ?? ''); while (enc(s).length > most) s = [...s].slice(0, -1).join(''); return s }
+const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey && k.card)
+
+/** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
+ *  else null. wrap(text, template) gives what seal() locks: { text, template: 'signed' }. */
+export async function signerFor(send, fingerprint) {
+    const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
+    if (!c?.card || !mine) return null
+    const kc = await card(), to = await kc.readCard(fromB64(c.card)).catch(() => null), me = await kc.readCard(fromB64(mine.card)).catch(() => null)
+    if (!to || !me) return null
+    return {
+        async wrap(text, template = '') {
+            const now = await contacts.get(fingerprint), { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: enc(`${template}\n${text}`), purpose: 'secret', echo: now?.echo ? fromB64(now.echo) : null })
+            if (now) contacts.put({ ...now, expect: b64(ask) }).catch(() => {})          // the number that their next message gives back
+            return { text: `${b64(bytes)}\n${template}\n${text}`, template: TEMPLATE }
+        },
+    }
+}
+
+/** For hand-over.js: the record of a file for this contact, base64url, or null when they have no card or this browser has no key that signs.
+ *  stored: the encrypted file as it is kept (at Send or in Google Drive); the record signs its SHA-256, its name and its kind. */
+export async function fileRecord(send, fingerprint, { stored, name, kind }) {
+    const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
+    if (!c?.card || !mine) return null
+    const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
+    const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
+    await contacts.put({ ...c, expect: b64(ask) }).catch(() => {})
+    return b64(bytes)
+}
+/** For /open/: a file whose key came with a record. stored: what was downloaded, before it was opened; name: the name inside it, after.
+ *  The same answer as unwrap(); 'bad' means that something was changed, and the page does not show the file. */
+export async function checkFile(send, record, { stored, name }) {
+    const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
+    const s = await verify(send, bytes, stored)
+    if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== cutName(name, 255)) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
+    return s
+}
+async function verify(send, bytes, content) {
+    const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
+    const signer = bytes.subarray(6, 22); let from = null, contact = null
+    for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
+    if (!from) return { state: 'unknown' }
+    let got = null, problem = kc.SAY.record
+    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content }); break } catch (e) { problem = e.message } }
+    if (!got) return { state: 'bad', problem }
+    const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
+    const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
+    await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
+    const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
+    return { state: compared ? 'compared' : 'named', name: contact.name, together, repeat, odd, got }
+}
+
+/** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
+ *  state is 'compared', 'named' (calls themselves, not compared yet), 'unknown' (a key that is not in the contacts) or 'bad'. */
+export async function unwrap(send, sealedText) {
+    const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
+    let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
+    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`)) }
+}
+
+/** The line above an opened secret, in words. h: ui.js's h. */
+export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
+    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts.' : `Not signed. ${s.problem ?? ''}`
+    return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
+        s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
+        s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),
+        (s.state === 'named' || s.state === 'compared') && h('details', {}, h('summary', {}, 'What this means'), h('p', {}, opened, s.together ? 'The keys belong together: the number in your answer came back with it. ' : '',
+            s.state === 'compared' ? 'You compared the key with them.' : 'Compare the text on their card with them, on a call or in person, to be sure that it is them.')))
+}

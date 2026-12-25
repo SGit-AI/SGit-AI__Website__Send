@@ -31,6 +31,8 @@ Share a secret
 
 or type a secret
 
+Swap keys with somebody
+
 Change
 
     How it goes

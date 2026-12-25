@@ -20,6 +20,6 @@ export async function openGoogle({ send, el, link: { fileId, key }, current, bro
             status(el.prog, 'Getting it from the sender\'s Google Drive…')          // said before Google is asked: the words on a picture are from whoever made it
             locked ??= await google.get(fileId, { onProgress: n => { if (current()) status(el.prog, `Getting it from Google: ${bytesLabel(n)}`) } })
             if (current()) status(el.prog, 'Opening it in this browser…')
-            return { ...await send.openFile(locked, keyString), size: locked.length }
+            return { ...await send.openFile(locked, keyString), size: locked.length, stored: locked }
         } })
 }
