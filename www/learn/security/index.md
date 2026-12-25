@@ -2,7 +2,7 @@
 
 > Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 
-*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/> · send.sgit.ai v0.1.60 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,6 +13,12 @@
 **Whoever has the picture or the link, and what you chose to go with it.** With a passphrase they need the words too, and for one person they need that person's key. If you chose neither, the picture or the link alone opens it, so check who you are sending it to.
 
 **You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
+
+## What a photo says {#photo}
+
+A photo from a phone holds more than one sees: the place where it was taken, the time, the phone, numbers that belong to that one photo, and often a small preview that can show the picture before it was cropped. Before a photo is encrypted, this page takes all of that off by default, in every way that a file goes, also for each photo in a folder or in several files that it puts in one zip. It keeps only what a photo needs to be shown, and copies the picture itself as it is: not one dot changes, and which way is up and its colours stay. A second picture that a phone adds for bright screens goes too. One line beside the file says what came off, and "Send it as it is" sends the original instead. A name such as IMG_20261225 says the date as well: the page offers to call it photo.jpg, and does not force it.
+
+It works for JPEG, PNG and WebP, also when they move. A photo that does not read as it should is not changed, and the page says so before you send it. HEIC, AVIF, TIFF, GIF and RAW photos and movies can hold a place too: for now the page only says so, and sends them as they are. A zip that somebody gave you is not opened, so the photos in it go as they were. Documents such as PDF or Word files can hold the names of their authors, and are not cleaned.
 
 ## The server
 

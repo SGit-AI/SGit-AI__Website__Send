@@ -1,7 +1,8 @@
 /* send-look.js: what somebody is about to send, on the page that sends (issue 418), so that they see that it is the right file. It is their own file, and it is looked at in this browser
  * only: nothing is uploaded, and nothing of it is kept or written on the picture that they hand over. It loads when a file is chosen.
  *
- *   lookBefore(file, items)  ->  { node, close }
+ *   lookBefore(file, items, use)  ->  { node, close }
+ *     use     called with the file that goes: the photo without its hidden data (issue 450), or again with the one as it was chosen
  *     items   the files of a folder, or several files, that went into one zip: [{ path, file }]
  *
  * By the first bytes, with the same rules as at the other side (file-look.js): a photo is a photo, a movie its first image, a text its first lines, a folder its first pictures. Everything
@@ -30,15 +31,72 @@ function shortNames() {
     fit(); const watch = new MutationObserver(fit); watch.observe(box, { childList: true, subtree: true }); return () => watch.disconnect()
 }
 
-export async function lookBefore(file, items) {
-    await styled(); const unwatch = shortNames()
+// ---------- the hidden data of a photo (issue 450, security round 71): it comes off before anything else is made of the file, unless the person says to send it as it is ----------
+const SAY = { place: 'place', time: 'time', phone: 'phone', numbers: 'its own numbers', preview: 'a small preview', picture: 'a second picture', text: 'notes' }
+const and = list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`
+const upper = t => t.charAt(0).toUpperCase() + t.slice(1)
+const AS_IT_IS = { movie: 'A movie can hold the place where it was filmed. We cannot take it off a movie, so it goes as it is.', zip: 'Photos inside a zip that you were given go as they were: we do not open it. To take their hidden data off, choose the photos themselves.' }
+const KIND_AS_IT_IS = 'A photo of this kind can hold the place where it was taken. We cannot take it off this kind, so it goes as it is.'
+const ODD = 'We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one.'
+/** A name that holds when a photo was taken, as phones write it: IMG_20261225_101112.jpg, PXL_20261225…, 2026-12-25 10.11.12.jpg */
+const dated = name => /(19|20)\d{2}[-_.]?[01]\d[-_.]?[0-3]\d/.test(name)
+/** What the browser draws: its width and height, or null. The result has to be the same size as the original, or the original goes (security round 71). */
+async function drawn(blob) { const u = URL.createObjectURL(blob), i = new Image(); i.src = u; try { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}` } catch { return null } finally { URL.revokeObjectURL(u) } }
+/** The line under the file. use(file): the file that goes now. It stands there before the press on send, so that the person decides. Gives a function that takes the line away. */
+async function photoData(file, items, use) {
+    const row = document.querySelector('#send-form .picked-row'); if (!row) return () => {}
+    const line = h('div', { class: 'photo-data', id: 'photo-data', role: 'status' }), gone = () => line.remove(), say = text => { line.append(h('p', {}, text)); row.after(line); return gone }
+    if (items) {                                                                    // a zip that we made: several.js cleaned each photo in it first
+        const done = items.filter(i => i.photo?.length), raw = items.filter(i => i.uncleaned)
+        const what = and([...new Set(done.flatMap(i => i.photo))].map(f => SAY[f]))
+        if (done.length) line.append(h('p', {}, `${upper(what)} removed from ${done.length === 1 ? 'one photo' : `${done.length.toLocaleString('en-GB')} photos`} in it. To send a photo as it is, choose it alone.`))
+        if (raw.length) line.append(h('p', {}, `${raw.length === 1 ? 'One file' : `${raw.length.toLocaleString('en-GB')} files`} in it can hold the place where they were taken, and we could not take it off: ${raw.slice(0, 3).map(i => i.path).join(', ')}${raw.length > 3 ? ' and more' : ''}. They go as they are.`))
+        if (line.childNodes.length) row.after(line); return gone
+    }
+    const data = await import('../secret/photo-data.mjs'), kind = data.kindOf(await start(file).catch(() => new Uint8Array(0)))
+    if (!kind) return gone
+    if (!data.CLEANED.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
+    const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
+    if (r.unchanged) return say(ODD)
+    if (!r.removed.length) return gone
+    let clean = r.removed.length ? new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }) : file
+    if (clean !== file) { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }
+    if (!r.found.length) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
+    const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
+    let asIs = false, renamed = false
+    const now = () => { const f = asIs ? file : clean; return renamed ? new File([f], plain, { type: f.type, lastModified: f.lastModified }) : f }
+    // One line, and all the rest behind it: what is taken care of already does not ask for anything (Issues__Send #450)
+    const says = h('summary', {}), swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' }), name = h('button', { type: 'button', class: 'link', id: 'photo-name' }), note = h('p', { class: 'muted' })
+    const first = r.found.filter(f => ['place', 'time', 'phone'].includes(f)), what = and((first.length ? first : r.found).map(f => SAY[f]))
+    const draw = () => {
+        says.textContent = asIs ? (r.found.includes('place') ? 'This photo says where it was taken' : `This photo goes with its ${what}`) : `${upper(what)} removed`
+        line.classList.toggle('photo-data--as-is', asIs); note.textContent = asIs ? 'It goes with all of this:' : 'All of this came off. The picture itself is the same, to the last dot.'
+        swap.textContent = asIs ? 'Take it off again' : 'Send it as it is'
+        name.textContent = renamed ? `Keep the name ${file.name}` : `Its name says when it was taken. Call it ${plain}`; name.parentNode.hidden = !dated(file.name)          // offered, never forced
+    }
+    const more = h('details', {}, says, note, h('ul', {}, ...r.found.map(f => h('li', {}, upper(data.FOUND[f])))), h('p', {}, swap), h('p', {}, name))
+    const change = () => { use(now()); draw() }
+    swap.addEventListener('click', () => { asIs = !asIs; change() }); name.addEventListener('click', () => { renamed = !renamed; change() })
+    if (clean !== file) use(clean)
+    draw(); line.append(more); row.after(line)
+    return gone
+}
+
+/** The code for it did not load, or broke: that is never silent. */
+function notCleaned(file, items) {
+    if (!items && !/^image\//.test(file.type)) return () => {}
+    const line = h('div', { class: 'photo-data', id: 'photo-data', role: 'status' }, h('p', {}, ODD)); document.querySelector('#send-form .picked-row')?.after(line); return () => line.remove()
+}
+
+export async function lookBefore(file, items, use = () => {}) {
+    await styled(); const unwatch = shortNames(), unline = await photoData(file, items, use).catch(() => notCleaned(file, items))
     const name = plainName(file.name), urls = [], bytes = await start(file).catch(() => new Uint8Array(0))
     const url = type => { const u = URL.createObjectURL(file.slice(0, file.size, type)); urls.push(u); return u }
     const kind = file.size ? kindOf(bytes, name) : 'Empty file'
     let inside = null
     try { inside = items ? await pictures(items) : await photo(bytes, name, url) ?? await movie(bytes, name, url) ?? text(file, bytes) } catch { /* then the sign */ }
     const sign = !inside && h('div', { class: 'look-sign' }, h('span', { class: 'look-end', 'aria-hidden': 'true' }, ends(name).slice(0, 5) || '?'), h('span', {}, items ? 'Several files in one zip' : mediaType(bytes) ? `${mediaType(bytes).name} ${mediaType(bytes).tag === 'video' ? 'movie' : 'sound'}` : kind))
-    return { node: h('figure', { class: 'look', id: 'look' }, h('div', { class: 'look-in' }, inside || sign), h('figcaption', {}, h('strong', {}, name || 'A file'), ' ', h('span', { class: 'muted' }, items ? `${items.length.toLocaleString('en-GB')} files, ${bytesLabel(file.size)}` : bytesLabel(file.size)))), close() { unwatch(); for (const u of urls) URL.revokeObjectURL(u) } }
+    return { node: h('figure', { class: 'look', id: 'look' }, h('div', { class: 'look-in' }, inside || sign), h('figcaption', {}, h('strong', {}, name || 'A file'), ' ', h('span', { class: 'muted' }, items ? `${items.length.toLocaleString('en-GB')} files, ${bytesLabel(file.size)}` : bytesLabel(file.size)))), close() { unwatch(); unline(); for (const u of urls) URL.revokeObjectURL(u) } }
 }
 
 /** A photo as it is. The kinds that only some browsers know are tried too: this is the person's own file, and an <img> runs nothing. */

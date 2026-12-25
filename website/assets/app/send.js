@@ -120,7 +120,7 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await import('./send-look.js').then(m => m.lookBefore(file, items)).catch(() => null); if (!made) return
+    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
@@ -370,7 +370,7 @@ el.form.addEventListener('submit', async e => {
             if (await Promise.race([pending, new Promise(ok => setTimeout(ok, 3000))])) return status(el.prog, '')
             latest++; looking = null; status(el.prog, '')
         }
-        if (what() === 'file') el.picture.replaceChildren()
+        if (what() === 'file') { el.picture.replaceChildren(); if (await looked?.wait === null && files.some(f => /^image/.test(f.type))) return status(el.prog, 'We could not look at this photo, so its hidden data is still in it. Nothing was sent. Load the page again.', 'error') }          // a photo goes without its hidden data: wait until it is off
         const how = await who.read()                                                        // who can open it, for lock.js
         const where = $('input[name=where]:checked').value
         const secret = what() === 'secret'
