@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.67",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A place in the packed text of a PNG is called a place",
+      "notes": "Some programs pack the notes of a PNG. They always came off before sending. Now the line about the photo names what was in them, the place for example, so \"Send it as it is\" says that the place goes with it. The photo tool, and the line under a photo that you open, read them too (issue 450)."
+    },
+    {
       "version": "v0.1.66",
       "date": "2026-12-25",
       "kind": "fix",
