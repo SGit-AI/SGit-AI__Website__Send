@@ -213,6 +213,8 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         await a.evaluate(async () => { const m = await import('/assets/app/photo-in.js'); await m.put(new File(['made-up photo'], 'IMG_0001.jpg', { type: 'image/jpeg' })) }); await a.close()          // the tab is closed on the way
         const has = page => page.evaluate(async () => (await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'))
         const b = await v.context.newPage(); await b.goto(origin + '/404.html'); assert.equal(await has(b), true, 'it was left behind')
+        await b.goto(origin + '/'); await b.click('body'); await b.waitForFunction(() => performance.getEntriesByType('resource').some(r => r.name.endsWith('/assets/app/photo-in.js')), null, { timeout: WAIT }); await b.waitForTimeout(700); assert.equal(await has(b), true, 'one that is on its way right now, in another tab, is left alone')
+        await b.goto(origin + '/404.html'); await b.evaluate(async () => { const db = await new Promise(ok => { const r = indexedDB.open('send.sgit.ai.photo-in', 1); r.onsuccess = () => ok(r.result) }), t = db.transaction('photo', 'readwrite'), s = t.objectStore('photo'), r = s.get('one'); r.onsuccess = () => s.put({ ...r.result, at: Date.now() - 120000 }, 'one'); await new Promise(ok => { t.oncomplete = ok }); db.close() })          // two minutes later
         await b.goto(origin + '/'); await b.waitForFunction(async () => !(await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'), null, { timeout: WAIT, polling: 200 })
         await v.context.close()
     })

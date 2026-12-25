@@ -43,4 +43,8 @@ export function choose(how) {
     }), { once: true })
 }
 /** A place that was left behind, when somebody closed the tab between the two pages: it goes, and is not made when it is not there. */
-export async function sweep() { if ((await indexedDB.databases?.().catch(() => []))?.some(d => d.name === DB)) await forget() }
+export async function sweep() {          // not one that is on its way right now, in another tab (security round 97)
+    if (!(await indexedDB.databases?.().catch(() => []))?.some(d => d.name === DB)) return
+    const age = await (async () => { const db = await open(); try { const r = db.transaction('photo', 'readonly').objectStore('photo').get('one'), got = await new Promise((ok, no) => { r.onsuccess = () => ok(r.result); r.onerror = no }); return Date.now() - got.at } finally { db.close() } })().catch(() => NaN)
+    if (!(age >= 0 && age <= FRESH)) await forget()
+}

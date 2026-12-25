@@ -7,7 +7,7 @@
 import { h, bytesLabel } from './ui.js'
 import { pictureType, ends } from './file-look.js'
 
-const SIDE = 320, MOST_BYTES = 40 * 1024 * 1024, MOST_PIXELS = 60_000_000        // of a small picture, and of the picture that it is made from. A larger one opens with a press
+const SIDE = 320, MOST_BYTES = 40 * 1024 * 1024, MOST_PIXELS = 25_000_000        // of a small picture, and of the picture that it is made from. A larger one keeps its sign and opens with a press: drawing many large ones would hold a phone up (security round 97)
 const MOST_TEXT = 256 * 1024, WORDS = 180, AT_ONCE = 2, MOST_CARDS = 2000           // a text is unpacked for its words only up to this size; the first words; how many cards are filled at a time; cards in all
 const PICTURE = /^(png|jpe?g|webp|gif)$/, TEXT = /^(txt|text|md|markdown|csv|tsv|json|log|xml|ya?ml|ini|cfg|conf|toml|rst|tex|html?|css|m?js|ts|py|rb|go|rs|java|c|h|cpp|sh|sql)$/
 export const plain = s => s.replace(/[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/g, '')
