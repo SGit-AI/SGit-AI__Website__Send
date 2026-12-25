@@ -19,6 +19,16 @@ before(async () => {
 })
 after(M.end)
 
+test('a finger that rests on a button presses it once, and selects no word; one that moves away, or a short one, is as before (#464)', async () => {
+    const v = await M.visitor(P), { page } = v, cdp = await v.context.newCDPSession(page); await at(page, '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT })
+    await page.waitForLoadState('networkidle'); await page.evaluate(() => { window.pressed = {}; for (const id of ['paste-button', 'paste-got']) document.getElementById(id).addEventListener('click', () => { window.pressed[id] = (window.pressed[id] ?? 0) + 1 }) })
+    const rest = async (id, ms, away = 0) => { await page.locator('#' + id).scrollIntoViewIfNeeded(); const b = await page.locator('#' + id).boundingBox(), p = { x: b.x + b.width / 2, y: b.y + b.height / 2 }; await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [p] }); await page.waitForTimeout(ms); if (away) await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: p.x, y: p.y + away }] }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); await page.waitForTimeout(400) }
+    for (const id of ['paste-got', 'paste-button']) {
+        await rest(id, 900); assert.equal(await page.evaluate(id => window.pressed[id], id), 1, `${id}: one press`); assert.equal(await page.evaluate(() => String(getSelection())), ''); assert.equal(await page.evaluate(id => getComputedStyle(document.getElementById(id)).userSelect, id), 'none')
+    }
+    await rest('paste-got', 900, 60); assert.equal(await page.evaluate(() => window.pressed['paste-got']), 1, 'moved away: no press'); await page.tap('#paste-got'); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => window.pressed['paste-got']), 2, 'a short one is one press'); await v.context.close()
+})
+
 describe('Paste picture', () => {
     for (const [to, button, says] of PLACES) {
         test(`${to}: a picture that was copied opens as one that was chosen, and so does its text`, async () => {

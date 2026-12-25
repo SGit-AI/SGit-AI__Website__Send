@@ -1,6 +1,27 @@
 {
   "versions": [
     {
+      "version": "v0.1.72",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A file that opens on the home page has one title, and room",
+      "notes": "When you open a picture on the home page, the file stands in the middle, large, with one title, its name once, and Save beside it. Before, there were three titles, the name stood there twice, and the box stood to one side (issue 465)."
+    },
+    {
+      "version": "v0.1.71",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A finger that rests on a button presses it",
+      "notes": "On a phone or a tablet, a longer press on \"Paste\" selected the word on the button, and nothing was pasted. Now a finger that rests on a button presses it when it lifts, and the words on buttons cannot be selected (issue 464)."
+    },
+    {
+      "version": "v0.1.70",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The swift in the picture that holds a file, and a choice of designs",
+      "notes": "A file that travels inside a picture gets the folded swift over paper waves. Beside the finished picture, \"Another design\" draws it again: the swift at night or at dusk, the waves alone, or your own photo. The file and the words that open it stay the same. Of your own photo only the dots are used, so nothing hidden in it comes along; and everybody who sees the picture sees that photo (issue 463)."
+    },
+    {
       "version": "v0.1.69",
       "date": "2026-12-25",
       "kind": "feature",
