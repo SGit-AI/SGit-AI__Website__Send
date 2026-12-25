@@ -181,3 +181,13 @@ describe('sizes, Cancel and looks', () => {
         assert.ok(await w.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing is wider than the screen'); assert.deepEqual(w.faults, []); await w.context.close()
     })
 })
+
+test('a photo that is opened on the home page looks as on /open/: its styles come with it, and no bare button of the browser stands behind it', async () => {
+    const a = await visitor({ viewport: { width: 390, height: 844 } }), { page } = a; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+    const photo = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 }); c.getContext('2d').fillRect(0, 0, 600, 900); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
+    await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#look', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT })
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), body = await readFile(await d.path()), six = (await page.innerText('#result')).match(/([a-z]+(?: [a-z]+){5})\s+This page does not keep/)[1]; await a.context.close()
+    const b = await visitor({ viewport: { width: 390, height: 844 } }), p = b.page; await p.goto(origin + '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: body })
+    await p.locator('#open-card input:visible').first().fill(six, { timeout: WAIT }); await p.keyboard.press('Enter'); await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
+    assert.deepEqual(await p.$eval('#open-card .file-larger', x => { const s = getComputedStyle(x), i = getComputedStyle(x.firstChild); return [s.backgroundColor, s.borderTopWidth, s.paddingTop, i.borderTopLeftRadius] }), ['rgba(0, 0, 0, 0)', '0px', '0px', '14px']); assert.deepEqual(b.faults, []); await b.context.close()
+})

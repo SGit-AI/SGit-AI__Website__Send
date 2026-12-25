@@ -50,6 +50,9 @@ export async function show({ send, got, card }) {
         get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
 }
 
+/** What a file looks like when it is open, ../viewers.css. /open/ has it from the start. */
+let styles = null
+const looks = () => styles ??= document.querySelector('link[href^="/assets/viewers.css"]') ? Promise.resolve() : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/viewers.css', onload: ok, onerror: ok })))
 /** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
  *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
@@ -58,6 +61,7 @@ export async function inBox({ send, file, current, box: under, place, open, hold
     let got = null
     try { got = await read(file) } catch (e) { if (current()) { hold(); say(e.message, [['Send it as a file anyway', () => { say('', []); back() }]]) } return current() }
     if (!got || !current()) return false
+    await looks(); if (!current()) return false
     open(); under.replaceChildren(); place.classList.remove('hidden'); const h = (tag, more) => Object.assign(document.createElement(tag), more), title = h('h2', { tabIndex: -1, id: 'open-title' }), words = h('p', { id: 'open-words' }), box = h('div', { id: 'open-file' }), prog = h('p', { className: 'progress', role: 'status', id: 'open-says' })
     place.replaceChildren(title, words, prog, box)
     show({ send, got, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
