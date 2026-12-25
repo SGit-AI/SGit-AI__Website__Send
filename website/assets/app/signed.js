@@ -14,6 +14,8 @@ const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').rep
 const fromB64 = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 const card = () => import('../secret/key-card.mjs')
+/** A name cut to at most `most` bytes of UTF-8, at a whole letter: what a record signs, and what is compared with it. */
+export function cutName(name, most = 255) { let s = String(name ?? ''); while (enc(s).length > most) s = [...s].slice(0, -1).join(''); return s }
 const mineWithCards = async () => (await myKeys.list()).filter(k => k.signingKey && k.card)
 
 /** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
@@ -38,7 +40,7 @@ export async function fileRecord(send, fingerprint, { stored, name, kind }) {
     const c = await contacts.get(fingerprint).catch(() => null), [mine] = await mineWithCards().catch(() => [])
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
-    const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: String(name).slice(0, 200), kind: String(kind ?? '').slice(0, 100), echo: c.echo ? fromB64(c.echo) : null })
+    const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
     await contacts.put({ ...c, expect: b64(ask) }).catch(() => {})
     return b64(bytes)
 }
@@ -47,7 +49,7 @@ export async function fileRecord(send, fingerprint, { stored, name, kind }) {
 export async function checkFile(send, record, { stored, name }) {
     const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
     const s = await verify(send, bytes, stored)
-    if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== name) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
+    if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== cutName(name, 255)) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
     return s
 }
 async function verify(send, bytes, content) {

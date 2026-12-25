@@ -119,7 +119,7 @@ async function replaceCard(old, cardBytes, extra) {
 }
 /** The warning and the one press that lets a card take the place of the one that a contact has. done(contact) after it. */
 function replaceBox(conflict, cardBytes, extra, done) {
-    const go = button(`Use this card for ${conflict.name}`, async () => { go.disabled = true; done(await replaceCard(conflict, cardBytes, extra)); go.replaceWith(h('p', { id: 'swap-replaced' }, `This card is ${conflict.name}'s in your contacts now, not compared yet.`)) }, 'secondary', { id: 'swap-replace' })
+    const go = button(`Use this card for ${conflict.name}`, async () => { go.disabled = true; done(await replaceCard(conflict, cardBytes, extra)); go.replaceWith(h('p', { id: 'swap-replaced' }, `Kept as ${conflict.name}, not compared yet.`)) }, 'secondary', { id: 'swap-replace' })
     return h('div', { class: 'swap-replace' }, row(go))
 }
 const markCard = async (c, read) => contacts.put({ ...c, compared: new Date().toISOString(), comparedCard: hexOf(read.id) })

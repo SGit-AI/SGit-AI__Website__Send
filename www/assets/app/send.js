@@ -329,7 +329,7 @@ function wake() {
 }
 function wakeUp() { if (what() === 'secret' && !el.form.classList.contains('hidden')) wake().catch(() => {}) }
 /** What stands in the form now. */
-const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now(), sign: signer && ((t, tpl) => signer.wrap(t, tpl)) })
+const chosenNow = () => ({ text: el.secret.value, days: Number($('#secret-days').value), template: { id: '' }, kind: KIND, artwork: ART, ...who.now(), sign: signer && ((t, tpl) => signer.wrap(t, tpl).catch(e => { status(el.prog, 'This one goes out without your signature.', 'error'); throw e })) })
 function feed(soon) { if (!finding && live && what() === 'secret' && !el.form.classList.contains('hidden')) live.set(chosenNow(), { soon }) }
 if (job.what) for (const ev of ['focusin', 'input']) el.form.addEventListener(ev, e => { if (!e.target.closest('button, summary')) wakeUp() })          // not from a press on a button: the picture would come under the finger, and the press be lost
 /** A secret counts once, when it goes out for the first time: copied, shared, saved or dragged. Never a draft. */

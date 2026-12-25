@@ -119,6 +119,8 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.setInputFiles('#file', { name: 'plan-for-ben.txt', mimeType: 'text/plain', buffer: bytes })
         await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=transfer]'); await page.click('#go')
         await page.waitForSelector('#give-save', { timeout: WAIT }); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT })
+        await page.check('input[name=hand][value=two]'); assert.ok(await page.locator('#two-unsigned').isVisible(), 'a link and a picture: the page says that this way is not signed')
+        await page.check('input[name=hand][value=one]'); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: WAIT }); assert.ok(!await page.locator('#two-unsigned').isVisible())
         const picture = await saved(page, '#give-save')
         const b = ben.page; await b.goto(origin + '/open/'); await b.setInputFiles('#open-picture', { name: 'send-file.png', mimeType: 'image/png', buffer: picture })
         await b.waitForSelector('#signed-by', { timeout: WAIT }); assert.match(await b.innerText('#signed-by'), /^From Ana Made-Up, compared\./)
@@ -128,13 +130,16 @@ describe('two browsers side by side: three messages, two drags', () => {
     test('a record that does not fit is refused: another file, another name (files with no record open as before: test_lock and test_open)', async () => {
         const record = await ana.page.evaluate(async name => {
             const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), { contacts } = await import('/assets/app/keystore.js'), m = await import('/assets/app/signed.js')
-            const ben = (await contacts.list()).find(c => c.name === name); return m.fileRecord(send, ben.fingerprint, { stored: new TextEncoder().encode('the stored bytes'), name: 'plan.txt', kind: 'text/plain' })
+            const ben = (await contacts.list()).find(c => c.name === name), stored = new TextEncoder().encode('the stored bytes')
+            return Promise.all(['plan.txt', 'x'.repeat(300) + '.txt', 'ж'.repeat(200) + '.txt'].map(n => m.fileRecord(send, ben.fingerprint, { stored, name: n, kind: 'text/plain' })))
         }, benName)
         const states = await ben.page.evaluate(async record => {
             const { loadApi } = await import('/assets/app/api.js'), send = await loadApi(), m = await import('/assets/app/signed.js'), e = s => new TextEncoder().encode(s)
-            return [(await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('other bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, record, { stored: e('the stored bytes'), name: 'other.txt' })).state]
+            const [plan, long, other] = record
+            return [(await m.checkFile(send, plan, { stored: e('the stored bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, plan, { stored: e('other bytes'), name: 'plan.txt' })).state, (await m.checkFile(send, plan, { stored: e('the stored bytes'), name: 'other.txt' })).state,
+                (await m.checkFile(send, long, { stored: e('the stored bytes'), name: 'x'.repeat(300) + '.txt' })).state, other ? (await m.checkFile(send, other, { stored: e('the stored bytes'), name: 'ж'.repeat(200) + '.txt' })).state : 'no record']
         }, record)
-        assert.deepEqual(states, ['compared', 'bad', 'bad'])
+        assert.deepEqual(states, ['compared', 'bad', 'bad', 'compared', 'compared'], 'a long name, and 200 letters of another script (400 bytes), are signed and open, cut at 255 bytes of UTF-8')
     })
     test('when the person changes, the picture for the one before goes at once, before the lookup', async () => {
         const { page } = ana
@@ -178,6 +183,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await dora.page.evaluate(async ([fp, text]) => (await import('/assets/app/keystore.js')).contacts.put({ fingerprint: fp, publicText: text, name: 'Ana Made-Up', from: 'a link', created: new Date().toISOString(), compared: new Date().toISOString() }), [made.fp, made.encText])
         await give(dora.page, 'mixed.png', Buffer.from(made.card, 'base64')); await dora.page.waitForSelector('#swap-answer', { timeout: WAIT })
         assert.equal(await dora.page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.match(await dora.page.innerText('#swap-other-card'), /with no key that signs/)
+        await dora.page.click('#swap-answer'); await dora.page.click('#swap-replace', { timeout: WAIT }); assert.equal(await dora.page.innerText('#swap-replaced'), 'Kept as Ana Made-Up, not compared yet.')
         await mal.context.close(); await dora.context.close()
     })
     test('an answer given to a third browser is refused with its sentence', async () => {
