@@ -101,6 +101,13 @@
     #send-form[data-stage="file"]:not([data-sending]) #picked li { padding: 0; }
     #send-form[data-stage="file"] #via-box { margin-bottom: 0; }
 }
+/* a long name: its start and its end on a phone, and one press shows all of it (issue 437, send-look.js) */
+#picked .name-full { overflow-wrap: anywhere; }
+#picked .name-short { background: none; border: 0; color: inherit; cursor: pointer; display: none; font: inherit; padding: 0; text-align: start; text-decoration: underline dotted; }
+@media (max-width: 700px) {
+    #picked [data-short]:not([data-whole]) .name-full { display: none; }
+    #picked [data-short]:not([data-whole]) .name-short { display: inline; }
+}
 @media (max-width: 350px) { #send-form[data-stage="file"] #sign-in { display: none; } }          /* the main button signs in, and "Start again" keeps its place on the line */
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
 @media (max-width: 759px) { #open-card .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */

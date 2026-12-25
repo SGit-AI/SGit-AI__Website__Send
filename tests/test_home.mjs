@@ -93,12 +93,21 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
         }
     })
+    const LONG_NAME = 'the-quarterly-report-for-the-board-meeting-in-december-final.pdf'          // 64 characters (issue 437)
     test('after a file is chosen the ways and the main button are seen together, also on a small phone; nothing moves again after that (issue 426)', async () => {
         const maker = await visitor(), photo = Buffer.from(await maker.page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 80, height: 60 }); c.getContext('2d').fillRect(0, 0, 40, 60); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64'); await maker.context.close()
-        for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 800]]) for (const [name, mimeType, buffer] of [['notes.txt', 'text/plain', Buffer.from('invented file')], ['a photo.jpg', 'image/jpeg', photo]]) {
+        for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 800]]) for (const [name, mimeType, buffer] of [['notes.txt', 'text/plain', Buffer.from('invented file')], ['a photo.jpg', 'image/jpeg', photo], [LONG_NAME, 'application/pdf', Buffer.from('%PDF-1.4 invented')]]) {
             const { page, context } = await visitor({ viewport: { width, height } }), at = `${width} x ${height}, ${name}`; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name, mimeType, buffer }); await page.waitForSelector('#look', { timeout: WAIT }); await page.waitForTimeout(300)
             const see = () => page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), top = document.querySelector('.sg-header').offsetHeight; return { go: r('#go').bottom <= innerHeight && r('#go').top >= top, ways: r('#via-box').top >= top, name: r('#picked').top >= top, wide: document.documentElement.scrollWidth <= innerWidth, y: Math.round(scrollY) } })
             const { y, ...seen } = await see(); assert.deepEqual(seen, { go: true, ways: true, name: true, wide: true }, at)
+            if (name === LONG_NAME) {          // a long name is short on a phone, whole for a screen reader, and one press shows all of it (issue 437); room is left for other fonts
+                const phone = width <= 700, box = await page.evaluate(() => ({ room: innerHeight - document.querySelector('#go').getBoundingClientRect().bottom - 12 + document.querySelector('#send-form').getBoundingClientRect().top - document.querySelector('.sg-header').offsetHeight - 12, change: !!document.querySelector('#change-file')?.offsetWidth, again: !!document.querySelector('#start-again')?.offsetWidth }))
+                assert.ok(box.change && box.again, `Change and Start again stay: ${at}`); if (phone) assert.ok(box.room >= 24, `room for other fonts, below the main button and above the box: ${box.room} px, ${at}`)
+                assert.equal(await page.isVisible('#picked .name-short'), phone, at); assert.equal(await page.locator('#picked .name-short').getAttribute('aria-label'), `${LONG_NAME}. Show the whole name`)
+                await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, `nothing moves after the first scroll: ${at}`)
+                if (phone) { assert.equal(await page.innerText('#picked .name-short'), 'the-quarte…-final.pdf'); await page.focus('#picked .name-short'); await page.keyboard.press('Enter'); assert.equal(await page.innerText('#picked .name-full'), LONG_NAME); assert.equal(await page.evaluate(() => document.activeElement.className), 'name-full'); await page.click('#change-file', { trial: true }) }
+                await context.close(); continue
+            }
             await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, at); assert.equal(await page.innerText('#go'), 'Make the picture'); assert.ok((await see()).go, at); await context.close()
         }
     })
