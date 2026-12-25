@@ -1,0 +1,46 @@
+# A release: dev was merged into main (Issues__Send #59). The version went live from dev first, where every check ran and the tag was made. So nothing is
+# tested or published to the site again here: this only makes sure that main holds exactly the files of that tag, and writes the release page at GitHub.
+name: release
+on:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          fetch-tags: true
+      - name: The middle number went up, and the notes are there
+        id: version
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          python3 tools/release.py --self-test
+          v=$(python3 tools/release.py "$BEFORE")
+          echo "version=$v" >> "$GITHUB_OUTPUT"
+      - name: Main holds exactly what was tested, tagged and put live
+        env:
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          git rev-parse -q --verify "refs/tags/$V" >/dev/null || { echo "::error::there is no tag $V: it is made when the version goes live from dev"; exit 1; }
+          git diff --quiet "$V" HEAD || { echo "::error::main is not the same as $V"; exit 1; }
+      - name: The release page at GitHub, once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          V: ${{ steps.version.outputs.version }}
+        run: |
+          set -euo pipefail
+          if gh release view "$V" >/dev/null 2>&1; then echo "the release $V is there already"; exit 0; fi
+          gh release create "$V" --verify-tag --latest --title "SGit Send $V" --notes-file "releases/$V.md"

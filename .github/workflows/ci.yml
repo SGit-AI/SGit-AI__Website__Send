@@ -59,6 +59,12 @@ jobs:
               sys.exit(f"::error::tools/version.json says {here}; dev is at {base}: bump the version")
           print(f"{here} is above dev's {base}")
           PY
+      - name: A release raises the middle number, and says what is in it (Issues__Send 59)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          python3 tools/release.py --self-test && python3 tools/release.py origin/main
       - id: pin
         name: Which API checkout the test runs against (tests/api.json)
         run: |
