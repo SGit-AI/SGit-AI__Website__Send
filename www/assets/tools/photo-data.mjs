@@ -12,6 +12,7 @@ function clear() { round++; for (const u of urls) URL.revokeObjectURL(u); urls.l
 async function take(files) {
     const mine = ++round, picked = [...files].slice(0, MOST); clear(); round = mine
     if (!picked.length) return
+    import('../app/photo-in.js').then(m => m.sweep()).catch(() => {})          // a photo that was left behind on the way to Send, when a tab was closed: not at the load, so the page loads no more than its head says
     say($('says'), picked.length === 1 ? 'Reading the photo, in this browser…' : `Reading ${picked.length} photos, in this browser…`)
     const [{ details }, data] = await Promise.all([import('../secret/photo-read.mjs'), import('../secret/photo-data.mjs')]); if (mine !== round) return
     for (const file of picked) {
@@ -146,4 +147,3 @@ addEventListener('dragleave', () => drop.classList.remove('t-over'))
 addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('t-over'); if (e.dataTransfer?.files?.length) take(e.dataTransfer.files) })
 addEventListener('paste', e => { const files = [...(e.clipboardData?.files ?? [])]; if (files.length) { e.preventDefault(); take(files) } })
 leaving(clear, () => {})
-import('../app/photo-in.js').then(m => m.sweep()).catch(() => {})          // a photo that was left behind on the way to Send, when a tab was closed
