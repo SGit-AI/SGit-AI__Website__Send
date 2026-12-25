@@ -363,14 +363,16 @@ describe('HEIC: the place comes off in place, at the same length, and anything o
     const heifCheck = async (name, bytes) => { const to = path.join(made, `clean-${name}`); await writeFile(to, bytes); return JSON.parse(execFileSync('python3', [path.join(ROOT, 'tests/photos/heif.py'), 'check', path.join(made, name), to]).toString()) }
     const SAY = { odd: /^We could not read this photo safely/, cannot: /^This photo holds data that we cannot read, so it goes as it is\.$/, kind: /^This kind of photo cannot be cleaned here yet/ }
     test('every shape that is valid: Exif and XMP written over, pillow-heif opens it with every picture the same, no place, every Exif item empty, not one byte changed outside them; cleaning again changes nothing', async () => {
-        const names = Object.keys(cases).filter(n => cases[n].want !== 'unchanged'); assert.ok(names.length >= 15)
+        const names = Object.keys(cases).filter(n => cases[n].want !== 'unchanged'); assert.ok(names.length >= 20)
         for (const name of names) {
             const c = cases[name], before = await file(name), r = await heic(new Blob([before])); assert.equal(r.unchanged, undefined, `${name}: ${r.unchanged}`)
             const after = new Uint8Array(await r.blob.arrayBuffer()), k = await heifCheck(name, after)
-            assert.ok(k.opens && k.samePictures, `${name}: pillow-heif opens it, every picture the same`); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside], [{ gps: 0, make: null, time: null }, false, []], name)
+            assert.ok(k.opens && k.samePictures, `${name}: pillow-heif opens it, every picture the same`); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside, k.pictureBytes], [{ gps: 0, make: null, time: null }, false, [], []], name)
             assert.ok(k.exifItems.every(x => x === 0), `${name}: every Exif item has no tags`); assert.equal(after.length, before.length - (c.cut ?? 0), `${name}: the same length`)
             if (c.want === 'same') { assert.deepEqual([r.removed, Buffer.compare(Buffer.from(after), Buffer.from(before))], [[], 0], name); continue }
-            assert.ok(r.removed.includes('Exif') && r.found.includes('place'), name); assert.deepEqual(r.notes, c.preview ? ['A small preview stays in it. It can show the picture before it was cropped.'] : [], name)
+            assert.doesNotMatch(Buffer.from(after).toString('latin1'), /MadeUpPhone|MU Phone|Madeupton/, `${name}: not one word of the made-up data is left anywhere in the file`)
+            if (c.zeroed) assert.ok(r.removed.includes('what no item points to'), name)
+            assert.ok(r.found.includes('place') || c.zeroed, name); assert.deepEqual(r.notes, c.preview ? ['A small preview stays in it. It can show the picture before it was cropped.'] : [], name)
             const again = await heic(new Blob([after])); assert.deepEqual([again.unchanged, again.removed], [undefined, []], `${name}: cleaning again changes nothing`)
         }
     })
