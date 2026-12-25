@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.74",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "From Make a password on to your own Google Drive",
+      "notes": "Under the picture of a password or a passphrase that you made there is one more way: \"Or send it as a file that you can take back\", through your own Google Drive, or through our server when this browser has an access key. It goes to the box on the home page, encrypted on the way. Six new words, or the person that you chose, are chosen already, and nothing is sent before you press there (issue 415)."
+    },
+    {
       "version": "v0.1.73",
       "date": "2026-12-25",
       "kind": "feature",

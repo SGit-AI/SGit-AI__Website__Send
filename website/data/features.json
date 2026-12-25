@@ -636,6 +636,12 @@
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "feature": "From Make a password and Make a passphrase on to the box that sends, as a small text file: through the own Google Drive, or through our server with an access key. Six words or the person come along, and nothing is sent before the press",
+          "status": "trial",
+          "since": "v0.1.74",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415)"
+        },
+        {
           "id": "tool-hand-on-file-person",
           "feature": "A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice)",
           "status": "trial",
