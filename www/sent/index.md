@@ -10,7 +10,7 @@
 
 The files that you sent from this browser. The list stays here. It is on no other device, and we cannot see it.
 
-Check if they still work
+Check if they still work Then our server sees that one browser asks about all of these files. It never gets a key.
 
 Looking in this browser…
 

@@ -41,7 +41,7 @@ describe('what this browser sent', () => {
         await item(page, 'plan.txt').getByRole('button', { name: 'Share again' }).click(); await says(page, '.keys-picture-box .progress', /Ready/); await look(page, 'sent-again')
         const file = await saved(page, () => page.click('button[id^=save-picture-]')), w = await visitor(); await go(w.page, '/open/'); await w.page.setInputFiles('#open-picture', picture(file.body, 'send-file.png'))
         assert.equal(String((await saved(w.page, () => w.page.click('#save-file', { timeout: WAIT }))).body), body)
-        await page.click('#ask-all'); await says(page, '#progress', /^1 works\./); assert.match(await item(page, 'plan.txt').innerText(), /It works until [\s\S]*Opened once/)
+        assert.match(await page.innerText('#ask-row'), /our server sees that one browser asks about all of these files/); await page.click('#ask-all'); await says(page, '#progress', /^1 works\./); assert.match(await item(page, 'plan.txt').innerText(), /It works until [\s\S]*Opened once/)
         assert.ok(!toServer(v).some(s => s.includes(key)), 'the key goes to no server'); clean(v); clean(w); await w.context.close(); await v.context.close()
     })
     test('forget it here: the question says that it stops nothing, and the file still opens; no leaves it there', async () => {
