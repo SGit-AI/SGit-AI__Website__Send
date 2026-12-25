@@ -1,7 +1,8 @@
 /* photo-data.mjs: the hidden data of a photo comes off before it is encrypted (Issues__Send #450, security round 71), and the tool of #451 reads it with the same
  * code. No page of its own, and no recursion.
  *
- *   await strip(blob)  ->  { kind, blob, found, removed, width, height } or { kind, blob, unchanged: why }
+ *   await strip(blob)  ->  { kind, blob, found, removed, width, height } or { kind, blob, unchanged: why }; for a HEIC, photo-heic.mjs: no width and height
+ *                          (most browsers cannot draw it: its proof is that it reads the result again), notes, and `say` when unchanged
  *     kind      'jpeg', 'png', 'webp'; 'heic', 'tiff', 'gif', 'raw', 'movie', 'zip', which are told and not changed; or '' when it is none of these
  *     blob      the photo with only what it needs to be shown, or the same blob when nothing came off. It is made of slices of the original, in their order, and
  *               the one minimal Exif written here, so a large photo is never read into memory as a whole: only the headers of its blocks, the small blocks of
@@ -56,10 +57,11 @@ export function kindOf(b) {
     if (ascii(b, 4, 4) === 'ftyp') { const brand = ascii(b, 8, 4); return /^(hei[cxms]|hev[cx]|mif1|msf1|avif|avis)$/.test(brand) ? 'heic' : brand === 'crx ' ? 'raw' : 'movie' }
     return ''
 }
-export const CLEANED = ['jpeg', 'png', 'webp']
+export const CLEANED = ['jpeg', 'png', 'webp'], WHOLE = [...CLEANED, 'heic']          // CLEANED: written again here, also one kind at a time (photo-edit.mjs); WHOLE: what strip() cleans, HEIC by photo-heic.mjs
 
 export async function strip(blob) {
     const kind = kindOf(new Uint8Array(await blob.slice(0, 16).arrayBuffer()))
+    if (kind === 'heic') return (await import('./photo-heic.mjs')).heic(blob)          // loaded only for a HEIC (AVIF too, which it refuses by name): { kind, blob, found, removed, notes } or { unchanged, say }
     if (!CLEANED.includes(kind)) return { kind, blob, unchanged: kind ? 'not this kind' : 'not a photo' }
     if (blob.size > MOST) return { kind, blob, unchanged: 'too large' }
     try {
@@ -75,7 +77,8 @@ const clean = (kind, blob) => (kind === 'jpeg' ? jpeg : kind === 'png' ? png : w
 
 // ---------------------------------------------------------------------------------------------------------- Exif: what is in it, and its orientation
 
-/** Reads the TIFF inside an Exif block only to say what it holds, and which way is up. */
+/** Reads the TIFF inside an Exif block only to say what it holds, and which way is up. Also for photo-heic.mjs, as exifSays. */
+export { exif as exifSays }
 function exif(t) {
     const found = [], le = ascii(t, 0, 2) === 'II'; if (!le && ascii(t, 0, 2) !== 'MM') return { found: ['text'], orientation: 1 }
     const { u16, u32 } = reader(t, le)
@@ -98,7 +101,7 @@ export const orientationOnly = o => Uint8Array.of(0x49, 0x49, 0x2a, 0, 8, 0, 0, 
 /** Exactly the Exif that this module writes: read again, it is not "removed". */
 const ours = t => t.length === 26 && t[18] >= 2 && t[18] <= 8 && orientationOnly(t[18]).every((x, i) => x === t[i])
 const LATIN1 = new TextDecoder('latin1'), text = (d, most = 65536) => LATIN1.decode(d.subarray(0, most))          // long bytes as text, without spreading them into String.fromCharCode (security round 79)
-const xmpSays = d => xmpWords(text(d)), xmpWords = s => { const f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
+export const xmpSays = d => xmpWords(text(d)), xmpWords = s => { const f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
 
 // ---------------------------------------------------------------------------------------------------------- JPEG
 
@@ -190,10 +193,13 @@ async function pngText(type, d) {
     if (type === 'iTXt') { packed = d[at] === 1; at += 2; for (let n = 0; n < 2; n++) { const z = d.indexOf(0, at); if (z < 0) return ''; at = z + 1 } }
     return text(packed ? await unpack(d.subarray(at)) : d.subarray(at))
 }
-/** Packed (deflate) bytes, unpacked, at most `most` of them; cut short or damaged: what came. Also for photo-read.mjs. */
+/** Packed (deflate) bytes, unpacked, at most `most` of them; cut short or damaged: what came. Also for photo-read.mjs. The packed bytes go in 8 KB at a time, so
+ * one read holds what 8 KB can unpack to, never what all of them can (security round 81). */
 export async function unpack(bytes, most = 65536) {
-    const got = new Uint8Array(most); let n = 0
-    try { const r = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(); for (let x; n < most && !(x = await r.read()).done;) { const k = Math.min(x.value.length, most - n); got.set(x.value.subarray(0, k), n); n += k } r.cancel().catch(() => {}) } catch { }
+    const got = new Uint8Array(most), ds = new DecompressionStream('deflate'), w = ds.writable.getWriter(), r = ds.readable.getReader(); let n = 0
+    const feed = (async () => { for (let at = 0; at < bytes.length && n < most; at += 8192) await w.write(bytes.subarray(at, at + 8192)); await w.close() })().catch(() => {})
+    try { for (let x; n < most && !(x = await r.read()).done;) { const k = Math.min(x.value.length, most - n); got.set(x.value.subarray(0, k), n); n += k } } catch { }
+    await r.cancel().catch(() => {}); await feed
     return got.subarray(0, n)
 }
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })

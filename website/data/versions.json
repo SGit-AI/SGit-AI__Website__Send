@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.69",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A HEIC photo loses its place too",
+      "notes": "HEIC is the kind of photo an iPhone makes. Before you send one, our page now takes off the place where it was taken, when, and with which phone, as it does for JPEG, PNG and WebP, in your browser. The picture itself is not touched: we only write over what we know, and check the result. When a HEIC holds something that we cannot read, it goes as it is, and the line under it says so before you send. This works on Send, for photos in a zip that we make, in the photo tool, and with \"Save it without this\" when you open a photo. When something goes wrong explains each line. Packed text in a PNG is now read in small pieces (issue 450)."
+    },
+    {
       "version": "v0.1.68",
       "date": "2026-12-25",
       "kind": "feature",

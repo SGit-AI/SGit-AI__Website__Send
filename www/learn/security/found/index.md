@@ -2,7 +2,7 @@
 
 > The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 
-*Source: <https://send.sgit.ai/learn/security/found/> · send.sgit.ai v0.1.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/security/found/> · send.sgit.ai v0.1.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

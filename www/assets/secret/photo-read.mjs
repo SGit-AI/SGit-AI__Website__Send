@@ -203,7 +203,7 @@ export async function details(blob) {
             phone: { make: i[0x010f] ?? '', model: i[0x0110] ?? '', software: i[0x0131] ?? fromXmp('xmp:CreatorTool'), lens: x[0xa434] ?? '' },
             names: { author: i[0x013b] ?? i[0x9c9d] ?? x[0xa430] ?? (fromXmp('dc:creator') || iptc[80]?.[0] || ''), rights: i[0x8298] ?? fromXmp('dc:rights'), title: i[0x9c9b] ?? fromXmp('dc:title'), description: i[0x010e] ?? fromXmp('dc:description') },
             numbers: [['This photo', x[0xa420]], ['The camera', x[0xa431]], ['The lens', x[0xa435]], ['The phone\'s own notes', x[0x927c]], ['The document', fromXmp('xmpMM:DocumentID')]].filter(([, n]) => n),
-            why: kind === 'heic' || kind === 'movie' ? 'This kind can be read here, but not cleaned yet.' : '',
+            why: kind === 'movie' ? 'This kind can be read here, but not cleaned yet.' : '',          // a HEIC is cleaned by photo-heic.mjs
         }
     } catch (e) { if (e instanceof Odd) return { ...empty, why: 'This photo does not read as it should, so nothing in it is shown.' }; throw e }
 }
