@@ -122,4 +122,8 @@ def xmp_only(name, inside): (out / name).write_bytes(insert_after_soi((out / 'pl
 xmp_only('people.jpg', b'<rdf:Description><mwg-rs:Regions><rdf:li mwg-rs:Name="Made Up Person" mwg-rs:Type="Face"/></mwg-rs:Regions><Iptc4xmpExt:PersonInImage><rdf:Bag><rdf:li>Another Invented</rdf:li></rdf:Bag></Iptc4xmpExt:PersonInImage></rdf:Description>')
 xmp_only('xmp-place.jpg', b'<rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"><Iptc4xmpCore:Location>1 Invented Street</Iptc4xmpCore:Location></rdf:Description>')
 xmp_only('other-data.jpg', b'<rdf:Description madeup:Thing="invented"/>')
+# a PNG whose place is only in its XMP, as an iTXt chunk, plain and packed (account B: it was called "other notes")
+PLACE_XMP = '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF><rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"/></rdf:RDF></x:xmpmeta>'
+for name, packed in [('xmp-place.png', False), ('xmp-place-packed.png', True)]:
+    info = PngInfo(); info.add_itxt('XML:com.adobe.xmp', PLACE_XMP, zip=packed); picture(40, 30, 20).save(out / name, 'PNG', pnginfo=info)
 print('made', len(list(out.iterdir())))

@@ -97,7 +97,7 @@ function exif(t) {
 export const orientationOnly = o => Uint8Array.of(0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x12, 0x01, 3, 0, 1, 0, 0, 0, o, 0, 0, 0, 0, 0, 0, 0)
 /** Exactly the Exif that this module writes: read again, it is not "removed". */
 const ours = t => t.length === 26 && t[18] >= 2 && t[18] <= 8 && orientationOnly(t[18]).every((x, i) => x === t[i])
-const xmpSays = d => { const s = ascii(d, 0, Math.min(d.length, 65536)), f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
+const xmpSays = d => xmpWords(ascii(d, 0, Math.min(d.length, 65536))), xmpWords = s => { const f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
 
 // ---------------------------------------------------------------------------------------------------------- JPEG
 
@@ -169,6 +169,7 @@ async function png(read, size) {
         if (KEEP.has(type)) out.range(at, at + 12 + len)
         else if (type === 'eXIf') { const d = await read(at + 8, len); if (ours(d) && !mine) { mine = true; out.range(at, at + 12 + len) } else { const e = exif(d); found.push(...e.found); orientation = e.orientation; removed.push(type) } }
         else if (type[0] === type[0].toUpperCase()) odd('an unknown critical chunk')          // a chunk that a reader must understand
+        else if (type === 'tEXt' || type === 'iTXt' || type === 'zTXt') { const t = await pngText(type, await read(at + 8, Math.min(len, 65536))); removed.push(type); found.push(...(/x:xmpmeta|<rdf:RDF/.test(t) ? xmpWords(t) : ['text'])) }          // XMP in a PNG can hold the place (account B)
         else { removed.push(type); found.push(type === 'tIME' ? 'time' : 'text') }
         at += 12 + len
         if (type === 'IEND') { ended = true; break }
@@ -178,6 +179,19 @@ async function png(read, size) {
     if (at < size) { removed.push('what lies behind the picture'); found.push('text') }
     if (orientation !== 1 && !mine) out.parts.splice(2, 0, chunk('eXIf', orientationOnly(orientation)))          // the new, minimal Exif, right after IHDR (parts: the signature, IHDR, ...)
     return { out, found, removed, width, height }
+}
+/** The words of a text chunk of PNG, unpacked when they are packed, at most 64 KB of them; '' when they cannot be read. */
+async function pngText(type, d) {
+    let at = d.indexOf(0) + 1, packed = type === 'zTXt'; if (!at) return ''
+    if (type === 'zTXt') at++
+    if (type === 'iTXt') { packed = d[at] === 1; at += 2; for (let n = 0; n < 2; n++) { const z = d.indexOf(0, at); if (z < 0) return ''; at = z + 1 } }
+    const body = packed ? await unpack(d.subarray(at)) : d.subarray(at); return ascii(body, 0, Math.min(body.length, 65536))
+}
+/** Packed (deflate) bytes, unpacked, at most `most` of them; cut short or damaged: what came. Also for photo-read.mjs. */
+export async function unpack(bytes, most = 65536) {
+    const got = new Uint8Array(most); let n = 0
+    try { const r = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate')).getReader(); for (let x; n < most && !(x = await r.read()).done;) { const k = Math.min(x.value.length, most - n); got.set(x.value.subarray(0, k), n); n += k } r.cancel().catch(() => {}) } catch { }
+    return got.subarray(0, n)
 }
 const CRC = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0 })
 function chunk(type, data) {

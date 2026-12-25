@@ -1,0 +1,6 @@
+/* photo-said.css: the quiet line under a photo that says where it was taken (Issues__Send #450), loaded with photo-said.js */
+.photo-said { margin: var(--sg-sp-3) 0; padding: var(--sg-sp-3) var(--sg-sp-4); border-left: 3px solid var(--sg-accent); border-radius: var(--sg-radius); background: var(--sg-accent-subtle) }
+.photo-said p { margin: 0 }
+.photo-said details { margin-top: .4rem }
+.photo-said summary { cursor: pointer }
+.photo-said ul { margin: .4rem 0 0; padding-left: 1.2rem }

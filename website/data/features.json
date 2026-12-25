@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "photo-said",
+          "feature": "Who opens a photo that says where it was taken (Issues__Send #450) sees one quiet line under it, on /open/, in the box of the home page and for a photo in a zip: what is in it behind the line, and \"Save it without this\" beside \"Save the file\", cleaned in the browser by the same code that Send uses. The place is found in Exif, in XMP (also packed, in a PNG) and in IPTC, and on /send/ a place held only in the XMP of a PNG is called a place, not \"other notes\". Loaded only when such a photo is opened, so no page is heavier; a photo that holds nothing gets no word",
+          "status": "trial",
+          "since": "v0.1.65",
+          "evidence": "`assets/app/photo-said.js`, `assets/app/open-file.js`, `assets/app/zip-look.js`, `tests/test_photo.mjs`"
+        },
+        {
           "id": "file-in-picture",
           "feature": "A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so",
           "status": "trial",

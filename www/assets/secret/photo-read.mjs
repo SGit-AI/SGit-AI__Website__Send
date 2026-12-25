@@ -11,7 +11,7 @@
  *     xmp       the start of the XMP, as text, or ''; notes: the text blocks of a PNG and the comments of a JPEG
  *     why       when it could not be read: in words
  * Every value is the photo's own text: whoever shows it shows it as text, never as markup or an address. */
-import { kindOf } from './photo-data.mjs'
+import { kindOf, unpack } from './photo-data.mjs'
 
 const WINDOW = 256 * 1024, LOOK = 16 * 1024 * 1024, MOST_ROWS = 400, LONGEST = 300, PARTS = 20000, SECONDS = 20          // as in photo-data.mjs: the most reads and the most time (security round 75)
 
@@ -161,8 +161,8 @@ async function blocks(read, size, kind) {
                 const d = await read(at + 8, len), nul = d.indexOf(0), key = utf8(d.subarray(0, nul < 0 ? 0 : nul))
                 if (type === 'eXIf') exif.push(d)
                 else if (type === 'tEXt') notes.push({ name: cut(key, 80), value: cut(utf8(d.subarray(nul + 1))) })
-                else if (type === 'iTXt') { const compressed = d[nul + 1]; let rest = d.subarray(nul + 3); for (let k = 0; k < 2; k++) { const z = rest.indexOf(0); rest = rest.subarray(z + 1) } const text = compressed ? '(packed text)' : utf8(rest); if (key === 'XML:com.adobe.xmp') xmp.push(text); else notes.push({ name: cut(key, 80), value: cut(text) }) }
-                else if (type === 'zTXt') notes.push({ name: cut(key, 80), value: '(packed text)' })
+                else if (type === 'iTXt') { const compressed = d[nul + 1]; let rest = d.subarray(nul + 3); for (let k = 0; k < 2; k++) { const z = rest.indexOf(0); rest = rest.subarray(z + 1) } const text = compressed ? utf8(await unpack(rest)) : utf8(rest); if (key === 'XML:com.adobe.xmp') xmp.push(text); else notes.push({ name: cut(key, 80), value: cut(text) }) }
+                else if (type === 'zTXt') notes.push({ name: cut(key, 80), value: cut(utf8(await unpack(d.subarray(nul + 2)))) })
                 else notes.push({ name: 'Last changed', value: `${d[0] << 8 | d[1]}-${String(d[2]).padStart(2, '0')}-${String(d[3]).padStart(2, '0')} ${String(d[4]).padStart(2, '0')}:${String(d[5]).padStart(2, '0')}` })
             }
             at += 12 + len; if (type === 'IEND') break
