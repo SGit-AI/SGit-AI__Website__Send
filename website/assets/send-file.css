@@ -112,3 +112,10 @@
 @media (max-width: 350px) { #send-form[data-stage="file"] #sign-in { display: none; } }          /* the main button signs in, and "Start again" keeps its place on the line */
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
 @media (max-width: 759px) { #open-card .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
+/* the hidden data of a photo, taken off before it goes (issue 450, send-look.js) */
+#photo-data { color: var(--sg-text-muted); font-size: var(--sg-fs-small); margin: 0 0 var(--sg-sp-2); }
+#photo-data p { margin: 0; }
+#photo-data .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+#photo-data details { margin-top: 2px; }
+#photo-data ul { margin: 2px 0 0; padding-left: 1.2em; }
+#send-form[data-sending] #photo-data { display: none; }

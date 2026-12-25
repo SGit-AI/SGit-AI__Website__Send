@@ -21,6 +21,13 @@
           "evidence": "`website/parts/send.html`, `assets/app/send.js`, `assets/app/home.js`, `tests/test_home.mjs`"
         },
         {
+          "id": "photo-data",
+          "feature": "A photo goes without its hidden data by default (Issues__Send #450): the place, the time, the phone and its numbers are cut out before it is encrypted, in every way that a file goes and inside a folder or a zip, and the picture, its orientation and its colour profile stay byte for byte; JPEG with the extra pictures of MPF, PNG and WebP. One line says what came off, and \"Send it as it is\" sends the original. HEIC and movies are only recognised and told",
+          "status": "trial",
+          "since": "v0.1.58",
+          "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
+        },
+        {
           "id": "file-in-picture",
           "feature": "A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so",
           "status": "trial",

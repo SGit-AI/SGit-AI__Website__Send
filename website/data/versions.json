@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.58",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A photo goes without the place where it was taken",
+      "notes": "A photo from a phone holds the place where it was taken, the time, the phone and numbers of its own. Before a photo is encrypted, Send now takes these off by default, in every way that a file goes, also inside a folder or a zip. Only those parts of the file are cut out: the picture, which way is up and its colours stay exactly as they were. One line says what came off, and \"Send it as it is\" sends the original. HEIC photos and movies are only recognised for now (issue 450)."
+    },
+    {
       "version": "v0.1.57",
       "date": "2026-12-25",
       "kind": "fix",

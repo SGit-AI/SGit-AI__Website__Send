@@ -11,6 +11,12 @@ description: Who can open what you send, what the server can see, what it cannot
 
 **You found a weakness?** [Tell us first](/learn/security/bounty/), and get your name on the list.
 
+## What a photo says {#photo}
+
+A photo from a phone holds more than one sees: the place where it was taken, the time, the phone and numbers that belong to that one photo. Before a photo is encrypted, this page takes that off by default, in every way that a file goes, also inside a folder or a zip. It cuts out only those parts of the file, so the picture itself, which way is up and its colours stay exactly as they were. One line beside the file says what came off, and "Send it as it is" sends the original instead.
+
+It works for JPEG, also with the extra pictures that a phone puts in one file, for PNG and for WebP. HEIC photos and movies can hold a place too: for now the page only says so, and sends them as they are. Documents such as PDF or Word files can hold the names of their authors, and are not cleaned.
+
 ## The server
 
 *As storyboards: [The envelope and the fragment](/storyboards/the-envelope/) and [What can go wrong](/storyboards/what-can-go-wrong/).*
