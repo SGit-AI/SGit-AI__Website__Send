@@ -51,6 +51,7 @@ export async function cleanPhotos(items, signal) {
         if (!data.WHOLE.includes(kind)) { item.uncleaned = kind; continue }          // TIFF, GIF, RAW and movies go as they are, and the line says so
         const r = await data.strip(item.file)
         if (r.unchanged) { item.uncleaned = 'odd'; continue }
+        if (r.notes?.length) item.preview = true          // a HEIC whose small preview stays: the line counts them (round 86)
         if (r.removed?.length) { item.file = new File([r.blob], item.file.name, { type: item.file.type, lastModified: item.file.lastModified }); item.photo = r.found }
     }
 }

@@ -370,10 +370,10 @@ describe('HEIC: the place comes off in place, at the same length, and anything o
             const after = new Uint8Array(await r.blob.arrayBuffer()), k = await heifCheck(name, after)
             assert.ok(k.opens && k.samePictures, `${name}: pillow-heif opens it, every picture the same`); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside, k.pictureBytes], [{ gps: 0, make: null, time: null }, false, [], []], name)
             assert.ok(k.exifItems.every(x => x === 0), `${name}: every Exif item has no tags`); assert.equal(after.length, before.length - (c.cut ?? 0), `${name}: the same length`)
-            if (c.want === 'same') { assert.deepEqual([r.removed, Buffer.compare(Buffer.from(after), Buffer.from(before))], [[], 0], name); continue }
+            if (c.want === 'same') { assert.deepEqual([r.removed, Buffer.compare(Buffer.from(after), Buffer.from(before)), r.notes.length > 0], [[], 0, !!c.preview], name); continue }
             assert.doesNotMatch(Buffer.from(after).toString('latin1'), /MadeUpPhone|MU Phone|Madeupton/, `${name}: not one word of the made-up data is left anywhere in the file`)
             if (c.zeroed) assert.ok(r.removed.includes('what no item points to'), name)
-            assert.ok(r.found.includes('place') || c.zeroed, name); assert.deepEqual(r.notes, c.preview ? ['A small preview stays in it. It can show the picture before it was cropped.'] : [], name)
+            assert.ok(r.found.includes('place') || c.zeroed || c.nothing, name); assert.deepEqual(r.notes, c.preview ? ['A small preview stays in it. It can show the picture before it was cropped.'] : [], name)
             const again = await heic(new Blob([after])); assert.deepEqual([again.unchanged, again.removed], [undefined, []], `${name}: cleaning again changes nothing`)
         }
     })
@@ -469,6 +469,17 @@ describe('HEIC on the pages: Send, a zip, the photo tool and "Save it without th
         assert.match(await o.page.innerText('#photo-said p'), /^This photo says where it was taken\./)
         const [s] = await Promise.all([o.page.waitForEvent('download', { timeout: WAIT }), o.page.click('#save-without')]), got = await readFile(await s.path()); assert.equal(s.suggestedFilename(), 'IMG_0001.HEIC')
         const k = await heifCheck('heic-simple.heic', got); assert.ok(k.opens && k.samePictures); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside], [{ gps: 0, make: null, time: null }, false, []]); assert.deepEqual(o.faults, []); await o.context.close()
+    })
+    test('the small preview is said whenever it stays (round 86): with nothing else to take off, with nothing that says anything, and in a zip, counted', async () => {
+        const v = await visitor(), { page } = v, PREVIEW = 'A small preview stays in it. It can show the picture before it was cropped.'
+        for (const name of ['heic-thumb-only.heic', 'heic-thumb-plain-exif.heic']) {
+            await choose(page, { name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file(name) }); await page.waitForFunction(() => /small preview stays/.test(document.querySelector('#photo-data')?.textContent ?? ''), null, { timeout: WAIT })
+            assert.equal(await page.innerText('#photo-data'), PREVIEW, name); assert.equal(await page.locator('#photo-data summary').count(), 0, `${name}: nothing to choose, only the sentence`)
+        }
+        await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-thumb.heic') }, { name: 'IMG_0002.HEIC', mimeType: 'image/heic', buffer: await file('heic-thumb-only.heic') }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])
+        await page.waitForFunction(() => /small preview stays/.test(document.querySelector('#photo-data')?.textContent ?? ''), null, { timeout: WAIT })
+        assert.match(await page.innerText('#photo-data'), /^Place, time and phone removed from one photo in it\. To send a photo as it is, choose it alone\.\s+A small preview stays in 2 photos in it\. It can show the picture before it was cropped\.$/)
+        assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('a zip of several files: the HEIC in it is cleaned too, and the line counts it', async () => {
         const v = await visitor(), { page } = v; await choose(page, [{ name: 'IMG_0001.HEIC', mimeType: 'image/heic', buffer: await file('heic-simple.heic') }, { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up notes') }])

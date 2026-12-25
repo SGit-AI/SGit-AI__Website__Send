@@ -50,6 +50,8 @@ async function photoData(file, items, use) {
         const done = items.filter(i => i.photo?.length), raw = items.filter(i => i.uncleaned)
         const what = and([...new Set(done.flatMap(i => i.photo))].map(f => SAY[f]))
         if (done.length) line.append(h('p', {}, `${upper(what)} removed from ${done.length === 1 ? 'one photo' : `${done.length.toLocaleString('en-GB')} photos`} in it. To send a photo as it is, choose it alone.`))
+        const small = items.filter(i => i.preview).length          // a HEIC with a small preview that stays (security round 86)
+        if (small) line.append(h('p', {}, `A small preview stays in ${small === 1 ? 'one photo' : `${small.toLocaleString('en-GB')} photos`} in it. It can show the picture before it was cropped.`))
         if (raw.length) line.append(h('p', {}, `${raw.length === 1 ? 'One file' : `${raw.length.toLocaleString('en-GB')} files`} in it can hold the place where they were taken, and we could not take it off: ${raw.slice(0, 3).map(i => i.path).join(', ')}${raw.length > 3 ? ' and more' : ''}. They go as they are.`))
         if (line.childNodes.length) row.after(line); return gone
     }
@@ -59,10 +61,11 @@ async function photoData(file, items, use) {
     if (!data.WHOLE.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
     if (r.unchanged) { if (kind !== 'heic') return say(ODD); line.append(h('p', {}, KIND_AS_IT_IS)); return say(r.say) }          // HEIC: the line of before, and why
-    if (!r.removed.length) return gone
+    const notes = () => { for (const t of r.notes ?? []) line.append(h('p', {}, t)); if (line.childNodes.length) row.after(line); return gone }          // the small preview of a HEIC, said also when nothing else is (round 86)
+    if (!r.removed.length) return notes()
     let clean = r.removed.length ? new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }) : file
     if (clean !== file && kind !== 'heic') { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }          // most browsers cannot draw HEIC: photo-heic.mjs proves its result by reading it again
-    if (!r.found.length) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
+    if (!r.found.length) { use(clean); return notes() }          // nothing that says where, when or who: no line, no question
     const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
     const box = document.querySelector('#file'), kept = box?.dataset.kept === String(file.size); delete box?.dataset.kept          // from the photo tool, with what the person kept or wrote (#451): said once, on the box, because a browser may make a new File of it
     let asIs = kept, renamed = false

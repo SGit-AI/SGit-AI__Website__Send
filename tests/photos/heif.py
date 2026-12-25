@@ -159,6 +159,9 @@ def make(out):
     put('heic-depth.heic', build(base_items() + [{'id': 6, 'type': 'hvc1', 'data': alpha['alpha']['data'], 'props': depth_props}], [('auxl', 6, [1])] + REFS, 1), 'clean')
     thumb_item = {'id': 7, 'type': 'hvc1', 'data': thumb['data'], 'props': thumb['props']}
     put('heic-thumb.heic', build(base_items() + [thumb_item], [('thmb', 7, [1])] + REFS, 1), 'clean', preview=True)
+    plain_exif = Image.Exif(); plain_exif[0x0112] = 1; plain_exif = struct.pack('>I', 6) + plain_exif.tobytes()          # only which way is up: says nothing
+    put('heic-thumb-only.heic', build([base_items()[0], thumb_item], [('thmb', 7, [1])], 1), 'same', preview=True)
+    put('heic-thumb-plain-exif.heic', build([base_items()[0], {'id': 2, 'type': 'Exif', 'data': plain_exif}, thumb_item], [('thmb', 7, [1]), ('cdsc', 2, [1])], 1), 'clean', preview=True, nothing=True)
     put('heic-thumb-exif.heic', build(base_items() + [thumb_item, {'id': 8, 'type': 'Exif', 'data': exif_bytes('MadeUpPhone', 'MU Phone 15')}], [('thmb', 7, [1]), ('cdsc', 8, [7])] + REFS, 1), 'clean', preview=True)
     # an auxiliary picture whose XMP holds only names of a made-up technical namespace (the keep-list is given by the test), and its own Exif
     AUX = b'<?xpacket begin="\xef\xbb\xbf" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:mua="http://ns.example.invalid/made-up-aux/1.0/" mua:Version="1.0"><mua:Headroom>2.5</mua:Headroom></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
