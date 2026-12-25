@@ -21,17 +21,18 @@
     function giveBack() {
         var t = token; token = null
         if (!t) return Promise.resolve(true)
-        return fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(function (r) { return r.ok }, function () { return false })
+        return fetch('https://oauth2.googleapis.com/revoke', { method: 'POST', credentials: 'omit', keepalive: true, body: new URLSearchParams({ token: t }) }).then(function (r) { return r.ok }, function () { return false })
     }
     var end = 'nobody'                                        // what the page says when nobody waits here
-    if (wide) { end = 'wide'; giveBack().then(function (ok) { if (!ok) end = 'kept'; if (n === undefined || n > 5) say(end) }) }      // the page of Send that asked is told too, without the token
+    var given = Promise.resolve(true)                         // the window closes only after Google answered, or closing would cut the request off
+    if (wide) { end = 'wide'; given = giveBack().then(function (ok) { if (!ok) end = 'kept'; if (n === undefined || n > 5) say(end); return ok }) }      // the page of Send that asked is told too, without the token
     if (!/^[0-9a-f]{32}$/.test(state)) { giveBack(); return say(end) }
     say('handing')
     var answer = { from: 'google', state: state, token: token, expires: h.get('expires_in'), scope: h.get('scope'), error: h.get('error') }
     h = null
     var channel = new BroadcastChannel('send.sgit.ai.google.' + state), n = 0
     var again = setInterval(give, 500)                        // a phone can put the other page to sleep, so ask more than once
-    channel.onmessage = function (e) { if (e.data && e.data.from === 'send' && e.data.state === state) { stop('done'); window.close() } }
+    channel.onmessage = function (e) { if (e.data && e.data.from === 'send' && e.data.state === state) { stop('done'); given.then(function (ok) { if (ok) window.close(); else say('kept') }) } }
     give()
     function give() { if (n === 6) say(end); if (++n > 60) return stop(end); channel.postMessage(answer) }
     function stop(k) { clearInterval(again); channel.close(); answer = null; if (k !== 'done') giveBack(); token = null; say(k) }

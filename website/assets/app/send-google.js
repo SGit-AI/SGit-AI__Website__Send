@@ -44,8 +44,9 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     async function other() {
         const was = google.whoAmI().catch(() => ({}))          // not waited for here: Safari blocks a window that does not open straight from the press
         try { await signIn(true) } catch { return as.querySelector('summary').focus() }
-        const before = (await was).email, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
-        if (now) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now. The sign-in of the other account ends by itself within the hour.`, 'ok')
+        const { email: before, end } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
+        const ended = before && now && now !== before && await end()          // not for the same account: at Google that would end the new sign-in too
+        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now. The sign-in of the other account ${ended ? 'has ended' : 'ends by itself within the hour'}.`, 'ok')
     }
     async function leave() {
         const ended = await google.signOut()
