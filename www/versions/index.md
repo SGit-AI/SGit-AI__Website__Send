@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.55 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.56** | 2026-12-25 | feature | **The tools hand on what they made.** On "Make a password" and "Make a passphrase" one press shows the live picture with what was just made in it, encrypted in the browser and opened by six words, to copy, drag or save. "Make a key pair" takes the key to Keys with one press, as its encrypted backup, and Keys asks for the words once. "Read a key" takes the key to Send, with its owner chosen. Both go as the note of the tab, never in an address, and the pages of the tools still reach no server (issue 415). |
 | **v0.1.55** | 2026-12-25 | fix | **the list of what exists says what is there today.** The page "Reality, what exists" said that the counting of visits was only planned, and it is there since v0.1.34. It also did not know files inside pictures, previews, signatures and swapping keys. 30 rows are new or put right, and a check stops a version with a new feature that has no row there (issue 291). |
 | **v0.1.54** | 2026-12-25 | fix | **Inside another app: the address to copy by hand, and a way on for a large file.** Where an app's browser has no clipboard, "Copy the address" now shows the address, selected, to copy by hand, and says "Copied" only after a copy that worked (issue 440). A file over 20 MB inside another app now says beside it how to reach your own Google Drive: open Send in your browser and choose the file again there, when the file is under 100 MB. The help page tells the three limits apart: a picture 20 MB, our server 4 MB, your own Google Drive 100 MB (441). The security page has files inside pictures, swapping keys, the visit count, and what another app can see (291). |
 | **v0.1.53** | 2026-12-25 | feature | **Send says so when it runs inside another app, and helps there.** Some apps, LinkedIn for one, open a link in a small browser of their own. There a picture may not be saved and nothing says so, Google refuses its sign-in, and a key stays in that app. Send now says it in one line at the top, shows a saved picture again so that you can hold a finger on it, and does not offer Google there (issue 430). A file in a picture comes with a message to send along (280). When the key that signs for a contact is gone, the page says so and offers to swap again (410). |

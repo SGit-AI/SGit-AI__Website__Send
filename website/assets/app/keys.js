@@ -6,7 +6,7 @@ import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
 import { quietLine, shelf } from './badge-shelf.js'
 import { thisDevice } from './device.js'
-import { leaveNote } from '../secret/pass-on.mjs'
+import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
 const ring = new send.Keyring()
@@ -18,7 +18,7 @@ render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
 const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = shelf($('#badge-shelf'), $('#badge-part'))
-myKey({ send, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
+myKey({ send, given: takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 
 thisDevice({ send, ring, box: $('#this-device') })
 

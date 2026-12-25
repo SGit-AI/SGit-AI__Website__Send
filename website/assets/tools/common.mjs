@@ -34,3 +34,15 @@ export function stepper(input, changed) {
     input.addEventListener('change', () => { const n = Math.round(input.valueAsNumber); if (Number.isNaN(n)) input.value = now; else if (n !== now || String(n) !== input.value) set(n) })
     return () => now
 }
+
+/** "As a picture" (#415): the press loads hand-on.mjs, which shows the live picture with what was made. made(): what is made now.
+ *  Gives changed(), to call after each new result, and clear(), for when the page is left. */
+export function asPicture(button, place, made, name) {
+    let part = null
+    button.addEventListener('click', async () => {
+        button.disabled = true
+        try { part ??= (await import('./hand-on.mjs')).asPicture(place, { name }); part.set(made()); button.hidden = true; place.querySelector('#tool-card-says')?.focus?.() }
+        catch { button.disabled = false; place.textContent = 'The picture could not be made in this browser. Copy the text instead.' }
+    })
+    return { changed: () => part?.set(made()), clear: () => part?.clear() }
+}

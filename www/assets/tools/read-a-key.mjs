@@ -97,3 +97,9 @@ $('empty').addEventListener('click', () => { clear(); field(boxes[0]).focus() })
 leaving(clear, clear)
 clear()
 getSoon()
+/** "Encrypt something for it" (#415): the public key of the first box goes on to /send/, with its owner chosen (hand-on.mjs). Never a private one: on-send is shown only for a public key. */
+$('to-send').addEventListener('click', async () => {
+    const a = boxes[0].key; if (!a?.fits || a.half) return
+    $('to-send').disabled = true
+    try { await (await import('./hand-on.mjs')).toSend(a.der) } catch { $('to-send').disabled = false; $('says-send').textContent = 'This key could not be taken there. Copy it, and paste it on Send.' }
+})

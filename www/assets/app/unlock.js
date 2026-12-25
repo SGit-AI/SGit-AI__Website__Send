@@ -91,18 +91,18 @@ async function withKey({ send, box, sealed, noun, open, to }) {
 }
 
 /** Brings a key back from its backup, and keeps it in this browser. wanted: the one key that would help here, or nothing. */
-export function restoreForm({ send, box, wanted = null, done }) {
+export function restoreForm({ send, box, wanted = null, done, given = null }) {          // given: a backup that came from /tools/key-pair/ with the page (pass-on.mjs), so no file is asked for
     const file = h('input', { id: 'backup-file', type: 'file', accept: '.txt,text/plain' })
     const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
     const out = says('backup-says'), button = h('button', { class: 'btn secondary', type: 'submit' }, 'Bring my key back')
     async function submit(event) {
         event.preventDefault()
         if (button.disabled) return
-        if (!file.files.length) return tell(out, 'Choose the backup file first.', 'error')
+        if (!given && !file.files.length) return tell(out, 'Choose the backup file first.', 'error')
         if (!phrase.value.trim()) return tell(out, 'Type the words that you wrote down when you made the backup.', 'error')
         button.disabled = true; tell(out, 'Opening the backup')
         try {
-            const sealed = file.files[0].size < 100000 ? send.link.findSecret(await file.files[0].text()) : null
+            const sealed = given ?? (file.files[0].size < 100000 ? send.link.findSecret(await file.files[0].text()) : null)
             if (!sealed) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
             const back = await send.keys.restoreKey(sealed, { passphrase: phrase.value })
             if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }
@@ -116,7 +116,7 @@ export function restoreForm({ send, box, wanted = null, done }) {
         } finally { button.disabled = false }
     }
     box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
-        h('label', { for: 'backup-file' }, 'The backup file of your key'), file,
+        ...given ? [] : [h('label', { for: 'backup-file' }, 'The backup file of your key'), file],
         h('label', { for: 'backup-phrase' }, 'The words that open it'), phrase, out,
         h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'Nothing is uploaded.'))))
 }

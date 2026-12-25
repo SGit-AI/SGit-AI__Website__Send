@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.56",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The tools hand on what they made",
+      "notes": "On \"Make a password\" and \"Make a passphrase\" one press shows the live picture with what was just made in it, encrypted in the browser and opened by six words, to copy, drag or save. \"Make a key pair\" takes the key to Keys with one press, as its encrypted backup, and Keys asks for the words once. \"Read a key\" takes the key to Send, with its owner chosen. Both go as the note of the tab, never in an address, and the pages of the tools still reach no server (issue 415)."
+    },
+    {
       "version": "v0.1.55",
       "date": "2026-12-25",
       "kind": "fix",

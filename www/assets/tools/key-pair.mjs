@@ -21,6 +21,7 @@ function clear() {
     round++; made = null; unsaved(false)
     for (const id of ['public', 'private', 'words', 'short', 'long', 'making']) $(id).textContent = ''
     for (const id of ['says-public', 'says-private', 'says-backup']) say($(id), '')
+    $('keep-on-send').disabled = true; $('says-keep').textContent = 'Save the backup first.'
     for (const id of ['result', 'backup', 'open-key']) show($(id), false)
     show($('choose'), true); $('make').disabled = false; $('show').textContent = 'Show the private key'; $('show').setAttribute('aria-expanded', 'false')
 }
@@ -62,7 +63,7 @@ async function backup() {
         if (mine !== round) return
         save(['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${short}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
             'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n'), `send-key-backup-${short.slice(7)}.txt`)
-        kept(); $('says-backup').textContent = 'Saved. Look that the file is there, and that you have the words.'
+        kept(); made.sealed = sealed; $('keep-on-send').disabled = false; $('says-keep').textContent = ''; $('says-backup').textContent = 'Saved. Look that the file is there, and that you have the words.'
     } catch { if (mine === round) $('says-backup').textContent = 'The backup could not be made. Show the private key, and save it as a file.' }
     finally { $('save-backup').disabled = false }
 }
@@ -81,5 +82,11 @@ $('copy-private').addEventListener('click', () => copy($('private').textContent,
 $('save-private').addEventListener('click', () => { save($('private').textContent, nameOf('private')); kept(); say($('says-private'), 'Saved. The file is not encrypted. Look that it is there, and keep it in a safe place.') })
 $('to-backup').addEventListener('click', () => { const on = $('backup').hidden; show($('backup'), on); $('to-backup').setAttribute('aria-expanded', String(on)) })
 $('save-backup').addEventListener('click', backup)
+/** "Keep it on Send" (#415): the backup that was saved goes on to /keys/, encrypted, as the note of this tab (hand-on.mjs). Keys asks for the words. */
+$('keep-on-send').addEventListener('click', async () => {
+    if (!made?.sealed) return
+    $('keep-on-send').disabled = true
+    try { if (!(await import('./hand-on.mjs')).toKeys(made.sealed)) throw new Error('no note') } catch { $('keep-on-send').disabled = false; $('says-keep').textContent = 'This browser keeps no note for the next page. On Keys choose "I have a backup of my key", and give it the file.' }
+})
 leaving(clear, clear)
 clear()

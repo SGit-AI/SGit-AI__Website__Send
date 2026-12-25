@@ -18,7 +18,7 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 /** saved: called when a key is in this browser and its backup was saved, or was used to bring it back.
  *  job: for a page about one job (issue 303), { page, message }: the page where the other person gives the picture, and the words that go with it.
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
-export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {} }) {
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null }) {          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -30,7 +30,15 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         return h('details', { class: 'under' }, h('summary', {}, title), place)
     }
 
+    /** The key from /tools/key-pair/: its backup came with the page, encrypted, and the words that the person saved with it bring it into this browser. */
+    function fromTool() {
+        const place = h('div')
+        restoreForm({ send, box: place, given, done: async () => { given = null; await draw(); saved() } })
+        return h('div', { class: 'card my-key', id: 'from-tool' }, h('h3', {}, 'Your key from Make a key pair'), h('p', {}, 'Its backup came with you, encrypted. Type the words that you saved with it, and this browser keeps the key.'), place)
+    }
+
     async function draw() {
+        if (given) return box.replaceChildren(fromTool())
         let mine
         try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
         status(progress, ''); counted(mine.length)

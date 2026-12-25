@@ -543,6 +543,13 @@
           "evidence": "`/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-hand-on",
+          "feature": "What a tool made goes on with one press (Issues__Send #415): a password or a passphrase as the live picture, opened by six words; a key pair to `/keys/`, as its encrypted backup, and a key that was read to `/send/` with its owner chosen, both as the note of the tab and never in an address",
+          "status": "trial",
+          "since": "v0.1.56",
+          "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
+        },
+        {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
           "status": "shipped",
           "since": "v0.1.21",
