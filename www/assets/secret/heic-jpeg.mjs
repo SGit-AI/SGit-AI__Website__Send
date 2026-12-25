@@ -13,7 +13,8 @@
  *   - whether Safari decodes a HEIC in an <img> in every case that a phone writes (grid of tiles, HDR gain map, depth, 10 bits)
  *   - the canvas limit: a photo of 48 megapixels (8064 x 6048) is above the area that Safari on iOS has allowed a canvas (about 16.7 million pixels);
  *     when the canvas is too large, it may draw nothing, so the drawing is checked (its size, and that it is not empty) and else { why }
- *   - which way is up: HEIC turns its picture by irot and imir, not by Exif; that the <img> applies them, and that naturalWidth is after turning
+ *   - which way is up: HEIC turns its picture by irot and imir, not by Exif; that the decoder applies them, and that its width is after turning. A quarter turn
+ *     shows in the width and height and is checked; a half turn (irot 2) or a mirror (imir) cannot be checked here, so such a photo is cleaned in place
  *   - the colours: iPhone photos are Display P3; whether a canvas with colorSpace 'display-p3' writes a JPEG that keeps them, or turns them to sRGB
  *   - the size of the JPEG at quality 0.92 against the HEIC (it must stay under what fits into a picture), and memory on an older phone
  */
@@ -59,7 +60,7 @@ export async function shownSize(blob) {
         const mine = of.get(primary) ?? [], ispe = mine.find(p => p.type === 'ispe'); if (!ispe) return null
         let width = u32(m, ispe.start + 4), height = u32(m, ispe.start + 8)
         const clap = mine.find(p => p.type === 'clap'); if (clap) { const r = k => u32(m, clap.start + k * 4) / (u32(m, clap.start + k * 4 + 4) || 1); width = Math.round(r(0)); height = Math.round(r(2)) }
-        const irot = mine.find(p => p.type === 'irot'); if (irot && m[irot.start] & 1) [width, height] = [height, width]
+        const irot = mine.find(p => p.type === 'irot'), turn = irot ? m[irot.start] & 3 : 0, mirror = mine.some(p => p.type === 'imir'); if (turn & 1) [width, height] = [height, width]
         const aux = [], iref = one('iref')
         if (iref) {
             const w = m[iref.start] === 0 ? 2 : 4, id = p => w === 2 ? m[p] << 8 | m[p + 1] : u32(m, p)
@@ -70,16 +71,24 @@ export async function shownSize(blob) {
                 aux.push(/hdrgainmap|gainmap/i.test(urn) ? 'hdr' : /depth|disparity|auxid:2$/i.test(urn) ? 'depth' : /alpha|auxid:1$/i.test(urn) ? 'alpha' : 'other')
             }
         }
-        return width > 0 && height > 0 ? { width, height, aux } : null
+        return width > 0 && height > 0 ? { width, height, aux, turn, mirror } : null
     } catch { return null }
 }
 
-/** The browser's own decoder: an <img>, which turns the picture by irot and imir as a browser that can show a HEIC does. */
+/** The browser's own decoder, found by trying, never by the name of the browser: createImageBitmap first, then an <img>. Both turn the picture by irot. */
 export async function browserDecode(blob) {
+    try { const b = await createImageBitmap(blob, { imageOrientation: 'from-image' }); return { width: b.width, height: b.height, source: b, done: () => b.close() } } catch { /* then an <img> */ }
     if (typeof Image === 'undefined') return null
     const u = URL.createObjectURL(blob), i = new Image(); i.src = u
     try { await i.decode(); return { width: i.naturalWidth, height: i.naturalHeight, source: i, done: () => URL.revokeObjectURL(u) } } catch { URL.revokeObjectURL(u); return null }
 }
+/** The width and height that a JPEG says in its frame header (SOFn), read from its first 64 KB: the JPEG is not drawn a second time. */
+async function jpegSize(blob) {
+    const d = new Uint8Array(await blob.slice(0, 65536).arrayBuffer())
+    for (let at = 2; at + 9 < d.length;) { if (d[at] !== 0xff) return null; const m = d[at + 1], len = d[at + 2] << 8 | d[at + 3]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { width: d[at + 7] << 8 | d[at + 8], height: d[at + 5] << 8 | d[at + 6] }; at += 2 + len }
+    return null
+}
+const CANVAS = 16777216          // the area that Safari on iOS has been written about as allowing a canvas: a photo above it is cleaned in place (a 48 MP photo is)
 
 /** The decoder that toJpeg uses when it is given none: a test without Safari puts its own here. on: OFF until it is tried on a real iPhone or iPad (#461,
  * "to be measured before it is switched on"); until then every HEIC is cleaned in place, as in v0.1.69. */
@@ -91,7 +100,9 @@ const written = (c, quality) => c.convertToBlob ? c.convertToBlob({ type: 'image
 export async function toJpeg(blob, { decode = use.decode, quality = 0.92 } = {}) {
     if (!use.on) return { why: 'not switched on yet' }
     const size = await shownSize(blob); if (!size) return { why: 'its size could not be read' }
-    if (size.aux.includes('alpha')) return { why: 'it has see-through parts, which a JPEG cannot hold' }
+    if (size.aux.includes('alpha')) return { why: 'it has see-through parts, which a JPEG cannot hold' }          // a HEIC with alpha stays a HEIC
+    if (size.width * size.height > CANVAS) return { why: 'too large for a canvas on some phones' }
+    if (size.turn === 2 || size.mirror) return { why: 'which way is up cannot be checked here for a half turn or a mirror' }          // a quarter turn shows in the width and height; these do not
     let pic = null
     try {
         pic = await decode(blob); if (!pic) return { why: 'this browser cannot show a HEIC' }
@@ -102,8 +113,8 @@ export async function toJpeg(blob, { decode = use.decode, quality = 0.92 } = {})
         if (![[0, 0], [size.width / 2, size.height / 2], [size.width - 1, size.height - 1]].every(([x, y]) => dot(x, y) === 255)) return { why: 'the canvas stayed empty' }          // too large a canvas draws nothing on some phones
         const out = await written(c, quality); if (!out) return { why: 'no JPEG was written' }
         const head = new Uint8Array(await out.slice(0, 16).arrayBuffer()); if (kindOf(head) !== 'jpeg') return { why: 'what was written is not a JPEG' }
-        const again = await decode(out); if (!again) return { why: 'the JPEG does not open' }
-        const same = again.width === size.width && again.height === size.height; again.done?.(); if (!same) return { why: 'the JPEG is not the size of the photo' }
+        pic.done?.(); pic = null          // drawn once; the bitmap is let go before anything else
+        const j = await jpegSize(out); if (!j || j.width !== size.width || j.height !== size.height) return { why: 'the JPEG is not the size of the photo' }
         const r = await strip(out); if (r.unchanged) return { why: 'the JPEG does not read as it should' }          // a canvas writes no Exif; if a browser ever does, it comes off here
         return { blob: r.blob, width: size.width, height: size.height, lost: ['quality', ...new Set(size.aux.filter(a => a === 'hdr' || a === 'depth'))] }
     } catch { return { why: 'this browser could not draw it' } }

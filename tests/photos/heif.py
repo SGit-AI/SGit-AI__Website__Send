@@ -81,7 +81,7 @@ def coded(im):
 # ---------------------------------------------------------------------------------------------------- laying out a HEIF
 
 def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=False, largesize=False, size0=False, trailer=b'', ftyp=b'heic\0\0\0\0mif1heic',
-          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None, mdat_extra=b'', hdlr_name=b'', iloc_tail=b''):
+          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None, mdat_extra=b'', hdlr_name=b'', iloc_tail=b'', iref_tail=b'', ipma_tail=b''):
     """items: [{id, type, data, props, mime, method (0 mdat, 1 idat), split, ref, protection}]. patch(item, extents) can change the extents for hostile files."""
     props = []
     for it in items:
@@ -104,9 +104,9 @@ def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=Fal
             else: at_m += len(d)
             body += n(it['id'], w) + (n(method, 2) if iloc else b'') + n(it.get('ref', 0), 2) + n(b0, base) + n(len(ext), 2) + b''.join(n(0, idx if iloc else 0) + n(o, off) + n(l, ln) for o, l in ext)
         il = full(b'iloc', iloc, body + iloc_tail)
-        iref = full(b'iref', 0, b''.join(box(t.encode(), n(fr, 2) + n(len(to), 2) + b''.join(n(x, 2) for x in to)) for t, fr, to in refs)) if refs else b''
+        iref = full(b'iref', 0, b''.join(box(t.encode(), n(fr, 2) + n(len(to), 2) + b''.join(n(x, 2) for x in to) + (iref_tail if t == 'cdsc' else b'')) for t, fr, to in refs)) if refs else b''
         ipco = box(b'ipco', b''.join(props))
-        ipma = full(b'ipma', 0, n(len(items), 4) + b''.join(n(it['id'], 2) + bytes([len(it.get('props', []))]) + bytes(0x80 | (props.index(p) + 1) for p in it.get('props', [])) for it in items))
+        ipma = full(b'ipma', 0, n(len(items), 4) + b''.join(n(it['id'], 2) + bytes([len(it.get('props', []))]) + bytes(0x80 | (props.index(p) + 1) for p in it.get('props', [])) for it in items) + ipma_tail)
         idat = box(b'idat', idat_data) if idat_data else b''
         return full(b'meta', 0, hd + pitm + iinf + il + iref + box(b'iprp', ipco + ipma) + idat + meta_extra)
     ft = box(b'ftyp', ftyp); m0 = meta(0, 0); head = 16 if largesize else 8
@@ -174,6 +174,9 @@ def make(out):
     put('heic-hdlr-name.heic', build(base_items(), REFS, 1, hdlr_name=b'Picture handler'), 'clean')
     put('heic-mime-coding.heic', build(base_items()[:2] + [{**base_items()[2], 'tail': b'\0'}], REFS, 1), 'clean')
     put('heic-turned.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([1]))]}] + base_items()[1:], REFS, 1), 'clean', shown=[48, 64])          # a quarter turn: shown 48 wide, 64 high
+    put('heic-mirror.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'imir', bytes([0]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')          # for #461: kept out of the cases above
+    put('heic-half.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([2]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')
+    put('heic-huge.heic', build([{**base_items()[0], 'props': [p if p[4:8] != b'ispe' else ispe(8064, 6048) for p in main['props'] if p[4:8] != b'clap']}] + base_items()[1:], REFS, 1), 'jpeg-test')          # says 48 MP
     put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
@@ -214,6 +217,8 @@ def make(out):
     hostile('heic-bad-infe-slack.heic', 'bytes after the fields of the item Exif', say='cannot', items=[base_items()[0], {**base_items()[1], 'tail': b'Madeupton'}, base_items()[2]])
     hostile('heic-bad-mime-slack.heic', 'a content encoding on the item mime', say='cannot', items=base_items()[:2] + [{**base_items()[2], 'tail': b'At Madeupton\0'}])
     hostile('heic-bad-iloc-slack.heic', 'bytes after the entries of iloc', say='cannot', iloc_tail=b'Madeupton')
+    hostile('heic-bad-iref-slack.heic', 'bytes after the entries of a reference cdsc', say='cannot', iref_tail=b'Madeupton')
+    hostile('heic-bad-ipma-slack.heic', 'bytes after the entries of ipma', say='cannot', ipma_tail=b'Madeupton')
     (out / 'heic-cases.json').write_text(json.dumps(cases, indent=1))
     return cases
 

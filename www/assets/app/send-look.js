@@ -77,7 +77,7 @@ async function photoData(file, items, use) {
     if (!kind) return /^image\/(?!svg)/.test(file.type) ? say(KIND_AS_IT_IS) : gone          // JPEG XL, and what else a browser calls an image
     if (kind === 'zip' && !/\.zip$/i.test(file.name)) return gone          // a document that is a zip inside
     if (!data.WHOLE.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
-    if (kind === 'heic') { const j = await import('../secret/heic-jpeg.mjs').then(m => m.toJpeg(file)).catch(() => ({})); if (j.blob) return asJpeg(file, j, line, row, use, gone) }          // where this browser can show a HEIC, it goes as a JPEG (#461); else it is cleaned in place
+    if (kind === 'heic') { const j = await import('../secret/heic-jpeg.mjs').then(m => m.toJpeg(file)).catch(() => ({})); if (j.blob && await drawn(j.blob) === `${j.width}x${j.height}`) return asJpeg(file, j, line, row, use, gone) }          // the JPEG goes through the check that draws it, as every cleaned photo does          // where this browser can show a HEIC, it goes as a JPEG (#461); else it is cleaned in place
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
     if (r.unchanged) { if (kind !== 'heic') return say(ODD); line.append(h('p', {}, KIND_AS_IT_IS)); return say(r.say) }          // HEIC: the line of before, and why
     const notes = () => { for (const t of r.notes ?? []) line.append(h('p', {}, t)); if (line.childNodes.length) row.after(line); return gone }          // the small preview of a HEIC, said also when nothing else is (round 86)
