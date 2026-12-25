@@ -1,8 +1,10 @@
 /* a file that is open in the box of the home page (issue 465): one title, the file large, and its name beside what one can do with it, as on /open/ */
 html:has(#open-file > *) .h-hero__w > :is(h1, .h-lead), #send-form:has(#open-file > *) .stage-title, #open-says.ok { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }
 html:has(#open-file > *) .h-hero__w { justify-items: center; }
-html:has(#open-file > *) .h-hero__w > .h-box { box-sizing: border-box; margin-inline: auto; max-width: 56rem; padding: clamp(18px, 3vw, 32px); width: 100%; }
+html:has(#open-file > *) .h-hero__w > .h-box { box-sizing: border-box; min-width: 0; margin-inline: auto; max-width: 56rem; padding: clamp(18px, 3vw, 32px); width: 100%; }
 #send-form:has(#open-file > *) { position: relative; }
+#send-form:has(#open-file > *) :is(#a-file, #open-card, #open-file) { min-width: 0; }
+html:has(#open-file > *) .h-hero__w { grid-template-columns: minmax(0, 1fr); }
 #send-form:has(#open-file > *) .stage-bar { margin: 0; position: absolute; right: 0; top: 4px; z-index: 1; }
 #send-form:has(#open-file > *) :is(#a-file, #open-card) { margin-top: 0; padding-top: 0; }
 #open-card:has(#open-file > *) #open-title { font-size: clamp(1.35rem, 2.4vw, 1.75rem); margin: 0 7rem 18px 0; }

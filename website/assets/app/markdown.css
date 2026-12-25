@@ -34,3 +34,9 @@
 #file-markdown li > :is(ul, ol) { margin: .25em 0; }
 #file-markdown li:has(> .md-task) > :is(ul, ol) { margin-left: 1.4em; }
 #file-markdown .md-picture { border-radius: 10px; display: block; height: auto; max-height: 70svh; max-width: 100%; width: auto; }
+#file-table-frame { margin: 0 0 14px; min-width: 0; }
+#file-table-frame > p { margin: 0 0 12px; }
+#file-table-frame .md-table-wrap { margin: 0; max-width: 100%; }
+@media (min-width: 600px) { #file-table-frame { column-gap: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; } #file-table-frame > * { grid-column: 1 / -1; } #file-table-frame > .md-from { grid-column: 1; } #file-table-frame > .row-actions { grid-column: 2; grid-row: 1; } }
+#file-table :is(th, td) { max-width: 24rem; min-width: 3.5rem; overflow-wrap: break-word; word-break: normal; }
+#file-table .csv-table { table-layout: auto; width: max-content; max-width: none; }

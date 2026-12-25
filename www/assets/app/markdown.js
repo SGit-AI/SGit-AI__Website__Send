@@ -154,6 +154,6 @@ export async function page(text, { path: name = '', picture = null, open = null 
     await Promise.all(waits)
     if (!document.getElementById('markdown-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('markdown.css', import.meta.url).href, id: 'markdown-css' }))
     const frame = h('div', { class: 'md-frame' }, from, root); frame.id = 'file-markdown-frame'
-    frame.close = () => { for (const u of urls) URL.revokeObjectURL(u) }
+    frame.close = () => { for (const u of urls) URL.revokeObjectURL(u) }; frame.kind = 'Markdown page'; frame.type = 'text/markdown'
     return frame          // a frame, and a line: the sender wrote this, not Send
 }
