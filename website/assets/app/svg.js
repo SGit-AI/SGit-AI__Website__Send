@@ -15,7 +15,8 @@
  *      whose selectors are only names, classes, ids, * and the combinators). What is not on it is left out when the tree is written, and does not
  *      refuse the file: so a dash pattern or a pathLength is simply not drawn. Then exactly the checked tree is drawn, written out again, with the size
  *      set here
- *   3  the size: width, height and viewBox are read; nonsense is refused; at most 4096 on the longer side, and at most 1:50
+ *   3  the size: width, height and viewBox are read; nonsense is refused; at most 2048 on the longer side, and at most 1:50. Every shape
+ *      may cover the whole canvas, so the more shapes, the smaller the canvas: shapes times dots has a limit (round 114)
  *   5  it says what it is: a drawing that the sender made; links in it do not work here
  * (rule 4, in the gallery only on a press, holds in gallery.js: an SVG card keeps its sign.)
  *
@@ -23,7 +24,7 @@
 import { h } from './ui.js'
 
 export const MOST = 1024 * 1024
-const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 4096, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
+const ELEMENTS = 10_000, DEPTH = 64, ATTRIBUTE = 64 * 1024, SIDE = 2048, WORK = 1500 * 2048 * 2048, RATIO = 50, WAIT = 10_000, SVG = 'http://www.w3.org/2000/svg', XLINK = 'http://www.w3.org/1999/xlink'
 const ELEMENTS_ALLOWED = new Set(['svg', 'g', 'defs', 'title', 'desc', 'path', 'rect', 'circle', 'ellipse', 'line', 'polyline', 'polygon', 'text', 'tspan', 'linearGradient', 'radialGradient', 'stop', 'symbol', 'use', 'style'])          // security round 108: an allow-list; nothing that animates, no marker, pattern, mask or image
 const ATTRIBUTES = 256, USE_BUDGET = 10_000, STOPS = 256, OPACITY_DEPTH = 8
 const PAINT = ['fill', 'stroke', 'stroke-width', 'stroke-linecap', 'stroke-linejoin', 'stroke-miterlimit', 'fill-rule', 'fill-opacity', 'stroke-opacity', 'opacity', 'stop-color', 'stop-opacity', 'font-family', 'font-size', 'font-weight', 'font-style', 'text-anchor']
@@ -172,26 +173,26 @@ export function checked(text) {
     const everyOne = sheets.some(t => /(^|[\s;{])opacity\s*:/i.test(t)), has = e => everyOne || e.attrs.some(([n, v]) => n === 'opacity' || n === 'style' && /(^|;)\s*opacity\s*:/.test(v))
     const deep = (e, d) => { d += has(e) ? 1 : 0; if (d > OPACITY_DEPTH) return true; const kids = e.children.filter(c => typeof c !== 'string'); if (e.name === 'use') { const t = ids.get((e.attrs.find(([n]) => n.split(':').pop() === 'href')?.[1] ?? '').trim().slice(1)); if (t) kids.push(t) } return kids.some(c => deep(c, d)) }
     if (deep(r.root, 0)) return { why: 'opacity nested over 8 deep' }
-    return { root: r.root }
+    return { root: r.root, shapes: all.length + budget }
 }
 const esc = (t, q) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(q ? /"/g : /$^/, '&quot;')
 /** The checked tree written out again: only what was read and checked. */
 const written = el => `<${el.name}${el.attrs.map(([n, v]) => ` ${n}="${esc(v, true)}"`).join('')}>${el.children.map(c => typeof c === 'string' ? esc(c) : written(c)).join('')}</${el.name}>`
-/** The size to draw at: from width and height, or the viewBox; at most SIDE on the longer side and at most 1:RATIO. Null for nonsense. */
-export function sizeOf(root) {
+/** The size to draw at: from width and height, or the viewBox; at most SIDE on the longer side, at most 1:RATIO, and at most WORK dots for all its shapes together. Null for nonsense. */
+export function sizeOf(root, shapes = 1) {
     const attr = n => root.attrs.find(([k]) => k === n)?.[1], num = v => { const m = /^\s*([0-9]*\.?[0-9]+(?:e[+-]?\d+)?)\s*(px)?\s*$/i.exec(v ?? ''); return m ? +m[1] : null }
     const vb = attr('viewBox'), box = (vb ?? '').trim().split(/[\s,]+/).map(Number)
     let w = num(attr('width')), t = num(attr('height'))
     if (attr('width') !== undefined && w === null || attr('height') !== undefined && t === null) return null
     if (vb !== undefined) { if (box.length !== 4 || !box.every(Number.isFinite) || box[2] <= 0 || box[3] <= 0) return null; if (w === null && t === null) [w, t] = [box[2], box[3]]; else if (w === null) w = t * box[2] / box[3]; else if (t === null) t = w * box[3] / box[2] }
     if (w === null || t === null || !(w > 0 && t > 0) || w > 1e6 || t > 1e6 || Math.max(w, t) / Math.min(w, t) > RATIO) return null
-    const k = Math.min(1, SIDE / Math.max(w, t)); return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(t * k)) }
+    const k = Math.min(1, SIDE / Math.max(w, t), Math.sqrt(WORK / (shapes * w * t))); return { width: Math.max(1, Math.round(w * k)), height: Math.max(1, Math.round(t * k)) }
 }
 
 export async function page(text) {
     if (!isSvg(text)) return null
     const c = checked(text); if (!c.root) return null
-    const size = sizeOf(c.root); if (!size) return null
+    const size = sizeOf(c.root, c.shapes); if (!size) return null
     c.root.attrs = [...c.root.attrs.filter(([n]) => n !== 'width' && n !== 'height'), ['width', String(size.width)], ['height', String(size.height)]]
     const blob = new Blob([written(c.root)], { type: 'image/svg+xml' }), url = URL.createObjectURL(blob), img = new Image()          // never put on the page
     const drawn = await new Promise(ok => {
