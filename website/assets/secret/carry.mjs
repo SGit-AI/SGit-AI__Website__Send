@@ -37,7 +37,7 @@ export function whatIs(bytes) {
     const starts = mark => [...mark].every((c, i) => bytes[i] === c.charCodeAt(0))
     if (starts(ACCESS)) return { kind: 'access-key', sealed: bytes.slice(ACCESS.length) }
     if (starts(FILE)) return { kind: 'file', sealed: bytes.slice(FILE.length) }
-    for (const [kind, mark] of [['card', 'card.'], ['answer', 'answer.']]) if (starts(mark)) return { kind, card: bytes.slice(mark.length) }      // a key card, version 2, and the answer to one (issue 410): key-card.mjs
+    for (const [kind, mark] of [['card', 'card.'], ['answer', 'answer.']]) if (starts(mark)) return { kind, card: bytes.slice(mark.length) }      // key-card.mjs
     for (const [kind, mark] of Object.entries(MARKS)) if (starts(mark)) return { kind, text: mark + base64url(bytes.subarray(mark.length)) }
     return { kind: 'secret' }
 }

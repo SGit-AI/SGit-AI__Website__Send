@@ -57,7 +57,7 @@ async function draw(canvas, bytes, endsAt, { template: { title }, kind, artwork,
 /** Makes one card. goOn: is it still wanted? When not, the answer is null. It is read back first, the way the recipient will, so that we never give a picture that does not open. */
 async function make(what, goOn, name) {
     const opens = opensOf(what), words = opens === 'passphrase' ? tidy(what.words) : undefined, at = Date.now()
-    const signed = opens === 'person' && what.sign ? await what.sign(what.text, what.template.id).catch(() => null) : null          // signed by the sender for a contact with a key card (issue 410): app/signed.js
+    const signed = opens === 'person' && what.sign ? await what.sign(what.text, what.template.id).catch(() => null) : null          // app/signed.js
     const sealed = await seal({ text: signed?.text ?? what.text, template: signed?.template ?? what.template.id, opens, passphrase: words, to: what.person?.to, endsAt: what.days ? new Date(at + what.days * DAY) : null })
     if (!goOn()) return null
     const canvas = document.createElement('canvas'), { endsAt } = inspect(sealed), bytes = what.as ? what.as.mark(sealed) : sealed
