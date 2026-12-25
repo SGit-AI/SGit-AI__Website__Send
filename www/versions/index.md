@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.50** | 2026-12-25 | fix | **on a phone, the ways to send a file and the button are seen together.** After a file is chosen on a phone, its picture stands small beside its name, and what explains the ways stands below the button. So the button is on the first screen, also on a small phone (issues 426 and 385). The page about counting says that the country goes in the same note as the random number of the browser (179). |
 | **v0.1.49** | 2026-12-25 | fix | **when a chat made a photo of a file picture, the page says so, and what to ask for.** A picture with a file in it has to travel as a file. When a chat turned it into a photo, the file in it is gone. The home page and the page to open things know such a photo now, and say what to ask the sender for (issue 280). After a picture was made, "Save the picture" stands first and alone, and Copy and Share are one press away, with a warning. The home page and the use cases say that sending a file is free: in a picture, or through your own Google Drive. The counting says which country a visit is from, as two letters that your browser works out from its time zone; the page about counting says so (179). |
 | **v0.1.48** | 2026-12-24 | feature | **a file inside a picture: up to 20 MB, with no account and no server.** Choose a file of up to 20 MB, and "In a picture". Your browser encrypts it and draws it into a picture that you send in any chat or e-mail, as a file and not as a photo. The other person drops the picture on our home page and tells it your six words. No server has the file or its key. A picture that a chat made smaller has lost its file, and a changed one is refused (issue 280). After a file is chosen the box has fewer words (385). When you gave a picture of a file away and choose another protection after it, the page says that the first picture still opens the file, and the browser asks before a sending is lost (418). And "Save the picture" for a password on the home page works again: since v0.1.45 it said "Not saved". |
 | **v0.1.47** | 2026-12-24 | fix | **the browser asks before your six words are gone, and the guides name both ways to send a file.** The six words of a passphrase that we made are on one page only. The browser asks now before you leave it, until you press "I have told them" (issues 385 and 399). Prices, the starter guide and the help say that a file goes through your own Google Drive with no access key, or through our server with one (420). |

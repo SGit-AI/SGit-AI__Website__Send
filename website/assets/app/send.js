@@ -53,7 +53,7 @@ const TITLES = { start: 'Start here', file: 'Send a file', secret: 'Share a secr
 /** start: only the box. file, secret: that journey and nothing of the others. open: what was given is ours, and opens elsewhere. */
 function toStage(to) {
     if (!el.form.dataset) return
-    if (!job.what) if (to === 'secret') $('#more').before($('#go-row')); else $('#more').after($('#go-row'))          // the field, the picture and the main button near each other (issue 406)
+    if (!job.what) if (to === 'secret' || to === 'file') $('#more').before($('#go-row')); else $('#more').after($('#go-row'))          // what is sent and the main button near each other (issues 406 and 426)
     if (to === 'secret' && !job.what) wakeUp()
     el.form.dataset.stage = to; $('#stage-title').textContent = TITLES[to]; startAgain.classList.toggle('hidden', to === 'start')
     document.dispatchEvent(new CustomEvent('send-stage', { detail: to }))
@@ -123,7 +123,9 @@ async function showLook() {
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node)
 }
 const saySeveral = text => { several.className = 'several sg-note'; several.setAttribute('role', 'status'); several.replaceChildren(h('p', {}, text)) }
-function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw() } }
+function fileStage() { if (stageNow() !== 'file') { const r = $('input[name=what][value=file]'); if (!r.checked) r.checked = true; if (!cfg.token && !freeKey(cfg)) $(`input[name=where][value=${google.canSend() ? FIRST_WAY : 'picture'}]`).checked = true; byDefault(); toStage('file'); draw(); inView() } }
+/** On a short screen the box comes to the top, once, right after the choice, so that the ways and the main button are seen together (issue 426). Never again after that: somebody may read. */
+function inView() { requestAnimationFrame(() => requestAnimationFrame(() => { const under = el.go.getBoundingClientRect().bottom + 12 - innerHeight, room = el.form.getBoundingClientRect().top - (document.querySelector('.sg-header')?.offsetHeight ?? 0) - 12; if (under > 0 && room > 0) scrollBy({ top: Math.min(under, room), behavior: 'instant' }) })) }
 
 const OURS = 'This is one of our pictures, with a secret in it. Did somebody send it to you? Then give it once more to the page that opens it: this page does not pass it on.'
 let latest = 0             // a slow look at an earlier picture says nothing once something else was chosen
@@ -231,7 +233,7 @@ function draw() {
     $('#vault-options').classList.toggle('hidden', !vault.checked)
     $('#drop-hint').textContent = drive ? 'A file, several files or a folder: up to 100 MB.' : free ? `A file, several files or a folder: under ${free.megabytes} MB.` : 'A file, several files or a folder.'
     const days = Number($(secret ? '#secret-days' : '#expires').value), ends = days ? `for ${days} day${days > 1 ? 's' : ''}` : 'with no end date'
-    $('#goes').textContent = pic ? open ? 'Anyone who has the picture can open the file, for ever. It cannot be taken back.' : 'It is encrypted, and nothing leaves this browser.' : secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.'} Our page opens it ${ends}.` : drive ? 'Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.' : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
+    $('#goes').textContent = pic ? open ? 'Anyone who has the picture can open the file, for ever. It cannot be taken back.' : 'It is encrypted, and nothing leaves this browser.' : secret ? `We get nothing and keep nothing. ${open ? 'Whoever has the picture can read it, the chat or e-mail service too.' : 'The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.'} Our page opens it ${ends}.` : drive ? `${google.signedIn() ? '' : 'Google opens in a small window. '}Your own Google Drive keeps the encrypted file until you remove it, and Google cannot read it.` : vault.checked ? 'It goes into a vault. That has no end date, and our pages cannot delete one yet.' : `It works ${ends}. SG/Send keeps the encrypted file until ${days ? 'it ends' : 'you stop it'}, and cannot read it.`
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted) whoChosen = true }))

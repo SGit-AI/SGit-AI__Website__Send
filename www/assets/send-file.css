@@ -8,6 +8,14 @@
 #send-form:not([data-sending]) .look-in { min-height: 0; }
 #send-form:not([data-sending]) .look-text { max-height: 7.5rem; }
 #send-form:not([data-sending]) .look-tiles { width: 7.5rem; }
+@media (max-width: 700px) {
+    #send-form:not([data-sending]) .look-in { height: 64px; }
+    #send-form:not([data-sending]) .look-in > :is(img, canvas) { height: 64px; object-fit: cover; width: 64px; }
+    #send-form:not([data-sending]) .look-tiles { width: 64px; }
+    #send-form:not([data-sending]) .look-text { font-size: .4rem; height: 64px; line-height: 1.3; padding: 5px; }
+    #send-form:not([data-sending]) .look-sign { font-size: 0; padding: 0; }
+    #send-form:not([data-sending]) .look-sign .look-end { font-size: .95rem; min-width: 0; padding: 8px; }
+}
 .look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
 .look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
 :is(#send-form, #result) .look .look-end { color: var(--sg-on-accent); }          /* the box gives every span the colour of its text */

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.50",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "on a phone, the ways to send a file and the button are seen together",
+      "notes": "After a file is chosen on a phone, its picture stands small beside its name, and what explains the ways stands below the button. So the button is on the first screen, also on a small phone (issues 426 and 385). The page about counting says that the country goes in the same note as the random number of the browser (179)."
+    },
+    {
       "version": "v0.1.49",
       "date": "2026-12-25",
       "kind": "fix",

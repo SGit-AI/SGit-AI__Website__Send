@@ -42,7 +42,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         showMe().then(() => drawTop(on && shown === 'yes' ? me : null)); drawTop()
         button.classList.toggle('hidden', on)
         out.classList.toggle('hidden', !on)
-        status(says, text ?? (on ? '' : 'Google opens in a small window. We keep the sign-in only while this page is open.'), kind)
+        status(says, text ?? '', kind)
     }
 
     async function signIn() {
