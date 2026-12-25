@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "markdown-page",
+          "feature": "A Markdown file that somebody sent opens as a page on /open/, alone or in a zip (Issues__Send #467, step 1): read into a tree, every element made with createElement and textContent, never innerHTML; h2 to h4, lists, tables (500 rows), code, quotes, rules, links (https: and mailto: only, the ASCII host after the words, the real address when the words look like another), pictures only from the same zip by the exact path and their first bytes, never SVG, never from the web; our own ids; 1 MB, depth, element and cell limits; loaded only for such a file",
+          "status": "trial",
+          "since": "v0.1.75",
+          "evidence": "`assets/app/markdown.js`, `assets/app/file-look.js`, `assets/app/zip-look.js`, `tests/test_viewers.mjs` (part markdown)"
+        },
+        {
           "id": "heic-jpeg",
           "feature": "A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with \"Send it as it is\" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone; /tools/heic-test/ (noindex, not listed) measures it there, also above the canvas limit, upside down and mirrored, and copies the results without the name or the place",
           "status": "coming",

@@ -1,0 +1,16 @@
+/* markdown.css: a Markdown file shown as a page (Issues__Send #467), loaded with markdown.js */
+.md-page { border: 1px solid var(--sg-accent-subtle); border-radius: var(--sg-radius); padding: var(--sg-sp-4); overflow-wrap: anywhere; max-width: 48rem }
+.md-page > :first-child { margin-top: 0 }
+.md-page h2, .md-page h3, .md-page h4 { margin: var(--sg-sp-4) 0 var(--sg-sp-2) }
+.md-page blockquote { margin: var(--sg-sp-3) 0; padding-left: var(--sg-sp-3); border-left: 3px solid var(--sg-accent) }
+.md-page pre.md-code { overflow-x: auto; padding: var(--sg-sp-3); border-radius: var(--sg-radius); background: var(--sg-accent-subtle) }
+.md-page code { font-family: var(--sg-font-mono) }
+.md-page .md-host { font-size: var(--sg-fs-small); opacity: .8 }
+.md-page .md-dead { text-decoration: underline dotted }
+.md-page .md-picture { max-width: 100%; height: auto }
+.md-page .md-picture-missing { font-style: italic; opacity: .8 }
+.md-table-wrap { overflow-x: auto; margin: var(--sg-sp-3) 0 }
+.md-table { border-collapse: collapse }
+.md-table th, .md-table td { border: 1px solid var(--sg-accent-subtle); padding: var(--sg-sp-1) var(--sg-sp-2); text-align: left; vertical-align: top }
+.md-table .md-center { text-align: center }
+.md-table .md-right { text-align: right }

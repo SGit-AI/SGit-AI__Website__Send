@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* test_viewers.mjs: what /open/ shows of a file that somebody sent, beyond a picture and a text (issue 399): movies, sound, zips and the pictures in them.
- * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, looks.
+ * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, markdown, looks.
  *   PART=media node --test tests/test_viewers.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -290,6 +290,64 @@ print(json.dumps({'bad': z.testzip(), 'files': [[i.filename, i.compress_type, i.
     })
 }
 
+if (part('markdown')) {
+    /** The module itself, in the page: page(text, options) as the outerHTML, with what was asked of it. The made-up PNG is a GIF of one dot. */
+    const render = (page, text, options = {}) => page.evaluate(async ([text, o]) => {
+        const m = await import('/assets/app/markdown.js'), asked = [], opened = []
+        const gif = Uint8Array.from(atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='), c => c.charCodeAt(0)), svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+        const t = performance.now(), node = await m.page(text, { path: o.name ?? 'notes/README.md', picture: o.zip ? async p => { asked.push(p); return p.endsWith('.svg') ? svg : p.endsWith('/dot.gif') ? gif : null } : null, open: o.zip ? p => opened.push(p) : null })
+        if (node) { document.body.append(node); for (const a of node.querySelectorAll('a.md-inside')) a.click(); node.remove() }
+        return { html: node?.outerHTML ?? null, text: node?.textContent ?? null, asked, opened, ms: performance.now() - t, tags: node ? [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() : [] }
+    }, [text, options])
+    test('Markdown as a page: headings h2 to h4 with our own ids, lists, a table, code, quotes and rules, every element made by us; HTML in the file stays text', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['# Title {#evil}', '## Part', '#### Deep', '', 'Some **bold**, *italic*, `code <b>` and ~~old~~.', '', '- one', '- two', '  - inside', '', '3. three', '4. four', '', '> a quote', '> with **more**', '', '---', '', '```', '<script>alert(1)</script>', '```', '', '| Name | Size |', '|:-----|-----:|', '| a | 1 |', '| b \\| c | 2 |', '', '- [ ] not done', '- [x] done', '', '<img src=x onerror=alert(1)> <iframe src="https://example.com"></iframe>'].join('\n'))
+        assert.deepEqual(r.tags, ['blockquote', 'code', 'del', 'em', 'h2', 'h3', 'h4', 'hr', 'li', 'ol', 'p', 'pre', 'span', 'strong', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', 'div'].sort().filter((x, i, a) => a.indexOf(x) === i).filter(x => x !== 'div' || r.html.includes('<div class="md-table-wrap"')).sort())
+        assert.match(r.html, /<h2 id="md-1">Title \{#evil\}<\/h2><h3 id="md-2">Part<\/h3><h4 id="md-3">Deep<\/h4>/, 'never our h1; ids are ours')
+        assert.match(r.html, /<ol start="3"><li>three<\/li><li>four<\/li><\/ol>/); assert.match(r.html, /<td>b \| c<\/td>/); assert.match(r.html, /class="md-right"/)
+        assert.match(r.text, /<script>alert\(1\)<\/script>/); assert.match(r.text, /<img src=x onerror=alert\(1\)> <iframe/); assert.doesNotMatch(r.html, /<(script|img|iframe|input|button|form)\b/, 'no element of the file: they are text, and a task is a mark, not a field')
+    })
+    test('links: only https: and mailto:, with the host after the words in its ASCII form; a look-alike shows; anything else is text; a relative link opens that file of the zip, never a climb out of it', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['[ok](https://example.org/a)', '[mail](mailto:someone@example.org)', '[paypal.com](https://xn--pypal-4ve.com/login)', '[bank](https://bаnk.example/)', '[plain](http://example.org)', '[js](javascript:alert(1))', '[data](data:text/html,x)', '[next](other.md)', '[up](../secret.md)', '[root](/etc/passwd)', '[deep](docs/a%20b.md#part)', '<https://example.net/x>'].join('\n\n'), { zip: true })
+        const html = r.html
+        assert.match(html, /<a href="https:\/\/example\.org\/a" rel="noopener noreferrer nofollow" target="_blank" class="md-link">ok<\/a><span class="md-host"> \(example\.org\)<\/span>/)
+        assert.match(html, /href="mailto:someone@example\.org"[^>]*>mail<\/a><span class="md-host"> \(someone@example\.org\)<\/span>/)
+        assert.match(html, />paypal\.com<\/a><span class="md-host"> \(it goes to https:\/\/xn--pypal-4ve\.com\/login\)<\/span>/, 'words that look like another address: the real one is shown')
+        assert.match(html, />bank<\/a><span class="md-host"> \(xn--bnk-[a-z0-9]+\.example\)<\/span>/, 'a look-alike letter shows as ASCII')
+        for (const dead of ['plain', 'js', 'data', 'up', 'root']) assert.match(html, new RegExp(`<span class="md-dead"[^>]*>${dead}</span>`), dead)
+        assert.doesNotMatch(html, /javascript:|data:text|http:\/\/example/, 'no such address is kept anywhere')
+        assert.deepEqual(r.opened, ['notes/other.md', 'notes/docs/a b.md'], 'relative links open files of the same zip, from the folder of the file')
+        assert.match(html, /href="https:\/\/example\.net\/x"/)
+        const alone = await render(page, '[next](other.md)'); assert.match(alone.html, /<span class="md-dead"[^>]*>next<\/span>/, 'without a zip: text')
+    })
+    test('pictures only from the same zip, by the exact path and their first bytes: never from the web, never SVG, never a climb out', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['![dot](img/dot.gif)', '![web](https://example.org/track.gif)', '![svg](img/x.svg)', '![up](../dot.gif)', '![root](/dot.gif)', '![none](img/none.gif)'].join('\n\n'), { zip: true })
+        assert.equal((r.html.match(/<img /g) ?? []).length, 1); assert.match(r.html, /<img src="blob:[^"]+" alt="dot" class="md-picture">/)
+        assert.deepEqual(r.asked, ['notes/img/dot.gif', 'notes/img/x.svg', 'notes/img/none.gif'], 'nothing from the web and nothing outside the zip is even asked for')
+        for (const p of ['web', 'svg', 'up', 'root', 'none']) assert.match(r.text, new RegExp(`\\[picture: ${p}\\]`), p)
+    })
+    test('limits: 1 MB, the number of elements, the rows of a table; patterns made to be slow stay fast', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        assert.equal((await render(page, 'x'.repeat(1024 * 1024 + 1))).html, null, 'above 1 MB: shown as characters')
+        assert.equal((await render(page, Array.from({ length: 30000 }, (_, i) => `- ${i}`).join('\n'))).html, null, 'too many elements: as characters')
+        const t = await render(page, ['| a | b |', '|---|---|', ...Array.from({ length: 900 }, (_, i) => `| ${i} | x |`)].join('\n')); assert.equal((t.html.match(/<tr>/g) ?? []).length, 501); assert.match(t.text, /The table goes on/)
+        for (const slow of ['*'.repeat(19000), '[' .repeat(19000), '`'.repeat(19000), '*a '.repeat(6000), '[a](' .repeat(4000), '> '.repeat(5000) + 'x', Array.from({ length: 4000 }, () => '  ').join('- ') + 'x', '_'.repeat(9000) + 'a' + '_'.repeat(9000)]) {
+            const r = await render(page, slow); assert.ok(r.ms < 1500, `${slow.slice(0, 12)}…: ${Math.round(r.ms)} ms`)
+        }
+    })
+    test('on /open/: a README.md in a zip opens as a page with its picture and a link to another file of the zip, with the line that the sender wrote it; Save gives the file as it is', async () => {
+        const v = await visitor(), { page } = v, readme = '# Made-up trip\n\nSee ![the dot](pics/dot.gif) and [the plan](plan.md).\n\n<script>alert(1)</script>\n', plan = '## The plan\n\n1. Walk\n2. Rest\n'
+        await open(page, zip([{ name: 'trip/README.md', data: readme }, { name: 'trip/plan.md', data: plan }, { name: 'trip/pics/dot.gif', data: GIF }]), 'trip.zip')
+        await press(page, 'README.md'); await page.waitForSelector('#file-markdown', { timeout: WAIT }); assert.equal(await page.innerText('#file-markdown h2'), 'Made-up trip')
+        await page.waitForSelector('#file-markdown img.md-picture', { timeout: WAIT }); assert.match(await page.innerText('#zip-one'), /The sender wrote this page, not Send\./); assert.match(await page.innerText('#zip-kind'), /^Markdown page/)
+        assert.equal(await page.locator('#file-markdown script').count(), 0); await page.click('#file-markdown a.md-inside'); await page.waitForFunction(() => document.querySelector('#zip-name')?.textContent === 'trip/plan.md', null, { timeout: WAIT })
+        assert.equal(await page.innerText('#file-markdown h3'), 'The plan'); assert.equal(await page.locator('#file-markdown ol li').count(), 2)
+        const got = await saved(page, () => page.click('#zip-save')); assert.equal(got.body.toString(), plan, 'Save gives the file as it is')
+        await look(page, 'markdown-in-zip'); assert.deepEqual(v.faults, [])
+    })
+}
 if (part('looks')) for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`a movie, a sound, the list, one file of it, the gallery and a large picture, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {
     const v = await visitor({ colorScheme, viewport: { width, height: width === 1280 ? 800 : 844 } }), { page } = v, movie = await record(page, VIDEO[0], { ms: 400 }), all = await photos(page, 7), at = `viewers-${colorScheme}-${width}`
     const list = zip([{ name: 'Read me first.txt', data: 'Hello Maren,\nhere is all of it for Saturday.' }, { name: 'Plans/A rather long name of a plan for the harbour, version 2.docx', data: 'PK\x03\x04' }, { name: 'Plans/budget.csv', data: 'boat;12\n' }, { name: 'Plans/Sound/bell.wav', data: wav() }, { name: 'Plans/Sound/secret.txt', data: 'x', flags: 0x801 }, { name: 'Plans/boat.jpg', data: all[0] }]), beach = zip([...all.map((data, i) => ({ name: `Beach/IMG_${i + 1}.jpg`, data })), { name: 'x'.repeat(90) + '.jpg', data: 'no picture' }])
