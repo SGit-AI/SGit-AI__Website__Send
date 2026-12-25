@@ -21,7 +21,7 @@ async function check(name, cleaned) {
     const to = path.join(folder, `clean-${Math.random().toString(36).slice(2)}-${name}`); await writeFile(to, cleaned)
     return JSON.parse(execFileSync('python3', [path.join(ROOT, 'tests/photos/check.py'), path.join(folder, name), to]).toString())
 }
-const NOTHING = { gps: 0, make: null, model: null, software: null, time: null, unique: null, serial: null, xmp: false, comment: false, text: [] }
+const NOTHING = { gps: 0, make: null, model: null, software: null, time: null, unique: null, serial: null, maker: false, xmp: false, comment: false, text: [] }
 
 /** The blocks of a file, each as its bytes in hex, in their order: JPEG segments (a scan with its data as one), PNG chunks, WebP chunks. For "an ordered subset". */
 function blocks(b) {
@@ -42,14 +42,14 @@ function blocks(b) {
 function orderedSubset(before, after) {
     const old = blocks(before); let from = 0
     for (const x of blocks(after)) {
-        if (/^ffe10022457869660000/.test(x) || /^0000001a65584966/.test(x) || /^455849461a000000/.test(x) || /^56503858/.test(x)) continue          // the new Exif in JPEG, PNG and WebP; VP8X
+        if ((x.length === 36 && x.startsWith('ffe000104a464946') && x.endsWith('0000')) || /^ffe10022457869660000/.test(x) || /^0000001a65584966/.test(x) || /^455849461a000000/.test(x) || /^56503858/.test(x)) continue          // the new Exif in JPEG, PNG and WebP; VP8X
         const at = old.indexOf(x, from); if (at < 0) return false; from = at + 1
     }
     return true
 }
 
 describe('the module: a keep-list, and what stays (security round 71)', { skip: skip('module') }, () => {
-    for (const [name, frames, orientation, colours] of [['iphone.jpg', [2, 1], 6, true], ['android.jpg', [1, 1], 1, false], ['camera.jpg', [1, 1], 3, true], ['preview.jpg', [1, 1], 1, false], ['photo.png', [1, 1], 8, true], ['anim.png', [3, 3], 1, false], ['photo.webp', [1, 1], 6, true], ['anim.webp', [3, 3], 1, false]]) test(`${name}: nothing of its data is left, every dot is the same, which way is up and the colours stay, and its blocks are an ordered subset (read by Pillow)`, async () => {
+    for (const [name, frames, orientation, colours] of [['iphone.jpg', [2, 1], 6, true], ['android.jpg', [1, 1], 1, false], ['camera.jpg', [1, 1], 3, true], ['preview.jpg', [1, 1], 1, false], ['photo.png', [1, 1], 8, true], ['anim.png', [3, 3], 1, false], ['photo.webp', [1, 1], 6, true], ['anim.webp', [3, 3], 1, false], ['jfif-preview.jpg', [1, 1], 1, false], ['jfxx.jpg', [1, 1], 1, false], ['unknown.jpg', [1, 1], 1, false], ['unknown.png', [1, 1], 1, false], ['unknown.webp', [1, 1], 1, false], ['makernote.jpg', [1, 1], 1, false]]) test(`${name}: nothing of its data is left, every dot is the same, which way is up and the colours stay, and its blocks are an ordered subset (read by Pillow)`, async () => {
         const before = await photo(name), r = await cleaned(before); assert.equal(r.unchanged, undefined, r.unchanged); assert.ok(r.removed.length)
         const c = await check(name, r.bytes)
         assert.deepEqual(c.left, NOTHING); for (const f of c.framesLeft) assert.deepEqual(f, { gps: 0, make: null, when: null })
@@ -59,11 +59,14 @@ describe('the module: a keep-list, and what stays (security round 71)', { skip: 
     test('what it held is named, in this order: the place, the GPS of XMP, the preview, the second picture, a trailer', async () => {
         assert.deepEqual((await cleaned(await photo('iphone.jpg'))).found, ['place', 'time', 'phone', 'numbers', 'picture', 'text'])
         assert.deepEqual((await cleaned(await photo('preview.jpg'))).found, ['phone', 'preview'])
+        assert.deepEqual((await cleaned(await photo('makernote.jpg'))).found, ['numbers'], "the phone's own numbers (MakerNote) are named")
+        for (const [name, gone] of [['jfif-preview.jpg', 'the preview in JFIF'], ['jfxx.jpg', 'JFXX'], ['unknown.jpg', 'APP4'], ['unknown.png', 'prVt'], ['unknown.webp', 'ABCD']]) { const r = await cleaned(await photo(name)); assert.ok(r.removed.includes(gone), name); assert.ok(r.found.includes(name.startsWith('unknown') ? 'text' : 'preview'), name) }
+        const j = await cleaned(await photo('jfif-preview.jpg')); assert.ok(Buffer.from(j.bytes).includes(Buffer.from('JFIF\0')), 'plain JFIF stays, without its preview')
         const i = await cleaned(await photo('iphone.jpg')); assert.ok(i.removed.includes('MPF') && i.removed.includes('what lies behind the picture')); assert.ok(!Buffer.from(i.bytes).includes('MADEUP-APP-TRAILER'))
         const a = await cleaned(await photo('android.jpg')); assert.ok(a.removed.includes('XMP')); assert.ok(!Buffer.from(a.bytes).includes('made-up-0001'))
     })
     test('odd files and other kinds are not changed, and say why: no end, a length past the end, a second SOI, an unknown marker, colours stored as RGB; GIF, TIFF, HEIC, movies, text', async () => {
-        for (const [name, why] of [['cut.jpg', 'no end'], ['long.png', 'damaged'], ['second-soi.jpg', 'a second SOI'], ['unknown-marker.jpg', 'an unknown marker'], ['adobe-rgb.jpg', 'colours stored another way'], ['anim.gif', 'not this kind'], ['photo.tiff', 'not this kind'], ['heic.heic', 'not this kind'], ['movie.mov', 'not this kind']]) {
+        for (const [name, why] of [['cut.jpg', 'no end'], ['long.png', 'damaged'], ['second-soi.jpg', 'a second SOI'], ['unknown-marker.jpg', 'an unknown marker'], ['adobe-rgb.jpg', 'colours stored another way'], ['critical.png', 'an unknown critical chunk'], ['anim.gif', 'not this kind'], ['photo.tiff', 'not this kind'], ['heic.heic', 'not this kind'], ['movie.mov', 'not this kind']]) {
             const b = new Blob([await photo(name)]), x = await strip(b); assert.equal(x.unchanged, why, name); assert.equal(x.blob, b, name)
         }
         assert.equal((await strip(new Blob(['just text']))).unchanged, 'not a photo'); assert.equal(kindOf(await photo('anim.gif')), 'gif')

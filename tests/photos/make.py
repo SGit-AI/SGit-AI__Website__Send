@@ -16,7 +16,7 @@ def exif(make, model, orientation=1, unique='0123456789abcdef0123456789abcdef'):
     e = Image.Exif()
     e[0x010F] = make; e[0x0110] = model; e[0x0131] = f'{model} software 1.0'; e[0x0132] = '2026:12:24 10:11:12'
     if orientation != 1: e[0x0112] = orientation
-    ex = e.get_ifd(0x8769); ex[0x9003] = '2026:12:24 10:11:12'; ex[0xA420] = unique; ex[0xA431] = 'SN-MADE-UP-0001'
+    ex = e.get_ifd(0x8769); ex[0x9003] = '2026:12:24 10:11:12'; ex[0xA420] = unique; ex[0xA431] = 'SN-MADE-UP-0001'; ex[0x927C] = b'MADEUP-MAKERNOTE-0001'
     gps = e.get_ifd(0x8825); gps[1] = 'N'; gps[2] = SEA[0]; gps[3] = 'W'; gps[4] = SEA[1]; gps[6] = 12.5
     return e
 
@@ -76,6 +76,27 @@ plain_jpeg = buf.getvalue()
 (out / 'adobe-rgb.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xEE, b'Adobe\0\x64\0\0\0\0\x00')))
 (out / 'unknown-marker.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xF3, b'made-up')))
 (out / 'second-soi.jpg').write_bytes(plain_jpeg[:2] + b'\xff\xd8' + plain_jpeg[2:])
+
+# previews in APP0: a JFIF with a preview of its own (2 x 1 dots), and a JFXX block with one; and a block with a name nobody knows in each kind
+buf = io.BytesIO(); picture(40, 30, 100).save(buf, 'JPEG', quality=85); body = buf.getvalue()
+at = body.find(b'JFIF\0'); seg = at - 4; old_len = struct.unpack('>H', body[seg + 2:seg + 4])[0]
+jfif = body[at:at + 14][:12] + bytes([2, 1]) + bytes([255, 0, 0, 0, 255, 0])
+(out / 'jfif-preview.jpg').write_bytes(body[:seg] + segment(0xE0, jfif) + body[seg + 2 + old_len:])
+small = io.BytesIO(); picture(8, 6, 100).save(small, 'JPEG', quality=50)
+(out / 'jfxx.jpg').write_bytes(insert_after_soi(body, segment(0xE0, b'JFXX\0\x10' + small.getvalue())))
+(out / 'unknown.jpg').write_bytes(insert_after_soi(body, segment(0xE4, b'MadeUpApp\0made-up data of an app')))
+pn = io.BytesIO(); picture(20, 10, 100).save(pn, 'PNG'); p = pn.getvalue(); end = p.rfind(b'IEND') - 4
+def png_chunk(t, d):
+    import zlib; return struct.pack('>I', len(d)) + t + d + struct.pack('>I', zlib.crc32(t + d) & 0xffffffff)
+(out / 'unknown.png').write_bytes(p[:end] + png_chunk(b'prVt', b'made-up private data') + png_chunk(b'caBX', b'made-up claims') + p[end:])
+(out / 'critical.png').write_bytes(p[:end] + png_chunk(b'MUST', b'a chunk a reader must know') + p[end:])
+wb = io.BytesIO(); picture(20, 10, 100).save(wb, 'WEBP', lossless=True, exif=exif('MadeUpPhone', 'MU Phone 15')); w = wb.getvalue()
+extra = b'ABCD' + struct.pack('<I', 10) + b'made-up-ab'
+(out / 'unknown.webp').write_bytes(w[:4] + struct.pack('<I', len(w) - 8 + len(extra)) + w[8:] + extra)
+
+# only the phone's own numbers (MakerNote) in its Exif
+mn = Image.Exif(); mn.get_ifd(0x8769)[0x927C] = b'MADEUP-MAKERNOTE-0002'
+buf = io.BytesIO(); picture(24, 16, 110).save(buf, 'JPEG', exif=mn); (out / 'makernote.jpg').write_bytes(buf.getvalue())
 
 # no data in it at all, and hostile or broken ones
 picture(30, 20, 50).save(out / 'plain.jpg', 'JPEG', quality=80)
