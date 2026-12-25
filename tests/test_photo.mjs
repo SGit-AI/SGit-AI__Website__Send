@@ -11,7 +11,7 @@ import { ROOT, WAIT, origin, start, end, visitor, look as axe } from './browser.
 import { strip, look, kindOf } from '../website/assets/secret/photo-data.mjs'
 import { details } from '../website/assets/secret/photo-read.mjs'
 import { edit } from '../website/assets/secret/photo-edit.mjs'
-import { heic } from '../website/assets/secret/photo-heic.mjs'
+import { heic, technicalOnly, AUX_KEEP } from '../website/assets/secret/photo-heic.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part
 const folder = await mkdtemp(path.join(tmpdir(), 'send-450-'))
@@ -379,6 +379,33 @@ describe('HEIC: the place comes off in place, at the same length, and anything o
         for (const name of names) {
             const c = cases[name], b = new Blob([await file(name)]), r = await heic(b); assert.equal(r.blob, b, name); assert.ok(r.unchanged?.includes(c.why), `${name}: ${r.unchanged} (wanted ${c.why})`); assert.match(r.say, SAY[c.say], name)
         }
+    })
+    const MADE_UP = { 'http://ns.example.invalid/made-up-aux/1.0/': { version: 'Version', names: { '1.0': ['Headroom', 'Gamma'] } } }          // a made-up technical namespace: the real list waits for real files
+    test('the XMP of an auxiliary picture: with the keep-list EMPTY, as shipped, the photo stays as it is; given a made-up keep-list, it stays byte for byte, the photo is clean, and the auxiliary picture\'s own Exif is written over', async () => {
+        assert.deepEqual(AUX_KEEP, {}); const name = 'heic-aux-technical.heic', c = cases[name], before = await file(name)
+        const strict = await heic(new Blob([before])); assert.ok(strict.unchanged?.includes('auxiliary'), strict.unchanged); assert.match(strict.say, SAY.cannot)
+        const r = await heic(new Blob([before]), { auxKeep: MADE_UP }); assert.equal(r.unchanged, undefined, r.unchanged); const after = new Uint8Array(await r.blob.arrayBuffer())
+        const k = await heifCheck(name, after); assert.ok(k.opens && k.samePictures); assert.deepEqual(k.exifItems, [0, 0], 'the Exif of the main picture and of the auxiliary one'); assert.equal(k.xmpLeft, false)
+        assert.ok(Buffer.from(after).includes(Buffer.from(c.auxXmp)), 'the XMP of the auxiliary picture stays byte for byte'); assert.equal(after.length, before.length)
+    })
+    test('the keep-list check reads tokens, and anything else is "unchanged" (security round 80, terms 1 to 7)', () => {
+        const xmp = (desc = 'rdf:about="" xmlns:mua="http://ns.example.invalid/made-up-aux/1.0/" mua:Version="1.0"', inside = '<mua:Headroom>2.5</mua:Headroom>', head = '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>', tail = '<?xpacket end="w"?>') =>
+            new TextEncoder().encode(`${head}<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description ${desc}>${inside}</rdf:Description></rdf:RDF></x:xmpmeta>${tail}`)
+        const NS = 'xmlns:mua="http://ns.example.invalid/made-up-aux/1.0/"'
+        assert.equal(technicalOnly(xmp(), MADE_UP), true, 'only names on the list'); assert.equal(technicalOnly(xmp()), false, 'the shipped list is empty'); assert.equal(technicalOnly(xmp(undefined, '<mua:Gamma>1</mua:Gamma>\n  <mua:Headroom>2.5</mua:Headroom>', '', ''), MADE_UP), true, 'no xpacket, whitespace')
+        for (const [why, bytes] of [
+            ['one extra xmp:CreatorTool', xmp(undefined, '<mua:Headroom>2.5</mua:Headroom><xmp:CreatorTool xmlns:xmp="http://ns.adobe.com/xap/1.0/">1.0</xmp:CreatorTool>')],
+            ['a namespace that is not on the list', xmp(`rdf:about="" ${NS} mua:Version="1.0" xmlns:exif="http://ns.adobe.com/exif/1.0/"`)],
+            ['rdf:about set', xmp(`rdf:about="made-up" ${NS} mua:Version="1.0"`)],
+            ['an entity', new TextEncoder().encode(`<!DOCTYPE x [<!ENTITY e "made up">]>${new TextDecoder().decode(xmp())}`)], ['an entity used', xmp(undefined, '<mua:Headroom>&e;</mua:Headroom>')],
+            ['a character reference', xmp(undefined, '<mua:Headroom>&#50;</mua:Headroom>')], ['a comment', xmp(undefined, '<!-- made up --><mua:Headroom>2.5</mua:Headroom>')],
+            ['CDATA', xmp(undefined, '<mua:Headroom><![CDATA[2.5]]></mua:Headroom>')], ['another processing instruction', xmp(undefined, '<?madeup x?><mua:Headroom>2.5</mua:Headroom>')],
+            ['an unknown version', xmp(`rdf:about="" ${NS} mua:Version="9.9"`)], ['no version', xmp(`rdf:about="" ${NS}`)], ['a name not on the list', xmp(undefined, '<mua:City>2</mua:City>')],
+            ['words as a value', xmp(undefined, '<mua:Headroom>Madeupton</mua:Headroom>')], ['a value too long', xmp(undefined, `<mua:Headroom>${'1'.repeat(33)}</mua:Headroom>`)],
+            ['a list in a value', xmp(undefined, '<mua:Headroom><rdf:Seq><rdf:li>1</rdf:li></rdf:Seq></mua:Headroom>')], ['a default namespace', xmp(`rdf:about="" ${NS} mua:Version="1.0" xmlns="http://ns.example.invalid/other/"`)],
+            ['a second Description deeper', xmp(undefined, '<rdf:Description rdf:about=""/>')], ['the same name twice', xmp(undefined, '<mua:Headroom>2.5</mua:Headroom><mua:Headroom>3</mua:Headroom>')],
+            ['invalid UTF-8', Uint8Array.from([...xmp().subarray(0, 60), 0xc3, 0x28, ...xmp().subarray(60)])], ['more than 64 KB', new Uint8Array(65537).fill(0x20)], ['something that does not read', new TextEncoder().encode('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF')],
+        ]) assert.equal(technicalOnly(bytes, MADE_UP), false, why)
     })
     test('3,000 mangled HEIC photos: never throws, never runs away, and whatever it gives back is proven or the original', async () => {
         let seed = 450; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32

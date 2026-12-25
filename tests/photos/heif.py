@@ -160,6 +160,9 @@ def make(out):
     thumb_item = {'id': 7, 'type': 'hvc1', 'data': thumb['data'], 'props': thumb['props']}
     put('heic-thumb.heic', build(base_items() + [thumb_item], [('thmb', 7, [1])] + REFS, 1), 'clean', preview=True)
     put('heic-thumb-exif.heic', build(base_items() + [thumb_item, {'id': 8, 'type': 'Exif', 'data': exif_bytes('MadeUpPhone', 'MU Phone 15')}], [('thmb', 7, [1]), ('cdsc', 8, [7])] + REFS, 1), 'clean', preview=True)
+    # an auxiliary picture whose XMP holds only names of a made-up technical namespace (the keep-list is given by the test), and its own Exif
+    AUX = b'<?xpacket begin="\xef\xbb\xbf" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:mua="http://ns.example.invalid/made-up-aux/1.0/" mua:Version="1.0"><mua:Headroom>2.5</mua:Headroom></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
+    put('heic-aux-technical.heic', build(base_items() + [{'id': 6, 'type': 'hvc1', 'data': alpha['alpha']['data'], 'props': depth_props}, {'id': 10, 'type': 'mime', 'mime': 'application/rdf+xml', 'data': AUX}, {'id': 11, 'type': 'Exif', 'data': exif_bytes('MadeUpPhone', 'MU Phone 15')}], [('auxl', 6, [1]), ('cdsc', 10, [6]), ('cdsc', 11, [6])] + REFS, 1), 'unchanged', why='auxiliary', say='cannot', withKeep='clean', auxXmp=AUX.decode('utf-8'))
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
     def exif_patch(f): return lambda it, ext, b0: f(ext, b0) if it['type'] == 'Exif' else ext

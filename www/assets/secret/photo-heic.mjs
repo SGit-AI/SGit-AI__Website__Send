@@ -13,8 +13,9 @@
  *   more than one meta; its hdlr is not pict; an item that is not a picture (hvc1, grid, iden, iovl), Exif or XMP; another mime item; a protected item;
  *   item info before version 2; iloc above version 2, or with sizes other than 0, 4 and 8; construction_method 2, or 1 for Exif and XMP; a data
  *   reference; a 0 length; a number above 2^53; an extent outside the file; an Exif or XMP extent outside an mdat or idat, or overlapping any other
- *   item's extents (pictures, grid tiles, thumbnails, depth or alpha, each other); an Exif or XMP item that is a target of dimg or auxl, or that describes
- *   a picture that is itself auxiliary (until security says otherwise); a loop in dimg; more boxes, items, extents or references than the caps.
+ *   item's extents (pictures, grid tiles, thumbnails, depth or alpha, each other); an Exif or XMP item that is a target of dimg or auxl; the XMP of an
+ *   auxiliary picture (a gain map, depth) unless every name in it is on AUX_KEEP, which is empty until real files show the names; then it stays byte for
+ *   byte. The Exif of an auxiliary picture is written over as the main one's. A loop in dimg; more boxes, items, extents or references than the caps.
  * Bytes behind the last box that no extent points to are cut; if one points there, unchanged.
  * Proof: the result is parsed again (the same items and extents, an IFD with no entries, an empty packet), and every byte outside the blanked extents is
  * compared with the original. When anything differs, the original is given back, unchanged. */
@@ -146,7 +147,7 @@ function plan(s) {
         if ((r.type === 'dimg' || r.type === 'auxl') && r.to.some(id => items.get(id).kind !== 'picture')) stop(`Exif or XMP as a target of ${r.type}`)
         if (from.kind !== 'picture' && r.type !== 'cdsc') stop(`Exif or XMP with a reference ${r.type}`)
     }
-    for (const r of refs) if (r.type === 'cdsc' && items.get(r.from).kind !== 'picture' && r.to.some(id => aux.has(id))) stop('Exif or XMP of an auxiliary picture', CANNOT)
+    for (const r of refs) if (r.type === 'cdsc' && items.get(r.from).kind === 'xmp' && r.to.some(id => aux.has(id))) items.get(r.from).aux = true          // its Exif is blanked as the main one's; its XMP may stand only by the keep-list
     const next = new Map(); for (const r of refs) if (r.type === 'dimg') next.set(r.from, [...(next.get(r.from) ?? []), ...r.to])
     const seen = new Map(), loop = id => { if (seen.get(id) === 1) return true; if (seen.get(id) === 2) return false; seen.set(id, 1); for (const t of next.get(id) ?? []) if (loop(t)) return true; seen.set(id, 2); return false }
     for (const id of next.keys()) if (loop(id)) stop('a loop in dimg')
@@ -156,6 +157,68 @@ function plan(s) {
     }
     const previews = [...thumbs].filter(id => items.get(id).kind === 'picture')
     return { blank, previews }
+}
+
+// ---------------------------------------------------------------------------------------------------------- the XMP of an auxiliary picture
+
+const RDF = 'http://www.w3.org/1999/02/22-rdf-syntax-ns#', XMETA = 'adobe:ns:meta/', NAME = /^[A-Za-z_][\w.-]*(?::[\w.-]+)?/, ATTR = /^\s*([A-Za-z_][\w.-]*(?::[\w.-]+)?)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/
+const VALUE = /^(?:-?\d{1,20}(?:\.\d{1,20})?(?:[eE][+-]?\d{1,3})?|\d{1,4}(?:\.\d{1,4}){1,3}|[Tt]rue|[Ff]alse)$/
+/** Namespace URI -> { version: the name that holds its version, names: { version: [the names that may stand] } }. EMPTY until real files show the names,
+ * name by name (security round 80): until then every XMP of an auxiliary picture means "unchanged". */
+export const AUX_KEEP = Object.freeze({})
+/** True when an XMP holds only technical names on the keep-list, read as tokens: at most 64 KB, UTF-8, no entity, character reference, DOCTYPE, CDATA,
+ * comment or processing instruction but the two of xpacket; x:xmpmeta, rdf:RDF, rdf:Description with rdf:about="" only, xmlns declarations; properties
+ * of the keep-list's namespaces with a known version, each a number, a boolean or a short version, at most 32 characters, at most 256 of them. */
+export function technicalOnly(bytes, keep = AUX_KEEP) {
+    if (bytes.length > 65536) return false
+    let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { return false }
+    if (s.includes('&')) return false
+    const ns = new Map(), stack = [], values = new Map(); let at = 0, elements = 0, done = false
+    const known = uri => uri === RDF || uri === XMETA || Object.hasOwn(keep, uri)
+    const blank = t => t.trim() === ''
+    let lt = s.indexOf('<'); if (lt < 0 || !blank(s.slice(0, lt))) return false; at = lt
+    if (s.startsWith('<?xpacket begin=', at)) { const e = s.indexOf('?>', at); if (e < 0 || e - at > 200) return false; at = e + 2 }
+    for (;;) {
+        lt = s.indexOf('<', at); const text = s.slice(at, lt < 0 ? s.length : lt), top = stack.at(-1)
+        if (!blank(text)) { if (!top?.prop || top.text !== undefined) return false; top.text = text.trim() }
+        if (lt < 0) return done && blank(text)
+        at = lt
+        if (s.startsWith('<?xpacket end=', at)) { const e = s.indexOf('?>', at); if (e < 0 || !done || stack.length) return false; return blank(s.slice(e + 2)) && check() }
+        if (s[at + 1] === '?' || s[at + 1] === '!' || done) return false
+        const gt = s.indexOf('>', at); if (gt < 0 || gt - at > 2000) return false
+        let tag = s.slice(at + 1, gt); at = gt + 1
+        if (tag[0] === '/') {
+            const closed = stack.pop(); if (!closed || closed.name !== tag.slice(1).trim()) return false
+            if (closed.prop && !value(closed.uri, closed.local, closed.text ?? '')) return false
+            if (!stack.length) done = true; continue
+        }
+        if (++elements > 512 || top?.prop) return false
+        const self = tag.endsWith('/'); if (self) tag = tag.slice(0, -1)
+        const name = NAME.exec(tag)?.[0]; if (!name) return false
+        let rest = tag.slice(name.length); const attrs = []
+        for (let m; (m = ATTR.exec(rest));) { attrs.push([m[1], m[2] ?? m[3]]); rest = rest.slice(m[0].length) }
+        if (!blank(rest)) return false
+        for (const [k, v] of attrs) if (k === 'xmlns') return false; else if (k.startsWith('xmlns:')) { const p = k.slice(6); if (!known(v) || (ns.has(p) && ns.get(p) !== v)) return false; ns.set(p, v) }
+        const resolve = n => { const [p, l] = n.includes(':') ? n.split(':') : [null, n]; return p && ns.has(p) ? [ns.get(p), l] : [null, l] }
+        const [uri, local] = resolve(name), depth = stack.length
+        const props = attrs.filter(([k]) => !k.startsWith('xmlns:'))
+        if (depth === 0 ? uri !== XMETA || local !== 'xmpmeta' || props.length : depth === 1 ? uri !== RDF || local !== 'RDF' || props.length : false) return false
+        let prop = false
+        if (depth === 2) {
+            if (uri !== RDF || local !== 'Description') return false
+            for (const [k, v] of props) { const [u, l] = resolve(k); if (u === RDF && l === 'about') { if (v !== '') return false } else if (!Object.hasOwn(keep, u) || !value(u, l, v)) return false }
+        }
+        if (depth === 3) { if (!Object.hasOwn(keep, uri) || props.length || self) return false; prop = true }
+        if (depth > 3) return false
+        if (!self) stack.push({ name, uri, local, prop }); else if (!stack.length) done = true
+    }
+    function value(uri, local, v) { const key = `${uri} ${local}`; if (values.has(key) || values.size >= 256 || v.length > 32 || !VALUE.test(v)) return false; values.set(key, v); return true }
+    function check() {
+        for (const [p, uri] of ns) if (!known(uri)) return false
+        const used = new Map(); for (const key of values.keys()) { const i = key.lastIndexOf(' '), uri = key.slice(0, i); used.set(uri, [...(used.get(uri) ?? []), key.slice(i + 1)]) }
+        for (const [uri, names] of used) { const spec = keep[uri], allowed = spec.names[values.get(`${uri} ${spec.version}`)]; if (!allowed || !names.every(n => n === spec.version || allowed.includes(n))) return false }
+        return true
+    }
 }
 
 const xmpPacket = len => { const head = new TextEncoder().encode(XMP_HEAD), end = new TextEncoder().encode(XMP_END); if (len < head.length + end.length) stop('XMP too short'); const out = new Uint8Array(len).fill(0x20); out.set(head, 0); out.set(end, len - end.length); return out }
@@ -169,12 +232,13 @@ const exifIsEmpty = d => { if (d.length < 4) return false; const t = 4 + num(d, 
 const xmpIsEmpty = d => { const s = new TextDecoder().decode(d); return s.startsWith(XMP_HEAD) && s.endsWith(XMP_END) && /^ *$/.test(s.slice(XMP_HEAD.length, s.length - XMP_END.length)) }
 const gather = (blob, item) => Promise.all(item.extents.map(e => bytes(blob, e.from, e.to))).then(parts => { const out = new Uint8Array(parts.reduce((n, x) => n + x.length, 0)); let at = 0; for (const x of parts) { out.set(x, at); at += x.length } return out })
 
-export async function heic(blob) {
+export async function heic(blob, { auxKeep = AUX_KEEP } = {}) {
     try {
         const s = await parse(blob), { blank, previews } = plan(s), found = [], removed = [], writes = []
         for (const item of blank) {
             const total = item.extents.reduce((n, e) => n + e.to - e.from, 0); if (total > DATA) stop('Exif or XMP too large')
             const data = await gather(blob, item); if (item.kind === 'exif' ? exifIsEmpty(data) : xmpIsEmpty(data)) continue          // written here before: cleaning again changes nothing
+            if (item.aux) { if (technicalOnly(data, auxKeep)) { item.kept = true; continue } stop('the XMP of an auxiliary picture holds what is not on the keep-list', CANNOT) }          // stays byte for byte
             if (item.kind === 'exif') { const off = num(data, 0, 4); try { found.push(...exifSays(data.subarray(4 + off)).found) } catch { found.push('text') } removed.push('Exif') }
             else { found.push(...xmpSays(data)); removed.push('XMP') }
             const fresh = item.kind === 'exif' ? exifEmpty(data) : xmpPacket(data.length); let at = 0
@@ -202,7 +266,7 @@ async function prove(before, after, s, writes) {
     for (const [id, item] of s.items) {
         const again = t.items.get(id); if (!again || again.type !== item.type || JSON.stringify(again.extents) !== JSON.stringify(item.extents)) stop('not proven: the extents')
         if (item.kind === 'exif' && !exifIsEmpty(await gather(after, again))) stop('not proven: the Exif')
-        if (item.kind === 'xmp' && !xmpIsEmpty(await gather(after, again))) stop('not proven: the XMP')
+        if (item.kind === 'xmp' && !item.kept && !xmpIsEmpty(await gather(after, again))) stop('not proven: the XMP')
     }
     let at = 0; const same = async (from, to) => { for (let k = from; k < to; k += WINDOW) { const end = Math.min(to, k + WINDOW), [a, b] = await Promise.all([bytes(before, k, end), bytes(after, k, end)]); if (!a.every((x, i) => x === b[i])) stop('not proven: a byte outside') } }
     for (const w of writes) { await same(at, w.from); at = w.to }
