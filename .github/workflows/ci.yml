@@ -121,6 +121,7 @@ jobs:
           - { file: photo, part: pages }
           - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
           - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
+          - { file: photo, part: open }      # who opens a photo that says where it was taken sees one quiet line (Issues__Send #450)
           - { file: keys_picture, part: all }      # the picture of a sent file, made again on /keys/ (Issues__Send #418)
           - { file: open, part: open }
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)

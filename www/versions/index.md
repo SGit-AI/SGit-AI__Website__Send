@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.64 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.65 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.65** | 2026-12-25 | feature | **A photo that says where it was taken, when you open it.** When you open a photo that somebody sent you and it holds the place where it was taken, one quiet line under it says so. "What is in it?" shows the place, the time, the phone and the names in it, and "Save it without this" saves a copy without them, made in your browser. It works on /open/, on the home page and for a photo in a zip. And before you send a photo, the line about it now names the place too when the place stands in the notes of a PNG or in IPTC (issue 450). |
 | **v0.1.64** | 2026-12-25 | feature | **What you sent: a list on this device.** The new page /sent/ lists the files that this browser sent, with the day, the place and how long each one works. Share the picture again, forget a file here, or stop it for everybody. No key is shown, and our server is asked only when you press "Check if they still work". You reach it from the page after a sending, from the menu and from Keys. On a phone, Keys can share the picture of a file too (issue 448, point 4). |
 | **v0.1.63** | 2026-12-25 | fix | **the photo tool reads names of people and places that are not in Exif.** Programs that sort photos write the names of people, and a place in words or as numbers, into other parts of a photo. The photo tool shows them now, and it never says that a photo holds nothing when there is something that it would take off (issue 451). When more than 50 photos are chosen, it says beside the button how many are left out (455). Sending a photo took all of this off already. |
 | **v0.1.62** | 2026-12-25 | feature | **The photo tool: one kind at a time, changes, and Send it.** On /tools/photo-data/ you can now take off only one kind, the place for example, and keep the rest. You can write another time, a title, an author, the rights or a place, and the page says that such data proves nothing. "Send it" takes the copy to the box that sends, on this device, and nothing is sent until you send it. Sizes under 0.1 MB are in KB, and the time reads as 24 December 2026, 10:11 (issue 451). |

@@ -121,5 +121,6 @@ bad = bytearray(mpo); at = bytes(bad).find(b'MPF\0'); bad[at + 60:at + 80] = b'\
 def xmp_only(name, inside): (out / name).write_bytes(insert_after_soi((out / 'plain.jpg').read_bytes(), segment(0xE1, b'http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF>' + inside + b'</rdf:RDF></x:xmpmeta>')))
 xmp_only('people.jpg', b'<rdf:Description><mwg-rs:Regions><rdf:li mwg-rs:Name="Made Up Person" mwg-rs:Type="Face"/></mwg-rs:Regions><Iptc4xmpExt:PersonInImage><rdf:Bag><rdf:li>Another Invented</rdf:li></rdf:Bag></Iptc4xmpExt:PersonInImage></rdf:Description>')
 xmp_only('xmp-place.jpg', b'<rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"><Iptc4xmpCore:Location>1 Invented Street</Iptc4xmpCore:Location></rdf:Description>')
+info = PngInfo(); info.add_itxt('XML:com.adobe.xmp', '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W"/></x:xmpmeta>'); picture(40, 30, 10).save(out / 'xmp-place.png', pnginfo=info)
 xmp_only('other-data.jpg', b'<rdf:Description madeup:Thing="invented"/>')
 print('made', len(list(out.iterdir())))

@@ -139,7 +139,7 @@ async function jpeg(read, size) {
                 else if (m === 0xe1 && (ascii(data, 0, XMP.length) === XMP || ascii(data, 0, XMP_MORE.length) === XMP_MORE)) { found.push(...xmpSays(data)); removed.push('XMP') }
                 else if (m === 0xe2 && ascii(data, 0, 4) === 'MPF\0') { found.push('picture'); removed.push('MPF') }
                 else if (m === 0xe0 && ascii(data, 0, 5) === 'JFIF\0' && data.length >= 14) { out.bytes(Uint8Array.of(0xff, 0xe0, 0, 16, ...data.subarray(0, 12), 0, 0)); if (data[12] && data[13]) found.push('preview'); removed.push('the preview in JFIF') }          // the same header, without its preview
-                else { found.push(m === 0xe0 ? 'preview' : 'text'); removed.push(m === 0xfe ? 'comment' : m === 0xed ? 'IPTC' : `APP${m - 0xe0}`) }
+                else { if (m === 0xed && /\x1c\x02[\x5a\x5c\x5f\x65]/.test(ascii(data, 0, data.length))) found.push('place'); found.push(m === 0xe0 ? 'preview' : 'text'); removed.push(m === 0xfe ? 'comment' : m === 0xed ? 'IPTC' : `APP${m - 0xe0}`) }
             }
         }
         else odd(scanned ? 'damaged' : 'an unknown marker')
@@ -169,7 +169,7 @@ async function png(read, size) {
         if (KEEP.has(type)) out.range(at, at + 12 + len)
         else if (type === 'eXIf') { const d = await read(at + 8, len); if (ours(d) && !mine) { mine = true; out.range(at, at + 12 + len) } else { const e = exif(d); found.push(...e.found); orientation = e.orientation; removed.push(type) } }
         else if (type[0] === type[0].toUpperCase()) odd('an unknown critical chunk')          // a chunk that a reader must understand
-        else { removed.push(type); found.push(type === 'tIME' ? 'time' : 'text') }
+        else { removed.push(type); const d = type === 'iTXt' ? await read(at + 8, Math.min(len, 65536)) : null; if (d && ascii(d, 0, 18) === 'XML:com.adobe.xmp\0') found.push(...xmpSays(d)); else found.push(type === 'tIME' ? 'time' : 'text') }          // the XMP of a PNG is an iTXt
         at += 12 + len
         if (type === 'IEND') { ended = true; break }
     }

@@ -19,13 +19,11 @@ export function saveRow({ bytes, file, type, say, label = 'Save the file', ids =
     return row(button(label, () => { saveAs(bytes, file, type); say(`Saved as ${file}.`); saved() }, '', { id: ids[0] }), can && button('Share', share, 'secondary', { id: ids[1] }))
 }
 
-/** head: writes the title and the sentence of the card. current: is the page still on this link? keyPart: what is after the slash, or nothing. bare: this link needs no key
- *  part (a friendly token). noKey: says that the key is missing. get: fetches and opens it with a key: { bytes, filename, size, last }, where size is what was fetched and last
- *  is true when the link does not open again. gone: does this error mean that the link opens nothing any more? keep: takes a function that puts the file away.
- *  pressed: the person pressed the button before our code was here, so it goes on by itself. focus: the keyboard was on that button.
- *  as: the test agent whose key opened a picture with this file in it, for a demo. keyPicture: takes the files that somebody chose as the picture with the key (issue 418).
- *  state: says how the file is, for a link without its key, after a press: a server is asked nothing before one.
- *  opened: called when it was really opened. more: something quiet below the button, or nothing. */
+/** head: writes the title of the card. current: still on this link? keyPart: after the slash, or nothing. bare: no key part is needed (a friendly token).
+ *  noKey: says the key is missing. get: fetches and opens it: { bytes, filename, size, last }, last when the link does not open again. gone: does this error
+ *  mean the link opens nothing any more? keep: takes a function that puts the file away. pressed, focus: a press, or the keyboard, before our code was here.
+ *  as: the test agent whose key opened it, for a demo. keyPicture: takes the picture with the key (issue 418). state: how the file is, after a press.
+ *  opened: called when it was opened. more: something quiet below the button. */
 export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state, record = null }) {          // record: of a signed file (issue 410), checked before anything is shown
     const sealed = keyPart && send.link.parseKeyPart(keyPart)?.sealedKey, needsKey = !keyPart && !bare
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
@@ -72,6 +70,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
         keep(() => { saved(); look.close() })
         const title = head('Here it is', '')
         const says = notesOf(look), once = last && h('p', { class: 'sg-warn', id: 'last-time' }, 'This link does not open again. Save the file now if you want to keep it.')
+        const row = !agent && saveRow({ bytes, file, type: look.type, say, label: look.all ? 'Save all' : 'Save the file', saved })
         el.box.replaceChildren(...[
             look.node && !agent && (look.node.tagName === 'IMG' ? larger(look.node) : look.node),
             ...says.near,
@@ -80,9 +79,10 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
                 : h('p', { id: 'got', class: look.node ? 'file-name' : 'file-name file-name--large' }, h('strong', {}, file), h('span', { class: 'muted' }, `${look.kind}, ${bytesLabel(bytes.length)}`)),
             ...says.after,
             once,
-            !agent && saveRow({ bytes, file, type: look.type, say, label: look.all ? 'Save all' : 'Save the file', saved }),
+            row,
             h('p', { class: 'send-one' }, h('a', { href: '/send/', target: '_blank', rel: 'noopener' }, 'Send one yourself')),          // a new tab: what stands here would be lost
         ].filter(Boolean))
+        if (row && !look.all) import('./photo-said.js').then(m => m.under(bytes, file, row)).catch(() => {})          // a photo that says where it was taken (#450)
         status(el.prog, `It is open: ${file}, ${look.kind}, ${bytesLabel(bytes.length)}.`, 'ok')
         title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' })
     }

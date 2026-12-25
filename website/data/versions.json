@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.65",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "A photo that says where it was taken, when you open it",
+      "notes": "When you open a photo that somebody sent you and it holds the place where it was taken, one quiet line under it says so. \"What is in it?\" shows the place, the time, the phone and the names in it, and \"Save it without this\" saves a copy without them, made in your browser. It works on /open/, on the home page and for a photo in a zip. And before you send a photo, the line about it now names the place too when the place stands in the notes of a PNG or in IPTC (issue 450)."
+    },
+    {
       "version": "v0.1.64",
       "date": "2026-12-25",
       "kind": "feature",
