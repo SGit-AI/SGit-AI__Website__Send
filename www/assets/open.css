@@ -1,6 +1,5 @@
-/* open.css: /open/ in the look of the site (issues 387 and 393), on top of product.css and use-cases.css. The look of the box, the example pictures and
-   the drawing that was given is by cl-2.send.conductor. The page has two forms: a box for whatever somebody has, and, with a link in
-   the address (html.o-link, set by app/open-first.js before anything is drawn), one card about that one thing. Every colour is a token from themes.css. */
+/* open.css: /open/ (issues 387 and 393), on top of product.css and use-cases.css. The look of the box, the example pictures and the drawing that was given is by cl-2.send.conductor.
+   Without a link: a box for whatever somebody has. With one (html.o-link, set by app/open-first.js before anything is drawn): one card. Colours: tokens of themes.css. */
 .o-panel [hidden] { display: none; }
 .o-panel > :is(p, form, div) { margin: 0; }
 .o-panel #open-box:not(:empty), .o-panel .progress:not(:empty), .o-another:has(:not([hidden])) { margin-top: 14px; }

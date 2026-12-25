@@ -141,7 +141,7 @@ For one file of up to 100 MB. Anyone with its address can fetch the encrypted fi
 Encrypted in your browser, before it leaves your device.
 
 **Did somebody send you something?**
-Open the link, or paste it. A picture from Send? Choose it here, or drop it on this page.
+A picture from Send? Choose it here, or drop it on this page.
 
 [Open what I got](/open/)Paste pictureChoose a picture
 
