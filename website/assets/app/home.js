@@ -52,6 +52,7 @@ async function take(files) {
     if (mine !== latest) return
     if (found.kind === 'secret' && await passOn(found.bytes, files[0]) || found.kind === 'file' && await passOn(found.sealed, files[0], 'file')) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
+    else if (await import('./picture-file-look.js').then(m => m.lost(files[0]).then(x => x && m.LOST), () => '').then(text => text && (mine === latest && say(text, [another]), true))) return
     else say(`${found.text} Do you want to send it as a file? This page did not keep it, and nothing was sent. Go to the page that sends files, and choose it there.`, [TO_SEND, another])
 }
 function say(text, actions) {

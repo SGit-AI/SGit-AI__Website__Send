@@ -39,7 +39,7 @@ export async function glance(file) {
     } catch { return null }
 }
 /** All that these two take from the reader. The low half of the first byte of a secret says how it opens, and 3 is for one person. */
-const kindOf = ({ kind, text, bytes, sealed }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' || kind === 'file' ? { kind, sealed } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3, ...kind === 'secret' && { bytes } }      // the encrypted bytes, for the note to the page that opens them (issue 385)
+const kindOf = ({ kind, text, bytes, sealed, card }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' || kind === 'file' ? { kind, sealed } : kind === 'card' || kind === 'answer' ? { kind, card } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3, ...kind === 'secret' && { bytes } }      // the encrypted bytes, for the note to the page that opens them (issue 385)
 /** Why nothing was read, for the person. nothing: what we looked for. */
 export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 
@@ -51,12 +51,13 @@ export async function inPicture(file, { brief = false } = {}) {
 }
 
 /** What to say about one of our pictures, and the main button for it: [text, action]. */
-export const about = (found, ours = OURS) => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : found.kind === 'access-key' ? [ACCESS, TO_SETTINGS] : found.kind === 'file' ? [FILE, TO_OPEN] : [ours, found.forOne ? TO_OPEN : TO_SECRET]
+export const about = (found, ours = OURS) => found.kind === 'public-key' ? [PUBLIC, TO_CONTACTS] : found.kind === 'private-key' ? [PRIVATE, TO_AGENTS] : found.kind === 'access-key' ? [ACCESS, TO_SETTINGS] : found.kind === 'file' ? [FILE, TO_OPEN] : found.kind === 'card' || found.kind === 'answer' ? [SWAP, ['Go to the home page', () => { location.href = '/' }]] : [ours, found.forOne ? TO_OPEN : TO_SECRET]
 const PUBLIC = 'This is the picture of a public key. With it you can encrypt something for its owner. Give it once more to the page of your contacts: this page did not keep it.'
 const PRIVATE = 'This is the picture of a PRIVATE key. We did not keep it. If it is the key of a test agent, it belongs with the prompt on the page of the test agents. Any other private key is only for its owner: show it to nobody.'
 const ACCESS = 'This is an access key for sending files, encrypted in a picture. Settings opens it, and asks before it keeps anything. Give it the picture once more there: this page did not keep it.', TO_SETTINGS = ['Go to Settings', () => { location.href = '/settings/' }]
 const FILE = 'This is one of our pictures. It opens a file that somebody sent. Give it once more to the page that opens files: this page did not keep it, and did not ask for the file.'
 const TO_CONTACTS = ['Go to your contacts', () => { location.href = '/contacts/' }], TO_AGENTS = ['Go to the test agents', () => { location.href = '/test-agents/' }], TO_OPEN = ['Go to the page that opens it', () => { location.href = '/open/' }]
+const SWAP = 'This is a key card, or the answer to one. Drop it in the box at the top of the home page.'
 const OURS = 'This is one of our pictures, with a secret in it. It opens on a page of its own, which keeps nothing. Give it the picture once more there: this page did not keep it, and does not pass it on.'
 const TO_SECRET = ['Go to the page that opens it', () => { leaveNote('', AGAIN); location.href = '/secret/' }]
 

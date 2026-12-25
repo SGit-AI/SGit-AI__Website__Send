@@ -20,15 +20,15 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const SITE = 'https://send.sgit.ai', NOTES = 'dev.send.sgraph.ai'
 // Everything a note may hold. A field outside this list fails the test: nothing is counted that the privacy page does not name.
-const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid'])
+const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid', 'country'])
 let browser
 
 before(async () => { browser = await chromium.launch().catch(e => stop('Chromium: ' + e.message)) })
 after(async () => { await browser?.close() })
 
 /** A visitor at send.sgit.ai. `init` runs before any page script. Returns the page and the requests made to the note host. */
-async function visitor(init) {
-    const context = await browser.newContext()
+async function visitor(init, options = {}) {
+    const context = await browser.newContext(options)
     const posted = [], bodies = []
     await context.route('**/*', async route => {
         const url = new URL(route.request().url())
@@ -57,9 +57,16 @@ test('a page view sends one note, with only the fields the privacy page names', 
     const extra = [...fields(sent)].filter(k => !ALLOWED.has(k))
     assert.deepEqual(extra, [], 'no field beyond those named')
     const text = JSON.stringify(sent)
-    assert.doesNotMatch(text, /"(country|email|account)"/, 'no country and no identity')
+    assert.doesNotMatch(text, /"(email|account)"/, 'no identity'); assert.doesNotMatch(text, /Europe\/|Lisbon/, 'never the time zone itself')
     assert.ok(posted.length >= 1, 'the note went to the note host, sealed')
     await context.close()
+})
+
+test('the country is two letters from the time zone of the browser, and none when that names no country', async () => {
+    for (const [timezoneId, want] of [['Europe/Lisbon', 'PT'], ['Europe/London', 'GB'], ['UTC', undefined]]) {
+        const { page, context } = await visitor(null, { timezoneId }); await page.goto(SITE + '/learn/'); await settle(page)
+        const sent = (await notes(page)).map(n => n.note || n).filter(n => n.type === 'view'); assert.ok(sent.length, timezoneId); assert.equal(sent[0].country, want, timezoneId); await context.close()
+    }
 })
 
 test('the four steps carry a band at most, and free text is refused', async () => {
@@ -192,6 +199,7 @@ test('a closed page keeps connect-src shut, and a sealed frame sends only the vi
         await frame.waitForFunction(() => window.SGObs && window.SGObs.sent().some(n => (n.note || n).type === 'view'), null, { timeout: 10000 })
         const sent = (await frame.evaluate(() => window.SGObs.sent())).map(n => n.note || n)
         assert.ok(sent.every(n => n.path === `/count/${word}.htm` && !n.ref), `${where}: the path is the word, and no referrer`)
+        assert.ok(sent.every(n => !('country' in n)), `${where}: no country from a closed page`)
         assert.deepEqual([...new Set(sent.flatMap(Object.keys))].filter(k => !ALLOWED.has(k)), [], where)
         assert.ok(posted.length >= 1, `${where}: a note went out, from the frame`)
         await context.close()

@@ -8,6 +8,14 @@
 #send-form:not([data-sending]) .look-in { min-height: 0; }
 #send-form:not([data-sending]) .look-text { max-height: 7.5rem; }
 #send-form:not([data-sending]) .look-tiles { width: 7.5rem; }
+@media (max-width: 700px) {
+    #send-form:not([data-sending]) .look-in { height: 64px; }
+    #send-form:not([data-sending]) .look-in > :is(img, canvas) { height: 64px; object-fit: cover; width: 64px; }
+    #send-form:not([data-sending]) .look-tiles { width: 64px; }
+    #send-form:not([data-sending]) .look-text { font-size: .4rem; height: 64px; line-height: 1.3; padding: 5px; }
+    #send-form:not([data-sending]) .look-sign { font-size: 0; padding: 0; }
+    #send-form:not([data-sending]) .look-sign .look-end { font-size: .95rem; min-width: 0; padding: 8px; }
+}
 .look-sign { align-items: center; color: var(--sg-text); display: grid; gap: var(--sg-sp-2); justify-items: center; padding: var(--sg-sp-4); }
 .look-end { align-items: center; background: var(--sg-accent); border-radius: var(--sg-radius); color: var(--sg-on-accent); display: flex; font-size: 1.5rem; font-weight: 800; justify-content: center; min-width: 5.5rem; padding: var(--sg-sp-4) var(--sg-sp-3); text-transform: uppercase; }
 :is(#send-form, #result) .look .look-end { color: var(--sg-on-accent); }          /* the box gives every span the colour of its text */
@@ -64,3 +72,34 @@
 #open-card .file-name--large { background: var(--sg-tint); border-radius: 14px; display: grid; gap: 4px; padding: 22px; }
 #open-card .file-name--large strong { font-size: 1.35rem; line-height: 1.3; }
 #open-card .send-one { display: none; }
+
+/* swap keys (Issues__Send #410): where one is, the picture with its buttons first, then the name; the distances of the page after a file */
+#open-card .swap-steps { color: var(--sg-text-muted); display: flex; flex-wrap: wrap; font-size: var(--sg-fs-small); gap: 0 var(--sg-sp-4); list-style: none; margin: 0 0 var(--sg-sp-3); padding: 0; }
+#open-card .swap-steps .now { color: var(--sg-text-heading); font-weight: 600; }
+#open-card .swap-intro { margin: 0 0 var(--sg-sp-4); }
+#open-card .swap-two { margin-top: var(--sg-sp-3); }
+#open-card .swap-side { display: flex; flex-direction: column; gap: var(--sg-sp-3); }
+#open-card .swap-side > * { margin: 0; }
+#open-card .swap-name label { display: block; font-weight: 600; margin-bottom: var(--sg-sp-1); }
+#open-card .swap-name input { box-sizing: border-box; width: 100%; }
+#open-card .swap-name .muted { font-size: var(--sg-fs-small); margin: var(--sg-sp-2) 0 0; }
+#open-card .swap-message, #open-card .swap-compare-box { background: var(--sg-tint); border-radius: var(--sg-radius); padding: var(--sg-sp-3); }
+#open-card .swap-message p, #open-card .swap-compare-box p { margin: 0 0 var(--sg-sp-2); }
+#open-card .swap-compare-box { margin-top: var(--sg-sp-4); }
+#open-card .swap-side .swap-compare-box { margin-top: 0; }
+#open-card > .row-actions, #open-card > .sg-danger { margin: var(--sg-sp-3) 0; }
+@media (max-width: 759px) { #open-card .swap-name { order: -1; } #open-card .swap-side > .row-actions .btn { width: 100%; } }
+@media (max-width: 759px) { #open-card .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
+#open-card .swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
+@media (max-width: 759px) { #open-card .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */
+/* on a phone the file is small beside its name until it goes, so that the ways and the main button are on the first screen (issue 426) */
+@media (max-width: 700px) {
+    html[data-stage="file"] .h-hero .h-lead { display: none; }
+    #send-form[data-stage="file"]:not([data-sending]) #file-look { display: block; height: 0; margin-bottom: calc(-1 * var(--sg-sp-3)); width: 64px; }
+    #send-form[data-stage="file"]:not([data-sending]) .picked-row { min-height: 64px; padding-left: calc(64px + var(--sg-sp-3)); }
+    #send-form[data-stage="file"]:not([data-sending]) #picked { font-size: 1rem; line-height: 1.35; }
+    #send-form[data-stage="file"]:not([data-sending]) #picked li { padding: 0; }
+    #send-form[data-stage="file"] #via-box { margin-bottom: 0; }
+}
+@media (max-width: 350px) { #send-form[data-stage="file"] #sign-in { display: none; } }          /* the main button signs in, and "Start again" keeps its place on the line */
+@media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
