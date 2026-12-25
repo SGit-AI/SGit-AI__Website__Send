@@ -40,19 +40,19 @@ function card(one, data) {
     if (d.rows?.length || d.xmp || d.notes?.length) box.append(everything(d))
     const did = h('p', { class: 't-says', role: 'status' })
     if (data.CLEANED.includes(d.kind) && said(d)) {
-        const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save'), send = h('button', { type: 'button', class: 'btn secondary' }, 'Send it, without this')
+        const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save'), send = one.send = h('button', { type: 'button', class: 'btn secondary' }, CLEAN)
         const busy = async (button, work) => { button.disabled = true; try { await work() } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { button.disabled = false } }
         go.addEventListener('click', () => busy(go, async () => {
             const r = one.clean ??= await data.strip(file)
             if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
-            one.current = r.blob; saveAs(r.blob, file.name, file.type || 'image/jpeg')
+            one.current = r.blob; one.own = false; send.textContent = CLEAN; saveAs(r.blob, file.name, file.type || 'image/jpeg')
             const left = await (await import('../secret/photo-read.mjs')).details(r.blob)
             did.textContent = said(left) ? 'Saved. Something is still in the copy: look at it before you send it.' : 'Saved, as a copy with nothing of this left in it. Not one dot of the picture changed.'
         }))
         // "Send it": the copy as it is now on this page, or else the clean one, goes on to the box that sends (../app/photo-in.js)
         send.addEventListener('click', () => busy(send, async () => {
             if (!one.current) { const r = one.clean ??= await data.strip(file); if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed, and does not go on.'; return } one.current = r.blob }
-            if (await (await import('../app/photo-in.js')).put(new File([one.current], file.name, { type: file.type || 'image/jpeg' }))) location.href = '/'
+            if (await (await import('../app/photo-in.js')).put(new File([one.current], file.name, { type: file.type || 'image/jpeg' }), !!one.own)) location.href = '/'
             else did.textContent = 'This browser keeps nothing for the next page. Save the copy, and choose it on Send.'
         }))
         box.append(h('div', { class: 'h-btns' }, go, send), did, kinds(one, d, did), changes(one, d, did))
@@ -60,6 +60,7 @@ function card(one, data) {
     return box
 }
 
+const CLEAN = 'Send it, without this'
 const KIND_WORDS = { place: 'The place', time: 'When', phone: 'The phone or camera', names: 'Names and words', numbers: 'Numbers of its own' }
 const has = (d, k) => k === 'place' ? !!d.place : k === 'time' ? !!d.time : k === 'phone' ? !!join(Object.values(d.phone ?? {})) : k === 'names' ? !!join(Object.values(d.names ?? {})) : !!d.numbers?.length
 const GOES_TOO = 'The XMP, notes and comments go too, because they can say the same again, and so do the phone\'s own notes, the small preview and the second picture for bright screens, because they cannot be moved. Which way is up and the colours stay.'
@@ -68,7 +69,7 @@ async function written(one, r, did, after) {
     if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
     const size = async blob => { const u = URL.createObjectURL(blob), i = new Image(); i.src = u; try { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}` } catch { return null } finally { URL.revokeObjectURL(u) } }
     if (await size(one.file) !== await size(r.blob)) { did.textContent = 'The copy did not look the same as the photo, so it was not saved.'; return }
-    one.current = r.blob; saveAs(r.blob, one.file.name, one.file.type || 'image/jpeg')
+    one.current = r.blob; one.own = true; one.send.textContent = 'Send this copy'; saveAs(r.blob, one.file.name, one.file.type || 'image/jpeg')
     const left = await (await import('../secret/photo-read.mjs')).details(r.blob), now = Object.keys(KIND_WORDS).filter(k => has(left, k)).map(k => KIND_WORDS[k].toLowerCase())
     did.textContent = `${after} The copy says now: ${now.length ? now.join(', ') : 'nothing of these'}.`
 }

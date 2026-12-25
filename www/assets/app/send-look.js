@@ -64,7 +64,7 @@ async function photoData(file, items, use) {
     if (clean !== file) { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }
     if (!r.found.length) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
     const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
-    let asIs = false, renamed = false
+    let asIs = !!file.asItIs, renamed = false          // from the photo tool, with what the person kept or wrote (#451)
     const now = () => { const f = asIs ? file : clean; return renamed ? new File([f], plain, { type: f.type, lastModified: f.lastModified }) : f }
     // One line, and all the rest behind it: what is taken care of already does not ask for anything (Issues__Send #450)
     const says = h('summary', {}), swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' }), name = h('button', { type: 'button', class: 'link', id: 'photo-name' }), note = h('p', { class: 'muted' })
@@ -78,7 +78,7 @@ async function photoData(file, items, use) {
     const more = h('details', {}, says, note, h('ul', {}, ...r.found.map(f => h('li', {}, upper(data.FOUND[f])))), h('p', {}, swap), h('p', {}, name))
     const change = () => { use(now()); draw() }
     swap.addEventListener('click', () => { asIs = !asIs; change() }); name.addEventListener('click', () => { renamed = !renamed; change() })
-    if (clean !== file) use(clean)
+    if (clean !== file && !asIs) use(clean)
     draw(); line.append(more); row.after(line)
     return gone
 }

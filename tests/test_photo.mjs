@@ -247,6 +247,17 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         assert.equal(await page.locator('#photo-data').count(), 0, 'it is clean already: the box has nothing to say')
         assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
+    test('what the person kept on purpose is not taken off by Send: "Send this copy", and the box says that the place is still in it', async () => {
+        const v = await open(), { page } = v; await give(page, ['IMG_0004.jpg', 'iphone.jpg']); await page.waitForSelector('.t-photo', { timeout: WAIT }); await page.click('.t-kinds summary'); await page.check('.t-kinds input[value=time]')
+        await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.getByRole('button', { name: 'Remove these and save' }).click()]); await page.getByRole('button', { name: 'Send this copy' }).click(); await page.waitForURL(origin + '/', { timeout: WAIT })
+        await page.waitForSelector('#photo-data summary', { timeout: WAIT }); assert.equal(await page.innerText('#photo-data summary'), 'This photo says where it was taken'); await page.click('#photo-data summary'); assert.equal(await page.innerText('#photo-as-is'), 'Take it off again'); await v.context.close()
+    })
+    test('a photo that is left behind on the way, because the tab was closed, can be read by nobody: it is encrypted, and the key was in that tab', async () => {
+        const v = await open(), { page } = v, photo1 = Buffer.from(await photo('iphone.jpg')).toString('base64')
+        assert.ok(await page.evaluate(async b => (await import('/assets/app/photo-in.js')).put(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'IMG_0005.jpg', { type: 'image/jpeg' })), photo1)); await page.close()
+        const later = await v.context.newPage(); await later.goto(origin + '/tools/'); const left = await later.evaluate(async () => { const db = await new Promise(ok => { const r = indexedDB.open('send.sgit.ai.photo-in', 1); r.onsuccess = () => ok(r.result) }), one = await new Promise(ok => { const r = db.transaction('photo').objectStore('photo').get('one'); r.onsuccess = () => ok(r.result) }); db.close(); return { fields: Object.keys(one).sort(), text: await one.locked.text(), note: sessionStorage.length } })
+        assert.deepEqual(left.fields, ['at', 'iv', 'locked']); assert.equal(left.note, 0); assert.ok(left.text.length > 1000 && !/MadeUpPhone|JFIF|Exif|IMG_0005/.test(left.text)); await v.context.close()
+    })
     test('HEIC and movies: whether a place is in them, and that they are not cleaned; a photo with nothing in it says so; a damaged one is not changed', async () => {
         const v = await open(), { page } = v
         await give(page, ['IMG_0002.heic', 'heic-place.heic', 'image/heic'], ['MOV_0001.mov', 'movie-place.mov', 'video/quicktime'], ['drawing.jpg', 'plain.jpg'], ['cut.jpg', 'cut.jpg']); await page.waitForFunction(() => document.querySelectorAll('.t-photo').length === 4, null, { timeout: WAIT })

@@ -1024,7 +1024,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     const answered = page => page.waitForSelector('#picture button', { timeout: WAIT })
     /** Nothing but plain GETs for files, and the picture is in none of them and in no storage. */
     const quiet = async (v, png) => {
-        for (const s of v.sent) assert.match(s, /^(GET\n|http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
+        for (const s of v.sent) assert.match(s, /^(GET\n|(?:blob:)?http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
         for (const s of v.sent) assert.ok(!leaks(s, png.toString('base64').slice(200, 240)) && !s.includes('s.E'))
         assert.deepEqual([...v.hosts].sort(), [new URL(base).origin, pin.host]); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
     }
