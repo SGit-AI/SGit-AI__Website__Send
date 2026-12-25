@@ -1,0 +1,7 @@
+/* inside.css: the line and the box of app/inside.js, which loads this (Issues__Send #430) */
+.inside-app { background: var(--sg-status-proposed-subtle); font-size: var(--sg-fs-small); padding: 0 var(--sg-sp-4); }
+.inside-app summary { color: var(--sg-text-heading); cursor: pointer; font-weight: 600; padding: var(--sg-sp-2) 0; }
+.inside-save { background: var(--sg-bg); border: 0; border-radius: var(--sg-radius); box-sizing: border-box; color: var(--sg-text); max-height: 92vh; max-width: 26rem; overflow: auto; padding: var(--sg-sp-4); width: 92vw; }
+.inside-save img { display: block; height: auto; margin: 0 auto; max-height: 50vh; max-width: 100%; }
+.inside-save h2 { margin-top: 0; }
+.inside-app p:last-child { margin-bottom: 0; padding-bottom: var(--sg-sp-3); }

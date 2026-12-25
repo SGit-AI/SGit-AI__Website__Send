@@ -72,6 +72,9 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
         h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
 }
 
+/** Inside another app (issue 430) the key is in that app only, and the answer has to come back there. */
+const stays = () => document.documentElement.dataset.inside ? h('p', { class: 'sg-warn', id: 'swap-inside' }, h('strong', {}, 'This key stays inside this app.'), ' Your own browser does not have it, and the answer opens only here. Better: open this page in your browser, and swap there.') : ''
+
 /** 1. Your key as a picture. box: where it goes. */
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
@@ -82,7 +85,7 @@ export async function showCard({ send, box }) {
     const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, backup))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), backup))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
@@ -170,7 +173,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
-                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), stays(), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
