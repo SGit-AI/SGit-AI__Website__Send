@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.48 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.1.49 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -24,13 +24,13 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 ## Send a file
 
-- [**Send a file that only one person can open**Under 4 MB. Choose the file, and then "One person, with their key".*With an access key*](/send/)
+- [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
 
-- [**Send the result of a security test**One report under 4 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*With an access key*](/send/)
+- [**Send the result of a security test**One report of up to 100 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*Free*](/send/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
-- [**Send several files together**Each under 4 MB. They go into a vault, and whoever has its link can open them.*With an access key*](/send/)
+- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/send/)
 
 ## Work with AI agents
 

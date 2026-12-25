@@ -131,14 +131,14 @@
    "text": "You built a site, and now they need to get in. The steps, with a made-up example."
   },
   {
-   "id": "file-for-one-person", "group": "file", "entry": ["who-person"], "free": false, "free_key": true, "href": "/send/",
+   "id": "file-for-one-person", "group": "file", "entry": ["who-person"], "free": true, "href": "/send/",
    "name": "Send a file that only one person can open",
-   "text": "Under 4 MB. Choose the file, and then \"One person, with their key\"."
+   "text": "Up to 100 MB. Choose the file, and then \"One person, with their key\" under \"More choices\"."
   },
   {
-   "id": "security-report", "group": "file", "entry": ["who-passphrase", "who-person"], "free": false, "free_key": true, "href": "/send/",
+   "id": "security-report", "group": "file", "entry": ["who-passphrase", "who-person"], "free": true, "href": "/send/",
    "name": "Send the result of a security test",
-   "text": "One report under 4 MB, with a passphrase or for one person. Our server gets neither its name nor its key."
+   "text": "One report of up to 100 MB, with a passphrase or for one person. Our server gets neither its name nor its key."
   },
   {
    "id": "give-access", "group": "file", "entry": ["access-card"], "free": false, "href": "/keys/access-card/",
@@ -146,9 +146,9 @@
    "text": "It goes as a picture, encrypted. They give it to our page, say yes, and choose a file."
   },
   {
-   "id": "several-files", "group": "file", "entry": ["vaults"], "free": false, "href": "/send/",
+   "id": "several-files", "group": "file", "entry": ["vaults"], "free": true, "href": "/send/",
    "name": "Send several files together",
-   "text": "Each under 4 MB. They go into a vault, and whoever has its link can open them."
+   "text": "Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery."
   },
   {
    "id": "between-agents", "group": "agent", "entry": ["agent-secrets", "my-key", "secret-picture", "test-agents"], "free": true,

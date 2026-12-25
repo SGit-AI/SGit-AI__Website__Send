@@ -141,12 +141,15 @@ function take(picked) {
 }
 async function lookAt(file, mine, before) {
     await new Promise(ok => setTimeout(ok, 30))          // so that the name of the file is on the screen
-    if (await import('./picture-file-look.js').then(m => m.inBox({ send, file, current: () => mine === latest, box: el.picture, place: openCard, open: () => { el.input.value = ''; list([]); toStage('open') } }), () => 0)) return !(looking = null)
+    if (await import('./picture-file-look.js').then(m => m.inBox({ send, file, current: () => mine === latest, box: el.picture, place: openCard, open: () => { el.input.value = ''; list([]); toStage('open') }, hold: () => toStage('open'), back: () => toStage('file') }), () => 0)) return !(looking = null)
     if (mine !== latest) return false
     const found = await glance(file)
     if (mine !== latest) return false
     looking = null
-    if (!found) return false
+    if (!found) {                                            // nothing in it. A file picture that a chat made a photo of is no file to send either: whoever got it is told what to ask for
+        const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false
+        toStage('open'); ask(el.picture, way.LOST, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
+    }
     if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
     if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
         el.input.value = ''; list(before); el.picture.replaceChildren()

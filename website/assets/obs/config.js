@@ -1,7 +1,7 @@
 /* config.js: the counting config for send.sgit.ai, set before sg-obs.js runs (both deferred, this one first).
  * From SovereignWebsite/Site__Template__Observability sites/send.sgit.ai/site.json (32ae6c1), public on purpose: each lane
  * token can only append to its own box and the key can only seal. Changed here: enabled (the privacy page says what is
- * counted), country off (Issues__Send #206, #201), visitor on for 30 days at most and identity off (#408), and the two links to /about/privacy/.
+ * counted), country on (Dinis, 25 Dec 2026, #179: two letters, worked out in the browser from its time zone), visitor on for 30 days at most and identity off (#408), and the two links to /about/privacy/.
  * A page inside a frame (the designs in the pop-up of the home page) counts nothing: enabled is false there.
  * Change what is counted only together with website/pages/about/privacy/index.md. */
 window.SG_OBS_CONFIG = {
@@ -29,7 +29,7 @@ window.SG_OBS_CONFIG = {
  "cap": 4,
  "pause_key": "sg.obs.off",
  "event_cap": 20,
- "country": false,
+ "country": true,
  "visitor": true,
  "visitor_days": 30,
  "identity": "off",
