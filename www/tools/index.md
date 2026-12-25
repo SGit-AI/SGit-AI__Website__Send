@@ -18,6 +18,8 @@ What do you want to do?
 
 - [**Read a key** What is it, what is its fingerprint, and are these two the same?](/tools/read-a-key/)
 
+- [**Make a UUID** One, or 1,000. A name for a thing, not a secret](/tools/uuid/)
+
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.

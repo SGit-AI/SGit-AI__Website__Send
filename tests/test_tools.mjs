@@ -13,8 +13,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, send, origin, browser, start, end, visitor, says, saved, look, go, lockSecret, toSend, picture, openText } from './browser.mjs'
 import { below, KINDS, ALIKE, alphabets, password, passwords, bits, howLong, strength } from '../website/assets/tools/chance.mjs'
+import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
 
-const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key'], skip = part => !!process.env.PART && process.env.PART !== part
+const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid'], skip = part => !!process.env.PART && process.env.PART !== part
 const { WORDS } = await import(path.join(path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API')), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, 'send/send-words.js'))
 let folder
 before(async () => { await start(); folder = await mkdtemp(path.join(tmpdir(), 'send-tools-')) })
@@ -203,6 +204,26 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
     })
 })
 
+describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
+    const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+    test('the format of RFC 9562, every form, and 100,000 of each with no double; version 7 sorts in the order of making, also in one millisecond and with a clock that goes back', () => {
+        for (const [version, form] of [[4, V4], [7, V7]]) { const all = uuids(100000, version, {}); assert.ok(all.every(u => form.test(u)), `version ${version}`); assert.equal(new Set(all).size, 100000, `no double, version ${version}`); if (version === 7) assert.deepEqual([...all].sort(), all, 'sorted as made') }
+        const at = Date.now() + 1e6, same = Array.from({ length: 5000 }, () => shape(v7(at))); assert.deepEqual([...same].sort(), same, 'one millisecond, 5,000 of them: they count up, and go on into the next one'); assert.equal(new Set(same).size, 5000)
+        const back = [shape(v7(at + 10)), shape(v7(at + 5))]; assert.ok(back[0] < back[1], 'a clock that went back does not break the order')
+        const T = at + 1e7; assert.equal(shape(v7(T), { dashes: false }).slice(0, 12), T.toString(16).padStart(12, '0'), 'a version 7 begins with its time in milliseconds')
+        const b = Uint8Array.from({ length: 16 }, (_, i) => i * 17); assert.equal(shape(b), '00112233-4455-6677-8899-aabbccddeeff'); assert.equal(shape(b, { dashes: false }), '00112233445566778899aabbccddeeff'); assert.equal(shape(b, { capitals: true, braces: true }), '{00112233-4455-6677-8899-AABBCCDDEEFF}')
+        assert.ok(V4.test(shape(v4())))
+    })
+    test('the page: one at once; 1,000, copied and saved, one on each line; version 7 and the forms; it says that a UUID is not a secret; and it reaches no server', async () => {
+        const v = await tool('uuid'), { page } = v; assert.match(await text(page, 'made'), V4); assert.match(await page.innerText('.t-next'), /A UUID is a name, not a secret[^]*Never use one as a password/)
+        await offline(v); await page.fill('#count', '1000'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 1000)
+        const all = (await text(page, 'made')).split('\n'); assert.equal(new Set(all).size, 1000); assert.ok(all.every(u => V4.test(u)))
+        const file = await saved(page, () => page.click('#save')); assert.equal(file.name, 'uuids.txt'); assert.equal(file.body.toString(), all.join('\n') + '\n')
+        await page.check('input[name=version][value="7"]'); const seven = (await text(page, 'made')).split('\n'); assert.ok(seven.every(u => V7.test(u))); assert.deepEqual([...seven].sort(), seven)
+        await page.fill('#count', '2'); await page.check('#braces'); await page.check('#capitals'); await page.uncheck('#dashes'); assert.ok((await text(page, 'made')).split('\n').every(u => /^\{[0-9A-F]{32}\}$/.test(u)))
+        await quiet(v, all[0], seven[0]); await v.context.close()
+    })
+})
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
     const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
@@ -246,7 +267,7 @@ describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
     })
     test('the list leads to each tool and to a secret as a picture; every tool has a way on, one main button first, and its words for a search', async () => {
         const { page } = await visitor(); await go(page, '/tools/'); assert.deepEqual(await page.$$eval('.h-links a', a => a.map(x => x.getAttribute('href'))), [...TOOLS.map(t => `/tools/${t}/`), '/secret/share/']); assert.equal((await page.innerText('main')).split('Nothing that you type or make is sent, nothing is kept, no ads.').length, 2, 'once'); assert.match(await page.innerText('main'), /Switch off the internet\.[\s\S]*Content-Security-Policy/)
-        for (const [name, words] of Object.entries({ password: /password generator/i, passphrase: /passphrase generator/i, 'key-pair': /public key and a private key/i, 'read-a-key': /fingerprint/i })) { await loaded(page, name + '/'); assert.match(await page.title() + await page.getAttribute('meta[name=description]', 'content'), words); assert.equal(await page.locator({ password: '#as-picture', passphrase: '#as-picture', 'key-pair': '#keep-on-send', 'read-a-key': '#to-send' }[name]).count(), 1, name + ': its way on (#415)'); assert.equal(await page.locator('h1').count(), 1); assert.equal(await page.locator('[data-tool] button:not(.secondary):not([data-step]):visible').count(), 1, name + ': one main button') }
+        for (const [name, words] of Object.entries({ password: /password generator/i, passphrase: /passphrase generator/i, 'key-pair': /public key and a private key/i, 'read-a-key': /fingerprint/i, uuid: /UUID generator/i })) { await loaded(page, name + '/'); assert.match(await page.title() + await page.getAttribute('meta[name=description]', 'content'), words); assert.equal(await page.locator({ password: '#as-picture', passphrase: '#as-picture', 'key-pair': '#keep-on-send', 'read-a-key': '#to-send', uuid: '.t-next a[href="/tools/password/"]' }[name]).count(), 1, name + ': its way on (#415)'); assert.equal(await page.locator('h1').count(), 1); assert.equal(await page.locator('[data-tool] button:not(.secondary):not([data-step]):visible').count(), 1, name + ': one main button') }
     })
     test('the menu and the foot lead there, and the row of the menu stays one row at 1160 px in a wide font', async () => {
         const { page } = await visitor({ viewport: { width: 1160, height: 800 } }); for (const p of ['/', '/tools/', '/tools/password/']) { await go(page, p); await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok(await page.isHidden('.nav-toggle'), p); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, p); assert.equal(await page.locator('nav.site a[href="/tools/"]').count(), 1) }

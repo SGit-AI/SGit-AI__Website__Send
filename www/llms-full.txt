@@ -79,6 +79,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Make a passphrase: random words that you can remember](/tools/passphrase/index.md): A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
 - [Make a password: a strong, random password generator](/tools/password/index.md): A free password generator that runs in your browser. Choose the length and the characters, and see how strong the password is, as a number. Nothing that you type or make is sent or kept, no ads, no account.
 - [Read a key: its kind, its size and its fingerprint](/tools/read-a-key/index.md): Paste a public key, PEM, OpenSSH or JWK, and see what kind it is, how large, and its fingerprint. Check whether two keys are the same. Free, in your browser. Nothing that you type or make is sent or kept, no ads.
+- [Make a UUID: a free UUID and GUID generator](/tools/uuid/index.md): A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
 - [Use cases](/use-cases/index.md): What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
@@ -739,6 +740,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Make a key pair: RSA 4096 for encryption or ECDSA P-256 for signing, as PEM; the private key only after a press; for encryption also an encrypted backup, which `/keys/` takes in. A private key as plain PEM does not go into `/keys/` | trial | v0.1.21 | `/tools/key-pair/`, `tests/test_tools.mjs` |
 | Read a key: kind, size and fingerprint from PEM, DER, OpenSSH, JWK, the bundle of sgit, a link or a picture of Send; whether two keys are the same; a private key is recognised and does not stay in the box | trial | v0.1.21 | `/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs` |
 | What a tool made goes on with one press (Issues__Send #415): a password or a passphrase as the live picture, opened by six words; a key pair to `/keys/`, as its encrypted backup, and a key that was read to `/send/` with its owner chosen, both as the note of the tab and never in an address | trial | v0.1.56 | `assets/tools/hand-on.mjs`, `tests/test_tools.mjs` |
+| Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
 | The tools work with the internet switched off; they store nothing, and make no request after they are loaded | shipped | v0.1.21 | `strict: yes` in each page, `tests/test_tools.mjs` |
 | A longer list of words for passphrases | proposed |  | Issues__Send #281 |
 | More tools: a random token, the fingerprint of a file, QR codes, encrypt a text, an SSH key, a photo without its hidden data | proposed |  | Issues__Send #304 |
@@ -816,7 +818,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 53 trial.
+**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 54 trial.
 
 
 ==============================================================================
@@ -5931,6 +5933,8 @@ What do you want to do?
 
 - [**Read a key** What is it, what is its fingerprint, and are these two the same?](/tools/read-a-key/)
 
+- [**Make a UUID** One, or 1,000. A name for a thing, not a secret](/tools/uuid/)
+
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
@@ -6197,6 +6201,61 @@ Nothing that you type or make is sent, and nothing is kept. [How to check that](
 [Send it to somebody](/use-cases/send-a-password/), encrypted in a picture.
 
 [All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)
+
+
+==============================================================================
+
+# Make a UUID: a free UUID and GUID generator
+
+> A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
+
+*Source: <https://send.sgit.ai/tools/uuid/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Make a UUID
+
+Here is a new one. Copy it, or make more below.
+
+This page needs JavaScript, because it makes the UUIDs in your browser. Switch it on and load the page again.
+
+Copy
+Save as a file
+Make new ones
+
+How many
+
+−+
+
+Version
+
+**Version 4** Random. The usual one
+
+**Version 7** The time first, so they sort in the order they were made. Good for a database
+
+Form
+
+**With dashes** 8-4-4-4-12
+
+**In capitals** A to F
+
+**In braces** as Windows writes a GUID
+
+## A UUID is a name, not a secret
+
+It says which thing is meant, and nothing more. People see it in addresses, files and logs, and a version 7 shows when it was made. Never use one as a password, a key or a link that only the right person may open.
+
+[Make a password](/tools/password/)
+
+## How it is made
+
+A UUID has 128 bits. In version 4, 122 of them come from the random numbers of your browser, and 6 say its version and kind. Two that are the same are so unlikely that nobody needs to check.
+
+A version 7 begins with the time in milliseconds, then random bits. When several are made in the same millisecond, they count up, so they still sort in the order in which they were made. Both follow RFC 9562. A GUID, as Windows calls it, is the same thing.
+
+Nothing that you make is sent, and nothing is kept: when you close this page, the UUIDs are gone. [How to check that](/tools/#check)
+
+[All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)
 
 
 ==============================================================================
@@ -7065,7 +7124,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.1.56** | 2026-12-25 | feature | **The tools hand on what they made.** On "Make a password" and "Make a passphrase" one press shows the live picture with what was just made in it, encrypted in the browser and opened by six words, to copy, drag or save. "Make a key pair" takes the key to Keys with one press, as its encrypted backup, and Keys asks for the words once. "Read a key" takes the key to Send, with its owner chosen. Both go as the note of the tab, never in an address, and the pages of the tools still reach no server (issue 415). |
+| **v0.1.56** | 2026-12-25 | feature | **The tools hand on what they made, and a new tool makes UUIDs.** On "Make a password" and "Make a passphrase" one press shows the live picture with what was just made in it, encrypted in the browser and opened by six words, to copy, drag or save. "Make a key pair" takes the key to Keys with one press, as its encrypted backup, and Keys asks for the words once. "Read a key" takes the key to Send, with its owner chosen. Both go as the note of the tab, never in an address, and the pages of the tools still reach no server (issue 415). A new tool, Make a UUID, makes one or up to 1,000, version 4 or 7, in the form that you need, and says that a UUID is a name and not a secret. |
 | **v0.1.55** | 2026-12-25 | fix | **the list of what exists says what is there today.** The page "Reality, what exists" said that the counting of visits was only planned, and it is there since v0.1.34. It also did not know files inside pictures, previews, signatures and swapping keys. 30 rows are new or put right, and a check stops a version with a new feature that has no row there (issue 291). |
 | **v0.1.54** | 2026-12-25 | fix | **Inside another app: the address to copy by hand, and a way on for a large file.** Where an app's browser has no clipboard, "Copy the address" now shows the address, selected, to copy by hand, and says "Copied" only after a copy that worked (issue 440). A file over 20 MB inside another app now says beside it how to reach your own Google Drive: open Send in your browser and choose the file again there, when the file is under 100 MB. The help page tells the three limits apart: a picture 20 MB, our server 4 MB, your own Google Drive 100 MB (441). The security page has files inside pictures, swapping keys, the visit count, and what another app can see (291). |
 | **v0.1.53** | 2026-12-25 | feature | **Send says so when it runs inside another app, and helps there.** Some apps, LinkedIn for one, open a link in a small browser of their own. There a picture may not be saved and nothing says so, Google refuses its sign-in, and a key stays in that app. Send now says it in one line at the top, shows a saved picture again so that you can hold a finger on it, and does not offer Google there (issue 430). A file in a picture comes with a message to send along (280). When the key that signs for a contact is gone, the page says so and offers to swap again (410). |

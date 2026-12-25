@@ -550,6 +550,13 @@
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-uuid",
+          "feature": "Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret",
+          "status": "trial",
+          "since": "v0.1.56",
+          "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
+        },
+        {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
           "status": "shipped",
           "since": "v0.1.21",

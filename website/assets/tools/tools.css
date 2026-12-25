@@ -28,6 +28,8 @@
 .t-strength #use { color: var(--sg-text); }
 
 @media (min-width: 640px) { .t-made, .t-made--words { min-height: 4.2em; } }
+.t-made--ids { font-size: clamp(1rem, .9rem + .8vw, 1.35rem); white-space: pre-wrap; }          /* /tools/uuid/: one, or up to 1,000, one on each line */
+.t-made--many { align-items: start; font-size: 1rem; max-height: 18em; overflow: auto; }
 
 /* the choices */
 .t-choices { border-top: 1px solid var(--sg-border); display: grid; gap: 18px; padding-top: 18px; }
