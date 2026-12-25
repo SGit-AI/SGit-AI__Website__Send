@@ -37,7 +37,7 @@
           "feature": "How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person",
           "status": "trial",
           "since": "v0.1.46",
-          "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, and our security agent has not read it yet"
+          "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, read by our own security agent before it went live (rounds 43 and 44 of its report, and the link with a picture in rounds 51, 52 and 62)"
         },
         {
           "id": "file-look",
@@ -120,7 +120,7 @@
         },
         {
           "id": "signed",
-          "feature": "Who sent it: a secret or a file for somebody with whom you swapped keys is signed by you, and opens as from you. The page says if the two of you compared the number, and it never takes a name from the message itself. A link with everything in it is not signed",
+          "feature": "Who sent it: a secret or a file for somebody with whom you swapped keys is signed by you, and opens as from you. The page says if the two of you compared the number, and it never takes a name from the message itself. When this browser cannot tell which of your keys to sign with, it says so, and it goes unsigned. A link with everything in it is not signed",
           "status": "trial",
           "since": "v0.1.50",
           "evidence": "`assets/app/signed.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, `tests/test_key_card.mjs`; a link and a picture since v0.1.52; read by our own security agent"
@@ -392,7 +392,7 @@
         },
         {
           "id": "swap-keys",
-          "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody types a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
+          "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody has to type a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
           "status": "trial",
           "since": "v0.1.50",
           "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet"
