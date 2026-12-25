@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/all/> · send.sgit.ai v0.1.78 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/all/> · send.sgit.ai v0.1.79 · generated from the same data as the page, so the two cannot drift.*
 
 # Every panel
 

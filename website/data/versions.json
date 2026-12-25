@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.79",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A table says when its cells look like formulas",
+      "notes": "When a table that somebody sent has cells that begin with = or a sign like it, one quiet line under it now says that a spreadsheet app may run them as formulas, so open the file there only if you trust the sender. Here nothing is worked out. A long cell is no longer cut in the middle of a letter (issue 467)."
+    },
+    {
       "version": "v0.1.78",
       "date": "2026-12-25",
       "kind": "feature",
