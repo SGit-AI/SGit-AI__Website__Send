@@ -620,11 +620,11 @@ describe('a HEIC that somebody sent, shown on /open/ where the browser can draw 
         await page.waitForSelector('#photo-said', { timeout: WAIT }); const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-file')]); assert.equal(Buffer.compare(await readFile(await d.path()), bytes), 0)
         await axe(page, 'heic-shown'); assert.deepEqual(v.faults, []); await v.context.close()
     })
-    test('a HEIC that claims too many dots is refused before any decode (security round 105): ispe 60,000 by 60,000, a grid of 256 by 256 tiles, a small ispe with a large grid; in the view and in the gallery', async () => {
+    test('a HEIC that claims too many dots is refused before any decode (security round 105): ispe 60,000 by 60,000, a grid of 256 by 256 tiles, a small ispe with a large grid; an SPS in hvcC that says more than ispe, or none; in the view and in the gallery', async () => {
         const v = await visitor({ acceptDownloads: true }), { page } = v
         await v.context.addInitScript(() => { window.heicUrls = 0; const make = URL.createObjectURL; URL.createObjectURL = b => { if (b?.type === 'image/heic') window.heicUrls++; return make.call(URL, b) } })
         const counting = () => page.evaluate(async () => { const m = await import('/assets/secret/heic-jpeg.mjs'); window.decoded = 0; window.heicUrls = 0; m.use.decode = async () => { window.decoded++; return null } })          // a link that differs only after # opens in the same page: counted from here
-        const HOSTILE = ['heic-claims-huge.heic', 'heic-grid-many.heic', 'heic-grid-large.heic', 'heic-grid-odd.heic', 'heic-iloc-slow.heic']          // the last two: round 109
+        const HOSTILE = ['heic-claims-huge.heic', 'heic-grid-many.heic', 'heic-grid-large.heic', 'heic-grid-odd.heic', 'heic-iloc-slow.heic', 'heic-sps-larger.heic', 'heic-no-hvcc.heic', 'heic-grid-sps.heic']          // grid-odd and iloc-slow: round 109; the last three: the SPS
         for (const name of HOSTILE) {
             const bytes = await file(name); await page.goto(await linkTo(bytes, 'IMG_0001.HEIC')); await counting(); await page.click('#get', { timeout: WAIT })
             await page.waitForSelector('#heic-cannot', { timeout: WAIT }); assert.equal(await page.innerText('#heic-cannot'), name === 'heic-claims-huge.heic' ? 'This HEIC photo is too large to show here. Save it and open it on your phone or computer.' : 'We cannot tell how large this HEIC photo is, so it is not shown here. Save it and open it on your phone or computer.', name)

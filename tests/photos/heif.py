@@ -132,6 +132,46 @@ def picture(w, h, seed):
 
 def ispe(w, h): return full(b'ispe', 0, n(w, 4) + n(h, 4))
 
+def sps_says(props, w, h):
+    """The properties with the SPS in hvcC changed to say w by h, and no cut of its own (no decoder ever reads it: only shownSize)."""
+    def bits(b): return ''.join(f'{x:08b}' for x in b)
+    def ue(v): v += 1; return '0' * (v.bit_length() - 1) + f'{v:b}'
+    def resize(nal):
+        raw, z = bytearray(), 0
+        for x in nal[2:]:
+            if z >= 2 and x == 3: z = 0; continue
+            raw.append(x); z = z + 1 if x == 0 else 0
+        b, at = bits(raw), 0
+        def read_ue():
+            nonlocal at; k = 0
+            while b[at] == '0': k += 1; at += 1
+            v = int(b[at:at + k + 1], 2) - 1; at += k + 1; return v
+        subs = int(b[4:7], 2); at = 8 + 96
+        has = [(b[at + 2 * i] == '1', b[at + 2 * i + 1] == '1') for i in range(subs)]; at += 2 * subs + (2 * (8 - subs) if subs else 0)
+        at += sum((88 if pr else 0) + (8 if lv else 0) for pr, lv in has)
+        read_ue(); chroma = read_ue()
+        if chroma == 3: at += 1
+        head = b[:at]; read_ue(); read_ue()
+        if b[at] == '1': at += 1; [read_ue() for _ in range(4)]
+        else: at += 1
+        out = head + ue(w) + ue(h) + '0' + b[at:]
+        out += '0' * (-len(out) % 8); data = bytes(int(out[i:i + 8], 2) for i in range(0, len(out), 8)).rstrip(b'\0')
+        esc, z = bytearray(nal[:2]), 0
+        for x in data:
+            if z >= 2 and x <= 3: esc.append(3); z = 0
+            esc.append(x); z = z + 1 if x == 0 else 0
+        return bytes(esc)
+    def hvcc(p):
+        d = bytearray(p[8:22 + 8]); q = 8 + 22; arrays = p[q]; d.append(arrays); q += 1
+        for _ in range(arrays):
+            t, cnt = p[q] & 63, int.from_bytes(p[q + 1:q + 3], 'big'); d += p[q:q + 3]; q += 3
+            for _ in range(cnt):
+                ln = int.from_bytes(p[q:q + 2], 'big'); nal = p[q + 2:q + 2 + ln]; q += 2 + ln
+                if t == 33: nal = resize(nal)
+                d += n(len(nal), 2) + nal
+        return box(b'hvcC', bytes(d))
+    return [hvcc(p) if p[4:8] == b'hvcC' else p for p in props]
+
 def make(out):
     out = Path(out); out.mkdir(parents=True, exist_ok=True); cases = {}
     main, thumb, tile = coded(picture(64, 48, 3)), coded(picture(16, 12, 5)), coded(picture(32, 48, 9))
@@ -176,9 +216,14 @@ def make(out):
     put('heic-turned.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([1]))]}] + base_items()[1:], REFS, 1), 'clean', shown=[48, 64])          # a quarter turn: shown 48 wide, 64 high
     put('heic-mirror.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'imir', bytes([0]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')          # for #461: kept out of the cases above
     put('heic-half.heic', build([{**base_items()[0], 'props': main['props'] + [box(b'irot', bytes([2]))]}] + base_items()[1:], REFS, 1), 'jpeg-test')
-    put('heic-huge.heic', build([{**base_items()[0], 'props': [p if p[4:8] != b'ispe' else ispe(8064, 6048) for p in main['props'] if p[4:8] != b'clap']}] + base_items()[1:], REFS, 1), 'jpeg-test')          # says 48 MP
+    put('heic-huge.heic', build([{**base_items()[0], 'props': sps_says([p if p[4:8] != b'ispe' else ispe(8064, 6048) for p in main['props'] if p[4:8] != b'clap'], 8064, 6048)}] + base_items()[1:], REFS, 1), 'jpeg-test')          # says 48 MP
     # sizes read before any decode (security round 105): kept out of the cases above
-    put('heic-claims-huge.heic', build([{**base_items()[0], 'props': [p if p[4:8] != b'ispe' else ispe(60000, 60000) for p in main['props'] if p[4:8] != b'clap']}] + base_items()[1:], REFS, 1), 'size-test')
+    put('heic-claims-huge.heic', build([{**base_items()[0], 'props': sps_says([p if p[4:8] != b'ispe' else ispe(60000, 60000) for p in main['props'] if p[4:8] != b'clap'], 60000, 60000)}] + base_items()[1:], REFS, 1), 'size-test')
+    # the SPS in hvcC is what a decoder uses: one that says more than ispe, and a picture with no hvcC (security, issue 467)
+    put('heic-sps-larger.heic', build([{**base_items()[0], 'props': sps_says(main['props'], 16384, 16384)}] + base_items()[1:], REFS, 1), 'size-test')
+    put('heic-no-hvcc.heic', build([{**base_items()[0], 'props': [p for p in main['props'] if p[4:8] != b'hvcC']}] + base_items()[1:], REFS, 1), 'size-test')
+    tall = [{**g, 'props': sps_says(g['props'], 32, 4096)} if g['id'] == 5 else g for g in grid]
+    put('heic-grid-sps.heic', build(tall, [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
     many = bytes([0, 0, 255, 255]) + n(64, 2) + n(48, 2)          # says 256 by 256 tiles, and points to two
     put('heic-grid-many.heic', build([{**grid[0], 'data': many}] + grid[1:], [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
     large = bytes([0, 1, 0, 1]) + n(60000, 4) + n(60000, 4)          # a small ispe, and a grid that says 60,000 by 60,000

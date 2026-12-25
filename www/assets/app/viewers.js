@@ -6,6 +6,7 @@ export const LATE = [
     ['Markdown', (b, n, text) => text !== null && /^(md|markdown)$/.test(end(n)), 'markdown'],
     ['CSV or TSV', (b, n, text) => text !== null && /^(csv|tsv)$/.test(end(n)), 'csv'],
     ['HEIC', b => ascii(b, 4, 8) === 'ftyp' && /^(hei[cxs]|mif1)$/.test(ascii(b, 8, 12)), 'heic-show'],          // by its first bytes, whatever its name
+    ['SVG', (b, n, text) => text !== null && /<svg[\s>]/.test(text.slice(0, 4096)), 'svg'],          // by its contents; svg.js checks it all, and gives it back as text when a rule cannot be held
 ]
 /** The node of the first viewer that takes the file, with its kind, type and close; or null. */
 export async function view(bytes, name, text, near) {

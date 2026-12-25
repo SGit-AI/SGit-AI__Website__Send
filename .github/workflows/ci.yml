@@ -138,6 +138,7 @@ jobs:
           - { file: viewers, part: bomb }
           - { file: viewers, part: gallery }
           - { file: viewers, part: writer }
+          - { file: viewers, part: svg }      # an SVG drawn on a canvas by security's rules (Issues__Send #467, step 7)
           - { file: viewers, part: table }      # a CSV or TSV file as a table (Issues__Send #467, step 4)
           - { file: viewers, part: markdown }      # a Markdown file as a page, built from elements (Issues__Send #467)
           - { file: viewers, part: looks }
