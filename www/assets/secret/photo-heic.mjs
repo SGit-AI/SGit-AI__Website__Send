@@ -24,7 +24,7 @@
 import { FOUND, exifSays, xmpSays } from './photo-data.mjs'
 
 const WINDOW = 256 * 1024, META = 4 * 1024 * 1024, DATA = 4 * 1024 * 1024, BOXES = 4096, ITEMS = 4096, EXTENTS = 256, ALL_EXTENTS = 65536, REFS = 65536
-const ODD = 'We could not read this photo safely, so its hidden data was not taken off. It goes as it is.'
+const ODD = 'We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one.'          // the words of Send for a JPEG, so /learn/problems/ says it once
 const CANNOT = 'This photo holds data that we cannot read, so it goes as it is.'
 const KIND = 'This kind of photo cannot be cleaned here yet, so it goes as it is.'
 const PREVIEW = 'A small preview stays in it. It can show the picture before it was cropped.'
@@ -91,6 +91,7 @@ async function parse(blob) {
     const grpl = one('grpl'); if (grpl) for (const g of boxes(m, grpl.start, grpl.end)) if (!GROUPS.has(g.type)) stop(`a group ${g.type}`, CANNOT)
     const spare = [...top.filter(b => b.type === 'free' || b.type === 'skip').map(b => ({ from: b.start, to: b.end })), ...kids.filter(k => k.type === 'free' || k.type === 'skip').map(k => ({ from: base + k.start, to: base + k.end }))]
     const hdlr = one('hdlr'); if (!hdlr || ascii(m, hdlr.start + 8, 4) !== 'pict') stop('not a picture handler')
+    { const [name, after] = cstring(m, hdlr.start + 24, hdlr.end); if (after - hdlr.start - 25 > 32 || !PLAIN.test(name)) stop('a name in hdlr', CANNOT); if (after !== hdlr.end) stop('bytes after the name in hdlr', CANNOT) }          // the slack of a leaf box (round 85)
     const items = new Map(), iinf = one('iinf'); if (!iinf) stop('no item info')
     const v = m[iinf.start], first = iinf.start + 4 + (v === 0 ? 2 : 4)
     for (const b of boxes(m, first, iinf.end)) {
@@ -98,7 +99,9 @@ async function parse(blob) {
         const ver = m[b.start]; if (ver < 2 || ver > 3) stop('item info before version 2')
         let p = b.start + 4; const id = num(m, p, ver === 2 ? 2 : 4); p += ver === 2 ? 2 : 4
         const protection = num(m, p, 2), type = ascii(m, p + 2, 4); p += 6
-        const [name, after] = cstring(m, p, b.end); let mime = ''; if (type === 'mime') [mime] = cstring(m, after, b.end)
+        const [name, after] = cstring(m, p, b.end); let mime = '', end = after
+        if (type === 'mime') { [mime, end] = cstring(m, after, b.end); if (end < b.end) { const [coding, last] = cstring(m, end, b.end); if (!/^[a-z0-9-]{0,16}$/.test(coding)) stop(`a content encoding on the item ${type}`, CANNOT); end = last } }          // content_encoding may follow, empty or a short word
+        if (end !== b.end) stop(`bytes after the fields of the item ${type}`, CANNOT)
         if (after - p - 1 > 32 || !PLAIN.test(name)) stop(`a name on the item ${type}`, CANNOT)          // the name itself is not told: it may be words of a person
         if (protection) stop('a protected item', CANNOT); if (items.has(id)) stop('two items with one number')
         items.set(id, { id, type, mime, extents: [] })
@@ -126,6 +129,7 @@ async function parse(blob) {
         }
         if (p > iloc.end) stop('damaged')
     }
+    if (p !== iloc.end) stop('bytes after the entries of iloc', CANNOT)
     const refs = [], iref = one('iref')
     if (iref) {
         const rv = m[iref.start], w = rv === 0 ? 2 : 4; let total = 0
@@ -184,6 +188,8 @@ export const AUX_KEEP = Object.freeze({})
 /** True when an XMP holds only technical names on the keep-list, read as tokens: at most 64 KB, UTF-8, no entity, character reference, DOCTYPE, CDATA,
  * comment or processing instruction but the two of xpacket; x:xmpmeta, rdf:RDF, rdf:Description with rdf:about="" only, xmlns declarations; properties
  * of the keep-list's namespaces with a known version, each a number, a boolean or a short version, at most 32 characters, at most 256 of them. */
+// For later (round 85): writers often put a toolkit attribute on x:xmpmeta (x:xmptk="..."), which this refuses as it stands. Look at it with the first real
+// file before the keep-list is filled: it names the program that wrote the XMP, so it may be kept only if it is plain and short, or written over.
 export function technicalOnly(bytes, keep = AUX_KEEP) {
     if (bytes.length > 65536) return false
     let s; try { s = new TextDecoder('utf-8', { fatal: true }).decode(bytes) } catch { return false }

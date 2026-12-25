@@ -209,12 +209,15 @@ Phones write into a photo where and when it was taken, and with what. Before you
 
 - "Place, time and phone removed", or some of these words. All is well. Press the line to see what was in it.
 - "This photo says where it was taken". You chose "Send it as it is". Press "Take it off again" if you do not want that.
+- "A small preview stays in it. It can show the picture before it was cropped." Some HEIC photos, the kind an iPhone makes, hold a small copy of the picture. The place comes off, and the small copy stays.
 - "A photo of this kind can hold the place where it was taken. We cannot take it off this kind, so it goes as it is."
+- "This photo holds data that we cannot read, so it goes as it is." It comes after the line above, for a HEIC photo with something in it that we do not know.
+- "This kind of photo cannot be cleaned here yet, so it goes as it is." For AVIF, and for a HEIC that holds a movie.
 - "A movie can hold the place where it was filmed. We cannot take it off a movie, so it goes as it is."
 - "Photos inside a zip that you were given go as they were: we do not open it. To take their hidden data off, choose the photos themselves."
 - "We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one."
 
-**Why:** we take it off JPEG, PNG and WebP. With other kinds we say, before you send, that we did not.
+**Why:** we take it off JPEG, PNG, WebP and HEIC. In a HEIC we only take off what we know, and never change the picture: when it holds something that we cannot read, we leave the photo as it is and say so. With other kinds we say, before you send, that we did not.
 
 **What to do:** do you mind that somebody learns the place? Then do not send that file as it is. Make a screenshot of the photo, and choose that one: a screenshot does not know where the photo was taken. [See and remove what a photo says](/tools/photo-data/) shows what is in a photo.
 

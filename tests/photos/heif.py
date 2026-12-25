@@ -81,7 +81,7 @@ def coded(im):
 # ---------------------------------------------------------------------------------------------------- laying out a HEIF
 
 def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=False, largesize=False, size0=False, trailer=b'', ftyp=b'heic\0\0\0\0mif1heic',
-          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None, mdat_extra=b''):
+          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None, mdat_extra=b'', hdlr_name=b'', iloc_tail=b''):
     """items: [{id, type, data, props, mime, method (0 mdat, 1 idat), split, ref, protection}]. patch(item, extents) can change the extents for hostile files."""
     props = []
     for it in items:
@@ -89,9 +89,9 @@ def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=Fal
             if p not in props: props.append(p)
     idat_data = b''.join(it['data'] for it in items if it.get('method') == 1)
     def meta(mdat_start, idat_start):
-        hd = full(b'hdlr', 0, b'\0' * 4 + hdlr + b'\0' * 12 + b'\0')
+        hd = full(b'hdlr', 0, b'\0' * 4 + hdlr + b'\0' * 12 + hdlr_name + b'\0')
         pitm = full(b'pitm', 0, n(primary, 2))
-        infes = b''.join(full(b'infe', infe_version, flags=1 if it.get('hidden') else 0, payload=n(it['id'], 2 if infe_version == 2 else 4) + n(it.get('protection', 0), 2) + it['type'].encode() + it.get('name', '').encode() + b'\0' + ((it.get('mime', '') + '\0').encode() if it['type'] == 'mime' else b'')) for it in items)
+        infes = b''.join(full(b'infe', infe_version, flags=1 if it.get('hidden') else 0, payload=n(it['id'], 2 if infe_version == 2 else 4) + n(it.get('protection', 0), 2) + it['type'].encode() + it.get('name', '').encode() + b'\0' + ((it.get('mime', '') + '\0').encode() if it['type'] == 'mime' else b'') + it.get('tail', b'')) for it in items)
         iinf = full(b'iinf', 0, n(len(items), 2) + infes)
         w = 2 if iloc < 2 else 4; body = bytes([off << 4 | ln, base << 4 | (idx if iloc else 0)]) + n(len(items), w)
         at_m, at_i = mdat_start, 0
@@ -103,7 +103,7 @@ def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=Fal
             if method == 1: at_i += len(d)
             else: at_m += len(d)
             body += n(it['id'], w) + (n(method, 2) if iloc else b'') + n(it.get('ref', 0), 2) + n(b0, base) + n(len(ext), 2) + b''.join(n(0, idx if iloc else 0) + n(o, off) + n(l, ln) for o, l in ext)
-        il = full(b'iloc', iloc, body)
+        il = full(b'iloc', iloc, body + iloc_tail)
         iref = full(b'iref', 0, b''.join(box(t.encode(), n(fr, 2) + n(len(to), 2) + b''.join(n(x, 2) for x in to)) for t, fr, to in refs)) if refs else b''
         ipco = box(b'ipco', b''.join(props))
         ipma = full(b'ipma', 0, n(len(items), 4) + b''.join(n(it['id'], 2) + bytes([len(it.get('props', []))]) + bytes(0x80 | (props.index(p) + 1) for p in it.get('props', [])) for it in items))
@@ -168,6 +168,8 @@ def make(out):
     put('heic-orphan.heic', build(base_items(), REFS, 1, mdat_extra=EX + XM), 'clean', zeroed=True)
     put('heic-meta-free.heic', build(base_items(), REFS, 1, meta_extra=box(b'skip', EX)), 'clean', zeroed=True)
     put('heic-orphan-only.heic', build(base_items()[:1], [], 1, mdat_extra=EX), 'clean', zeroed=True)
+    put('heic-hdlr-name.heic', build(base_items(), REFS, 1, hdlr_name=b'Picture handler'), 'clean')
+    put('heic-mime-coding.heic', build(base_items()[:2] + [{**base_items()[2], 'tail': b'\0'}], REFS, 1), 'clean')
     put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
@@ -203,6 +205,11 @@ def make(out):
     hostile('heic-bad-name.heic', 'a name on the item hvc1', say='cannot', items=[{**base_items()[0], 'name': 'At Madeupton, made up'}] + base_items()[1:])
     hostile('heic-bad-long-name.heic', 'a name on the item Exif', say='cannot', items=[base_items()[0], {**base_items()[1], 'name': 'x' * 40}, base_items()[2]])
     hostile('heic-bad-group.heic', 'a group xmad', say='cannot', meta_extra=box(b'grpl', full(b'xmad', 0, n(1, 4) + n(1, 4) + n(1, 4))))
+    hostile('heic-bad-hdlr-name.heic', 'a name in hdlr', say='cannot', hdlr_name=b'At Madeupton, by a made-up person')
+    hostile('heic-bad-hdlr-slack.heic', 'bytes after the name in hdlr', say='cannot', meta_extra=b'', hdlr_name=b'\0Madeupton')
+    hostile('heic-bad-infe-slack.heic', 'bytes after the fields of the item Exif', say='cannot', items=[base_items()[0], {**base_items()[1], 'tail': b'Madeupton'}, base_items()[2]])
+    hostile('heic-bad-mime-slack.heic', 'a content encoding on the item mime', say='cannot', items=base_items()[:2] + [{**base_items()[2], 'tail': b'At Madeupton\0'}])
+    hostile('heic-bad-iloc-slack.heic', 'bytes after the entries of iloc', say='cannot', iloc_tail=b'Madeupton')
     (out / 'heic-cases.json').write_text(json.dumps(cases, indent=1))
     return cases
 
