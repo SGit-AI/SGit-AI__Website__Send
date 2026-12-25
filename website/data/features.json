@@ -753,10 +753,10 @@
           "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
-          "feature": "Returning devices (#201), where a visit came from (#202), country",
-          "status": "absent",
-          "since": "",
-          "evidence": "not sent; `assets/obs/config.js` has visitor and country off"
+          "feature": "The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages",
+          "status": "proposed",
+          "since": "v0.1.49",
+          "evidence": "`assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
           "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut",

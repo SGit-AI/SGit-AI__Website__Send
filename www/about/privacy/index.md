@@ -14,6 +14,8 @@ This site counts how its pages are used, without cookies and without knowing who
 
 When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
+The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other company. The pages in that sealed frame do not say it.
+
 ## A random number for this browser
 
 The first time that a page sends a note, it draws a random number and keeps it in this browser for up to 30 days. Then it draws a new one. The number goes with each note, so that we can see that the same browser opened one page and then another, and where people give up.
@@ -36,7 +38,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 ## What is not in the notes
 
-No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
+No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No place, beyond the two letters of a country. No file names, links, keys, tokens or anything you typed.
 
 ## Where the notes go
 

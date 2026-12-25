@@ -177,7 +177,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | proposed | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | proposed | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
-| Returning devices (#201), where a visit came from (#202), country | absent |  | not sent; `assets/obs/config.js` has visitor and country off |
+| The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | proposed | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | proposed | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 26 proposed, 38 shipped, 36 trial.
+**Counted, not remembered:** 8 absent, 1 coming, 27 proposed, 38 shipped, 36 trial.

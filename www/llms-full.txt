@@ -576,6 +576,8 @@ This site counts how its pages are used, without cookies and without knowing who
 
 When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
+The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other company. The pages in that sealed frame do not say it.
+
 ## A random number for this browser
 
 The first time that a page sends a note, it draws a random number and keeps it in this browser for up to 30 days. Then it draws a new one. The number goes with each note, so that we can see that the same browser opened one page and then another, and where people give up.
@@ -598,7 +600,7 @@ The notes also say when one of these four steps happened, and nothing about what
 
 ## What is not in the notes
 
-No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No country. No file names, links, keys, tokens or anything you typed.
+No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No place, beyond the two letters of a country. No file names, links, keys, tokens or anything you typed.
 
 ## Where the notes go
 
@@ -794,10 +796,10 @@ Generated from `website/data/features.json` on every build. We checked this list
 |---|---|---|---|
 | Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | proposed | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | proposed | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
-| Returning devices (#201), where a visit came from (#202), country | absent |  | not sent; `assets/obs/config.js` has visitor and country off |
+| The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | proposed | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | proposed | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 26 proposed, 38 shipped, 36 trial.
+**Counted, not remembered:** 8 absent, 1 coming, 27 proposed, 38 shipped, 36 trial.
 
 
 ==============================================================================
@@ -7018,7 +7020,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.1.49** | 2026-12-25 | fix | **when a chat made a photo of a file picture, the page says so, and what to ask for.** A picture with a file in it has to travel as a file. When a chat turned it into a photo, the file in it is gone. The home page and the page to open things know such a photo now, and say what to ask the sender for (issue 280). After a picture was made, "Save the picture" stands first and alone, and Copy and Share are one press away, with a warning. The home page and the use cases say that sending a file is free: in a picture, or through your own Google Drive. |
+| **v0.1.49** | 2026-12-25 | fix | **when a chat made a photo of a file picture, the page says so, and what to ask for.** A picture with a file in it has to travel as a file. When a chat turned it into a photo, the file in it is gone. The home page and the page to open things know such a photo now, and say what to ask the sender for (issue 280). After a picture was made, "Save the picture" stands first and alone, and Copy and Share are one press away, with a warning. The home page and the use cases say that sending a file is free: in a picture, or through your own Google Drive. The counting says which country a visit is from, as two letters that your browser works out from its time zone; the page about counting says so (179). |
 | **v0.1.48** | 2026-12-24 | feature | **a file inside a picture: up to 20 MB, with no account and no server.** Choose a file of up to 20 MB, and "In a picture". Your browser encrypts it and draws it into a picture that you send in any chat or e-mail, as a file and not as a photo. The other person drops the picture on our home page and tells it your six words. No server has the file or its key. A picture that a chat made smaller has lost its file, and a changed one is refused (issue 280). After a file is chosen the box has fewer words (385). When you gave a picture of a file away and choose another protection after it, the page says that the first picture still opens the file, and the browser asks before a sending is lost (418). And "Save the picture" for a password on the home page works again: since v0.1.45 it said "Not saved". |
 | **v0.1.47** | 2026-12-24 | fix | **the browser asks before your six words are gone, and the guides name both ways to send a file.** The six words of a passphrase that we made are on one page only. The browser asks now before you leave it, until you press "I have told them" (issues 385 and 399). Prices, the starter guide and the help say that a file goes through your own Google Drive with no access key, or through our server with one (420). |
 | **v0.1.46** | 2026-12-24 | feature | **see your file, watch it go, and give it as a picture; and the new logo.** You see what you send before, while and after you send it: a photo as a photo, a folder as its first pictures (issue 418). A bar shows how far it is, and Cancel takes it back at once. At the end you give a picture that opens the file, with a passphrase or for one person if you like, or a link and a picture with the key, in two chats. No key stands in an address any more, unless you ask for the old link, and old links keep opening. New: our logo, a swift folded from paper, with the name SGit Send (348). |
