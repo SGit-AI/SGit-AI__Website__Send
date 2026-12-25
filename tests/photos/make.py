@@ -122,5 +122,7 @@ def xmp_only(name, inside): (out / name).write_bytes(insert_after_soi((out / 'pl
 xmp_only('people.jpg', b'<rdf:Description><mwg-rs:Regions><rdf:li mwg-rs:Name="Made Up Person" mwg-rs:Type="Face"/></mwg-rs:Regions><Iptc4xmpExt:PersonInImage><rdf:Bag><rdf:li>Another Invented</rdf:li></rdf:Bag></Iptc4xmpExt:PersonInImage></rdf:Description>')
 xmp_only('xmp-place.jpg', b'<rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"><Iptc4xmpCore:Location>1 Invented Street</Iptc4xmpCore:Location></rdf:Description>')
 info = PngInfo(); info.add_itxt('XML:com.adobe.xmp', '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W"/></x:xmpmeta>'); picture(40, 30, 10).save(out / 'xmp-place.png', pnginfo=info)
+# the same place in XMP, packed (zlib) in the iTXt; and a zTXt with packed words
+info = PngInfo(); info.add_itxt('XML:com.adobe.xmp', '<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:Description exif:GPSLatitude="0,30.0000N" exif:GPSLongitude="0,30.0000W" photoshop:City="Madeupton"/></x:xmpmeta>', zip=True); info.add_text('Comment', 'made-up packed words', zip=True); picture(40, 30, 10).save(out / 'xmp-place-packed.png', pnginfo=info)
 xmp_only('other-data.jpg', b'<rdf:Description madeup:Thing="invented"/>')
 print('made', len(list(out.iterdir())))
