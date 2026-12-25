@@ -161,6 +161,15 @@ describe('two browsers side by side: three messages, two drags', () => {
         const srcNow = await page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); return document.querySelector('#live-card').getAttribute('src') })
         assert.equal(srcNow, null, 'nothing to copy for a moment: not the picture for Ben')
     })
+    test('when it cannot be signed there is no picture, never one unsigned in its place, and the page says so (b85f855a)', async () => {
+        const { page } = ana
+        await page.goto(origin + '/contacts/'); await page.click(`button[aria-label="Send to ${benName}"]`, { timeout: WAIT })
+        await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
+        await page.evaluate(() => { const sign = crypto.subtle.sign.bind(crypto.subtle); crypto.subtle.sign = (algo, ...rest) => /ECDSA/i.test(algo?.name ?? algo) ? Promise.reject(new DOMException('made to fail', 'InvalidAccessError')) : sign(algo, ...rest) })          // the key that signs may not sign
+        await page.fill('#start-text', 'A made-up secret that cannot be signed.'); await page.waitForFunction(() => /could not be signed, so no picture was made/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
+        await page.waitForTimeout(500); assert.equal(await page.locator('#live-card').getAttribute('src'), null, 'no picture at all, so nothing unsigned can be copied')
+        assert.deepEqual(ana.faults, [])
+    })
     test('compared belongs to a card: another card with the same key that encrypts never says compared, never takes its place unasked, as a card or as an answer', async () => {
         const mal = await visitor(); await home(mal.page)
         const benCard = await ben.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].card)
