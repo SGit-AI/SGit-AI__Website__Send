@@ -10,7 +10,7 @@
 import { h, button, row, status, copyButton, saveAs } from './ui.js'
 import { myKeys, contacts } from './keystore.js'
 import { makePicture, handOut } from './paper.js'
-import { keepContact, markCompared } from './people.js'
+import { keepContact } from './people.js'
 import { recipientFrom } from './lock.js'
 import { styled } from './send-look.js'
 import * as kc from '../secret/key-card.mjs'
@@ -63,7 +63,7 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
     if (!me) return h('div', { class: 'swap-compare-box' }, single)
     const says = h('p', { class: 'progress', role: 'status' }), same = button('It is the same', async () => {
         same.disabled = true
-        try { const c = await keep(); await markCompared(await contacts.get(c.fingerprint)); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
+        try { const c = await keep(); await markCard(await contacts.get(c.fingerprint), read); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
     const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
     return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.map(g => h('span', {}, g)))),
@@ -96,19 +96,42 @@ export async function showCard({ send, box }) {
     await draw()
 }
 
-/** Keeps them as a contact: their key that encrypts as today, their card beside it, and the number of the round trip. both: the person saw the warning about another contact with this name. */
+const hexOf = id => [...id].map(x => x.toString(16).padStart(2, '0')).join('')
+const idOf = async cardB64 => { try { return hexOf((await kc.readCard(fromB64(cardB64))).id) } catch { return null } }
+/** Keeps them as a contact: their key that encrypts as today, their card beside it, and the number of the round trip. Gives { contact } or,
+ *  when a contact with this key that encrypts has no card or another one, { conflict: that contact }, and writes nothing: "compared" and the
+ *  numbers belong to a card, and another card takes the place of the old one only by a press of its own (replaceCard). both: the person saw
+ *  the warning about another contact with this name. */
 async function keepAs(send, read, cardBytes, extra, both) {
-    const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey))
-    try { await keepContact(send, r, { name: read.name, from: 'a key card', both }) } catch (e) { if (e.code !== 'EKNOWN') throw e }
-    const c = await contacts.get(r.fingerprint)
-    await contacts.put({ ...c, card: cardBytes ? b64(cardBytes) : c.card ?? null, ...extra })
-    return { ...c, publicText: c.publicText }
+    const r = await recipientFrom(send, await send.keys.publicKeyText(read.encryptKey)), here = await contacts.get(r.fingerprint)
+    if (here) {
+        if (!here.card || await idOf(here.card) !== hexOf(read.id)) return { conflict: here }
+        await contacts.put({ ...here, ...extra }); return { contact: await contacts.get(r.fingerprint) }
+    }
+    await keepContact(send, r, { name: read.name, from: 'a key card', both })
+    await contacts.put({ ...await contacts.get(r.fingerprint), card: b64(cardBytes), ...extra })
+    return { contact: await contacts.get(r.fingerprint) }
 }
-/** What a card that was not compared says: "calls themselves", the text to compare, and the large warning when another contact has its name. */
+/** The press after the large warning: the new card takes the place of the old one, and nothing of before goes with it (compared, the numbers, what was seen). */
+async function replaceCard(old, cardBytes, extra) {
+    await contacts.put({ fingerprint: old.fingerprint, publicText: old.publicText, name: old.name, from: 'a key card', created: new Date().toISOString(), compared: null, card: b64(cardBytes), ...extra })
+    return contacts.get(old.fingerprint)
+}
+/** The warning and the one press that lets a card take the place of the one that a contact has. done(contact) after it. */
+function replaceBox(conflict, cardBytes, extra, done) {
+    const go = button(`Use this card for ${conflict.name}`, async () => { go.disabled = true; done(await replaceCard(conflict, cardBytes, extra)); go.replaceWith(h('p', { id: 'swap-replaced' }, `This card is ${conflict.name}'s in your contacts now, not compared yet.`)) }, 'secondary', { id: 'swap-replace' })
+    return h('div', { class: 'swap-replace' }, row(go))
+}
+const markCard = async (c, read) => contacts.put({ ...c, compared: new Date().toISOString(), comparedCard: hexOf(read.id) })
+/** What a card that was not compared says: "calls themselves", and "compared" only when this very card was compared. The large warnings: another
+ *  contact with this name, or a contact with this key that encrypts and another key that signs, or none. */
 async function about(read) {
     const all = await contacts.list().catch(() => []), known = all.find(c => c.fingerprint === read.fingerprint), other = all.find(c => c.name === read.name && c.fingerprint !== read.fingerprint)
-    const title = known?.compared ? `${known.name}, compared` : `Calls themselves ${read.name}, not compared yet`
-    return { title, other, warn: other && h('div', { class: 'sg-danger', id: 'swap-same-name' }, h('p', {}, h('strong', {}, `You have a contact called ${other.name} with another key.`), ' This card may not be from the same person. Compare the text below with them before you trust it.')) }
+    const knownId = known?.card ? await idOf(known.card) : null, sameCard = !!known && knownId === hexOf(read.id), compared = sameCard && known.compared && known.comparedCard === hexOf(read.id)
+    const title = compared ? `${known.name}, compared` : `Calls themselves ${read.name}, not compared yet`
+    const warns = [other && h('div', { class: 'sg-danger', id: 'swap-same-name' }, h('p', {}, h('strong', {}, `You have a contact called ${other.name} with another key.`), ' This card may not be from the same person. Compare the number with them before you trust it.')),
+        known && !sameCard && h('div', { class: 'sg-danger', id: 'swap-other-card' }, h('p', {}, h('strong', {}, known.card ? `This card has another signing key than the one that you have for ${known.name}.` : `You have ${known.name} from before, with no key that signs. This card brings one.`), ' Compare the number with them before you use it.'))].filter(Boolean)
+    return { title, other, warn: warns.length ? h('div', {}, ...warns) : null }
 }
 /** The line about the backup, after the first swap: one sentence and the button. */
 function backupLine(send) {
@@ -135,15 +158,16 @@ export async function cardGiven({ send, bytes, place }) {
     await styled()
     let read; try { read = await kc.readCard(bytes) } catch (e) { place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, e.message)); return }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn } = await about(read)
-    let kept = null; const keep = async () => kept ??= await keepAs(send, read, bytes, {}, !!other)
+    let kept = null, expect = {}
+    const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; status(says, 'Making the answer, in this browser…')
         try {
             const k = await mine(send), me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
-            kept = await keepAs(send, read, bytes, { expect: b64(ask) }, !!other)          // one press answers and keeps them
+            expect = { expect: b64(ask) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
-                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
     }, '', { id: 'swap-answer' })
     screen(place, { step: 1, role: 'answerer', title, intro: 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', row(answer), says, await compareBox({ read, keep }))
@@ -175,10 +199,11 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
     } catch (e) { wrong = e.message }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'swap-wrong' }, wrong))
     const { title, other, warn } = await about(got.card), name = got.card.name
-    let kept = null; const keep = async () => kept ??= await keepAs(send, got.card, got.bytes, { echo: b64(got.ask) }, !!other)
+    let kept = null; const extra = { echo: b64(got.ask) }
+    const keep = async () => { if (kept) return kept; const r = await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const go = button(`Keep ${name} and write to them`, async () => {
         go.disabled = true
-        try { sendTo((await keep()).publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
+        try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; sendTo(c.publicText) })); return } kept = r.contact; sendTo(kept.publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
     screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }

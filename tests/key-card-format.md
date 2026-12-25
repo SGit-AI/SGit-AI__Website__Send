@@ -94,6 +94,10 @@ key cannot be taken out to try), so a card alone cannot prove that its two keys 
   body (`hash` from `readRecord`), never by its signature: an ECDSA signature can be made again for the same body.
 - Check the record's time: one far in the future, or older than the last one seen from that contact, is flagged.
 - Never fetch from or write to a mailbox on a card unasked.
+- "Compared" belongs to a card, not to a contact: the contact keeps the id of the card that was compared (`comparedCard`), and a page says
+  "compared" only for that card. A comparison made with a version 1 key alone says something about the key that encrypts, never about a
+  key that signs. Another card for the same contact takes the place of the old one only by a press of its own, and nothing of before
+  goes with it.
 
 How much one trusts the first swap stays what #410 says: as much as the chat it came through. Comparing the text is the offer for
 those who need more.

@@ -61,7 +61,8 @@ async function verify(send, bytes, content) {
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
     await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
-    return { state: contact.compared ? 'compared' : 'named', name: contact.name, together, repeat, odd, got }
+    const compared = !!contact.compared && contact.comparedCard === [...from.id].map(x => x.toString(16).padStart(2, '0')).join('')          // "compared" belongs to a card: only the card that was compared
+    return { state: compared ? 'compared' : 'named', name: contact.name, together, repeat, odd, got }
 }
 
 /** For /open/: what a signed secret says, and who signed it. Gives { text, template, state, name, together, repeat, odd, problem }:
@@ -69,19 +70,7 @@ async function verify(send, bytes, content) {
 export async function unwrap(send, sealedText) {
     const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
     let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
-    if (bytes.length < 22) return { text, template, state: 'bad', problem: kc.SAY.record }
-    const signer = bytes.subarray(6, 22); let from = null, contact = null
-    for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
-    if (!from) return { text, template, state: 'unknown' }
-    let got = null, problem = kc.SAY.record
-    for (const k of await mineWithCards().catch(() => [])) {
-        try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content: enc(`${template}\n${text}`) }); break } catch (e) { problem = e.message }
-    }
-    if (!got) return { text, template, state: 'bad', problem }
-    const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
-    const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
-    await contacts.put({ ...contact, echo: b64(got.ask), seen: [...(contact.seen ?? []), got.hash], last: Math.max(contact.last ?? 0, got.time), together }).catch(() => {})
-    return { text, template, state: contact.compared ? 'compared' : 'named', name: contact.name, together, repeat, odd }
+    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`)) }
 }
 
 /** The line above an opened secret, in words. h: ui.js's h. */

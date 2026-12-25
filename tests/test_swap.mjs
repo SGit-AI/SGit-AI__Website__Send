@@ -136,6 +136,41 @@ describe('two browsers side by side: three messages, two drags', () => {
         }, record)
         assert.deepEqual(states, ['compared', 'bad', 'bad'])
     })
+    test('compared belongs to a card: another card with the same key that encrypts never says compared, never takes its place unasked, as a card or as an answer', async () => {
+        const mal = await visitor(); await home(mal.page)
+        const benCard = await ben.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].card)
+        const before = await ben.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Ana Made-Up'))
+        assert.ok(before.compared && before.comparedCard && before.card, 'Ben compared the card of Ana in the loop')
+        const made = await mal.page.evaluate(async ([pngB64, benCard]) => {
+            const b64 = bytes => { let t = ''; for (let i = 0; i < bytes.length; i += 32768) t += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(t) }
+            const raw = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)), enc = s => new TextEncoder().encode(s)
+            const { inPicture } = await import('/assets/app/picture.js'), kc = await import('/assets/secret/key-card.mjs'), { makePicture } = await import('/assets/app/paper.js'), send = await (await import('/assets/app/api.js')).loadApi()
+            const ana = await kc.readCard((await inPicture(new File([raw(pngB64)], 'c.png', { type: 'image/png' }))).card), signing = await kc.makeSigningKey()
+            const mixed = await kc.makeCard({ encryptKey: ana.encryptKey, signing, name: ana.name }), mixedRead = await kc.readCard(mixed), ben = await kc.readCard(raw(benCard))
+            const cardPng = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, mixed), name: ana.name, compare: '', filename: 'mixed.png' })
+            const answer = await kc.makeAnswer({ send, mine: mixed, to: ben }), answerPng = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, answer.bytes), answer: true, filename: 'answer.png' })
+            const rec = await kc.signRecord({ send, signer: signing, from: mixedRead, to: ben, content: enc('\nmade-up text from the middle'), purpose: 'secret' })
+            return { card: b64(new Uint8Array(await cardPng.file.arrayBuffer())), answer: b64(new Uint8Array(await answerPng.file.arrayBuffer())), sealed: `${b64(rec.bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}\n\nmade-up text from the middle`, encText: await send.keys.publicKeyText(ana.encryptKey), fp: ana.fingerprint }
+        }, [card.toString('base64'), benCard])
+        const { page } = ben, unchanged = async () => assert.deepEqual(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Ana Made-Up')), before)
+        // as a card
+        await home(page); await give(page, 'mixed.png', Buffer.from(made.card, 'base64')); await page.waitForSelector('#swap-answer', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.match(await page.innerText('#swap-other-card'), /another signing key than the one that you have for Ana Made-Up/)
+        await page.click('#swap-answer'); await page.waitForSelector('#swap-replace', { timeout: WAIT }); assert.equal(await page.locator('#swap-kept').count(), 0); await unchanged()
+        // as an answer
+        await home(page); await give(page, 'answer.png', Buffer.from(made.answer, 'base64')); await page.waitForSelector('#swap-keep', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.ok(await page.locator('#swap-other-card').isVisible())
+        await page.click('#swap-keep'); await page.waitForSelector('#swap-replace', { timeout: WAIT }); await unchanged()
+        // what the one in the middle signs never says "From Ana, compared"
+        const state = await page.evaluate(async sealed => (await (await import('/assets/app/signed.js')).unwrap(await (await import('/assets/app/api.js')).loadApi(), sealed)).state, made.sealed)
+        assert.notEqual(state, 'compared'); assert.equal(state, 'unknown')
+        // against a contact who was compared with a version 1 key, with no card
+        const dora = await visitor(); await home(dora.page)
+        await dora.page.evaluate(async ([fp, text]) => (await import('/assets/app/keystore.js')).contacts.put({ fingerprint: fp, publicText: text, name: 'Ana Made-Up', from: 'a link', created: new Date().toISOString(), compared: new Date().toISOString() }), [made.fp, made.encText])
+        await give(dora.page, 'mixed.png', Buffer.from(made.card, 'base64')); await dora.page.waitForSelector('#swap-answer', { timeout: WAIT })
+        assert.equal(await dora.page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.match(await dora.page.innerText('#swap-other-card'), /with no key that signs/)
+        await mal.context.close(); await dora.context.close()
+    })
     test('an answer given to a third browser is refused with its sentence', async () => {
         const carl = await visitor(); await home(carl.page); await carl.page.click('#swap-keys'); await carl.page.waitForSelector('#swap-picture img', { timeout: WAIT })
         await home(carl.page); await give(carl.page, 'my-answer.png', answer)
