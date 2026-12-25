@@ -49,6 +49,7 @@ const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await sen
 const STEPS = { asker: ['Your key', 'Their answer', 'Write to them'], answerer: ['Their key', 'Your answer', 'Write to them'] }
 function screen(place, { step, role, title, intro }, ...rest) {
     const stage = document.querySelector('#stage-title'); if (stage) stage.textContent = 'Swap keys'
+    document.dispatchEvent(new CustomEvent('send-stage', { detail: role === 'asker' ? 'swap' : 'swapAnswer' }))          // the title of the home page says it too (home.js)
     place.replaceChildren(h('ol', { class: 'swap-steps', 'aria-label': 'Where you are' }, ...STEPS[role].map((t, i) => h('li', i + 1 === step ? { class: 'now', 'aria-current': 'step' } : {}, `${i + 1} ${t}`))),
         h('h2', { tabindex: '-1', id: 'swap-title' }, title), intro ? h('p', { class: 'swap-intro' }, intro) : '', ...rest)
     place.querySelector('#swap-title').focus()
