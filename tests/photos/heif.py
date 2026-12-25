@@ -81,7 +81,7 @@ def coded(im):
 # ---------------------------------------------------------------------------------------------------- laying out a HEIF
 
 def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=False, largesize=False, size0=False, trailer=b'', ftyp=b'heic\0\0\0\0mif1heic',
-          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None):
+          hdlr=b'pict', top_before=b'', top_after=b'', meta_extra=b'', two_meta=False, infe_version=2, patch=None, mdat_extra=b''):
     """items: [{id, type, data, props, mime, method (0 mdat, 1 idat), split, ref, protection}]. patch(item, extents) can change the extents for hostile files."""
     props = []
     for it in items:
@@ -91,7 +91,7 @@ def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=Fal
     def meta(mdat_start, idat_start):
         hd = full(b'hdlr', 0, b'\0' * 4 + hdlr + b'\0' * 12 + b'\0')
         pitm = full(b'pitm', 0, n(primary, 2))
-        infes = b''.join(full(b'infe', infe_version, flags=1 if it.get('hidden') else 0, payload=n(it['id'], 2 if infe_version == 2 else 4) + n(it.get('protection', 0), 2) + it['type'].encode() + b'\0' + ((it.get('mime', '') + '\0').encode() if it['type'] == 'mime' else b'')) for it in items)
+        infes = b''.join(full(b'infe', infe_version, flags=1 if it.get('hidden') else 0, payload=n(it['id'], 2 if infe_version == 2 else 4) + n(it.get('protection', 0), 2) + it['type'].encode() + it.get('name', '').encode() + b'\0' + ((it.get('mime', '') + '\0').encode() if it['type'] == 'mime' else b'')) for it in items)
         iinf = full(b'iinf', 0, n(len(items), 2) + infes)
         w = 2 if iloc < 2 else 4; body = bytes([off << 4 | ln, base << 4 | (idx if iloc else 0)]) + n(len(items), w)
         at_m, at_i = mdat_start, 0
@@ -112,7 +112,7 @@ def build(items, refs, primary, iloc=0, off=4, ln=4, base=0, idx=0, use_base=Fal
     ft = box(b'ftyp', ftyp); m0 = meta(0, 0); head = 16 if largesize else 8
     mdat_at = len(ft) + len(top_before) + len(m0) * (2 if two_meta else 1) + head
     m = meta(mdat_at, 0); assert len(m) == len(m0)
-    body = b''.join(it['data'] for it in items if it.get('method', 0) != 1)
+    body = b''.join(it['data'] for it in items if it.get('method', 0) != 1) + mdat_extra
     mdat = (struct.pack('>I', 1) + b'mdat' + struct.pack('>Q', 16 + len(body)) if largesize else struct.pack('>I', 0 if size0 else 8 + len(body)) + b'mdat') + body
     return ft + top_before + m + (m if two_meta else b'') + mdat + top_after + trailer
 
@@ -163,6 +163,12 @@ def make(out):
     # an auxiliary picture whose XMP holds only names of a made-up technical namespace (the keep-list is given by the test), and its own Exif
     AUX = b'<?xpacket begin="\xef\xbb\xbf" id="W5M0MpCehiHzreSzNTczkc9d"?><x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description rdf:about="" xmlns:mua="http://ns.example.invalid/made-up-aux/1.0/" mua:Version="1.0"><mua:Headroom>2.5</mua:Headroom></rdf:Description></rdf:RDF></x:xmpmeta><?xpacket end="w"?>'
     put('heic-aux-technical.heic', build(base_items() + [{'id': 6, 'type': 'hvc1', 'data': alpha['alpha']['data'], 'props': depth_props}, {'id': 10, 'type': 'mime', 'mime': 'application/rdf+xml', 'data': AUX}, {'id': 11, 'type': 'Exif', 'data': exif_bytes('MadeUpPhone', 'MU Phone 15')}], [('auxl', 6, [1]), ('cdsc', 10, [6]), ('cdsc', 11, [6])] + REFS, 1), 'unchanged', why='auxiliary', say='cannot', withKeep='clean', auxXmp=AUX.decode('utf-8'))
+    # round 82: data that no item points to is zeroed; properties, names and groups by a keep-list
+    put('heic-free-exif.heic', build(base_items(), REFS, 1, top_before=box(b'free', EX)), 'clean', zeroed=True)
+    put('heic-orphan.heic', build(base_items(), REFS, 1, mdat_extra=EX + XM), 'clean', zeroed=True)
+    put('heic-meta-free.heic', build(base_items(), REFS, 1, meta_extra=box(b'skip', EX)), 'clean', zeroed=True)
+    put('heic-orphan-only.heic', build(base_items()[:1], [], 1, mdat_extra=EX), 'clean', zeroed=True)
+    put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
     def exif_patch(f): return lambda it, ext, b0: f(ext, b0) if it['type'] == 'Exif' else ext
@@ -192,6 +198,11 @@ def make(out):
     hostile('heic-bad-sequence.heic', 'the brand msf1', say='kind', ftyp=b'msf1\0\0\0\0msf1heic')
     hostile('heic-bad-sizes.heic', 'iloc sizes', off=2)
     hostile('heic-bad-many.heic', 'too many', items=base_items() + [{'id': 100 + i, 'type': 'iden', 'data': b'\0'} for i in range(4100)], iloc=2)
+    udes = full(b'udes', 0, b'en-GB\0' + b'Holiday in Madeupton\0' + b'made-up words\0' + b'\0')
+    hostile('heic-bad-udes.heic', 'a property udes', say='cannot', items=[{**base_items()[0], 'props': main['props'] + [udes]}] + base_items()[1:])
+    hostile('heic-bad-name.heic', 'a name on the item hvc1', say='cannot', items=[{**base_items()[0], 'name': 'At Madeupton, made up'}] + base_items()[1:])
+    hostile('heic-bad-long-name.heic', 'a name on the item Exif', say='cannot', items=[base_items()[0], {**base_items()[1], 'name': 'x' * 40}, base_items()[2]])
+    hostile('heic-bad-group.heic', 'a group xmad', say='cannot', meta_extra=box(b'grpl', full(b'xmad', 0, n(1, 4) + n(1, 4) + n(1, 4))))
     (out / 'heic-cases.json').write_text(json.dumps(cases, indent=1))
     return cases
 
@@ -213,7 +224,9 @@ def check(a, b):
     out['xmpLeft'] = bool(xb and xb.strip(b' \0').count(b'GPS'))
     items, _, _ = parse(A); blanked = [e for it in items.values() if it['type'] in ('Exif', 'mime') for e in it['extents']]
     diff = [i for i in range(min(len(A), len(B))) if A[i] != B[i]]
-    out['outside'] = [i for i in diff if not any(s <= i < e for s, e in blanked)][:10]
+    pictures_at = [e for it in items.values() if it['type'] not in ('Exif', 'mime') for e in it['extents']]          # a byte of a picture never changes
+    out['outside'] = [i for i in diff if not any(s <= i < e for s, e in blanked) and not (B[i] == 0 and not any(s <= i < e for s, e in pictures_at))][:10]
+    out['pictureBytes'] = [i for i in diff if any(s <= i < e for s, e in pictures_at)][:10]
     out['sizes'] = [len(A), len(B)]
     def entries(d):          # the number of tags in IFD0 of every Exif item, read by Pillow
         e = Image.Exif(); t = d[4 + int.from_bytes(d[:4], 'big'):]; e.load(t); return len(e)

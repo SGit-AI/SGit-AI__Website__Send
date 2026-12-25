@@ -16,7 +16,9 @@
  *   item's extents (pictures, grid tiles, thumbnails, depth or alpha, each other); an Exif or XMP item that is a target of dimg or auxl; the XMP of an
  *   auxiliary picture (a gain map, depth) unless every name in it is on AUX_KEEP, which is empty until real files show the names; then it stays byte for
  *   byte. The Exif of an auxiliary picture is written over as the main one's. A loop in dimg; more boxes, items, extents or references than the caps.
- * Bytes behind the last box that no extent points to are cut; if one points there, unchanged.
+ * Bytes behind the last box that no extent points to are cut; if one points there, unchanged. The parts of an mdat or idat that no item points to, and
+ * the contents of free and skip boxes, are written over with zeros (round 82). Properties: hvcC, ispe, pixi, colr, irot, imir, clap, pasp, auxC, rloc, lsel
+ * only; groups: altr, ster; item names: empty, or at most 32 plain characters. Anything else: unchanged, and why names its four letters.
  * Proof: the result is parsed again (the same items and extents, an IFD with no entries, an empty packet), and every byte outside the blanked extents is
  * compared with the original. When anything differs, the original is given back, unchanged. */
 import { FOUND, exifSays, xmpSays } from './photo-data.mjs'
@@ -27,6 +29,8 @@ const CANNOT = 'This photo holds data that we cannot read, so it goes as it is.'
 const KIND = 'This kind of photo cannot be cleaned here yet, so it goes as it is.'
 const PREVIEW = 'A small preview stays in it. It can show the picture before it was cropped.'
 const PICTURES = new Set(['hvc1', 'grid', 'iden', 'iovl']), TOP = new Set(['ftyp', 'meta', 'mdat', 'free', 'skip']), IN_META = new Set(['hdlr', 'pitm', 'iinf', 'iloc', 'iref', 'iprp', 'idat', 'dinf', 'grpl', 'free', 'skip'])
+const PROPERTIES = new Set(['hvcC', 'ispe', 'pixi', 'colr', 'irot', 'imir', 'clap', 'pasp', 'auxC', 'rloc', 'lsel']), GROUPS = new Set(['altr', 'ster']), PLAIN = /^[A-Za-z0-9 ._-]{0,32}$/          // security round 82
+const UNREAD = 64 * 1024 * 1024, LATIN1 = new TextDecoder('latin1')          // the most bytes that no item points to, read to be zeroed
 const XMP_HEAD = '<?xpacket begin="\uFEFF" id="W5M0MpCehiHzreSzNTczkc9d"?>', XMP_END = '<?xpacket end="w"?>'
 
 class Stop extends Error { constructor(why, say = ODD) { super(why); this.say = say } }
@@ -79,6 +83,13 @@ async function parse(blob) {
     const m = await bytes(blob, meta.start, meta.end), base = meta.start, at0 = 4          // meta is a full box: version and flags first
     const kids = boxes(m, at0, m.length), one = type => { const all = kids.filter(k => k.type === type); if (all.length > 1) stop(`two ${type}`); return all[0] }
     for (const k of kids) if (!IN_META.has(k.type)) stop(`a box ${k.type} in meta`, CANNOT)
+    const iprp = one('iprp')
+    if (iprp) for (const b of boxes(m, iprp.start, iprp.end)) {
+        if (b.type === 'ipco') { for (const prop of boxes(m, b.start, b.end)) if (!PROPERTIES.has(prop.type)) stop(`a property ${prop.type}`, CANNOT) }
+        else if (b.type !== 'ipma') stop(`a box ${b.type} in iprp`, CANNOT)
+    }
+    const grpl = one('grpl'); if (grpl) for (const g of boxes(m, grpl.start, grpl.end)) if (!GROUPS.has(g.type)) stop(`a group ${g.type}`, CANNOT)
+    const spare = [...top.filter(b => b.type === 'free' || b.type === 'skip').map(b => ({ from: b.start, to: b.end })), ...kids.filter(k => k.type === 'free' || k.type === 'skip').map(k => ({ from: base + k.start, to: base + k.end }))]
     const hdlr = one('hdlr'); if (!hdlr || ascii(m, hdlr.start + 8, 4) !== 'pict') stop('not a picture handler')
     const items = new Map(), iinf = one('iinf'); if (!iinf) stop('no item info')
     const v = m[iinf.start], first = iinf.start + 4 + (v === 0 ? 2 : 4)
@@ -87,7 +98,8 @@ async function parse(blob) {
         const ver = m[b.start]; if (ver < 2 || ver > 3) stop('item info before version 2')
         let p = b.start + 4; const id = num(m, p, ver === 2 ? 2 : 4); p += ver === 2 ? 2 : 4
         const protection = num(m, p, 2), type = ascii(m, p + 2, 4); p += 6
-        const [, after] = cstring(m, p, b.end); let mime = ''; if (type === 'mime') [mime] = cstring(m, after, b.end)
+        const [name, after] = cstring(m, p, b.end); let mime = ''; if (type === 'mime') [mime] = cstring(m, after, b.end)
+        if (after - p - 1 > 32 || !PLAIN.test(name)) stop(`a name on the item ${type}`, CANNOT)          // the name itself is not told: it may be words of a person
         if (protection) stop('a protected item', CANNOT); if (items.has(id)) stop('two items with one number')
         items.set(id, { id, type, mime, extents: [] })
     }
@@ -127,7 +139,7 @@ async function parse(blob) {
     }
     const mdats = top.filter(b => b.type === 'mdat').map(b => ({ from: b.start, to: b.end }))
     if (idat) mdats.push({ from: idatFrom, to: idatTo })
-    return { size, top, trailer, items, refs, mdats }
+    return { size, top, trailer, items, refs, mdats, spare }
 }
 
 /** What may be blanked, and the checks; throws when the photo is to stay as it is. */
@@ -156,7 +168,10 @@ function plan(s) {
         for (const other of items.values()) for (const o of other.extents) if (o !== e && o.from < e.to && e.from < o.to) stop('Exif or XMP overlapping another item')
     }
     const previews = [...thumbs].filter(id => items.get(id).kind === 'picture')
-    return { blank, previews }
+    const used = [...items.values()].flatMap(i => i.extents).sort((a, b) => a.from - b.from), unread = []          // the parts of an mdat, idat, free or skip that no item points to (round 82)
+    for (const r of [...mdats, ...s.spare]) { let at = r.from; for (const e of used) { if (e.to <= at || e.from >= r.to) continue; if (e.from > at) unread.push({ from: at, to: e.from }); at = Math.max(at, e.to) } if (at < r.to) unread.push({ from: at, to: r.to }) }
+    if (unread.reduce((n, r) => n + r.to - r.from, 0) > UNREAD) stop('too much that no item points to')
+    return { blank, previews, unread }
 }
 
 // ---------------------------------------------------------------------------------------------------------- the XMP of an auxiliary picture
@@ -234,7 +249,7 @@ const gather = (blob, item) => Promise.all(item.extents.map(e => bytes(blob, e.f
 
 export async function heic(blob, { auxKeep = AUX_KEEP } = {}) {
     try {
-        const s = await parse(blob), { blank, previews } = plan(s), found = [], removed = [], writes = []
+        const s = await parse(blob), { blank, previews, unread } = plan(s), found = [], removed = [], writes = [], ZERO = new Uint8Array(WINDOW)
         for (const item of blank) {
             const total = item.extents.reduce((n, e) => n + e.to - e.from, 0); if (total > DATA) stop('Exif or XMP too large')
             const data = await gather(blob, item); if (item.kind === 'exif' ? exifIsEmpty(data) : xmpIsEmpty(data)) continue          // written here before: cleaning again changes nothing
@@ -243,6 +258,9 @@ export async function heic(blob, { auxKeep = AUX_KEEP } = {}) {
             else { found.push(...xmpSays(data)); removed.push('XMP') }
             const fresh = item.kind === 'exif' ? exifEmpty(data) : xmpPacket(data.length); let at = 0
             for (const e of item.extents) { writes.push({ from: e.from, to: e.to, bytes: fresh.subarray(at, at + e.to - e.from) }); at += e.to - e.from }
+        }
+        for (const r of unread) for (let at = r.from; at < r.to; at += WINDOW) {          // read 256 KB at a time; written over with zeros only where it is not zero already
+            const to = Math.min(r.to, at + WINDOW), d = await bytes(blob, at, to); if (d.some(x => x)) { writes.push({ from: at, to, bytes: ZERO.subarray(0, to - at), zero: true }); removed.push('what no item points to'); found.push(/Exif\0\0|II\*\0|MM\0\*|GPS|xmpmeta/.test(LATIN1.decode(d)) ? 'place' : 'text') }          // an old Exif or XMP can hold the place: say so
         }
         if (s.trailer < s.size) { removed.push('what lies behind the picture'); found.push('text') }
         const notes = previews.length ? [PREVIEW] : []
@@ -268,6 +286,7 @@ async function prove(before, after, s, writes) {
         if (item.kind === 'exif' && !exifIsEmpty(await gather(after, again))) stop('not proven: the Exif')
         if (item.kind === 'xmp' && !item.kept && !xmpIsEmpty(await gather(after, again))) stop('not proven: the XMP')
     }
+    for (const w of writes) if (w.zero && (await bytes(after, w.from, w.to)).some(x => x)) stop('not proven: what no item points to')
     let at = 0; const same = async (from, to) => { for (let k = from; k < to; k += WINDOW) { const end = Math.min(to, k + WINDOW), [a, b] = await Promise.all([bytes(before, k, end), bytes(after, k, end)]); if (!a.every((x, i) => x === b[i])) stop('not proven: a byte outside') } }
     for (const w of writes) { await same(at, w.from); at = w.to }
     await same(at, s.trailer)
