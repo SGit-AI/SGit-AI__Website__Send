@@ -5,3 +5,4 @@
 .inside-save img { display: block; height: auto; margin: 0 auto; max-height: 50vh; max-width: 100%; }
 .inside-save h2 { margin-top: 0; }
 .inside-app p:last-child { margin-bottom: 0; padding-bottom: var(--sg-sp-3); }
+.inside-address { font-family: var(--sg-font-mono); overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; }          /* the address to select by hand (#440) */

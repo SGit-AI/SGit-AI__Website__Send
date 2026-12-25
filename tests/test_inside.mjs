@@ -4,6 +4,9 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import * as M from './browser.mjs'
+import { mkdtemp, truncate, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import path from 'node:path'
 
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.0.0 Mobile Safari/537.36', IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
 const phone = userAgent => ({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent })
@@ -46,5 +49,26 @@ describe('inside another app', { concurrency: 2 }, () => {
             await page.click('#inside-app .btn'); await page.waitForFunction(() => /Copied/.test(document.querySelector('#inside-app').textContent), null, { timeout: M.WAIT }); assert.equal(await page.evaluate(() => navigator.clipboard.readText()), M.origin + p)
         }
         await M.look(page, 'inside-line'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('with no clipboard, none that writes text, or a refused write, the address stands there to select, and nothing says "Copied" (#440)', async () => {
+        for (const [what, script, size] of [['no clipboard', () => { delete Navigator.prototype.clipboard }, { width: 320, height: 568 }], ['no text writer', () => { const c = navigator.clipboard; if (c) Object.defineProperty(c, 'writeText', { value: undefined }) }, { width: 390, height: 844 }], ['refused', () => { const c = navigator.clipboard; if (c) c.writeText = () => Promise.reject(new DOMException('no', 'NotAllowedError')) }, { width: 320, height: 568 }]]) for (const p of ['/', '/send/']) {
+            const v = await M.visitor({ ...phone(ANDROID + ' [LinkedInApp]'), viewport: size }); await v.context.addInitScript(script); const { page } = v, at = `${what}, ${p}`
+            await page.goto(M.origin + p + '?from=a-made-up-place-with-a-long-address-' + 'x'.repeat(80)); await page.waitForSelector('#inside-app', { timeout: M.WAIT }); await page.click('#inside-app summary'); await page.focus('#inside-app .btn'); await page.keyboard.press('Enter')
+            await page.waitForSelector('#inside-app .inside-address', { timeout: M.WAIT }); assert.equal(await page.innerText('#inside-app .inside-address'), page.url(), at); assert.doesNotMatch(await page.innerText('#inside-app'), /Copied/, at)
+            assert.equal(await page.evaluate(() => getSelection().toString()), page.url(), `it is selected: ${at}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `a long address wraps: ${at}`)
+            assert.deepEqual(v.faults, [], at); await v.context.close()
+        }
+    })
+    test('a file over 20 MB: beside it, how to reach Google Drive from the browser, only when it fits Drive; a small file still makes the picture (#441)', async () => {
+        for (const [p, size] of [['/', { width: 320, height: 568 }], ['/send/', { width: 390, height: 844 }]]) {
+            const v = await inside({ viewport: size }), { page } = v; await page.goto(M.origin + p); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); const at = `${p} ${size.width}`
+            await page.setInputFiles('#file', { name: 'made-up.bin', mimeType: 'application/octet-stream', buffer: Buffer.alloc(22020096, 3) }); await page.waitForSelector('#many-note:not(.hidden)', { timeout: M.WAIT })
+            assert.match(await page.innerText('#many-note'), /^This file is 21(\.00)? MB\. That is too large for a picture\. Open Send in your browser, and choose the file again there: it can go to your own Google Drive\./, at); assert.ok(await page.isDisabled('#go'), at); await page.waitForTimeout(300)
+            assert.ok(await page.evaluate(() => { const r = document.querySelector('#many-note').getBoundingClientRect(); return r.top >= 0 && r.top < innerHeight - 40 && document.documentElement.scrollWidth <= innerWidth }), `it starts on the first screen, under the file: ${at}`)
+            if (p === '/') { const film = path.join(await mkdtemp(path.join(tmpdir(), 'send-441-')), 'made-up-film.bin'); await writeFile(film, ''); await truncate(film, 101 * 1024 * 1024); await page.setInputFiles('#file', film);          // over 50 MB Playwright takes a file, not bytes
+                await page.waitForFunction(() => /made-up-film/.test(document.querySelector('#picked').textContent), null, { timeout: M.WAIT }); assert.doesNotMatch(await page.innerText('#many-note'), /Google Drive\.$|Open Send in your browser/, 'over 100 MB, Drive is not offered'); assert.match(await page.innerText('#many-note'), /A picture takes up to 20 MB, your own Google Drive 100 MB\./) }
+            await page.setInputFiles('#file', { name: 'small.txt', mimeType: 'text/plain', buffer: Buffer.from('made-up') }); await page.waitForFunction(() => /small\.txt/.test(document.querySelector('#picked').textContent), null, { timeout: M.WAIT }); assert.ok(await page.isEnabled('#go'), `a small file makes the picture: ${at}`); assert.equal(await page.innerText('#go'), 'Make the picture')
+            assert.deepEqual(v.faults, [], at); await v.context.close()
+        }
     })
 })

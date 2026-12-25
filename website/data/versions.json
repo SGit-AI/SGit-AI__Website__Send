@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.54",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "Inside another app: the address to copy by hand, and a way on for a large file",
+      "notes": "Where an app's browser has no clipboard, \"Copy the address\" now shows the address, selected, to copy by hand, and says \"Copied\" only after a copy that worked (issue 440). A file over 20 MB inside another app now says beside it how to reach your own Google Drive: open Send in your browser and choose the file again there, when the file is under 100 MB. The help page tells the three limits apart: a picture 20 MB, our server 4 MB, your own Google Drive 100 MB (441)."
+    },
+    {
       "version": "v0.1.53",
       "date": "2026-12-25",
       "kind": "feature",
