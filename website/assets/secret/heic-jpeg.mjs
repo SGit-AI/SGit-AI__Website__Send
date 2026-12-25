@@ -98,23 +98,27 @@ function codedSize(m, of, items, says) {
     for (const k of items) {
         const hvcC = (of.get(k) ?? []).find(p => p.type === 'hvcC'), want = says(k); if (!hvcC || !want) return null
         if (!seen.has(hvcC.start)) seen.set(hvcC.start, spsOf(m, hvcC))
-        const s = seen.get(hvcC.start); if (!s || !(s[2] === want[0] && s[3] === want[1] || s[0] === want[0] && s[1] === want[1])) return null
-        if (dots && dots !== s[0] * s[1]) return null; dots = s[0] * s[1]
+        const all = seen.get(hvcC.start); if (!all) return null
+        for (const s of all) {          // every SPS, not only the first (round 113): a decoder may take any of them
+            if (!(s[2] === want[0] && s[3] === want[1] || s[0] === want[0] && s[1] === want[1])) return null
+            if (dots && dots !== s[0] * s[1]) return null; dots = s[0] * s[1]
+        }
     }
     return dots
 }
-/** [width, height, shown width, shown height] from the first SPS in an hvcC (ISO/IEC 14496-15 8.3.3; H.265 7.3.2.2), or null. */
+/** [[width, height, shown width, shown height], ...] from every SPS in an hvcC (ISO/IEC 14496-15 8.3.3; H.265 7.3.2.2), or null when there is none
+ *  or any one of them cannot be read. */
 function spsOf(m, hvcC) {
-    let p = hvcC.start + 22; if (p >= hvcC.end) return null; const arrays = m[p++]
+    let p = hvcC.start + 22; if (p >= hvcC.end) return null; const arrays = m[p++], found = []
     for (let a = 0; a < arrays && p + 3 <= hvcC.end; a++) {
         const type = m[p] & 63, count = m[p + 1] << 8 | m[p + 2]; p += 3
         for (let i = 0; i < count; i++) {
             if (p + 2 > hvcC.end) return null; const length = m[p] << 8 | m[p + 1]; p += 2; if (p + length > hvcC.end) return null
-            if (type === 33) return spsRead(m.subarray(p, p + Math.min(length, 1024)))
+            if (type === 33) { const s = spsRead(m.subarray(p, p + Math.min(length, 1024))); if (!s || found.length >= 32) return null; found.push(s) }
             p += length
         }
     }
-    return null
+    return found.length ? found : null
 }
 function spsRead(nal) {
     if (nal.length < 3 || (nal[0] >> 1 & 63) !== 33) return null
