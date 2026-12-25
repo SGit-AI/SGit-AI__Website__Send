@@ -149,6 +149,14 @@ describe('sizes, Cancel and looks', () => {
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), /Anyone who has the picture can open the file, for ever\. It cannot be taken back/); assert.ok(await page.isVisible('#goes'))
         await page.check('input[name=who][value=passphrase]'); assert.match(await goes(), /nothing leaves this browser/); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('a small picture that claims a huge size is not decoded to see if it was one of ours (security, round 55)', async () => {
+        const w = await visitor(), { page } = w; await page.goto(origin + '/404.html')
+        assert.deepEqual(await page.evaluate(async () => {
+            const { lost } = await import('/assets/app/picture-file-look.js'), real = window.createImageBitmap; let decoded = 0; window.createImageBitmap = (...a) => { decoded++; return real(...a) }
+            const png = (width, height) => { const b = new Uint8Array(64), v = new DataView(b.buffer); b.set([137, 80, 78, 71, 13, 10, 26, 10]); v.setUint32(8, 13); b.set([73, 72, 68, 82], 12); v.setUint32(16, width); v.setUint32(20, height); return new File([b], 'x.png', { type: 'image/png' }) }
+            const said = [await lost(png(60000, 84000)), await lost(png(4000, 400)), await lost(new File(['not a picture'], 'x.png', { type: 'image/png' })), decoded]; await lost(png(1000, 1400)); return [...said, decoded]
+        }), [false, false, false, 0, 1]); assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('a file over 20 MB is told, and the button waits', async () => {
         const w = await visitor(); await choosePicture(w.page, Buffer.alloc(21 * MB))
         assert.match(await w.page.innerText('#many-note'), /A picture takes up to 20 MB/); assert.equal(await w.page.locator('#go').isDisabled(), true); await w.context.close()

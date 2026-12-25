@@ -27,7 +27,10 @@ export const LOST = 'This looks like one of our file pictures, but it came as a 
 /** Ground and band of the card for each look: CARDS in ../secret/file-picture-art.mjs, which is not loaded for this. The places are those of file-picture-card.mjs, as parts of the
  *  height of the card. That height is 560/1500 of the width, and less only for a picture wider than 2100 dots. */
 const LOOKS = [[[243, 239, 230], [37, 79, 102]], [[11, 32, 54], [246, 166, 35]]], WIDTH = 320, NEAR = 40
+const MOST_DOTS = 12000000          // as the reader of file pictures: a small file can claim a huge size, so nothing is decoded before its header was read
 export async function lost(file) {
+    const { sizeOf } = await import('../secret/picture.mjs'), size = sizeOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer().catch(() => new ArrayBuffer(0))))
+    if (!size || size.width * size.height > MOST_DOTS || size.height < size.width * 1.3 || size.height > size.width * 1.53) return false
     const whole = await createImageBitmap(file).catch(() => null); if (!whole) return false
     const shape = whole.height / whole.width, c = Object.assign(document.createElement('canvas'), { width: WIDTH, height: Math.round(WIDTH * .4) }), x = c.getContext('2d', { willReadFrequently: true })
     x.imageSmoothingQuality = 'high'; x.drawImage(whole, 0, 0, whole.width, whole.width * .4, 0, 0, c.width, c.height); whole.close(); if (shape < 1.3 || shape > 1.53) return false
