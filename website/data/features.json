@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "photo-heic",
+          "feature": "HEIC photos (Issues__Send #450, security rounds 80 to 82): assets/secret/photo-heic.mjs writes over the Exif and XMP of a HEIC in place, at the same length, zeroes what no item points to, keeps the coded picture untouched, proves the result by reading it again and comparing every other byte, and leaves anything odd as it is with why; the XMP of an auxiliary picture stays only by a keep-list, empty until real files show the names. Not connected to any page yet",
+          "status": "trial",
+          "since": "v0.1.69",
+          "evidence": "`assets/secret/photo-heic.mjs`, `tests/photos/heif.py`, `tests/test_photo.mjs` (part heic)"
+        },
+        {
           "id": "photo-said",
           "feature": "Who opens a photo that says where it was taken (Issues__Send #450) sees one quiet line under it, on /open/, in the box of the home page and for a photo in a zip: what is in it behind the line, and \"Save it without this\" beside \"Save the file\", cleaned in the browser by the same code that Send uses. Loaded only when such a photo is opened, so no page is heavier; a photo that holds nothing gets no word",
           "status": "trial",

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.69",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The code that takes the place off a HEIC photo, not used yet",
+      "notes": "Most iPhone photos are HEIC, and until now they went as they were. This version holds the code that writes over the place, the time and the phone inside a HEIC photo without touching the picture, and leaves the photo as it is when anything in it is odd. No page uses it yet: security reads it first, and the next version connects it. Packed text in a PNG is now unpacked in small pieces (issue 450)."
+    },
+    {
       "version": "v0.1.68",
       "date": "2026-12-25",
       "kind": "feature",

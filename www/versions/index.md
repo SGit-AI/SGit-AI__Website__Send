@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.69 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.69** | 2026-12-25 | feature | **The code that takes the place off a HEIC photo, not used yet.** Most iPhone photos are HEIC, and until now they went as they were. This version holds the code that writes over the place, the time and the phone inside a HEIC photo without touching the picture, and leaves the photo as it is when anything in it is odd. No page uses it yet: security reads it first, and the next version connects it. Packed text in a PNG is now unpacked in small pieces (issue 450). |
 | **v0.1.68** | 2026-12-25 | feature | **Drive connected: which account your files go to.** After you sign in with Google, the box says "Drive connected". A press shows which account it is, with the way to your files in Drive, another account, and Disconnect. Before you send, a line says which Drive the file goes to. The account is kept nowhere (issue 448, point 3). |
 | **v0.1.67** | 2026-12-25 | fix | **A place in the packed text of a PNG is called a place.** Some programs pack the notes of a PNG. They always came off before sending. Now the line about the photo names what was in them, the place for example, so "Send it as it is" says that the place goes with it. The photo tool, and the line under a photo that you open, read them too (issue 450). |
 | **v0.1.66** | 2026-12-25 | fix | **What you sent: two files with the same name are told apart.** The list shows the time as well as the day, and the questions of "Forget it here" and "Stop it for everybody" say it too. Two with the same name in the same minute are counted. For a screen reader each button names its file (issue 458). |
