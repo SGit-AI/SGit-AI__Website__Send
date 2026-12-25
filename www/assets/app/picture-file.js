@@ -45,9 +45,9 @@ function small(design) {
     for (let y = 0; y < rows; y++) { paint(y * 4 + 2, one); for (let i = 0; i < 96; i++) for (let k = 0; k < 4; k++) dots.data[(y * 96 + i) * 4 + k] = k === 3 ? 255 : one[(i * 4 + 2) * 3 + k] }
     x.putImageData(dots, 0, top); return c
 }
-/** A person's own photo as the design. Only its dots are used, at most 1600 wide or high: nothing that is hidden in the file comes along. */
+/** A person's own photo as the design. Only its dots are used, at most 1600 wide or high, and made smaller while it is read, because a photo of 48 megapixels would take 190 MB (security round 89): nothing that is hidden in the file comes along. */
 async function ownPhoto(file) {
-    const b = await createImageBitmap(file), k = Math.min(1, 1600 / Math.max(b.width, b.height)), width = Math.max(1, Math.round(b.width * k)), height = Math.max(1, Math.round(b.height * k)), c = Object.assign(document.createElement('canvas'), { width, height }), x = c.getContext('2d')
+    const b = await createImageBitmap(file, { resizeWidth: 1600, resizeQuality: 'high' }), k = Math.min(1, 1600 / Math.max(b.width, b.height)), width = Math.max(1, Math.round(b.width * k)), height = Math.max(1, Math.round(b.height * k)), c = Object.assign(document.createElement('canvas'), { width, height }), x = c.getContext('2d')
     x.fillStyle = '#fff'; x.fillRect(0, 0, width, height); x.drawImage(b, 0, 0, width, height); b.close(); const rgba = x.getImageData(0, 0, width, height).data; c.width = c.height = 0
     return { id: 'photo', name: 'Your own photo', look: 'night', art: () => photo({ width, height, rgba }) }
 }

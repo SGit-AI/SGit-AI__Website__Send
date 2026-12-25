@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.70",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The swift in the picture that holds a file, and a choice of designs",
+      "notes": "A file that travels inside a picture gets the folded swift over paper waves. Beside the finished picture, \"Another design\" draws it again: the swift at night or at dusk, the waves alone, or your own photo. The file and the words that open it stay the same. Of your own photo only the dots are used, so nothing hidden in it comes along; and everybody who sees the picture sees that photo (issue 463)."
+    },
+    {
       "version": "v0.1.69",
       "date": "2026-12-25",
       "kind": "feature",

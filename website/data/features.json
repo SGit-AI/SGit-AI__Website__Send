@@ -52,7 +52,7 @@
           "id": "file-picture-designs",
           "feature": "The picture that holds a file has a design: the folded swift over paper waves is what one gets, and beside the finished picture one can choose another, at night, at dusk, the waves alone, or an own photo (Issues__Send #463). The file and what opens it stay the same",
           "status": "trial",
-          "since": "v0.1.72",
+          "since": "v0.1.70",
           "evidence": "`assets/secret/file-picture-art.mjs`, `assets/app/picture-file.js`, `tests/test_file_picture_page.mjs`"
         },
         {
