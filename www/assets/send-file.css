@@ -139,3 +139,10 @@
 #google-me { margin: 0; overflow-wrap: anywhere; }
 .h-hero:has(.sign-in[open]) { z-index: 3; }
 .h-hero:has(.sign-in[open]) ~ * .h-got { margin-top: 0; }
+
+/* "Another design" for the picture that holds a file, ../app/picture-file.js (issue 463) */
+.designs { display: grid; gap: var(--sg-sp-2); grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.design { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: var(--sg-radius); color: var(--sg-text); cursor: pointer; font: inherit; font-size: var(--sg-fs-small); line-height: 1.25; padding: 6px; text-align: center; }
+.design[aria-pressed="true"] { border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); font-weight: 600; }
+.design canvas, .design-own { aspect-ratio: 96 / 136; border-radius: 6px; display: block; height: auto; margin: 0 auto 6px; max-width: 96px; width: 100%; }
+.design-own { align-items: center; background: var(--sg-bg-secondary); display: flex; font-size: 2rem; justify-content: center; }

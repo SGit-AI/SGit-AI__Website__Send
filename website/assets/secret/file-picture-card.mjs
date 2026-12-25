@@ -17,7 +17,7 @@ export function pictureWords({ size, opens }) {
     }
 }
 /** The same for somebody who cannot see it. */
-export const pictureAlt = what => { const w = pictureWords(what); return `A file picture from SGit Send. ${w.title}. ${w.who} ${w.how}. ${w.pass} The waves below are the file, encrypted.` }
+export const pictureAlt = what => { const w = pictureWords(what); return `A file picture from SGit Send. ${w.title}. ${w.who} ${w.how}. ${w.pass} The drawing below is the file, encrypted.` }
 
 export function pictureCard({ width = 1500, look = 'paper', size, opens = 'passphrase', canvas = null }) {
     const H = cardHeight(width), c = canvas ?? (typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(width, H) : Object.assign(document.createElement('canvas'), { width, height: H }))

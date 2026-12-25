@@ -14,7 +14,7 @@ import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
-import { waves, photo, LOOKS } from '../website/assets/secret/file-picture-art.mjs'
+import { waves, photo, LOOKS, CARDS, DESIGNS } from '../website/assets/secret/file-picture-art.mjs'
 import { makePicture, makePixels, sizeFor, cardHeight, toPng, readPicture, openPicture, pixelsOf, PictureError, SAY, LIMITS } from '../website/assets/secret/file-picture.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
@@ -69,6 +69,15 @@ describe('the drawing: three looks of waves and a photo; the reader never needs 
             const png = await makePicture({ keyPart: 'k', payload: fileOf(20000), width: 300, art: waves(look), minRows: 200 }); assert.equal((await readPicture(png)).payload.length, 20000)
         }
         assert.equal(seen.size, 3)
+    })
+    test('every design in the list: a name, a card that there is, the same each time, unlike every other, and it reads back; the swift is the first (#463)', async () => {
+        const seen = new Set(); assert.match(DESIGNS[0].id, /^swift-/); assert.equal(new Set(DESIGNS.map(d => d.name)).size, DESIGNS.length)
+        for (const d of DESIGNS) {
+            assert.ok(CARDS[d.look], d.id); const at = [300, 200], a = rowsOf(d.art()(...at), ...at); assert.deepEqual(a, rowsOf(d.art()(...at), ...at)); seen.add(Buffer.from(a).toString('base64'))
+            const payload = fileOf(20000), got = await readPicture(await makePicture({ keyPart: 'k', payload, width: 300, art: d.art(), minRows: 200 })); assert.deepEqual(Buffer.from(got.payload), Buffer.from(payload), d.id)
+            for (const [w, rows] of [[40, 30], [1000, 60], [1500, 1700], [2828, 3400]]) { const paint = d.art()(w, rows), one = new Uint8Array(w * 3); for (const y of [0, rows >> 1, rows - 1]) paint(y, one) }          // any size: nothing throws
+        }
+        assert.equal(seen.size, DESIGNS.length)
     })
     test('a photo fills the drawing, cut in the middle', () => {
         const rgba = new Uint8Array(4 * 4 * 4); for (let i = 0; i < 16; i++) rgba.set(i % 4 < 2 ? [255, 0, 0, 255] : [0, 0, 255, 255], i * 4)      // left half red, right half blue
