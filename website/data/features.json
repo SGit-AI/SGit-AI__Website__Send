@@ -10,7 +10,7 @@
           "since": "v0.1.0",
           "evidence": "`assets/app/send.js`, `tests/test_app.mjs`",
           "id": "send-file",
-          "short": "Send a file under 4 MB through our server, with an access key. You say when it ends",
+          "short": "{{free:Send a file under 4 MB through our server: free while there are some, or with a key||Send a file under 4 MB through our server, with an access key. You say when it ends}}",
           "at": "/send/"
         },
         {
