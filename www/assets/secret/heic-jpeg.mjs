@@ -79,15 +79,16 @@ export async function shownSize(blob) {
         if (type === 'grid') {
             const d = await itemStart(blob, m, meta.start, one('iloc'), one('idat'), primary); if (!d || d[0] !== 0) return null
             const wide = d[1] & 1, rows = d[2] + 1, cols = d[3] + 1, outW = wide ? u32(d, 4) : d[4] << 8 | d[5], outH = wide ? u32(d, 8) : d[6] << 8 | d[7]
-            const tiles = refsFrom(m, iref, primary, 'dimg'), tile = tiles.length && (of.get(tiles[0]) ?? []).find(p => p.type === 'ispe')
-            if (!tile || tiles.length !== rows * cols || tiles.length > TILES || outW !== rawW || outH !== rawH) return null
-            pixels = Math.max(outW * outH, tiles.length * u32(m, tile.start + 4) * u32(m, tile.start + 8))
+            const tiles = refsFrom(m, iref, primary, 'dimg'), says = k => { const p = (of.get(k) ?? []).find(p => p.type === 'ispe'); return p && [u32(m, p.start + 4), u32(m, p.start + 8)] }
+            if (!tiles.length || tiles.length !== rows * cols || tiles.length > TILES || outW !== rawW || outH !== rawH) return null
+            const tile = says(tiles[0]); if (!tile || !tiles.every(k => says(k)?.every((x, i) => x === tile[i]))) return null          // every tile is as large as the first one, as the format wants it
+            pixels = Math.max(outW * outH, tiles.length * tile[0] * tile[1])
         } else if (type !== 'hvc1' && type !== 'av01') return null
         return { width, height, aux, turn, mirror, pixels }
     } catch { return null }
 }
 
-const TILES = 4096          // the most tiles of a grid that we let a decoder put together
+const EXTENTS = 65_536, TILES = 4096          // the most tiles of a grid that we let a decoder put together
 /** The type of an item, from iinf (item info entries of version 2 and 3), or ''. */
 function itemType(m, iinf, id) {
     if (!iinf) return ''
@@ -107,10 +108,12 @@ async function itemStart(blob, m, metaStart, iloc, idat, want) {
     const v = m[iloc.start]; if (v > 2) return null
     let p = iloc.start + 4; const off = m[p] >> 4, len = m[p] & 15, base = m[p + 1] >> 4, idx = v ? m[p + 1] & 15 : 0; p += 2
     const num = size => { let x = 0; for (let i = 0; i < size; i++) x = x * 256 + m[p + i]; p += size; return x }
-    const count = num(v < 2 ? 2 : 4)
+    const count = num(v < 2 ? 2 : 4); let left = EXTENTS
     for (let i = 0; i < count && p < iloc.end; i++) {
         const id = num(v < 2 ? 2 : 4), method = v ? num(2) & 15 : 0; num(2); const b = num(base), n = num(2)
+        if (id === want && !n) return null
         for (let e = 0; e < n; e++) {
+            if (!left-- || p > iloc.end) return null          // an extent can be of no bytes at all, so their number has a limit too (security round 109)
             num(idx); const o = num(off); num(len)
             if (id === want && e === 0) {
                 if (method === 0) return bytes(blob, b + o, Math.min(blob.size, b + o + 12))

@@ -183,6 +183,12 @@ def make(out):
     put('heic-grid-many.heic', build([{**grid[0], 'data': many}] + grid[1:], [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
     large = bytes([0, 1, 0, 1]) + n(60000, 4) + n(60000, 4)          # a small ispe, and a grid that says 60,000 by 60,000
     put('heic-grid-large.heic', build([{**grid[0], 'data': large}] + grid[1:], [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
+    # and from round 109: a second tile that says another size than the first; and 10,000 entries of iloc with 65,535 extents of no bytes each, the grid's own last
+    odd = [{**g, 'props': [p if p[4:8] != b'ispe' else ispe(60000, 60000) for p in g['props']]} if g['id'] == 5 else g for g in grid]
+    put('heic-grid-odd.heic', build(odd, [('dimg', 1, [4, 5])] + REFS, 1, iloc=1), 'size-test')
+    slow = build(grid, [('dimg', 1, [4, 5])] + REFS, 1, iloc=1); i, k = slow.index(b'iloc') - 4, slow.index(b'meta') - 4; was = int.from_bytes(slow[i:i + 4], 'big')
+    many = full(b'iloc', 1, bytes([0, 0]) + n(10001, 2) + (n(9, 2) + n(0, 4) + n(65535, 2)) * 10000 + n(1, 2) + n(0, 4) + n(1, 2))
+    put('heic-iloc-slow.heic', slow[:k] + n(int.from_bytes(slow[k:k + 4], 'big') + len(many) - was, 4) + slow[k + 4:i] + many + slow[i + was:], 'size-test')
     put('heic-plain-name.heic', build([{**base_items()[0], 'name': 'Primary image'}] + base_items()[1:], REFS, 1), 'clean')
     # unchanged: odd, or data that we cannot read
     def hostile(name, why, say='odd', **opt): put(name, build(opt.pop('items', base_items()), opt.pop('refs', REFS), 1, **opt), 'unchanged', why=why, say=say)
