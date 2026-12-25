@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/model-sheet/> · send.sgit.ai v0.1.51 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/model-sheet/> · send.sgit.ai v0.1.52 · generated from the same data as the page, so the two cannot drift.*
 
 # The model sheet
 

@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.52",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "make the picture of a file again, and every way to a person is signed",
+      "notes": "In Keys, a file that you sent for whoever has the picture gives its picture again. For six words or for one person that is not possible, and the page says why (issue 418). A link and a picture for somebody with whom you swapped keys are signed by you too. A key card that is dropped on the page Open goes on by itself, and a card that you have already says so. A contact remembers with which of your keys you swapped, so the number to compare and your signature are always of the right one. When a secret cannot be signed, no picture is made (410)."
+    },
+    {
       "version": "v0.1.51",
       "date": "2026-12-25",
       "kind": "fix",
