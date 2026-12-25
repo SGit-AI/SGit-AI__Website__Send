@@ -505,8 +505,8 @@ html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form .words-line { color: var(--sg-text); margin: var(--sg-sp-2) 0 0; }
 #send-form .words-line b { color: var(--sg-text-heading); font-family: var(--sg-font-mono); }
 
-#send-form .stage-bar { flex-wrap: wrap; }
-#send-form .sign-in { margin-left: auto; position: relative; }
+#send-form .stage-bar { flex-wrap: wrap; position: relative; }
+#send-form .sign-in { margin-left: auto; }
 #send-form .sign-in > summary { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius-pill); color: var(--sg-text-heading); cursor: pointer; font-weight: 600; list-style: none; padding: var(--sg-sp-1) var(--sg-sp-3); }
 #send-form .sign-in > summary::-webkit-details-marker { display: none; }
 #send-form .sign-menu { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); box-shadow: var(--sg-lift); display: grid; gap: var(--sg-sp-2); padding: var(--sg-sp-3); position: absolute; right: 0; top: calc(100% + 6px); width: min(18rem, 80vw); z-index: 5; }
