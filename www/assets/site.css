@@ -516,7 +516,7 @@ html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form .sign-menu p { font-size: var(--sg-fs-small); margin: 0; }
 #send-form .signed-as { align-items: center; display: flex; gap: var(--sg-sp-2); margin-left: auto; }
 #send-form .signed-as canvas { border-radius: 50%; height: 28px; width: 28px; }
-#send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+#send-form #swap-keys, #send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
 
 /* step one of the review of hand-in three (#385) */
 #send-form[data-stage="file"] #drop { display: none; }

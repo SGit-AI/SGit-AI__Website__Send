@@ -58,6 +58,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
             row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k),
             compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
+            k.card && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.'),
             h('p', { class: 'muted' }, job.message ? `Open the answer in this browser: your key is here. ${AGAIN}` : LOSE),
             remove(k))
     }
