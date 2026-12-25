@@ -103,4 +103,4 @@
 }
 @media (max-width: 350px) { #send-form[data-stage="file"] #sign-in { display: none; } }          /* the main button signs in, and "Start again" keeps its place on the line */
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
-@media (max-width: 759px) { #open-card .swap-picture :is(img, canvas) { height: auto; max-width: 9rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
+@media (max-width: 759px) { #open-card .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
