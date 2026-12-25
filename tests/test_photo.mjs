@@ -66,7 +66,7 @@ describe('the module: a keep-list, and what stays (security round 71)', { skip: 
         assert.deepEqual((await cleaned(await photo('makernote.jpg'))).found, ['numbers'], "the phone's own numbers (MakerNote) are named")
         for (const [name, gone, what] of [['jfif-preview.jpg', 'the preview in JFIF', 'preview'], ['jfxx.jpg', 'APP0', 'preview'], ['unknown.jpg', 'APP4', 'text'], ['unknown.png', 'prVt', 'text'], ['unknown.png', 'caBX', 'text'], ['unknown.webp', 'ABCD', 'text']]) { const r = await cleaned(await photo(name)); assert.ok(r.removed.includes(gone), `${name}: ${gone} goes, ${JSON.stringify(r.removed)}`); assert.ok(r.found.includes(what), name) }
         assert.ok(Buffer.from((await cleaned(await photo('jfif-preview.jpg'))).bytes).includes(Buffer.from('JFIF\0')), 'plain JFIF stays, without its preview')
-        for (const name of ['xmp-place.jpg', 'xmp-place.png', 'camera.jpg']) assert.ok((await cleaned(await photo(name))).found.includes('place'), `${name}: a place outside Exif is called a place`); assert.ok((await cleaned(await photo('unknown.png'))).found.every(f => f !== 'place'))
+        for (const name of ['xmp-place.jpg', 'xmp-place.png', 'xmp-place-packed.png', 'camera.jpg']) assert.ok((await cleaned(await photo(name))).found.includes('place'), `${name}: a place outside Exif is called a place`); assert.ok((await cleaned(await photo('unknown.png'))).found.every(f => f !== 'place'))
         const a = await cleaned(await photo('android.jpg')); assert.ok(a.removed.includes('XMP')); assert.ok(!Buffer.from(a.bytes).includes('made-up-0001'))
     })
     test('odd files and other kinds are not changed, and say why: no end, a length past the end, a second SOI, an unknown marker, colours stored as RGB; GIF, TIFF, HEIC, movies, text', async () => {
@@ -105,9 +105,15 @@ describe('the reader of the tool: what a photo says, from made-up photos, and ho
         assert.deepEqual((await read('people.jpg')).people, ['Another Invented', 'Made Up Person']); const p = await read('xmp-place.jpg'); assert.deepEqual([p.place.lat, p.place.lon, p.place.within], [0.5, -0.5, 1]); assert.equal(p.where, '1 Invented Street, Madeupton'); assert.equal((await read('camera.jpg')).where, 'MadeUpX')
         for (const name of ['people.jpg', 'xmp-place.jpg', 'other-data.jpg']) { const r = await cleaned(await photo(name)), d = await details(new Blob([r.bytes])); assert.deepEqual([d.place, d.where, d.people, d.xmp], [null, '', [], ''], name); assert.ok((await check(name, r.bytes)).sameDots[0], name) }
     })
-    test('7,000 mangled photos: the reader never throws and never runs away', async () => {
+    test('packed text in a PNG (zTXt, and an iTXt that is packed) is unpacked, at most 64 KB of it: a place in packed XMP is a place, and the reader reads it', async () => {
+        const name = 'xmp-place-packed.png', r = await cleaned(await photo(name), 'image/png'); assert.deepEqual([r.found, r.removed], [['place', 'text'], ['iTXt', 'zTXt']]); assert.deepEqual(await look(new Blob([r.bytes])), []); assert.ok((await check(name, r.bytes)).sameDots[0])
+        const d = await details(new Blob([await photo(name)])); assert.deepEqual([d.place?.lat, d.place?.lon, d.where], [0.5, -0.5, 'Madeupton']); assert.deepEqual(d.notes, [{ name: 'Comment', value: 'made-up packed words' }])
+        const { unpack } = await import('../website/assets/secret/photo-data.mjs'), { deflateSync } = await import('node:zlib'), bomb = deflateSync(Buffer.alloc(50 * 1024 * 1024))
+        assert.equal((await unpack(bomb)).length, 65536, 'a packed bomb gives 64 KB, no more'); assert.equal((await unpack(new Uint8Array([1, 2, 3]))).length, 0, 'damaged: nothing')
+    })
+    test('8,000 mangled photos: the reader never throws and never runs away', async () => {
         let seed = 451; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
-        for (const name of ['iphone.jpg', 'camera.jpg', 'xmp-place.jpg', 'photo.png', 'photo.webp', 'heic-place.heic', 'movie-place.mov']) {
+        for (const name of ['iphone.jpg', 'camera.jpg', 'xmp-place.jpg', 'photo.png', 'xmp-place-packed.png', 'photo.webp', 'heic-place.heic', 'movie-place.mov']) {
             const good = await photo(name)
             for (let i = 0; i < 1000; i++) {
                 const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
@@ -325,7 +331,7 @@ describe('who opens a photo that says where it was taken sees one quiet line, on
         }
     })
     test('a place or names outside Exif: the line says so too', { timeout: 200000 }, async () => {
-        for (const [name, line, inside] of [['xmp-place.png', /^This photo says where it was taken\./, /The place: 0\.50000, -0\.50000, to within about a metre/], ['camera.jpg', /^This photo says where it was taken\./, /The place, in words: MadeUpX/], ['people.jpg', /^This photo names the people in it\./, /People in it: Another Invented, Made Up Person/]]) {
+        for (const [name, line, inside] of [['xmp-place.png', /^This photo says where it was taken\./, /The place: 0\.50000, -0\.50000, to within about a metre/], ['xmp-place-packed.png', /^This photo says where it was taken\./, /The place, in words: Madeupton/], ['camera.jpg', /^This photo says where it was taken\./, /The place, in words: MadeUpX/], ['people.jpg', /^This photo names the people in it\./, /People in it: Another Invented, Made Up Person/]]) {
             const v = await open('/open/', await send({ name, mimeType: name.endsWith('png') ? 'image/png' : 'image/jpeg', buffer: Buffer.from(await photo(name)) }, true)), { page } = v
             await page.waitForSelector('#photo-said', { timeout: WAIT }); assert.match(await page.innerText('#photo-said p'), line, name); await page.click('#photo-said summary'); assert.match(await page.innerText('#photo-said ul'), inside, name); assert.deepEqual(v.faults, []); await v.context.close()
         }

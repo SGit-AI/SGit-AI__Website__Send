@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.66 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.1.68 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,8 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.1.68** | 2026-12-25 | feature | **Drive connected: which account your files go to.** After you sign in with Google, the box says "Drive connected". A press shows which account it is, with the way to your files in Drive, another account, and Disconnect. Before you send, a line says which Drive the file goes to. The account is kept nowhere (issue 448, point 3). |
+| **v0.1.67** | 2026-12-25 | fix | **A place in the packed text of a PNG is called a place.** Some programs pack the notes of a PNG. They always came off before sending. Now the line about the photo names what was in them, the place for example, so "Send it as it is" says that the place goes with it. The photo tool, and the line under a photo that you open, read them too (issue 450). |
 | **v0.1.66** | 2026-12-25 | fix | **What you sent: two files with the same name are told apart.** The list shows the time as well as the day, and the questions of "Forget it here" and "Stop it for everybody" say it too. Two with the same name in the same minute are counted. For a screen reader each button names its file (issue 458). |
 | **v0.1.65** | 2026-12-25 | feature | **A photo that says where it was taken, when you open it.** When you open a photo that somebody sent you and it holds the place where it was taken, one quiet line under it says so. "What is in it?" shows the place, the time, the phone and the names in it, and "Save it without this" saves a copy without them, made in your browser. It works on /open/, on the home page and for a photo in a zip. And before you send a photo, the line about it now names the place too when the place stands in the notes of a PNG or in IPTC (issue 450). |
 | **v0.1.64** | 2026-12-25 | feature | **What you sent: a list on this device.** The new page /sent/ lists the files that this browser sent, with the day, the place and how long each one works. Share the picture again, forget a file here, or stop it for everybody. No key is shown, and our server is asked only when you press "Check if they still work". You reach it from the page after a sending, from the menu and from Keys. On a phone, Keys can share the picture of a file too (issue 448, point 4). |

@@ -11,50 +11,49 @@ import { count as tally, sizeBand } from '../obs/count.js'
 /** again(...what): shows this in place of the result, with the box for the next file under it. */
 export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
-    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), card = $('#google-me')
+    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
     if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
 
-    /** Signed in: photo, name and e-mail, from this page's memory. If the photo or the call fails, the first letter, and the sending goes on. */
-    let shown = '', me = null
-    async function showMe() {
-        const on = google.isSignedIn(); card.classList.toggle('hidden', !on); if (!on) { shown = ''; return }
-        if (shown) return; shown = 'asking'
-        const who = me = await google.whoAmI().catch(() => ({ name: '', email: '', photo: '' })), canvas = $('#google-photo'), x = canvas.getContext('2d')
-        $('#google-name').textContent = who.name || 'Signed in with Google'; $('#google-mail').textContent = who.email; shown = 'yes'
-        const photo = await google.photoOf(who.photo)
-        x.clearRect(0, 0, canvas.width, canvas.height)
-        if (photo) x.drawImage(photo, 0, 0, canvas.width, canvas.height)
-        else { x.fillStyle = getComputedStyle(card).getPropertyValue('--sg-accent') || 'teal'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#fff'; x.font = '600 48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((who.name || who.email || 'G').slice(0, 1).toUpperCase(), 48, 52) }
-    }
-    /** "Sign in" at the top of the box: Google first, and an access key. Signed in, who it is, and Sign out. All of it only while Google is switched on. */
-    const top = $('#sign-in'), as = $('#signed-as')
-    function drawTop(who) {
+    /** "Sign in" at the top of the box: Google first, and an access key. Signed in: "Drive connected", with its menu, drive-menu.js. All of it only while Google is switched on. */
+    const top = $('#sign-in'), as = $('#signed-as'); let menu = null
+    function drawTop() {
         const on = google.isSignedIn(), can = google.canSend()
         top.classList.toggle('hidden', on); as.classList.toggle('hidden', !can || !on); $('#sign-in-google').classList.toggle('hidden', !can)      // "Sign in" is there from the start; Google in it only while it is switched on
-        if (who) { $('#signed-name').textContent = who.name || who.email || 'Signed in with Google'; const from = $('#google-photo'), to = $('#signed-photo'); to.getContext('2d').drawImage(from, 0, 0, to.width, to.height) }
+        if (!on) { as.open = false; to.classList.add('hidden'); return }
+        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); top.querySelector('summary').focus() } })); menu.then(show => show()).catch(() => { menu = null })
     }
     $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
-    $('#signed-out').addEventListener('click', () => out.click())
-    document.addEventListener('click', e => { if (top.open && !top.contains(e.target)) top.open = false })      // as every menu: a press beside it, or Escape, closes it
-    document.addEventListener('keydown', e => { if (e.key === 'Escape' && top.open) { top.open = false; top.querySelector('summary').focus() } })
+    for (const m of [top, as]) {          // as every menu: a press beside it, or Escape, closes it
+        document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false })
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus() } })
+    }
     function draw(text, kind = '') {
         const on = google.isSignedIn()
-        showMe().then(() => drawTop(on && shown === 'yes' ? me : null)); drawTop()
+        drawTop()
         button.classList.toggle('hidden', on)
         out.classList.toggle('hidden', !on)
         status(says, text ?? '', kind)
     }
 
-    async function signIn() {
+    async function signIn(another = false) {
         draw('Waiting for the Google window…')
-        try { await google.signIn({ onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
+        try { await google.signIn({ another, onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
         catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
     }
-    button.addEventListener('click', () => signIn().catch(() => {}))
-    out.addEventListener('click', async () => {
+    /** Another account: Google asks which one. Until it answers, and when it does not, the one from before stays. */
+    async function other() {
+        const was = google.whoAmI().catch(() => ({}))          // not waited for here: Safari blocks a window that does not open straight from the press
+        try { await signIn(true) } catch { return as.querySelector('summary').focus() }
+        const { email: before, end } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
+        const ended = before && now && now !== before && await end()          // not for the same account: at Google that would end the new sign-in too
+        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now. The sign-in of the other account ${ended ? 'has ended' : 'ends by itself within the hour'}.`, 'ok')
+    }
+    async function leave() {
         const ended = await google.signOut()
-        redraw(); draw(ended ? 'Signed out. The sign-in has ended at Google too.' : 'Signed out here. Google did not confirm it, so the sign-in ends there by itself within the hour.')      // the box first, then what Google said
-    })
+        redraw(); draw(ended ? 'Disconnected. The sign-in has ended at Google too.' : 'Disconnected here. Google did not confirm it, so the sign-in ends there by itself within the hour.')      // the box first, then what Google said
+    }
+    button.addEventListener('click', () => signIn().catch(() => {}))
+    out.addEventListener('click', leave)
 
     /** on: this place is chosen. one: there is one file, or none yet. */
     function show({ on, one }) {

@@ -1,0 +1,28 @@
+/* drive-menu.js: "Drive connected", in the bar of the box (Issues__Send #448, point 3). It loads after a sign-in with Google, and never before.
+ * It says which account the files go to, and has what one can do with it: see the files, use another account, disconnect. The name, the address and the photo
+ * are in the memory of this page only (google.js), and in no link: so the link to Drive cannot say which account it means, and the menu says that. */
+import { h, button } from './ui.js'
+import { styled } from './send-look.js'
+
+/** Drive's own search for the name that Send gives to its files, driveName() in google.js. */
+const FILES = `https://drive.google.com/drive/search?q=${encodeURIComponent('"Send, encrypted file"')}`
+
+/** as: the <details> in the bar. to: the line beside the way, with the address in it. other(), leave(): what the two buttons do. Gives show(), for every time that somebody is signed in. */
+export async function driveMenu({ google, as, to, other, leave }) {
+    const canvas = h('canvas', { width: '96', height: '96', 'aria-hidden': 'true' }), name = h('b', { id: 'signed-name' }), mail = h('span', { id: 'signed-mail', translate: 'no' }), x = canvas.getContext('2d')
+    const press = (words, does, id, look = 'secondary') => button(words, async () => { as.open = false; await does() }, look, { id })
+    as.querySelector('.sign-menu').replaceChildren(h('div', { class: 'who-is' }, canvas, h('span', {}, name, mail)),
+        h('p', {}, 'Your files go here. Send sees only the files that it made.'),
+        h('a', { class: 'btn secondary', id: 'drive-files', href: FILES, target: '_blank', rel: 'noopener noreferrer' }, 'See them in Drive'), press('Use another account', other, 'other-account'), press('Disconnect', leave, 'signed-out'),
+        h('p', { class: 'muted' }, 'Drive can open with another account, if you have several. To disconnect removes no file.'))
+    let shown = null, round = 0
+    await styled()          // its look is in ../send-file.css
+    return async () => {
+        const mine = ++round, who = await google.whoAmI().catch(() => null); if (mine !== round || who && who === shown) return
+        shown = who; name.textContent = who?.name || 'Signed in with Google'; mail.textContent = who?.email || (who ? '' : 'Google did not say which account it is.')
+        to.classList.toggle('hidden', !who?.email); to.querySelector('b').textContent = who?.email ?? ''
+        const photo = await google.photoOf(who?.photo); if (shown !== who) return
+        x.clearRect(0, 0, 96, 96); if (photo) return x.drawImage(photo, 0, 0, 96, 96)
+        x.fillStyle = getComputedStyle(as).getPropertyValue('--sg-accent') || 'teal'; x.fillRect(0, 0, 96, 96); x.fillStyle = '#fff'; x.font = '600 48px sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText((who?.name || who?.email || 'G').slice(0, 1).toUpperCase(), 48, 52)
+    }
+}

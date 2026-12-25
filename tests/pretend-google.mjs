@@ -1,6 +1,6 @@
 /* pretend-google.mjs: a Google on this machine, for test_google.mjs and test_file.mjs: a sign-in page, uploads in pieces that can lose the connection, sharing, the public address, the bin,
  * and deleting. Nothing here reaches the real one. pretend(o, { origin, cleanup }): o says what goes wrong. size: of the encrypted file, when the test wants to be sure of it. slow: milliseconds
- * for each piece. late: milliseconds before it says that it has the whole file. noDelete, noBin, noSharing, full, damaged, drops, public: what it refuses. g.log has every request. */
+ * for each piece. late: milliseconds before it says that it has the whole file. account: another person who signs in, { displayName, emailAddress }. noAbout: it does not say who. noDelete, noBin, noSharing, full, damaged, drops, public: what it refuses. g.log has every request. */
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { createHash, randomBytes } from 'node:crypto'
@@ -8,7 +8,7 @@ import { createHash, randomBytes } from 'node:crypto'
 export const SCOPE = 'https://www.googleapis.com/auth/drive.file', CLIENT = 'made-up.apps.googleusercontent.com', KEY = 'made-up-public-key', UNIT = 256 * 1024
 
 export async function pretend(o = {}, { origin, cleanup }) {
-    const g = { o, log: [], tokens: new Set(), revoked: [], files: new Map(), sessions: new Map(), dropped: 0, deleted: 0 }
+    const g = { o, log: [], tokens: new Set(), revoked: [], files: new Map(), sessions: new Map(), who: new Map(), dropped: 0, deleted: 0 }
     const s = http.createServer(async (q, r) => {
         const chunks = []; let got = 0
         const u = new URL(q.url, 'http://x'), entry = { method: q.method, url: q.url, headers: q.headers, body: Buffer.alloc(0) }; g.log.push(entry)
@@ -31,12 +31,13 @@ export async function pretend(o = {}, { origin, cleanup }) {
         const body = entry.body = Buffer.concat(chunks), bearer = (q.headers.authorization || '').replace('Bearer ', '')
         if (u.pathname === '/auth') {
             const p = u.searchParams, back = answers => p.get('redirect_uri') + '#' + new URLSearchParams({ state: o.state ?? p.get('state'), ...answers })
-            const token = 'pretend-token-' + randomBytes(12).toString('hex'); g.tokens.add(token); g.ask = p; g.token = token
+            const token = 'pretend-token-' + randomBytes(12).toString('hex'); g.tokens.add(token); g.ask = p; g.token = token; if (o.account) g.who.set(token, o.account)
             const yes = back({ access_token: token, token_type: 'Bearer', expires_in: '3599', scope: o.scope ?? SCOPE })
             r.writeHead(200, { 'content-type': 'text/html', 'cross-origin-opener-policy': o.cut ? 'same-origin' : 'unsafe-none' })
             return r.end(`<!doctype html><title>Pretend Google</title><a id="yes" href="${yes.replace(/&/g, '&amp;')}">Agree</a> <a id="no" href="${back({ error: 'access_denied' }).replace(/&/g, '&amp;')}">Cancel</a>`)
         }
-        if (u.pathname === '/drive/about') { assert.equal(u.searchParams.get('fields'), 'user(displayName,emailAddress,photoLink)'); return g.tokens.has(bearer) ? answer(200, { user: { displayName: 'Maren Tulipfield', emailAddress: 'maren@example.com', photoLink: o.photo ?? '' } }) : no(401, 'authError') }      // who is signed in, for the card (#385)
+        if (u.pathname === '/drive/about' && o.noAbout) return no(403, 'insufficientPermissions')
+        if (u.pathname === '/drive/about') { assert.equal(u.searchParams.get('fields'), 'user(displayName,emailAddress,photoLink)'); return g.tokens.has(bearer) ? answer(200, { user: g.who.get(bearer) ?? { displayName: 'Maren Tulipfield', emailAddress: 'maren@example.com', photoLink: o.photo ?? '' } }) : no(401, 'authError') }      // who is signed in, for the card (#385)
         if (u.pathname === '/revoke') { const t = new URLSearchParams(String(body)).get('token'); g.tokens.delete(t); g.revoked.push(t); return answer(200, {}) }
         if (session) {
             const m = /^bytes (?:(\d+)-(\d+)|\*)\/(\d+)$/.exec(q.headers['content-range'] || ''); assert.ok(m && !bearer)

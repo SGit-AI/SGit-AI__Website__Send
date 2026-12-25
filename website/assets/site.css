@@ -486,9 +486,6 @@ details.under { display: block; }
 #send-form .cards b { color: var(--sg-text-heading); display: block; }
 #send-form .cards small { color: var(--sg-text-muted); display: block; font-size: var(--sg-fs-small); }
 @media (min-width: 700px) { #send-form .cards { grid-template-columns: 1fr 1fr; } #send-form .cards legend { grid-column: 1 / -1; } }
-#send-form .g-me { align-items: center; display: flex; gap: var(--sg-sp-3); margin-bottom: var(--sg-sp-2); }
-#send-form .g-me canvas { border-radius: 50%; flex: none; height: 40px; width: 40px; }
-#send-form .g-me small { color: var(--sg-text-muted); display: block; }
 #send-form .g-what summary { color: var(--sg-accent); cursor: pointer; }
 .h-box #result { background: none; border: 0; padding: 0; }
 @media (max-width: 600px) { .h-box #result :is(#copy-picture, #share-picture, .row-actions > .btn:first-child) { box-sizing: border-box; width: 100%; } }
@@ -508,15 +505,13 @@ html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form .words-line { color: var(--sg-text); margin: var(--sg-sp-2) 0 0; }
 #send-form .words-line b { color: var(--sg-text-heading); font-family: var(--sg-font-mono); }
 
-#send-form .stage-bar { flex-wrap: wrap; }
-#send-form .sign-in { margin-left: auto; position: relative; }
+#send-form .stage-bar { flex-wrap: wrap; position: relative; }
+#send-form .sign-in { margin-left: auto; }
 #send-form .sign-in > summary { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius-pill); color: var(--sg-text-heading); cursor: pointer; font-weight: 600; list-style: none; padding: var(--sg-sp-1) var(--sg-sp-3); }
 #send-form .sign-in > summary::-webkit-details-marker { display: none; }
 #send-form .sign-menu { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); box-shadow: var(--sg-lift); display: grid; gap: var(--sg-sp-2); padding: var(--sg-sp-3); position: absolute; right: 0; top: calc(100% + 6px); width: min(18rem, 80vw); z-index: 5; }
 #send-form .sign-menu p { font-size: var(--sg-fs-small); margin: 0; }
-#send-form .signed-as { align-items: center; display: flex; gap: var(--sg-sp-2); margin-left: auto; }
-#send-form .signed-as canvas { border-radius: 50%; height: 28px; width: 28px; }
-#send-form #swap-keys, #send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+#send-form #swap-keys { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
 
 /* step one of the review of hand-in three (#385) */
 #send-form[data-stage="file"] #drop { display: none; }
@@ -526,7 +521,7 @@ html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form .change { color: var(--sg-accent); cursor: pointer; display: none; font-weight: 600; text-decoration: underline; }
 #send-form[data-stage="file"] .change { display: inline; }
 #send-form .cards label { align-items: center; padding: var(--sg-sp-2) var(--sg-sp-3); }
-#send-form #google-sign-in, #send-form #google-me { display: none !important; }
+#send-form #google-sign-in, #send-form #google-sign-out { display: none !important; }
 #send-form #google-options { background: none; border: 0; margin: 0; padding: 0; }
 #send-form #google-what { margin-top: var(--sg-sp-2); }
 html[data-stage]:not([data-stage="start"]) .h-got { display: none; }

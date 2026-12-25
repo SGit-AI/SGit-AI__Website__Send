@@ -1,6 +1,20 @@
 {
   "versions": [
     {
+      "version": "v0.1.68",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "Drive connected: which account your files go to",
+      "notes": "After you sign in with Google, the box says \"Drive connected\". A press shows which account it is, with the way to your files in Drive, another account, and Disconnect. Before you send, a line says which Drive the file goes to. The account is kept nowhere (issue 448, point 3)."
+    },
+    {
+      "version": "v0.1.67",
+      "date": "2026-12-25",
+      "kind": "fix",
+      "title": "A place in the packed text of a PNG is called a place",
+      "notes": "Some programs pack the notes of a PNG. They always came off before sending. Now the line about the photo names what was in them, the place for example, so \"Send it as it is\" says that the place goes with it. The photo tool, and the line under a photo that you open, read them too (issue 450)."
+    },
+    {
       "version": "v0.1.66",
       "date": "2026-12-25",
       "kind": "fix",
