@@ -1,8 +1,8 @@
 # Try HEIC to JPEG on this device
 
-> A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing leaves the page.
+> A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing of the photo leaves the page.
 
-*Source: <https://send.sgit.ai/tools/heic-test/> · send.sgit.ai v0.1.73 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/heic-test/> · send.sgit.ai v0.1.80 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

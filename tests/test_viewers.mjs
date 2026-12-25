@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /* test_viewers.mjs: what /open/ shows of a file that somebody sent, beyond a picture and a text (issue 399): movies, sound, zips and the pictures in them.
- * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, looks.
+ * Every file is made here, by the browser, by hand or by Python. PART chooses one: media, back, zip, bomb, gallery, writer, markdown, table, looks.
  *   PART=media node --test tests/test_viewers.mjs */
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
@@ -134,7 +134,7 @@ if (part('zip')) {
         const bytes = zip([{ name: 'read me.txt', data: 'Hello Maren' }, { name: 'Plans/', data: '' }, { name: 'Plans/list.txt', data: long, deflate: true }, { name: 'Plans/Boat/bell.wav', data: wav(), deflate: true }, { name: 'Plans/Boat/dot.gif', data: GIF }, { name: 'page.html', data: EVIL }, { name: 'inner.zip', data: zip([{ name: 'x.txt', data: 'x' }]) }, { name: 'letter.docx', data: 'PK\x03\x04' }, { name: 'none.txt' }], { comment: 'made up' })
         await open(page, bytes, 'plans.zip'); assert.match(await page.innerText('#got'), /plans\.zip\s+ZIP file with 8 files, /); assert.equal(await page.innerText('#save-file'), 'Save all'); assert.equal(await page.evaluate(() => document.activeElement.id), 'link-title')
         assert.deepEqual(await listed(page), [['inner.zip', `${zip([{ name: 'x.txt', data: 'x' }]).length} B`], ['letter.docx', '4 B'], ['none.txt', '0 B'], ['page.html', `${EVIL.length} B`], ['read me.txt', '11 B'], ['list.txt', '54.7 KB'], ['bell.wav', '7.9 KB'], ['dot.gif', '43 B']])
-        assert.deepEqual(await page.locator('.zip summary').allInnerTexts(), ['Plans 1 file', 'Plans / Boat 2 files'])
+        assert.deepEqual(await page.locator('.zip summary').allInnerTexts(), ['Plans 3 files', 'Boat 2 files'])
         const show = async name => { await press(page, name); assert.equal(await page.evaluate(() => document.activeElement.id), 'zip-name', name); assert.ok(await page.isHidden('#zip-list')); assert.ok(await page.isHidden('#save-file')); return page.innerText('#zip-stage') }
         const back = async (name, how = () => page.click('#zip-back')) => { await how(); assert.ok(await page.isVisible('#zip-list')); assert.ok(await page.isVisible('#save-file')); assert.equal(await page.evaluate(() => document.activeElement.querySelector('strong').textContent), name); assert.equal(await page.locator('#zip-stage > *').count(), 0) }
         assert.match(await show('read me.txt'), /Hello Maren[^]*The sender wrote this text[^]*Text, 11 B/); await back('read me.txt'); assert.match(await show('list.txt'), /made-up words[^]*only the beginning/); assert.equal(await page.innerText('#zip-name'), 'Plans/list.txt')
@@ -163,16 +163,26 @@ sys.stdout.buffer.write(b.getvalue())`)
     test('the previews that the original Send adds, and what a Mac or Windows leaves behind, are counted and not listed', async () => {
         const v = await visitor(), { page } = v, added = folder => [{ name: `${folder}/_manifest.json`, data: '{"version":1}' }, { name: `${folder}/thumbnails/file-001.thumb.jpg`, data: GIF }]
         for (const folder of ['_gallery.1d6b94eb07927c1d', '__gallery__1d6b94eb']) { await open(page, zip([{ name: 'Beach/one.txt', data: '1' }, { name: 'Beach/two.gif', data: GIF }, ...added(folder), { name: '__MACOSX/Beach/._one.txt', data: 'x' }, { name: 'Beach/.DS_Store', data: 'x' }]), 'beach.zip')
-            assert.match(await page.innerText('#got'), /ZIP file with 2 files/); assert.equal(await tiles(page).count(), 1); await page.click('#zip-other'); assert.deepEqual((await listed(page)).map(x => x[0]), ['one.txt', 'two.gif']); assert.equal(await page.innerText('#zip-helpers'), '4 files that a program added by itself are not shown. Save all has them.') }
+            assert.match(await page.innerText('#got'), /ZIP file with 2 files/); assert.equal(await tiles(page).count(), 2); await page.click('#zip-other'); assert.deepEqual((await listed(page)).map(x => x[0]), ['one.txt', 'two.gif']); assert.equal(await page.innerText('#zip-helpers'), '4 files that a program added by itself are not shown. Save all has them.') }
         // a folder that only looks like it, and a zip with nothing else, are listed
         await open(page, zip([{ name: '_gallery.my best/a.txt', data: 'a' }, { name: 'my_gallery.1d6b/b.txt', data: 'b' }]), 'other.zip'); assert.deepEqual((await listed(page)).map(x => x[0]), ['a.txt', 'b.txt']); assert.equal(await page.locator('#zip-helpers').count(), 0)
         await open(page, zip(added('_gallery.1d6b94eb07927c1d')), 'only.zip'); assert.match(await page.innerText('#got'), /with 2 files/); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the list is a tree of folders (#467, step 3): a folder inside the one that holds it, with the files below it counted; a made-up deep path stays shallow; a link from one Markdown file to another opens it', async () => {
+        const v = await visitor(), { page } = v
+        await open(page, zip([{ name: 'top.txt', data: 't' }, { name: 'Trip/README.md', data: '# Trip\n\nSee [day two](Day%202/c.txt) and [the notes](Day%201/notes/b.md).' }, { name: 'Trip/Day 1/a.txt', data: 'a' }, { name: 'Trip/Day 1/notes/b.md', data: '## Notes\n\nBack to [the start](../../README.md).' }, { name: 'Trip/Day 2/c.txt', data: 'c' }]), 'trip.zip')
+        const tree = await page.evaluate(() => { const walk = el => [...el.children].flatMap(c => c.tagName === 'DETAILS' ? [{ [c.querySelector(':scope > summary').innerText]: walk(c) }] : c.tagName === 'UL' ? [...c.querySelectorAll(':scope > li strong')].map(s => s.textContent) : []); return walk(document.querySelector('#zip-files')) })
+        assert.deepEqual(tree, ['top.txt', { 'Trip 4 files': ['README.md', { 'Day 1 2 files': ['a.txt', { 'notes 1 file': ['b.md'] }] }, { 'Day 2 1 file': ['c.txt'] }] }])
+        await press(page, 'README.md'); await page.waitForSelector('#file-markdown .md-inside', { timeout: WAIT }); await page.locator('#file-markdown .md-inside').first().click(); await page.waitForFunction(() => document.querySelector('#zip-name')?.textContent === 'Trip/Day 2/c.txt', null, { timeout: WAIT })
+        await page.keyboard.press('Escape'); await press(page, 'b.md'); await page.waitForSelector('#file-markdown h3', { timeout: WAIT }); assert.match(await page.innerText('#file-markdown'), /Back to the start/); assert.equal(await page.locator('#file-markdown .md-inside').count(), 0, '"../../README.md" climbs: it stays text, as markdown.js says')
+        await open(page, zip([{ name: 'a/'.repeat(300) + 'deep.txt', data: 'd' }, { name: 'b.txt', data: 'b' }]), 'deep.zip'); assert.ok(await page.evaluate(() => { let most = 0; for (const d of document.querySelectorAll('#zip-files details')) { let n = 0; for (let e = d; e; e = e.parentElement?.closest('details')) n++; most = Math.max(most, n) } return most }) <= 7, 'at most seven folders deep')
+        await look(page, 'zip-tree'); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('names that go up, turn round or are there twice', async () => {
         const v = await visitor(), { page } = v, deep = 'a/'.repeat(300) + 'deep.txt', wide = 'w'.repeat(5000) + '.txt'
         await open(page, zip(['../../etc/passwd', '/root/x.txt', '..\\..\\windows\\y.txt', 'photo\u202egpj.exe', 'same.txt', 'same.txt', 'SAME.txt', 'same (2).txt', '..', '\u0007', deep, wide].map((name, i) => ({ name, data: `file ${i}` }))), 'names.zip')
         const names = (await listed(page)).map(x => x[0]); for (const name of ['passwd', 'x.txt', 'y.txt', 'photogpj.exe', 'same.txt', 'same (2).txt', 'SAME (3).txt', 'same (2) (2).txt', 'file without a name', 'file without a name (2)', 'deep.txt']) assert.ok(names.includes(name), `${name}: ${names}`)
-        assert.ok(names.every(n => [...n].length <= 200 && !/[\p{Cc}\u202a-\u202e/\\]/u.test(n))); assert.deepEqual((await page.locator('.zip summary strong').allInnerTexts()).map(x => x.length).sort((a, b) => a - b), [3, 4, 7, 77])
+        assert.ok(names.every(n => [...n].length <= 200 && !/[\p{Cc}\u202a-\u202e/\\]/u.test(n))); assert.deepEqual((await page.locator('.zip summary strong').allInnerTexts()).map(x => x.length).sort((a, b) => a - b), [1, 1, 1, 1, 1, 1, 3, 4, 7, 53], 'a tree: six levels of the deep path, then the rest of it as one folder')
         await press(page, 'same (2).txt'); assert.equal(await page.innerText('#file-text'), 'file 5'); assert.equal((await saved(page, () => page.click('#zip-save'))).name, 'same (2).txt'); await page.click('#zip-back'); await press(page, 'passwd'); assert.match((await saved(page, () => page.click('#zip-save'))).name, /^passwd(\.txt)?$/)          // Chromium adds the ending of a text by itself
         assert.deepEqual(v.faults, []); await v.context.close()
     })
@@ -225,34 +235,88 @@ async function photos(page, n, type = 'image/jpeg', wide = 1200, high = 800) {
 }
 const tiles = page => page.locator('.zip-tile')
 if (part('gallery')) {
-    test('pictures come first when they are half of the files; one press makes one large, and buttons, arrow keys and a finger go on', async () => {
+    test('arrow keys read a wide table and do not change the file, at its edges too; from the heading they go to the next card (#470)', async () => {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, cells = [Array.from({ length: 24 }, (_, i) => `Station${i + 1}`), Array.from({ length: 24 }, () => 'Low')], rows = by => cells.map(r => r.join(by)).join('\n')
+        await open(page, zip([{ name: 'a.csv', data: rows(',') }, { name: 'b.tsv', data: rows('\t') }, { name: 'c.md', data: `| ${cells[0].join(' | ')} |\n|${'---|'.repeat(24)}\n| ${cells[1].join(' | ')} |\n` }, { name: 'd.txt', data: 'words' }]), 'tide.zip')
+        const name = () => page.innerText('#zip-name'), left = () => page.$eval('#zip-stage .md-table-wrap', e => e.scrollLeft); if (await page.isHidden('#zip-pictures')) await page.click('#zip-other')
+        for (const file of ['a.csv', 'b.tsv', 'c.md']) {
+            await page.click(`.zip-tile[aria-label="${file}"]`); await page.waitForSelector('#zip-stage .md-table-wrap', { timeout: WAIT }); await page.focus('#zip-stage .md-table-wrap')
+            await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(() => document.querySelector('#zip-stage .md-table-wrap').scrollLeft > 20, null, { timeout: WAIT }); assert.equal(await name(), file)
+            await page.$eval('#zip-stage .md-table-wrap', e => { e.scrollLeft = 1e6 }); const end = await left(); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(150); assert.equal(await name(), file, 'at the right edge'); assert.equal(await left(), end)
+            await page.focus('#zip-name'); await page.keyboard.press('ArrowRight'); await page.waitForFunction(was => document.querySelector('#zip-name').textContent !== was, file, { timeout: WAIT }); await page.click('#zip-back'); await page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT })
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('two files with the same name show the folder that tells them apart, to the eye and in the name of the card; a name of its own stays short (#471)', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 800 } }), { page } = v, deep = 'made-up-folder-with-a-long-name/'.repeat(5)
+        await open(page, zip([['Tides.csv', 'top'], ['East/Tides.csv', 'east'], ['West/Tides.csv', 'west'], ['North/May/Plan.txt', 'n'], ['South/May/Plan.txt', 's'], ['May/Plan.txt', 'm'], [`${deep}x/One.txt`, '1'], [`${deep}y/One.txt`, '2'], ['East/Alone.txt', 'a']].map(([name, data]) => ({ name, data }))), 'tides.zip')
+        if (await page.isHidden('#zip-pictures')) await page.click('#zip-other')
+        await tiles(page).first().waitFor({ timeout: WAIT })
+        const cards = await tiles(page).evaluateAll(all => all.map(b => [b.querySelector('.zip-card-name').textContent, b.querySelector('.zip-card-place')?.textContent ?? null, b.getAttribute('aria-label')])), of = n => cards.filter(c => c[0] === n).map(c => c[1]).sort()
+        assert.deepEqual(of('Tides.csv'), ['East', 'Not in a folder', 'West']); assert.deepEqual(of('Plan.txt'), ['May', 'North / May', 'South / May']); assert.deepEqual(of('One.txt'), ['x', 'y']); assert.deepEqual(of('Alone.txt'), [null])
+        assert.equal(new Set(cards.map(c => c[2])).size, cards.length, 'every card has a name of its own'); assert.ok(cards.some(c => c[2] === 'Tides.csv, East')); assert.ok(cards.some(c => c[2] === 'Alone.txt'))
+        assert.deepEqual(await page.evaluate(async () => { const { gallery } = await import('/assets/app/gallery.js'), g = gallery(['a', 'b'].map(x => ({ name: 'n.txt', folder: `${x}${'/long'.repeat(300)}`, size: 1 })), async () => new Uint8Array(1), () => {}), all = g.buttons.map(b => b.querySelector('.zip-card-place').textContent); g.close(); return [all.map(x => x.length), all[0] === all[1]] }), [[80, 80], false], 'a very long folder is cut in the middle')
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no sideways scroll')
+        await page.click('.zip-tile[aria-label="Tides.csv, West"]'); await page.waitForSelector('#zip-one:not([hidden])', { timeout: WAIT }); assert.equal(await page.innerText('#zip-name'), 'West/Tides.csv'); await page.click('#zip-back'); await page.waitForSelector('#zip-list:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'Tides.csv, West')
+        const ms = await page.evaluate(async () => { const { placesOf } = await import('/assets/app/gallery.js'), files = Array.from({ length: 2000 }, (_, i) => ({ name: 'a.txt', folder: `${'x/'.repeat(500)}${i}/${'y/'.repeat(500)}z` })), t = performance.now(), n = placesOf(files).size; return n === 2000 ? performance.now() - t : -1 }); assert.ok(ms >= 0 && ms < 2000, `${ms} ms`)
+        await look(page, 'gallery-same-names'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('the gallery comes first when half of the files are pictures: a card for every file; one press opens it, and buttons, arrow keys and a finger go on through all of them', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true }), { page } = v, all = await photos(page, 5), bytes = zip([...all.map((data, i) => ({ name: `Beach/${[10, 2, 1, 3, 4][i]}.jpg`, data })), { name: 'read me.txt', data: 'words' }, { name: 'Beach/liar.png', data: EVIL }, { name: 'Beach/broken.jpg', data: all[0], crc: 1 }]); await open(page, bytes, 'beach.zip')
-        assert.deepEqual(await tiles(page).evaluateAll(all => all.map(b => b.getAttribute('aria-label'))), ['1.jpg', '2.jpg', '3.jpg', '4.jpg', '10.jpg', 'broken.jpg', 'liar.png']); assert.ok(await page.isHidden('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See all 8 files')
-        await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 5 && document.querySelectorAll('.zip-tile--none').length === 2, null, { timeout: WAIT }); assert.equal(await page.evaluate(() => window.ran), undefined)
+        assert.deepEqual(await tiles(page).evaluateAll(all => all.map(b => b.getAttribute('aria-label'))), ['read me.txt', '1.jpg', '2.jpg', '3.jpg', '4.jpg', '10.jpg', 'broken.jpg', 'liar.png']); assert.ok(await page.isHidden('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See the list')
+        await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 5 && document.querySelector('.zip-words')?.textContent === 'words', null, { timeout: WAIT }); assert.equal(await page.locator('.zip-card:not(.zip-card--picture):not(.zip-card--words) .zip-sign').allInnerTexts().then(x => x.join()), 'JPG,PNG', 'a damaged one and a liar keep their sign'); assert.equal(await page.evaluate(() => window.ran), undefined)
         assert.ok(await page.$$eval('.zip-tile img', all => all.every(i => i.src.startsWith('blob:') && i.naturalWidth === 320 && i.naturalHeight === 320)))
         const large = async n => { await page.waitForFunction(n => document.querySelector('#zip-name').textContent === `Beach/${n}`, n, { timeout: WAIT }); return page.$eval('#zip-stage img.file-picture', i => [i.naturalWidth, i.alt]) }, focus = () => page.evaluate(() => document.activeElement.id)
-        await tiles(page).nth(1).focus(); await page.keyboard.press('Enter'); assert.deepEqual(await large('2.jpg'), [1200, 'The picture 2.jpg']); assert.equal(await focus(), 'zip-name'); assert.equal(await page.textContent('#zip-place'), '2.jpg, picture 2 of 7')
+        await tiles(page).nth(2).focus(); await page.keyboard.press('Enter'); assert.deepEqual(await large('2.jpg'), [1200, 'The picture 2.jpg']); assert.equal(await focus(), 'zip-name'); assert.equal(await page.textContent('#zip-place'), '2.jpg, file 3 of 8')
         const first = await page.$eval('#zip-stage img', i => i.src); await page.keyboard.press('ArrowRight'); await large('3.jpg'); assert.equal(await page.evaluate(u => fetch(u).then(() => 'there', () => 'gone'), first), 'gone'); await page.keyboard.press('ArrowLeft'); await large('2.jpg'); await page.focus('#zip-next'); await page.keyboard.press('Enter'); await large('3.jpg'); assert.equal(await focus(), 'zip-next'); await page.click('#zip-before'); await large('2.jpg')
         await page.click('#zip-next'); await page.click('#zip-next'); await page.click('#zip-next'); await large('10.jpg')          // faster than the pictures come: none is counted twice or left out
         const swipe = (dx, dy = 0) => page.evaluate(([dx, dy]) => { const at = document.querySelector('#zip-stage img, #zip-stage pre'), to = (type, x, y) => { const t = new Touch({ identifier: 1, target: at, clientX: x, clientY: y }); at.dispatchEvent(new TouchEvent(type, { bubbles: true, touches: type === 'touchend' ? [] : [t], changedTouches: [t] })) }; to('touchstart', 200, 300); to('touchend', 200 + dx, 300 + dy) }, [dx, dy])
         await swipe(90); await large('4.jpg'); await swipe(-90); await large('10.jpg'); await swipe(-20); await swipe(-60, 90); await page.waitForTimeout(300); await large('10.jpg')
-        assert.ok((await saved(page, () => page.click('#zip-save'))).body.equals(all[0])); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#zip-why', { timeout: WAIT }); assert.match(await page.innerText('#zip-why'), /damaged/); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#file-text', { timeout: WAIT }); assert.match(await page.innerText('#zip-lies'), /not a picture/); await page.click('#zip-next'); await large('1.jpg')
+        assert.ok((await saved(page, () => page.click('#zip-save'))).body.equals(all[0])); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#zip-why', { timeout: WAIT }); assert.match(await page.innerText('#zip-why'), /damaged/); await page.keyboard.press('ArrowRight'); await page.waitForSelector('#file-text', { timeout: WAIT }); assert.match(await page.innerText('#zip-lies'), /not a picture/); await page.click('#zip-next'); await page.waitForFunction(() => document.querySelector('#zip-name').textContent === 'read me.txt', null, { timeout: WAIT }); await page.click('#zip-next'); await large('1.jpg')
         await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), '1.jpg'); assert.equal(await page.innerText('#save-file'), 'Save all'); assert.ok((await saved(page, () => page.click('#save-file'))).body.equals(bytes))
         await page.focus('#zip-other'); await page.keyboard.press('Enter'); assert.ok(await page.isVisible('#zip-files')); assert.equal((await listed(page)).length, 8); assert.equal(await focus(), 'zip-other'); await press(page, '1.jpg'); assert.ok(await page.isHidden('.zip-around')); await page.keyboard.press('ArrowRight'); await page.waitForTimeout(200); await large('1.jpg'); assert.equal(await page.getAttribute('#zip-back', 'aria-label'), 'Back to the list')
         const small = await page.$$eval('.zip-tile img', all => all.map(i => i.src)); v.faults.length = 0; await page.evaluate(() => { location.hash = '#aaaaaaaaaaaa' }); await page.waitForSelector('#key', { state: 'attached' }); assert.deepEqual(await page.evaluate(all => Promise.all(all.map(u => fetch(u).then(() => 'there', () => 'gone'))), small), Array(5).fill('gone'))
         await v.context.close()
     })
-    test('with fewer pictures the list comes first, and nothing is unpacked for a picture until somebody asks', async () => {
+    test('with fewer pictures the list comes first, and nothing is unpacked for a card until somebody asks for the gallery', async () => {
         const v = await visitor(), { page } = v, [one] = await photos(page, 1), loaded = () => v.sent.filter(r => /\/gallery\.js/.test(r)).length
-        await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }]), 'texts.zip'); assert.equal(await page.locator('#zip-other').count(), 0); await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }, { name: 'c.jpg', data: one }]), 'mixed.zip')
-        assert.ok(await page.isVisible('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See the pictures'); assert.equal(loaded(), 0); await page.click('#zip-other'); await page.waitForSelector('.zip-tile img', { timeout: WAIT }); assert.equal(loaded(), 1); await tiles(page).first().click(); await page.waitForSelector('#zip-stage img'); assert.ok(await page.isHidden('.zip-around'))
+        await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }]), 'texts.zip'); assert.equal(await page.innerText('#zip-other'), 'See the gallery'); assert.equal(loaded(), 0); await open(page, zip([{ name: 'a.txt', data: 'a' }, { name: 'b.txt', data: 'b' }, { name: 'c.jpg', data: one }]), 'mixed.zip')
+        assert.ok(await page.isVisible('#zip-files')); assert.equal(await page.innerText('#zip-other'), 'See the gallery'); assert.equal(loaded(), 0); await page.click('#zip-other'); await page.waitForSelector('.zip-tile img', { timeout: WAIT }); assert.equal(loaded(), 1); assert.deepEqual(await page.locator('.zip-words').allInnerTexts(), ['a', 'b']); await tiles(page).nth(2).click(); await page.waitForSelector('#zip-stage img'); assert.equal(await page.textContent('#zip-place'), 'c.jpg, file 3 of 3')
         assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a card for every kind (#467): a small picture, the first words of a text or a Markdown file, a sign with the ending for the rest; a trap keeps its sign and is never unpacked; no mark turns a name round', async () => {
+        const v = await visitor({ viewport: { width: 820, height: 1000 } }), { page } = v, [one] = await photos(page, 1)
+        await open(page, zip([{ name: 'Trip/a.jpg', data: one }, { name: 'Trip/notes.md', data: '# Made-up trip\n\n- **Walk** to the *made-up* hill\n> and back' }, { name: 'Trip/plan.txt', data: 'Day one: rest.' }, { name: 'Trip/b.jpg', data: one }, { name: 'Trip/report.pdf', data: '%PDF-1.4 made up' },
+            { name: 'Trip/film.mov', data: 'made up' }, { name: 'Trip/locked.txt', data: 'secret words', flags: 0x801 }, { name: 'Trip/binary.txt', data: Buffer.from([0, 1, 2, 3, 0xff, 0xfe]) }, { name: 'Trip/invoice\u202Efdp.exe', data: 'MZ' }, { name: 'Trip/c.jpg', data: one }]), 'trip.zip')
+        await page.click('#zip-other'); await page.waitForFunction(() => document.querySelectorAll('.zip-card img').length === 3 && document.querySelectorAll('.zip-words').length === 2, null, { timeout: WAIT }); await page.waitForTimeout(300)
+        const cards = await page.$$eval('.zip-card', all => all.map(c => [c.getAttribute('aria-label'), c.querySelector('img') ? 'picture' : c.querySelector('.zip-words')?.textContent ?? c.querySelector('.zip-sign').textContent, c.querySelector('.zip-card-size').textContent]))
+        const of = name => cards.find(c => c[0] === name)
+        assert.equal(of('notes.md')[1], 'Made-up trip Walk to the made-up hill and back'); assert.equal(of('plan.txt')[1], 'Day one: rest.'); assert.equal(of('a.jpg')[1], 'picture')
+        assert.deepEqual([of('report.pdf')[1], of('film.mov')[1], of('binary.txt')[1]], ['PDF', 'MOV', 'TXT'], 'a sign: the bytes of a text that is not one give no words'); assert.deepEqual(of('locked.txt').slice(1), ['TXT', 'encrypted'], 'a trap: its sign, and why')
+        assert.ok(of('invoicefdp.exe'), 'the mark that turns text round is gone'); assert.equal(await page.locator('.zip-card').evaluateAll(all => all.some(c => /[\u202a-\u202e\u2066-\u2069\u200e\u200f\u061c]/.test(c.textContent + c.getAttribute('aria-label')))), false)
+        assert.match(of('a.jpg')[2], /KB$/); assert.equal(await page.evaluate(() => document.title.includes('\u202E')), false); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a README.md at the top is offered first, "Read this first", and does not open by itself; the choice of list or gallery stays on the page and nowhere else', async () => {
+        const v = await visitor(), { page } = v, [one] = await photos(page, 1)
+        await open(page, zip([{ name: 'Trip/README.md', data: '# Read me\n\nMade up.' }, { name: 'Trip/a.jpg', data: one }, { name: 'Trip/b.jpg', data: one }, { name: 'Trip/c.jpg', data: one }]), 'trip.zip')
+        assert.ok(await page.isHidden('#zip-one'), 'nothing opens by itself'); assert.equal(await page.innerText('#zip-readme'), 'Read this first: README.md'); await page.click('#zip-readme'); await page.waitForSelector('#file-markdown h2', { timeout: WAIT }); assert.equal(await page.innerText('#file-markdown h2'), 'Read me')
+        await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.activeElement.id), 'zip-readme')
+        assert.ok(await page.isVisible('#zip-pictures')); await page.click('#zip-other'); assert.ok(await page.isVisible('#zip-files')); await press(page, 'a.jpg'); await page.keyboard.press('Escape'); assert.ok(await page.isVisible('#zip-files'), 'the list stays chosen')
+        assert.deepEqual(await page.evaluate(() => [Object.keys(localStorage).filter(k => /zip|gallery|list/i.test(k)), Object.keys(sessionStorage).filter(k => /zip|gallery|list/i.test(k))]), [[], []], 'remembered only on the page')
+        await open(page, zip([{ name: 'deep/down/README.md', data: '# no' }, { name: 'a.txt', data: 'a' }]), 'not-top.zip'); assert.equal(await page.locator('#zip-readme').count(), 0, 'only at the top'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    for (const width of [320, 390, 820, 1180]) test(`the gallery at ${width} px: no sideways scroll, the keyboard goes from card to card and opens one, axe clean`, async () => {
+        const v = await visitor({ viewport: { width, height: 900 } }), { page } = v, [one] = await photos(page, 1)
+        await open(page, zip([{ name: 'Trip/README.md', data: '# Read me' }, { name: 'Trip/a.jpg', data: one }, { name: 'Trip/b.jpg', data: one }, { name: 'Trip/' + 'a-very-long-name-'.repeat(8) + '.txt', data: 'words '.repeat(80) }, { name: 'Trip/report.pdf', data: '%PDF-1.4 made up' }]), 'trip.zip')
+        await page.click('#zip-other'); await page.waitForFunction(() => document.querySelectorAll('.zip-card img').length === 2 && document.querySelectorAll('.zip-words').length === 2, null, { timeout: WAIT })
+        await look(page, `gallery-${width}`); await page.locator('.zip-card').first().focus(); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'a.jpg')
+        await page.keyboard.press('Enter'); await page.waitForSelector('#zip-stage img', { timeout: WAIT }); await look(page, `gallery-one-${width}`); await page.keyboard.press('Escape'); assert.equal(await page.evaluate(() => document.activeElement.getAttribute('aria-label')), 'a.jpg'); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('of many pictures only those near the screen are made, one after another; a very large one is not', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, few = await photos(page, 4, 'image/jpeg', 300, 200), huge = Buffer.alloc(33); Buffer.from('\x89PNG\r\n\x1a\n\0\0\0\rIHDR', 'latin1').copy(huge); huge.writeUInt32BE(30000, 16); huge.writeUInt32BE(30000, 20); huge[24] = 8; huge[25] = 2; huge.writeUInt32BE(crc32(huge.subarray(12, 29)), 29)
         await v.context.addInitScript(() => { window.most = 0; const native = URL.createObjectURL, back = URL.revokeObjectURL, mine = new Set(); URL.createObjectURL = b => { const u = native.call(URL, b); if (b.type === 'image/jpeg') { mine.add(u); window.most = Math.max(window.most, mine.size) } return u }; URL.revokeObjectURL = u => { mine.delete(u); back.call(URL, u) } })
-        await open(page, zip([{ name: '000.png', data: huge }, ...Array.from({ length: 400 }, (_, i) => ({ name: `${i + 1}.jpg`, data: few[i % 4] }))]), 'many.zip'); await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length > 11, null, { timeout: WAIT }); await page.waitForTimeout(1000)
-        const made = await page.locator('.zip-tile img').count(); assert.ok(made < 80, `${made} were made`); assert.equal(await page.locator('.zip-tile--none').count(), 1); assert.equal(await page.evaluate(() => window.most), 1, 'one large picture at a time')
+        await open(page, zip([{ name: '000.png', data: huge }, ...Array.from({ length: 400 }, (_, i) => ({ name: `${i + 1}.jpg`, data: few[i % 4] }))]), 'many.zip'); await page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length > 5, null, { timeout: WAIT }); await page.waitForTimeout(1000)
+        const made = await page.locator('.zip-tile img').count(); assert.ok(made < 80, `${made} were made`); assert.equal(await tiles(page).first().locator('img').count(), 0, 'a very large one keeps its sign'); assert.equal(await page.evaluate(() => window.most), 1, 'one large picture at a time')
         await tiles(page).nth(390).scrollIntoViewIfNeeded(); await page.waitForFunction(() => document.querySelectorAll('.zip-tile')[390].querySelector('img'), null, { timeout: WAIT }); assert.ok(await page.locator('.zip-tile img').count() < 200)
         assert.deepEqual(v.faults, []); await v.context.close()
     })
@@ -290,10 +354,129 @@ print(json.dumps({'bad': z.testzip(), 'files': [[i.filename, i.compress_type, i.
     })
 }
 
+if (part('markdown')) {
+    /** The module itself, in the page: page(text, options) as the outerHTML, with what was asked of it. The made-up PNG is a GIF of one dot. */
+    const render = (page, text, options = {}) => page.evaluate(async ([text, o]) => {
+        const m = await import('/assets/app/markdown.js'), asked = [], opened = []
+        const gif = Uint8Array.from(atob('R0lGODlhAQABAIAAAP///wAAACH5BAEAAAAALAAAAAABAAEAAAICRAEAOw=='), c => c.charCodeAt(0)), svg = new TextEncoder().encode('<svg xmlns="http://www.w3.org/2000/svg"><script>alert(1)</script></svg>')
+        const t = performance.now(), node = await m.page(text, { path: o.name ?? 'notes/README.md', picture: o.zip ? async p => { asked.push(p); return p.endsWith('.svg') ? svg : p.endsWith('/dot.gif') ? gif : null } : null, open: o.zip ? p => opened.push(p) : null })
+        if (node) { document.body.append(node); for (const a of node.querySelectorAll('button.md-inside')) a.click(); node.remove() }
+        return { html: node?.outerHTML ?? null, text: node?.textContent ?? null, asked, opened, ms: performance.now() - t, tags: node ? [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() : [] }
+    }, [text, options])
+    test('the card of a Markdown file has its words and not its marks; one made to be slow is made at once (#467)', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const got = await page.evaluate(async () => {
+            const { gallery } = await import('/assets/app/gallery.js'), enc = t => new TextEncoder().encode(t), texts = { 'a.md': '# Trip\n\nA **short** *plan*, see [the budget](budget.md) and ![x](p.png)`code`.\n- one', 'a.txt': 'two ** stars [a](b)', 'slow.md': '['.repeat(4096), 'slow2.md': '![a]('.repeat(900) }
+            const files = Object.keys(texts).map(name => ({ name, path: name, size: 9 })), g = gallery(files, async f => enc(texts[f.name]), () => {}); document.body.prepend(g.node); const t = performance.now()
+            while (document.querySelectorAll('.zip-words').length < 4 && performance.now() - t < 5000) await new Promise(ok => setTimeout(ok, 20)); const ms = performance.now() - t, out = [...document.querySelectorAll('.zip-words')].map(e => e.textContent); g.close(); g.node.remove(); return { out, ms }
+        })
+        assert.equal(got.out[0], 'Trip A short plan, see the budget and code. one'); assert.equal(got.out[1], 'two ** stars [a](b)', 'a text stays as it is'); assert.ok(got.ms < 1500, `${got.ms} ms`)
+    })
+    test('Markdown as a page: headings h2 to h4 with our own ids, lists, a table, code, quotes and rules, every element made by us; HTML in the file stays text', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['# Title {#evil}', '## Part', '#### Deep', '', 'Some **bold**, *italic*, `code <b>` and ~~old~~.', '', '- one', '- two', '  - inside', '', '3. three', '4. four', '', '> a quote', '> with **more**', '', '---', '', '```', '<script>alert(1)</script>', '```', '', '| Name | Size |', '|:-----|-----:|', '| a | 1 |', '| b \\| c | 2 |', '', '- [ ] not done', '- [x] done', '', '<img src=x onerror=alert(1)> <iframe src="https://example.com"></iframe>'].join('\n'))
+        assert.deepEqual(r.tags, ['blockquote', 'code', 'del', 'em', 'h2', 'h3', 'h4', 'hr', 'li', 'ol', 'p', 'pre', 'span', 'strong', 'table', 'tbody', 'td', 'th', 'thead', 'tr', 'ul', 'div'].sort().filter((x, i, a) => a.indexOf(x) === i).filter(x => x !== 'div' || r.html.includes('<div class="md-table-wrap"')).sort())
+        assert.match(r.html, /<h2 id="md-1">Title \{#evil\}<\/h2><h3 id="md-2">Part<\/h3><h4 id="md-3">Deep<\/h4>/, 'never our h1; ids are ours')
+        assert.match(r.html, /<ol start="3"><li>three<\/li><li>four<\/li><\/ol>/); assert.match(r.html, /<td>b \| c<\/td>/); assert.match(r.html, /class="md-right"/)
+        assert.match(r.text, /<script>alert\(1\)<\/script>/); assert.match(r.text, /<img src=x onerror=alert\(1\)> <iframe/); assert.doesNotMatch(r.html, /<(script|img|iframe|input|button|form)\b/, 'no element of the file: they are text, and a task is a mark, not a field')
+    })
+    test('links: only https: and mailto:, with the host after the words in its ASCII form; a look-alike shows; anything else is text; a relative link opens that file of the zip, never a climb out of it', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['[ok](https://example.org/a)', '[mail](mailto:someone@example.org)', '[paypal.com](https://xn--pypal-4ve.com/login)', '[bank](https://bаnk.example/)', '[plain](http://example.org)', '[js](javascript:alert(1))', '[data](data:text/html,x)', '[next](other.md)', '[up](../secret.md)', '[root](/etc/passwd)', '[deep](docs/a%20b.md#part)', '<https://example.net/x>'].join('\n\n'), { zip: true })
+        const html = r.html
+        assert.match(html, /<a href="https:\/\/example\.org\/a" rel="noopener noreferrer nofollow" target="_blank" class="md-link">ok<\/a><bdi class="md-host" dir="ltr"> \(example\.org\)<\/bdi>/)
+        assert.match(html, /href="mailto:someone@example\.org"[^>]*>mail<\/a><bdi class="md-host" dir="ltr"> \(someone@example\.org\)<\/bdi>/)
+        assert.match(html, />paypal\.com<\/a><bdi class="md-host" dir="ltr"> \(it goes to https:\/\/xn--pypal-4ve\.com\/login\)<\/bdi>/, 'words that look like another address: the real one is shown')
+        const tricks = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'), one = async t => (await make(t)).querySelector('.md-host').textContent; return [await one('[bank.example.com.evil.test](https://evil.test/)'), await one('[evil.test](https://evil.test/a)'), await one('[www.evil.test](https://evil.test/a)'), await one('[https://good.test/evil.test](https://evil.test/)')] })
+        assert.deepEqual(tricks, [' (it goes to https://evil.test/)', ' (evil.test)', ' (evil.test)', ' (it goes to https://evil.test/)'], 'the same host, and not only a part of it')
+        const many = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'); let asked = 0; const el = await make(Array.from({ length: 300 }, (_, i) => `![p](${i}.png)`).join('\n\n'), { path: 'a.md', picture: async p => { asked++; if (p === '3.png') throw new Error('made up'); return null } }); return [asked, el.querySelectorAll('.md-picture-missing').length] })
+        const round = await page.evaluate(async () => { const { page: make } = await import('/assets/app/markdown.js'), hosts = async t => [...(await make(t)).querySelectorAll('.md-host')].map(e => e.textContent), el = await make('[look \u202ehere](https://moc.example/) \u2067x'); let asked = 0; const same = await make('![a](p.png)\n\n'.repeat(80), { path: 'a.md', picture: async () => { asked++; return new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]) } }); return { turned: /[\u202a-\u202e\u2066-\u2069]/.test(el.textContent), mail: await hosts('[m](mailto:a@b.example?cc=c@d.example)'), ours: await hosts(`[o](${location.origin.replace('http:', 'https:')}/open/#abc)`), asked, shown: same.querySelectorAll('.md-picture').length, sources: new Set([...same.querySelectorAll('.md-picture')].map(i => i.src)).size } })
+        assert.equal(round.turned, false, 'no sign that turns the letters round'); assert.deepEqual(round.mail, [' (a@b.example?cc=c@d.example)']); assert.match(round.ours[0], /^ \(a link to Send: 127\.0\.0\.1:\d+\/open\/#abc\)$/); assert.deepEqual([round.asked, round.shown, round.sources], [1, 80, 1], 'a picture that is named 80 times is unpacked once')
+        assert.deepEqual(many, [100, 300], 'at most 100 pictures are looked for, and one that fails stays its words')
+        assert.match(html, />bank<\/a><bdi class="md-host" dir="ltr"> \(xn--bnk-[a-z0-9]+\.example\)<\/bdi>/, 'a look-alike letter shows as ASCII')
+        for (const dead of ['plain', 'js', 'data', 'up', 'root']) assert.match(html, new RegExp(`<span class="md-dead"[^>]*>${dead}</span>`), dead)
+        assert.doesNotMatch(html, /javascript:|data:text|http:\/\/example/, 'no such address is kept anywhere')
+        assert.deepEqual(r.opened, ['notes/other.md', 'notes/docs/a b.md'], 'relative links open files of the same zip, from the folder of the file')
+        assert.match(html, /href="https:\/\/example\.net\/x"/)
+        const alone = await render(page, '[next](other.md)'); assert.match(alone.html, /<span class="md-dead"[^>]*>next<\/span>/, 'without a zip: text')
+    })
+    test('pictures only from the same zip, by the exact path and their first bytes: never from the web, never SVG, never a climb out', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await render(page, ['![dot](img/dot.gif)', '![web](https://example.org/track.gif)', '![svg](img/x.svg)', '![up](../dot.gif)', '![root](/dot.gif)', '![none](img/none.gif)'].join('\n\n'), { zip: true })
+        assert.equal((r.html.match(/<img /g) ?? []).length, 1); assert.match(r.html, /<img src="blob:[^"]+" alt="dot" class="md-picture">/)
+        assert.deepEqual(r.asked, ['notes/img/dot.gif', 'notes/img/x.svg', 'notes/img/none.gif'], 'nothing from the web and nothing outside the zip is even asked for')
+        for (const p of ['web', 'svg', 'up', 'root', 'none']) assert.match(r.text, new RegExp(`\\[picture: ${p}\\]`), p)
+    })
+    test('limits: 1 MB, the number of elements, the rows of a table; patterns made to be slow stay fast', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        assert.equal((await render(page, 'x'.repeat(1024 * 1024 + 1))).html, null, 'above 1 MB: shown as characters')
+        assert.equal((await render(page, Array.from({ length: 30000 }, (_, i) => `- ${i}`).join('\n'))).html, null, 'too many elements: as characters')
+        const t = await render(page, ['| a | b |', '|---|---|', ...Array.from({ length: 900 }, (_, i) => `| ${i} | x |`)].join('\n')); assert.equal((t.html.match(/<tr>/g) ?? []).length, 501); assert.match(t.text, /The table goes on/)
+        for (const slow of ['*'.repeat(19000), '[' .repeat(19000), '`'.repeat(19000), '*a '.repeat(6000), '[a](' .repeat(4000), '> '.repeat(5000) + 'x', Array.from({ length: 4000 }, () => '  ').join('- ') + 'x', '_'.repeat(9000) + 'a' + '_'.repeat(9000), 'a|b\n|-' + ' '.repeat(1_000_000) + 'x']) {
+            const r = await render(page, slow); assert.ok(r.ms < 1500, `${slow.slice(0, 12)}…: ${Math.round(r.ms)} ms`)
+        }
+    })
+    test('on /open/: a README.md in a zip opens as a page with its picture and a link to another file of the zip, with the line that the sender wrote it; Save gives the file as it is', async () => {
+        const v = await visitor(), { page } = v, readme = '# Made-up trip\n\nSee ![the dot](pics/dot.gif) and [the plan](plan.md).\n\n<script>alert(1)</script>\n', plan = '## The plan\n\n1. Walk\n2. Rest\n'
+        await open(page, zip([{ name: 'trip/README.md', data: readme }, { name: 'trip/plan.md', data: plan }, { name: 'trip/pics/dot.gif', data: GIF }]), 'trip.zip')
+        await press(page, 'README.md'); await page.waitForSelector('#file-markdown', { timeout: WAIT }); assert.equal(await page.innerText('#file-markdown h2'), 'Made-up trip')
+        await page.waitForSelector('#file-markdown img.md-picture', { timeout: WAIT }); assert.match(await page.innerText('#zip-one'), /The sender wrote this page, not Send\./); assert.match(await page.innerText('#zip-kind'), /^Markdown page/)
+        assert.equal(await page.locator('#file-markdown script').count(), 0); await page.click('#file-markdown button.md-inside'); await page.waitForFunction(() => document.querySelector('#zip-name')?.textContent === 'trip/plan.md', null, { timeout: WAIT })
+        assert.equal(await page.innerText('#file-markdown h3'), 'The plan'); assert.equal(await page.locator('#file-markdown ol li').count(), 2)
+        const got = await saved(page, () => page.click('#zip-save')); assert.equal(got.body.toString(), plan, 'Save gives the file as it is')
+        await look(page, 'markdown-in-zip'); assert.deepEqual(v.faults, [])
+    })
+}
+if (part('table')) {
+    /** csv.js in the page: the table as rows of cell texts, which cells stand right, the kind, the line below, and the time it took. */
+    const table = (page, text) => page.evaluate(async text => {
+        const m = await import('/assets/app/csv.js'), t = performance.now(), node = await m.page(text), ms = performance.now() - t
+        if (!node) return { node: null, ms }
+        return { ms, kind: node.kind, type: node.type, head: [...node.querySelectorAll('thead th')].map(c => c.textContent), rows: [...node.querySelectorAll('tbody tr')].map(r => [...r.cells].map(c => c.textContent)),
+            right: [...node.querySelectorAll('thead th')].map(c => c.classList.contains('md-right')), more: node.querySelector('#table-more')?.textContent ?? '', formulas: node.querySelector('#table-formulas')?.textContent ?? '', lone: [...node.querySelectorAll('td, th')].some(c => /[\ud800-\udbff](?![\udc00-\udfff])|(?<![\ud800-\udbff])[\udc00-\udfff]/.test(c.textContent)), tags: [...new Set([...node.querySelectorAll('*')].map(e => e.tagName.toLowerCase()))].sort() }
+    }, text)
+    test('a CSV or TSV as a table: the separator found from the first lines, quotes, "" and a line break inside quotes, numbers to the right, the head; every cell is text, = + - @ never worked out', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const comma = await table(page, 'Name,Amount,Note\n"Made, Up",12,"says ""hi""\nover two lines"\nOther,1.5,=SUM(A1:A2)\n@cmd,-3,+1+1\n')
+        assert.deepEqual(comma.head, ['Name', 'Amount', 'Note']); assert.deepEqual(comma.rows, [['Made, Up', '12', 'says "hi"\nover two lines'], ['Other', '1.5', '=SUM(A1:A2)'], ['@cmd', '-3', '+1+1']]); assert.deepEqual(comma.right, [false, true, false]); assert.match(comma.kind, /^CSV table, 3 rows$/); assert.equal(comma.type, 'text/csv')
+        assert.deepEqual(comma.tags, ['button', 'div', 'p', 'pre', 'table', 'tbody', 'td', 'th', 'thead', 'tr'], 'only our own elements: a cell is text')
+        const semi = await table(page, 'Ort;Betrag\r\nMadeupton;1,50\r\nElsewhere;12,00\r\n'); assert.deepEqual([semi.head, semi.rows, semi.right], [['Ort', 'Betrag'], [['Madeupton', '1,50'], ['Elsewhere', '12,00']], [false, true]])
+        const tab = await table(page, 'a\tb\n1\t2\n'); assert.deepEqual([tab.head, tab.rows], [['a', 'b'], [['1', '2']]]); assert.match(tab.kind, /^TSV table/); assert.equal(tab.type, 'text/tab-separated-values')
+        const html = await table(page, 'a,b\n<img src=x onerror=alert(1)>,<script>alert(1)</script>\n'); assert.deepEqual(html.rows, [['<img src=x onerror=alert(1)>', '<script>alert(1)</script>']]); assert.ok(!html.tags.includes('img') && !html.tags.includes('script'))
+        const turned = await table(page, 'name,x\nreport\u202Efdp.exe,1\n'); assert.deepEqual(turned.rows, [['reportfdp.exe', '1']], 'no mark turns a cell round')
+    })
+    test('a cell that a spreadsheet app may run as a formula gets one quiet line under the table (security round 99); a negative number or a phone number does not', async () => {
+        const { page } = await visitor(), LINE = 'Some cells begin with = or a sign like it. A spreadsheet app may run them as formulas: open the file there only if you trust the sender.'; await go(page, '/open/')
+        for (const cell of ['=SUM(A1:A2)', '@cmd', '+1+1', '-2+3', ' =HYPERLINK("https://example.org")', '+cmd|']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, LINE, cell)
+        for (const cell of ['-3', '-1.5', '+44 20 7946 0000', '+1 (555) 010-0000', '12', 'plain words']) assert.equal((await table(page, `name,x\nmade up,${JSON.stringify(cell)}\n`)).formulas, '', cell)
+        assert.equal((await table(page, '=head,x\na,1\n')).formulas, LINE, 'the head counts too')
+        assert.equal((await table(page, `${'a,b\n'.repeat(700)}=late,1\n`)).formulas, LINE, 'in a row that is not shown (security round 101): Save gives it too')
+        assert.equal((await table(page, `${'a,'.repeat(60)}@far\n`)).formulas, LINE, 'in a column that is not shown')
+    })
+    test('a long cell is cut without splitting a pair of UTF-16 units', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const r = await table(page, `a\n${'x'.repeat(9999)}\u{1F600}y\n`); assert.equal(r.lone, false); assert.equal(r.rows[0][0], `${'x'.repeat(9999)}…`)
+    })
+    test('limits: 500 rows and 50 columns with a line when there is more; 1 MB; patterns made to be slow stay fast', async () => {
+        const { page } = await visitor(); await go(page, '/open/')
+        const long = await table(page, ['n', ...Array.from({ length: 700 }, (_, i) => String(i))].join('\n')); assert.equal(long.rows.length, 500); assert.equal(long.more, 'The table goes on: 200 more rows. Save the file to see all of it.'); assert.match(long.kind, /^CSV table, 500\+ rows$/)
+        const wide = await table(page, `${Array.from({ length: 70 }, (_, i) => `c${i}`).join(',')}\n${Array.from({ length: 70 }, (_, i) => i).join(',')}\n`); assert.equal(wide.head.length, 50); assert.match(wide.more, /more than 50 columns/)
+        assert.equal((await table(page, 'a,b\n' + 'x'.repeat(1024 * 1024))).node, null, 'above 1 MB: the characters')
+        for (const slow of ['"'.repeat(900000), '"a'.repeat(400000), ','.repeat(900000), '\n'.repeat(900000), ('1,' + '2'.repeat(39) + '\n').repeat(20000), '"x""'.repeat(200000), '-1,'.repeat(300000), ' '.repeat(1000000)]) { const r = await table(page, slow); assert.ok(r.ms < 2000, `${JSON.stringify(slow.slice(0, 6))}…: ${Math.round(r.ms)} ms`) }
+    })
+    test('on /open/: a CSV alone and in a zip opens as a table, with "See it as text" beside it; Save gives the file as it came', async () => {
+        const v = await visitor(), { page } = v, csv = 'Day,Distance\nMonday,12\nTuesday,7.5\n'
+        await open(page, Buffer.from(csv), 'walks.csv'); await page.waitForSelector('#file-table table', { timeout: WAIT }); assert.match(await page.innerText('#got'), /CSV table, 2 rows/); assert.match(await page.innerText('#file-table-frame'), /The sender wrote this table, not Send\. Nothing in it is worked out\./)
+        await page.click('#table-as-text'); assert.ok(await page.isVisible('#file-text')); assert.ok(await page.isHidden('#file-table')); assert.equal(await page.innerText('#table-as-text'), 'See it as a table'); await page.click('#table-as-text'); assert.ok(await page.isVisible('#file-table'))
+        assert.equal((await saved(page, () => page.click('#save-file'))).body.toString(), csv); await look(page, 'csv-alone')
+        await open(page, zip([{ name: 'trip/walks.csv', data: csv }, { name: 'trip/notes.txt', data: 'made up' }]), 'trip.zip'); await press(page, 'walks.csv'); await page.waitForSelector('#zip-stage #file-table table', { timeout: WAIT }); assert.deepEqual(await page.locator('#file-table tbody td.md-right').allInnerTexts(), ['12', '7.5'])
+        assert.equal((await saved(page, () => page.click('#zip-save'))).body.toString(), csv); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+}
 if (part('looks')) for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 1280]) test(`a movie, a sound, the list, one file of it, the gallery and a large picture, ${colorScheme}, ${width} px, normal and double text: no sideways scroll, axe clean`, async () => {
     const v = await visitor({ colorScheme, viewport: { width, height: width === 1280 ? 800 : 844 } }), { page } = v, movie = await record(page, VIDEO[0], { ms: 400 }), all = await photos(page, 7), at = `viewers-${colorScheme}-${width}`
     const list = zip([{ name: 'Read me first.txt', data: 'Hello Maren,\nhere is all of it for Saturday.' }, { name: 'Plans/A rather long name of a plan for the harbour, version 2.docx', data: 'PK\x03\x04' }, { name: 'Plans/budget.csv', data: 'boat;12\n' }, { name: 'Plans/Sound/bell.wav', data: wav() }, { name: 'Plans/Sound/secret.txt', data: 'x', flags: 0x801 }, { name: 'Plans/boat.jpg', data: all[0] }]), beach = zip([...all.map((data, i) => ({ name: `Beach/IMG_${i + 1}.jpg`, data })), { name: 'x'.repeat(90) + '.jpg', data: 'no picture' }])
-    const seen = () => page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 7 && document.querySelector('.zip-tile--none'), null, { timeout: WAIT })
+    const seen = async () => { await page.evaluate(async () => { for (const c of document.querySelectorAll('.zip-card')) { c.scrollIntoView({ block: 'center' }); await new Promise(ok => setTimeout(ok, 150)) } }); return page.waitForFunction(() => document.querySelectorAll('.zip-tile img').length === 7 && document.querySelectorAll('.zip-card:not(.zip-card--picture) .zip-sign').length === 1, null, { timeout: WAIT }) }          // the cards are made as they come into view, so each is brought there once; the one that is not a picture keeps its sign
     for (const size of [100, 200]) {
         const large = () => page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size), is = kind => look(page, `${at}-${size}-${kind}`)
         await open(page, movie, 'harbour.webm'); await large(); await is('movie'); await open(page, wav(), 'bell.wav'); await large(); await is('sound')

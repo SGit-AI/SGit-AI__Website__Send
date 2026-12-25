@@ -1,0 +1,43 @@
+/* markdown.css: a Markdown file shown as a page (Issues__Send #467), loaded with markdown.js */
+.md-page { border: 1px solid var(--sg-accent-subtle); border-radius: var(--sg-radius); padding: var(--sg-sp-4); overflow-wrap: anywhere; max-width: 48rem }
+.md-page > :first-child { margin-top: 0 }
+.md-page h2, .md-page h3, .md-page h4 { margin: var(--sg-sp-4) 0 var(--sg-sp-2) }
+.md-page blockquote { margin: var(--sg-sp-3) 0; padding-left: var(--sg-sp-3); border-left: 3px solid var(--sg-accent) }
+.md-page pre.md-code { overflow-x: auto; padding: var(--sg-sp-3); border-radius: var(--sg-radius); background: var(--sg-accent-subtle) }
+.md-page code { font-family: var(--sg-font-mono) }
+.md-page .md-link { unicode-bidi: isolate }
+.md-page .md-inside { background: none; border: 0; color: var(--sg-link, var(--sg-accent)); cursor: pointer; display: inline; font: inherit; padding: 0; text-align: left; text-decoration: underline }
+.md-page .md-host { font-size: var(--sg-fs-small); opacity: .8 }
+.md-page .md-dead { text-decoration: underline dotted }
+.md-page .md-picture { max-width: 100%; height: auto }
+.md-page .md-picture-missing { font-style: italic; opacity: .8 }
+.md-table-wrap { overflow-x: auto; margin: var(--sg-sp-3) 0 }
+.md-table { border-collapse: collapse }
+.md-table th, .md-table td { border: 1px solid var(--sg-accent-subtle); padding: var(--sg-sp-1) var(--sg-sp-2); text-align: left; vertical-align: top }
+.md-table .md-center { text-align: center }
+.md-table .md-right { text-align: right }
+/* In the box of the home page the styles of the form are stronger, so these name the page by its id */
+#file-markdown-frame { margin: 0 0 14px; }
+#file-markdown-frame .md-from { margin: 0 0 10px; }
+#file-markdown { box-sizing: border-box; max-width: none; padding: clamp(14px, 3vw, 28px); }
+#file-markdown > :is(p, ul, ol, blockquote, pre, table, .md-table-wrap) { margin: 0 0 1em; }
+#file-markdown > :last-child, #file-markdown blockquote > :last-child { margin-bottom: 0; }
+#file-markdown > :is(h2, h3, h4) { margin: 1.4em 0 .5em; }
+#file-markdown > :first-child { margin-top: 0; }
+#file-markdown :is(ul, ol) { padding-left: 1.4em; }
+#file-markdown ul { list-style: disc; }
+#file-markdown ol { list-style: decimal; }
+#file-markdown li { display: list-item; margin: .25em 0; }
+#file-markdown li > p { margin: 0; }
+#file-markdown li:has(> .md-task) { list-style: none; margin-left: -1.4em; }
+#file-markdown li > .md-task + p { display: inline; }
+#file-markdown li > :is(ul, ol) { margin: .25em 0; }
+#file-markdown li:has(> .md-task) > :is(ul, ol) { margin-left: 1.4em; }
+#file-markdown .md-picture { border-radius: 10px; display: block; height: auto; max-height: 70svh; max-width: 100%; width: auto; }
+#file-table-frame { margin: 0 0 14px; min-width: 0; }
+#file-table-frame > p { margin: 0 0 12px; }
+#file-table-frame .md-table-wrap { margin: 0; max-width: 100%; }
+@media (min-width: 600px) { #file-table-frame { column-gap: 24px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; } #file-table-frame > * { grid-column: 1 / -1; } #file-table-frame > .md-from { grid-column: 1; } #file-table-frame > .row-actions { grid-column: 2; grid-row: 1; } }
+:is(#file-table, #file-markdown .md-table) :is(th, td) { max-width: 24rem; min-width: 3.5rem; overflow-wrap: break-word; word-break: normal; }
+#file-table .csv-table { table-layout: auto; width: max-content; max-width: none; }
+#file-markdown .md-table { display: table; overflow: visible; }          /* the frame round it scrolls, and takes the arrow keys (#470) */

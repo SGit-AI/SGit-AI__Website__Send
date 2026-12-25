@@ -3,6 +3,7 @@
  *
  *   asPicture(place, { name })   the live picture of Send (../secret/live.mjs) with what was just made in it, encrypted and opened by six words that stand beside it.
  *                                Copy, drag or save it; it opens on /open/. Gives { set(text), clear() }: set() after every new result, clear() when the page is left.
+ *                                Below it, the third slice: on to the box that sends, for the own Google Drive, or our server when this browser has an access key.
  *   toKeys(sealed)               the backup of a key pair, encrypted with its words, goes on to /keys/, which asks for the words
  *   toSend(der)                  a public key that was read goes on to /send/, with its owner chosen
  *
@@ -67,6 +68,24 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
         for (const c of all.sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint }, c.name))
         if (!all.length) personSays.textContent = 'You have no contacts in this browser. Give the picture of their key.'
     }
+    // ---------- on to the box that sends: a small text file, encrypted on the way (../app/photo-in.js). Nothing is sent before the person presses there ----------
+    const on = h('div', { class: 't-on', hidden: true }), onSays = h('p', { class: 't-says', id: 'tool-on-says', role: 'status' })
+    async function goOn(way) {
+        if (!text) return
+        if (forOne && !person) { onSays.textContent = 'Choose first who it is for.'; return contact.focus() }
+        const file = new File([text], name.replace(/^send-|\.png$/g, '') + '.txt', { type: 'text/plain' })
+        try {
+            const to = forOne && await keys.publicKeyText(person.to)
+            if (!await (await import('../app/photo-in.js')).put(file, false, { way, who: forOne ? '' : 'passphrase' })) throw 0
+            if (to) (await import('../for.js')).goTo(to, '/'); else location.href = '/'
+        } catch { onSays.textContent = 'Your browser did not let us take it there. Save it as a file, and choose that file on Send.' }
+    }
+    import('../app/google.js').then(g => {
+        const way = (value, words) => { const b = h('button', { type: 'button', class: 'btn secondary', id: `tool-on-${value}` }, words); b.addEventListener('click', () => goOn(value)); return b }
+        const key = (() => { try { const at = localStorage.getItem('send.sgit.ai.endpoint'); return JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token' && (!at || x.endpoint === at)) } catch { return false } })()
+        const ways = [g.canSend() && way('google', 'Through my Google Drive'), key && way('transfer', 'Through our server')].filter(Boolean); if (!ways.length) return
+        on.replaceChildren(h('h3', {}, 'Or send it as a file that you can take back'), h('p', {}, 'It goes on to the home page of Send. You see it there, and nothing is sent before you press. Six new words open it, or the person that you chose.'), h('div', { class: 'h-btns' }, ...ways), onSays); on.hidden = false
+    }).catch(() => {})          // without it the picture and the file are still here
     let round = 0
     /** Who it is for: nothing is made for them until it is known whether it is signed, so that nothing goes out unsigned by mistake. */
     async function choose(get) {
@@ -88,7 +107,7 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
     place.replaceChildren(who, forWhom, h('div', { class: 'live', id: 'tool-live' }, image, says), wordsLine,
         h('div', { class: 'h-btns' }, copy || '', save, file, said), did,
         h('details', { class: 't-plain' }, h('summary', {}, 'Save it as plain text instead'), h('p', {}, 'Not encrypted: whoever finds the file can read it. Only for a place that is safe already, such as your password manager.'), h('p', {}, plain)),
-        h('p', { class: 'muted' }, `Whoever has the picture or the file opens it at send.sgit.ai, for ${DAYS} days: with the words, or with their key when it is for one person. It was encrypted in this browser, and nothing was sent.`))
+        h('p', { class: 'muted' }, `Whoever has the picture or the file opens it at send.sgit.ai, for ${DAYS} days: with the words, or with their key when it is for one person. It was encrypted in this browser, and nothing was sent.`), on)
     return {
         set: next => { text = next; did.textContent = taken ? `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: ${words}` : /^The (picture|file) /.test(did.textContent) ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },
         clear: () => { text = ''; live.clear() },

@@ -12,11 +12,11 @@ const sendInput = document.querySelector('#send-form #file')      // the box tha
  *  before. What was dropped, chosen, pasted or typed before that stays in the box, and send.js takes it when it starts (issue 385). */
 let sendBox = null
 let boxReady = false
-const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; return m }, () => { sendBox = null })) : null
+const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; if (!photo) import('./photo-in.js').then(p => p.sweep()).catch(() => {}); return m }, () => { sendBox = null })) : null          // the sweep: a photo left on the way, when a tab was closed, goes after the page works
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
 document.getElementById('paste-button')?.addEventListener('click', e => { if (!boxReady) load().then(m => m && e.target.click()) })          // a press before the code is there goes on when it is
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
-const photo = sendInput && /"noun":"photo"/.test(sessionStorage.getItem('send.sgit.ai.pass-on')) && takeNote(['photo']); if (photo) import('./photo-in.js').then(m => m.take(photo.sealed)).then(f => { if (f?.own) sendInput.dataset.kept = f.file.size; if (f) toBox([f.file]) })          // a photo from /tools/photo-data/ (#451): the box shows it, and nothing is sent. A note for another page stays
+const photo = sendInput && /"noun":"photo"/.test(sessionStorage.getItem('send.sgit.ai.pass-on')) && takeNote(['photo']); if (photo) import('./photo-in.js').then(async m => { const f = await m.take(photo.sealed); if (f?.own) sendInput.dataset.kept = f.file.size; if (f) { m.choose(f.how); toBox([f.file]) } })          // a photo from /tools/photo-data/ (#451), or what another tool made (#415): the box shows it, and nothing is sent. A note for another page stays
 if (!navigator.connection?.saveData) { if (document.readyState === 'complete') later(); else addEventListener('load', later, { once: true }) }      // whoever saves data gets it at the first touch only
 /** The title says which journey this is, and the hero makes room for it. */
 document.addEventListener('send-stage', e => {

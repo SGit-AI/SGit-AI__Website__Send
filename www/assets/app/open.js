@@ -67,9 +67,7 @@ el.form.addEventListener('submit', e => {
     if (location.hash === before) run()                    // the same link again. Any other one is a hashchange, and that runs it
 })
 window.addEventListener('hashchange', () => run())
-/** An old link for one person that was pasted on /secret/ comes as a note. One that /secret/ never came to read is only removed. */
-/** And the picture of one that was given to /secret/, small, so that it stands here too. */
-/** And the key of a file from a picture, 'file', or a file that this browser sent itself, 'own', from /keys/. */
+/** What another page handed on: an old link for one person from /secret/, its picture, small, or the key of a file, 'file', or 'own' from /keys/. */
 const passed = () => takeNote(['person', 'file', 'own'])
 const fromNote = ({ sealed, noun, picture }) => { const file = picture && fromData(picture); if (noun === 'own') return run('#' + sealed, 'own'); if (noun === 'file') return fileKey(sealed, file); if (!file) return run(sealed, 'link'); showGiven(file); run(sealed, 'picture') }
 window.addEventListener('pageshow', e => { const note = e.persisted && passed(); if (note) fromNote(note) })
@@ -101,7 +99,7 @@ document.addEventListener('paste', e => {
 // issue 448
 const pastePicture = $('#paste-picture')
 if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat? Copy it there, or save it.' }
-pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })) })
+pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
 else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }

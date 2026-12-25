@@ -192,6 +192,14 @@ test('a file that opens in the box of the home page: one title that one sees, it
         assert.deepEqual(seen.titles, ['open-title']); assert.equal(seen.names, 1); assert.ok(Math.abs(seen.left - seen.right) < 20, JSON.stringify(seen)); assert.ok(seen.save <= viewport.height, JSON.stringify(seen)); assert.ok(seen.wide); await checkAxe(q, 'open in the box'); assert.deepEqual(w.faults, []); await w.context.close()
     }
 })
+test('a wide table that opens in the box of the home page scrolls in itself, and the box keeps its margins on a phone (#467)', async () => {
+    const v = await visitor(), { page } = v, wide = Array.from({ length: 5 }, (_, r) => Array.from({ length: 12 }, (_, k) => `made-up-${'long'.repeat(5)}-${r}-${k}`).join(',')).join('\n'); await choosePicture(page, Buffer.from(wide), 'wide.csv'); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim(), [d] = await Promise.all([page.waitForEvent('download'), page.click('#give-save')]), png = await readFile(await d.path())
+    for (const width of [320, 390]) {
+        const w = await visitor({ viewport: { width, height: 800 } }), q = w.page; await q.goto(origin + '/'); await q.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: png }); await q.waitForSelector('#unlock input', { timeout: WAIT }); await q.fill('#unlock input', words); await q.keyboard.press('Enter'); await q.waitForSelector('#file-table', { timeout: WAIT }); await q.waitForFunction(() => getComputedStyle(document.querySelector('#file-table')).overflowX === 'auto', null, { timeout: WAIT })
+        const at = await q.evaluate(() => { const b = document.querySelector('#start').getBoundingClientRect(), t = document.querySelector('#file-table'); return { left: b.left, right: innerWidth - b.right, page: document.documentElement.scrollWidth, scrolls: t.scrollWidth > t.clientWidth } }); assert.ok(Math.abs(at.left - at.right) < 2 && at.page <= width && at.scrolls, JSON.stringify(at)); assert.deepEqual(w.faults, []); await w.context.close()
+    }
+    await v.context.close()
+})
 describe('several designs (#463)', () => {
     const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]); return readFile(await d.path()) }
     for (const width of [320, 1280]) test(`${width} px: the swift is what one gets; another design with the keyboard, and an own photo: the same file, words and nothing of the photo but its dots`, async () => {

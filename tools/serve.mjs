@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-/* serve.mjs: www/ on this machine, for trying things out:  node tools/serve.mjs [port]
+/* serve.mjs: www/ on this machine, for trying things out:  node tools/serve.mjs [port] [folder]
  *
  * The policy of the live pages allows no address on this machine, so that nothing on send.sgit.ai can talk to one. A page
  * that this machine serves needs that: a Send server here, a copy of the API here, or the tests' pretend Google. So it is
@@ -28,7 +28,7 @@ export async function page(www, url) {
 }
 
 if (process.argv[1] === import.meta.filename) {
-    const www = path.resolve(import.meta.dirname, '../www'), port = Number(process.argv[2]) || 8000
+    const www = path.resolve(import.meta.dirname, '..', process.argv[3] ?? 'www'), port = Number(process.argv[2]) || 8000
     http.createServer(async (q, r) => { const p = await page(www, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body ?? 'not found') })
         .listen(port, '127.0.0.1', () => console.log(`http://127.0.0.1:${port}/`))
 }

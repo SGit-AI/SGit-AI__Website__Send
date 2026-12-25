@@ -104,3 +104,4 @@
 .t-pictures figure { margin: 0; max-width: 100% }
 .t-pictures img { max-width: min(100%, 24rem); height: auto; display: block }
 @media (max-width: 30rem) { .t-lines { grid-template-columns: 1fr } }
+.t-on { border-top: 1px solid var(--sg-border); margin-top: 1.5rem; padding-top: 1.25rem; }

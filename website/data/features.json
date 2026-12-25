@@ -35,6 +35,34 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "zip-tree",
+          "feature": "The list of a zip or a folder as a tree of folders on /open/ (Issues__Send #467, step 3): a folder inside the one that holds it, the number of files below it, folded when there are many but the first; below six levels the rest of a path stands as one folder; links from one Markdown file to another in the zip open it",
+          "status": "trial",
+          "since": "v0.1.78",
+          "evidence": "`assets/app/zip-look.js`, `assets/app/zip-look.css`, `tests/test_viewers.mjs` (part zip)"
+        },
+        {
+          "id": "csv-table",
+          "feature": "A CSV or TSV file that somebody sent opens as a table on /open/, alone or in a zip (Issues__Send #467, step 4): walked once, quotes, \"\" and line breaks inside quotes, the separator (comma, semicolon or tab) found from the first lines, the first row as the head, numbers to the right, 500 rows and 50 columns with a line when there is more, every cell text made with textContent (= + - @ never worked out), 1 MB at most, \"See it as text\" beside it; loaded only for such a file",
+          "status": "trial",
+          "since": "v0.1.77",
+          "evidence": "`assets/app/csv.js`, `assets/app/file-look.js`, `tests/test_viewers.mjs` (part table)"
+        },
+        {
+          "id": "zip-gallery",
+          "feature": "Every file of a zip or a folder as a card on /open/ (Issues__Send #467, step 2): a small picture for a picture (one at a time), the first words of a text or Markdown file (valid UTF-8 only), a sign with the ending for the rest, the name and the size; cards filled only as they come into view, within limits, never for a file that is a trap; a switch between list and gallery kept only while the page is open; a press opens the file with the arrows and the Back of a phone; a README.md at the top offered as \"Read this first\", never opened by itself; marks that turn text round stripped from what is shown; loaded only when asked for",
+          "status": "trial",
+          "since": "v0.1.76",
+          "evidence": "`assets/app/gallery.js`, `assets/app/zip-look.js`, `tests/test_viewers.mjs` (part gallery)"
+        },
+        {
+          "id": "markdown-page",
+          "feature": "A Markdown file that somebody sent opens as a page on /open/, alone or in a zip (Issues__Send #467, step 1): read into a tree, every element made with createElement and textContent, never innerHTML; h2 to h4, lists, tables (500 rows), code, quotes, rules, links (https: and mailto: only, the ASCII host after the words, the real address when the words look like another), pictures only from the same zip by the exact path and their first bytes, never SVG, never from the web; our own ids; 1 MB, depth, element and cell limits; loaded only for such a file",
+          "status": "trial",
+          "since": "v0.1.75",
+          "evidence": "`assets/app/markdown.js`, `assets/app/file-look.js`, `assets/app/zip-look.js`, `tests/test_viewers.mjs` (part markdown)"
+        },
+        {
           "id": "heic-jpeg",
           "feature": "A HEIC photo goes as a JPEG where the browser itself can show it (Issues__Send #461): drawn again on a canvas at the size the photo says (ispe, clap, irot), checked (the size, not empty, a JPEG that opens at that size, no Exif), with \"Send it as it is\" for the HEIC byte for byte; anything else takes the way of v0.1.69. No decoder library. Switched off until tried on a real iPhone; /tools/heic-test/ (noindex, not listed) measures it there, also above the canvas limit, upside down and mirrored, and copies the results without the name or the place",
           "status": "coming",
@@ -634,6 +662,12 @@
           "status": "trial",
           "since": "v0.1.56",
           "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "feature": "From Make a password and Make a passphrase on to the box that sends, as a small text file: through the own Google Drive, or through our server with an access key. Six words or the person come along, and nothing is sent before the press",
+          "status": "trial",
+          "since": "v0.1.74",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415)"
         },
         {
           "id": "tool-hand-on-file-person",

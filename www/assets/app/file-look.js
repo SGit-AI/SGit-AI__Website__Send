@@ -4,7 +4,7 @@
  *   a picture         PNG, JPEG, WebP or GIF, known by its first bytes, in an <img> from an address inside this browser (blob:)
  *   a movie, a sound  MP4, MOV, M4A, WebM, MP3, WAV or OGG, known by its first bytes, in the player of the browser: player.js
  *   a zip             as a list, and one file of it at a time, by these same rules: zip-look.js
- *   a text            valid UTF-8 with no control characters, as characters (textContent). HTML and SVG are such texts: one sees their code
+ *   a text            valid UTF-8 with no control characters, as characters (textContent); HTML and SVG too. .md, .csv: markdown.js, csv.js
  *
  * Everything else, a PDF too, has only its name, its size and its kind. Nothing here is uploaded, saved or parsed as a page. */
 import { h } from './ui.js'
@@ -64,10 +64,9 @@ export function kindOf(bytes, name) {
     return end ? `.${end} file` : 'Unknown kind'
 }
 
-/** { node, kind, type, short, lies, close }. node: what to show, or null. type: for the browser, when the person shares it. short: the text is
- *  longer than what is shown. lies: what its name promises and it is not. all: it is many files, and Save gives all of them. close: gives the
- *  address of the picture back. inside: it comes from a zip, and a zip in there is not opened. */
-export async function lookAt(bytes, name, { inside = false } = {}) {
+/** { node, kind, type, short, lies, all, close }: what to show or null, the type to share, a text longer than shown, what its name falsely
+ *  promises, many files that Save gives all of, a close that frees the picture. inside: from a zip, whose zips are not opened */
+export async function lookAt(bytes, name, near = {}) {
     const picture = pictureType(bytes), text = picture ? null : textOf(bytes), media = picture || text !== null ? null : mediaType(bytes)
     if (picture) {
         const lies = lie(name, 'a picture'), kind = `${{ 'image/png': 'PNG', 'image/jpeg': 'JPEG', 'image/webp': 'WebP', 'image/gif': 'GIF' }[picture]} picture`, url = URL.createObjectURL(new Blob([bytes], { type: picture })), close = () => URL.revokeObjectURL(url)
@@ -81,10 +80,12 @@ export async function lookAt(bytes, name, { inside = false } = {}) {
         const { player } = await import('./player.js'), { node, tag, close } = await player(bytes, media, name), kind = tag !== media.tag ? `${media.name}, only the sound` : `${media.name} ${tag === 'video' ? 'movie' : 'sound'}`
         return { node, kind: node ? kind : `${kind}, which your browser cannot play`, type: media.type, lies: lie(name, 'a movie'), close }
     }
+    const v = text && { md: 'markdown', markdown: 'markdown', csv: 'csv', tsv: 'csv' }[ends(name)], md = v && await import(`./${v}.js`).then(m => m.page(text, near)).catch(() => 0)
+    if (md) return { node: md, kind: md.kind, type: md.type, close: md.close }
     if (text !== null) return {
         node: h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file' }, text.slice(0, SHOWN).replace(/[\ud800-\udbff]$/, '')),
         kind: /^(txt|text|)$/.test(ends(name)) ? 'Text' : `.${ends(name)} file, shown as text`, type: 'text/plain', short: text.length > SHOWN, lies: lie(name, null), close() {} }
-    if (!inside && isZip(bytes) && !IN_ZIP[ends(name)]) return { type: 'application/zip', lies: lie(name, 'a zip'), ...await (await import('./zip-look.js')).zipLook(bytes, name, lookAt) }
+    if (!near.inside && isZip(bytes) && !IN_ZIP[ends(name)]) return { type: 'application/zip', lies: lie(name, 'a zip'), ...await (await import('./zip-look.js')).zipLook(bytes, name, lookAt) }
     const kind = kindOf(bytes, name)
     return { node: null, kind, type: 'application/octet-stream', lies: lie(name, / picture$/.test(kind) ? 'a picture' : isZip(bytes) ? 'a zip' : null), close() {} }
 }
