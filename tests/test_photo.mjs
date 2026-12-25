@@ -208,6 +208,14 @@ describe('the pages: a photo goes without its hidden data, unless the person say
 
 describe('the tool: /tools/photo-data/ shows what a photo says and removes it, and reaches no server (#451)', { skip: skip('tool') }, () => {
     before(start); after(end)
+    test('a photo left on the way to Send, when the tab was closed, is swept by the home page after it works, and not before', async () => {
+        const v = await visitor(), a = v.page; await a.goto(origin + '/tools/photo-data/'); await a.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT })
+        await a.evaluate(async () => { const m = await import('/assets/app/photo-in.js'); await m.put(new File(['made-up photo'], 'IMG_0001.jpg', { type: 'image/jpeg' })) }); await a.close()          // the tab is closed on the way
+        const has = page => page.evaluate(async () => (await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'))
+        const b = await v.context.newPage(); await b.goto(origin + '/404.html'); assert.equal(await has(b), true, 'it was left behind')
+        await b.goto(origin + '/'); await b.waitForFunction(async () => !(await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'), null, { timeout: WAIT, polling: 200 })
+        await v.context.close()
+    })
     const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
     const open = async (options = {}) => { const v = await visitor({ acceptDownloads: true, ...options }); await v.page.goto(origin + '/tools/photo-data/'); await v.page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await v.page.waitForLoadState('networkidle'); return v }
     const give = async (page, ...names) => page.setInputFiles('#photos', await Promise.all(names.map(async ([name, file, mimeType = 'image/jpeg']) => ({ name, mimeType, buffer: Buffer.from(await photo(file)) }))))

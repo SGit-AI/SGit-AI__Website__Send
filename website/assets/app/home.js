@@ -12,7 +12,7 @@ const sendInput = document.querySelector('#send-form #file')      // the box tha
  *  before. What was dropped, chosen, pasted or typed before that stays in the box, and send.js takes it when it starts (issue 385). */
 let sendBox = null
 let boxReady = false
-const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; return m }, () => { sendBox = null })) : null
+const load = () => sendInput ? (sendBox ??= import('./send.js').then(m => { boxReady = true; if (!photo) import('./photo-in.js').then(p => p.sweep()).catch(() => {}); return m }, () => { sendBox = null })) : null          // the sweep: a photo left on the way, when a tab was closed, goes after the page works
 for (const ev of ['pointerdown', 'focusin', 'dragenter', 'keydown', 'paste']) addEventListener(ev, load, { capture: true, passive: true, once: true })
 document.getElementById('paste-button')?.addEventListener('click', e => { if (!boxReady) load().then(m => m && e.target.click()) })          // a press before the code is there goes on when it is
 const later = () => setTimeout(() => window.requestIdleCallback ? requestIdleCallback(load, { timeout: 3000 }) : load(), 1000)      // about a second after the load, when the browser is idle
