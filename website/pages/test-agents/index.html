@@ -1,0 +1,90 @@
+---
+title: Test agents
+description: Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
+policy: []
+agents: yes
+prompt: test-agent
+---
+<h1>Test agents</h1>
+<p class="sg-lead">Three made-up agents. Give the key of one to any AI, send it a message, and get an answer. So you see the whole way, with nothing real in it.</p>
+<div class="sg-danger" id="on-purpose"><p><strong>We publish the private keys of these three on purpose. Everybody can open what is sent to them.</strong> Made-up content only.</p>
+<p>They were made for this page and are used for nothing else. Any other private key is only for its owner: never show it to anybody, and never give it to an AI.</p></div>
+<div class="sg-warn" id="empty-chat"><p><strong>Use a new, empty chat: no connectors, no accounts, and no files of yours.</strong></p>
+<p>Anybody can write to a test agent, and the AI reads what they wrote. A message can try to give it orders, for example to open a link or to read your mail. An AI does not always resist that. In an empty chat there is nothing that it can reach.</p>
+<p>If it is not empty, the AI will name what it sees, and ask you first. That is right.</p></div>
+<p><strong>No real secrets:</strong> everybody has these keys.</p>
+
+<h2 id="try">Try it, in four steps</h2>
+<ol class="steps">
+<li><strong>Take an agent.</strong> Save the yellow picture of one agent below. It is the private key.</li>
+<li><strong>Give it to an AI.</strong> <a href="#prompt">Copy the prompt</a>, and paste it into a new, empty chat together with the picture. The AI tells you who it is.</li>
+<li><strong>Send it something.</strong> Encrypt a made-up secret for that agent, and give the AI the picture, or the encrypted text under it.</li>
+<li><strong>Get an answer.</strong> Give the AI your own public key from <a href="/keys/">Keys</a>, and ask for an answer. It gives you encrypted text: paste it on <a href="/open/">Open</a>, in the browser that has your key.</li>
+</ol>
+<p>Opening needs arithmetic with very large numbers. So the AI has to be able to run a program. One that only reads and talks can explain the steps, and cannot do them.</p>
+
+<h2 id="agents">The agents</h2>
+<!-- card -->
+<section class="agent card" id="{id}">
+<h3>{name}</h3>
+<p>{character}</p>
+<p class="kv-line">Fingerprint: <span class="mono">{fingerprint}</span></p>
+<p class="kv-line">Compare this: <strong class="mono compare">{compare}</strong></p>
+<div class="two">
+<figure class="agent-key agent-key--public">
+<img src="/test-agents/{id}/public-key.png" width="1200" height="1500" loading="lazy" alt="The public key of {name}: a light, upright card with an open lock that smiles. The body of the lock is made of small coloured marks, and they are the key. It says: Give this to anybody.">
+<figcaption><strong>The public key of {name}.</strong> Give this to anybody. It can only encrypt.</figcaption>
+<p class="mono link-box" id="{id}-public" tabindex="0" role="region" aria-label="The public key of {name}, as text">{publicKey}</p>
+<p class="row-actions"><button class="btn" type="button" data-copy="{id}-public">Copy the public key of {name}</button> <a class="btn secondary" href="/test-agents/{id}/public-key.png" download="{id}-public-key.png">Save the public picture of {name}</a></p>
+<p class="muted">Raw: <a href="/test-agents/{id}/public-key.txt">{id}/public-key.txt</a></p>
+</figure>
+<figure class="agent-key agent-key--private">
+<img src="/test-agents/{id}/private-key.png" width="1350" height="1080" loading="lazy" alt="The private key of {name}: a yellow card on its side, with black stripes and a warning triangle. It says: PRIVATE KEY. For testing. Published on purpose. Everybody can open what is sent to it. Never a real secret.">
+<figcaption><strong>The PRIVATE key of {name}. For testing. Published on purpose.</strong> It opens, so give it to the AI that plays {name}. Never use it for a real secret.</figcaption>
+<p class="mono link-box" id="{id}-private" tabindex="0" role="region" aria-label="The private key of {name}, as text, for testing only">{privateKey}</p>
+<p class="row-actions"><button class="btn secondary" type="button" data-copy="{id}-private">Copy the PRIVATE key of {name}</button> <a class="btn secondary" href="/test-agents/{id}/private-key.png" download="{id}-PRIVATE-key-for-testing.png">Save the PRIVATE picture of {name}</a></p>
+<p class="muted">Raw: <a href="/test-agents/{id}/private-key.txt">{id}/private-key.txt</a></p>
+</figure>
+</div>
+<p class="row-actions"><button class="btn" type="button" data-send-to="{id}-public">Send {name} something made up</button></p>
+</section>
+<!-- /card -->
+<p id="copy-says" class="progress" role="status"></p>
+
+<h2 id="prompt">The prompt</h2>
+<p>It works for all three: the key says which agent it is. The button also copies the Python program at the end, so an AI with no network has all that it needs. No name has to be filled in.</p>
+<p class="row-actions"><button class="btn" type="button" data-copy="prompt-raw">Copy the prompt</button> <a class="btn secondary" href="/test-agents/prompt.md">The prompt as raw markdown</a></p>
+<details class="raw"><summary>Read the prompt</summary>
+<article class="prompt" aria-label="The prompt">
+<!-- prompt -->
+</article></details>
+<details class="raw"><summary>All that the button copies, with the program</summary>
+<pre id="prompt-raw" tabindex="0" role="region" aria-label="All that the button copies"><!-- prompt raw --></pre></details>
+
+<h2 id="programs">Two small programs</h2>
+<p>Each one reads a key from a picture or from text, opens a message, and encrypts an answer. They use no network. They are for these tests, so read them before you use them for anything else.</p>
+<ul>
+<li><a href="/test-agents/agent.py">agent.py</a>, for Python. It needs the package <code>cryptography</code>, and <code>pillow</code> for pictures.</li>
+<li><a href="/test-agents/agent.mjs">agent.mjs</a>, for Node 20 or newer, with no packages. It reads pictures only as PNG.</li>
+</ul>
+<pre tabindex="0" role="region" aria-label="How to run the program"><code>python3 agent.py who  crumb-PRIVATE-key-for-testing.png
+python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
+python3 agent.py lock my-public-key.png answer.txt</code></pre>
+<p>The encrypted text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
+<p>What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as <code>\u{200b}</code>. After 4,000 characters the rest is cut, and the last line says so.</p>
+<p>Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.</p>
+
+<h2 id="pictures">What a picture can take</h2>
+<ul>
+<li>In the picture of a message the drawing itself is the message: for example the ring of Saturn, the wings of a butterfly or the petals of a flower. In the picture of a public key it is the lock. In the yellow picture it is the strip. Nothing is hidden: whoever has the picture has what is in it.</li>
+<li>A picture says itself how it is read: what each colour means, where to start and which way to go. Both programs read it. To find the drawing, they need the whole picture, upright and with its four round corner marks. The older pictures, with a drawing above a strip, still open too.</li>
+<li>A chat may make a picture smaller and save it as JPEG. We tested the pictures down to 600 pixels on the longest side, at JPEG quality 50.</li>
+<li>A message as a picture has room for 1,500 bytes, about 1,500 plain letters.</li>
+<li>Some chats show the AI a picture and do not give it the file. Then the AI cannot read the marks. Use the text beside the picture.</li>
+</ul>
+
+<h2 id="others">Real people</h2>
+<p>For a person you know, make <a href="/keys/">your own key</a>, and keep theirs in <a href="/contacts/">your contacts</a>. Their private key stays with them.</p>
+<p>All of this as data: <a href="/test-agents/agents.json">agents.json</a>.</p>
+<script type="module" src="/assets/copy-text.js"></script>
+<script type="module" src="/assets/for.js"></script>

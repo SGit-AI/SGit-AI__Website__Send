@@ -1,0 +1,396 @@
+/* test_home.mjs: the home page, /send/, /admin/, the menu, every link and every preview, in Chromium.
+ *
+ *   node --test tests/test_home.mjs
+ *
+ * Serves www/ and the pinned release of the API, as test_secret.mjs does (SEND_API=<checkout>).
+ * PART=home, look or size runs one part. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures.
+ * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure. */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import { readFile, readdir } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import { execSync } from 'node:child_process'
+import path from 'node:path'
+import { countSteps } from './browser.mjs'
+
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
+const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
+const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
+const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
+if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
+const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
+const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
+const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const skip = part => !!process.env.PART && process.env.PART !== part
+let server, origin, browser, patient, ours
+
+async function visitor(options = {}) {
+    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
+    const v = { context, sent: [], faults: [] }
+    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`))
+    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
+    await context.route(`${pin.host}/**`, async route => {
+        const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
+        return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
+    })
+    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))   // the reader stops after 2 seconds, and a busy machine is slower
+    v.page = await context.newPage()
+    return v
+}
+/** The home page, when its code runs. */
+async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
+const answered = (page, at = '#got-picture') => page.waitForSelector(`${at} button`, { timeout: WAIT })      // #got-picture: the box "Did somebody send you something?"; #picture: the box that sends (#385)
+const drop = (page, at, ...files) => page.evaluate(([at, files]) => {
+    const data = new DataTransfer(); for (const f of files) data.items.add(new File([Uint8Array.from(atob(f.b64), c => c.charCodeAt(0))], f.name, { type: f.type }))
+    const fire = type => document.querySelector(at).dispatchEvent(new DragEvent(type, { dataTransfer: data, bubbles: true, cancelable: true }))
+    if (fire('dragover') || fire('drop')) throw Error('the browser would open the file in place of the page')
+}, [at, files.map(f => ({ name: f.name, type: f.mimeType, b64: f.buffer.toString('base64') }))])
+const paste = (page, f) => page.evaluate(([name, type, b64]) => {
+    const data = new DataTransfer(); data.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], name, { type }))
+    document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }))
+}, [f.name, f.mimeType, f.buffer.toString('base64')])
+const text = { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up note') }
+/** Nothing left the browser but requests for our own files, and nothing is kept. */
+async function quiet(v, ...files) {
+    for (const s of v.sent) { assert.match(s, /^GET /); assert.ok([origin, pin.host].includes(new URL(s.split(' ')[1]).origin), s); for (const f of files) assert.ok(!s.includes(f.name)) }
+    assert.deepEqual(await v.page.evaluate(async () => [localStorage.length, sessionStorage.length, document.cookie, (await indexedDB.databases()).length]), [0, 0, '', 0]); assert.deepEqual(v.faults, [])
+}
+
+before(async () => {
+    server = http.createServer(async (q, r) => {
+        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
+        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
+    })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
+    const strip = await readFile(path.join(WWW, 'assets/secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
+    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42')
+    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
+})
+after(async () => { await browser?.close(); server?.close() })
+
+describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
+    /** The same picture as HTML, as it comes from another window without a file. type: or as the encrypted text. */
+    const dropData = (page, type, x) => page.evaluate(([type, x]) => { const d = new DataTransfer(); d.setData(type, x); for (const k of ['dragenter', 'dragover']) document.querySelector('h1').dispatchEvent(new DragEvent(k, { dataTransfer: d, bubbles: true, cancelable: true })) }, [type, x]).then(() => page.waitForTimeout(700)).then(() => page.evaluate(([type, x]) => { const d = new DataTransfer(); d.setData(type, x); const t = document.querySelector('h1'), over = new DragEvent('dragover', { dataTransfer: d, bubbles: true, cancelable: true }); t.dispatchEvent(over); if (!over.defaultPrevented) throw Error('the page does not take it'); t.dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, [type, x]))
+    for (const [way, give] of [['dropped on "Did somebody send you something?"', p => drop(p, '#got', ours)], ['dropped anywhere', p => drop(p, 'h1', ours)], ['pasted', p => paste(p, ours)], ['chosen', async p => { const [c] = await Promise.all([p.waitForEvent('filechooser'), p.click('#choose')]); await c.setFiles(ours) }], ['dropped from another window, as HTML', p => dropData(p, 'text/html', `<img src="${origin}/evil.png"><img src="data:image/png;base64,${ours.buffer.toString('base64')}">`)]])
+        test(`a picture of ours, ${way}, goes on to the page that opens it at once: there it stands, with the field for the words (issue 406)`, async () => {
+            const v = await open(), { page } = v; await give(page); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.waitForSelector('#given:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.activeElement.id), 'phrase')
+            assert.doesNotMatch(await page.innerText('main'), /once more/); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'the note was read once'); assert.ok(!page.url().includes('#')); assert.ok(!v.sent?.some(x => x.includes('evil.png'))); await quiet(v, ours)
+        })
+    test('while somebody types a secret the picture is the message: it comes with the first key and not before, on a computer beside the box and on a phone between the field and the button; Copy gives it, the words come, and it counts once (issue 406)', async () => {
+        for (const [width, height] of [[1280, 800], [390, 844]]) {
+            const v = await visitor({ viewport: { width, height } }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])
+            await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(500); assert.ok(!asked.some(u => /live\.mjs/.test(u)), 'not before somebody types'); const state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), steps = () => page.evaluate(() => window.__steps ?? [])
+            await page.focus('#start-text'); await page.keyboard.type('t'); await page.waitForSelector('#send-form[data-stage=secret]'); await page.keyboard.type('ulip-ladder-42'); await state('ready'); assert.equal(await page.inputValue('#secret-text'), 'tulip-ladder-42'); assert.equal(await page.innerText('#go'), 'Copy the picture'); assert.doesNotMatch(await page.innerText('main'), /made when you press/)
+            const at = s => page.locator(s).boundingBox(), [text, art, go] = [await at('#secret-text'), await at('#live-card'), await at('#go')], where = JSON.stringify({ text, art, go }); if (width > 900) assert.ok(art.x > text.x + text.width && art.y + art.height <= height, where); else assert.ok(art.y > text.y + text.height && go.y > art.y + art.height && go.y + go.height <= height, where)
+            const words = await page.innerText('#words-line b'), first = await page.getAttribute('#live-card', 'src'); assert.match(await page.getAttribute('#live-card', 'alt'), /It asks for the words/); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check('input[name=who][value=open]'); await page.waitForFunction(() => /Whoever has this can read it/.test(document.querySelector('#live-card').alt)); await state('ready'); assert.notEqual(await page.getAttribute('#live-card', 'src'), first); await page.check('input[name=who][value=passphrase]'); await page.waitForFunction(() => /It asks for the words/.test(document.querySelector('#live-card').alt)); await state('ready'); assert.deepEqual(await steps(), [], 'a draft does not count')
+            await page.fill('#secret-text', ''); await state('example'); assert.match(await page.getAttribute('#live-card', 'alt'), /^An example, with no message/); await page.click('#go'); assert.match(await page.innerText('#secret-says'), /Type or paste your secret first/); await page.fill('#secret-text', 'the last text'); await page.click('#go'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT })
+            assert.equal(await page.innerText('#picture-says'), 'Picture copied. Paste it in the chat.'); assert.equal(await page.innerText('#result h2'), 'Now say these words to them'); assert.equal(await page.innerText('#result .words'), words); assert.deepEqual(await steps(), [['secret.made']]); await page.click('#save-picture'); await page.click('#copy-picture'); await page.waitForTimeout(200); assert.deepEqual(await steps(), [['secret.made']], 'once')
+            const png = Buffer.from(await page.evaluate(async () => { const [i] = await navigator.clipboard.read(); return btoa(Array.from(new Uint8Array(await (await i.getType('image/png')).arrayBuffer()), c => String.fromCharCode(c)).join('')) }), 'base64'), o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: png }); await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'the last text')
+            assert.ok(!(await page.content()).includes('the last text')); await page.click('#again'); assert.equal(await page.getAttribute('#send-form', 'data-stage'), 'start'); assert.ok(await page.isHidden('#live')); await v.context.close(); await o.context.close()
+        }
+    })
+    const LONG_NAME = 'the-quarterly-report-for-the-board-meeting-in-december-final.pdf'          // 64 characters (issue 437)
+    test('after a file is chosen the ways and the main button are seen together, also on a small phone; nothing moves again after that (issue 426)', async () => {
+        const maker = await visitor(), photo = Buffer.from(await maker.page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 80, height: 60 }); c.getContext('2d').fillRect(0, 0, 40, 60); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64'); await maker.context.close()
+        const rooms = {}
+        for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844], [1280, 800]]) for (const [name, mimeType, buffer] of [['notes.txt', 'text/plain', Buffer.from('invented file')], ['a photo.jpg', 'image/jpeg', photo], [LONG_NAME, 'application/pdf', Buffer.from('%PDF-1.4 invented')]]) {
+            const { page, context } = await visitor({ viewport: { width, height } }), at = `${width} x ${height}, ${name}`; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.setInputFiles('#file', { name, mimeType, buffer }); await page.waitForSelector('#look', { timeout: WAIT }); await page.waitForFunction(() => document.querySelector('#go').getBoundingClientRect().bottom <= innerHeight, null, { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(300)          // a busy machine draws later; what is wanted is asked below
+            const see = () => page.evaluate(() => { const r = s => document.querySelector(s).getBoundingClientRect(), top = document.querySelector('.sg-header').offsetHeight; return { go: r('#go').bottom <= innerHeight && r('#go').top >= top, ways: r('#via-box').top >= top, name: r('#picked').top >= top, wide: document.documentElement.scrollWidth <= innerWidth, y: Math.round(scrollY) } })
+            const { y, ...seen } = await see(); assert.deepEqual(seen, { go: true, ways: true, name: true, wide: true }, at)
+            const room = await page.evaluate(() => innerHeight - document.querySelector('#go').getBoundingClientRect().bottom - 12 + document.querySelector('#send-form').getBoundingClientRect().top - document.querySelector('.sg-header').offsetHeight - 12); if (name === 'notes.txt') rooms[width] = room          // how much taller it could be and still fit
+            if (name === LONG_NAME) {          // a long name is short on a phone, whole for a screen reader, and one press shows all of it (issue 437); room is left for other fonts
+                const phone = width <= 700, box = await page.evaluate(() => ({ change: !!document.querySelector('#change-file')?.offsetWidth, again: !!document.querySelector('#start-again')?.offsetWidth }))
+                assert.ok(box.change && box.again, `Change and Start again stay: ${at}`); assert.ok((!phone || room >= rooms[width] - 1) && room >= 12, `a long name takes no more room than a short one, and room is left for other fonts: ${room} px, ${rooms[width]} px with a short name, ${at}`)
+                assert.equal(await page.isVisible('#picked .name-short'), phone, at); assert.equal(await page.locator('#picked .name-short').getAttribute('aria-label'), `${LONG_NAME}. Show the whole name`)
+                await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, `nothing moves after the first scroll: ${at}`)
+                if (phone) { assert.equal(await page.innerText('#picked .name-short'), 'the-quar…inal.pdf'); await page.focus('#picked .name-short'); await page.keyboard.press('Enter'); assert.equal(await page.innerText('#picked .name-full'), LONG_NAME); assert.equal(await page.evaluate(() => document.activeElement.className), 'name-full'); await page.click('#change-file', { trial: true }) }
+                await context.close(); continue
+            }
+            await page.check('input[name=via][value=picture]'); await page.waitForTimeout(100); assert.equal((await see()).y, y, at); assert.equal(await page.innerText('#go'), 'Make the picture'); assert.ok((await see()).go, at); await context.close()
+        }
+    })
+    test('"Save the picture" beside it saves the picture of a secret at once, and what was saved opens', async () => {
+        for (const width of [1280, 390]) {
+            const v = await visitor({ viewport: { width, height: 844 }, acceptDownloads: true }), { page } = v; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.click('#start-text'); await page.keyboard.type('made-up'); await page.waitForSelector('#live-card[data-state=ready]', { timeout: WAIT }); const words = await page.innerText('#words-line b')
+            const [file] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#live-save')]); assert.equal(file.suggestedFilename(), 'send-secret.png'); await page.waitForSelector('#result:not(.hidden)', { timeout: WAIT }); assert.match(await page.innerText('#picture-says'), /^Picture saved\./)
+            const o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', await file.path().then(async f => ({ name: 'x.png', mimeType: 'image/png', buffer: await readFile(f) }))); await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'made-up'); await v.context.close(); await o.context.close()
+        }
+    })
+    test('"Sign in" stands beside "Start here" from the start, on a phone too; a note that nobody took goes at the next load when it is stale (#385)', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('#sign-in > summary')); assert.equal(await page.innerText('#stage-title'), 'Start here')
+        const key = 'send.sgit.ai.pass-on', put = n => page.evaluate(([k, n]) => sessionStorage.setItem(k, n), [key, n]), left = () => page.evaluate(k => sessionStorage.getItem(k), key)
+        for (const n of [JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() - 120000 }), JSON.stringify({ sealed: 's.x', noun: 'text' }), 'not json']) { await put(n); await page.reload(); assert.equal(await left(), null, n) }
+        await put(JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() })); await page.reload(); assert.notEqual(await left(), null, 'a fresh one stays for the page it is for')
+    })
+    test('a note for the page that opens it counts for a minute only, and is gone after it is read (#385)', async () => {
+        const v = await open(), { page } = v; await page.evaluate(() => sessionStorage.setItem('send.sgit.ai.pass-on', JSON.stringify({ sealed: 's.' + 'A'.repeat(60), noun: 'text', at: Date.now() - 120000 })))
+        await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => sessionStorage.length), 0); assert.doesNotMatch(await page.innerText('main'), /damaged|not right/i)
+    })
+    test('a file that is not a picture, or several files, dropped or pasted anywhere: it goes into the box that sends, stays chosen, and nothing is sent (#385)', async () => {
+        const v = await open(), { page } = v
+        for (const [files, name] of [[[text], 'notes.txt'], [[text, ours], 'files.zip']]) { await drop(page, 'main', ...files); await page.waitForFunction(n => document.querySelector('#picked').textContent.includes(n), name) }          // several become one zip (issue 406)
+        await paste(page, text); await page.waitForFunction(() => document.querySelector('#send-form input[value=file]').checked && document.querySelector('#picked').textContent.includes('notes.txt'))
+        assert.ok(await page.evaluate(() => { const r = document.querySelector('#picked').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the file is on the screen'); await quiet(v, text, ours)
+    })
+    test('as people really type (#385): a keyboard that puts letters together does not double the first one, also with the Tab key and before our code is there; nothing moves when it comes', async () => {
+        const phone = { viewport: { width: 390, height: 844 } }, letters = async (page, all, last) => { const c = await page.context().newCDPSession(page); for (const text of all) { await c.send('Input.imeSetComposition', { text, selectionStart: text.length, selectionEnd: text.length }); await page.waitForTimeout(50) } return () => c.send('Input.insertText', { text: last }) }
+        const ready = page => page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }), is = (page, text) => page.waitForFunction(t => document.querySelector('#secret-text').value === t && document.querySelector('#send-form').dataset.stage === 'secret', text, { timeout: WAIT })
+        for (const way of ['click', 'focus']) { const { page, context } = await visitor(phone); await page.goto(origin + '/'); const tops = () => page.evaluate(() => ['#drop', '#start-text'].map(x => Math.round(document.querySelector(x).getBoundingClientRect().top))), at = await tops(); await ready(page); assert.deepEqual(await tops(), at)
+            await page[way]('#start-text'); await (await letters(page, ['k', 'ka', 'か', 'かんじ'], '漢字'))(); await is(page, '漢字'); await page.keyboard.type('x9'); await is(page, '漢字x9'); await context.close() }
+        const { page, context } = await visitor(phone); let go; const wait = new Promise(ok => { go = ok }); await context.route('**/assets/app/send.js*', async r => { await wait; await r.continue() })
+        await page.goto(origin + '/'); await page.click('#start-text'); const end = await letters(page, ['h', 'he', 'hel'], 'hello'); go(); await ready(page); await end(); await is(page, 'hello'); await context.close()
+    })
+    test('an encrypted text of ours pasted into the secret opens; "Sign in" closes like a menu (#385)', async () => {
+        const v = await open(), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+        const menu = () => page.evaluate(() => document.querySelector('#sign-in').open); for (const close of [() => page.keyboard.press('Escape'), () => page.click('h1')]) { await page.click('#sign-in > summary'); assert.ok(await menu()); await close(); assert.ok(!await menu()) }
+        await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
+    })
+    test('a picture that is not ours: it says so, and both ways on are there', async () => {
+        const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
+        await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
+    })
+    test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
+        const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
+        const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
+        const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, '#got', shot); await answered(page); assert.doesNotMatch(await page.innerText('#got-picture'), /one of our pictures, with/); await quiet(v)
+    })
+    test('the pictures at the top are real: each one opens on /secret/ with the words beside it, and both are light', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); const words = await page.innerText('.h-hand__say b'), files = await page.locator('.h-hand img').evaluateAll(a => a.map(i => i.getAttribute('src'))); assert.equal(files.length, 2); assert.match(await page.getAttribute('.h-hand', 'aria-label'), new RegExp(`message[\\s\\S]*${words}`)); let size = 0
+        for (const f of files) { const buffer = await readFile(path.join(WWW, f)); size += buffer.length; await page.goto(origin + '/secret/'); await page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await page.setInputFiles('#file', { name: 'x.webp', mimeType: 'image/webp', buffer }); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await page.fill('#phrase', words); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.textContent('#read-text'), /^Hello Maren,\nThe door code is 4071\./) }
+        assert.ok(size < 150000, `${size} bytes`); assert.ok((await readFile(path.join(WWW, 'index.html'))).length < 80000)      // the one box with Google in it, and the head script of the speed work (#385)
+    })
+    test('without JavaScript the home page still has its words, its ways on and its menu entries', async () => {
+        const { page } = await visitor({ javaScriptEnabled: false }); await page.goto(origin + '/'); assert.equal(await page.locator('h1').innerText(), 'Send a file, a folder or a password, encrypted')      // one box (#385)
+        assert.match(await page.innerText('#start'), /needs JavaScript, because it encrypts in your browser/); assert.equal(await page.locator('#got').getByRole('link', { name: 'Open what I got' }).getAttribute('href'), '/open/'); assert.ok(await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).isVisible())
+    })
+    test('the first screen asks for no access key: it is asked for after a file, and only for the way that needs it (#385)', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('#stage-title'), 'Start here'); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
+        await page.evaluate(() => localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k', kind: 'send-access-token', value: 'made-up' }] }))); await page.reload(); assert.doesNotMatch(await page.innerText('.h-hero'), /access key/)
+    })
+    test('who got something finds it first: on a phone the box stands above the drawing and in the first screen, on a computer the drawing is beside the words', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }); await page.goto(origin + '/'); const at = async s => page.locator(s).boundingBox()
+        let [box, open, hand] = [await at('#got'), await at('#got a'), await at('.h-hand')]; assert.ok(open.y + open.height < 844 && box.y + box.height <= hand.y, JSON.stringify({ box, open, hand }))
+        // Each device has its own letters. Wide ones must not push the button off the first screen.
+        await page.evaluate(() => { document.body.style.letterSpacing = '.06em' })
+        const shifted = await at('#got a'); assert.ok(shifted.width > open.width && shifted.y + shifted.height < 844, 'with wide letters: ' + JSON.stringify(shifted)); await page.reload()
+        await page.setViewportSize({ width: 1366, height: 768 }); const words = await at('.h-hero__w'); [box, hand] = [await at('#got'), await at('.h-hand')]; assert.ok(hand.x >= words.x + words.width && hand.y + hand.height <= box.y + 20, JSON.stringify({ box, words, hand }))
+    })
+    test('the steps fill their row, three of them on the home page and four on the pages for groups', async () => {
+        const { page } = await visitor({ viewport: { width: 1280, height: 800 } }); for (const [p, n] of [['/', 3], ['/for/ai-agents/', 4]]) { await page.goto(origin + p); const [count, gap, rows] = await page.evaluate(() => { const l = document.querySelector('.h-steps'), all = [...l.children]; return [all.length, l.getBoundingClientRect().right - all.at(-1).getBoundingClientRect().right, new Set(all.map(x => x.getBoundingClientRect().top)).size] }); assert.deepEqual([count, rows], [n, 1], p); assert.ok(Math.abs(gap) < 2, `${p} ${gap}`) }
+    })
+    test('Prices answers first: on the first screen of a phone, what is free and how to get an access key; the plans stand last, and nothing has a price (issue 278)', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); for (const width of [320, 390]) for (const letters of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {
+            await page.setViewportSize({ width, height: 844 }); await page.goto(origin + '/use/pricing/'); await page.evaluate(css => { document.body.style.cssText = css }, letters)
+            const get = await page.locator('main a[href^="mailto:"]').boundingBox(); assert.ok(get.y + get.height < 844, `${width} ${letters}: ${get.y}`); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${letters}`)
+        }
+        const text = await page.innerText('main'); assert.match(text, FREE ? /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending one small file is free,[\s\S]*For more you need an access key:[^\n]*\s+How to get an access key/ : /^Prices\s+Opening is free\.[\s\S]*Sending a secret is free,[\s\S]*Sending a file through your own Google Drive is free,[\s\S]*Sending a file through our server needs an access key\.\s+How to get an access key/); assert.doesNotMatch(text, /[€$£]|\d+ (?:euro|dollar|pound|per month)/i)
+        const titles = await page.locator('main h2').allInnerTexts(); assert.equal(titles.at(-1), 'Plans'); assert.match(text, /None of them exists on this site today, and none is a promise/); assert.equal(titles[0], 'How to get an access key'); assert.equal(await page.locator('main h2').last().getAttribute('id'), 'proposed')
+    })
+    test('people read "access key" on every page, and one place says that the code calls it a token', async () => {
+        const dated = /^(articles\/|versions\/|about\/(corrections|brief)\/)/, said = []        // what was written on its day stays as it was
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !dated.test(f))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<script[^>]*>[^]*?<\/script>/g, '').replace(/x-sgraph-access-token|SGRAPH_ACCESS_TOKEN/g, ''); assert.doesNotMatch(t, /access[ -]tokens?/i, f); if (/still calls? it a token/.test(t)) said.push(f) }
+        assert.deepEqual(said.sort(), ['use/index.html', 'use/index.md'])
+        for (const f of ['index.html', 'send/index.html', 'settings/index.html']) for (const [, href, words] of (await readFile(path.join(WWW, f), 'utf8')).matchAll(/<a [^>]*href="(\/use\/pricing\/[^"]*)"[^>]*>(.*?)<\/a>/g)) if (/how to get|request a key/i.test(words)) assert.equal(href, '/use/pricing/#get-a-key', f)
+    })
+    test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
+        const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
+        for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here, 'api.send.sgit.ai'].sort(), p); assert.deepEqual(await from('/learn/security/'), [here])
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what encrypts and decrypts is code from api\.send\.sgit\.ai v[\d.]+, pinned; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
+    })
+    test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
+        const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
+        const html = async f => { if (!ids.has(f)) { const t = await readFile(path.join(WWW, f), 'utf8'); ids.set(f, { t, id: new Set([...t.matchAll(/\sid="([^"]+)"/g)].map(m => m[1])) }) } return ids.get(f) }
+        for (const f of pages) for (const [, href, words] of (await html(f)).t.matchAll(/<a [^>]*href="([^"]+)"[^>]*>(.*?)<\/a>/gs)) {
+            const u = new URL(href.replace(/&amp;/g, '&'), 'https://send.sgit.ai/' + f); if (u.origin !== 'https://send.sgit.ai') continue
+            const to = u.pathname.slice(1) + (u.pathname.endsWith('/') ? 'index.html' : ''), hash = decodeURIComponent(u.hash.slice(1))
+            if (!existsSync(path.join(WWW, to))) bad.push(`${f}: ${href}`)
+            else if (hash && to.endsWith('.html') && !(to === 'secret/index.html' && ['share', 'again'].includes(hash)) && !(to === 'send/index.html' && /^to\.[\w-]{736}$/.test(hash)) && !(await html(to)).id.has(hash)) bad.push(`${f}: ${href} has no such place`)
+            if (u.pathname === '/' && !hash && /send/i.test(words.replace(/<[^>]+>/g, ''))) bad.push(`${f}: "${words}" goes to the home page`)
+        }
+        assert.deepEqual(bad, [])
+    })
+    test('/admin/: every link of the data file is on the page, it is not in the site map, and search engines are asked not to list it', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/admin/'); const links = admin.sections.flatMap(s => s.links); assert.ok(links.length >= 16)
+        assert.deepEqual(await page.locator('main .h-links a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('b').textContent])), links.map(l => [l.href, l.title]))
+        assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); const map = await readFile(path.join(WWW, 'sitemap.xml'), 'utf8'); assert.ok(!map.includes('/admin/')); assert.ok(map.includes('https://send.sgit.ai/send/'))
+        await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
+    })
+    test('/admin/join/: the prompt is readable, the button copies the raw markdown exactly, and the raw file is the same', async () => {
+        const raw = await readFile(path.join(WWW, 'admin/join/prompt.md'), 'utf8'), { page } = await visitor(); await page.goto(origin + '/admin/join/')
+        await page.evaluate(() => { navigator.clipboard.writeText = async t => { window.copied = t } })
+        await page.getByRole('button', { name: 'Copy the prompt' }).click(); await page.getByText('Copied.').waitFor(); assert.equal(await page.evaluate(() => window.copied), raw)
+        assert.ok(await page.locator('.h-prompt ol > li').count() >= 6); assert.ok(!(await page.locator('.h-prompt').innerText()).includes('**'))
+        await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('no') } }); await page.getByRole('button', { name: 'Copy the prompt' }).click(); await page.getByText('did not let us copy').waitFor(); assert.ok((await page.evaluate(() => getSelection().toString())).startsWith('You are invited'))
+    })
+    test('every page has its preview for a chat, and one version with the word beta at the top; the picture is what the tags say', async () => {
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html'))) {
+            const t = await readFile(path.join(WWW, f), 'utf8'); for (const n of ['property="og:image"', 'property="og:image:alt"', 'property="og:image:width"', 'property="og:image:height"', 'name="twitter:card"', 'name="twitter:image"', 'name="twitter:title"']) assert.equal(t.split(`<meta ${n} content="`).length, 2, `${f}: ${n}`)
+            if (f !== '404.html') assert.deepEqual(t.slice(t.search(/<nav class="d-bar"|<header/), t.indexOf('</header>')).match(/v\d+\.\d+\.\d+/g).filter((x, i, all) => all.indexOf(x) === i), [version], f)
+        }
+        const { page } = await visitor(); await page.goto(origin + '/'); assert.equal(await page.innerText('.sg-badge'), `${version} beta`); assert.equal(await page.title(), 'Send an encrypted file or password | Send')
+        assert.deepEqual(await page.evaluate(async src => { const i = new Image(); i.src = src; await i.decode(); return [i.naturalWidth, i.naturalHeight] }, site.preview.image), [1200, 630])
+    })
+    test('the pages say what Send does: no word of a trial, and one answer about the reviews where it helps to decide (v0.1.17, v0.1.43)', async () => {
+        // Complete and exact, or written on its day: these keep their words. Of the test agents the private keys are public, so their warning stays. "Write to nobody outside" is a rule for whoever works on the site, on /admin/join/.
+        const own = /^(articles|versions|about|learn\/security|test-agents)\//, old = /\btrials?\b|made-up secrets only|nothing confidential|not (yet )?built|by invitation|(?<!write to )nobody outside/i, gone = /no outside security review|nobody outside[^.]* has reviewed|not reviewed for security/i     // taken out on Dinis's word, 24 December 2026
+        const plain = t => t.replace(/<(script|style)\b.*?<\/\1>/gs, '').replace(/<[^>]+>/g, '').replace(/\s+/g, ' '), words = async f => { const t = await readFile(path.join(WWW, f), 'utf8'); return plain(t) + [...t.matchAll(/\s(?:content|alt|title|aria-label|placeholder)="([^"]*)"/g)].map(m => ' ' + m[1]).join('') }
+        // The one answer on the home page that says it in full, word for word, and nowhere else but in the designs that tell all of the home page.
+        const answer = /Can I use it for confidential files today\?\s*You decide what you send\. Each file is encrypted in your browser before it leaves, and we never get the key\. The code has been through several security reviews by AI agents, with more than one model\. What they looked at is on the \[?Security(?:\]\(\/learn\/security\/\))? page\./, read = []
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => /\.(html|md)$/.test(f) && !own.test(f))) {
+            let t = await words(f); if (/^(designs\/([6-9]|10)\/)?index\./.test(f)) { assert.match(t, answer, f); t = t.replace(answer, '') }
+            assert.doesNotMatch(t, old, f); read.push(f)
+        }
+        assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = await words(f); assert.ok(t.includes('Nothing illegal, please.'), f + ': the foot'); if (!/^(articles|versions)\//.test(f)) assert.doesNotMatch(t, gone, f) }
+        const security = await words('learn/security/index.md'); assert.match(security, /Our own security agent reads the code/); assert.match(security, /with more than one AI model/)
+    })
+    test('/about/reality/ shows its status words as words, not as code', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/about/reality/'); assert.ok(!(await page.innerText('main')).includes('<span')); assert.ok(await page.locator('td .sg-status-shipped').count() > 20); assert.ok(!(await readFile(path.join(WWW, 'about/reality/index.md'), 'utf8')).includes('[['))
+    })
+})
+
+const check = async (page, name) => {
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
+    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+    if (!axe) return
+    await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
+    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+}
+describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
+        const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
+        await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
+        await drop(page, '#got', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
+        for (const p of ['admin', 'admin/join', 'admin/requests', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
+    })
+    test('the top is one row at every size, also on the narrowest phone', async () => {
+        const { page } = await visitor(); for (const p of ['/', '/secret/', '/use/agents/', '/use/agents/picture/']) for (const width of [320, 360, 390, 820, 1000, 1159, 1160, 1200, 1280]) {
+            const wide = async () => { if (width < 1160) { await page.evaluate(() => { document.body.style.letterSpacing = '.045em' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row with wide letters too`) } else { await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: one row in a wide font too`) } }
+            await page.setViewportSize({ width, height: 800 }); await page.goto(origin + p); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${p} ${width}`); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, `${p} ${width}: the top is one row`); await wide()
+            assert.equal(await page.isVisible('.nav-toggle'), width < 1160); assert.equal(await page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }).isVisible(), width >= 1160)
+        }
+    })
+    test('with text at 150 and 200 percent on a phone, the menu button is on the screen, and the menu opens', async () => {
+        const { page } = await visitor({ viewport: { width: 360, height: 780 } }); for (const p of ['/', '/send/', '/keys/']) for (const size of [150, 200]) {
+            await page.goto(origin + p); await page.evaluate(s => { document.documentElement.style.fontSize = s + '%' }, size); const b = await page.locator('.nav-toggle').boundingBox(); assert.ok(b.x >= 0 && b.x + b.width <= 360 && b.y >= 0, `${p} ${size}`)
+            await page.click('.nav-toggle'); assert.ok(await page.isVisible('.nav-items')); assert.ok(await page.evaluate(() => document.querySelector('.sg-header').scrollWidth <= innerWidth), `${p} ${size}`)
+        }
+    })
+    for (const width of [320, 390, 1280]) for (const colorScheme of ['light', 'dark']) test(`the logo stands in the top: one link with the name, the address in sight below it, and beside the version, ${width} px, ${colorScheme} (issue 348)`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: 800 } })
+        for (const p of ['/', '/learn/', '/secret/share/']) {
+            await page.goto(origin + p); const top = page.locator('nav.site .row'); assert.equal(await top.getByRole('link', { name: 'SGit Send, home', exact: true }).count(), 1); assert.equal(await top.locator('a[href="/"]').count(), 1); assert.equal(await top.locator('.sg-logo__site').innerText(), 'send.sgit.ai')
+            const [logo, site, ver, head] = await page.evaluate(() => ['.sg-logo svg', '.sg-logo__site', '.ver', '.sg-header'].map(s => { const r = document.querySelector(s).getBoundingClientRect(); return { left: r.left, right: r.right, top: r.top, bottom: r.bottom, height: r.height } }))
+            assert.ok(logo.right <= ver.left && site.right <= ver.left && logo.bottom <= site.top && site.bottom < head.bottom && site.height >= 12 && head.height <= 65, JSON.stringify([p, logo, site, ver, head]))
+        }
+        await page.locator('.sg-logo__site').click({ force: true }); await page.waitForURL(origin + '/')           // the link lies over the address too
+    })
+    test('one logo: the bird and the letters are the same in the top of the pages, on the cards and in the icon (issue 348)', async () => {
+        const read = f => readFile(path.join(ROOT, 'website', f), 'utf8'), of = t => [...t.matchAll(/["'](M\d[^"']+)["']/g)].map(m => m[1]), all = of(await read('logo.svg')), engine = await read('assets/secret/drawn/engine.mjs')
+        assert.equal(all.length, 10); for (const d of all) assert.ok(engine.includes(`'${d}'`), d); assert.deepEqual(of(await read('assets/icon.svg')), all.slice(0, 2))
+        for (const { src } of JSON.parse(await read('assets/app.webmanifest')).icons) assert.ok((await read(src.slice(1))).length, src)
+    })
+    test('the menu and the foot lead straight to sharing a secret', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/learn/'); assert.equal(await page.locator('nav.site a[href="/secret/share/"]').count(), 1); assert.equal(await page.locator('a[href="/secret/"]:not(main a)').count(), 0); await page.locator('footer a[href="/secret/share/"]').click(); await page.waitForSelector('#make:not([hidden])', { timeout: WAIT })
+    })
+    test('the menu of a phone: Admin is there without scrolling, a group opens and closes, Escape closes it', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/send/'); await page.tap('.nav-toggle'); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'true')
+        const link = page.getByRole('navigation', { name: 'Site' }).getByRole('link', { name: 'Admin' }), box = await link.boundingBox(); assert.ok(box.y + box.height < 844)
+        const group = page.locator('.nl', { hasText: 'Send' }); assert.ok(await page.isHidden('.sub a[href="/vaults/"]')); await group.tap(); assert.equal(await group.getAttribute('aria-expanded'), 'true'); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); await check(page, 'menu-390'); await group.tap(); assert.ok(await page.isHidden('.sub a[href="/vaults/"]'))
+        await page.keyboard.press('Escape'); assert.ok(await link.isHidden()); await page.tap('.nav-toggle'); await link.tap(); await page.waitForURL('**/admin/')
+    })
+    /** Where the focus is, and whether something lies over it. */
+    const focus = page => page.evaluate(() => {
+        const a = document.activeElement, r = a.getBoundingClientRect(), top = [[.5, .5], [.1, .15], [.9, .85]].map(([x, y]) => document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))
+        return { what: a.textContent.trim().slice(0, 30), inMenu: !!a.closest('.nav-items'), open: document.querySelector('nav.site').classList.contains('open'), seen: r.width > 0 && r.top >= 0 && r.bottom <= innerHeight && top.every(t => t && (a.contains(t) || t.contains(a) && t === a.parentNode)), subs: [...document.querySelectorAll('nav.site .sub')].filter(s => s.offsetParent).length }
+    })
+    for (const width of [320, 390]) for (const colorScheme of ['light', 'dark']) test(`the menu closes when the keyboard leaves it, and what has the focus is in sight, ${width} px, ${colorScheme} (issue 273)`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), press = k => page.keyboard.press(k)
+        for (const p of ['/', '/send/', '/use/pricing/']) for (const css of ['', 'letter-spacing: .045em', 'font-family: "DejaVu Sans"']) {
+            const at = `${p} ${css}`; await page.goto(origin + p); await page.evaluate(c => { document.body.style.cssText = c }, css); await page.focus('.nav-toggle'); await press('Enter'); await press('Tab'); let f = await focus(page); assert.ok(f.open && f.inMenu && f.seen, at + ' ' + JSON.stringify(f))
+            await press('Enter'); await press('Tab'); f = await focus(page); assert.ok(f.open && f.inMenu && f.seen && f.subs === 1, `${at}: moving inside keeps it open ${JSON.stringify(f)}`)
+            for (let i = 0; i < 40 && f.inMenu; i++) { await press('Tab'); f = await focus(page); assert.ok(f.seen, `${at}: ${JSON.stringify(f)}`) }
+            assert.ok(!f.inMenu && !f.open && f.subs === 0, at + ' ' + JSON.stringify(f)); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'false'); assert.equal(await page.locator('.nl[aria-expanded=true]').count(), 0)
+            await page.focus('.nav-toggle'); await press('Enter'); await press('Shift+Tab'); f = await focus(page); assert.ok(!f.open && f.seen, `${at}: the other way out ${JSON.stringify(f)}`)
+            await page.focus('.nav-toggle'); await press('Enter'); await press('Tab'); await press('Escape'); f = await focus(page); assert.ok(!f.open && f.what === 'Menu' && f.seen, `${at}: Escape ${JSON.stringify(f)}`)
+        }
+    })
+    test('with text twice as large the menu closes in the same way, and a press in the page closes it without a jump', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); await page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+        await page.focus('.ni-theme .nl').catch(() => {}); await page.focus('.nav-toggle'); await page.keyboard.press('Enter'); await page.focus('.ni-theme .nl'); await page.keyboard.press('Tab'); const f = await focus(page); assert.ok(!f.open && !f.inMenu && f.seen, JSON.stringify(f))
+        await page.reload(); await page.evaluate(() => scrollTo(0, 300)); await page.click('.nav-toggle'); const y = await page.evaluate(() => scrollY); await page.mouse.click(5, 820); assert.ok(!(await focus(page)).open); assert.equal(await page.evaluate(() => scrollY), y)
+    })
+    for (const width of [1160, 1280]) test(`on a computer, ${width} px: Escape closes a sub-menu and stays at its title, and no sub-menu lies over what has the focus (issue 273)`, async () => {
+        const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('.ni-theme .nl'); await page.goto(origin + '/')
+        await page.locator('.nl', { hasText: 'Send' }).focus(); await press('Tab'); let f = await focus(page); assert.ok(f.subs === 1 && f.seen, JSON.stringify(f)); await press('Escape'); f = await focus(page); assert.ok(f.subs === 0 && f.what.startsWith('Send') && f.seen, JSON.stringify(f))
+        await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys and contacts') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
+        // the mouse rests on a title while the keyboard goes on
+        await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
+        await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
+        const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('#got a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
+    })
+    test('the menu of a tablet on its side: the first touch opens a group, the second goes to its page; and with the keyboard', async () => {
+        const { page } = await visitor({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/'); const group = page.locator('.nl', { hasText: 'Send' }); await group.tap(); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); assert.equal(page.url(), origin + '/'); await group.tap(); await page.waitForURL('**/send/')
+        const b = await visitor(); await b.page.goto(origin + '/'); await b.page.keyboard.press('Tab'); assert.equal(await b.page.evaluate(() => document.activeElement.textContent), 'Skip to the page'); for (let i = 0; i < 3; i++) await b.page.keyboard.press('Tab'); assert.ok(await b.page.isVisible('.sub a[href="/vaults/"]')); await check(b.page, 'menu-1280')
+    })
+})
+
+// Issue 284. Large text is set in two ways: on the page, as in the inspector, and as the setting of the browser, which a page has to respect.
+describe('size: twice the text, and everything still fits', { concurrency: 3, skip: skip('size') }, () => {
+    const ROUTES = ['/', '/send/', '/open/', '/secret/', '/secret/share/', '/keys/', '/settings/', '/use/pricing/', '/for/ai-agents/', '/for/handing-over-logins/', '/admin/', '/designs/', '/use-cases/', '/use-cases/send-a-password/', '/use-cases/for-one-person/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/'], twice = page => page.evaluate(() => { document.documentElement.style.fontSize = '200%' })
+    const LETTERS = ['', '"DejaVu Sans"'], top = page => page.evaluate(() => document.querySelector('.sg-header').getBoundingClientRect().height)
+    for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`no page is wider than the screen, normal and double text, ${colorScheme}, ${width} px`, async () => {
+        const { page } = await visitor({ colorScheme, viewport: { width, height: width === 390 ? 844 : 800 } }), bad = []
+        for (const p of ROUTES) {
+            await page.goto(origin + p); for (const size of [100, 200]) for (const letters of LETTERS) {
+                await page.evaluate(([s, l]) => { document.documentElement.style.fontSize = s + '%'; document.body.style.fontFamily = l }, [size, letters]); const at = `${p} ${size} ${letters}`
+                await page.evaluate(() => new Promise(ok => requestAnimationFrame(() => requestAnimationFrame(ok))))
+                const wide = await page.evaluate(() => document.documentElement.scrollWidth); if (wide > width) bad.push(`${at}: ${wide}`)
+                const h = await top(page); if (h > (width === 1280 || size === 100 ? 72 : 150)) bad.push(`${at}: the top is ${h} px high`)
+            }
+        }
+        assert.deepEqual(bad, [])
+    })
+    test('on a computer with double text the menu button takes over from the row, and the keyboard reaches and opens Admin and Theme', async () => {
+        for (const [p, theme] of [['/', true], ['/open/', true], ['/secret/', false]]) {
+            const { page } = await visitor({ viewport: { width: 1280, height: 800 } }), press = k => page.keyboard.press(k); await page.goto(origin + p); assert.ok(await page.isHidden('.nav-toggle')); await twice(page); await page.waitForSelector('.nav-toggle'); await page.waitForFunction(() => document.querySelector('nav.site .ni-has > .nl').getAttribute('aria-expanded') === 'false', null, { timeout: 5000 }); assert.ok(await page.isHidden('.nav-items'))          // nav.js hears of the new size a frame later, and closes the menu then
+            await page.focus('.nav-toggle'); await press('Enter'); const seen = [], here = () => page.evaluate(() => { const a = document.activeElement, r = a.getBoundingClientRect(), t = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return { what: a.textContent.trim().replace(/\W+$/, ''), inMenu: !!a.closest('.nav-items'), seen: r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight && (a === t || a.contains(t)) } })
+            for (let i = 0, f; i < 12; i++) { await press('Tab'); f = await here(); if (!f.inMenu) break; assert.ok(f.seen, `${p} ${JSON.stringify(f)}`); seen.push(f.what); if (f.what === 'Theme') { await press('Enter'); await press('Tab'); f = await here(); assert.ok(f.seen && /^Night/.test(f.what), JSON.stringify(f)); await press('Tab'); await press('Enter'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); break } }
+            assert.ok(seen.includes('Admin'), String(seen)); assert.equal(seen.includes('Theme'), theme, p)
+            await page.evaluate(() => { document.documentElement.style.fontSize = '' }); await page.waitForSelector('.nav-toggle', { state: 'hidden' }); assert.ok(await page.isVisible('.nav-items')); await page.waitForFunction(() => !document.querySelector('nav.site.open, nav.site [aria-expanded=true]'), null, { timeout: 5000 })          // the row comes back closed: nav.js hears of the new size a frame later
+        }
+    })
+    for (const width of [390, 1280]) test(`a jump to a heading leaves it below the top, ${width} px, also when the browser itself is set to large text`, async () => {
+        for (const how of ['normal', 'page', 'browser']) for (const [p, id] of [['/learn/security/', 'the-keyring'], ['/learn/problems/', 'access-key'], ['/use/pricing/', 'today']]) {
+            const { page, context } = await visitor({ viewport: { width, height: 800 } }); if (how === 'browser') await (await context.newCDPSession(page)).send('Page.setFontSizes', { fontSizes: { standard: 32 } })
+            const clear = async at => { await page.waitForTimeout(100); const [y, h, sy] = await page.evaluate(id => [document.getElementById(id).getBoundingClientRect().top, document.querySelector('.sg-header').getBoundingClientRect().bottom, scrollY], id); assert.ok(sy > 0 && y >= h && y < h + 60, `${at} ${how} ${p}#${id}: the heading at ${y}, the top ends at ${h}`) }
+            if (how !== 'page') { await page.goto(`${origin}${p}#${id}`); assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).fontSize), how === 'browser' ? '32px' : '16px'); await clear('arriving at') }
+            await page.goto('about:blank'); await page.goto(origin + p); if (how === 'page') await twice(page); await page.waitForTimeout(100); await page.evaluate(id => { location.hash = id }, id); await clear('going to'); await context.close()
+        }
+    })
+})
+
+describe('designs: the home pages that do the same', { concurrency: 3, skip: skip('look') }, () => {
+    const MUST = ['/secret/share/', '/send/', '/open/', '/learn/security/', '/use/pricing/', '/use/agents/', '/learn/']
+    for (const n of [2, 3, 4, 5, 6, 7, 8]) for (const colorScheme of ['light', 'dark']) test(`design ${n}, ${colorScheme}: every way in, the picture box, no sideways scroll, axe clean`, async () => {
+        const v = await visitor({ colorScheme, viewport: { width: 390, height: 844 } }), { page } = v, wrong = [], hosts = new Set(); page.on('pageerror', e => wrong.push(e.message)); page.on('console', m => m.type() === 'error' && wrong.push(m.text())); page.on('request', r => hosts.add(new URL(r.url()).host))
+        for (const width of [320, 390, 768, 1280]) {
+            await page.setViewportSize({ width, height: 844 }); await page.goto(`${origin}/designs/${n}/`); await page.waitForSelector(n < 6 ? '#choose' : 'canvas', { state: 'attached' })
+            for (const css of ['', 'font-family: "DejaVu Sans"']) { await page.evaluate(c => { document.body.style.cssText = c }, css); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${width} ${css}`) }
+            await page.evaluate(() => { document.body.style.cssText = '' }); if (width === 390 || width === 1280) await check(page, `design-${n}-${colorScheme}-${width}`)
+        }
+        const links = await page.$$eval('a', a => a.map(x => x.getAttribute('href'))); for (const m of MUST) assert.ok(links.includes(m), `${n}: ${m}`); assert.equal(await page.locator('h1').count(), 1)
+        const said = await page.evaluate(() => document.body.textContent); assert.doesNotMatch(said, /river-cloud|on the phone/); assert.match(await page.innerText('.d-bar [aria-current]'), new RegExp(`^${n}`))
+        if (n < 6) await drop(page, 'main', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('only words') }); if (n < 6) await page.waitForFunction(() => /only looks at pictures/.test(document.querySelector('#picture').textContent)); if (n < 6) assert.ok(await page.isVisible('#picture'))
+        assert.deepEqual(wrong, []); assert.deepEqual([...hosts].filter(h => h !== new URL(origin).host && h !== 'api.send.sgit.ai'), [])
+    })
+    test('the page that compares them, and the way there from the menu', async () => {
+        const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 5)
+        await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
+    })
+})

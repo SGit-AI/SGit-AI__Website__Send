@@ -1,0 +1,270 @@
+/* google.js: a locked file in a person's own Google Drive. Sign in, save, share, fetch, take back.
+ *
+ * No script of Google is loaded, and nothing goes through a server of ours. The one permission asked for is drive.file:
+ * the files that Send makes, and nothing else. The token lives in this module's memory: never in storage or a log.
+ * The bytes that arrive here are locked already: this file knows no key and no file name.
+ *
+ * The sign-in and the error handling follow our own Drive module, drive.google.tool.sovereignweb.site/api/v0.5.0/drive.mjs.
+ * New here: the small window in place of a redirect (so the chosen file is not lost), the upload that carries on after a
+ * lost connection, sharing, and fetching with no sign-in.
+ */
+import { GOOGLE } from './google-config.js'
+
+export const SCOPE     = 'https://www.googleapis.com/auth/drive.file'
+export const MAX_BYTES = 100 * 1024 * 1024                    // of the person's file; the envelope and the lock add a little
+const ROOM     = 1024 * 1024                                  // for that little
+const CHUNK    = 8 * 256 * 1024                               // Google wants multiples of 256 KB
+const PATIENCE = 10 * 60 * 1000                               // how long a sign-in may take
+const TRIES    = 8                                            // failures in a row, with no byte saved between them
+const FILE_ID  = /^[A-Za-z0-9_-]{20,80}$/
+
+/** `why` is a short word for the code; the message is for the person. */
+export class GoogleError extends Error { constructor(why, message) { super(message); this.name = 'GoogleError'; this.why = why } }
+const fail = (why, message) => { throw new GoogleError(why, message) }
+
+export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
+
+/** Opening always works. Sending has a switch, everybody in google-config.js; when it is off, a tab that was opened with #try-drive can still send. */
+const TRY = 'send.sgit.ai.try-drive'
+let here = false
+try { if (location.pathname === '/send/' && location.hash === '#try-drive') { sessionStorage.setItem(TRY, 'yes'); history.replaceState(null, '', location.pathname) } here = sessionStorage.getItem(TRY) === 'yes' } catch (e) { /* no storage: then not here */ }
+export const canSend = () => configured() && !document.documentElement.dataset.inside && (GOOGLE.everybody || here)          // Google refuses its sign-in inside another app (issue 430)
+export const isFileId   = id => FILE_ID.test(String(id || ''))
+
+// --- the link: #g.<file id>/<key>, or #g.<file id> when the key travels separately -------------------------------------
+
+/** The key part is not looked at here: what it may be is for the code that locks and unlocks. */
+export const googleLink = ({ openUrl, fileId, key = null }) => `${openUrl}#g.${fileId}${key ? '/' + key : ''}`
+
+/** null when it is not a link of this kind, else { fileId, key }. fileId is null when the link is damaged. */
+export function parseGoogleLink(input) {
+    let h = String(input || '').replace(/^[^#]*#/, '')
+    try { h = decodeURIComponent(h) } catch (e) { /* keep as is */ }
+    h = h.trim().split('|')[0]                                // "|" is reserved, as in the API's own links
+    if (!h.startsWith('g.')) return null
+    const [, id, , key] = /^g\.([^/]*)(\/([\s\S]*))?$/.exec(h)
+    return { fileId: isFileId(id) ? id : null, key: key || null }
+}
+
+// --- signing in ----------------------------------------------------------------------------------------------------
+
+let token = null, ends = 0, waiting = null
+const live = () => (token && Date.now() < ends - 30000 ? token : null)
+export const isSignedIn = () => !!live()
+
+/**
+ * Call it straight from a click: a browser blocks a window that opens later. Google's page can cut the tie between the
+ * two windows, so the answer comes over a BroadcastChannel whose name holds the random state: only the page that asked
+ * hears it. So a window can look closed while the person still types in it: onClosed is a hint, and the answer still counts.
+ * another: Google asks which account.
+ */
+export function signIn({ onClosed = () => {}, another = false } = {}) {
+    if (!configured()) return Promise.reject(new GoogleError('off', 'Google Drive is not switched on here yet.'))
+    if (waiting) waiting(new GoogleError('again', 'A newer sign-in took over.'))
+    const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state, ...another && { prompt: 'select_account' } })
+    const win = window.open(`${GOOGLE.signIn}?${ask}`, 'send-google', 'popup,width=520,height=680')
+    if (!win) return Promise.reject(new GoogleError('blocked', 'Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.'))
+    return new Promise((resolve, reject) => {
+        const channel = new BroadcastChannel('send.sgit.ai.google.' + state)
+        const look = setInterval(() => { if (win.closed) { clearInterval(look); onClosed() } }, 700)
+        const late = setTimeout(() => end(new GoogleError('late', 'Google did not answer in time. Sign in again.')), PATIENCE)
+        const end = err => { clearInterval(look); clearTimeout(late); channel.close(); waiting = null; if (err) reject(err); else resolve() }
+        waiting = end
+        channel.onmessage = e => {
+            const m = e.data || {}
+            if (m.from !== 'google' || m.state !== state) return
+            channel.postMessage({ from: 'send', state })      // so that the window closes and forgets the answer
+            try { keep(m); end() } catch (err) { end(err) }
+        }
+    })
+}
+
+function keep(m) {
+    if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
+    const got = String(m.scope || '').split(/\s+/).filter(Boolean)
+    if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
+    if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
+    if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
+    token = m.token; me = null
+    ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000
+}
+
+const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(r => r.ok, () => false)
+
+/** Forget the token here and end it at Google. True when Google confirmed. */
+export async function signOut() {
+    const t = token
+    token = null; ends = 0; me = null
+    return t ? revoke(t) : true
+}
+
+// --- what Google answers -------------------------------------------------------------------------------------------
+
+const OFFLINE = 'Google could not be reached. Check your connection and try again.'
+
+async function refusal(r) {
+    let e = {}
+    try { e = (await r.json()).error || {} } catch (x) { /* not JSON */ }
+    const reason = String((e.errors && e.errors[0] && e.errors[0].reason) || '')
+    if (r.status === 401) { token = null; return new GoogleError('signed-out', 'Your sign-in with Google has ended. Sign in again.') }
+    if (reason === 'storageQuotaExceeded') return new GoogleError('full', 'Your Google Drive is full, so the file was not saved. Make some room there, then send it again.')
+    if (reason === 'downloadQuotaExceeded') return new GoogleError('busy', 'Too many people fetched this file, so Google has stopped giving it out for now. Try again tomorrow, or ask the sender to send it another way.')
+    if (r.status === 429 || /RateLimitExceeded$|^dailyLimit|^quotaExceeded$/i.test(reason)) return new GoogleError('busy', 'Google is getting too many requests at this moment. Wait a few minutes, then try again.')
+    if (reason === 'cannotDownloadAbusiveFile') return new GoogleError('marked', 'Google has marked this file as harmful and does not give it out. Ask the sender about it.')
+    if (r.status === 400 && /API key/i.test(e.message || '') || /^(keyInvalid|accessNotConfigured|ipRefererBlocked)$/.test(reason)) return new GoogleError('our-key', 'Google did not accept this site. That is our mistake, not yours, and the file is still there.')
+    if (r.status === 404 || r.status === 410) return new GoogleError('gone', 'This file is not there, or it is not shared any more. The sender may have taken it back. Ask them to send it again.')
+    return new GoogleError('refused', `Google refused this (${r.status}${/^[A-Za-z]{1,60}$/.test(reason) ? ', ' + reason : ''}).`)
+}
+
+async function call(url, { headers = {}, ...init } = {}) {
+    const t = live()
+    if (!t) fail('signed-out', 'Your sign-in with Google has ended. Sign in again.')
+    let r
+    try { r = await fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }) }
+    catch (e) { fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
+    if (!r.ok) throw await refusal(r)
+    return r
+}
+const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
+
+// --- the sender's side -----------------------------------------------------------------------------------------------
+
+/** Who is signed in (issue 385): { name, email, photo }. Drive's about.get needs no more than drive.file. It stays in this module's memory, as the
+ *  token does: never in storage, a log or an address. */
+let me = null
+const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
+export function whoAmI() {          // me: the promise, one for each sign-in. end(): ends that one at Google
+    if (me) return me
+    const t = token
+    const mine = me = call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`).then(r => r.json()).then(({ user: u = {} }) =>
+        ({ name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '', end: () => revoke(t) }))
+    mine.catch(() => { if (me === mine) me = null })
+    return mine
+}
+/** The photo as a picture to draw, fetched from that one host with no cookies, no referrer and never the token. null when it fails. */
+export async function photoOf(address) {
+    if (!PHOTO.test(address || '')) return null
+    try { const r = await fetch(address, { credentials: 'omit', referrerPolicy: 'no-referrer', mode: 'cors' }); return r.ok ? await createImageBitmap(await r.blob()) : null } catch { return null }
+}
+
+/** What the file is called in the person's Drive. It says nothing about what is inside. */
+export const driveName = (now = new Date()) => `Send, encrypted file, ${now.toISOString().slice(0, 10)}`
+
+/** Save locked bytes in the person's Drive, piece by piece. After a lost connection it asks Google how much it has, and carries on from there.
+ *  onProgress(n, all, lost): n is what this browser has given to the network, and after each piece what Google says it has. */
+export async function put(bytes, { onProgress = () => {}, signal } = {}) {
+    const total = bytes.length
+    if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
+    const name = driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
+    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream' }), signal })
+    const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
+    if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
+    let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there
+    for (;;) {
+        const end = Math.min(at + CHUNK, total)
+        let r = null, saved = null
+        if (!asking && end === total) last = true
+        try {
+            r = await wire({ signal, sent: n => { if (!asking) onProgress(Math.min(at + n, end), total) } })(session, { method: 'PUT', credentials: 'omit', headers: { 'Content-Range': asking ? `bytes */${total}` : `bytes ${at}-${end - 1}/${total}` }, body: asking ? null : new Blob([bytes.subarray(at, end)]) })
+            if (r.ok) saved = await r.json()
+        } catch (e) { r = null }
+        if (signal?.aborted) await (saved && isFileId(saved.id) ? undo(saved.id, name) : dropUpload(session, total, name, last))
+        if (saved) {
+            if (!isFileId(saved.id)) fail('refused', 'Google saved the file but did not say where. Look for "' + name + '" in your Drive.')
+            if (saved.sha256Checksum) {                       // a browser can repeat a piece by itself after a lost connection, so check the whole
+                const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(b => b.toString(16).padStart(2, '0')).join('')
+                if (sum !== saved.sha256Checksum) { await remove(saved.id).catch(() => {}); fail('damaged', 'The file was damaged on its way to your Drive, so we did not share it. Send it again.') }
+            }
+            if (signal?.aborted) await undo(saved.id, name)
+            onProgress(total, total)
+            return { fileId: saved.id, name }
+        }
+        if (r && r.status === 308) {                          // "go on": Range says what Google has; no Range means nothing yet
+            const has = /(\d+)$/.exec(r.headers.get('Range') || ''), next = has ? Math.min(Number(has[1]) + 1, total) : 0
+            if (next > at) failures = 0; else if (!asking) failures++
+            at = next; asking = false
+            onProgress(at, total)
+        } else if (!r || r.status >= 500 || r.status === 429) {
+            failures++; asking = true
+            onProgress(at, total, true)
+            if (failures < TRIES) await pause(Math.min(500 * 2 ** (failures - 1), 15000), signal)
+        } else if (r.status === 404 || r.status === 410) fail('refused', 'Google dropped this upload before it was finished. Send the file again.')
+        else throw await refusal(r)
+        if (failures >= TRIES) fail('offline', 'The connection was lost, and it did not come back in time. The file was not sent. Try again.')
+    }
+}
+
+const STOPPED = 'Stopped. Nothing was saved in your Drive.'
+/** Stopped in the middle. When the end of the file was on its way, Google may have all of it, and then the file is there: so it is asked, and what is there goes. */
+async function dropUpload(session, total, name, last) {
+    const ask = (method, more) => fetch(session, { method, credentials: 'omit', signal: AbortSignal.timeout(8000), ...more })
+    if (!last) { ask('DELETE').catch(() => {}); fail('stopped', STOPPED) }
+    let id = null
+    try { const r = await ask('PUT', { headers: { 'Content-Range': `bytes */${total}` } }); if (r.ok) id = (await r.json()).id; else await ask('DELETE').catch(() => {}) }
+    catch { fail('stopped', `Stopped, but Google could not be reached any more. Look for "${name}" in your Drive, and delete it if it is there. Nobody has a link to it.`) }
+    if (isFileId(id)) await undo(id, name)
+    fail('stopped', STOPPED)
+}
+/** Stopped when the file was in the Drive already. It was made a moment ago and nobody has it, so it goes for good, and not only into the bin. It always throws, and says what is left. */
+export async function undo(fileId, name) {
+    const { gone, binned } = await call(file(fileId), { method: 'DELETE' }).then(() => ({ gone: true }), e => e.why === 'gone' ? { gone: true } : remove(fileId).catch(() => ({})))
+    fail('stopped', gone ? STOPPED : binned ? 'Stopped. The encrypted file is in the bin of your Drive, because Google did not let us delete it.' : `Stopped, but we could not remove the encrypted file. It is in your Drive, as "${name}". Delete it there. Nobody has a link to it.`)
+}
+
+/** Wait, but not past the moment when the connection is back or the person stops. */
+const pause = (ms, signal) => new Promise(ok => {
+    const done = () => { clearTimeout(t); removeEventListener('online', done); if (signal) signal.removeEventListener('abort', done); ok() }
+    const t = setTimeout(done, ms)
+    addEventListener('online', done); if (signal) signal.addEventListener('abort', done)
+})
+
+/** Anyone who has the link may fetch the locked file. It cannot be found by searching. */
+export async function share(fileId) {
+    try { await call(`${file(fileId)}/permissions?fields=id`, asJson('POST', { type: 'anyone', role: 'reader', allowFileDiscovery: false })) }
+    catch (e) {
+        if (e.why !== 'refused') throw e
+        fail('not-shared', 'Google did not let this file be shared by link. With a work or school account, the organisation can switch this off. A personal account may work.')
+    }
+}
+
+/** Take back: first stop the sharing, because a shared file in the bin can still be fetched, then put it in the bin. */
+export async function remove(fileId) {
+    let permissions
+    try { permissions = (await (await call(`${file(fileId)}/permissions?fields=permissions(id,type)`)).json()).permissions || [] }
+    catch (e) { if (e.why === 'gone') return { gone: true }; throw e }      // the person removed it in Drive already
+    for (const p of permissions) if (p.type === 'anyone') await call(`${file(fileId)}/permissions/${encodeURIComponent(p.id)}`, { method: 'DELETE' })
+    try { await call(`${file(fileId)}?fields=id`, asJson('PATCH', { trashed: true })); return { binned: true } }
+    catch (e) { return { binned: false } }                    // the link is dead already, which is what matters
+}
+
+// --- the other person's side: no account, no token --------------------------------------------------------------------
+
+/** Is a shared file still there, and how large is it? { size }. The same public key, and no token or cookie. */
+export async function about(fileId) {
+    let r; try { r = await fetch(`${file(fileId)}?fields=size&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
+    if (!r.ok) throw await refusal(r)
+    return { size: Number((await r.json()).size) || 0 }
+}
+/** The locked bytes of a shared file. Only this site's public key goes with the request, never a token or a cookie. */
+export async function get(fileId, { onProgress = () => {} } = {}) {
+    if (!configured()) fail('off', 'This link leads to a file in somebody\'s Google Drive. Send cannot open those yet.')
+    let r
+    try { r = await fetch(`${file(fileId)}?alt=media&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
+    if (!r.ok) throw await refusal(r)
+    if (/^text\/html/.test(r.headers.get('Content-Type') || '')) fail('marked', 'Google sent a warning page in place of the file. Ask the sender to send it another way.')
+    const parts = [], reader = r.body.getReader()
+    let n = 0
+    try {
+        for (let p; !(p = await reader.read()).done;) {
+            parts.push(p.value); n += p.value.length
+            if (n > MAX_BYTES + ROOM) { reader.cancel(); fail('large', 'This file is over 100 MB, which is more than this page opens.') }
+            onProgress(n)
+        }
+    } catch (e) { if (e instanceof GoogleError) throw e; fail('offline', 'The connection was lost before the whole file arrived. Try again.') }
+    const out = new Uint8Array(n)
+    let at = 0
+    for (const p of parts) { out.set(p, at); at += p.length }
+    return out
+}

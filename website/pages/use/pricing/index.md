@@ -1,0 +1,43 @@
+---
+title: Prices
+description: Opening is free, and so is a secret as a picture. {{free:One small file at a time is free too, while there are free ones left. For more you need an access key, and this page says how to get one.||A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one.}} What we plan is further down.
+---
+
+# Prices
+
+- **Opening is free.** You need no account and no access key.
+- **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
+{{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
+- **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
+- **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
+- **Sending a file through our server needs an access key.**}}
+
+## How to get an access key {#get-a-key}
+
+Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. We make each key by hand. When you have it, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
+
+An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
+
+## Without us {#today}
+
+- **Your own server:** run the open-source SG/Send API, and point [Settings](/settings/) at it. No access key from us, no bill from us.
+- **The code in your own site:** embedding api.send.sgit.ai is free, under Apache-2.0.
+
+## What will not be charged for {#never}
+
+- Opening a link, ever. The recipient did not choose this site.
+- Reading a vault with its read key, or cloning it with sgit.
+- Exporting your keys, or leaving: there is no account to close and nothing of yours on this site.
+- The code: api.send.sgit.ai is open source and stays so.
+
+## Plans {#proposed}
+
+These are ideas from [our brief](/about/brief/#memo-02) for a usage-based model. None of them exists on this site today, and none is a promise.
+
+| Idea | What it would be |
+|---|---|
+| **Self-service access keys** | pay for an allowance of uploads or bytes, get an access key in the browser, keep it in [Keys](/keys/) |
+| **Usage meter on the page** | the remaining uses of your access key shown on the send page, as the API already reports them |
+| **Vault hosting** | a vault above a size or an age carries a cost, paid by its owner, with the read key free to everyone who holds it |
+| **Organisations** | an access key per team with its own servers or its own bucket, under their own keys |
+| **A reading meter for shared content** | the newsroom's [SG Meter](https://api.newsroom.sgit.ai) pattern applied to a vault page: pay by how far you read, in the browser |

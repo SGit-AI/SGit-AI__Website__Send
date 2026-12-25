@@ -1,0 +1,441 @@
+#!/usr/bin/env python3
+"""check.py: the gate. One command, identical locally and in CI; a release that fails here fails the same way there.
+
+    python3 tools/check.py
+
+What it checks, each of which has caught a real defect somewhere in the estate (sgit.ai/docs/guidance/repositories.html, section 4):
+  1. www/ is what tools/build.py writes, and every release matches its manifest (tools/release.py check)
+  2. every script parse-checks (node --check), every Python file compiles
+  3. every internal link and asset reference in www/ resolves to a file; a page nothing links to fails
+  4. every page has its .md twin and appears in llms.txt
+  5. no page loads a script, stylesheet or font from another origin
+  6. the leak tripwire, over the bytes of every tracked file: sgit private credential shapes, cloud and provider key prefixes; and
+     private keys in the forms that tools/keyscan.py knows, of which only the three of the test agents are accepted, by
+     fingerprint; and any PNG but their six, by hash. keyscan.py also says what it cannot find
+     (python3 tools/check.py --tripwire <folder> runs this one check on any folder, and
+     python3 tools/check.py --history <range> [<repository>] over all that some commits add, such as origin/dev..HEAD)
+  7. no em-dash in prose; unsupported absolutes are an advisory
+  8. every address of the API is a file in the pinned release's manifest; a strict page has its policy first, and nothing inline
+  9. every page has its preview picture and words for a link in a chat, and no page shows its own code as text
+ 10. the people and agents that /contacts/ offers: tools/people.py --check, with no network
+ 11. who found what, and /.well-known/security.txt by RFC 9116, which fails 30 days before it ends: tools/bounty.py --check
+ 12. every # in an address that the code or a page uses is in tools/hashes.json: tools/hashes.py --check
+ 13. the free access key of website/data/free.json, if there is one, stands in the one file of www/ that needs it, and nowhere else
+ 14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
+ 15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
+ 16. people read "encrypted", and not "locked": tools/words.py (issue 386)
+ 17. the pages that say what sending a file needs name all three ways: inside a picture, the person's own Google Drive, and an access key (issues 420 and 433)
+ 18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
+"""
+import base64
+import gzip
+import hashlib
+import html
+import json
+import re
+import subprocess
+import sys
+
+from pathlib import Path
+
+import free
+import keyscan
+import modules
+import sitekit
+
+ROOT = Path(__file__).resolve().parents[1]
+WWW  = ROOT / 'www'
+TRIPWIRE = [
+    (r'sgit_private_(vault|read)_[A-Za-z0-9]{8,}:[a-z0-9]{4,24}', 'an sgit private credential'),
+    (r'sgit_vk1_[A-Za-z0-9]{8,}:[a-z0-9]{4,24}', 'a legacy sgit vault key'),
+    (r'\bAKIA[0-9A-Z]{16}\b', 'an AWS access key id'),
+    (r'\bsk-or-v1-[0-9a-f]{32,}', 'an OpenRouter key'),
+    (r'\bsk-ant-[A-Za-z0-9_-]{20,}', 'an Anthropic key'),
+    (r'\bsk-[A-Za-z0-9]{32,}\b', 'an OpenAI-shaped key'),
+    (r'\bghp_[A-Za-z0-9]{30,}\b', 'a GitHub token'),
+    (r'\bxox[baprs]-[A-Za-z0-9-]{10,}', 'a Slack token'),
+    (r'"token"\s*:\s*"[A-Za-z0-9_-]{24,}"', 'a token value in JSON'),
+]
+# The private keys of the test agents of /test-agents/ (issue 244): the one exception, made for this only. It stands here and not in
+# the data file, so that nobody adds a key without changing the gate.
+PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f32052a8fbab5c7f'}
+# The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
+PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
+            '12e41791ae018671e022f91b5e28173bf2f4b4a747c34065d83a06197d942a19',
+            '90c678510c8667e887835700331eeba55af7ba98dfb8d1815efc99ca7e53dce3',
+            '7b5fe55b9bd4ff8c3d9c29aa01c4e2799267c5cfebce49395fd8548a26172521',
+            'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
+            'b748542d425a5b3c1860d9b7e5bef7f6da8184c939eaf1e839366c6b3dd3a59f',
+            # the icon for a phone, 180, 192 and 512 pixels, and one that a phone may cut to a circle: node tools/icons.mjs
+            '0089c71a115b4baefb42ae7f7f95bb89e2d056627db6b89bab873d9d9dcf0bb7',
+            '11b847cc01b379033f5674988f0a43aedb2830dd4249ab52e54e6d67958b3279',
+            '68e90d730f7f681ae93327cffb979d521b93c7f1b8c975b43a8dad61c4e17eb2',
+            'e233468015ad54d033e421c57a59ce071df7eee6074d5a62331795cd34b22946'}
+ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
+SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
+QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed
+
+
+def tracked():
+    out = subprocess.run(['git', 'ls-files', '-z', '--cached', '--others', '--exclude-standard'], cwd=ROOT, capture_output=True, text=True).stdout
+    return [ROOT / f for f in out.split('\0') if f and (ROOT / f).is_file()]
+
+
+class Gate:
+
+    def __init__(self):
+        self.failures = []
+        self.advisories = []
+
+    def fail(self, msg): self.failures.append(msg)
+
+    def run_step(self, label, argv):
+        print(f'== {label}')
+        r = subprocess.run(argv, cwd=ROOT)
+        if r.returncode != 0: self.fail(f'{label} (exit {r.returncode})')
+
+    def syntax(self):
+        print('== syntax: node --check, py_compile')
+        for f in tracked():
+            if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts and 'www' not in f.parts:
+                r = subprocess.run(['node', '--check', str(f)], capture_output=True, text=True)
+                if r.returncode: self.fail(f'node --check {f.relative_to(ROOT)}: {r.stderr.strip()[:200]}')
+            if f.suffix == '.py':
+                r = subprocess.run([sys.executable, '-m', 'py_compile', str(f)], capture_output=True, text=True)
+                if r.returncode: self.fail(f'py_compile {f.relative_to(ROOT)}: {r.stderr.strip()[:200]}')
+
+    def links(self):
+        print('== links, twins, llms.txt, origins')
+        pages = sorted(p for p in WWW.rglob('*.html'))
+        linked = set()
+        llms = (WWW / 'llms.txt').read_text(encoding='utf-8') if (WWW / 'llms.txt').exists() else ''
+        for page in pages:
+            text = page.read_text(encoding='utf-8')
+            rel = page.relative_to(WWW).as_posix()
+            twin = page.with_suffix('.md')
+            if rel == '404.html': continue
+            if not twin.exists(): self.fail(f'{rel}: no markdown twin')
+            elif '(/' + twin.relative_to(WWW).as_posix() + ')' not in llms: self.fail(f'{rel}: twin not in llms.txt')
+            for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
+                ref = m.group(1)
+                if ref.startswith(('http://', 'https://', 'mailto:', 'data:', 'javascript:', '#', 'blob:')):
+                    tagm = re.search(r'<(script|link)[^>]*(src|href)="' + re.escape(ref) + '"[^>]*>', text)
+                    if tagm and not ref.startswith(('data:',)):
+                        tag = tagm.group(0)
+                        if 'rel="canonical"' in tag or 'rel="license"' in tag or 'rel="alternate"' in tag or 'rel="me"' in tag: continue
+                        if ref.startswith('https://api.send.sgit.ai/') and 'type="module"' in tag: continue   # the pinned release, checked by the manifest step
+                        if ref.startswith('https://api.send.sgit.ai/') and 'rel="modulepreload"' in tag: continue             # the same files, named early; address, hash and list checked in speed()
+                        if ref.startswith('https://api.storyboards.sgit.ai/') and 'integrity="sha384-' in tag and 'crossorigin="anonymous"' in tag: continue   # the storyboard kit, pinned with integrity; checked in pin()
+                        self.fail(f'{rel}: loads from another origin: {ref[:80]}')
+                    continue
+                path = ref.split('#')[0].split('?')[0]
+                if not path: continue
+                target = (WWW / path.lstrip('/')) if path.startswith('/') else (page.parent / path)
+                if re.match(r'^/v\d+\.\d+\.\d+/', path): target = ROOT / 'releases' / path.lstrip('/')     # a release directory, served beside www/
+                if path == '/releases.json': continue                                                       # written by release.py site
+                target = target.resolve()
+                if target.is_dir(): target = target / 'index.html'
+                if not target.exists(): self.fail(f'{rel}: broken reference {ref}')
+                else:
+                    try: linked.add(target.relative_to(WWW.resolve()).as_posix())
+                    except ValueError: pass
+        for page in pages:
+            rel = page.relative_to(WWW).as_posix()
+            if rel != 'index.html' and rel not in linked and rel != '404.html':
+                self.fail(f'{rel}: no page links to it (an orphan is unpublished)')
+        for p in WWW.rglob('*.md'):
+            if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md'): self.fail(f'{p.relative_to(WWW)}: a twin without a page')
+
+    def leaks(self, name, data, allow):
+        """What is wrong with the bytes of one file, as a set of words. No file is skipped, for its ending or for what is in it."""
+        if hashlib.sha256(data).hexdigest() in PICTURES: return set()
+        out = {'a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES'} if name.lower().endswith('.png') else set()
+        for layer, why, changed in keyscan.layers(data, name):
+            if layer is None: out.add(f'{why}. It can carry a private key: put the files in as they are'); continue
+            if keyscan.PNG.search(layer): out.add('a PNG that is not one of the six of the test agents. A picture can carry a private key: use SVG or JPEG, or look at it and add its SHA-256 to PICTURES')
+            out |= {f'a private key, {k}' for k in keyscan.private_keys(layer, PUBLISHED, changed)}
+            for pat, what in TRIPWIRE:
+                for m in re.finditer(pat.encode(), layer):
+                    if m.group(0).decode('latin-1') not in allow: out.add(f'looks like {what}: {m.group(0)[:12].decode("latin-1")}…')
+        return out
+
+    def scan(self, things):
+        """things: (name, bytes). The same bytes under two names, as in website/ and www/, are read once."""
+        allow, known = set(), {}
+        allow_file = ROOT / 'tools' / 'tripwire-allow.txt'
+        if allow_file.exists():
+            allow = {l.split('#')[0].strip() for l in allow_file.read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()}
+        for name, data in things:
+            mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
+            if mark not in known: known[mark] = self.leaks(name, data, allow)
+            for what in sorted(known[mark]): self.fail(f'{name}: {what}')
+
+    def tripwire(self, root=ROOT, files=None):
+        print('== the leak tripwire')
+        self.scan((str(f.relative_to(root)), f.read_bytes()) for f in (tracked() if files is None else files))
+
+    def history(self, commits, root=ROOT):
+        """The same scan over every file, and every message of a commit, that these commits add. What a later commit takes out is still there for everybody."""
+        print(f'== the leak tripwire, over the history {commits}')
+        git = lambda *a, **more: subprocess.run(['git', *a], cwd=root, capture_output=True, check=True, **more).stdout
+        names = dict((line.split(b' ', 1) + [b''])[:2] for line in git('rev-list', '--objects', commits, '--').splitlines())
+        def things():
+            out, at = git('cat-file', '--batch', input=b''.join(n + b'\n' for n in names)), 0
+            while at < len(out):
+                end = out.index(b'\n', at); name, kind, size = out[at:end].split(); at = end + 1; data = out[at:at + int(size)]; at += int(size) + 1
+                if kind != b'tree': yield f'{names[name].decode(errors="replace") or kind.decode()} in {name[:10].decode()}', data
+        self.scan(things())
+        print(f'   {len(names)} objects')
+
+    def free_key(self):
+        print('== the free access key, in one place')
+        key, only = free.read(ROOT)['key'], {'website/data/free.json', 'www/' + free.FILE}
+        for f in tracked() if key else ():
+            if str(f.relative_to(ROOT)) not in only and key.encode() in f.read_bytes(): self.fail(f'{f.relative_to(ROOT)}: has the free access key in it. It belongs in website/data/free.json only')
+
+    def prose(self):
+        print('== prose: no em-dash; absolutes as an advisory')
+        for f in tracked():
+            if f.suffix not in ('.md', '.html', '.txt') or 'vendor' in f.parts or f.parts[-2:] == ('www', 'llms-full.txt'): continue
+            if 'briefs' in f.parts and 'transcript' in f.name: continue    # the person's own words, published as spoken
+            text = f.read_text(encoding='utf-8')
+            for i, line in enumerate(text.splitlines(), 1):
+                if '—' in line: self.fail(f'{f.relative_to(ROOT)}:{i}: em-dash in prose')
+                for a in ABSOLUTES:
+                    if re.search(a, line, re.I) and not re.search(QUOTED + a, line, re.I): self.advisories.append(f'{f.relative_to(ROOT)}:{i}: absolute: {re.search(a, line, re.I).group(0)}')
+
+    def pin(self):
+        print('== the API pin: tools/api.json, tools/api-manifest.json, assets/app/api.js')
+        pin = json.loads((ROOT / 'tools' / 'api.json').read_text(encoding='utf-8'))
+        manifest = json.loads((ROOT / 'tools' / 'api-manifest.json').read_text(encoding='utf-8'))
+        src = (ROOT / 'website' / 'assets' / 'app' / 'api.js').read_text(encoding='utf-8')
+        m = re.search(r"PINNED\s*=\s*'([^']+)'", src)
+        if not m: self.fail('assets/app/api.js: no PINNED constant'); return
+        if m.group(1) != pin['entry']: self.fail(f"assets/app/api.js pins {m.group(1)}, tools/api.json says {pin['entry']}")
+        prefix = f"{pin['host']}/{pin['release']}/"
+        if not pin['entry'].startswith(prefix): self.fail(f"tools/api.json: entry is not under {prefix}")
+        if manifest.get('release') != pin['release']: self.fail(f"tools/api-manifest.json is for {manifest.get('release')}, the pin says {pin['release']}")
+        if pin['entry'][len(prefix):] not in manifest.get('entries', {}): self.fail(f"the entry {pin['entry'][len(prefix):]} is not in the manifest")
+        for f in tracked():
+            if f.suffix in ('.js', '.mjs', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
+                for hit in re.findall(r'https://api\.send\.sgit\.ai/v\d+\.\d+\.\d+/send/[\w./-]+\.js', f.read_text(encoding='utf-8')):
+                    if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
+                    elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
+        for page in WWW.rglob('*.html'):                              # `strict: yes` in the front matter: tools/sitekit.py policy()
+            text = page.read_text(encoding='utf-8')
+            if 'http-equiv="Content-Security-Policy"' not in text: continue
+            rel = page.relative_to(WWW)
+            policy = html.unescape(re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text).group(1))
+            rule = {r.split()[0]: r.split()[1:] for r in policy.split('; ')}
+            allowed = {"'self'", prefix, pin['host'] + '/'}
+            table = re.search(r'<script type="importmap">(.*?)</script>', text)
+            if table:
+                allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'")
+                want = {prefix + p: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for p, e in manifest['entries'].items() if p.endswith(('.js', '.mjs')) and not p.startswith('tests/')}
+                if json.loads(table.group(1)) != {'integrity': want}: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
+                if text.index('type="importmap"') > text.index(' src='): self.fail(f'{rel}: a script loads before the hashes of the API')
+            elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
+            inline = [(m[1], m[2]) for m in re.finditer(r'<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>(.*?)</script>', text, re.S)]          # one script stands in the page, and it is our own files: sitekit.py start_script()
+            ours = [f for f in sitekit.STARTS if inline and sitekit.start_code(ROOT / 'website', [f]) in inline[0][1]]
+            if inline:
+                if len(inline) > 1 or inline[0][1] != sitekit.start_code(ROOT / 'website', ours) or 'assets/theme.js' not in ours: self.fail(f'{rel}: the script in the page is not the files that it is made of')
+                allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(inline[0][1].encode()).digest()).decode() + "'")
+                if not (text.index('http-equiv="Content-Security-Policy"') < (text.index('type="importmap"') if table else text.index('<script')) <= text.index(inline[0][1]) < text.index(' src=')): self.fail(f'{rel}: the script in the page is not the first one after the policy and the hashes')
+            if not set(rule['script-src']) <= allowed: self.fail(f'{rel}: the policy allows scripts from somewhere else: {rule["script-src"]}')
+            back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
+            only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
+            notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
+            if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
+            if not back and not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
+            if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
+            if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
+            if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'tools/photo-data', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+            if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
+
+    def speed(self):
+        """Every module that a page needs is named in its head, and no other one (tools/modules.py), after the import map with the hashes and with its own hash.
+        And no page is over its budget: the most requests, and KB of our own files as they travel, before it works. The code of the API counts as requests here."""
+        print('== speed: the modules in the head, and tools/budget.json')
+        read, budget, (base, _) = lambda a: (WWW / a).read_text(encoding='utf-8'), json.loads((ROOT / 'tools' / 'budget.json').read_text(encoding='utf-8'))['pages'], modules.pinned()
+        for page in sorted(WWW.rglob('index.html')):
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW).as_posix()
+            named, need = re.findall(r'<link rel="modulepreload" href="([^"]+)"', text), modules.needed(text, read)
+            for a in sorted(set(need) - set(named)): self.fail(f'{rel}: needs {a}, and its head does not name it')
+            for a in sorted(set(named) - set(need)): self.fail(f'{rel}: its head names {a}, and it does not need that')
+            if len(named) != len(set(named)): self.fail(f'{rel}: names a module twice')
+            if ''.join(re.findall(r'<link rel="modulepreload".*\n', text)) != modules.links(text, read): self.fail(f'{rel}: a line for a module is not as tools/modules.py writes it, with the hash of the pinned release')
+            if any(a.startswith(base) for a in named) and 'type="importmap"' not in text[:text.index('rel="modulepreload"')]: self.fail(f'{rel}: names the API before its hashes, or without them')
+        for address, most in budget.items():
+            text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
+            files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
+            own = [WWW / f.lstrip('/') for f in files if not f.startswith('https:')]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))
+            requests, kb = 1 + len(files), round((len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own))) / 1024)
+            print(f"   {address} {requests} requests of {most['requests']}, {kb} KB of {most['kb']}")
+            if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
+            if kb > most['kb']: self.fail(f"{address}: {kb} KB before it works, and tools/budget.json allows {most['kb']}")
+
+    def storyboards_pin(self):
+        print('== the storyboard kit pin: tools/storyboards-api.json')
+        pin = json.loads((ROOT / 'tools' / 'storyboards-api.json').read_text(encoding='utf-8'))
+        for page in WWW.rglob('*.html'):
+            text = page.read_text(encoding='utf-8')
+            for m in re.finditer(r'<(?:script|link)[^>]*(?:src|href)="(https://api\.storyboards\.sgit\.ai/[^"]+)"[^>]*>', text):
+                tag, url = m.group(0), m.group(1)
+                if not url.startswith(pin['base']): self.fail(f'{page.relative_to(WWW)}: kit reference outside the pinned release: {url}'); continue
+                path = url[len(pin['base']):]
+                f = pin['files'].get(path)
+                if not f: self.fail(f'{page.relative_to(WWW)}: {path} is not in the pinned manifest'); continue
+                if f'integrity="{f["integrity"]}"' not in tag: self.fail(f'{page.relative_to(WWW)}: {path} carries the wrong integrity string')
+        for f in (ROOT / 'www' / 'storyboards').rglob('bundle.json'):
+            try: json.loads(f.read_text(encoding='utf-8'))
+            except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
+
+    def previews(self):
+        print('== the preview of a link, and code shown as text')
+        c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8')); p = c['preview']
+        want = {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:title': '', 'og:description': '',
+                'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        for page in WWW.rglob('*.html'):
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW)
+            got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
+            for name, value in want.items():
+                if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')
+            words = re.sub(r'<(code|pre|script|textarea)\b.*?</\1>', '', text, flags=re.S)
+            m = re.search(r'&lt;/?(span|div|a|p|b|strong|em|code|br)\b.{0,40}', words)
+            if m: self.fail(f'{rel}: shows code as text: {m.group(0)}')
+
+    def imported(self):
+        print('== every helper of ui.js that is called is imported')
+        app = ROOT / 'website' / 'assets' / 'app'; names = re.findall(r'^export (?:async )?(?:const|function) (\w+)', (app / 'ui.js').read_text(encoding='utf-8'), re.M)
+        for f in sorted(app.glob('*.js')):
+            if f.name == 'ui.js': continue
+            code = re.sub(r"/\*.*?\*/|(?<=\s)//[^\n]*|'(?:\\.|[^'\\\n])*'", ' ', f.read_text(encoding='utf-8'), flags=re.S); known = set(re.findall(r'\w+', ' '.join(re.findall(r'^import\b[^\n]*', code, re.M))))
+            for n in names:
+                if n not in known and re.search(rf'(?<![\w.$]){n}\(', code) and not re.search(rf'\b(?:function|const|let|var)\s+{n}\b|[{{,]\s*{n}\b[^()]*\}}\s*=|[({{,]\s*{n}\s*[,}})]', code): self.fail(f'app/{f.name}: calls {n}() of ui.js and does not import it')
+
+    def two_ways(self):
+        print('== the two ways to send a file')
+        for rel in ('use/pricing/index.html', 'use/pricing/index.md', 'learn/start/index.html', 'learn/start/index.md'):
+            text = html.unescape(re.sub(r'<[^>]+>', ' ', (WWW / rel).read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]))
+            if not re.search(r'own Google Drive[^#]{0,160}no access key', text, re.S): self.fail(f'{rel}: does not say that a file goes through your own Google Drive with no access key')
+            if not re.search(r'(file inside a picture is free|In a picture\.)[^#]{0,160}no (account|server)', text, re.I | re.S): self.fail(f'{rel}: does not say that a file goes inside a picture, with no account')
+            if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
+            if rel.startswith('learn/') and not re.search(r'In a picture:\W+press\W+Save the picture[^#]{0,80}attach[^#]{0,60}(File|Document)', text, re.S): self.fail(f'{rel}: does not say to save a picture with a file in it, and to attach it as a file')
+
+    def versions(self):
+        print('== the version, in one place')
+        v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
+        data = json.loads((ROOT / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
+        if not data['versions'] or data['versions'][0]['version'] != v['version']:
+            self.fail(f"website/data/versions.json's newest entry is not {v['version']}")
+        if not re.match(r'^v\d+\.\d+\.\d+$', v['version']): self.fail('tools/version.json: not vX.Y.Z')
+        for page in WWW.rglob('*.html'):
+            if page.name == '404.html': continue
+            if f'data-version="{v["version"]}"' not in page.read_text(encoding='utf-8'):
+                self.fail(f'{page.relative_to(WWW)}: does not show {v["version"]}')
+        readme = (ROOT / 'README.md').read_text(encoding='utf-8')
+        if v['version'] not in readme: self.advisories.append(f'README.md does not mention {v["version"]}')
+
+    def reality(self):
+        """The page /about/reality/ says "If it is not listed here, it does not exist". So a version that brings a feature has a row, or is named in one, and what a row names as evidence is there."""
+        print('== the list of what exists: every version with a new feature is in it, and its evidence is there (Issues__Send #291)')
+        F, V = (json.loads((ROOT / 'website' / 'data' / f'{n}.json').read_text(encoding='utf-8')) for n in ('features', 'versions'))
+        rows = [f for s in F['sections'] for f in s['features']]; named = set(re.findall(r'v\d+\.\d+\.\d+', ' '.join(f"{f['feature']} {f.get('since', '')} {f.get('evidence', '')}" for f in rows)))
+        for v in V['versions']:
+            if v['version'] == 'v0.1.37': break          # the list was brought up to date by hand until here
+            if v.get('kind') == 'feature' and v['version'] not in named: self.fail(f"website/data/features.json: {v['version']} brought a feature, \"{v['title']}\", and no row names it")
+        for name, kinds in (('Works today', ('shipped',)), ('On trial', ('trial',)), ('Not there', ('proposed', 'absent', 'coming'))):
+            short = [f['short'] for f in rows if f.get('short') and f['status'] in kinds]
+            if not 5 <= len(short) <= 12 or any(len(y) > 90 for x in short for y in re.sub(r'^\{\{free:|\}\}$', '', x).split('||')): self.fail(f'website/data/features.json: "{name}" has {len(short)} short lines. It has to be 5 to 12, of at most 90 letters each')
+        for f in rows:
+            for e in re.findall(r'`(/?[\w.-]+/[\w./-]*)`', f.get('evidence', '')):
+                if e != 'send/send-secret.js' and not any((ROOT / x).exists() for x in ((e, f'website/{e}') if e[0] != '/' else (f'www{e}',))): self.fail(f"website/data/features.json: \"{f['feature'][:60]}\" names {e}, and it is not there")
+
+    def groups(self):
+        print('== who it is for: each live page is what the data says, and shows what works by features.json and nothing else')
+        G = json.loads((ROOT / 'website' / 'data' / 'groups.json').read_text(encoding='utf-8'))
+        F = json.loads((ROOT / 'website' / 'data' / 'features.json').read_text(encoding='utf-8'))
+        status = {f['id']: f['status'] for s in F['sections'] for f in s['features'] if f.get('id')}
+        for fid, f in G['features'].items():
+            if f['entry'] not in status: self.fail(f"website/data/groups.json: {fid} names {f['entry']}, which is not an id in features.json")
+        for g in G['groups']:
+            for fid in g['today'] + g['coming']:
+                if fid not in G['features']: self.fail(f"website/data/groups.json: {g['id']} names {fid}, which it does not describe")
+            if not g.get('live'): continue
+            page = WWW / g['address'].strip('/') / 'index.html'
+            if not page.exists(): self.fail(f"{g['address']}: no page"); continue
+            text = page.read_text(encoding='utf-8')
+            shown = dict(re.findall(r'data-feature="([^"]+)" data-state="([^"]+)"', text))
+            for fid in g['today']:
+                if status.get(G['features'][fid]['entry']) not in ('shipped', 'trial'): self.fail(f"{g['address']}: says that {fid} works, features.json says {status.get(G['features'][fid]['entry'])}")
+                if G['features'][fid]['entry'] not in shown: self.fail(f"{g['address']}: does not show {fid}")
+            for e, st in shown.items():
+                if status.get(e) != st: self.fail(f"{g['address']}: {e} shows {st}, features.json says {status.get(e)}")
+                if st not in ('shipped', 'trial'): self.fail(f"{g['address']}: shows {e}, which does not exist yet ({st})")
+            if len(set(re.findall(r'<a class="h-btn" href="([^"]+)">', text))) != 1: self.fail(f"{g['address']}: not exactly one button")
+            if 'data-' in page.with_suffix('.md').read_text(encoding='utf-8'): self.fail(f"{g['address']}: data- attributes in the .md twin")
+            if page.stat().st_size > 300 * 1024: self.fail(f"{g['address']}: over 300 KB")
+        self.run_step('node tools/groups/pages.mjs --check', ['node', 'tools/groups/pages.mjs', '--check'])
+        self.run_step('node tools/drawings.mjs --check', ['node', 'tools/drawings.mjs', '--check'])
+        self.run_step('node tools/use-cases/pages.mjs --check', ['node', 'tools/use-cases/pages.mjs', '--check'])
+
+    NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
+
+    def obs_pin(self):
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.0, byte for byte. Pages that hold keys or secrets, and
+        strict ones, load nothing of it; a counted page with a policy names the note address in it."""
+        print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
+        want = '489d40f89d71b2a8423a54479fb537fe5404d935832cf3268f3be7848cf579a2'   # Site__Template__Observability client/SHA256SUMS, v1.6.0
+        got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
+        conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
+        about = (ROOT / 'website' / 'pages' / 'about' / 'privacy' / 'index.html').read_text(encoding='utf-8')
+        setting = lambda name: re.search(rf'"{name}": "?([a-z0-9-]+)', conf).group(1)
+        if setting('visitor') != 'true' or f'for up to {setting("visitor_days")} days' not in about: self.fail('the visitor number: assets/obs/config.js and /about/privacy/ do not say the same')
+        if setting('identity') != 'off': self.fail('assets/obs/config.js counts an identity, and /about/privacy/ says that it does not')
+        if (setting('country') == 'true') != ('which country, as two letters' in about): self.fail('the country: assets/obs/config.js and /about/privacy/ do not say the same')
+        endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
+        if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.0 ({got[:16]})')
+        quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
+        for page in WWW.rglob('*.html'):
+            rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
+            loads = 'src="/assets/obs/sg-obs.js"' in text
+            silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
+            if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
+            if silent and rel.endswith('index.html'):               # a closed page counts through its frame only, and keeps connect-src shut (group B)
+                policy = re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text)
+                rules = {r.split()[0]: r.split()[1:] for r in html.unescape(policy.group(1)).split('; ')} if policy else {}
+                frame = re.search(r'<script src="/assets/obs/frame.js" data-count="(/count/[a-z0-9-]+\.htm)" data-host="send\.sgit\.ai" defer></script>', text)
+                if not policy or 'connect-src' in rules or rules.get('frame-src') != ['https://send.sgit.ai/count/']: self.fail(f'{rel}: a closed page must reach nothing, and may frame /count/ only')
+                if not frame or not (WWW / frame.group(1).lstrip('/')).exists(): self.fail(f'{rel}: no counting frame, or its page is missing')
+        for f in sorted((WWW / 'count').glob('*.htm')):
+            t = f.read_text(encoding='utf-8')
+            want = "default-src 'none'; script-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'"
+            if f'content="{want}"' not in t.replace('&#x27;', "'") or t.count('<script') != 2: self.fail(f'count/{f.name}: the frame must reach the note host only, with the counter and its config')
+            if loads and 'http-equiv="Content-Security-Policy"' in text and 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp' not in text and 'connect-src https:' not in text:
+                self.fail(f'{rel}: loads the counter, and its policy cannot reach the note address')
+
+    def run(self):
+        self.run_step('python3 tools/build.py --check', [sys.executable, 'tools/build.py', '--check'])
+        self.run_step('python3 tools/people.py --check', [sys.executable, 'tools/people.py', '--check'])
+        self.run_step('python3 tools/bounty.py --check', [sys.executable, 'tools/bounty.py', '--check'])
+        self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
+        self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
+        self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
+        for a in self.advisories: print(f'advisory: {a}')
+        for f in self.failures: print(f'FAIL: {f}')
+        print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')
+        return 0 if not self.failures else 1
+
+
+if __name__ == '__main__':
+    if sys.argv[1:2] == ['--tripwire']:
+        gate, folder = Gate(), Path(sys.argv[2])
+        gate.tripwire(folder, [f for f in folder.rglob('*') if f.is_file()])
+        sys.exit('\n'.join(gate.failures) or 0)
+    if sys.argv[1:2] == ['--history']:
+        gate = Gate(); gate.history(sys.argv[2], Path(sys.argv[3]) if sys.argv[3:] else ROOT)
+        sys.exit('\n'.join(gate.failures) or 0)
+    sys.exit(Gate().run())

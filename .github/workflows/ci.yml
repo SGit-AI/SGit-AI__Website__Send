@@ -1,0 +1,223 @@
+# Every commit: the gate (the build is what is committed, links, twins, origins, the API pin, the tripwire, prose, the
+# version), the tripwire over the history that the commits add, then the app in Chromium against a checkout of the API repository at the ref tests/api.json names and the
+# SG/Send API in memory, and the home page, the secret as a picture and Google Drive in parts at the same time. A push to dev runs these same checks from deploy-pages.yml, which publishes only if they pass.
+name: ci
+on:
+  push:
+    branches: ['**', '!dev']
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+permissions:
+  contents: read
+jobs:
+  gate:
+    runs-on: ubuntu-24.04   # the newest that Playwright 1.56.1 supports
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: 22
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
+        with:
+          python-version: '3.12'
+      - name: The gate, exactly as it runs locally
+        run: python3 tools/check.py
+      - name: No private key in what these commits add, also when a later commit takes it out again
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin dev
+          from=origin/dev
+          if [ "$GITHUB_REF" = refs/heads/dev ]; then
+            # dev itself: what this push brings. With no push, or a commit that is gone, the last commit.
+            from=HEAD~1
+            if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then from=$BEFORE; fi
+          fi
+          python3 tools/check.py --history "$from..HEAD"
+      - name: What good means for Send (Issues__Send 133, by cl-2.send.conductor)
+        run: python3 tools/good.py --self-test && python3 tools/good.py . --limits tools/limits.json
+      - name: The version is above dev's
+        # Not for a release: a pull request from dev to main, and the push to main after it, carry dev's own version.
+        if: github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' && (github.head_ref != 'dev' || github.base_ref != 'main')
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin dev || exit 0
+          python3 - <<'PY'
+          import json, subprocess, sys
+          t = lambda v: tuple(int(x) for x in v[1:].split("."))
+          here = json.load(open("tools/version.json"))["version"]
+          try:
+              base = json.loads(subprocess.check_output(["git", "show", "origin/dev:tools/version.json"])).get("version", "v0.0.0")
+          except subprocess.CalledProcessError:
+              base = "v0.0.0"
+          if t(here) <= t(base):
+              sys.exit(f"::error::tools/version.json says {here}; dev is at {base}: bump the version")
+          print(f"{here} is above dev's {base}")
+          PY
+      - name: A release raises the middle number, and says what is in it (Issues__Send 59)
+        if: github.event_name == 'pull_request' && github.base_ref == 'main'
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin main
+          python3 tools/release.py --self-test && python3 tools/release.py origin/main
+      - id: pin
+        name: Which API checkout the test runs against (tests/api.json)
+        run: |
+          echo "repo=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["repository"])')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          repository: ${{ steps.pin.outputs.repo }}
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .api
+      - id: sbpin
+        name: Which storyboard-kit checkout the test runs against (tests/storyboards-api.json)
+        run: |
+          echo "repo=$(python3 -c 'import json;print(json.load(open("tests/storyboards-api.json"))["repository"])')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(python3 -c 'import json;print(json.load(open("tests/storyboards-api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          repository: ${{ steps.sbpin.outputs.repo }}
+          ref: ${{ steps.sbpin.outputs.ref }}
+          path: .storyboards-api
+      - name: The app, end to end, in Chromium
+        env:
+          SEND_API: ${{ github.workspace }}/.api
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npx playwright install --with-deps chromium
+          node tests/test_app.mjs | tee /tmp/app.log
+          if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
+      - name: The storyboards, validated by the kit and drawn in Chromium
+        env:
+          STORYBOARDS_API: ${{ github.workspace }}/.storyboards-api
+        run: |
+          set -euo pipefail
+          node tests/test_storyboards.mjs | tee /tmp/sb.log
+          if grep -q '^SKIP' /tmp/sb.log; then echo "::error::the storyboards test skipped: $(grep -m1 '^SKIP' /tmp/sb.log)"; exit 1; fi
+  parts:
+    # The home page with /admin/ and the menu, /secret/ with pictures on /send/, who can open it, opening one link after another, the contacts, the test agents, Google Drive against a pretend Google, the policy, the tools, a secret that is only ever a picture, the use cases, and the badges. One machine for each part, because
+    # reading pictures is heavy work.
+    name: ${{ matrix.file }}, ${{ matrix.part }}${{ matrix.where && format(', {0}', matrix.where) }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        file: [secret]
+        part: [reading, refusing, pictures, live, given, drawings, pages, back, screens-light, screens-dark, send]
+        include:
+          - { file: home, part: home }
+          - { file: home, part: look }
+          - { file: home, part: size }
+          - { file: designs, part: designs }
+          - { file: lock, part: lock }
+          - { file: openlock, part: openlock }      # the picture of the open lock, and no address with a key in it (Issues__Send #299)
+          - { file: file_picture, part: all }      # a file inside a lossless picture, made and read (Issues__Send #280)
+          - { file: file_picture_page, part: all }      # a file in a picture, in the box that sends and on /open/ (Issues__Send #280)
+          - { file: key_card, part: all }      # the card with which two people swap keys, version 2 (Issues__Send #410)
+          - { file: swap, part: all }      # swap keys in three messages: two browsers side by side (Issues__Send #410)
+          - { file: photo, part: module }      # the hidden data of a photo comes off before it is encrypted, read by Pillow (Issues__Send #450)
+          - { file: photo, part: pages }
+          - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
+          - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
+          - { file: twin, part: all }              # the trial copy of the site, tools/twin.py (Issues__Send #311)
+          - { file: photo, part: open }      # who opens a photo that says where it was taken sees one quiet line (Issues__Send #450)
+          - { file: photo, part: heic }      # the place comes off a HEIC photo in place; made-up files from pillow-heif (Issues__Send #450, security round 80)
+          - { file: keys_picture, part: all }      # the picture of a sent file, made again on /keys/ (Issues__Send #418)
+          - { file: open, part: open }
+          - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
+          - { file: viewers, part: back }
+          - { file: viewers, part: zip }
+          - { file: viewers, part: bomb }
+          - { file: viewers, part: gallery }
+          - { file: viewers, part: writer }
+          - { file: viewers, part: table }      # a CSV or TSV file as a table (Issues__Send #467, step 4)
+          - { file: viewers, part: markdown }      # a Markdown file as a page, built from elements (Issues__Send #467)
+          - { file: viewers, part: looks }
+          - { file: file, part: look }      # a file is seen, sent, stopped, and handed over as a picture (Issues__Send #418)
+          - { file: file, part: going }
+          - { file: file, part: ways }
+          - { file: file, part: open }
+          - { file: file, part: strangers }
+          - { file: file, part: looks }
+          - { file: speed, part: speed }      # a page works soon after it is painted
+          - { file: free, part: free }
+          - { file: contacts, part: contacts }
+          - { file: agents, part: agents }
+          - { file: google, part: google }
+          - { file: policy, part: policy }
+          - { file: obs, part: counting }      # what send.sgit.ai counts (Issues__Send #206); no note leaves the runner
+          - { file: problems, part: problems }
+          - { file: bounty, part: bounty }
+          - { file: demo, part: send }
+          - { file: demo, part: open }
+          - { file: demo, part: keys }
+          - { file: device, part: device }
+          - { file: inside, part: all }
+          - { file: paste, part: all }      # "Paste picture" where people open one (Issues__Send #448)
+          - { file: modes, part: data }
+          - { file: modes, part: live }
+          - { file: tools, part: make }
+          - { file: tools, part: keys }
+          - { file: tools, part: look }
+          - { file: tools, part: uuid }
+          - { file: tools, part: hand }      # what a tool made goes on to Send, and the tools reach no server (Issues__Send #415)
+          - { file: drawn, part: chat }
+          - { file: drawn, part: old }
+          - { file: drawn, part: strangers }
+          - { file: drawn, part: pages }
+          - { file: access, part: make }
+          - { file: access, part: take }
+          - { file: access, part: strangers }
+          - { file: access, part: looks }
+          - { file: pictures, part: ways }
+          - { file: pictures, part: cards }
+          - { file: pictures, part: pass }
+          - { file: pictures, part: looks }
+          - { file: cases, part: jobs }
+          - { file: cases, part: looks }
+          - { file: badges, part: earn }
+          - { file: badges, part: keep }
+          - { file: badges, part: looks }
+          - { file: secret, part: pictures, where: /use-cases/send-a-password/ }      # the same product on the page for one job
+          - { file: secret, part: live, where: /use-cases/send-a-password/ }
+          - { file: secret, part: given, where: /use-cases/send-a-password/ }
+          - { file: secret, part: refusing, where: /use-cases/send-a-password/ }
+          - { file: secret, part: reading, where: /use-cases/send-a-password/ }
+          - { file: secret, part: back, where: /use-cases/send-a-password/ }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with:
+          node-version: 22
+      - id: pin
+        name: Which API checkout the test runs against (tests/api.json)
+        run: |
+          echo "repo=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["repository"])')" >> "$GITHUB_OUTPUT"
+          echo "ref=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          repository: ${{ steps.pin.outputs.repo }}
+          ref: ${{ steps.pin.outputs.ref }}
+          path: .api
+      - name: The tests, in Chromium, with the accessibility check
+        env:
+          SEND_API: ${{ github.workspace }}/.api
+          AXE: ${{ github.workspace }}/node_modules/axe-core
+          PART: ${{ matrix.part }}
+          WHERE: ${{ matrix.where }}
+        run: |
+          set -euo pipefail
+          npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
+          npx playwright install --with-deps chromium
+          if [ "$PART" = agents ] || [ "${{ matrix.file }}" = photo ]; then python3 -m pip install --quiet --break-system-packages cryptography pillow pillow-heif==1.9.0; fi
+          node --test tests/test_${{ matrix.file }}.mjs | tee /tmp/part.log
+          if grep -qE '^(# )?SKIP' /tmp/part.log; then echo "::error::the test skipped: $(grep -m1 -E 'SKIP' /tmp/part.log)"; exit 1; fi
+          if ! grep -qE '^(#|ℹ) pass [1-9]' /tmp/part.log; then echo "::error::no test ran for the part $PART"; exit 1; fi

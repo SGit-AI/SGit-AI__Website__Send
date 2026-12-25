@@ -1,0 +1,43 @@
+{
+  "about": "The four ways to use Send (issues 62 and 63), for the app, the product page and the tests. What exists is said by features.json alone: 'entry' is an id there, and a way or a feature has no state of its own here. A feature is true, or { on: true, when } with a condition, or { on: false, why } with a reason that a visitor can read, or { is } when it is a size. A cell can have an entry of its own. 'plan' is what we want later, and is never shown as true today. tools/modes.py --check holds all of this.",
+  "modes": [
+    { "id": "tab", "name": "This tab", "entry": "way-tab", "keeps": "Nothing is stored.", "lasts": "Refresh the page, and it is gone.", "needs": "Nothing." },
+    { "id": "device", "name": "This device", "entry": "way-device", "keeps": "Your keys and your list, in this browser.", "lasts": "They survive a restart.", "needs": "A computer that you trust." },
+    { "id": "google", "name": "Google", "entry": "google-drive-send", "keeps": "The encrypted file, in your own Google Drive.", "lasts": "Until you remove it.", "needs": "A Google account." },
+    { "id": "service", "name": "SG/Send service", "entry": "send-file", "keeps": "The encrypted file, with us. Your keys, in this browser.", "lasts": "Until the end date that you choose, or until you stop it.", "needs": "An access key for files. What is free needs no key." }
+  ],
+  "features": [
+    { "id": "lock-here", "name": "Encrypt and open in the browser", "entry": "send-file", "tab": true, "device": true, "google": true, "service": true },
+    { "id": "survives-refresh", "name": "Survives a refresh", "entry": "keyring",
+      "tab": { "on": false, "why": "This way keeps nothing, so that nothing is left behind." }, "device": true, "google": true, "service": true },
+    { "id": "sent-list", "name": "A list of what you sent", "entry": "keyring",
+      "tab": { "on": false, "why": "This way keeps nothing, so there is no list." }, "device": true, "google": true, "service": true },
+    { "id": "other-device", "name": "The same keys and list on another device", "entry": "keys-elsewhere",
+      "tab": { "on": false, "why": "This way keeps nothing, so there is nothing to bring along." },
+      "device": { "on": false, "why": "Your keys stay in this browser. You can export them as a file, and import that on the other device." },
+      "google": { "on": false, "why": "Your file is in your Drive, and your keys stay in this browser. You can export them as a file, and import that on the other device." },
+      "service": { "on": false, "why": "Your keys stay in this browser. You can export them as a file, and import that on the other device." } },
+    { "id": "secret", "name": "Send a secret, and no server gets it", "entry": "secret-picture", "tab": true, "device": true, "google": true, "service": true },
+    { "id": "file-link", "name": "Send a file as a link", "entry": "send-file",
+      "tab": { "on": false, "why": "No server has the file, so there is no link to it. Save the encrypted file, and pass it on yourself." },
+      "device": { "on": false, "why": "No server has the file, so there is no link to it. Save the encrypted file, and pass it on yourself." },
+      "google": { "on": true, "entry": "google-drive-send" }, "service": true },
+    { "id": "one-person", "name": "Send a file that only one person can open", "entry": "who-person",
+      "tab": { "on": false, "why": "No server has the file, so there is no link to give to that person. A secret for one person works." },
+      "device": { "on": false, "why": "No server has the file, so there is no link to give to that person. A secret for one person works." },
+      "google": { "on": true, "entry": "google-drive-send" }, "service": true },
+    { "id": "largest", "name": "The largest file", "entry": "send-file",
+      "tab": { "is": "What your browser can hold" }, "device": { "is": "What your browser can hold" },
+      "google": { "is": "100 MB", "entry": "google-drive-send", "plan": "The free space of your Drive" },
+      "service": { "is": "4 MB", "plan": "10 GB" } },
+    { "id": "end", "name": "An end date, and a limit for downloads", "entry": "end-and-stop",
+      "tab": { "on": false, "why": "The file is not with us, so we cannot end it." }, "device": { "on": false, "why": "The file is not with us, so we cannot end it." },
+      "google": { "on": false, "why": "Google has no end date for a link that anyone can open. Take it back when it is no longer needed." }, "service": true },
+    { "id": "take-back", "name": "Take it back after sending", "entry": "take-back",
+      "tab": { "on": false, "why": "You passed on the file yourself, and we cannot reach it." }, "device": { "on": false, "why": "You passed on the file yourself, and we cannot reach it." },
+      "google": { "on": true, "entry": "google-drive-send" }, "service": true },
+    { "id": "vaults", "name": "Vaults: many files that you can open again and change", "entry": "vaults",
+      "tab": { "on": false, "why": "A vault lives on our server. It needs the SG/Send service." }, "device": { "on": false, "why": "A vault lives on our server. It needs the SG/Send service." },
+      "google": { "on": false, "why": "A vault lives on our server. It needs the SG/Send service." }, "service": true }
+  ]
+}

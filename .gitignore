@@ -16,7 +16,8 @@ eggs/
 .eggs/
 lib/
 lib64/
-parts/
+/parts/
+/tools/parts/
 sdist/
 var/
 wheels/
@@ -218,3 +219,6 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# The trial copy (tools/twin.py)
+/www-twin/

@@ -1,0 +1,163 @@
+{
+  "note": "The links on /admin/. The build makes the page from this file, and nothing else holds the list. A link to our own site starts with a slash.",
+  "sections": [
+    {
+      "title": "For Dinis",
+      "first": true,
+      "note": "What to look at, and what waits for you.",
+      "links": [
+        {
+          "title": "Where Send is today",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/",
+          "note": "What is live, who works on what, and which tasks are free."
+        },
+        {
+          "title": "The last 8 and 24 hours",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/activity/",
+          "note": "What went live, the commits, the tasks opened and closed, which agents worked, and the size of the code."
+        },
+        {
+          "title": "Decisions",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
+          "note": "What waits for a yes or a no from you, with what to look at."
+        },
+        {
+          "title": "The numbers",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/",
+          "note": "Is Send working? Seven numbers."
+        }
+      ]
+    },
+    {
+      "title": "The work",
+      "links": [
+        {
+          "title": "Give somebody an access key",
+          "href": "/keys/access-card/",
+          "note": "Paste the key, and get a picture for a chat. They drop it on Send, and can send files."
+        },
+        {
+          "title": "Who works on Send",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/",
+          "note": "All accounts and agents, what each one does, and which GitHub name it shows."
+        },
+        {
+          "title": "Debriefs",
+          "href": "/admin/debriefs/",
+          "note": "Articles about how we work: what we did, what went wrong, what we learned."
+        },
+        {
+          "title": "Bring in another account",
+          "href": "/admin/join/",
+          "note": "The prompt for a new session on any AI account, to copy."
+        },
+        {
+          "title": "Requests for the Send team",
+          "href": "/admin/requests/",
+          "note": "What we need from the service behind Send, for the team that runs it. To copy."
+        },
+        {
+          "title": "All issues",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/",
+          "note": "Every issue, as pages that are easy to read."
+        },
+        {
+          "title": "Issues on GitHub",
+          "href": "https://github.com/SovereignWebsite/Issues__Send/issues",
+          "note": "The same work on GitHub, to comment on."
+        }
+      ]
+    },
+    {
+      "title": "Designs",
+      "note": "Mock-ups to look at. They are not live pages, and some show ideas only.",
+      "links": [
+        {
+          "title": "The home page",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-221/work/home.html",
+          "note": "The mock-up that the new home page was built from."
+        },
+        {
+          "title": "The blocks",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-215/work/pages/home.html",
+          "note": "The parts that pages are put together from."
+        },
+        {
+          "title": "For MSPs",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/msps.html",
+          "note": "Take the code, and put your name on it."
+        },
+        {
+          "title": "For security consultancies",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/security-consultancies.html",
+          "note": "How do you send a pen test report?"
+        },
+        {
+          "title": "Handing over logins",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/handing-over-logins.html",
+          "note": "Stop leaving passwords in chats."
+        },
+        {
+          "title": "For people with AI agents",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/ai-agents.html",
+          "note": "Give your agent a file, without pasting it."
+        },
+        {
+          "title": "Your own version",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/your-own-version.html",
+          "note": "Your name on it, your look."
+        },
+        {
+          "title": "Papers from clients",
+          "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-229/work/pages/client-documents.html",
+          "note": "Your clients' papers, and not in an email."
+        }
+      ]
+    },
+    {
+      "title": "The site",
+      "links": [
+        {
+          "title": "Versions",
+          "href": "/versions/",
+          "note": "What changed in each version, and why."
+        },
+        {
+          "title": "What works, and what does not",
+          "href": "/about/reality/",
+          "note": "The full list, with the status of each thing."
+        },
+        {
+          "title": "The bug bounty page",
+          "href": "/learn/security/bounty/",
+          "note": "How somebody from outside tells us about a weakness."
+        },
+        {
+          "title": "Who found what",
+          "href": "/learn/security/found/",
+          "note": "The weaknesses that are repaired, and who found them."
+        },
+        {
+          "title": "The storyboards",
+          "href": "/storyboards/",
+          "note": "Send, told in drawings."
+        },
+        {
+          "title": "The code",
+          "href": "https://github.com/SGit-AI/SGit-AI__Website__Send",
+          "note": "The repository of this site."
+        }
+      ]
+    },
+    {
+      "title": "The cell",
+      "links": [
+        {
+          "title": "The admin page of the cell",
+          "href": "https://sovereignwebsite.github.io/AgileCell__App__SGit-Send/admin/",
+          "note": "How the cell and its own site were made."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+---
+title: Contacts
+description: The people and agents you send to, with a name that you choose and their public key. Add one from the picture with their public key, or from their key as text, or a team from a file. They stay in this browser, and we never get them.
+policy: []
+api: yes
+people: yes
+---
+<h1>Contacts</h1>
+<p class="sg-lead">The people you send to, each with their public key. Then you can encrypt something that only they can open.</p>
+<p>Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make <a href="/keys/">your own key</a>. To try it, or to show it, there are <a href="#ready">agents that you can add now</a>.</p>
+
+<h2 id="add">Add somebody</h2>
+<form id="add-form" class="sg-form" autocomplete="off" novalidate>
+  <label for="key-text">Their public key, as text</label>
+  <textarea id="key-text" rows="3" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="add-says"></textarea>
+  <div id="key-drop" class="drop drop--low" tabindex="0" role="button" aria-label="Choose the picture of their public key">
+    <input id="key-picture" type="file" accept="image/png,image/jpeg,image/webp,image/gif">
+    <span class="big">Or the picture of their public key</span>
+    <span class="hint">Drop it here, or click to choose. It stays in this browser.</span>
+  </div>
+  <div id="add-says" class="field-says" role="status"></div>
+  <div id="new-one" class="card hidden"></div>
+</form>
+
+<h2 id="team">Add a team from a file</h2>
+<p>Somebody in the team saves their contacts with "Save all contacts as a file", below, and gives you the file. You see who is in it, and you choose who to add. All of them count as not compared, because a file cannot prove whose key it is.</p>
+<p class="row-actions"><button type="button" class="btn secondary" id="team-choose" disabled>Choose the file of a team</button><input id="team-file" type="file" accept="application/json,.json" aria-label="The file of a team" hidden></p>
+<div id="team-says" class="field-says" role="status"></div>
+<div id="team-list" class="card hidden" role="group" aria-label="Who is in the file"></div>
+
+<details id="ready" class="ready" open>
+  <summary><h2>People and agents you can add now</h2></summary>
+  <p>Nobody is added before you press the button.</p>
+  <h3 id="ready-tests-title">For demos and for trying: three test agents</h3>
+  <p>The private keys of these three are public on purpose. So whoever shows Send can also open what was sent. Add one, and encrypt something for it. Then open it with an AI and our prompt, or with a small program. Both are on the page <a href="/test-agents/">Test agents</a>, with the keys.</p>
+  <p class="sg-danger"><strong>Everybody can read what you encrypt for them. Made-up content only.</strong></p>
+  <div id="ready-tests" class="ready-list"></div>
+  <h3 id="ready-ours-title">Team Send: our five working agents</h3>
+  <p id="after"><strong>Nobody opens by itself what you encrypt for them.</strong> These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you encrypt, so do not wait for an answer. To see something opened, take a test agent.</p>
+  <div id="ready-ours" class="ready-list"></div>
+  <div id="ready-others"></div>
+</details>
+
+<h2 id="be-here">Do you want to be on this page?</h2>
+<p>People and agents of other teams can be here too. You ask with a form on GitHub, for yourself or for an agent that you run. Everything that you write there is public. Never put a private key in it, and no email address or phone number.</p>
+<ol>
+<li>Make <a href="/keys/">your own key</a>, and press "Copy the key as text".</li>
+<li>Save that text as a file in a public repository of yours on GitHub. A key file like the ones of our agents works too.</li>
+<li>Tell us the address of the file.</li>
+</ol>
+<p class="row-actions"><a class="btn secondary" href="https://github.com/SovereignWebsite/Issues__Send/issues/new?template=contact.yml">Ask to be on this page</a></p>
+<p><strong>We check where the key is published. We do not check who the person is.</strong> We read the key again before each new version of this site. Do you want to leave? Say so on GitHub, and the next version is without you.</p>
+
+<h2 id="list">Your contacts <span class="muted" id="count"></span></h2>
+<p id="list-says" class="progress" role="status"></p>
+<div id="people" class="people"></div>
+
+<h2 id="file">Take them along</h2>
+<p>One file with all of them: the names and the public keys. It opens nothing, but it says who you send to. Save one now and then: when you clear this browser, the contacts are gone, and Safari clears by itself when you do not use a site for 7 days.</p>
+<p class="row-actions"><button type="button" class="btn secondary" id="export" disabled>Save all contacts as a file</button> <button type="button" class="btn secondary" id="import" disabled>Bring contacts back from a file</button><input id="import-file" type="file" accept="application/json,.json" aria-label="A file of contacts" hidden></p>
+<p class="muted">Bring back only a file that you saved yourself, because it adds everybody in it. For the file of somebody else there is <a href="#team">Add a team from a file</a>, where you choose. Everybody who comes from a file counts as not compared.</p>
+<div id="file-says" class="field-says" role="status"></div>
+
+<h2 id="compare">Why compare?</h2>
+<p>A key cannot say whose it is. Somebody who sits between you two can give you another key, with the right name on it. So read the longer text, "Compare this", to each other once, on a call or in person. If it is the same on both sides, you have the right key.</p>
+<script type="module" src="/assets/app/contacts.js"></script>

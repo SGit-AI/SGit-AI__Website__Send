@@ -1,0 +1,114 @@
+<div id="to-notice" class="sg-note hidden" role="status"></div>
+<noscript><p class="sg-warn">This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.</p></noscript>
+
+<form id="send-form" class="sg-form" autocomplete="off" novalidate data-stage="start" data-empty="yes">
+  <div class="stage-bar"><p class="stage-title" id="stage-title">Start here</p><details id="sign-in" class="sign-in"><summary>Sign in</summary><div class="sign-menu"><button type="button" class="btn hidden" id="sign-in-google">Sign in with Google</button> <a class="btn secondary" href="/settings/">I have an access key</a><p class="muted">Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.</p></div></details><details id="signed-as" class="sign-in hidden"><summary>Drive connected</summary><div class="sign-menu"></div></details><button type="button" class="link hidden" id="start-again">Start again</button></div>
+  <fieldset id="what-box" class="tabs hidden">
+    <legend class="tabs-legend">What do you send?</legend>
+    <div class="tabs-row">
+      <label><input type="radio" name="what" value="file" checked><span>Send a file</span></label>
+      <label><input type="radio" name="what" value="secret"><span>Share a secret</span></label>
+    </div>
+  </fieldset>
+
+  <!-- what was chosen, to look at: before, and while it goes (issue 418): ../assets/app/send-look.js -->
+  <div id="file-look" class="file-look"></div>
+  <div id="sending" class="sending"><progress id="send-bar" max="1" aria-label="Sending the file"></progress></div>
+  <div id="a-file">
+{{free:    <div id="free-note" class="sg-note" role="status">Free, with no access key: one file, under {size}, for {life}.</div>
+||}}    <label id="drop" class="drop" for="file" tabindex="0">
+      <input id="file" type="file" multiple>
+      <span class="big">Drop or paste anything here</span>
+      <span class="drop-row"><span class="drop-btn">Choose a file</span> <button type="button" class="btn secondary waits" id="paste-button" aria-disabled="true">Paste</button> <button type="button" class="link waits" id="choose-folder" aria-disabled="true">or a folder</button></span>
+      <span class="hint" id="drop-hint">A file, several files or a folder.</span>
+    </label>
+    <input type="file" id="folder" webkitdirectory multiple aria-label="Choose a folder" tabindex="-1" hidden>
+    <p id="paste-says" class="field-says" role="status"></p>
+    <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
+      <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
+    <p id="swap-line" class="swap-line"><button type="button" class="link" id="swap-keys">Swap keys with somebody</button></p>
+    <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
+    <div id="several" class="several hidden"></div>
+    <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
+      <label><input type="radio" name="via" value="picture"><span><b>In a picture</b> <small>no account, no server, up to 20 MB</small></span></label>
+      <label id="via-google"><input type="radio" name="via" value="google"><span><b>In your own Google Drive</b> <small>free, up to 100 MB</small></span></label>
+      <label id="via-transfer"><input type="radio" name="via" value="transfer"><span><b>Through Send</b> <small>with an access key</small></span></label>
+      <p id="have-key" class="have-key-line"><a href="/settings/" target="_blank" rel="noopener">I have an access key</a></p>
+    </fieldset>
+    <div id="google-options" class="card hidden">
+        <p id="google-me" class="hidden">It goes to the Drive of <b id="google-mail" translate="no"></b></p>
+        <p class="row-actions"><button id="google-sign-in" class="btn" type="button">Sign in with Google</button> <button id="google-sign-out" class="btn secondary hidden" type="button">Disconnect</button></p>
+        <p id="google-says" class="progress" role="status"></p>
+      </div>
+    <div id="token-notice" class="sg-warn hidden">
+      <p>{{free:For a vault, or on another server, you need an access key of your own.||To send a file you need an access key.}}</p>
+      <div class="row-actions"><details class="have-key"><summary class="btn secondary">I have a key</summary><p>Put it in <a href="/settings/">Settings</a>. Did you get it as a picture? Choose it here, as you chose the file.</p></details> <button type="button" class="btn secondary" id="try-secret">Share a secret instead</button> <button type="button" class="btn secondary hidden" id="try-google">Use your own Google Drive</button> <a href="/use/pricing/#get-a-key">How to get a key</a></div>
+    </div>
+    <p id="many-note" class="muted hidden" role="status"></p>
+    <div id="picture" role="status"></div>
+    <div id="open-card" class="hidden" role="status"></div>
+    <div id="access" class="result hidden"></div>
+  </div>
+  <div id="a-secret" class="hidden">
+    <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
+    <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
+    <p id="secret-says" class="field-says error" role="alert"></p>
+    <p id="words-line" class="words-line hidden" translate="no"></p>
+    <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
+  </div>
+  <!-- the picture that is sent, all the time while somebody types: ../assets/secret/live.mjs -->
+  <div id="live" class="live hidden"><img id="live-card" alt="" width="1200" height="1500"><p class="live-says" id="live-says"></p></div>
+
+  <details id="more" class="more">
+    <summary>More choices</summary>
+  <fieldset id="who-box">
+    <legend>Who can open it?</legend>
+    <div class="tiles">
+      <label><input type="radio" name="who" value="open" checked><span><span>Whoever has the picture</span> <small>the simplest way. Phones often keep pictures from a chat in the gallery and its backup</small></span></label>
+      <label><input type="radio" name="who" value="passphrase"><span><span>Whoever has the picture and a passphrase</span> <small>you tell them the words another way</small></span></label>
+      <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
+    </div>
+    <div id="who-open" class="hidden"></div>
+<!-- part: who -->
+  </fieldset>
+    <div id="secret-options" class="hidden">
+      <label for="secret-days">Our page opens it for</label>
+      <select id="secret-days" aria-describedby="secret-end"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option><option value="0">no end date</option></select>
+      <p id="secret-end" class="muted">It is checked with the clock of their device only, so it is a help and not a guarantee.</p>
+    </div>
+    <div id="where-box" class="sg-form">
+      <div id="transfer-options" class="two">
+        <div><label for="expires">It works</label>
+          <select id="expires"><option value="1">for 1 day</option><option value="7" selected>for 7 days</option><option value="30">for 30 days</option><option value="0">with no end date</option></select></div>
+        <div><label for="downloads">It can be downloaded</label>
+          <select id="downloads"><option value="0" selected>as often as they like</option><option value="1">once</option><option value="5">five times</option></select></div>
+      </div>
+      <fieldset>
+        <legend>Where the encrypted file is kept</legend>
+        <div class="choice">
+          <label><input type="radio" name="where" value="transfer" checked> On the Send server, until it ends</label>
+          <input type="radio" name="where" value="picture" hidden>
+          <label><input type="radio" name="where" value="vault"> In a vault, which keeps every version. You can add files later. Several files go in one by one, and not as a zip</label>
+          <label><input type="radio" name="where" value="google" disabled> In your own Google Drive: we never have it <span id="google-coming" class="sg-status sg-status-coming">coming</span></label>
+        </div>
+        <p id="vault-why" class="muted hidden">A vault opens for whoever has its link, so it does not go with a passphrase or one person yet.</p>
+      </fieldset>
+      <div id="vault-options" class="two hidden">
+        <div><label for="vault-pick">Which vault</label><select id="vault-pick"></select></div>
+        <div id="vault-name-row"><label for="vault-name">Name for the new vault</label><input id="vault-name" type="text" placeholder="Project files"></div>
+      </div>
+      <p class="muted">The Send server is <span id="endpoint-label">set</span>. You can change it in <a href="/settings/">Settings</a>.</p>
+    </div>
+  </details>
+
+  <p class="row-actions" id="go-row"><button id="go" class="btn" type="submit" aria-describedby="goes" disabled>Encrypt and send</button> <button type="button" class="btn secondary hidden" id="live-share">Share the picture</button> <button type="button" class="btn secondary hidden" id="live-save">Save the picture</button> <span class="muted" id="goes"></span></p>
+  <p id="progress" class="progress" role="status"></p>
+  <p class="row-actions" id="cancel-row"><button type="button" class="btn secondary" id="send-cancel">Cancel</button></p>
+  <div id="google-what" class="hidden"><details class="g-what"><summary>What Send can see</summary>
+        <p>Your browser encrypts the file, then saves it in your Google Drive. Google holds the encrypted file. We never have it.</p>
+        <p><strong>What Send can see in your Drive:</strong> only the files that Send made. It cannot see, change or remove anything else there. Google asks you to agree to this. Send asks Google for your name, e-mail address and photo, to show them to you on this page only. We never get them, and the page forgets them when it closes.</p>
+        <p>For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.</p></details></div>
+  <p class="sealed-line"><span class="sealed-icon" aria-hidden="true"></span>Encrypted in your browser, before it leaves your device.</p>
+</form>
+
+<div id="result" class="result hidden"></div>

@@ -1,0 +1,37 @@
+/* message-card.mjs: the picture of a secret from /send/ and /secret/, where the drawing is the message (issues 300 and 336). It is for whoever has it, with a
+ * passphrase, or for one person.
+ *
+ *   bytes      the sealed secret
+ *   opens      'person', and then print is the fingerprint of their key, and name the name of a test agent, or ''. Or 'passphrase', or 'open'
+ *   title      the large words, from templates.mjs. Without it: what goes with `opens`
+ *   until      a line of text, see carry.mjs
+ *   artwork    { drawing, mood, address } from drawn/pick.mjs. Nothing chosen: Saturn. address: with a QR code of the address where it opens
+ *
+ * The words are in one place, cardWords(), for the picture and for somebody who cannot see it. The sender's own name for a contact is never on it. */
+import { drawCard, drawing } from './drawn/engine.mjs'
+import { DRAWINGS } from './drawn/index.mjs'
+
+/** Which page of ours opens it. The words and the QR code say the same. */
+const place = (opens = 'person') => opens === 'person' ? 'open' : 'secret'
+
+/** All that the card says, in the order in which it is read. alarm: it is not only for one person. mono: the note is a fingerprint. */
+export function cardWords({ opens = 'person', print = '', name = '', title, until }) {
+    const person = opens === 'person', words = opens === 'passphrase'
+    return {
+        title: title ?? (person ? 'An encrypted message' : words ? 'A secret with a passphrase' : 'A secret for you'),
+        who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.',
+        alarm: !!name || opens === 'open',
+        how: `Open this picture at send.sgit.ai/${place(opens)}/`,
+        note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
+        until: `${until.replace(/\.$/, '')}. Beta.`,
+    }
+}
+/** The same for somebody who cannot see it, with the drawing, and where in it the message is. */
+export function cardAlt(what) {
+    const { title, who, how, note, until } = cardWords(what), { alt, says } = DRAWINGS[what.artwork?.drawing ?? 0]
+    return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
+}
+const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && place(what.opens) })
+export const drawMessage = (canvas, what) => drawCard(canvas, all(what))
+/** The same work in small pieces, see drawn/softly.mjs. */
+export const messageDrawing = (canvas, what) => drawing(canvas, all(what))

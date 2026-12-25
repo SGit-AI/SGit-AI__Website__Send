@@ -1,0 +1,6 @@
+/* The bar of the trial copy, and the question that plays Google's window. */
+.twin-bar { background: #ffd98c; color: #1b1400; font: 600 .95rem/1.4 system-ui, sans-serif; padding: .5rem 1rem; text-align: center; }
+.twin-bar a, .twin-bar button { background: none; border: 0; color: inherit; cursor: pointer; font: inherit; padding: 0 .25rem; text-decoration: underline; }
+.twin-google { border: 1px solid; border-radius: 16px; max-width: min(30rem, 90vw); padding: 1.25rem; }
+.twin-google::backdrop { background: #000a; }
+.twin-set label { display: block; margin: .75rem 0; }

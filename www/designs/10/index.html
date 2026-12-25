@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en-GB" class="d d10">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-1SFuMmjQeRbxwpnC0STyde6qNgYZyt5NMNBh7otC4/s='; style-src 'self'; img-src 'self'; manifest-src 'self'; font-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; frame-src https://send.sgit.ai/index.html https://send.sgit.ai/designs/2/ https://send.sgit.ai/designs/3/ https://send.sgit.ai/designs/4/ https://send.sgit.ai/designs/5/ https://send.sgit.ai/designs/6/ https://send.sgit.ai/designs/7/ https://send.sgit.ai/designs/8/ https://send.sgit.ai/designs/9/ https://send.sgit.ai/designs/10/; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Design 10, Lights on, send.sgit.ai</title>
+<meta name="description" content="A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/designs/10/">
+<link rel="alternate" type="text/markdown" href="/designs/10/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Design 10, Lights on, send.sgit.ai">
+<meta property="og:description" content="A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.">
+<meta property="og:url" content="https://send.sgit.ai/designs/10/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Design 10, Lights on, send.sgit.ai">
+<meta name="twitter:description" content="A proposal for the home page of Send. A house at night: each window is a mark, and only the right person can read them.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
+<script data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10">(function () {
+    'use strict'
+    var tag = document.currentScript, KEY = tag.getAttribute('data-key'), OTHERS = tag.getAttribute('data-others').split(' '), root = document.documentElement
+    function picked() { try { var v = localStorage.getItem(KEY); return OTHERS.indexOf(v) >= 0 ? v : '' } catch (e) { return '' } }
+    function on(what, f) { window.addEventListener(what, f, true) }                  // before the page itself hears of it
+    function plain(e) { return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey }
+    var frame = window.frameElement                                                 // null, also in a frame of somebody else
+
+    if (frame && frame.hasAttribute('data-design')) {
+        root.classList.add('d-shown')
+        var tell = function (what) { frame.dispatchEvent(new CustomEvent('design', { detail: what })) }
+        var stop = function (e) { e.preventDefault(); e.stopImmediatePropagation() }
+        on('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href], #choose, [type=file]')
+            if (a && !/^#/.test(a.getAttribute('href') || '')) { stop(e); tell('link') }
+        })
+        on('auxclick', function (e) { if (e.target.closest && e.target.closest('a[href]')) stop(e) })
+        on('dragover', stop)
+        on('drop', function (e) { stop(e); tell('link') })
+        on('paste', function (e) { if (e.clipboardData && e.clipboardData.files.length) stop(e) })
+        on('keydown', function (e) {
+            var what = { ArrowLeft: 'back', ArrowRight: 'next', Escape: 'out' }[e.key]
+            if (what && plain(e) && !e.target.closest('input, textarea, select')) { stop(e); tell(what) }
+        })
+        return
+    }
+
+    if (location.pathname === '/' && !location.hash && picked()) {
+        root.style.display = 'none'                                                 // nothing of this page is seen on the way
+        location.replace('/designs/' + picked() + '/' + location.search)
+        return
+    }
+    function usual() { document.querySelectorAll('a[data-design="1"]').forEach(function (a) { a.href = picked() ? '/index.html' : '/' }) }
+    document.addEventListener('DOMContentLoaded', function () {
+        usual()
+        document.querySelectorAll('a[data-designs]').forEach(function (a) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog') })
+    })
+    window.addEventListener('design-picked', usual)
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-designs]')
+        if (!a || !plain(e) || e.button) return
+        e.preventDefault()
+        import('/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+    })
+    document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
+        var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')
+        if (a) { e.preventDefault(); a.click() }
+    })
+}())
+;
+(function () {
+    'use strict'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
+    var THEMES = ['night', 'day']
+    function current() {
+        try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night'
+    }
+    function apply(t) {
+        document.documentElement.setAttribute('data-theme', t)
+        var buttons = document.querySelectorAll('[data-theme-pick]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
+    }
+    apply(current())
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
+    document.addEventListener('DOMContentLoaded', function () {
+        apply(current())
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-theme-pick]')
+            if (!b) return
+            var t = b.getAttribute('data-theme-pick')
+            try { localStorage.setItem(KEY, t) } catch (err) { /* no storage */ }
+            apply(t)
+        })
+    })
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
+}())
+;
+</script>
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/designs/bar.css">
+<link rel="stylesheet" href="/assets/designs/10.css">
+
+<script src="/assets/obs/config.js" defer></script>
+<script src="/assets/obs/sg-obs.js" defer></script>
+
+
+<link rel="modulepreload" href="/assets/designs/10.js">
+</head>
+<body data-page="/designs/10/">
+<a class="d-skip" href="#main">Skip to the page</a>
+<nav class="d-bar" aria-label="Choose a design"><b>Choose a design</b><a href="/" data-design="1" title="Dusk">1<span> Dusk</span></a><a href="/designs/2/" data-design="2" title="One thing">2<span> One thing</span></a><a href="/designs/3/" data-design="3" title="By post">3<span> By post</span></a><a href="/designs/4/" data-design="4" title="Workbench">4<span> Workbench</span></a><a href="/designs/5/" data-design="5" title="The picture">5<span> The picture</span></a><a href="/designs/6/" data-design="6" title="The whale">6<span> The whale</span></a><a href="/designs/7/" data-design="7" title="Psst">7<span> Psst</span></a><a href="/designs/8/" data-design="8" title="The jumper">8<span> The jumper</span></a><a href="/designs/9/" data-design="9" title="Departures">9<span> Departures</span></a><a href="/designs/10/" data-design="10" aria-current="page" title="Lights on">10<span> Lights on</span></a><a href="/designs/" data-designs>See all</a><a class="ver" href="/versions/" data-version="v0.2.0">v0.2.0</a></nav>
+<main id="main" tabindex="-1"><div class="sky"><span class="moon" aria-hidden="true"></span><header><nav aria-label="Main"><b><span class="sg-logo"><svg role="img" aria-label="SGit Send" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg><span class="sg-logo__site">send.sgit.ai</span></span></b><a href="/learn/">How it works</a><a href="/use/pricing/">Prices</a><a href="/open/">Open</a></nav></header>
+<h1>Send a file, encrypted before it leaves you</h1><p class="lead">Your browser encrypts it first, so we store something that we cannot read. A file gets a link. A password gets a picture.</p><div class="go"><a class="b" href="/send/">Send a file</a><a class="b q" href="/secret/">Share a secret</a><a class="b q" href="/open/">Open what I got</a></div><p class="small">To send a file you need an access key. <a href="/use/pricing/">Request a key by email</a>. We make each one by hand. Opening is free, with no account.</p></div>
+<div class="house"><svg class="roof" viewBox="0 0 1080 120" aria-hidden="true"><g fill="var(--wall2)"><path d="M150 118V62h70v56zM142 52h86v12h-86z"/><path d="M820 70h110v34H820zM812 58l63-36 63 36v12H812z"/><path d="M830 104h8v16h-8zM912 104h8v16h-8z"/></g><path d="M600 120V34M578 46h44M584 60h32" stroke="var(--wall2)" stroke-width="5"/><path d="M0 100h1080v20H0z" fill="var(--stone)"/></svg>
+<div class="in"><div class="d10-s1 win off" data-w="48" data-cat="21" aria-hidden="true"></div><p class="cap">Each window is a small mark, lit or dark. Only the right person can read them.</p>
+<section class="d10-s2 floor" data-f="6"><div class="shaft"></div><div class="room"><span class="no">Floor 6</span><h2>Three steps, and it is on its way</h2><ol class="g g3"><li class="step"><b aria-hidden="true">1</b><h3>Choose the file</h3><p>Drop it on the page, or pick it from your phone. Nothing leaves yet.</p></li><li class="step"><b aria-hidden="true">2</b><h3>Your browser encrypts it</h3><p>The file and its name are scrambled on your own device. Only then does it go to our server.</p></li><li class="step"><b aria-hidden="true">3</b><h3>Hand over the key</h3><p>Send the link, or show the code. That is what opens it.</p></li></ol></div></section>
+<div class="win one" data-w="16" aria-hidden="true"></div>
+<section class="d10-s3 floor" data-f="5"><div class="shaft"></div><div class="d10-s4 room g g4"><div><span class="no">Floor 5</span><h2>A password, inside a picture</h2><p class="sub">Type a password, and get a picture. Send it in any chat, and say the passphrase another way.</p><p class="d10-s5">The drawing itself holds the encrypted secret: each small mark on the water or in the wings is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.</p><a class="b" href="/secret/">Put a password in a picture</a></div><figure class="hang"><span><img alt="A picture card: mountains and a lake, and the lake is made of small marks in four colours" width="560" height="700" loading="lazy" src="/assets/designs/alpine.webp"></span><span><img alt="A picture card: a butterfly, and its wings are made of small marks in four colours" width="560" height="700" loading="lazy" src="/assets/home/monarch.webp"></span><figcaption>Both are real, with a made-up message for a test agent. Everybody can open them.</figcaption></figure></div></section>
+<div class="win one" data-w="16" aria-hidden="true"></div>
+<section class="d10-s6 floor" data-f="4"><div class="shaft"></div><div class="room"><span class="no">Floor 4</span><h2>You stay in charge of what you sent</h2><div class="g g3"><div class="door"><h3>Hand it over your way</h3><p>A link, or a square code to scan. Or the link and its key by two different ways.</p></div><div class="door"><h3>It ends when you say</h3><p>After 1, 7 or 30 days, or never. After one opening, or five.</p></div><div class="door"><h3>Take it back</h3><p>Changed your mind? Stop a file from the device that sent it. A copy that somebody saved stays with them.</p></div><div class="door"><h3>A folder that remembers</h3><p>Keep files in a vault. Add to it later, and see its history. Give others a key that reads, and cannot change anything.</p></div><div class="door"><h3>Nobody needs to join</h3><p>No account, for you or for them. To open a file, a browser is enough.</p></div><div class="door"><h3>Your own server, if you like</h3><p>The code is open. Run the server yourself, and point this site at it.</p></div></div></div></section>
+<div class="win one" data-w="16" aria-hidden="true"></div>
+<section class="d10-s7 floor" data-f="3"><div class="shaft"></div><div class="room"><span class="no">Floor 3</span><h2>We cannot read it. Here is what that looks like</h2><p class="sub">The same made-up letter, seen from inside and from the street.</p><div class="g g2"><div><h3>What you and your friend see</h3><div class="pane">Hello Maren,<br>The door code is 4071.<br>The spare key is with the neighbour.<br>See you on Friday.</div></div><div><h3>What our server gets</h3><div class="pane m" role="img" aria-label="Small marks in four colours that mean nothing to it" id="m"></div></div><div><h3>The server cannot see</h3><ul class="d"><li>What is in the file, or its name</li><li>The key that opens it</li><li>Who you sent the link to</li></ul></div><div><h3>The server can see</h3><ul class="d"><li>The size, the time, and how often it was fetched</li><li>A scrambled form of your internet address</li><li>The kind of file, if you choose to say it</li></ul></div></div><p class="d10-s8">No cookies, no advertising. This site is on GitHub, which sees your internet address, as every host does. <a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code is open</a>, and <a href="/about/reality/">one public list</a> has every feature, with its status.</p></div></section>
+<div class="win one" data-w="16" aria-hidden="true"></div>
+<section class="d10-s9 floor" data-f="2"><div class="shaft"></div><div class="room"><span class="no">Floor 2</span><h2>Who is it for?</h2><div class="g g2"><div class="bell"><h3>You hand over logins</h3><p>Stop leaving passwords in chats. Send one inside a picture, and say the words that open it on a call.</p><p><a href="/for/handing-over-logins/">More for people who hand over logins</a></p></div><div class="bell"><h3>You work with AI agents</h3><p>Your agent sends a file to you, or to another agent. Nobody pastes it into a chat.</p><p><a href="/for/ai-agents/">More for people who work with agents</a></p></div><div class="bell"><h3>You test other people’s security</h3><p>How do you send a pen test report? Start with our code: it is open, so you can see how a file is encrypted.</p><p><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Check our code</a></p></div><div class="bell"><h3>You run IT for other companies</h3><p>Take the code, change it, and offer it to your customers with your name on it. You pay us nothing for that.</p><p><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">Take the code</a></p></div></div></div></section>
+<div class="win one" data-w="16" aria-hidden="true"></div>
+<section class="d10-s3 floor" data-f="1"><div class="shaft"></div><div class="room"><span class="no">Floor 1</span><h2>Opening is free</h2><p class="sub">The person who gets a file does not pay, and does not sign up.</p><div class="g g3"><div class="box"><h3>Open a file</h3><p class="p">Free</p><p>For everybody. A link or a code is enough.</p><a href="/open/">Open what I got</a></div><div class="box"><h3>Send a file</h3><p class="p">With a key</p><p>We make each key by hand: write and say what you want to send, and how often.</p><a href="/use/pricing/">How to get a key</a></div><div class="box"><h3>Your own server</h3><p class="p">Free</p><p>The code is open. Run the server yourself. There is no bill from us.</p><a href="/use/pricing/">What it costs today</a></div></div>
+<h2 class="d10-s10">Questions people ask first</h2><details><summary>Does the other person need an account?</summary><p>No. They open the link, or scan the code. Opening is free.</p></details><details><summary>Can you read what I send?</summary><p>No. The key is in a part of the link that a browser does not send to any server. Anybody who gets the whole link can open the file, so send it to the right person.</p></details><details><summary>How large can a file be?</summary><p>Under 4 MB for each file. Several files go into a vault.</p></details><details><summary>Can I use it for confidential files today?</summary><p>You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the <a href="/learn/security/">Security</a> page.</p></details><details><summary>I lost the link. Can you find it for me?</summary><p>No, because we never had the key. If you sent the file, look under Keys in the same browser.</p></details></div></section>
+<div class="end"><div class="gate"><h2>Send your first one</h2><p>Pick something small, and send it to a friend.</p><a class="b" href="/send/">Send a file</a><br><a href="/use/agents/">I am an agent</a></div></div>
+</div></div></main><footer>A design for issue 347, by account B. Not the page of today.</footer>
+
+<template id="d10-cat"><svg viewBox="0 0 40 30"><path fill="#1b1523" d="M9 30c-2-9 0-14 5-16l-1-8 5 4h5l5-4-1 8c5 3 6 8 5 16z"/><path d="M32 29c7-1 7-9 3-12" fill="none" stroke="#1b1523" stroke-width="3" stroke-linecap="round"/></svg></template>
+<template id="d10-plant"><svg viewBox="0 0 40 34"><path fill="#1b1523" d="M13 34l-2-11h18l-2 11zM19 23C12 20 8 13 9 6c6 2 10 8 11 14C20 11 24 5 31 3c1 8-3 16-10 20z"/></svg></template>
+<script type="module" src="/assets/designs/10.js"></script>
+
+<aside class="d-legal" aria-label="About this site"><p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>. <a href="/designs/10/index.md">This page as markdown</a></p><p class="counts">This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p></aside>
+</body>
+</html>

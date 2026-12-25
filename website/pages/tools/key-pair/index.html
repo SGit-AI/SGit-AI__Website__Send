@@ -1,0 +1,72 @@
+---
+title: Make a key pair: a public key and a private key
+description: Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
+look: product
+strict: yes
+api: yes
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t t--wide">
+<div class="t-top"><h1>Make a key pair</h1>
+<p class="h-lead">Two keys that belong together: a public key that you give away, and a private key that you keep.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it makes the keys in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="key-pair" hidden>
+<div class="t-card" id="choose">
+<fieldset><legend>What is it for?</legend><div class="t-pick">
+<label><input type="radio" name="for" value="lock" autocomplete="off" checked><span><b>To encrypt and open</b> <small>People encrypt something with your public key, and only your private key opens it. RSA, 4096 bits. This is the kind that Send uses.</small></span></label>
+<label><input type="radio" name="for" value="sign" autocomplete="off"><span><b>To sign</b> <small>You sign with your private key, and people check it with your public key. ECDSA, P-256.</small></span></label>
+</div></fieldset>
+<div class="h-btns"><button type="button" class="btn" id="make">Make my key pair</button></div>
+<p class="t-says" id="making" role="status"></p>
+</div>
+<div id="result" hidden>
+<div class="t-keys">
+<div class="t-card"><h2 id="ready" tabindex="-1">Your key pair is made</h2>
+<dl><div><dt>Fingerprint, the name of this pair</dt><dd class="mono" id="short" translate="no"></dd></div>
+<div><dt>Longer, to compare on a call</dt><dd class="mono" id="long" translate="no"></dd></div></dl></div>
+<div class="t-two">
+<div class="t-card"><h2>The public key</h2>
+<p>Give it to anybody. It is not secret.</p>
+<pre class="t-pem" id="public" tabindex="0" role="region" aria-label="Your public key" translate="no"></pre>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-public">Copy the public key</button>
+<button type="button" class="btn secondary" id="save-public">Save it as a file</button></div>
+<p class="t-says" id="says-public" role="status"></p></div>
+<div class="t-card t-private"><h2>The private key</h2>
+<p><strong>Only for you.</strong> <span data-for="lock">Whoever has it can open everything that was encrypted for you.</span> <span data-for="sign" hidden>Whoever has it can sign in your name.</span> Nobody else may have it, and nobody needs to ask you for it.</p>
+<p>Save it now. When this page closes, it is gone, and we cannot bring it back.</p>
+<div class="h-btns"><button type="button" class="btn" id="to-backup" data-for="lock" aria-expanded="false" aria-controls="backup">Save it, encrypted with words</button>
+<button type="button" class="btn secondary" id="show" aria-expanded="false" aria-controls="open-key">Show the private key</button></div>
+<div class="t-inner" id="backup" hidden>
+<p>1. Write these words down, or put them in a password manager. They open the backup.</p>
+<p class="t-words" id="words" translate="no"></p>
+<p>2. Save the file, in another place than the words.</p>
+<div class="h-btns"><button type="button" class="btn" id="save-backup">Save the backup</button></div>
+<p class="t-says" id="says-backup" role="status"></p></div>
+<div class="t-inner" id="open-key" hidden>
+<p>This is the key itself, not encrypted. Nobody may see your screen now.</p>
+<pre class="t-pem" id="private" tabindex="0" role="region" aria-label="Your private key" translate="no"></pre>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-private">Copy the private key</button>
+<button type="button" class="btn secondary" id="save-private">Save it, not encrypted</button></div>
+<p class="t-says" id="says-private" role="status"></p></div>
+</div>
+</div>
+<div class="t-next" data-for="lock"><h2>Use it on Send</h2>
+<p>Then people can send you something that only you can open. First save the backup above, encrypted with words. Then one press takes the key to the page Keys, still encrypted. It asks for the words once, and keeps the key in this browser. Then you get your public key, a picture to give away.</p>
+<p><button type="button" class="btn" id="keep-on-send" disabled>Keep it on Send</button></p>
+<p class="t-says" id="says-keep" role="status">Save the backup first.</p></div>
+<div class="t-next" data-for="sign" hidden><h2>What now?</h2>
+<p>Send does not use keys for signing. This pair works with programs that read PEM files, such as openssl.</p></div>
+<div class="h-btns"><button type="button" class="btn secondary" id="again">Make another key pair</button></div>
+</div>
+</div>
+</div>
+<section class="t-how"><h2>How it is made</h2>
+<p>Your browser makes both keys, with its own random numbers. We write them as text in the usual form, PEM: <code>PUBLIC KEY</code> and <code>PRIVATE KEY</code> (PKCS #8). openssl reads them, and the RSA pair is of the kind that sgit makes.</p>
+<p>The fingerprint is a short name for the pair, made from the public key with SHA-256. Is it the right key? Compare the longer one, on a call.</p>
+<p>This page makes no SSH key and no PGP key. For SSH, <code>ssh-keygen</code> on your own computer does it.</p>
+<p>Nothing that you type or make is sent, and nothing is kept. Your browser asks before it leaves this page when you did not save the private key. <a href="/tools/#check">How to check that nothing you make is sent</a></p></section>
+<section class="t-how"><h2>Do you have something for somebody else?</h2>
+<p>A private key is never for somebody else. A password is: <a href="/use-cases/send-a-password/">Send it to somebody</a>, encrypted in a picture.</p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/password/">Make a password</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/read-a-key/">Read a key</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>

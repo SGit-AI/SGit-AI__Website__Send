@@ -1,0 +1,70 @@
+/* picture-file-look.js: is a picture that was given a file picture (Issues__Send #280), and if so, its file, opened by the rules of /open/.
+ * It loads when a picture is given, on the home page and on /open/, and loads nothing of the drawing.
+ *
+ *   mayBe(file)    the first 33 bytes only: a PNG of 8 bits, 1000 to 4096 dots wide, 3:4 to 2:3. Nothing is unpacked for that
+ *   read(file)     { keyPart, payload } by readPicture (never by img or canvas), or null when it holds no file of ours. A picture of
+ *                  ours that was changed or cut throws its PictureError, with the sentence to show
+ *   show(...)      open-file.js: the words or the key are asked for, and the file is shown and saved as on /open/
+ *
+ *   lost(file)     a smaller copy, or a photo that a chat made of one: the file in it is gone, and only the card on top is still there to be
+ *                  seen. It is asked when nothing was read in a picture, and only decides which sentence stands there: LOST
+ * The key part goes into no address and no storage; the name inside the file is a stranger's text (open-file.js). */
+const SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10], WIDE = [1000, 4096], MOST_BYTES = 12000000 * 4 + 1048576
+
+export async function mayBe(file) {
+    if (!file || file.size < 1000 || file.size > MOST_BYTES) return false
+    const b = new Uint8Array(await file.slice(0, 33).arrayBuffer().catch(() => new ArrayBuffer(0))); if (b.length < 33) return false
+    const v = new DataView(b.buffer), w = v.getUint32(16), tall = v.getUint32(20)
+    return SIGNATURE.every((x, i) => b[i] === x) && String.fromCharCode(...b.subarray(12, 16)) === 'IHDR' && w >= WIDE[0] && w <= WIDE[1] && tall * 3 >= w * 4 - 6 && tall * 2 <= w * 3 + 4 && b[24] === 8 && (b[25] === 2 || b[25] === 6)
+}
+
+export async function read(file) {
+    const { readPicture, PictureError } = await import('../secret/file-picture.mjs')
+    try { return await readPicture(new Uint8Array(await file.arrayBuffer())) } catch (e) { if (e instanceof PictureError && ['changed', 'cut', 'large'].includes(e.code)) throw e; return null }
+}
+
+export const LOST = 'This looks like one of our file pictures, but it came as a photo, so the file in it is gone. Ask the sender to send the same picture once more, as a file or a document, not as a photo.'
+/** Ground and band of the card for each look: CARDS in ../secret/file-picture-art.mjs, which is not loaded for this. The places are those of file-picture-card.mjs, as parts of the
+ *  height of the card. That height is 560/1500 of the width, and less only for a picture wider than 2100 dots. */
+const LOOKS = [[[243, 239, 230], [37, 79, 102]], [[11, 32, 54], [246, 166, 35]]], WIDTH = 320, NEAR = 40
+const MOST_DOTS = 12000000          // as the reader of file pictures: a small file can claim a huge size, so nothing is decoded before its header was read
+export async function lost(file) {
+    const { sizeOf } = await import('../secret/picture.mjs'), size = sizeOf(new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer().catch(() => new ArrayBuffer(0))))
+    if (!size || size.width * size.height > MOST_DOTS || size.height < size.width * 1.3 || size.height > size.width * 1.53) return false
+    const whole = await createImageBitmap(file).catch(() => null); if (!whole) return false
+    const shape = whole.height / whole.width, c = Object.assign(document.createElement('canvas'), { width: WIDTH, height: Math.round(WIDTH * .4) }), x = c.getContext('2d', { willReadFrequently: true })
+    x.imageSmoothingQuality = 'high'; x.drawImage(whole, 0, 0, whole.width, whole.width * .4, 0, 0, c.width, c.height); whole.close(); if (shape < 1.3 || shape > 1.53) return false
+    const dots = x.getImageData(0, 0, c.width, c.height).data, at = (px, py) => { const i = 4 * (Math.min(c.height - 1, Math.round(py)) * c.width + Math.min(c.width - 1, Math.round(px))); return [dots[i], dots[i + 1], dots[i + 2]] }
+    const near = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]) < NEAR
+    for (let tall = 560 / 1500; tall > .19; tall -= .006) {
+        const H = tall * WIDTH, ground = [[.5, .03], [.05, .5], [.3, .965], [.7, .965]].map(([a, b], i) => i === 1 ? at(a * H, b * H) : at(a * WIDTH, b * H)), band = [.8, .86, .92].flatMap(a => [.8, .9].map(b => at(a * WIDTH, b * H)))
+        if (LOOKS.some(([g, b]) => ground.every(d => near(d, g)) && band.every(d => near(d, b)))) return true
+    }
+    return false
+}
+
+/** card: what open-file.js needs, { send, el, head, current, keep, opened, pressed }. got: what read() gave. */
+export async function show({ send, got, card }) {
+    const { openFile } = await import('./open-file.js')
+    return openFile({ keep: () => {}, opened: () => {}, ...card, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
+        get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
+}
+
+/** What a file looks like when it is open, ../viewers.css. /open/ has it from the start. */
+let styles = null
+const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
+const looks = () => styles ??= Promise.all(['/assets/viewers.css', '/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+/** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
+ *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */
+export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
+    if (!await mayBe(file) || !current()) return false
+    const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)
+    let got = null
+    try { got = await read(file) } catch (e) { if (current()) { hold(); say(e.message, [['Send it as a file anyway', () => { say('', []); back() }]]) } return current() }
+    if (!got || !current()) return false
+    await looks(); if (!current()) return false
+    open(); under.replaceChildren(); place.classList.remove('hidden'); const h = (tag, more) => Object.assign(document.createElement(tag), more), title = h('h2', { tabIndex: -1, id: 'open-title' }), words = h('p', { id: 'open-words' }), box = h('div', { id: 'open-file' }), prog = h('p', { className: 'progress', role: 'status', id: 'open-says' })
+    place.replaceChildren(title, words, prog, box)
+    show({ send, got, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
+    return true
+}

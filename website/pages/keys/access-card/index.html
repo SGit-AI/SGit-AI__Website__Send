@@ -1,0 +1,50 @@
+---
+title: Give somebody an access key as a picture
+description: Put an access key in a picture, encrypted with a passphrase or for one person. They give the picture to our page, say yes, and can send files. The drawing itself holds the encrypted key.
+policy: [server]
+---
+<h1>Give somebody an access key</h1>
+<p class="sg-lead">Put it in a picture. They drop the picture on our page, and can send files.</p>
+<form id="card-form" class="sg-form" autocomplete="off" novalidate>
+  <label for="access-key">The access key</label>
+  <input id="access-key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="key-says key-note">
+  <p id="key-says" class="field-says" role="status"></p>
+  <p class="row-actions"><button type="button" class="btn secondary" id="key-show" aria-pressed="false">Show the key</button></p>
+  <p id="key-note" class="muted">Best is a key of its own for each person or group, so that you can end one alone. It is for the server <strong id="card-server"></strong>, the one in <a href="/settings/">your Settings</a>. This page keeps no key.</p>
+  <label for="card-name">Who is it for?</label>
+  <input id="card-name" type="text" maxlength="40" placeholder="The Ferncombe team" aria-describedby="name-says name-note">
+  <p id="name-says" class="field-says" role="alert"></p>
+  <p id="name-note" class="muted">It stands on the picture. Whoever sees the picture can read it.</p>
+  <label for="card-line">A line of your own, if you like</label>
+  <input id="card-line" type="text" maxlength="70" placeholder="Questions? Call me." aria-describedby="line-note">
+  <p id="line-note" class="muted">Everybody can read this too. Never put the passphrase here.</p>
+  <label for="card-days">Our pages open the picture for</label>
+  <select id="card-days" aria-describedby="days-note"><option value="1">1 day</option><option value="7" selected>7 days</option><option value="30">30 days</option></select>
+  <p id="days-note" class="muted">This ends the picture, and not the access key.</p>
+  <fieldset id="who-box">
+    <legend>Who can open it?</legend>
+    <div class="tiles">
+      <label><input type="radio" name="who" value="passphrase" checked><span>Whoever has the picture and a passphrase <small>you tell them the words another way</small></span></label>
+      <label><input type="radio" name="who" value="person"><span>One person, with their key <small>nobody else can open it, not even you</small></span></label>
+    </div>
+    <div id="who-open" class="hidden"></div>
+<!-- part: who -->
+  </fieldset>
+  <p class="row-actions"><button id="card-make" class="btn" type="submit" disabled>Make the picture</button> <span class="muted">It is made in this browser.</span></p>
+  <p id="progress" class="progress" role="status"></p>
+</form>
+<div id="result" class="result hidden"></div>
+<h2>What they do</h2>
+<ol>
+<li>They save your picture, and give it to <a href="/send/">the page that sends</a>. <a href="/open/">Open</a>, <a href="/secret/">the page for secrets</a> and <a href="/settings/">Settings</a> take it too.</li>
+<li>They type the passphrase that you told them. For one person, the browser uses their key, and there are no words.</li>
+<li>The page asks if this browser should keep the access key. After yes it asks the server if the key works, and then they choose a file.</li>
+</ol>
+<h2>What you should know</h2>
+<ul>
+<li><strong>Whoever has the picture and the words can send with this key.</strong> They can also give the key to others.</li>
+<li><strong>The end date is for the picture only.</strong> The access key works until its uses are gone, or until you end it on the server. This page cannot end a key.</li>
+<li><strong>Who keeps what:</strong> we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. This page asks the server once if the key works.</li>
+<li>The key is nowhere on the picture as text. The page that opens it never shows it either, only its last letters.</li>
+</ul>
+<script type="module" src="/assets/app/access-card.js"></script>

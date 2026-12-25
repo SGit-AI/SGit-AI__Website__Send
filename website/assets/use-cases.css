@@ -1,0 +1,81 @@
+/* use-cases.css: the pages of /use-cases/ (issue 303), in the look of the home page (product.css). The product stands in .u-panel,
+   and keeps the look that it has on its own page: product.css takes the space around plain elements away, so it comes back here.
+   Every colour is a token from themes.css. */
+.u-top .h-wrap { display: grid; gap: 26px; grid-template-columns: minmax(0, 1fr); padding-bottom: 72px; padding-top: 30px; }
+.u-top::before { background: var(--sg-stage); content: ""; inset: 0; opacity: .55; position: absolute; z-index: -1; }
+.u-words { align-content: start; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.u-words h1 { font-size: min(13vw, clamp(1.75rem, 1.2rem + 2.6vw, 3.3rem)); }
+.u-top ~ .h-sec h2 { font-size: min(12vw, clamp(1.85rem, 1.35rem + 2.1vw, 2.9rem)); }
+.u-words .h-lead { max-width: 30em; }
+.u-free { color: var(--sg-glow-link); font-weight: 700; }
+.u-panel { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); color: var(--sg-text); font-size: 1rem; line-height: 1.6; min-width: 0; padding: 18px 20px; }
+.u-panel :focus-visible { outline-color: var(--sg-accent); }
+:where(.u-panel) :is(p, ul, ol, dl, details) { margin: 0 0 14px; }
+:where(.u-panel) ul { list-style: disc; padding-left: 1.3em; }
+:where(.u-panel) ol { list-style: decimal; padding-left: 1.4em; }
+:where(.u-panel) .sg-form :is(p, details) { margin: 0; }
+:where(.u-panel) .list { list-style: none; padding: 0; }
+.u-panel :is(h2, h3) { color: var(--sg-text-heading); font-size: 1.25rem; letter-spacing: -.01em; line-height: 1.25; margin: 6px 0 10px; }
+.u-panel .btn { border-radius: 10px; border-width: 1px; font-size: 1rem; font-weight: 600; min-height: 44px; padding: 8px 16px; }
+.u-panel .btn.danger { background: none; border-color: var(--sg-danger); color: var(--sg-danger); }
+.u-panel .btn.danger:hover { background: var(--sg-danger-subtle); }
+.u-panel .sealed { max-width: none; }
+.u-panel .sealed #make h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }    /* the title of the page says it */
+.u-panel .result { background: none; border: 0; padding: 0; }
+.u-panel .card { background: none; border: 0; padding: 0; }
+.u-panel .kv { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
+.u-panel .two { grid-template-columns: minmax(0, 1fr); }
+.u-panel .my-key .link-box { max-height: 5.2em; }
+.u-panel :is(input[type=text], select, textarea) { border-color: var(--sg-control-border); }
+.u-panel > :last-child { margin-bottom: 0; }
+.u-second { border-top: 1px solid var(--sg-border); margin-top: 20px; padding-top: 14px; }
+#send-form + .result { margin-top: 20px; }
+.u-more { color: var(--sg-on-stage-muted); font-size: .98rem; margin-top: 14px; }
+.u-more a { color: var(--sg-glow-link); }
+@media (min-width: 980px) {
+    .u-top .h-wrap { gap: 56px; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); min-height: 620px; padding-bottom: 96px; padding-top: 56px; }
+    .u-words { align-self: start; position: sticky; top: calc(var(--sg-head) + 40px); }
+    .u-panel { padding: 26px 30px; }
+    .u-top { overflow: clip; }
+}
+@media (min-width: 560px) { .u-panel .hand-out { grid-template-columns: 200px minmax(0, 1fr); } }
+@media (max-width: 480px) { .u-top .h-wrap { gap: 18px; padding-left: 12px; padding-right: 12px; padding-top: 18px; } .u-words { gap: 10px; padding: 0 8px; } .u-panel { padding: 14px 16px; } }
+/* what the other person gets, and does */
+.u-other { display: grid; gap: 32px; }
+.u-other .g-chat { align-self: start; }
+.u-does { align-content: start; display: grid; gap: 0; }
+.u-does li { border-top: 1px solid var(--sg-border); display: grid; gap: 4px 16px; grid-template-columns: 2rem minmax(0, 1fr); padding: 16px 0; }
+.u-does li > span { color: var(--sg-accent); font-size: 1.25rem; font-weight: 800; }
+.u-does b { color: var(--sg-text-heading); display: block; font-size: 1.12rem; }
+.u-does p { color: var(--sg-text-muted); }
+.u-link { overflow-wrap: anywhere; }
+@media (min-width: 900px) { .u-other { gap: 64px; grid-template-columns: .8fr 1.2fr; } }
+/* the next one, at the end */
+.u-next { background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 24px; color: var(--sg-text-muted); display: grid; gap: 22px; overflow: hidden; padding: 20px; text-decoration: none; }
+.u-next:hover, .u-cards a:hover { border-color: var(--sg-accent); }
+.u-next svg { border-radius: 16px; }
+.u-next span { align-content: center; display: grid; gap: 8px; }
+.u-next b { color: var(--sg-text-heading); font-size: 1.5rem; letter-spacing: -.02em; line-height: 1.2; }
+.u-next i, .u-cards i { color: var(--sg-accent); font-style: normal; font-weight: 700; }
+.u-ways { margin-top: 26px; }
+@media (min-width: 760px) { .u-next { gap: 36px; grid-template-columns: 300px minmax(0, 1fr); padding: 24px; } }
+/* /use-cases/ */
+.u-group + .u-group { margin-top: clamp(44px, 6vw, 72px); }
+.u-group h2 { font-size: clamp(1.5rem, 1.2rem + 1vw, 2rem); margin-bottom: 20px; }
+.u-cards { display: grid; gap: 20px; grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr)); }
+.u-cards a { align-content: start; background: var(--sg-panel); border: 1px solid var(--sg-border); border-radius: 22px; box-shadow: var(--sg-lift); color: var(--sg-text-muted); display: grid; gap: 8px; height: 100%; padding: 14px 14px 20px; text-decoration: none; }
+.u-cards svg { border-radius: 14px; margin-bottom: 8px; }
+.u-cards :is(b, span, i) { padding: 0 6px; }
+.u-cards b { color: var(--sg-text-heading); font-size: 1.22rem; letter-spacing: -.015em; line-height: 1.25; }
+.u-cards i { font-size: .92rem; }
+/* the steps for an agent */
+.u-text { max-width: 46rem; }
+.u-gap { display: grid; gap: 16px; }
+.u-text :is(p, ul, ol) { margin-bottom: 16px; }
+.u-text :is(ul, ol) { padding-left: 1.4em; }
+.u-text ol { list-style: decimal; }
+.u-text ul { list-style: disc; }
+.u-text li { margin: 6px 0; }
+.u-gap > :is(p, ul, ol) { margin-bottom: 0; }
+.u-text h3 { margin: 32px 0 10px; }
+.u-text pre { margin: 0 0 16px; overflow-wrap: anywhere; white-space: pre-wrap; }

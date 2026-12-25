@@ -1,0 +1,246 @@
+{
+ "slug": "say-it-aloud",
+ "title": "A token you can say aloud",
+ "subtitle": "river-cloud-3847 was the whole key: easy to say on a call, and too easy to guess. Why the Send page makes no new ones. 8 panels.",
+ "status": "built",
+ "by": "send.build, 20 October 2026, changed 23 December 2026",
+ "shelf": "For everyone",
+ "try_it": [
+  [
+   "Open one that you got",
+   "/open/"
+  ]
+ ],
+ "rule": "Every line a character says is the storyboard's, not a quote, and is marked not_a_quote; evidence panels quote this site's pages word for word, which the build checks.",
+ "scenes": [
+  {
+   "kind": "cover",
+   "title": "A token you can say aloud",
+   "subtitle": "Two words and four digits. Easy to say, and too easy to guess.",
+   "cast": [
+    {
+     "who": "maya",
+     "pose": "wave",
+     "mood": "happy"
+    },
+    {
+     "who": "hugo",
+     "pose": "stand",
+     "mood": "happy"
+    },
+    {
+     "who": "eve",
+     "pose": "shrug",
+     "mood": "thinking"
+    }
+   ],
+   "note": "The friendly token: one short string that is the whole credential for one transfer.",
+   "source": "learn/qr-codes/index.md"
+  },
+  {
+   "kind": "scene",
+   "setting": "office",
+   "caption": "On the phone",
+   "cast": [
+    {
+     "who": "maya",
+     "pose": "point",
+     "mood": "happy",
+     "x": 0.2,
+     "says": "It's three words, Hugo. river, cloud, three eight four seven.",
+     "max": 20
+    },
+    {
+     "who": "hugo",
+     "pose": "stand",
+     "mood": "thinking",
+     "x": 0.82,
+     "flip": true
+    }
+   ],
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.5,
+     "y": 860,
+     "scale": 1.8
+    }
+   ],
+   "note": "The moment a friendly token was for: two people, one call, no screen to scan.",
+   "source": "learn/qr-codes/index.md",
+   "not_a_quote": true
+  },
+  {
+   "kind": "scene",
+   "setting": "none",
+   "caption": "Two words and four digits",
+   "cast": [
+    {
+     "who": "maya",
+     "pose": "think",
+     "mood": "thinking",
+     "x": 0.16
+    }
+   ],
+   "props": [
+    {
+     "kind": "board",
+     "x": 0.6,
+     "y": 900,
+     "scale": 1.0,
+     "lines": [
+      "river-cloud-3847",
+      "",
+      "320 words x 320 words x 10,000",
+      "= 1,024,000,000 tokens"
+     ]
+    }
+   ],
+   "note": "The word list is send.sgraph.ai's own, so a token made on either site opens on the other.",
+   "source": "learn/qr-codes/index.md"
+  },
+  {
+   "kind": "scene",
+   "setting": "none",
+   "caption": "Both sides derive the same two things",
+   "cast": [
+    {
+     "who": "server",
+     "pose": "stand",
+     "mood": "calm",
+     "x": 0.16,
+     "says": "I never see the token.",
+     "max": 14
+    }
+   ],
+   "props": [
+    {
+     "kind": "board",
+     "x": 0.62,
+     "y": 900,
+     "scale": 1.0,
+     "lines": [
+      "token  ->  SHA-256  ->  transfer id",
+      "",
+      "token  ->  PBKDF2, 600,000 rounds",
+      "          ->  the key"
+     ]
+    }
+   ],
+   "note": "The transfer id and the key both come from the token, in both browsers; the server maps nothing.",
+   "source": "learn/qr-codes/index.md",
+   "not_a_quote": true
+  },
+  {
+   "kind": "scene",
+   "setting": "none",
+   "caption": "Hugo types it",
+   "cast": [
+    {
+     "who": "hugo",
+     "pose": "point",
+     "mood": "determined",
+     "x": 0.22,
+     "says": "river… cloud… three eight four seven.",
+     "max": 16
+    }
+   ],
+   "props": [
+    {
+     "kind": "phone",
+     "x": 0.56,
+     "y": 860,
+     "scale": 1.8
+    },
+    {
+     "kind": "mark",
+     "x": 0.8,
+     "y": 860,
+     "ok": true,
+     "label": "opens"
+    }
+   ],
+   "note": "The open page accepts a token typed in, or the link that carries it.",
+   "source": "open/index.html",
+   "not_a_quote": true
+  },
+  {
+   "kind": "scene",
+   "setting": "none",
+   "caption": "Eve has a program",
+   "cast": [
+    {
+     "who": "eve",
+     "pose": "shrug",
+     "mood": "thinking",
+     "x": 0.22,
+     "says": "I try them all. Then it opens.",
+     "max": 14
+    }
+   ],
+   "props": [
+    {
+     "kind": "board",
+     "x": 0.62,
+     "y": 900,
+     "scale": 1.0,
+     "lines": [
+      "1,024,000,000 tokens",
+      "",
+      "a program can try them all"
+     ]
+    }
+   ],
+   "note": "A token can be guessed by anyone with a program that tries them all.",
+   "source": "learn/security/index.md",
+   "not_a_quote": true
+  },
+  {
+   "kind": "evidence",
+   "setting": "none",
+   "caption": "What we did",
+   "evidence": {
+    "quote": "We took it off the Send page on 23 December 2026, because there are too few of them, and a program can try them all.",
+    "source": "learn/qr-codes/index.md"
+   },
+   "cast": [
+    {
+     "who": "maya",
+     "pose": "point",
+     "mood": "happy",
+     "x": 0.14
+    }
+   ],
+   "note": "Quoted from the QR codes page, word for word.",
+   "source": "learn/qr-codes/index.md"
+  },
+  {
+   "kind": "punchline",
+   "setting": "none",
+   "punchline": "Easy to say. Too easy to guess.",
+   "cast": [
+    {
+     "who": "maya",
+     "pose": "wave",
+     "mood": "happy",
+     "x": 0.14
+    },
+    {
+     "who": "hugo",
+     "pose": "arms-up",
+     "mood": "happy",
+     "x": 0.34
+    },
+    {
+     "who": "eve",
+     "pose": "shrug",
+     "mood": "worried",
+     "x": 0.86,
+     "flip": true
+    }
+   ],
+   "note": "The Send page gives a link with a random key. Something you can say may come back, stronger.",
+   "source": "learn/qr-codes/index.md"
+  }
+ ]
+}

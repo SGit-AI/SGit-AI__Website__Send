@@ -1,0 +1,10 @@
+{
+ "about": "Made by sgit pki (ECDSA P-256, SHA-256, raw r||s) with a throwaway key for tests of Issues__Send #410. All of it is public.",
+ "message": "A made-up message, signed by sgit for the tests of Issues__Send #410.\n",
+ "signature": "cy3DSE/BpVBhOR4Lnffe4YuqgLrriI2i13dxpLnsmV6qMK5f8CeUE+QTd5TfgqhbtIjAgIP/rUQjOr8LaaO7Pw==",
+ "signing_fingerprint": "sha256:74e6fff6134a667d",
+ "sign": "-----BEGIN PUBLIC KEY-----\nMFkwEwYHKoZIzj0CAQYIKoZIzj0DAQcDQgAEHcPJ+gZ8U90fMbGLP5tgGunY6vLS\nYLvVeLRVUcgnvnaiuWiRE9RjkaYbLr0MpKlLzwjOeE22NHXuiLbn1ADbyw==\n-----END PUBLIC KEY-----\n",
+ "encrypt": "-----BEGIN PUBLIC KEY-----\nMIICIjANBgkqhkiG9w0BAQEFAAOCAg8AMIICCgKCAgEAqctTGnvKVBloQ4q+MBJY\nlnMvQOV28j+rnVOG1yizwFVjOh+Kln4ZBcrzzLFb64IRxcjvRNGQKmAgTwT/Sx+R\nzP9nFNspLqYMdaggypYbneiUlq3ngtQkK8EIhde8lKFu5gl8uXgaZtUzFoyVY3iF\n+TxPexGlA/RcSnYUjycry2xAt9bm8lH0JAaJSXune17iTK8oUfpbj4tq0+F3pzXm\nrzLvQLAQAbBbgQIjzbM8RlquZjxPLMlIfpC/YcPQ+LD0WIme/UH3bPU8bYeay7oy\nQoSx3fL/WyfQ7yFqyWcALHa2eJNXBkpqA8FnjpE3witLMMb+yq2+Hnak2ZFp6vMV\nzFimyqv8X7PfW5cmag9ompIGGJli/XUWe9de7Vx6PpBUbSsMM/ip2q8MbjOeLXKK\nVcYdSK+ZOZnG7nYl3Fzsi9w01923u5IRR/FaZQJzWnO4Vtvxh1hbav8pVzYSWjhe\nORZ5eGnAy+M4SKHGnYhvdC35YRJegMcjqMHKBMzpif0EOLtauK54xA4uY/z6ejTq\nQXoxY245zLztYfvilGqgx3cvLwG4Mdhua1qzd/b1GT8Dglj4yhbS9FYtUz4+uhdi\n3OTCp57NHVYjo9Yf5P5/h9VZBnMHzhRqVc4d6d++EZlGGrzQ7NbTCRdBSEX/hJ4h\n0Q63IFglghTKxF7Ybike450CAwEAAQ==\n-----END PUBLIC KEY-----\n",
+ "fingerprint": "sha256:10a2d09d221f9527",
+ "label": "made-up-test"
+}

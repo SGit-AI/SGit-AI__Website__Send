@@ -1,0 +1,113 @@
+/* send-google.js: "In your own Google Drive" on /send/. What the page shows for it, and the whole send: lock the file
+ * here, save it in the person's Drive, share it, and say where it is. How its key is handed over is chosen after that: hand-over.js. No access token of ours, and no request to us.
+ * send.js calls show() from its draw(), and send() when the person sends. Who can open it is lock.js's answer, as for every place. */
+import { openUrl } from './api.js'
+import { $, h, bytesLabel, button as makeButton, status } from './ui.js'
+import { orStop } from './wire.js'
+import { lockFile, lockedHow } from './lock.js'
+import * as google from './google.js'
+import { count as tally, sizeBand } from '../obs/count.js'
+
+/** again(...what): shows this in place of the result, with the box for the next file under it. */
+export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
+    const radio = $('input[name=where][value=google]')
+    const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
+    if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
+
+    /** "Sign in" at the top of the box: Google first, and an access key. Signed in: "Drive connected", with its menu, drive-menu.js. All of it only while Google is switched on. */
+    const top = $('#sign-in'), as = $('#signed-as'); let menu = null
+    function drawTop() {
+        const on = google.isSignedIn(), can = google.canSend()
+        top.classList.toggle('hidden', on); as.classList.toggle('hidden', !can || !on); $('#sign-in-google').classList.toggle('hidden', !can)      // "Sign in" is there from the start; Google in it only while it is switched on
+        if (!on) { as.open = false; to.classList.add('hidden'); return }
+        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); top.querySelector('summary').focus() } })); menu.then(show => show()).catch(() => { menu = null })
+    }
+    $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
+    for (const m of [top, as]) {          // as every menu: a press beside it, or Escape, closes it
+        document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false })
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus() } })
+    }
+    function draw(text, kind = '') {
+        const on = google.isSignedIn()
+        drawTop()
+        button.classList.toggle('hidden', on)
+        out.classList.toggle('hidden', !on)
+        status(says, text ?? '', kind)
+    }
+
+    async function signIn(another = false) {
+        draw('Waiting for the Google window…')
+        try { await google.signIn({ another, onClosed: () => draw('The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.') }); draw(undefined, 'ok'); redraw() }
+        catch (e) { if (e.why !== 'again') { draw(e.message, 'error'); throw e } }
+    }
+    /** Another account: Google asks which one. Until it answers, and when it does not, the one from before stays. */
+    async function other() {
+        const was = google.whoAmI().catch(() => ({}))          // not waited for here: Safari blocks a window that does not open straight from the press
+        try { await signIn(true) } catch { return as.querySelector('summary').focus() }
+        const { email: before, end } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
+        const ended = before && now && now !== before && await end()          // not for the same account: at Google that would end the new sign-in too
+        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now. The sign-in of the other account ${ended ? 'has ended' : 'ends by itself within the hour'}.`, 'ok')
+    }
+    async function leave() {
+        const ended = await google.signOut()
+        redraw(); draw(ended ? 'Disconnected. The sign-in has ended at Google too.' : 'Disconnected here. Google did not confirm it, so the sign-in ends there by itself within the hour.')      // the box first, then what Google said
+    }
+    button.addEventListener('click', () => signIn().catch(() => {}))
+    out.addEventListener('click', leave)
+
+    /** on: this place is chosen. one: there is one file, or none yet. */
+    function show({ on, one }) {
+        radio.disabled = !one || !google.canSend()
+        box.classList.toggle('hidden', !on)
+        if (on) draw()
+    }
+
+    /** view: what the box shows while it is sent, and its Cancel, see watch() in send.js. */
+    async function sendIt(file, how, view) {
+        if (file.size > google.MAX_BYTES) throw new Error(`This way takes files of up to ${bytesLabel(google.MAX_BYTES)} for now, and this one is ${bytesLabel(file.size)}.`)
+        if (!google.isSignedIn()) { draw(); throw new Error('Sign in with Google first.') }
+        const { signal } = view
+        const locked = await orStop(signal, lockFile(send, file, how, { onProgress: view.step }))
+        view.bytes(0, locked.payload.length)
+        const { fileId, name } = await google.put(locked.payload, { signal, onProgress: view.bytes })
+        view.step('complete')
+        try { await google.share(fileId) } catch (e) {
+            if (signal.aborted) await google.undo(fileId, name)
+            const { binned } = await google.remove(fileId).catch(() => ({}))
+            throw new Error(`${e.message} ${binned ? 'We put the encrypted file in the bin of your Drive.' : `The encrypted file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)
+        }
+        if (signal.aborted) await google.undo(fileId, name)
+        view.last()          // from here on it is sent, and "Take it back" is the way
+        const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
+        // The keyring has the address and the key as it was handed over: hand-over.js changes both when the person chooses another way.
+        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart}`, where: 'google-drive', fileId, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
+        tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
+        status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
+        return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry }) }
+    }
+
+    /** The button that takes it back, for the page after the sending. */
+    function takeBack({ file, name, fileId, entry }) {
+        const back = makeButton('Take it back', null, 'secondary', { id: 'take-back' }), tells = h('p', { id: 'take-back-says', class: 'progress', role: 'status' })
+        back.addEventListener('click', async () => {
+            back.disabled = true
+            try {
+                if (!google.isSignedIn()) { status(tells, 'Sign in with Google once more, in the small window.'); await google.signIn({ onClosed: () => { back.disabled = false } }) }
+                back.disabled = true
+                status(tells, 'Taking it back…')
+                const { binned, gone } = await google.remove(fileId)
+                cfg.ring.update(entry.id, { label: `${file.name} (taken back)`, revoked: new Date().toISOString(), link: null })
+                again(
+                    h('h2', {}, 'Taken back'),
+                    h('p', {}, `What you gave out for ${file.name} does not open any more. ${gone ? 'The encrypted file was not in your Drive any more.' : binned ? 'The encrypted file is in the bin of your Google Drive.' : `We could not put the encrypted file in the bin. It is still in your Drive, as ${name}, and it is not shared.`}`),
+                    h('p', { class: 'muted' }, 'Google can take a moment to stop everywhere.'))
+                draw()
+            } catch (e) { if (e.why !== 'again') { status(tells, e.message, 'error'); back.disabled = false; draw() } }
+        })
+        return [h('p', {}, 'This stops the sharing and puts the encrypted file in the bin of your Drive. It cannot undo a copy that somebody already has.'),
+            h('p', {}, back), tells,
+            h('p', { class: 'muted' }, 'Do you want to do it later? Open your Google Drive, find ', h('span', { class: 'mono' }, name), ', stop sharing it, and delete it. It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.')]
+    }
+    drawTop()      // "Sign in" is in the bar from the start
+    return { MOST: google.MAX_BYTES, radio, show, send: sendIt, canSend: google.canSend, signedIn: google.isSignedIn, signIn }
+}

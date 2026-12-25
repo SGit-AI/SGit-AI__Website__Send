@@ -1,0 +1,44 @@
+---
+title: Make a password: a strong, random password generator
+description: A free password generator that runs in your browser. Choose the length and the characters, and see how strong the password is, as a number. Nothing that you type or make is sent or kept, no ads, no account.
+look: product
+strict: yes
+pictures: own
+api: yes
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>Make a password</h1>
+<p class="h-lead">Here is a random one. Copy it, or change it below.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it makes the password in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="password" hidden>
+<div class="t-card">
+<output class="t-made" id="made" aria-label="Your password" translate="no"></output>
+<div class="h-btns"><button type="button" class="btn" id="copy">Copy</button>
+<button type="button" class="btn secondary" id="another">Make another one</button></div>
+<p class="t-says" id="says" role="status"></p>
+<div class="t-strength" id="strength"><b id="bits"></b><p id="why"></p><p id="use"></p></div>
+<div class="t-choices">
+<div><label class="t-label" for="length">Length</label>
+<div class="t-step"><button type="button" data-step="-1" aria-label="One shorter">&minus;</button><input type="number" id="length" min="4" max="100" value="20" inputmode="numeric" autocomplete="off"><button type="button" data-step="1" aria-label="One longer">+</button></div></div>
+<fieldset><legend>Characters</legend><div class="t-pick">
+<label><input type="checkbox" name="kind" value="small" autocomplete="off" checked><span><b>Small letters</b> <small>a to z</small></span></label>
+<label><input type="checkbox" name="kind" value="capital" autocomplete="off" checked><span><b>Capital letters</b> <small>A to Z</small></span></label>
+<label><input type="checkbox" name="kind" value="digit" autocomplete="off" checked><span><b>Digits</b> <small>0 to 9</small></span></label>
+<label><input type="checkbox" name="kind" value="sign" autocomplete="off" checked><span><b>Signs</b> <small translate="no">! # $ % &amp; * + - . = ? @ ^ _ ~</small></span></label>
+</div></fieldset>
+<div class="t-pick"><label><input type="checkbox" id="alike" autocomplete="off"><span><b>Leave out letters that look alike</b> <small>No <span class="mono" translate="no">I l 1 O 0 o</span>. Good when somebody has to type it.</small></span></label></div>
+</div>
+</div>
+<div class="t-next"><h2>Is it for somebody else?</h2>
+<p>Do not put it in a chat as it is. Make it a picture: it is encrypted in this browser, and six words open it. Nothing is sent.</p>
+<p><button type="button" class="btn secondary" id="as-picture">As a picture</button></p>
+<div id="hand-on" class="t-hand-on"></div></div>
+</div>
+<section class="t-how"><h2>How it is made</h2>
+<p>Your browser gives the random numbers. We draw each character from all the kinds that you chose, each with the same chance. If one kind is missing, we throw the whole password away and draw a new one. So we never put a character in by hand, and every password that fits your choices is equally likely.</p>
+<p>The strength is the exact count of those passwords. One bit more means twice as many.</p>
+<p>Nothing that you type or make is sent, and nothing is kept: when you close this page, the password is gone. <a href="/tools/#check">How to check that</a></p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/key-pair/">Make a key pair</a><a href="/tools/read-a-key/">Read a key</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>
