@@ -70,7 +70,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         recipient = r
         const test = testWarning(r.fingerprint)
         say(box, said, 'ok', test || '', r.known && alikeWarning({ fingerprint: r.fingerprint }, lookAlikes(people, { name: r.label, fingerprint: r.fingerprint })) || '', 'This is the key ', h('strong', { class: 'mono', id: 'their-print' }, r.fingerprint), r.label ? ` of ${r.label}` : '',
-            '. ', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : [compareLine(recipient), r.compared ? 'You compared it with them.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
+            '. ', !test && r.known && !r.compared ? h('strong', { class: 'not-compared' }, NOT_COMPARED + ' ') : '', ...(test ? [] : [compareLine(recipient), r.compared ? 'You compared it with them.' : r.pair ? 'Read it to each other, on a call for example. They see the same number beside your name in their contacts. If it is not the same, do not send. Somebody may be in between, or one of you has made a new key: swap again.' : 'Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.']))
         pick.value = r.known ? r.fingerprint : ''
         keepBox.classList.toggle('hidden', !!r.known); keepSays.replaceChildren(); keepSays.className = 'field-says'; keepName.value = testAgent(r.fingerprint); onEdit()
     }
@@ -109,7 +109,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         waiting = inPicture(file).then(found => {
             if (mine !== latest) return
             if (found.kind === 'public-key') { box.value = found.text; return take('a picture') }
-            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.' : 'There is a secret in this picture, and not a key.')
+            say(box, said, 'error', found.kind === 'private-key' ? 'That was a picture of a private key. We kept nothing. A private key is only for its owner. Ask for the picture of the public key.' : found.kind === 'access-key' ? 'This is an access key for sending files, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the public key of a person. Ask for the picture of their public key.' : found.kind === 'card' || found.kind === 'answer' ? 'This is a key card, or the answer to one. Start again, and drop it in the box itself: it keeps the person for you.' : 'There is a secret in this picture, and not a key.')
         }, e => { if (mine === latest) say(box, said, 'error', unread(e, 'no key')) })
     }
 

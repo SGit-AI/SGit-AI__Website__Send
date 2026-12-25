@@ -127,6 +127,7 @@ async function picture(files) {
     if (mine !== round) return
     status(el.prog, '')
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
+    if ((found.kind === 'card' || found.kind === 'answer') && !want && leaveNote(btoa(String.fromCharCode(...found.card)), found.kind)) { status(el.prog, 'You swap keys on the home page. Going there…'); location.href = '/'; return }
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }

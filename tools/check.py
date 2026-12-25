@@ -24,7 +24,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
  16. people read "encrypted", and not "locked": tools/words.py (issue 386)
- 17. the pages that say what sending a file needs name both ways, the person's own Google Drive and an access key (issue 420)
+ 17. the pages that say what sending a file needs name all three ways: inside a picture, the person's own Google Drive, and an access key (issues 420 and 433)
  18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
 """
 import base64
@@ -250,7 +250,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def speed(self):
@@ -319,7 +319,9 @@ class Gate:
         for rel in ('use/pricing/index.html', 'use/pricing/index.md', 'learn/start/index.html', 'learn/start/index.md'):
             text = html.unescape(re.sub(r'<[^>]+>', ' ', (WWW / rel).read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]))
             if not re.search(r'own Google Drive[^#]{0,160}no access key', text, re.S): self.fail(f'{rel}: does not say that a file goes through your own Google Drive with no access key')
+            if not re.search(r'(file inside a picture is free|In a picture\.)[^#]{0,160}no (account|server)', text, re.I | re.S): self.fail(f'{rel}: does not say that a file goes inside a picture, with no account')
             if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
+            if rel.startswith('learn/') and not re.search(r'In a picture:\W+press\W+Save the picture[^#]{0,80}attach[^#]{0,60}(File|Document)', text, re.S): self.fail(f'{rel}: does not say to save a picture with a file in it, and to attach it as a file')
 
     def versions(self):
         print('== the version, in one place')
@@ -334,6 +336,18 @@ class Gate:
                 self.fail(f'{page.relative_to(WWW)}: does not show {v["version"]}')
         readme = (ROOT / 'README.md').read_text(encoding='utf-8')
         if v['version'] not in readme: self.advisories.append(f'README.md does not mention {v["version"]}')
+
+    def reality(self):
+        """The page /about/reality/ says "If it is not listed here, it does not exist". So a version that brings a feature has a row, or is named in one, and what a row names as evidence is there."""
+        print('== the list of what exists: every version with a new feature is in it, and its evidence is there (Issues__Send #291)')
+        F, V = (json.loads((ROOT / 'website' / 'data' / f'{n}.json').read_text(encoding='utf-8')) for n in ('features', 'versions'))
+        rows = [f for s in F['sections'] for f in s['features']]; named = set(re.findall(r'v\d+\.\d+\.\d+', ' '.join(f"{f['feature']} {f.get('since', '')} {f.get('evidence', '')}" for f in rows)))
+        for v in V['versions']:
+            if v['version'] == 'v0.1.37': break          # the list was brought up to date by hand until here
+            if v.get('kind') == 'feature' and v['version'] not in named: self.fail(f"website/data/features.json: {v['version']} brought a feature, \"{v['title']}\", and no row names it")
+        for f in rows:
+            for e in re.findall(r'`(/?[\w.-]+/[\w./-]*)`', f.get('evidence', '')):
+                if e != 'send/send-secret.js' and not any((ROOT / x).exists() for x in ((e, f'website/{e}') if e[0] != '/' else (f'www{e}',))): self.fail(f"website/data/features.json: \"{f['feature'][:60]}\" names {e}, and it is not there")
 
     def groups(self):
         print('== who it is for: each live page is what the data says, and shows what works by features.json and nothing else')
@@ -406,7 +420,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
+        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.50 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.1.56 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -155,15 +155,28 @@ If the key is gone and you have no backup, nothing can be done. Nobody can open 
 2. Press "Save and check". The page asks the server about the key, and that does not use it up. When all is well it says "this access key works".
 3. You have no access key? [Request one by email](/use/pricing/#get-a-key). We make each one by hand, so it is not there at once.
 
-You need no access key to send a file through your own Google Drive: choose "In your own Google Drive" on [Send](/send/). And none for a short text, such as a password: choose "Share a secret" there.
+You need no access key to send a file of up to 20 MB inside a picture, or one of up to 100 MB through your own Google Drive: choose it on [Send](/send/). And none for a short text, such as a password: choose "Share a secret" there.
 
 ### The file is too large {#too-large}
 
-**You see:** "This file is 4.77 MB. A file has to be under 4 MB, also in a vault."
+**You see** one of these, under the file:
 
-**Why:** our server takes less than 4 MB for each file. A vault does not change that.
+- "This file is 21 MB. A picture takes up to 20 MB, your own Google Drive 100 MB."
+- "This file is 21 MB. That is too large for a picture. Open Send in your browser, and choose the file again there: it can go to your own Google Drive." This is inside another app, such as LinkedIn.
+- "This file is 4.77 MB. A file has to be under 4 MB, also in a vault."
 
-**What to do:** make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip. Your own Google Drive takes up to 100 MB. With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
+**Why:** each way has its own limit.
+
+- **A picture** holds a file of up to 20 MB. It is made in your browser, and nothing is uploaded.
+- **Our server** takes less than 4 MB for each file. A vault does not change that.
+- **Your own Google Drive** takes up to 100 MB.
+
+**What to do:**
+
+- Up to 20 MB: choose "Make the picture".
+- Up to 100 MB: send it through your own Google Drive. Inside another app Google does not let you sign in. So first open Send in your browser: look for three dots, an arrow or a compass in the corner of the app's window, and choose "Open in browser". Then choose the file again there.
+- Over 100 MB: make the file smaller. Save a photo in a smaller size, or put a document into a zip file. Several files and folders go together, as one zip.
+- With an access key, files that are each under 4 MB can also go into a vault one by one, under "More choices".
 
 A long film does not fit, and there is no way around it here today.
 

@@ -34,7 +34,7 @@ export const SAY = {
     keys: 'This card holds a kind of key that we do not use.',
     name: 'The name on this card has letters that a page cannot show safely.',
     date: 'This card is dated in the future. Check the clock of this device, or ask for the card again.',
-    forOther: 'This answer was made for another key, not for yours. Nothing was opened.',
+    forOther: 'This answer was made for another key, not for yours. Nothing was opened. Did you make it yourself? Then send it to the one who asked.',
     answer: 'This answer is damaged, or it was changed. Nothing was opened.',
     record: 'This message is not signed, or its signature does not fit.',
     notForMe: 'This signed message was meant for somebody else.',

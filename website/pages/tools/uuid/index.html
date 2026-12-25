@@ -1,0 +1,44 @@
+---
+title: Make a UUID: a free UUID and GUID generator
+description: A free UUID generator that runs in your browser. One or up to 1,000 at once, version 4 (random) or version 7 (sorted by time), with or without dashes, in capitals or in braces as Windows writes a GUID. Nothing is sent or kept, no ads.
+look: product
+strict: yes
+api: yes
+head: <link rel="stylesheet" href="/assets/tools/tools.css">
+---
+<div class="h-wrap t">
+<div class="t-top"><h1>Make a UUID</h1>
+<p class="h-lead">Here is a new one. Copy it, or make more below.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it makes the UUIDs in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="uuid" hidden>
+<div class="t-card">
+<output class="t-made t-made--ids" id="made" aria-label="Your UUIDs" translate="no" tabindex="0"></output>
+<div class="h-btns"><button type="button" class="btn" id="copy">Copy</button>
+<button type="button" class="btn secondary" id="save">Save as a file</button>
+<button type="button" class="btn secondary" id="another">Make new ones</button></div>
+<p class="t-says" id="says" role="status"></p>
+<div class="t-choices">
+<div><label class="t-label" for="count">How many</label>
+<div class="t-step"><button type="button" data-step="-1" aria-label="One fewer">&minus;</button><input type="number" id="count" min="1" max="1000" value="1" inputmode="numeric" autocomplete="off"><button type="button" data-step="1" aria-label="One more">+</button></div></div>
+<fieldset><legend>Version</legend><div class="t-pick">
+<label><input type="radio" name="version" value="4" autocomplete="off" checked><span><b>Version 4</b> <small>Random. The usual one</small></span></label>
+<label><input type="radio" name="version" value="7" autocomplete="off"><span><b>Version 7</b> <small>The time first, so they sort in the order they were made. Good for a database</small></span></label>
+</div></fieldset>
+<fieldset><legend>Form</legend><div class="t-pick">
+<label><input type="checkbox" id="dashes" autocomplete="off" checked><span><b>With dashes</b> <small translate="no">8-4-4-4-12</small></span></label>
+<label><input type="checkbox" id="capitals" autocomplete="off"><span><b>In capitals</b> <small translate="no">A to F</small></span></label>
+<label><input type="checkbox" id="braces" autocomplete="off"><span><b>In braces</b> <small>as Windows writes a GUID</small></span></label>
+</div></fieldset>
+</div>
+</div>
+<div class="t-next"><h2>A UUID is a name, not a secret</h2>
+<p>It says which thing is meant, and nothing more. People see it in addresses, files and logs, and a version 7 shows when it was made. Never use one as a password, a key or a link that only the right person may open.</p>
+<p><a class="btn secondary" href="/tools/password/">Make a password</a></p></div>
+</div>
+<section class="t-how"><h2>How it is made</h2>
+<p>A UUID has 128 bits. In version 4, 122 of them come from the random numbers of your browser, and 6 say its version and kind. Two that are the same are so unlikely that nobody needs to check.</p>
+<p>A version 7 begins with the time in milliseconds, then random bits. When several are made in the same millisecond, they count up, so they still sort in the order in which they were made. Both follow RFC 9562. A GUID, as Windows calls it, is the same thing.</p>
+<p>Nothing that you make is sent, and nothing is kept: when you close this page, the UUIDs are gone. <a href="/tools/#check">How to check that</a></p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/tools/password/">Make a password</a><a href="/tools/passphrase/">Make a passphrase</a><a href="/tools/key-pair/">Make a key pair</a><a href="/tools/read-a-key/">Read a key</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>

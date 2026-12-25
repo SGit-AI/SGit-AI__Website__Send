@@ -1,5 +1,5 @@
 {
-  "audited": "2026-10-20, v0.1.0 (the secret as a picture: 2026-12-22, v0.1.6; the home page, `/send/` and `/admin/`: 2026-12-22, v0.1.7; who can open it, and your own key: 2026-12-22, v0.1.11), by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; contacts and the test agents: 2026-12-23, v0.1.12; the secret as a picture with the internet off: 2026-12-23, v0.1.13; a photo on `/send/`: 2026-12-23, v0.1.14; the steps for agents to pass a picture, Keys and Prices: 2026-12-23, v0.1.15; ids and the entries for the pages of issue 229: 2026-12-22, by cl-1.send.website@dinis; Google Drive: 2026-12-22, v0.1.11; the tools: 2026-12-23, v0.1.21; secrets only as pictures: 2026-12-23, v0.1.22; the bug bounty page: 2026-12-23, v0.1.23; the badges: 2026-12-23, v0.1.24; the drawn cards: 2026-12-23, v0.1.25; what the pages say when something goes wrong: 2026-12-23, v0.1.26; people and agents of other teams, and a team from a file: 2026-12-23, v0.1.27; one small file with the free access key: 2026-12-23, v0.1.28; an access key as a picture: 2026-12-23, v0.1.31; both sides for a demo, This device, and the addresses with no #: 2026-12-23, v0.1.33",
+  "audited": "2026-10-20, v0.1.0, by reading website/ and running tests/test_app.mjs against the pinned release and the in-memory server; and from then on each new row with its version. On 2026-12-25, v0.1.54, we read the whole list again and brought 30 rows up to what the code and its tests say. The gate now stops a version with a new feature that has no row here",
   "sections": [
     {
       "title": "Sending",
@@ -12,11 +12,32 @@
           "id": "send-file"
         },
         {
+          "id": "home-box",
+          "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
+          "status": "trial",
+          "since": "v0.1.45",
+          "evidence": "`website/parts/send.html`, `assets/app/send.js`, `assets/app/home.js`, `tests/test_home.mjs`"
+        },
+        {
+          "id": "file-in-picture",
+          "feature": "A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so",
+          "status": "trial",
+          "since": "v0.1.48",
+          "evidence": "`assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried"
+        },
+        {
+          "id": "folder-zip",
+          "feature": "Several files, or a folder with its folders, as one zip that the browser makes. It then goes like any other file, within the limit of the way",
+          "status": "trial",
+          "since": "v0.1.45",
+          "evidence": "`assets/app/several.js`, `assets/app/zip.js`, `tests/test_google.mjs`, `tests/test_viewers.mjs`"
+        },
+        {
           "id": "file-picture",
           "feature": "How a file is handed over is chosen after it is sent, and nothing is sent again: one picture with the address and the key, or a link with only the address and a picture with the key, each of which alone opens nothing. For whoever has it, with a passphrase, or for one person",
           "status": "trial",
           "since": "v0.1.46",
-          "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, and our security agent has not read it yet"
+          "evidence": "`assets/app/hand-over.js`, `assets/secret/file-card.mjs`, `assets/app/file-key.js`, `tests/test_file.mjs` against a pretend Google and the server in memory, in Chromium only; no real chat was tried, read by our own security agent before it went live (rounds 43 and 44 of its report, and the link with a picture in rounds 51, 52 and 62)"
         },
         {
           "id": "file-look",
@@ -86,16 +107,30 @@
           "evidence": "`send/send-secret.js` of the pinned release, `tests/test_lock.mjs`"
         },
         {
-          "feature": "A passphrase or one person for a vault, or for several files at once",
+          "feature": "A passphrase or one person for a vault",
           "status": "absent",
           "since": "",
-          "evidence": "the page says so, and offers one file or the link"
+          "evidence": "the page says so; several files as one zip can have both"
         },
         {
-          "feature": "Several people as the recipients of one thing; proof of who sent it",
+          "feature": "Several people as the recipients of one thing",
           "status": "absent",
           "since": "",
-          "evidence": "send it once for each; there is no signature"
+          "evidence": "send it once for each"
+        },
+        {
+          "id": "signed",
+          "feature": "Who sent it: a secret or a file for somebody with whom you swapped keys is signed by you, and opens as from you. The page says if the two of you compared the number, and it never takes a name from the message itself. When this browser cannot tell which of your keys to sign with, it says so, and it goes unsigned. A link with everything in it is not signed",
+          "status": "trial",
+          "since": "v0.1.50",
+          "evidence": "`assets/app/signed.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, `tests/test_key_card.mjs`; a link and a picture since v0.1.52; read by our own security agent"
+        },
+        {
+          "id": "ask-first",
+          "feature": "The browser asks before you leave a page that has something nobody can make again: the six words that we made, a sending on its way, or a picture that you did not hand over",
+          "status": "trial",
+          "since": "v0.1.47",
+          "evidence": "`assets/app/ui.js` askFirst, `assets/app/who.js`, `assets/app/hand-over.js`, `tests/test_file.mjs`"
         },
         {
           "feature": "Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys",
@@ -119,22 +154,29 @@
           "evidence": "`assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent"
         },
         {
-          "feature": "Transfers over 4 MB (presigned multipart)",
+          "feature": "Files over 4 MB through our server (presigned multipart)",
           "status": "proposed",
           "since": "",
-          "evidence": "the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277)"
+          "evidence": "a larger file goes in a picture (20 MB) or through your own Google Drive (100 MB). On our server the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277)"
         },
         {
-          "feature": "Folder transfers, as send.sgraph.ai has them",
+          "feature": "Folder transfers in the format of send.sgraph.ai",
           "status": "proposed",
           "since": "",
-          "evidence": "not in the pinned release"
+          "evidence": "not in the pinned release; a folder goes as one zip"
         },
         {
           "feature": "Locales other than en-GB",
           "status": "absent",
           "since": "",
           "evidence": "one language; send.sgraph.ai has seventeen"
+        },
+        {
+          "id": "inside-app",
+          "feature": "Inside the browser of another app, LinkedIn for one, a line at the top says so and how to get out. A picture that was saved is shown again, to hold a finger on, and Google is not offered, because it refuses its sign-in there",
+          "status": "trial",
+          "since": "v0.1.53",
+          "evidence": "`assets/app/inside.js`, `assets/nav.js`, `tests/test_inside.mjs` in Chromium with the name of such an app; no real phone was tried (Issues__Send #430)"
         },
         {
           "id": "drop-folder",
@@ -226,10 +268,17 @@
           "evidence": "`assets/app/open-google.js`, `tests/test_google.mjs`; on since v0.1.19"
         },
         {
-          "feature": "Preview of images, text or markdown in the page",
-          "status": "proposed",
+          "id": "file-shown",
+          "feature": "See what you got, on the page: a picture, a movie, a sound, a text as characters, and a zip as a list with its pictures as a gallery. The first bytes decide what it is, and not its name. A PDF, and everything else, has its name, its size and Save",
+          "status": "trial",
+          "since": "v0.1.45",
+          "evidence": "`assets/app/file-look.js`, `assets/app/player.js`, `assets/app/zip-look.js`, `assets/app/gallery.js`, `tests/test_viewers.mjs`, `tests/test_open.mjs`"
+        },
+        {
+          "feature": "A PDF, or Markdown as a page, shown here",
+          "status": "absent",
           "since": "",
-          "evidence": "files are saved, not shown"
+          "evidence": "a text is shown as characters, and a PDF is saved"
         }
       ]
     },
@@ -263,10 +312,17 @@
           "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`; `tools/hashes.py` in the gate, which knows every # that the site uses; issue 299"
         },
         {
-          "feature": "The home page looks at one picture in the browser first; `/send/` lists it at once, looks beside that, and asks only when it read one of ours. One of ours goes on to `/secret/`, where the person gives it once more",
+          "id": "secret-back",
+          "feature": "On the two pages for a secret, the Back button of the browser goes one step back, with what was there. It is only in the memory of the tab, for ten minutes, and a secret that you received is gone when you leave",
+          "status": "trial",
+          "since": "v0.1.39",
+          "evidence": "`assets/secret/secret.mjs`, `tests/test_secret.mjs`"
+        },
+        {
+          "feature": "The home page and `/send/` look at a picture in the browser first, and ask only when it is one of ours. One with a secret goes on by itself to `/secret/`, as a note inside the browser that is read once",
           "status": "trial",
           "since": "v0.1.6",
-          "evidence": "`assets/app/picture.js`, `tests/test_secret.mjs`, `tests/test_home.mjs`"
+          "evidence": "`assets/app/picture.js`, `assets/secret/pass-on.mjs`, `tests/test_secret.mjs`, `tests/test_home.mjs`; by itself since v0.1.45"
         },
         {
           "feature": "Seven drawings to choose from, each in three sets of colours: Saturn, Monarch, Alpine, Liftoff, Blossom, Double helix and Balloon. Each of them carries the encrypted secret itself (issue 336)",
@@ -332,7 +388,21 @@
           "feature": "Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out",
           "status": "trial",
           "since": "v0.1.11",
-          "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`"
+          "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41"
+        },
+        {
+          "id": "swap-keys",
+          "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody has to type a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
+          "status": "trial",
+          "since": "v0.1.50",
+          "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet"
+        },
+        {
+          "id": "picture-again",
+          "feature": "The picture of a file that you sent, made again on `/keys/`: for whoever has the picture. For six words or one person it cannot be made again, and the page says why",
+          "status": "trial",
+          "since": "v0.1.52",
+          "evidence": "`assets/app/keys-picture.js`, `assets/app/keys.js`"
         },
         {
           "id": "contacts",
@@ -367,14 +437,14 @@
           "feature": "A way to use Send that keeps nothing in the browser at all: refresh, and it is gone",
           "status": "proposed",
           "since": "",
-          "evidence": "issue 67"
+          "evidence": "issue 67; a file or a secret in a picture is not kept by the page already, but other parts of the site keep keys and lists"
         },
         {
           "id": "way-device",
           "feature": "A way to use Send that keeps your keys and your list in this browser, and needs no server: you pass on the encrypted file yourself",
           "status": "proposed",
           "since": "",
-          "evidence": "issues 69 and 70"
+          "evidence": "issues 69 and 70; a file in a picture needs no server already, and nothing puts it on a list"
         },
         {
           "feature": "Contacts in your own Google Drive, or on more than one device by themselves",
@@ -473,6 +543,20 @@
           "evidence": "`/tools/read-a-key/`, `assets/tools/read.mjs`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-hand-on",
+          "feature": "What a tool made goes on with one press (Issues__Send #415): a password or a passphrase as the live picture, opened by six words; a key pair to `/keys/`, as its encrypted backup, and a key that was read to `/send/` with its owner chosen, both as the note of the tab and never in an address",
+          "status": "trial",
+          "since": "v0.1.56",
+          "evidence": "`assets/tools/hand-on.mjs`, `tests/test_tools.mjs`"
+        },
+        {
+          "id": "tool-uuid",
+          "feature": "Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret",
+          "status": "trial",
+          "since": "v0.1.56",
+          "evidence": "`/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs`"
+        },
+        {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
           "status": "shipped",
           "since": "v0.1.21",
@@ -513,6 +597,13 @@
           "status": "trial",
           "since": "v0.1.12",
           "evidence": "`website/static/test-agents/agent.py` and `agent.mjs`, run against the pinned release and against each other in `tests/test_agents.mjs`"
+        },
+        {
+          "id": "agent-run",
+          "feature": "The two programs can run a command with the opened secret in a variable of its own, with no shell, and take the secret out of what the command prints. It is a help against accidents, and not a wall",
+          "status": "trial",
+          "since": "v0.1.40",
+          "evidence": "`tests/test_agents.mjs`, `/use/agents/picture/`"
         },
         {
           "feature": "Test agents that sign what they send",
@@ -637,10 +728,10 @@
       "title": "The commercial model",
       "features": [
         {
-          "feature": "{{free:Opening is free, and so is one small file while there are free ones left; sending more needs a hand-made, use-limited access key||Opening is free; sending a file needs a hand-made, use-limited access key}}",
+          "feature": "Opening is free. Sending is free too in a picture, and through your own Google Drive. {{free:Through our server one small file is free while there are free ones left, and more needs a hand-made, use-limited access key||Through our server it needs a hand-made, use-limited access key}}",
           "status": "shipped",
           "since": "v0.1.0",
-          "evidence": "the server's gate; `/use/pricing/`",
+          "evidence": "the server's gate; `/use/pricing/`; free ways since v0.1.44 and v0.1.48",
           "id": "open-free"
         },
         {
@@ -662,10 +753,10 @@
       "title": "The site and the pipeline",
       "features": [
         {
-          "feature": "A home page that says what Send does, with the send box at `/send/`; a file dropped on the home page is not kept, and the page says where to give it",
+          "feature": "A home page that says what Send does, and is the product: the box that sends is at its top",
           "status": "shipped",
           "since": "v0.1.7",
-          "evidence": "`website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs`"
+          "evidence": "`website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs`; the box is there since v0.1.45"
         },
         {
           "feature": "An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it",
@@ -674,13 +765,27 @@
           "evidence": "`/admin/`, `website/data/admin.json`"
         },
         {
+          "id": "policy-page",
+          "feature": "A page that says what the agents that build this site may do, what they never do, and what needs a yes. The policy itself is a file",
+          "status": "shipped",
+          "since": "v0.1.43",
+          "evidence": "`/policy/`, `/policy/abp.json`"
+        },
+        {
+          "id": "first-minutes",
+          "feature": "A page for the first five minutes, with the exact buttons: share a password, open a picture, send a file",
+          "status": "shipped",
+          "since": "v0.1.40",
+          "evidence": "`/learn/start/`"
+        },
+        {
           "feature": "One preview picture for links in chats and posts, on every page; the build fails without it",
           "status": "shipped",
           "since": "v0.1.7",
           "evidence": "`assets/preview.jpg`, `tools/preview.mjs`, `tools/check.py`"
         },
         {
-          "feature": "Eight designs of the home page in a pop-up, live or as a picture; one can be picked, for this browser only. Three of them are new proposals",
+          "feature": "Ten designs of the home page in a pop-up, live or as a picture; one can be picked, for this browser only. Five of them are new proposals",
           "status": "shipped",
           "since": "v0.1.32",
           "evidence": "`website/data/designs.json`, `assets/designs.js`, `assets/designs/popup.js`, `tests/test_designs.mjs`"
@@ -741,28 +846,35 @@
       "title": "Counting",
       "features": [
         {
-          "feature": "Page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
-          "status": "proposed",
+          "feature": "It counts, since v0.1.34: page views and four steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
+          "status": "trial",
           "since": "v0.1.34",
           "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)"
         },
         {
           "feature": "A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once",
-          "status": "proposed",
+          "status": "trial",
           "since": "v0.1.34",
           "evidence": "`tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
           "feature": "The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages",
-          "status": "proposed",
+          "status": "trial",
           "since": "v0.1.49",
           "evidence": "`assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
           "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut",
-          "status": "proposed",
+          "status": "trial",
           "since": "v0.1.38",
           "evidence": "`assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206)"
+        },
+        {
+          "id": "visit-number",
+          "feature": "A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused",
+          "status": "trial",
+          "since": "v0.1.45",
+          "evidence": "`assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408)"
         }
       ]
     }

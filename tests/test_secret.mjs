@@ -611,6 +611,7 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
     test('the two doors: each has an address of its own, opens with no load, and the old address with #share goes on', { skip: AWAY && 'only on /secret/' }, async () => {
         const v = await visitor(), { page } = v, now = () => page.locator('#doors [aria-current=page]').getAttribute('href')
         await page.goto(base); await on(page, 'open'); assert.equal(await now(), '/secret/'); assert.ok(await page.isHidden('#to-make')); const [a, b] = await page.$$eval('#doors a', x => x.map(e => e.getBoundingClientRect().toJSON())); assert.equal(a.width, b.width); assert.equal(a.y, b.y); assert.ok(a.height >= 44)
+        await page.waitForLoadState('networkidle')          // the reader of QR codes comes a moment after the page, on purpose
         const loads = v.sent.length; await page.click(TO_MAKE); await on(page, 'make'); assert.equal(page.url(), home + 'secret/share/'); assert.equal(await now(), '/secret/share/'); assert.equal(v.sent.length, loads, 'nothing is loaded'); await page.reload(); await on(page, 'make'); assert.ok(await page.isHidden('#have-picture'))
         await page.fill('#secret', 'made up'); await page.click('#save-picture'); await on(page, 'say'); assert.ok(await page.isHidden('#doors'), 'no way to lose the words by accident'); await page.goto('about:blank'); await page.goto(home + 'secret/share/'); await on(page, 'make'); await page.click(TO_OPEN); await on(page, 'open'); assert.equal(page.url(), base)
         await page.goto('about:blank'); await page.goto(base + '#share'); await on(page, 'make'); assert.equal(page.url(), home + 'secret/share/'); await page.goto('about:blank'); await page.goto(home + 'secret/share/#s.AAAA'); await on(page, 'paste'); assert.ok(!page.url().includes('#')); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
@@ -1037,7 +1038,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
             const v = await start(), { page } = v; await give(page); await answered(page)
             assert.match(await said(page), /This is one of our pictures[\s\S]*opens on its own page/, way); assert.equal((await listed(page)).length, 1)
             await page.click('#picture button'); await page.waitForURL(base); assert.doesNotMatch(await page.innerText('main'), /once more/)      // handed over in a note: nobody gives it twice (#385)
-            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
+            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); await page.waitForFunction(() => sessionStorage.length === 0, null, { timeout: 10000 })          // and it is gone, when the code of that page has it
             await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
         }
         const { page } = await start(); await choose(page, await change(page, png, jpeg(.6, { w: 800 })), 'chat.jpg', 'image/jpeg'); await answered(page); await page.getByRole('button', { name: 'Send it as a file' }).click(); assert.equal(await said(page), ''); assert.ok(await page.isEnabled('#go')); assert.match((await listed(page)).join(), /chat\.jpg/)

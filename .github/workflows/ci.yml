@@ -117,6 +117,7 @@ jobs:
           - { file: file_picture_page, part: all }      # a file in a picture, in the box that sends and on /open/ (Issues__Send #280)
           - { file: key_card, part: all }      # the card with which two people swap keys, version 2 (Issues__Send #410)
           - { file: swap, part: all }      # swap keys in three messages: two browsers side by side (Issues__Send #410)
+          - { file: keys_picture, part: all }      # the picture of a sent file, made again on /keys/ (Issues__Send #418)
           - { file: open, part: open }
           - { file: viewers, part: media }      # what somebody sent, shown on /open/ (Issues__Send #399)
           - { file: viewers, part: back }
@@ -144,6 +145,7 @@ jobs:
           - { file: demo, part: open }
           - { file: demo, part: keys }
           - { file: device, part: device }
+          - { file: inside, part: all }
           - { file: modes, part: data }
           - { file: modes, part: live }
           - { file: tools, part: make }

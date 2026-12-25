@@ -17,15 +17,28 @@ export const styled = () => styles ??= new Promise(ok => { const link = h('link'
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())
 
+/** A long name in the box that sends: on a small phone its start and its end, with the ending, and one press or key shows all of it (issue 437).
+ *  A screen reader gets the whole name. send.js draws the list again at times, so a watch puts it back each time, before the page is painted. */
+const LONG = 20, part = (c, from, to) => c.slice(from, to).join('')
+function shortNames() {
+    const box = document.querySelector('#picked'); if (!box) return () => {}
+    const fit = () => { for (const s of box.querySelectorAll('li > span.mono:not([data-short])')) {
+        const full = s.textContent, c = [...full]; if (c.length <= LONG) continue
+        const whole = h('span', { class: 'name-full', tabindex: '-1' }, full), b = h('button', { type: 'button', class: 'name-short', 'aria-label': `${full}. Show the whole name` }, h('span', {}, `${part(c, 0, 8)}…`), h('wbr'), h('span', {}, part(c, -8)))          // two short pieces that each stay whole: two lines at most, whatever the font
+        b.addEventListener('click', () => { s.dataset.whole = ''; whole.focus() }); s.dataset.short = ''; s.replaceChildren(whole, b)
+    } }
+    fit(); const watch = new MutationObserver(fit); watch.observe(box, { childList: true, subtree: true }); return () => watch.disconnect()
+}
+
 export async function lookBefore(file, items) {
-    await styled()
+    await styled(); const unwatch = shortNames()
     const name = plainName(file.name), urls = [], bytes = await start(file).catch(() => new Uint8Array(0))
     const url = type => { const u = URL.createObjectURL(file.slice(0, file.size, type)); urls.push(u); return u }
     const kind = file.size ? kindOf(bytes, name) : 'Empty file'
     let inside = null
     try { inside = items ? await pictures(items) : await photo(bytes, name, url) ?? await movie(bytes, name, url) ?? text(file, bytes) } catch { /* then the sign */ }
     const sign = !inside && h('div', { class: 'look-sign' }, h('span', { class: 'look-end', 'aria-hidden': 'true' }, ends(name).slice(0, 5) || '?'), h('span', {}, items ? 'Several files in one zip' : mediaType(bytes) ? `${mediaType(bytes).name} ${mediaType(bytes).tag === 'video' ? 'movie' : 'sound'}` : kind))
-    return { node: h('figure', { class: 'look', id: 'look' }, h('div', { class: 'look-in' }, inside || sign), h('figcaption', {}, h('strong', {}, name || 'A file'), ' ', h('span', { class: 'muted' }, items ? `${items.length.toLocaleString('en-GB')} files, ${bytesLabel(file.size)}` : bytesLabel(file.size)))), close() { for (const u of urls) URL.revokeObjectURL(u) } }
+    return { node: h('figure', { class: 'look', id: 'look' }, h('div', { class: 'look-in' }, inside || sign), h('figcaption', {}, h('strong', {}, name || 'A file'), ' ', h('span', { class: 'muted' }, items ? `${items.length.toLocaleString('en-GB')} files, ${bytesLabel(file.size)}` : bytesLabel(file.size)))), close() { unwatch(); for (const u of urls) URL.revokeObjectURL(u) } }
 }
 
 /** A photo as it is. The kinds that only some browsers know are tried too: this is the person's own file, and an <img> runs nothing. */

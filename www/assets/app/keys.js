@@ -6,7 +6,7 @@ import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
 import { quietLine, shelf } from './badge-shelf.js'
 import { thisDevice } from './device.js'
-import { leaveNote } from '../secret/pass-on.mjs'
+import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
 const ring = new send.Keyring()
@@ -18,7 +18,7 @@ render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
 const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = shelf($('#badge-shelf'), $('#badge-part'))
-myKey({ send, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
+myKey({ send, given: takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 
 thisDevice({ send, ring, box: $('#this-device') })
 
@@ -46,7 +46,11 @@ function entry(e) {
     const stop = button('Revoke transfer', () => revoke(e, stop), 'danger', { 'data-revoke': e.id })
     // A sent file: what a person wants to copy is its link. Its key is beside that only when it was handed over apart. A stopped link is no use to anybody.
     const apart = e.link && !e.link.endsWith(e.value) && e.value.split('/')[1]
-    const copies = e.revoked ? [] : e.link ? [copyButton(e.link, 'Copy link'), apart && copyButton(apart, 'Copy key')] : [copyButton(e.value, 'Copy')]
+    // Its picture is made again here only when the key itself is kept (keys-picture.js); a key encrypted with six words or for one person is not, so that picture cannot be made (Issues__Send #418)
+    const bare = apart && /^[\w-]{43}$/.test(apart), place = h('div', { class: 'keys-picture-place' })
+    const make = !e.revoked && bare && button('Make the picture', async () => { make.disabled = true; try { const got = (await import('./keys-picture.js')).makePicture(e); if (got) place.replaceChildren(got.node) } catch (err) { failed(el.prog, err); make.disabled = false } }, '', { id: `make-picture-${e.id}` })
+    const locked = !e.revoked && apart && !bare && h('span', { class: 'muted' }, 'It was encrypted with six words or for one person, so its picture cannot be made again here. ', copyButton(`${e.link}/${apart}`, 'Copy the link with the encrypted key'))
+    const copies = e.revoked ? [] : e.link ? [make || '', copyButton(e.link, apart ? 'Copy the address' : 'Copy link'), apart && h('span', { class: 'muted' }, 'The address alone opens nothing.'), apart && copyButton(apart, 'Copy key'), locked || '', place] : [copyButton(e.value, 'Copy')]
     return h('li', {}, h('strong', {}, e.label), ' ', e.revoked && [h('span', { class: 'sg-status sg-status-absent' }, `stopped on ${new Date(e.revoked).toLocaleDateString('en-GB', { dateStyle: 'long' })}`), ' '], h('span', { class: 'muted' }, when + (e.endpoint ? ' · ' + new URL(e.endpoint).host : '')), h('br'), value, ' ',
         h('span', { class: 'row-actions' }, reveal, copies, e.link && !e.revoked && (apart ? button('Open', () => { if (leaveNote(e.value, 'own')) location.href = '/open/'; else open(e.link, '_blank', 'noopener') }) : h('a', { class: 'btn secondary', href: e.link, target: '_blank', rel: 'noopener' }, 'Open')), e.deleteSecret && stop, forget))
 }

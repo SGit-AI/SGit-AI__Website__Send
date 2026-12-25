@@ -12,7 +12,7 @@ import { count as tally, sizeBand } from '../obs/count.js'
 export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     const radio = $('input[name=where][value=google]')
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), card = $('#google-me')
-    if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') }
+    if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
 
     /** Signed in: photo, name and e-mail, from this page's memory. If the photo or the call fails, the first letter, and the sending goes on. */
     let shown = '', me = null

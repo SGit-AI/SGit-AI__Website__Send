@@ -59,7 +59,7 @@ async function takePicture(files) {
         const found = await inPicture(files[0])
         if (mine !== latest) return
         if (found.kind === 'public-key') return await take(found.text, 'a picture')
-        wrong(found.kind === 'private-key' ? PRIVATE : found.kind === 'access-key' ? 'This is an access key for sending files, and not the key of a person. Settings takes it.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the key of a person. The page Open takes it.' : 'There is a secret in this picture, and not a key. Open it on the page Open.')
+        wrong(found.kind === 'private-key' ? PRIVATE : found.kind === 'access-key' ? 'This is an access key for sending files, and not the key of a person. Settings takes it.' : found.kind === 'file' ? 'This is the key of a file that somebody sent, and not the key of a person. The page Open takes it.' : found.kind === 'card' || found.kind === 'answer' ? 'This is a key card, or the answer to one. Drop it in the box at the top of the home page: it keeps the person for you.' : 'There is a secret in this picture, and not a key. Open it on the page Open.')
     } catch (e) { if (mine === latest) wrong(unread(e, 'no key')) }
 }
 $('#add-form').addEventListener('submit', e => e.preventDefault())
@@ -125,7 +125,7 @@ function drawReady(all) {
 /** team: who is in the file, each { name, publicKey, fingerprint, ticked, error }, or null. Nobody is ticked at first, and only a press adds them. */
 let team = null, turn = 0, adding = false
 const TEAM_BYTES = 500000, teamFile = $('#team-file')
-$('#team-choose').addEventListener('click', () => teamFile.click())
+$('#team-choose').addEventListener('click', () => teamFile.click()); $('#team-choose').disabled = false       // off in the page: a press before this code is here would do nothing
 teamFile.addEventListener('change', async () => {
     const [chosen] = teamFile.files; teamFile.value = ''
     if (!chosen) return
@@ -220,7 +220,7 @@ const input = $('#import-file')
 $('#export').addEventListener('click', async () => {
     try { saveAs(new TextEncoder().encode(await exportContacts()), `send.sgit.ai-contacts-${day(new Date().toISOString())}.json`, 'application/json'); field(el.file, 'ok', 'Saved. Keep the file where you keep other private papers.') } catch (e) { field(el.file, 'error', errorText(e)) }
 })
-$('#import').addEventListener('click', () => input.click())
+$('#import').addEventListener('click', () => input.click()); $('#import').disabled = false
 input.addEventListener('change', async () => {
     const [file] = input.files; input.value = ''
     if (!file) return

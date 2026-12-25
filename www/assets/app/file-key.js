@@ -11,7 +11,7 @@ export async function readKey({ send, box, sealed, want }) {
     try {
         const { got: opened, as } = await unlockSecret({ send, box, sealed, noun: 'file' }), got = unpack(opened)
         if (got.address || !want) return { ...got, as }
-        return await belongs(want) === got.part ? { address: want, key: got.key, as } : { wrong: 'This picture is the key of another file. Look for the one that belongs to this link.' }
+        return await belongs(want) === got.part ? { address: want, key: got.key, as, record: got.record } : { wrong: 'This picture is the key of another file. Look for the one that belongs to this link.' }
     } catch (e) {
         return { wrong: e.code === 'EFILENEW' || e.code === 'EVERSION' ? 'A newer version of our page made this picture. Load this page again, and try once more.' : e.code === 'EFILE' ? 'What is in this picture is not the key of a file that our pages make. Ask the sender for a new one.' : 'This picture did not open. It was changed on the way. Ask the sender for a new one.' }
     }

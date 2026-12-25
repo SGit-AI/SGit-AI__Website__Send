@@ -494,11 +494,11 @@ details.under { display: block; }
 @media (max-width: 600px) { .h-box #result :is(#copy-picture, #share-picture, .row-actions > .btn:first-child) { box-sizing: border-box; width: 100%; } }
 /* the home page makes room: a file or an opening takes the width of the hero; a secret shows its drawing where the example cards were */
 @media (min-width: 900px) {
-    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"]) .h-hero .h-wrap { grid-template-columns: 1fr; }
-    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"]) .h-box { max-width: 60rem; }
-    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"]) .h-hand { display: none; }
+    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"], [data-stage="swap"], [data-stage="swapAnswer"]) .h-hero .h-wrap { grid-template-columns: 1fr; }
+    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"], [data-stage="swap"], [data-stage="swapAnswer"]) .h-box { max-width: 60rem; }
+    html:is([data-stage="file"], [data-stage="open"], [data-stage="done"], [data-stage="swap"], [data-stage="swapAnswer"]) .h-hand { display: none; }
 }
-@media (max-width: 899px) { html:is([data-stage="file"], [data-stage="open"], [data-stage="done"]) .h-hand { display: none; } }
+@media (max-width: 899px) { html:is([data-stage="file"], [data-stage="open"], [data-stage="done"], [data-stage="swap"], [data-stage="swapAnswer"]) .h-hand { display: none; } }
 html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form #start-again { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; font-weight: 600; padding: var(--sg-sp-1) 0; text-decoration: underline; }
 #send-form:not([data-stage="start"]) #paste-button { display: none; }
@@ -516,7 +516,7 @@ html[data-stage="secret"] .h-hand > :is(img, .h-hand__say) { display: none; }
 #send-form .sign-menu p { font-size: var(--sg-fs-small); margin: 0; }
 #send-form .signed-as { align-items: center; display: flex; gap: var(--sg-sp-2); margin-left: auto; }
 #send-form .signed-as canvas { border-radius: 50%; height: 28px; width: 28px; }
-#send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
+#send-form #swap-keys, #send-form .signed-as .link, #send-form .g-me + * .link { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; padding: 0; text-decoration: underline; }
 
 /* step one of the review of hand-in three (#385) */
 #send-form[data-stage="file"] #drop { display: none; }
@@ -584,3 +584,7 @@ html[data-stage]:not([data-stage="start"]) .h-got { display: none; }
 #send-form:not([data-stage="file"]) .file-look, .file-look:empty, #send-form:not([data-sending]) :is(#sending, #cancel-row, .look figcaption), #send-form[data-sending] > :not(.stage-bar, #file-look, #sending, #progress, #cancel-row), #send-form[data-sending] .stage-bar > :not(.stage-title) { display: none !important; }
 #send-form { scroll-margin-top: 90px; }
 #send-bar { accent-color: var(--sg-accent); display: block; height: 1.1rem; width: 100%; }
+
+/* the picture of a sent file, made again on /keys/ (Issues__Send #418) */
+.keys-picture-place { flex-basis: 100%; }
+.keys-picture-place img { display: block; height: auto; margin: var(--sg-sp-2) 0; max-width: min(100%, 300px); }

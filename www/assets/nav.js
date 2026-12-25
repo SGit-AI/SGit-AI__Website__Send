@@ -1,7 +1,5 @@
-// nav.js: the menu. On a wide screen a group opens in CSS alone, with the mouse or the keyboard. This file does the rest:
-// the menu button, the groups in that menu, and a finger, which has no hover. It also closes what the keyboard has left,
-// because an open menu hides what has the focus. Without this file every group is still a link to its own page.
-// site.css alone decides when the button is there: when the row does not fit, on a small screen or with large letters.
+// nav.js: the menu. On a wide screen a group opens in CSS alone. This file does the menu button, its groups, and a finger, which has
+// no hover, and closes what the keyboard left open. site.css decides when the button is there: when the row does not fit.
 (function () {
     'use strict'
     var nav = document.querySelector('nav.site')
@@ -55,3 +53,8 @@
         if (!small.matches) groups.forEach(function (g) { if (g.matches(':hover, :focus-within')) g.classList.add('shut') })
     })
 }())
+// another app: inside.js (#430)
+if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
+    document.documentElement.dataset.inside = 'yes'
+    import('/assets/app/inside.js')
+}

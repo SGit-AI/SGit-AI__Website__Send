@@ -179,7 +179,7 @@ key that signs costs no secret: a new one makes a new card, and the contacts see
 - **A secret for such a contact is signed** (`assets/app/signed.js`): seal() locks `<record, base64url>\n<template>\n<secret>` with the
   template `signed`, and the record signs the template and the secret. /open/ says "From Ana, compared." or "From somebody who calls
   themselves Ana, not compared yet."; the number that came back is said only under "What this means". The record takes about 250
-  characters of the 1,500 that a picture holds. A file is not signed yet: that is the next step, with the envelope.
+  characters of the 1,500 that a picture holds. A file is signed too: its record is the 4th line of the file picture (file-card.mjs v2), and of the key picture when it goes as a link and a picture; /open/ checks it after the download.
 - **A card of version 1** (the picture of a public key that people sent before) gets "Answer with my key" too. It has no id, so the
   answer names 16 zero bytes in its place; "for whom" in the open still binds it to the owner's key, and `openAnswer` accepts the zeros.
 - **The backup comes after the first swap**, in the same tab, while the page still holds the private halves in a form that can be
