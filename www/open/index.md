@@ -18,9 +18,9 @@ It may look like one of these
 
 It is encrypted. It opens in your browser.
 
-Drop the picture hereYou got a picture?
+Drop it here, a picture or a fileYou got a picture or a file?
 
-Choose a picture
+Choose a picture or a file
  Paste picture
 
 or paste itIs it in a chat? Save it there first.

@@ -81,7 +81,7 @@ test('a secret that is open goes away with the next thing that is opened, and wh
     const gone = async after => assert.equal(await page.evaluate(() => window.kept.textContent), '', after)
     await open(); await paste(page, first); await page.waitForSelector('#get', { timeout: WAIT }); await gone('a link')
     await open(); await paste(page, two); await page.waitForFunction(() => { const now = document.querySelector('#secret-text'); return now && now !== window.kept }, null, { timeout: WAIT }); await gone('another secret, as text')
-    await open(); await page.setInputFiles('#open-picture', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await says(page, '#progress', /not a picture/); await gone('a file')
+    await open(); await page.setInputFiles('#open-picture', { name: 'x.txt', mimeType: 'text/plain', buffer: Buffer.from('x') }); await says(page, '#progress', /no message from Send in this file/); await gone('a file')
     await open(); await page.evaluate(() => dispatchEvent(new PageTransitionEvent('pagehide'))); await gone('leaving'); assert.match(await page.innerText('#open-box'), /^Closed\. This page kept nothing/)
     await page.fill('#manual', ''); await page.click('#open-it'); assert.match(await page.innerText('#open-box'), /^Closed/); assert.deepEqual(v.faults, [])
     await v.context.close()

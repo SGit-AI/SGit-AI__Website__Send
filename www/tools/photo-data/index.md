@@ -26,7 +26,7 @@ When you send a photo with Send, this is taken off by itself, before the photo i
 
 ## How it works
 
-Your browser reads the parts of the file that hold this data, and nothing else of it leaves the page. To remove it, the page copies only what a photo needs to be shown: the picture itself, which way is up, and its colours. Not one dot of the picture changes.
+Your browser reads the parts of the file that hold this data. Nothing of the photo leaves this page. To remove it, the page copies only what a photo needs to be shown: the picture itself, which way is up, and its colours. Not one dot of the picture changes.
 
 **The place, without telling anybody.** The page shows the numbers, and how near they come. It loads no map and looks up no address, because that would tell a map service the place. "Show it on a map" says before the press who gets to know it.
 

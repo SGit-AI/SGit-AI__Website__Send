@@ -139,7 +139,7 @@ async function jpeg(read, size) {
                 else if (m === 0xe1 && (ascii(data, 0, XMP.length) === XMP || ascii(data, 0, XMP_MORE.length) === XMP_MORE)) { found.push(...xmpSays(data)); removed.push('XMP') }
                 else if (m === 0xe2 && ascii(data, 0, 4) === 'MPF\0') { found.push('picture'); removed.push('MPF') }
                 else if (m === 0xe0 && ascii(data, 0, 5) === 'JFIF\0' && data.length >= 14) { out.bytes(Uint8Array.of(0xff, 0xe0, 0, 16, ...data.subarray(0, 12), 0, 0)); if (data[12] && data[13]) found.push('preview'); removed.push('the preview in JFIF') }          // the same header, without its preview
-                else { found.push('text'); removed.push(m === 0xfe ? 'comment' : m === 0xed ? 'IPTC' : `APP${m - 0xe0}`) }
+                else { found.push(m === 0xe0 ? 'preview' : 'text'); removed.push(m === 0xfe ? 'comment' : m === 0xed ? 'IPTC' : `APP${m - 0xe0}`) }
             }
         }
         else odd(scanned ? 'damaged' : 'an unknown marker')
