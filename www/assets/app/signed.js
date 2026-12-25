@@ -37,13 +37,15 @@ export async function comparing(r, contact) {
     if (several) return { compare: (await Promise.all(several.map(async k => `with your key ${k.fingerprint}: ${await over(k)}`))).join('; '), pair: true }          // one number for each key of mine, and none is picked
     return mine ? { compare: await over(mine), pair: true } : { compare: theirs.compare }
 }
+const gone = name => `The key that you swapped with ${name} is not in this browser any more. So it goes out without your signature. Swap keys with them again to sign it.`
 const unsure = (n, name) => `You have ${n} keys, and this browser does not know which one you swapped with ${name}. So it goes out without your signature. Swap keys with them again to sign it.`
 
 /** For send.js, when one person is chosen: a signer when they are a contact with a card of version 2 and this browser has a key that signs,
  *  else null. wrap(text, template) gives what seal() locks: { text, template: 'signed' }. */
 export async function signerFor(send, fingerprint) {
     const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
-    if (several) return { say: unsure(several.length, c.name) }          // send.js says it, and the secret goes unsigned: never a guess
+    if (several) return { say: unsure(several.length, c.name) }
+    if (c?.mineCard && !mine) return { say: gone(c.name) }          // the key of the swap was removed here: said, as for several          // send.js says it, and the secret goes unsigned: never a guess
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)).catch(() => null), me = await kc.readCard(fromB64(mine.card)).catch(() => null)
     if (!to || !me) return null
@@ -60,7 +62,8 @@ export async function signerFor(send, fingerprint) {
  *  stored: the encrypted file as it is kept (at Send or in Google Drive); the record signs its SHA-256, its name and its kind. */
 export async function fileRecord(send, fingerprint, { stored, name, kind }) {
     const c = await contacts.get(fingerprint).catch(() => null), { mine, several } = c?.card ? await mineFor(c, true) : {}
-    if (several) throw new Error(unsure(several.length, c.name))          // hand-over.js says that it goes without your signature
+    if (several) throw Object.assign(new Error(unsure(several.length, c.name)), { code: 'EUNSIGNED' })
+    if (c?.mineCard && !mine) throw Object.assign(new Error(gone(c.name)), { code: 'EUNSIGNED' })          // hand-over.js says that it goes without your signature
     if (!c?.card || !mine) return null
     const kc = await card(), to = await kc.readCard(fromB64(c.card)), me = await kc.readCard(fromB64(mine.card))
     const { bytes, ask } = await kc.signRecord({ send, signer: { privateKey: mine.signingKey }, from: me, to, content: stored, purpose: 'file', name: cutName(name, 255), kind: cutName(kind, 100), echo: c.echo ? fromB64(c.echo) : null })
@@ -100,7 +103,7 @@ export async function unwrap(send, sealedText) {
 
 /** The line above an opened secret, in words. h: ui.js's h. */
 export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too
-    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts.' : `Not signed. ${s.problem ?? ''}`
+    const top = s.state === 'compared' ? `From ${s.name}, compared.` : s.state === 'named' ? `From somebody who calls themselves ${s.name}, not compared yet.` : s.state === 'unknown' ? 'Signed by a key that is not in your contacts. If you know who it is, swap keys with them again.' : `Not signed. ${s.problem ?? ''}`
     return h('div', { id: 'signed-by', 'data-state': s.state, class: s.state === 'compared' ? 'sg-note' : 'sg-warn' }, h('p', {}, h('strong', {}, top)),
         s.repeat && h('p', {}, 'You opened this same message before. It may be a copy that somebody sent again.'),
         s.odd && h('p', {}, 'The time in it is not right: later than now, or before their last message.'),

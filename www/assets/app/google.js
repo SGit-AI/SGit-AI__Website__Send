@@ -28,7 +28,7 @@ export const configured = () => !!(GOOGLE.clientId && GOOGLE.apiKey)
 const TRY = 'send.sgit.ai.try-drive'
 let here = false
 try { if (location.pathname === '/send/' && location.hash === '#try-drive') { sessionStorage.setItem(TRY, 'yes'); history.replaceState(null, '', location.pathname) } here = sessionStorage.getItem(TRY) === 'yes' } catch (e) { /* no storage: then not here */ }
-export const canSend = () => configured() && (GOOGLE.everybody || here)
+export const canSend = () => configured() && !document.documentElement.dataset.inside && (GOOGLE.everybody || here)          // Google refuses its sign-in inside another app (issue 430)
 export const isFileId   = id => FILE_ID.test(String(id || ''))
 
 // --- the link: #g.<file id>/<key>, or #g.<file id> when the key travels separately -------------------------------------

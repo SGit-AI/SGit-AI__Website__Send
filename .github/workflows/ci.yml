@@ -145,6 +145,7 @@ jobs:
           - { file: demo, part: open }
           - { file: demo, part: keys }
           - { file: device, part: device }
+          - { file: inside, part: all }
           - { file: modes, part: data }
           - { file: modes, part: live }
           - { file: tools, part: make }

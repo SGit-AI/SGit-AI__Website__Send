@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.53",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "Send says so when it runs inside another app, and helps there",
+      "notes": "Some apps, LinkedIn for one, open a link in a small browser of their own. There a picture may not be saved and nothing says so, Google refuses its sign-in, and a key stays in that app. Send now says it in one line at the top, shows a saved picture again so that you can hold a finger on it, and does not offer Google there (issue 430). A file in a picture comes with a message to send along (280). When the key that signs for a contact is gone, the page says so and offers to swap again (410)."
+    },
+    {
       "version": "v0.1.52",
       "date": "2026-12-25",
       "kind": "feature",

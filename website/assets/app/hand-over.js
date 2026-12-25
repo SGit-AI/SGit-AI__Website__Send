@@ -49,7 +49,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     function signFor() {
         const print = who.now().person?.print ?? ''; if (print === recordFor) return
         recordFor = print; record = null; live.clear(); if (!print) return void (finding = null)          // the picture for the person before goes at once
-        const now = finding = import('./signed.js').then(m => m.fileRecord(send, print, { stored: locked.payload, name: file.name, kind: file.type })).then(r => r, () => { status(did, 'This one goes out without your signature.', 'error'); return null }).then(r => { if (finding === now) { finding = null; record = r; feed(true) } })          // null with no word: they have no card, or this browser no key that signs
+        const now = finding = import('./signed.js').then(m => m.fileRecord(send, print, { stored: locked.payload, name: file.name, kind: file.type })).then(r => r, e => { status(did, e.code === 'EUNSIGNED' ? e.message : 'This one goes out without your signature.', 'error'); return null }).then(r => { if (finding === now) { finding = null; record = r; feed(true) } })          // null with no word: they have no card, or this browser no key that signs
     }
     function feed(soon) {
         if (!keyString) return
@@ -89,7 +89,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     // ---------- the two ways, and who can open it ----------
     const wayOf = (value, title, small) => h('label', {}, h('input', { type: 'radio', name: 'hand', value, checked: value === way, autocomplete: 'off', onchange: () => { way = value; status(did, ''); feed(true) } }), h('span', {}, h('b', {}, title), ' ', h('small', {}, small)))
     const link = linkTo(send, address), twoLink = h('div', { id: 'two-link' }, h('h3', {}, '1. The link, in one chat'), row(navigator.share && touch && button('Share the link', async () => { try { await navigator.share({ url: link }) } catch { /* not shared */ } }, '', { id: 'share-link' }), copyButton(link, 'Copy the link', touch && navigator.share ? 'secondary' : '', { id: 'copy-link' })), h('p', { class: 'link mono', id: 'address-link' }, link), h('h3', {}, '2. This picture with the key, in another chat'))
-    const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), main = h('div', { id: 'result-main' }, buttons, did, before, line, whoMore)
+    const before = h('p', { id: 'gave-before', class: 'hidden', role: 'status' }), line = h('div', { id: 'give-who' }), whoNow = h('summary', {}), whoMore = h('details', { class: 'more', id: 'who-more', open: how.opens !== 'open' }, whoNow, h('div', { class: 'sg-form' }, whoBox)), sides = h('div'), withIt = h('div', { id: 'file-message' }), main = h('div', { id: 'result-main' }, buttons, did, before, line, withIt, whoMore)
     const intro = h('p', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' })
     let agent = ''
     function draw() {
@@ -99,6 +99,8 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         intro.textContent = two ? 'Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'It holds the address of the encrypted file and its key.'
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
         drawGave()
+        const say = `${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`          // a line to go with it, as a secret has (#280)
+        withIt.replaceChildren(h('p', {}, say), row(copyButton(say, 'Copy the message', 'secondary', { id: 'copy-file-message' })))
         line.replaceChildren(!now || now.opens === 'open' ? h('p', { class: 'muted' }, now ? two ? 'Whoever has both can open the file. Give them only to the right person.' : 'Whoever has this picture can open the file. Give it only to the right person.' : '') : whoLine(now, 'picture'))
     }
     /** What depends on the key in the keyring: the link from before, and the two sides of a demo. */

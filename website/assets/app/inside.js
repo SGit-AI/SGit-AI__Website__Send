@@ -28,6 +28,7 @@ function show(blob, name) {
     box.setAttribute('aria-labelledby', 'inside-title')
     box.append(el('h2', { id: 'inside-title', textContent: picture ? 'Did the picture arrive?' : 'Did the file arrive?' }),
         el('p', { textContent: picture ? `Inside ${app} it may not be saved, and then nothing says so. If you do not find it, hold your finger on this picture, and save it from there.` : `Inside ${app} it may not be saved, and then nothing says so. Look for ${name} on your phone before you close this page.` }))
+    if (name === 'a-file-for-you.png') box.append(el('p', { id: 'inside-as-file', textContent: 'A file is inside this picture. Send it as a document or a file, not as a photo: a photo is made smaller, and then the file is gone.' }))
     if (picture) box.append(el('img', { src: url, alt: 'The picture that you saved' }))
     else box.append(el('p', { textContent: `Is it not there? Then open Send in ${real}, and do it again there.` }), address())
     box.append(el('p', {}, close)); document.body.append(box)

@@ -20,11 +20,9 @@
  *   live.state(), live.clear()   clear() lets go of the text, the words and the picture
  *   card = { file, bytes, block, words, endsAt, at }. bytes: of the file. block: the encrypted text, or '' for another kind of card
  *
- * Nothing leaves the page and nothing is stored. Every making has a new salt, a new key and a new IV: seal() is called afresh, and nothing of the one before is used.
- * 600,000 rounds for a passphrase are the work of the browser beside the page. The drawing, the file and the check are ours, so they are done in pieces (drawn/softly.mjs),
- * and are thrown away when something has changed meanwhile. Each card is read back before it is shown, so what cannot be opened is never shown as ready.
- * From the first change on, the picture from before cannot be taken any more, with no menu, no long press and no drag: the <img> is empty, and a coarse copy of it lies over it to be
- * looked at (.live-cover, too small for any reader), until the new one stands there. The place around the <img> has position: relative. */
+ * Nothing leaves the page and nothing is stored. Every making is a new seal(), with a new salt, key and IV. Drawing and check are done in pieces (drawn/softly.mjs), and thrown away
+ * when something has changed meanwhile. Each card is read back before it is ready. From the first change on, the picture from before cannot be taken: the <img> is empty, under a coarse
+ * copy (.live-cover) that no reader can read. The place around the <img> has position: relative. */
 import { seal, inspect, tidy, toText } from './api.mjs'
 import { readPicture } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
