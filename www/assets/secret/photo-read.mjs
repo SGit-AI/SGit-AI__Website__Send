@@ -12,14 +12,17 @@
  * Every value is the photo's own text: whoever shows it shows it as text, never as markup or an address. */
 import { kindOf } from './photo-data.mjs'
 
-const WINDOW = 256 * 1024, LOOK = 16 * 1024 * 1024, MOST_ROWS = 400, LONGEST = 300
+const WINDOW = 256 * 1024, LOOK = 16 * 1024 * 1024, MOST_ROWS = 400, LONGEST = 300, PARTS = 20000, SECONDS = 20          // as in photo-data.mjs: the most reads and the most time (security round 75)
 
 class Odd extends Error {}
 const odd = why => { throw new Odd(why) }
 const ascii = (b, at, n) => String.fromCharCode(...b.subarray(Math.max(0, at), Math.max(0, at + n)))
 const utf8 = b => new TextDecoder('utf-8', { fatal: false }).decode(b)
 const cut = (t, n = LONGEST) => { const s = String(t).replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, ' ').trim(); return s.length > n ? s.slice(0, n) + '…' : s }
-const reading = blob => async (from, n) => { if (from < 0 || n < 0 || from + n > blob.size) odd('damaged'); return new Uint8Array(await blob.slice(from, from + n).arrayBuffer()) }
+function reading(blob) {          // a photo of very many tiny blocks would keep the tab busy: it stops at PARTS reads or SECONDS
+    const until = Date.now() + SECONDS * 1000; let reads = 0
+    return async (from, n) => { if (from < 0 || n < 0 || from + n > blob.size) odd('damaged'); if (++reads > PARTS || Date.now() > until) odd('too long'); return new Uint8Array(await blob.slice(from, from + n).arrayBuffer()) }
+}
 
 // ---------------------------------------------------------------------------------------------------------- the TIFF inside Exif, every tag
 

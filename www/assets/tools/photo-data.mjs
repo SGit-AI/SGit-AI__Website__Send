@@ -23,32 +23,81 @@ async function take(files) {
 }
 
 const join = parts => parts.filter(Boolean).join(', ')
+const size = n => n < 0.1 * 1024 * 1024 ? `${Math.max(1, Math.round(n / 1024)).toLocaleString('en-GB')} KB` : `${(n / 1024 / 1024).toLocaleString('en-GB', { maximumFractionDigits: 2 })} MB`
+const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December']
+/** "2026:12:24 10:11:12 +01:00", as Exif writes it, as 24 December 2026, 10:11 (+01:00). What does not look like that stays as it is. */
+const when = t => { const m = /^(\d{4})[:-](\d{2})[:-](\d{2})[ T](\d{2}):(\d{2})(?::\d{2})?\s*(.*)$/.exec(t ?? ''); return m && +m[2] >= 1 && +m[2] <= 12 ? `${+m[3]} ${MONTHS[+m[2] - 1]} ${m[1]}, ${m[4]}:${m[5]}${m[6] ? ` (${m[6]})` : ''}` : t }
 const said = d => !!(d.place || d.time || join(Object.values(d.phone ?? {})) || join(Object.values(d.names ?? {})) || d.numbers?.length || d.notes?.length)
 
 /** One photo: what it says, everything, and the clean copy. */
 function card(one, data) {
     const { file, d } = one, box = h('section', { class: 't-card t-photo', 'aria-label': file.name })
     const picture = ['jpeg', 'png', 'webp', 'gif'].includes(d.kind) && (() => { const u = URL.createObjectURL(file); urls.push(u); return h('img', { class: 't-photo-look', src: u, alt: '' }) })()
-    box.append(h('div', { class: 't-photo-head' }, picture || '', h('div', {}, h('h2', { class: 't-photo-name' }, file.name), h('p', { class: 't-note' }, `${(file.size / 1024 / 1024).toLocaleString('en-GB', { maximumFractionDigits: 2 })} MB`))))
+    box.append(h('div', { class: 't-photo-head' }, picture || '', h('div', {}, h('h2', { class: 't-photo-name' }, file.name), h('p', { class: 't-note' }, size(file.size)))))
     box.append(h('h3', {}, 'What it says about you'), says(d))
     if (d.why) box.append(h('p', { class: 't-msg' }, d.why))
     if (d.rows?.length || d.xmp || d.notes?.length) box.append(everything(d))
     const did = h('p', { class: 't-says', role: 'status' })
     if (data.CLEANED.includes(d.kind) && said(d)) {
-        const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save')
-        go.addEventListener('click', async () => {
-            go.disabled = true
-            try {
-                const r = one.clean ??= await data.strip(file)
-                if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
-                saveAs(r.blob, file.name, file.type || 'image/jpeg')
-                const left = await (await import('../secret/photo-read.mjs')).details(r.blob)
-                did.textContent = said(left) ? 'Saved. Something is still in the copy: look at it before you send it.' : 'Saved, as a copy with nothing of this left in it. Not one dot of the picture changed.'
-            } finally { go.disabled = false }
-        })
-        box.append(h('div', { class: 'h-btns' }, go), did)
+        const go = h('button', { type: 'button', class: 'btn' }, 'Remove it all and save'), send = h('button', { type: 'button', class: 'btn secondary' }, 'Send it, without this')
+        const busy = async (button, work) => { button.disabled = true; try { await work() } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { button.disabled = false } }
+        go.addEventListener('click', () => busy(go, async () => {
+            const r = one.clean ??= await data.strip(file)
+            if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
+            one.current = r.blob; saveAs(r.blob, file.name, file.type || 'image/jpeg')
+            const left = await (await import('../secret/photo-read.mjs')).details(r.blob)
+            did.textContent = said(left) ? 'Saved. Something is still in the copy: look at it before you send it.' : 'Saved, as a copy with nothing of this left in it. Not one dot of the picture changed.'
+        }))
+        // "Send it": the copy as it is now on this page, or else the clean one, goes on to the box that sends (../app/photo-in.js)
+        send.addEventListener('click', () => busy(send, async () => {
+            if (!one.current) { const r = one.clean ??= await data.strip(file); if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed, and does not go on.'; return } one.current = r.blob }
+            if (await (await import('../app/photo-in.js')).put(new File([one.current], file.name, { type: file.type || 'image/jpeg' }))) location.href = '/'
+            else did.textContent = 'This browser keeps nothing for the next page. Save the copy, and choose it on Send.'
+        }))
+        box.append(h('div', { class: 'h-btns' }, go, send), did, kinds(one, d, did), changes(one, d, did))
     }
     return box
+}
+
+const KIND_WORDS = { place: 'The place', time: 'When', phone: 'The phone or camera', names: 'Names and words', numbers: 'Numbers of its own' }
+const has = (d, k) => k === 'place' ? !!d.place : k === 'time' ? !!d.time : k === 'phone' ? !!join(Object.values(d.phone ?? {})) : k === 'names' ? !!join(Object.values(d.names ?? {})) : !!d.numbers?.length
+const GOES_TOO = 'The XMP, notes and comments go too, because they can say the same again, and so do the phone\'s own notes, the small preview and the second picture for bright screens, because they cannot be moved. Which way is up and the colours stay.'
+/** A copy that is written again: checked first, by the browser and by the reader, then saved, and kept on this page for "Send it". */
+async function written(one, r, did, after) {
+    if (r.unchanged) { did.textContent = 'This photo does not read as it should, so it was not changed. Nothing of it was saved.'; return }
+    const size = async blob => { const u = URL.createObjectURL(blob), i = new Image(); i.src = u; try { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}` } catch { return null } finally { URL.revokeObjectURL(u) } }
+    if (await size(one.file) !== await size(r.blob)) { did.textContent = 'The copy did not look the same as the photo, so it was not saved.'; return }
+    one.current = r.blob; saveAs(r.blob, one.file.name, one.file.type || 'image/jpeg')
+    const left = await (await import('../secret/photo-read.mjs')).details(r.blob), now = Object.keys(KIND_WORDS).filter(k => has(left, k)).map(k => KIND_WORDS[k].toLowerCase())
+    did.textContent = `${after} The copy says now: ${now.length ? now.join(', ') : 'nothing of these'}.`
+}
+/** One kind at a time: only the kinds that are in it, ticked by the person. */
+function kinds(one, d, did) {
+    const there = Object.keys(KIND_WORDS).filter(k => has(d, k)); if (!there.length) return ''
+    const boxes = there.map(k => h('label', {}, h('input', { type: 'checkbox', value: k, autocomplete: 'off' }), h('span', {}, h('b', {}, KIND_WORDS[k]))))
+    const go = h('button', { type: 'button', class: 'btn secondary' }, 'Remove these and save')
+    go.addEventListener('click', async () => {
+        const drop = boxes.map(b => b.querySelector('input')).filter(i => i.checked).map(i => i.value); if (!drop.length) { did.textContent = 'Tick what goes first.'; return }
+        go.disabled = true
+        try { await written(one, await (await import('../secret/photo-edit.mjs')).edit(one.file, { drop }), did, 'Saved.') } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { go.disabled = false }
+    })
+    return h('details', { class: 't-kinds' }, h('summary', {}, 'Remove one kind at a time'), h('fieldset', {}, h('legend', {}, 'What goes'), h('div', { class: 't-pick' }, ...boxes)), h('p', { class: 't-note' }, GOES_TOO), h('div', { class: 'h-btns' }, go))
+}
+/** Change: the time, the title, the author, the rights, and a place that one types. What stays empty is not changed. */
+function changes(one, d, did) {
+    const field = (id, label, attrs = {}) => { const input = h('input', { id: `${id}-${shown.length}`, type: 'text', autocomplete: 'off', ...attrs }); return [h('label', { class: 't-label', for: input.id }, label), input] }
+    const [lt, time] = field('when', 'When it was taken', { type: 'datetime-local' }), [la, title] = field('title', 'Title'), [lb, author] = field('author', 'Author'), [lc, rights] = field('rights', 'Rights')
+    const [ld, place] = field('place', 'A place, as two numbers', { placeholder: '51.50740, -0.12780', inputmode: 'decimal' })
+    const go = h('button', { type: 'button', class: 'btn secondary' }, 'Save with these changes')
+    go.addEventListener('click', async () => {
+        const set = {}; if (time.value) set.time = time.value; for (const [k, i] of [['title', title], ['author', author], ['rights', rights]]) if (i.value.trim()) set[k] = i.value.trim()
+        if (place.value.trim()) { const m = /^\s*(-?\d{1,2}(?:\.\d+)?)\s*[,; ]\s*(-?\d{1,3}(?:\.\d+)?)\s*$/.exec(place.value); if (!m || Math.abs(+m[1]) > 90 || Math.abs(+m[2]) > 180) { did.textContent = 'Write the place as two numbers: north, then east. For example 51.50740, -0.12780.'; place.focus(); return } set.place = { lat: +m[1], lon: +m[2] } }
+        if (!Object.keys(set).length) { did.textContent = 'Write what changes first.'; return }
+        go.disabled = true
+        try { await written(one, await (await import('../secret/photo-edit.mjs')).edit(one.current ?? one.file, { set }), did, 'Saved with your changes.') } catch { did.textContent = 'That did not work in this browser. Nothing was saved.' } finally { go.disabled = false }
+    })
+    return h('details', { class: 't-change' }, h('summary', {}, 'Change it'), h('p', { class: 't-note' }, 'Anybody can change this data, so it proves nothing about a photo: not where, not when, not who. What you write goes into the copy only. ' + GOES_TOO),
+        h('div', { class: 't-change-fields' }, lt, time, la, title, lb, author, lc, rights, ld, place), h('div', { class: 'h-btns' }, go))
 }
 
 /** The place, the time, the phone, the names, the numbers: in this order, in plain words. */
@@ -60,7 +109,7 @@ function says(d) {
         item('The place:', h('span', { class: 'mono', translate: 'no' }, where), `, to within about ${within.toLocaleString('en-GB')} metres${alt !== null ? `, ${alt} metres high` : ''}${direction !== null ? `, looking ${direction}°` : ''}.`,
             h('details', { class: 't-map' }, h('summary', {}, 'Show it on a map'), h('p', {}, 'OpenStreetMap gets to know this place, and that somebody looked at it, when you press this. This page tells nobody.'), h('p', {}, map)))
     }
-    if (d.time) item('When:', d.time)
+    if (d.time) item('When:', when(d.time))
     const phone = join([[d.phone?.make, d.phone?.model].filter(Boolean).join(' '), d.phone?.software, d.phone?.lens]); if (phone) item('The phone or camera:', phone)
     const names = join([d.names?.author, d.names?.rights, d.names?.title, d.names?.description]); if (names) item('Names and words:', names)
     if (d.numbers?.length) item('Numbers of its own:', join(d.numbers.map(([what, n]) => `${what} ${n}`)))
@@ -97,3 +146,4 @@ addEventListener('dragleave', () => drop.classList.remove('t-over'))
 addEventListener('drop', e => { e.preventDefault(); drop.classList.remove('t-over'); if (e.dataTransfer?.files?.length) take(e.dataTransfer.files) })
 addEventListener('paste', e => { const files = [...(e.clipboardData?.files ?? [])]; if (files.length) { e.preventDefault(); take(files) } })
 leaving(clear, () => {})
+import('../app/photo-in.js').then(m => m.sweep()).catch(() => {})          // a photo that was left behind on the way to Send, when a tab was closed

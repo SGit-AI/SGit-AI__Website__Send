@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.62",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "The photo tool: one kind at a time, changes, and Send it",
+      "notes": "On /tools/photo-data/ you can now take off only one kind, the place for example, and keep the rest. You can write another time, a title, an author, the rights or a place, and the page says that such data proves nothing. \"Send it\" takes the copy to the box that sends, on this device, and nothing is sent until you send it. Sizes under 0.1 MB are in KB, and the time reads as 24 December 2026, 10:11 (issue 451)."
+    },
+    {
       "version": "v0.1.61",
       "date": "2026-12-25",
       "kind": "feature",

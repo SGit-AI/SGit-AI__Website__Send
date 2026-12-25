@@ -2,7 +2,7 @@
 
 > A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
 
-*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.1.61 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.1.62 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -29,6 +29,8 @@ When you send a photo with Send, this is taken off by itself, before the photo i
 Your browser reads the parts of the file that hold this data. Nothing of the photo leaves this page. To remove it, the page copies only what a photo needs to be shown: the picture itself, which way is up, and its colours. Not one dot of the picture changes.
 
 **The place, without telling anybody.** The page shows the numbers, and how near they come. It loads no map and looks up no address, because that would tell a map service the place. "Show it on a map" says before the press who gets to know it.
+
+**One kind at a time, or changed.** You can take off only the place, for example, or write another time, a title, an author, the rights or a place. Then the data is written again, and what cannot stay right goes with it: the XMP, the notes, the phone's own notes, the small preview and the second picture for bright screens. **Send it** takes the copy to the box that sends, on this device, and nothing is sent until you send it.
 
 Such data can be changed by anybody, so it proves nothing about a photo. Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. [How to check that](/tools/#check)
 

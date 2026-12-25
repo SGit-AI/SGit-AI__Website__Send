@@ -617,6 +617,13 @@
           "evidence": "`/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
         },
         {
+          "id": "tool-photo-data-change",
+          "feature": "In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; \"Send it\" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo",
+          "status": "trial",
+          "since": "v0.1.62",
+          "evidence": "`assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs`"
+        },
+        {
           "feature": "The tools work with the internet switched off; they store nothing, and make no request after they are loaded",
           "status": "shipped",
           "since": "v0.1.21",
