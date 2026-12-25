@@ -205,5 +205,5 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
         go.disabled = true
         try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; sendTo(c.publicText) })); return } kept = r.contact; sendTo(kept.publicText) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them, and signed by you.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }

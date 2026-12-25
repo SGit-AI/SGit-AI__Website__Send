@@ -192,7 +192,7 @@ key that signs costs no secret: a new one makes a new card, and the contacts see
 - **Where the record goes:** in the key of the file, which is already encrypted for that one person (`file-card.mjs`). Version 2 adds a
   fourth line, the record in base64url; without a record the key stays version 1, so files and pictures of before keep opening, and the
   pages of today open every unsigned file as they did. A page of today refuses a version 2 key with "made by a newer page". The way with
-  a link and a separate picture of the key does not carry a record yet.
+  a link and a separate picture of the key does not carry a record yet, and no page says that such a file is signed.
 - **What it signs:** SHA-256 of the encrypted file as it is stored (at Send or in Google Drive), its name and its kind, for whom, and the
   two numbers (`signed.js` `fileRecord`, by `hand-over.js`; the picture waits for the record, so none goes out unsigned by a race).
 - **What the one who stores it could learn:** the record names a hash of what is stored, so whoever stores the file (Google, our server)
