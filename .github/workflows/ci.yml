@@ -146,6 +146,7 @@ jobs:
           - { file: demo, part: keys }
           - { file: device, part: device }
           - { file: inside, part: all }
+          - { file: paste, part: all }      # "Paste picture" where people open one (Issues__Send #448)
           - { file: modes, part: data }
           - { file: modes, part: live }
           - { file: tools, part: make }

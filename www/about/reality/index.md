@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.58 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.1.59 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -59,6 +59,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Send one file as a transfer: envelope, encrypt here, upload; handed over as a picture, as a link and a picture, or as the link from before with the key and a QR code | shipped | v0.1.0 | `assets/app/send.js`, `tests/test_app.mjs` |
+| Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then | trial | v0.1.59 | `assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried |
 | The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box | trial | v0.1.45 | `website/parts/send.html`, `assets/app/send.js`, `assets/app/home.js`, `tests/test_home.mjs` |
 | A file of up to 20 MB inside a picture, with no account and no server: with six words, for whoever has the picture, or for one person. The picture has to travel as a file: a chat that makes a photo of it loses the file, and then the page says so | trial | v0.1.48 | `assets/app/picture-file.js`, `assets/secret/file-picture.mjs`, `tests/test_file_picture.mjs`, `tests/test_file_picture_page.mjs`; tried on the live site from one browser to another; no real chat was tried |
 | Several files, or a folder with its folders, as one zip that the browser makes. It then goes like any other file, within the limit of the way | trial | v0.1.45 | `assets/app/several.js`, `assets/app/zip.js`, `tests/test_google.mjs`, `tests/test_viewers.mjs` |
@@ -241,4 +242,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 55 trial.
+**Counted, not remembered:** 9 absent, 1 coming, 22 proposed, 40 shipped, 56 trial.

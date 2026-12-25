@@ -63,6 +63,9 @@ function say(text, actions) {
 try { if (JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token')) document.querySelectorAll('.h-no-key').forEach(x => { x.hidden = true }) } catch { /* no keyring */ }
 
 choose.hidden = false
+const pasteGot = byId('paste-got')          // only where the page can read what was copied, and only with the press (issue 448)
+if (pasteGot && navigator.clipboard?.read) { pasteGot.hidden = false; byId('got-how').textContent = 'Copy it in the chat and paste it here, or choose it' }
+pasteGot?.addEventListener('click', () => { const mine = ++latest; import('./clip.js').then(m => m.paste({ current: () => mine === latest, files: take, sealed: passOn, link: to => { location.href = to }, say: text => say(text, [another]) })) })
 choose.addEventListener('click', () => input.click())
 input.addEventListener('change', () => { if (input.files.length) take([...input.files]) })
 

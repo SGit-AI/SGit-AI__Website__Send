@@ -14,6 +14,13 @@
           "at": "/send/"
         },
         {
+          "id": "paste-picture",
+          "feature": "Paste a picture that you copied in a chat, where you open one: on the home page and on `/open/`. The page reads what you copied only when you press the button, and only then",
+          "status": "trial",
+          "since": "v0.1.59",
+          "evidence": "`assets/app/clip.js`, `tests/test_paste.mjs` in Chromium at the size of a phone; no real phone was tried"
+        },
+        {
           "id": "home-box",
           "feature": "The box that sends is on the home page: drop, paste or choose a file, several files or a folder, or type a password, and send it there. A picture that somebody sent you opens in the same box",
           "status": "trial",

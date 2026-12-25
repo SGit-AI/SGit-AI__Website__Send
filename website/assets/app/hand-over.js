@@ -95,8 +95,8 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     function draw() {
         const now = who.how(), two = way === 'two', opens = now?.opens ?? who.opens()
         twoLink.classList.toggle('hidden', !two)
-        heading.textContent = two ? 'It is sent. Now give them a link and a picture' : 'It is sent. Now give them this picture'
-        intro.textContent = two ? 'Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'It holds the address of the encrypted file and its key.'
+        heading.textContent = `${address.startsWith('g.') ? 'Saved in your Drive' : 'Saved on the server'}. ${two ? 'Now share a link and a picture' : 'Now share this picture'}`          // nobody was told: "sent" sounded as if it was done (issue 448)
+        intro.textContent = two ? 'Nobody knows of it yet. Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'Nobody knows of it yet. The picture holds the address of the encrypted file and its key.'
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
         drawGave()
         const say = `${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`          // a line to go with it, as a secret has (#280)

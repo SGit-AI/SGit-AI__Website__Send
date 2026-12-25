@@ -25,7 +25,7 @@
 .o-panel .o-line input { margin: 0; min-height: 48px; width: 100%; }
 .o-panel .o-line .btn { min-height: 48px; }
 .on-phone { display: none; }
-@media (max-width: 700px), (hover: none) and (pointer: coarse) { .on-phone { display: inline; } .o-top .on-computer { display: none; } .o-panel .o-drop .btn { width: 100%; } .o-drop > p:nth-child(2) { width: 100%; } }
+@media (max-width: 700px), (hover: none) and (pointer: coarse) { .on-phone { display: inline; } .o-top .on-computer { display: none; } .o-panel .o-drop .btn { width: 100%; } .o-drop > p:nth-child(2) { display: grid; gap: 10px; width: 100%; } }
 .o-safe { align-items: center; border-top: 1px solid var(--sg-border); color: var(--sg-text-muted); display: flex; font-size: .98rem; gap: 10px; }
 .o-panel > .o-safe { margin-top: 16px; padding-top: 14px; }
 .h .o-safe svg { color: var(--sg-accent); flex: none; width: 22px; }

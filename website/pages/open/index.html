@@ -17,8 +17,8 @@ head: <link rel="stylesheet" href="/assets/use-cases.css"><link rel="stylesheet"
 <form id="manual-form" class="sg-form o-form">
   <div class="o-drop">
     <p class="o-big"><span class="on-computer">Drop the picture here</span><span class="on-phone">You got a picture?</span></p>
-    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif,text/plain,.txt"><label class="btn" for="open-picture" id="choose-picture">Choose a picture</label></p>
-    <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone">Is it in a chat? Save it there first.</span></p>
+    <p><input type="file" id="open-picture" class="o-file" accept="image/png,image/jpeg,image/webp,image/gif,text/plain,.txt"><label class="btn" for="open-picture" id="choose-picture">Choose a picture</label> <button type="button" class="btn secondary" id="paste-picture" hidden>Paste picture</button></p>
+    <p class="muted"><span class="on-computer">or paste it</span><span class="on-phone" id="paste-how">Is it in a chat? Save it there first.</span></p>
   </div>
   <label for="manual">You got a link or a text? Paste it here</label>
   <div class="o-line"><input id="manual" type="text" class="mono" placeholder="https://send.sgit.ai/open/…" autocomplete="off" aria-describedby="manual-says manual-help"><button class="btn secondary" type="submit" id="open-it">Open</button></div>

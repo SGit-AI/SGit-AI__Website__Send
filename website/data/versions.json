@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.1.59",
+      "date": "2026-12-25",
+      "kind": "feature",
+      "title": "paste the picture that you got, and see what is left to do",
+      "notes": "On a phone, a picture that you copied in a chat can be pasted: \"Paste picture\" stands beside \"Choose a picture\" on the home page and on the page Open. It reads only when you press it. After a file is saved in your Drive or on the server, the title says that nobody knows of it yet, and on a phone the buttons stand above the large picture (issue 448)."
+    },
+    {
       "version": "v0.1.58",
       "date": "2026-12-25",
       "kind": "feature",

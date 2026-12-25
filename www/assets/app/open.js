@@ -1,10 +1,7 @@
-/* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text
- * (issues 387 and 393; the look is by cl-2.send.conductor). It opens whatever is after the # on this page: a transfer link (with or without its key), a friendly token,
- * a file in the sender's own Google Drive (open-google.js; open-file.js has the card of every file), a read key (every file of a vault, read only) or a vault key. When the key is locked, unlock.js opens it first, with a
- * passphrase or with the private key of this person. A secret is taken here too: from a picture, from a block of text, or from an old link, which nobody
- * can make any more (issue 299). An access key in a picture is asked about by access-take.js (issue 343). For one person it opens here, where their key is. With a passphrase or no lock it goes on to /secret/, which can talk
- * to nobody (issue 315, ../secret/pass-on.mjs). The key of a file comes in a picture too (issue 418, ../secret/file-card.mjs): with the address of the file in it, or as one half,
- * and then the link is the other half and has no key. It is not put in the address. Nothing is uploaded; opening needs no token. */
+/* open.js: with a link in the address this page is one card about that one thing, and without one it takes a picture, a link or a text (issues 387 and 393). After the # it opens a transfer
+ * link, with or without its key, a friendly token, a file in the sender's own Google Drive (open-google.js), a read key or a vault key. open-file.js has the card of every file, and unlock.js opens a
+ * locked key first. A secret for one person opens here, where their key is. Any other goes on to /secret/, which can talk to nobody (issue 315, ../secret/pass-on.mjs). An access key in a picture:
+ * access-take.js. The key of a file in a picture (issue 418): with the address, or as one half, and then the link is the other half. Nothing is uploaded; opening needs no token. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
@@ -101,6 +98,11 @@ document.addEventListener('paste', e => {
     const got = inside(e.clipboardData)
     if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && lockedText(got.text)) { e.preventDefault(); takeGiven(got) }
 })
+
+// issue 448
+const pastePicture = $('#paste-picture')
+if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat? Copy it there, or save it.' }
+pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
 else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }

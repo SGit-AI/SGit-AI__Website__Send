@@ -1,0 +1,51 @@
+/* test_paste.mjs: "Paste picture" where people open one (Issues__Send #448), on the home page and on /open/, at the size of a phone. The clipboard is the one of Chromium: it cannot show what
+ * a real phone asks.   node --test tests/test_paste.mjs   (as test_contacts.mjs: SEND_API, AXE) */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import * as M from './browser.mjs'
+
+const P = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }, SECRET = 'The made-up door code is 4071.'
+const PLACES = [['/', '#paste-got', '#got-picture'], ['/open/', '#paste-picture', '#progress']]
+const at = async (page, to) => { await M.go(page, to); await page.waitForLoadState('networkidle') }
+/** What the person copied in a chat. */
+const copy = (page, items) => page.evaluate(async items => navigator.clipboard.write([new ClipboardItem(Object.fromEntries(await Promise.all(Object.entries(items).map(async ([type, b64]) => [type, new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], { type })]))))]), items)
+const b64 = x => Buffer.from(x).toString('base64')
+let png, sealed
+
+before(async () => {
+    await M.start(); const v = await M.visitor(P), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.fill('#start-text', SECRET)
+    await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: M.WAIT }); png = (await M.saved(page, () => page.click('#live-save'))).body
+    sealed = await page.evaluate(async b => { const { inPicture } = await import('/assets/app/picture.js'), got = await inPicture(new File([Uint8Array.from(atob(b), c => c.charCodeAt(0))], 'x.png', { type: 'image/png' })); return 's.' + btoa(String.fromCharCode(...got.bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }, b64(png)); await v.context.close()
+})
+after(M.end)
+
+describe('Paste picture', () => {
+    for (const [to, button, says] of PLACES) {
+        test(`${to}: a picture that was copied opens as one that was chosen, and so does its text`, async () => {
+            const v = await M.visitor(P), { page } = v
+            for (const items of [{ 'image/png': b64(png) }, { 'text/plain': b64(sealed) }]) { await at(page, to); await copy(page, items); await page.click(button); await page.waitForURL('**/secret/', { timeout: M.WAIT }); await page.waitForFunction(() => /Passphrase/.test(document.querySelector('main').innerText), null, { timeout: M.WAIT }) }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        })
+        test(`${to}: another picture, a text, nothing, and a no: each has its sentence, "Choose a picture" stays, and nothing is sent`, async () => {
+            const v = await M.visitor(P), { page } = v; await at(page, to)
+            const photo = await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }), x = c.getContext('2d'); x.fillStyle = '#486'; x.fillRect(0, 0, 640, 480); return c.toDataURL().split(',')[1] }), sent = v.sent.length
+            const told = async want => page.waitForFunction(([says, want]) => new RegExp(want).test(document.querySelector(says).textContent), [says, want], { timeout: M.WAIT })
+            await copy(page, { 'image/png': photo }); await page.click(button); await told('This is not one of our pictures'); assert.equal(new URL(page.url()).pathname, to)
+            await copy(page, { 'text/plain': b64('See you at eight') }); await page.click(button); await told('There is no picture in what you copied')
+            await page.evaluate(() => { navigator.clipboard.read = async () => [] }); await page.click(button); await told('There is no picture in what you copied')
+            await page.evaluate(() => { navigator.clipboard.read = async () => { throw new DOMException('no', 'NotAllowedError') } }); await page.click(button); await told('did not let the page read what you copied'); await M.look(page, 'refused')
+            assert.ok(await page.isVisible(to === '/' ? '#choose' : '#choose-picture')); assert.ok(!v.sent.slice(sent).some(x => !x.startsWith('GET ')), 'nothing was sent'); assert.deepEqual(v.faults, []); await v.context.close()
+        })
+    }
+    test('where a page cannot read what was copied there is no such button, and the old sentence stays', async () => {
+        const v = await M.visitor(P), { page } = v; await v.context.addInitScript(() => { delete Clipboard.prototype.read })
+        await at(page, '/'); assert.ok(await page.isHidden('#paste-got')); assert.equal(await page.innerText('#got-how'), 'Choose it here'); await at(page, '/open/'); assert.ok(await page.isHidden('#paste-picture')); assert.match(await page.innerText('.o-drop'), /Save it there first/); await v.context.close()
+    })
+    test('a file that is saved is not yet given: the title says so, the buttons are on the first screen of a phone, and the one who gets it presses "Save the file"', async () => {
+        const v = await M.visitor({ ...P, viewport: { width: 375, height: 667 }, token: true }), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') })
+        await page.waitForSelector('#via-box:not(.hidden)', { timeout: M.WAIT }); await page.check('input[name=via][value=transfer]'); await page.click('#go'); await page.waitForSelector('#give-save', { timeout: M.WAIT }); await page.waitForFunction(() => /Ready/.test(document.querySelector('#file-card-says')?.textContent ?? ''), null, { timeout: M.WAIT })
+        assert.equal(await page.innerText('#result h2'), 'Saved on the server. Now share this picture'); const y = await page.evaluate(() => ['#give-save', '#file-live'].map(s => document.querySelector(s).getBoundingClientRect())); assert.ok(y[0].bottom <= 667 && y[0].bottom < y[1].top, `${y[0].bottom} ${y[1].top}`); await M.look(page, 'saved')
+        const card = (await M.saved(page, () => page.click('#give-save'))).body, w = await M.visitor(P); await at(w.page, '/open/'); await copy(w.page, { 'image/png': b64(card) }); await w.page.click('#paste-picture'); await w.page.waitForSelector('#save-file', { timeout: M.WAIT }); assert.equal(await w.page.innerText('#save-file'), 'Save the file')
+        assert.deepEqual([...v.faults, ...w.faults], []); await v.context.close(); await w.context.close()
+    })
+})
