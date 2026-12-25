@@ -1037,7 +1037,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
             const v = await start(), { page } = v; await give(page); await answered(page)
             assert.match(await said(page), /This is one of our pictures[\s\S]*opens on its own page/, way); assert.equal((await listed(page)).length, 1)
             await page.click('#picture button'); await page.waitForURL(base); assert.doesNotMatch(await page.innerText('main'), /once more/)      // handed over in a note: nobody gives it twice (#385)
-            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); assert.equal(await page.evaluate(() => sessionStorage.length), 0, 'and it is gone')
+            assert.deepEqual(v.kept.splice(0), ['storage'], 'only the note, with what is encrypted'); await page.waitForFunction(() => sessionStorage.length === 0, null, { timeout: 10000 })          // and it is gone, when the code of that page has it
             await unlock(page, words, 'tulip-ladder-42'); await quiet(v, png)
         }
         const { page } = await start(); await choose(page, await change(page, png, jpeg(.6, { w: 800 })), 'chat.jpg', 'image/jpeg'); await answered(page); await page.getByRole('button', { name: 'Send it as a file' }).click(); assert.equal(await said(page), ''); assert.ok(await page.isEnabled('#go')); assert.match((await listed(page)).join(), /chat\.jpg/)

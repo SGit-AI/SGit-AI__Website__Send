@@ -321,6 +321,7 @@ class Gate:
             if not re.search(r'own Google Drive[^#]{0,160}no access key', text, re.S): self.fail(f'{rel}: does not say that a file goes through your own Google Drive with no access key')
             if not re.search(r'(file inside a picture is free|In a picture\.)[^#]{0,160}no (account|server)', text, re.I | re.S): self.fail(f'{rel}: does not say that a file goes inside a picture, with no account')
             if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
+            if rel.startswith('learn/') and not re.search(r'In a picture:\W+press\W+Save the picture[^#]{0,80}attach[^#]{0,60}(File|Document)', text, re.S): self.fail(f'{rel}: does not say to save a picture with a file in it, and to attach it as a file')
 
     def versions(self):
         print('== the version, in one place')
