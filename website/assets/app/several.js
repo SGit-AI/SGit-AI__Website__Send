@@ -40,16 +40,17 @@ export function why(items) {
         : sum(items) > MOST_ZIP ? `Together they are ${bytesLabel(sum(items))}. That is too much for one zip, so send them in parts.` : ''
 }
 /** The hidden data of each photo comes off before it goes into the zip (issue 450, ../secret/photo-data.mjs). item.photo: what came off, for the line beside the zip;
- *  item.uncleaned: a HEIC or a movie, which can hold a place and goes as it is. The picture itself is not touched. */
+ *  item.uncleaned: a kind that is not cleaned, or a photo that did not read safely: it can hold a place, and goes as it is. The picture itself is not touched. */
 export async function cleanPhotos(items, signal) {
     let data = null
     for (const item of items) {
         signal?.throwIfAborted()
         const head = new Uint8Array(await item.file.slice(0, 16).arrayBuffer().catch(() => new ArrayBuffer(0)))
         data ??= await import('../secret/photo-data.mjs'); const kind = data.kindOf(head)
-        if (kind === 'heic' || kind === 'movie') { item.uncleaned = kind; continue }
-        if (!kind) continue
+        if (!kind || kind === 'zip') continue
+        if (!data.CLEANED.includes(kind)) { item.uncleaned = kind; continue }          // HEIC, TIFF, GIF, RAW and movies go as they are, and the line says so
         const r = await data.strip(item.file)
+        if (r.unchanged) { item.uncleaned = 'odd'; continue }
         if (r.removed?.length) { item.file = new File([r.blob], item.file.name, { type: item.file.type, lastModified: item.file.lastModified }); item.photo = r.found }
     }
 }

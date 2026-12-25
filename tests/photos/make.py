@@ -49,6 +49,34 @@ info = PngInfo(); info.add_text('Comment', 'made-up text'); info.add_itxt('Locat
 pn.save(out / 'photo.png', pnginfo=info, exif=exif('MadeUpPhone', 'MU Phone 15', 8), icc_profile=ICC)
 picture(50, 40, 30).save(out / 'photo.webp', 'WEBP', exif=exif('MadeUpPhone', 'MU Phone 15', 6), xmp=XMP, icc_profile=ICC, lossless=True)
 
+# a camera-like photo with a small preview in its Exif (IFD1), as cameras write it: the preview can show the picture before it was cropped
+def tiff_with_preview(thumb):
+    make = b'MadeUpCamera\0'
+    ifd0 = 8; ifd1 = ifd0 + 2 + 12 + 4; data = ifd1 + 2 + 2 * 12 + 4; mk = data; th = mk + len(make)
+    t = b'II*\0' + struct.pack('<I', ifd0)
+    t += struct.pack('<H', 1) + struct.pack('<HHII', 0x010F, 2, len(make), mk) + struct.pack('<I', ifd1)
+    t += struct.pack('<H', 2) + struct.pack('<HHII', 0x0201, 4, 1, th) + struct.pack('<HHII', 0x0202, 4, 1, len(thumb)) + struct.pack('<I', 0)
+    return t + make + thumb
+small = io.BytesIO(); picture(16, 12, 70).save(small, 'JPEG', quality=60)
+buf = io.BytesIO(); picture(64, 48, 70).save(buf, 'JPEG', quality=88)
+(out / 'preview.jpg').write_bytes(insert_after_soi(buf.getvalue(), segment(0xE1, b'Exif\0\0' + tiff_with_preview(small.getvalue()))))
+
+# an APNG with three frames, text and Exif; an animated WebP with Exif and XMP: every frame has to stay
+frames = [picture(40, 30, k * 30).convert('RGBA') for k in range(3)]
+frames[0].save(out / 'anim.png', save_all=True, append_images=frames[1:], duration=100, loop=0, pnginfo=info, exif=exif('MadeUpPhone', 'MU Phone 15'))
+frames[0].save(out / 'anim.webp', 'WEBP', save_all=True, append_images=frames[1:], duration=100, loop=0, exif=exif('MadeUpPhone', 'MU Phone 15'), xmp=XMP, lossless=True)
+
+# kinds that are told and not changed
+frames[0].convert('P').save(out / 'anim.gif', save_all=True, append_images=[f.convert('P') for f in frames[1:]], duration=100)
+picture(30, 20, 80).save(out / 'photo.tiff', exif=exif('MadeUpCamera', 'MC 1'))
+
+# odd ones, which stay as they are: colours stored as RGB (Adobe, transform 0), an unknown marker before the scan, a second SOI
+buf = io.BytesIO(); picture(32, 24, 90).save(buf, 'JPEG', quality=85, exif=exif('MadeUpCamera', 'MC 1'))
+plain_jpeg = buf.getvalue()
+(out / 'adobe-rgb.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xEE, b'Adobe\0\x64\0\0\0\0\x00')))
+(out / 'unknown-marker.jpg').write_bytes(insert_after_soi(plain_jpeg, segment(0xF3, b'made-up')))
+(out / 'second-soi.jpg').write_bytes(plain_jpeg[:2] + b'\xff\xd8' + plain_jpeg[2:])
+
 # no data in it at all, and hostile or broken ones
 picture(30, 20, 50).save(out / 'plain.jpg', 'JPEG', quality=80)
 good = (out / 'android.jpg').read_bytes()

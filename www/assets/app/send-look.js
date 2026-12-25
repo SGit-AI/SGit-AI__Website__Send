@@ -31,38 +31,51 @@ function shortNames() {
     fit(); const watch = new MutationObserver(fit); watch.observe(box, { childList: true, subtree: true }); return () => watch.disconnect()
 }
 
-// ---------- the hidden data of a photo (issue 450): it comes off before anything else is made of the file, unless the person says to send it as it is ----------
-const SAY = { place: 'place', time: 'time', phone: 'phone', numbers: 'its own numbers', text: 'notes' }
+// ---------- the hidden data of a photo (issue 450, security round 71): it comes off before anything else is made of the file, unless the person says to send it as it is ----------
+const SAY = { place: 'place', time: 'time', phone: 'phone', numbers: 'its own numbers', preview: 'a small preview', picture: 'a second picture', text: 'notes' }
 const and = list => list.length < 2 ? list.join('') : `${list.slice(0, -1).join(', ')} and ${list.at(-1)}`
 const upper = t => t.charAt(0).toUpperCase() + t.slice(1)
-/** The line under the file. use(file): the file that goes now, the cleaned one or the one as it was chosen. Gives a function that takes the line away. */
+const AS_IT_IS = { movie: 'A movie can hold the place where it was filmed. We cannot take it off a movie, so it goes as it is.', zip: 'Photos inside a zip that you were given go as they were: we do not open it. To take their hidden data off, choose the photos themselves.' }
+const KIND_AS_IT_IS = 'A photo of this kind can hold the place where it was taken. We cannot take it off this kind, so it goes as it is.'
+const ODD = 'We could not read this photo safely, so its hidden data was not taken off. It goes as it is, with the place where it was taken if it holds one.'
+/** A name that holds when a photo was taken, as phones write it: IMG_20261225_101112.jpg, PXL_20261225…, 2026-12-25 10.11.12.jpg */
+const dated = name => /(19|20)\d{2}[-_.]?[01]\d[-_.]?[0-3]\d/.test(name)
+/** What the browser draws: its width and height, or null. The result has to be the same size as the original, or the original goes (security round 71). */
+async function drawn(blob) { const u = URL.createObjectURL(blob), i = new Image(); i.src = u; try { await i.decode(); return `${i.naturalWidth}x${i.naturalHeight}` } catch { return null } finally { URL.revokeObjectURL(u) } }
+/** The line under the file. use(file): the file that goes now. It stands there before the press on send, so that the person decides. Gives a function that takes the line away. */
 async function photoData(file, items, use) {
     const row = document.querySelector('#send-form .picked-row'); if (!row) return () => {}
-    const line = h('div', { class: 'photo-data', id: 'photo-data', role: 'status' }), gone = () => line.remove()
-    if (items) {                                                                    // a zip: several.js cleaned each photo in it before it was made
+    const line = h('div', { class: 'photo-data', id: 'photo-data', role: 'status' }), gone = () => line.remove(), say = text => { line.append(h('p', {}, text)); row.after(line); return gone }
+    if (items) {                                                                    // a zip that we made: several.js cleaned each photo in it first
         const done = items.filter(i => i.photo?.length), raw = items.filter(i => i.uncleaned)
         const what = and([...new Set(done.flatMap(i => i.photo))].map(f => SAY[f]))
         if (done.length) line.append(h('p', {}, `${upper(what)} removed from ${done.length === 1 ? 'one photo' : `${done.length.toLocaleString('en-GB')} photos`} in it. To send a photo as it is, choose it alone.`))
-        if (raw.length) line.append(h('p', {}, `${raw.length === 1 ? 'One file' : `${raw.length.toLocaleString('en-GB')} files`} in it, HEIC photos or movies, can hold the place where they were taken. We cannot take it off those yet.`))
+        if (raw.length) line.append(h('p', {}, `${raw.length === 1 ? 'One file' : `${raw.length.toLocaleString('en-GB')} files`} in it can hold the place where they were taken, and we could not take it off: ${raw.slice(0, 3).map(i => i.path).join(', ')}${raw.length > 3 ? ' and more' : ''}. They go as they are.`))
         if (line.childNodes.length) row.after(line); return gone
     }
     const data = await import('../secret/photo-data.mjs'), kind = data.kindOf(await start(file).catch(() => new Uint8Array(0)))
-    if (kind === 'heic' || kind === 'movie') { line.append(h('p', {}, kind === 'heic' ? 'A photo of this kind can hold the place where it was taken. We cannot take it off this kind yet, so it goes as it is.' : 'A movie can hold the place where it was filmed. We cannot take it off yet, so it goes as it is.')); row.after(line); return gone }
     if (!kind) return gone
+    if (!data.CLEANED.includes(kind)) return say(AS_IT_IS[kind] ?? KIND_AS_IT_IS)
     const r = await data.strip(file)          // a large photo is not read whole: only its blocks of data, and the picture 256 KB at a time
-    if (r.unchanged) { line.append(h('p', {}, 'We could not read the hidden data of this photo safely, so nothing was taken off. It goes as it is.')); row.after(line); return gone }
-    if (!r.removed.length) return gone
-    const clean = new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }); use(clean)
-    if (!r.found.length) return gone                                                // nothing that says where, when or who: no line, no question
-    const what = and(r.found.map(f => SAY[f])), says = h('p', {}), list = h('details', {}, h('summary', {}, 'What was in it?'), h('ul', {}, ...r.found.map(f => h('li', {}, upper(data.FOUND[f])))))
-    const swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' })
-    let asIs = false
+    if (r.unchanged) return say(ODD)
+    if (!r.removed.length && !dated(file.name)) return gone
+    let clean = r.removed.length ? new File([r.blob], file.name, { type: file.type, lastModified: file.lastModified }) : file
+    if (clean !== file) { const [a, b] = await Promise.all([drawn(file), drawn(clean)]); if (a !== b) return say(ODD) }
+    if (!r.found.length && !dated(file.name)) { use(clean); return gone }          // nothing that says where, when or who: no line, no question
+    const ext = (/\.[a-z0-9]{1,5}$/i.exec(file.name)?.[0] ?? '.jpg').toLowerCase(), plain = `photo${ext}`
+    let asIs = false, renamed = false
+    const now = () => { const f = asIs ? file : clean; return renamed ? new File([f], plain, { type: f.type, lastModified: f.lastModified }) : f }
+    const says = h('p', {}), swap = h('button', { type: 'button', class: 'link', id: 'photo-as-is' }), name = h('button', { type: 'button', class: 'link', id: 'photo-name' })
+    const what = and(r.found.map(f => SAY[f])), list = r.found.length && h('details', {}, h('summary', {}, 'What was in it?'), h('ul', {}, ...r.found.map(f => h('li', {}, upper(data.FOUND[f])))))
     const draw = () => {
-        says.replaceChildren(asIs ? (r.found.includes('place') ? 'This photo says where it was taken.' : `This photo goes with its ${what}.`) : `${upper(what)} removed from this photo.`)
-        swap.textContent = asIs ? 'Take it off again' : 'Send it as it is'
+        says.replaceChildren(!r.found.length ? '' : asIs ? (r.found.includes('place') ? 'This photo says where it was taken.' : `This photo goes with its ${what}.`) : `${upper(what)} removed from this photo.`)
+        swap.textContent = asIs ? 'Take it off again' : 'Send it as it is'; swap.hidden = !r.found.length
+        name.textContent = renamed ? `Keep the name ${file.name}` : `Its name says when it was taken. Call it ${plain}`; name.hidden = !dated(file.name)          // offered, never forced
     }
-    swap.addEventListener('click', () => { asIs = !asIs; use(asIs ? file : clean); draw() })
-    draw(); line.append(says, h('p', { class: 'photo-data-more' }, swap), list); row.after(line)
+    const change = () => { use(now()); draw() }
+    swap.addEventListener('click', () => { asIs = !asIs; change() }); name.addEventListener('click', () => { renamed = !renamed; change() })
+    if (clean !== file) use(clean)
+    draw(); line.append(says, h('p', { class: 'photo-data-more' }, swap, ' ', name), list || ''); row.after(line)
     return gone
 }
 
