@@ -1,6 +1,6 @@
 /* test_photo.mjs: the hidden data of a photo comes off before it is encrypted (Issues__Send #450, assets/secret/photo-data.mjs). The photos are made up by
  * tests/photos/make.py, with made-up phones and a place in the open sea, and what is left is read by Pillow, a program that is not ours (tests/photos/check.py).
- *   node --test tests/test_photo.mjs   (python3 with Pillow; SEND_API as for the other tests)   PART=module, pages, tool or open */
+ *   node --test tests/test_photo.mjs   (python3 with Pillow; SEND_API as for the other tests)   PART=module, pages, tool, open or heic (heic needs pillow-heif) */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { mkdtemp, readFile, writeFile } from 'node:fs/promises'
@@ -11,6 +11,7 @@ import { ROOT, WAIT, origin, start, end, visitor, look as axe } from './browser.
 import { strip, look, kindOf } from '../website/assets/secret/photo-data.mjs'
 import { details } from '../website/assets/secret/photo-read.mjs'
 import { edit } from '../website/assets/secret/photo-edit.mjs'
+import { heic } from '../website/assets/secret/photo-heic.mjs'
 
 const skip = part => !!process.env.PART && process.env.PART !== part
 const folder = await mkdtemp(path.join(tmpdir(), 'send-450-'))
@@ -348,5 +349,49 @@ describe('who opens a photo that says where it was taken sees one quiet line, on
         await page.locator('#zip-files button', { hasText: 'IMG_0001.jpg' }).click({ timeout: WAIT }); await page.waitForSelector('#zip-stage #photo-said', { timeout: WAIT })
         assert.match(await page.innerText('#photo-said p'), /^This photo says where it was taken\./); const clean = await saved(page, '#save-without'); assert.deepEqual((await check('iphone.jpg', clean.bytes)).left, NOTHING)
         assert.equal(await page.locator('#save-without').evaluate(b => b.parentElement.contains(document.querySelector('#zip-save'))), true); assert.deepEqual(v.faults, []); await v.context.close()
+    })
+})
+
+describe('HEIC: the place comes off in place, at the same length, and anything odd stays as it is (#450, security round 80); not connected to a page yet', { skip: skip('heic') }, () => {
+    const made = path.join(folder, 'heic'); let cases = {}
+    before(() => { execFileSync('python3', [path.join(ROOT, 'tests/photos/heif.py'), 'make', made]); cases = JSON.parse(execFileSync('cat', [path.join(made, 'heic-cases.json')]).toString()) })
+    const file = name => readFile(path.join(made, name)).then(b => new Uint8Array(b))
+    const heifCheck = async (name, bytes) => { const to = path.join(made, `clean-${name}`); await writeFile(to, bytes); return JSON.parse(execFileSync('python3', [path.join(ROOT, 'tests/photos/heif.py'), 'check', path.join(made, name), to]).toString()) }
+    const SAY = { odd: /^We could not read this photo safely/, cannot: /^This photo holds data that we cannot read, so it goes as it is\.$/, kind: /^This kind of photo cannot be cleaned here yet/ }
+    test('every shape that is valid: Exif and XMP written over, pillow-heif opens it with every picture the same, no place, every Exif item empty, not one byte changed outside them; cleaning again changes nothing', async () => {
+        const names = Object.keys(cases).filter(n => cases[n].want !== 'unchanged'); assert.ok(names.length >= 15)
+        for (const name of names) {
+            const c = cases[name], before = await file(name), r = await heic(new Blob([before])); assert.equal(r.unchanged, undefined, `${name}: ${r.unchanged}`)
+            const after = new Uint8Array(await r.blob.arrayBuffer()), k = await heifCheck(name, after)
+            assert.ok(k.opens && k.samePictures, `${name}: pillow-heif opens it, every picture the same`); assert.deepEqual([k.exifLeft, k.xmpLeft, k.outside], [{ gps: 0, make: null, time: null }, false, []], name)
+            assert.ok(k.exifItems.every(x => x === 0), `${name}: every Exif item has no tags`); assert.equal(after.length, before.length - (c.cut ?? 0), `${name}: the same length`)
+            if (c.want === 'same') { assert.deepEqual([r.removed, Buffer.compare(Buffer.from(after), Buffer.from(before))], [[], 0], name); continue }
+            assert.ok(r.removed.includes('Exif') && r.found.includes('place'), name); assert.deepEqual(r.notes, c.preview ? ['A small preview stays in it. It can show the picture before it was cropped.'] : [], name)
+            const again = await heic(new Blob([after])); assert.deepEqual([again.unchanged, again.removed], [undefined, []], `${name}: cleaning again changes nothing`)
+        }
+    })
+    test('every hostile or odd file stays as it is, byte for byte, with why and the sentence for the person', async () => {
+        const names = Object.keys(cases).filter(n => cases[n].want === 'unchanged'); assert.ok(names.length >= 25)
+        for (const name of names) {
+            const c = cases[name], b = new Blob([await file(name)]), r = await heic(b); assert.equal(r.blob, b, name); assert.ok(r.unchanged?.includes(c.why), `${name}: ${r.unchanged} (wanted ${c.why})`); assert.match(r.say, SAY[c.say], name)
+        }
+    })
+    test('3,000 mangled HEIC photos: never throws, never runs away, and whatever it gives back is proven or the original', async () => {
+        let seed = 450; const random = () => (seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0) / 2 ** 32
+        for (const name of ['heic-simple.heic', 'heic-grid.heic', 'heic-thumb-exif.heic']) {
+            const good = await file(name)
+            for (let i = 0; i < 1000; i++) {
+                const b = random() < 0.3 ? good.slice(0, Math.floor(random() * good.length)) : good.slice(); if (b.length === good.length) for (let k = 0; k < 1 + random() * 8; k++) b[Math.floor(random() * b.length)] = random() * 256
+                const at = Date.now(), blob = new Blob([b]), r = await heic(blob); assert.ok(Date.now() - at < 2000, name)
+                if (r.unchanged) assert.equal(r.blob, blob); else assert.ok(r.blob.size <= b.length)
+            }
+        }
+    })
+    test('it reads at most 256 KB at once, also from a large photo', async () => {
+        const big = new Uint8Array(await (await file('heic-simple.heic')).slice()), pad = new Uint8Array(3 * 1024 * 1024); let most = 0
+        const free = new Uint8Array(8 + pad.length); new DataView(free.buffer).setUint32(0, free.length); free.set([0x66, 0x72, 0x65, 0x65], 4)
+        const read = Blob.prototype.arrayBuffer; Blob.prototype.arrayBuffer = function () { most = Math.max(most, this.size); return read.call(this) }          // every read is a slice made into bytes
+        try { const r = await heic(new Blob([big, free])); assert.equal(r.unchanged, undefined, r.unchanged) } finally { Blob.prototype.arrayBuffer = read }
+        assert.ok(most > 0 && most <= 256 * 1024, `${most}`)
     })
 })

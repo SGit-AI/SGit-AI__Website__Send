@@ -75,7 +75,8 @@ const clean = (kind, blob) => (kind === 'jpeg' ? jpeg : kind === 'png' ? png : w
 
 // ---------------------------------------------------------------------------------------------------------- Exif: what is in it, and its orientation
 
-/** Reads the TIFF inside an Exif block only to say what it holds, and which way is up. */
+/** Reads the TIFF inside an Exif block only to say what it holds, and which way is up. Also for photo-heic.mjs, as exifSays. */
+export { exif as exifSays }
 function exif(t) {
     const found = [], le = ascii(t, 0, 2) === 'II'; if (!le && ascii(t, 0, 2) !== 'MM') return { found: ['text'], orientation: 1 }
     const { u16, u32 } = reader(t, le)
@@ -98,7 +99,7 @@ export const orientationOnly = o => Uint8Array.of(0x49, 0x49, 0x2a, 0, 8, 0, 0, 
 /** Exactly the Exif that this module writes: read again, it is not "removed". */
 const ours = t => t.length === 26 && t[18] >= 2 && t[18] <= 8 && orientationOnly(t[18]).every((x, i) => x === t[i])
 const LATIN1 = new TextDecoder('latin1'), text = (d, most = 65536) => LATIN1.decode(d.subarray(0, most))          // long bytes as text, without spreading them into String.fromCharCode (security round 79)
-const xmpSays = d => xmpWords(text(d)), xmpWords = s => { const f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
+export const xmpSays = d => xmpWords(text(d)), xmpWords = s => { const f = []; if (/GPS|Location|City|Country/i.test(s)) f.push('place'); if (/DateCreated|CreateDate|DateTimeOriginal/i.test(s)) f.push('time'); if (/tiff:Make|tiff:Model|CreatorTool/i.test(s)) f.push('phone'); if (/DocumentID|InstanceID|ImageUniqueID/i.test(s)) f.push('numbers'); if (/hdrgm|GainMap|apdi:/i.test(s)) f.push('picture'); return f.length ? f : ['text'] }
 
 // ---------------------------------------------------------------------------------------------------------- JPEG
 
