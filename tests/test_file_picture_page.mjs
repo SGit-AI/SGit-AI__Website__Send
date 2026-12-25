@@ -191,3 +191,12 @@ test('a photo that is opened on the home page looks as on /open/: its styles com
     await p.locator('#open-card input:visible').first().fill(six, { timeout: WAIT }); await p.keyboard.press('Enter'); await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
     assert.deepEqual(await p.$eval('#open-card .file-larger', x => { const s = getComputedStyle(x), i = getComputedStyle(x.firstChild); return [s.backgroundColor, s.borderTopWidth, s.paddingTop, i.borderTopLeftRadius] }), ['rgba(0, 0, 0, 0)', '0px', '0px', '14px']); assert.deepEqual(b.faults, []); await b.context.close()
 })
+
+test('the steps for agents on /use/agents/ hold: a file goes into a picture and comes out, by the names that the page gives', async () => {
+    const guide = await readFile(path.join(WWW, 'use/agents/index.md'), 'utf8'); for (const n of ['#vault-pick', '#file', 'input[name=via][value=picture]', '#phrase', '#go', '#give-save', '#open-picture', '#unlock-phrase', '#save-file']) assert.ok(guide.includes('`' + n + '`'), n)
+    const a = await visitor(), { page } = a, data = Buffer.from('made up, by an agent'), down = async (p, at) => { await p.waitForSelector(at, { timeout: WAIT }); const [d] = await Promise.all([p.waitForEvent('download', { timeout: WAIT }), p.click(at)]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+    await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await page.setInputFiles('#file', { name: 'result.bin', mimeType: 'application/octet-stream', buffer: data }); await page.check('input[name=via][value=picture]')
+    const words = await page.inputValue('#phrase'); assert.equal(words.split(' ').length, 6); await page.click('#go'); const picture = await down(page, '#give-save'); await a.context.close()
+    const b = await visitor(), p = b.page; await p.goto(origin + '/open/'); await p.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture.body }); await p.waitForSelector('#unlock-phrase', { timeout: WAIT }); await p.fill('#unlock-phrase', words); await p.press('#unlock-phrase', 'Enter')
+    const got = await down(p, '#save-file'); assert.equal(got.name, 'result.bin'); assert.ok(got.body.equals(data)); await b.context.close()
+})
