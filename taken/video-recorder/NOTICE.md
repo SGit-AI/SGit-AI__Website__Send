@@ -6,6 +6,7 @@
   and also makes the copy again from a fresh clone at that commit.
 - Our changes will be files of our own, next to `copy/`, never inside it. Each one will be listed here, with the file of theirs that it replaces,
   so that a new version of theirs can come in and each change can go back to them.
+- `FOR-OURS.md`: what our own files must do, found while taking the copy over; the plan of the new site starts from it.
 - `AUDIT-markup.md`: each place where the copy writes markup, constant or data, and what we do with it (security's answer of 26 Dec).
 - It will be served from an address of its own, not from send.sgit.ai (security, 26 Dec: a browser gives the camera to a whole site). Which address is for Dinis to say. Until then no page serves it.
 - To take a new version: change `commit` and `version` in `tool.json`, then `python3 taken/take-over.py make <clone> taken/video-recorder/tool.json`.

@@ -20,6 +20,9 @@
  "left_out": [
   "en-gb/video-recorder/api/save-sg-send.js",
   "en-gb/video-publisher/handoff/sg-publish-handoff.js",
-  "en-gb/youtube-editor/handoff/sg-youtube-handoff.js"
+  "en-gb/youtube-editor/handoff/sg-youtube-handoff.js",
+  "components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js",
+  "components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js",
+  "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js"
  ]
 }

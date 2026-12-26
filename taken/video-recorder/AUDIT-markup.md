@@ -11,7 +11,7 @@ The copy at a905a5ca has **37 places** in its 41 files (`.innerHTML =` and `+=`;
 - `sg-component.js` fetches the `.html` and `.css` of each component (`sg-recording-size`, `sg-video-player`, `sg-audio-viz`). They are in the copy, but a page that may make no request cannot fetch them. Our page would hand them in, or `connect-src 'self'` would allow it for that origin only.
 - `_escAttr` in `ui-recording-tab.js` escapes only `"`. Inside a double-quoted attribute that is enough to stay inside it, but it is one more reason to write that place again.
 
-**Proposal: the three tool-api panels are left out.** These are the explorer, console and manifest, 28 of the 37 places (rows 3 to 30), imported by `ui-shell.js`. They show a developer the tool's API, events and skills files, and nobody who records needs them. Our `ui-shell` stand-in does not import them, and then they are not taken at all.
+**Settled (the conductor, 26 Dec): the three tool-api panels are left out.** Since then they are not in the copy (38 files), so 9 of the 37 places below are left in it. These are the explorer, console and manifest, 28 of the 37 places (rows 3 to 30), imported by `ui-shell.js`. They show a developer the tool's API, events and skills files, and nobody who records needs them. Our `ui-shell` stand-in does not import them, and then they are not taken at all.
 
 | # | Place | What it writes | What from outside is in it | Kind | What we do |
 |---|---|---|---|---|---|

@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
+import { existsSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
@@ -14,7 +15,7 @@ const TAKEN = import.meta.dirname, PART = process.env.PART ?? ''
 const skip = part => PART !== '' && PART !== 'all' && PART !== part
 const sha = bytes => createHash('sha256').update(bytes).digest('hex')
 async function filesIn(dir, base = dir) { const out = []; for (const e of await readdir(dir, { withFileTypes: true })) { const p = path.join(dir, e.name); if (e.isDirectory()) out.push(...await filesIn(p, base)); else out.push(path.relative(base, p).split(path.sep).join('/')) } return out.sort() }
-const tools = (await readdir(TAKEN, { withFileTypes: true })).filter(e => e.isDirectory()).map(e => e.name)
+const tools = (await readdir(TAKEN, { withFileTypes: true })).filter(e => e.isDirectory() && (e.name !== '__pycache__')).map(e => e.name).filter(n => existsSync(path.join(TAKEN, n, 'tool.json')))          // a tool is a folder with a tool.json
 const read = async (tool, f) => JSON.parse(await readFile(path.join(TAKEN, tool, f), 'utf8'))
 
 describe('every file that we took over is the file of its source, and nothing else is there', { skip: skip('hashes') }, () => {

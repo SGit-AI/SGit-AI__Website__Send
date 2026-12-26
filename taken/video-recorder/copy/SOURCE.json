@@ -20,6 +20,9 @@
   ".css"
  ],
  "left_out": [
+  "components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js",
+  "components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js",
+  "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js",
   "en-gb/video-publisher/handoff/sg-publish-handoff.js",
   "en-gb/video-recorder/api/save-sg-send.js",
   "en-gb/youtube-editor/handoff/sg-youtube-handoff.js"
@@ -79,21 +82,6 @@
    "from": "sgraph_ai_tools__static/components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js",
    "sha256": "44ee62ea12daf6f0af71b31679ada2f18549a43826e8b98b4f364baceed974e4",
    "bytes": 6459
-  },
-  "components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js": {
-   "from": "sgraph_ai_tools__static/components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js",
-   "sha256": "940b90a3d3f268444c1a7e45184036e95d1c0f3dde11c04eff4815134bd796d7",
-   "bytes": 15462
-  },
-  "components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js": {
-   "from": "sgraph_ai_tools__static/components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js",
-   "sha256": "324f42c69f8d47a5ab1b8773ab6963f70030576a97cc6e09d2e6888918c78696",
-   "bytes": 15647
-  },
-  "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js": {
-   "from": "sgraph_ai_tools__static/components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js",
-   "sha256": "6dbc1e9f244d17f1506593175e34795191ddefc26205661d1c4853c7e0669c5e",
-   "bytes": 15558
   },
   "core/sg-capture/v0/v0.1/v0.1.1/sg-capture.js": {
    "from": "sgraph_ai_tools__static/core/sg-capture/v0/v0.1/v0.1.1/sg-capture.js",
