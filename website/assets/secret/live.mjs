@@ -43,7 +43,7 @@ export const size = text => new TextEncoder().encode(text).length
 
 const opensOf = what => what.person !== undefined ? 'person' : what.words === null ? 'open' : 'passphrase'
 /** Why there is no message in this, or null. */
-export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > limit ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : null
+export const problem = (what, limit = LIMIT) => !what?.text.trim() ? 'example' : size(what.text) > limit ? 'long' : what.person === null ? 'person' : !what.person && what.words !== null && !tidy(what.words) ? 'words' : !what.person && what.words !== null && what.weak ? 'easy' : null
 
 /** Draws the card, with these bytes in it. Gives what it says for somebody who cannot see it, or null when goOn() said no. */
 async function draw(canvas, bytes, endsAt, { template: { title }, kind, artwork, person, as, ...what }, goOn) {
