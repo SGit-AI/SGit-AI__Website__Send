@@ -1,0 +1,11 @@
+/* login.css: /login/ (Issues__Send #507). The plainest look, for #491 to dress later. */
+.login-ways { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); margin: var(--sg-sp-4) 0; }
+.login-ways > section { padding: var(--sg-sp-4); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); }
+.login-ways h2, .login-area h2 { margin-top: 0; }
+.login-ways fieldset { border: 0; padding: 0; margin: var(--sg-sp-3) 0; }
+.login-ways legend { font-weight: 600; margin-bottom: var(--sg-sp-1); }
+.login-ways label { display: flex; gap: var(--sg-sp-2); align-items: center; min-height: 44px; }
+.login-ways button, .login-area button { min-height: 44px; }
+.login-area section { margin: var(--sg-sp-4) 0; padding-top: var(--sg-sp-3); border-top: 1px solid var(--sg-border); }
+.login-area ul { padding-left: var(--sg-sp-4); }
+.login-area li { overflow-wrap: anywhere; }

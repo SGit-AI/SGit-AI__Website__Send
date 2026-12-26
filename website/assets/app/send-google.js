@@ -47,7 +47,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const { email: before } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
         if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now.`, 'ok')          // the other account is only forgotten here, never ended at Google (#511)
     }
-    async function leave() { google.signOut(); redraw(); draw('Disconnected here. Your other devices and your files stay as they are.') }
+    async function leave() { google.signOut(); redraw(); draw('Disconnected here: nothing changed on your other devices or in Drive. The sign-in ends at Google within the hour. On a shared computer, sign out of Google too.') }
     button.addEventListener('click', () => signIn().catch(() => {}))
     out.addEventListener('click', leave)
 

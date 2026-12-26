@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.13** | 2026-12-26 | feature | **A first account: one press, in this browser only.** A page of its own, /login/, starts an account that lives in this browser and has its own place for what it keeps. Its key is encrypted: eight words, a recovery code or a passkey of the device open it. Without an account nothing changes. It is a first trial, reached from Admin only; the account with Google comes next (issues 507, 486 and 508). |
 | **v0.2.12** | 2026-12-26 | fix | **Signing out of Google ends it here, and not on your other devices.** Disconnect only forgets the sign-in in this page. Before, it took back the permission of Send on every device. To do that, there is a button of its own now: "Remove Send from my Google account", with a warning. And the page "What you sent" shows no search when nothing was sent yet (issues 511 and 487). |
 | **v0.2.11** | 2026-12-26 | fix | **The page about counting says how long we keep the notes.** The page about what this site counts says that the number of a page visit stays with the notes in our vault, that we take each note out of our records after 400 days, and that the history of the vault still holds it (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |
 | **v0.2.10** | 2026-12-26 | docs | **A debrief: six days of running AI agents on GitHub issues.** What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312). |

@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -71,6 +71,8 @@ Mock-ups to look at. They are not live pages, and some show ideas only.
 - [**Who found what** The weaknesses that are repaired, and who found them.](/learn/security/found/)
 
 - [**The storyboards** Send, told in drawings.](/storyboards/)
+
+- [**Your Send: sign in** The first screen of Your Send (issue 507): an account of just this browser in one press. With Google comes next.](/login/)
 
 - [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
