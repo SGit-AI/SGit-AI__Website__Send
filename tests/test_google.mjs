@@ -199,10 +199,10 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isVisible('#sign-in')); assert.ok(!(await kept(v)).includes(g.token)) }
         let p = await popup(v); await p.click('#no'); await out(/You did not agree/)
         g.o.state = 'f'.repeat(32); p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
-        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 200 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])      // up to 10 s: a slow machine took more than 2
-        v.slow = 1500; v.back.length = 0; p = await popup(v); let done = false; const closed = p.waitForEvent('close').then(() => { done = v.back.length }); await p.click('#yes'); await closed; assert.equal(done, 1, 'the window closes after Google has the permission back, and not before'); assert.deepEqual(v.back, [g.token]); v.slow = 0
-        v.deaf = true; p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /Google did not confirm that it ended[\s\S]*myaccount\.google\.com\/permissions/); assert.ok(!p.isClosed(), 'it stays, and says what to do'); await p.close(); v.deaf = false
-        g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
+        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more than it asked for: forgotten, unused\. Remove it in your Google account, under Security/)
+        await says(p, '#google-status', /forgot it here[\s\S]*Your connections to third-party apps and services/); assert.ok(!p.isClosed(), 'the window stays, and says where to remove it'); await p.close()
+        assert.deepEqual(v.back, [], 'forgotten, never given back: a revoke would end Send on every device (#511, plan D)')
+        g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/more than it asked for/); await p.close(); assert.deepEqual(v.back, [], 'no scope said: taken as too much, and forgotten'); delete g.o.scope
         await page.evaluate(() => { window.open = () => null }); await page.click('#sign-in > summary'); await page.click('#sign-in-google'); await out(/blocked the Google window/)
         assert.ok(!g.log.some(r => r.headers.authorization), 'no token was ever used'); assert.deepEqual(v.faults, [])
     })
@@ -244,13 +244,14 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         for (const bad of ['g.', 'g./key', 'g.short/key', `g.${id}%2F..%2Fx/key`.replace(id, id + '.'), `g.${id}?x=1/key`]) { await go(bad); await says(page, '#open-box', /A piece of this link is missing/) }
         assert.equal(g.log.length, n); assert.deepEqual(faults, [])
     })
-    test('a sign-in link that a stranger made: too much access, or nobody waiting, is given back to Google, and the page says so (threat model of issue 72)', async () => {
-        const all = 'https://www.googleapis.com/auth/drive', state = 'a'.repeat(32), v = await visitor(null), { page } = v, come = async o => { v.back.length = 0; await page.goto('about:blank'); await page.goto(`${origin}/google/#${new URLSearchParams({ access_token: 'made-up-token', expires_in: '3599', ...o })}`) }, back = async () => { for (let i = 0; i < 40 && !v.back.length; i++) await page.waitForTimeout(50); return v.back }
-        await come({ state, scope: all }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /more than Send ever needs[\s\S]*gave it back/)
-        await come({ state: 'x', scope: SCOPE + ' ' + all }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /gave it back/)
-        await come({ state: 'x', scope: SCOPE }); assert.deepEqual(await back(), ['made-up-token']); await says(page, '#google-status', /No page of Send is waiting/)
-        await v.context.unroute('https://oauth2.googleapis.com/revoke'); await v.context.route('https://oauth2.googleapis.com/revoke', r => r.abort()); await come({ state, scope: all }); await says(page, '#google-status', /did not confirm[\s\S]*myaccount\.google\.com\/permissions/)
-        assert.equal(new URL(page.url()).hash, ''); assert.match(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src https:\/\/oauth2\.googleapis\.com( https:\/\/dev\.send\.sgraph\.ai\/api\/vault\/append\/write\/ug9ljyzp)?;/); assert.ok(!String(await kept(v)).includes('made-up-token'))
+    test('a sign-in link that a stranger made: too much access, no scope said, or nobody waiting, is forgotten here, never given back, and the page says where to remove it (threat model of issue 72, #511)', async () => {
+        const all = 'https://www.googleapis.com/auth/drive', state = 'a'.repeat(32), v = await visitor(null), { page } = v, come = async o => { v.back.length = 0; await page.goto('about:blank'); await page.goto(`${origin}/google/#${new URLSearchParams({ access_token: 'made-up-token', expires_in: '3599', ...o })}`) }
+        await come({ state, scope: all }); await says(page, '#google-status', /more than Send ever needs[\s\S]*forgot it here[\s\S]*Your connections to third-party apps and services/)
+        await come({ state: 'x', scope: SCOPE + ' ' + all }); await says(page, '#google-status', /forgot it here/)
+        await come({ state, scope: '' }); await says(page, '#google-status', /forgot it here/)
+        await come({ state: 'x', scope: SCOPE }); await says(page, '#google-status', /No page of Send is waiting/)
+        await page.waitForTimeout(500); assert.deepEqual(v.back, [], 'nothing is given back to Google')
+        assert.equal(new URL(page.url()).hash, ''); assert.doesNotMatch(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /oauth2\.googleapis\.com/, 'the page talks to Google no more'); assert.ok(!String(await kept(v)).includes('made-up-token'))
         await page.goto(origin + '/secret/'); assert.doesNotMatch(await page.getAttribute('meta[http-equiv=Content-Security-Policy]', 'content'), /connect-src/, 'the page for secrets still makes no request')
     })
     test('while one of the two values is missing: the choice is there, marked as coming, cannot be taken, and nothing contacts Google', async () => {

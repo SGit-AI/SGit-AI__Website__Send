@@ -11,6 +11,7 @@
 import { GOOGLE } from './google-config.js'
 
 export const SCOPE     = 'https://www.googleapis.com/auth/drive.file'
+export const APPDATA   = 'https://www.googleapis.com/auth/drive.appdata', OURS = [SCOPE, APPDATA]
 export const MAX_BYTES = 100 * 1024 * 1024                    // of the person's file; the envelope and the lock add a little
 const ROOM     = 1024 * 1024                                  // for that little
 const CHUNK    = 8 * 256 * 1024                               // Google wants multiples of 256 KB
@@ -48,9 +49,10 @@ export function parseGoogleLink(input) {
 
 // --- signing in ----------------------------------------------------------------------------------------------------
 
-let token = null, ends = 0, waiting = null
+let token = null, ends = 0, waiting = null, held = []
 const live = () => (token && Date.now() < ends - 30000 ? token : null)
 export const isSignedIn = () => !!live()
+export const tokenFor = scope => live() && held.includes(scope) ? live() : null
 
 /**
  * Call it straight from a click: a browser blocks a window that opens later. Google's page can cut the tie between the
@@ -58,11 +60,11 @@ export const isSignedIn = () => !!live()
  * hears it. So a window can look closed while the person still types in it: onClosed is a hint, and the answer still counts.
  * another: Google asks which account.
  */
-export function signIn({ onClosed = () => {}, another = false } = {}) {
+export function signIn({ onClosed = () => {}, another = false, scope = SCOPE } = {}) {
     if (!configured()) return Promise.reject(new GoogleError('off', 'Google Drive is not switched on here yet.'))
     if (waiting) waiting(new GoogleError('again', 'A newer sign-in took over.'))
     const state = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
-    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope: SCOPE, state, ...another && { prompt: 'select_account' } })
+    const ask = new URLSearchParams({ client_id: GOOGLE.clientId, redirect_uri: location.origin + '/google/', response_type: 'token', scope, state, ...another && { prompt: 'select_account' } })
     const win = window.open(`${GOOGLE.signIn}?${ask}`, 'send-google', 'popup,width=520,height=680')
     if (!win) return Promise.reject(new GoogleError('blocked', 'Your browser blocked the Google window. Allow pop-up windows for this site, then sign in again.'))
     return new Promise((resolve, reject) => {
@@ -83,18 +85,17 @@ export function signIn({ onClosed = () => {}, another = false } = {}) {
 function keep(m) {
     if (m.error === 'access_denied') fail('denied', 'You did not agree in the Google window, so nothing was sent. You can sign in again.')
     const got = String(m.scope || '').split(/\s+/).filter(Boolean)
-    if (!m.error && got.some(s => s !== SCOPE)) { if (m.token) revoke(m.token); fail('wide', 'Google gave more access than we asked for. We refused it and gave it back. Nothing was sent.') }        // /google/ gives it back too
+    if (!m.error && (!got.length || got.some(s => !OURS.includes(s)))) fail('wide', 'Google gave Send more than it asked for: forgotten, unused. Remove it in your Google account, under Security.')
     if (m.error || !m.token) fail('refused', `Google did not sign you in${/^[a-z_]{1,40}$/.test(m.error || '') ? ` (${m.error})` : ''}. Try again.`)
-    if (!got.length) { revoke(m.token); fail('narrow', 'Google did not give the permission to save a file, so Send cannot use your Drive. Sign in again, and agree to it.') }
-    token = m.token; me = null
+    token = m.token; me = null; held = got
     ends = Date.now() + Math.min(Number(m.expires) || 3600, 3600) * 1000
 }
 
 const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(r => r.ok, () => false)
 
-/** Signing out only forgets the token here. Google's revoke ends Send's permission on every device of the person, and can take away what Send
- *  keeps in Drive (#511, account B), so it is removeSend(), a button of its own with a warning. */
-export function signOut() { token = null; ends = 0; me = null }
+/** Signing out, and a token with no scope said or more than our two, only forget: revoke ends Send on every device and can take what it keeps
+ *  in Drive (#511), so it is removeSend(), a button of its own. */
+export function signOut() { token = null; ends = 0; me = null; held = [] }
 export async function removeSend() { const t = token; signOut(); return t ? revoke(t) : false }
 
 // --- what Google answers -------------------------------------------------------------------------------------------
