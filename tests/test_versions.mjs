@@ -8,6 +8,7 @@ import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import path from 'node:path'
+import { execFileSync } from 'node:child_process'
 import * as M from './browser.mjs'
 const { visitor, go, WAIT } = M
 before(M.start); after(M.end)
@@ -28,10 +29,26 @@ describe('one version of the code for each page', () => {
             assert.match(t, new RegExp(`<script type="importmap">\\{"imports":\\{"/assets/":"/r/${rid}/assets/"\\}`), p + ': the import map')
         }
     })
+    test('the copies have no comments, and each still parses and exports the same names as its readable file', async () => {
+        const rid = await ridOf(), base = path.join(M.WWW, 'r', rid, 'assets'), src = path.join(M.ROOT, 'website/assets')
+        const walk = async d => (await Promise.all((await readdir(d, { withFileTypes: true })).map(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))).flat()
+        const names = t => [...t.matchAll(/^export\s+(?:default\s+)?(?:async\s+)?(?:function\*?|const|let|var|class)\s+(\w+)/gm)].map(m => m[1]).concat([...t.matchAll(/^export\s*\{([^}]*)\}/gm)].flatMap(m => m[1].split(',').map(x => x.trim().split(/\s+as\s+/).pop()))).sort().join(',')
+        let n = 0, smaller = 0
+        for (const f of (await walk(base)).filter(f => /\.m?js$/.test(f))) {
+            const rel = path.relative(base, f); if (!existsSync(path.join(src, rel))) continue
+            const o = await readFile(path.join(src, rel), 'utf8'), c = await readFile(f, 'utf8'); n++
+            if (c === o) continue          // a copy of somebody's file, checked by its hash, stays byte for byte
+            assert.match(c.split('\n')[0], new RegExp(`website/assets/${rel.replace(/[.]/g, '\\.')} of github\\.com/SGit-AI/SGit-AI__Website__Send`), rel + ': says where the readable file is')
+            const parses = (t, args) => { try { execFileSync(process.execPath, args, { input: t, stdio: ['pipe', 'pipe', 'pipe'] }); return true } catch { return false } }
+            for (const args of [['--input-type=module', '--check'], ['--check']]) if (parses(o, args)) { assert.ok(parses(c, args), rel + ': parses as its readable file does'); break }
+            assert.equal(names(c), names(o), rel + ': the same exports'); if (c.length < o.length) smaller++
+        }
+        assert.ok(n > 100 && smaller > n / 2, `${n} copies, ${smaller} smaller`)
+    })
     for (const p of ['/', '/send/', '/open/', '/secret/share/', '/keys/']) test(`${p}: all its code comes from its own folder, the modules it loads later too`, async () => {
         const v = await visitor(), got = watch(v), rid = await ridOf(); await go(v.page, p); await v.page.waitForLoadState('networkidle')
         await v.page.evaluate(() => import('/assets/app/ui.js'))          // an import() of /assets/, as a page's code or a test makes it
-        assert.ok(got.length > 3, p + ': loads code'); assert.deepEqual(got.filter(u => !u.startsWith(`/r/${rid}/`)), [], p + ': nothing from another version'); assert.deepEqual(v.faults, [])
+        assert.ok(got.length > 3, p + ': loads code'); assert.deepEqual(got.filter(u => !u.startsWith(`/r/${rid}/`) && !/^\/api\/v\d+\.\d+\.\d+\//.test(u)), [], p + ': nothing from another version (the API is its pinned copy)'); assert.deepEqual(v.faults, [])
     })
     for (const name of ['index', 'send', 'open', 'secret-share']) test(`a page kept from v0.2.13 (${name}) still finds its own files after the release, and works`, async () => {
         const v = await visitor(), got = watch(v), to = name === 'index' ? '/' : '/' + name.replace('-', '/') + '/', old = await readFile(path.join(M.ROOT, 'tests/old-html', `v0.2.13-${name}.html`), 'utf8')
@@ -50,4 +67,50 @@ test('the version history: one page for each line, every version once, and each 
         for (const [, v, row] of rows) { assert.ok(v.startsWith(line), `${v} on /${page}/`); seen.push(v); assert.match(row, /https:\/\/github\.com\/SGit-AI\/SGit-AI__Website__Send\/tree\/v0\.\d+\.\d+"/, v); if (all.find(x => x.version === v).released) assert.ok(row.includes(`/tree/${v}"`), v) }
     }
     assert.deepEqual(seen, all.map(v => v.version))
+})
+const dropOn = async (page, at = 'body') => {
+    const dt = await page.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(['made-up words'], 'made-up-tulips.txt', { type: 'text/plain' })); return d })
+    await page.dispatchEvent(at, 'dragover', { dataTransfer: dt }); const lit = await page.evaluate(() => document.documentElement.classList.contains('dragging'))
+    await page.dispatchEvent(at, 'drop', { dataTransfer: dt }); return lit
+}
+describe('never silence: the first script of a page (boot.js)', () => {
+    test('/send/: a file dropped anywhere before the code is there: the page lights up, says "Got it" at once, and the box takes the file when its code comes', async () => {
+        const v = await visitor(), { page } = v; let release; const waits = new Promise(ok => { release = ok })
+        await v.context.route('**/assets/app/send.js', async r => { await waits; await r.continue() })
+        await page.goto(M.origin + '/send/', { waitUntil: 'commit' }); await page.waitForSelector('#send-form', { state: 'attached', timeout: WAIT })
+        assert.ok(await dropOn(page, 'h1'), 'the whole page lights up'); assert.match(await page.innerText('#boot-say'), /Got it/)
+        release(); await page.waitForSelector('#send-form[data-stage="file"]', { timeout: WAIT }); assert.equal(await page.locator('#boot-say').count(), 0, 'its words go when the page has it'); assert.deepEqual(v.faults, [])
+    })
+    test('/send/ with a module of another version, which lacks a name the others import: it says the page did not load well, with a button that loads it again', async () => {
+        const v = await visitor(), { page } = v
+        await v.context.route('**/r/*/assets/app/ui.js', r => r.fulfill({ contentType: 'text/javascript', body: 'export const made_up_other_version = 1\n' }))          // what the bug of v0.2.13 did: an import that does not fit
+        await go(page, '/send/'); await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /did not load well/)
+        assert.equal(await page.getByRole('button', { name: 'Load it again' }).count(), 1); await dropOn(page, 'h1'); assert.equal(page.url(), M.origin + '/send/', 'a drop does not take the browser away')
+    })
+    test('/open/: a module that never comes: after 10 seconds it says so, and a drop meanwhile is answered', async () => {
+        const v = await visitor(), { page } = v; await page.clock.install()
+        await v.context.route('**/assets/app/open.js', () => {})          // never answered
+        await page.goto(M.origin + '/open/', { waitUntil: 'commit' }); await page.waitForSelector('#early, h1', { state: 'attached', timeout: WAIT })
+        await dropOn(page, 'h1'); assert.match(await page.innerText('#boot-say'), /Got it/); await page.clock.fastForward(10_500)
+        await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /did not load well/)
+    })
+})
+
+describe('the Send API from this site (security: the same-origin copy)', () => {
+    test('the published copy is the release, byte for byte, against its own manifest', async () => {
+        const pin = JSON.parse(await readFile(path.join(M.ROOT, 'tools/api.json'), 'utf8')), manifest = JSON.parse(await readFile(path.join(M.ROOT, 'tools/api-manifest.json'), 'utf8')), { createHash } = await import('node:crypto')
+        let n = 0
+        for (const [name, e] of Object.entries(manifest.entries).filter(([name]) => /^(send|vendor)\//.test(name))) {
+            const f = path.join(M.WWW, 'api', pin.release, name); assert.ok(existsSync(f), 'published: ' + name)
+            assert.equal(createHash('sha256').update(await readFile(f)).digest('hex'), e.sha256, name); n++
+        }
+        assert.ok(n > 20); assert.equal(await readFile(path.join(M.WWW, 'api', pin.release, 'manifest.json'), 'utf8'), await readFile(path.join(M.ROOT, 'tools/api-manifest.json'), 'utf8'))
+    })
+    test('with api.send.sgit.ai blocked, a page under its real policy loads the API and the vault library from here, every file checked', async () => {
+        const v = await visitor(), { page } = v, other = []; await v.context.route('https://api.send.sgit.ai/**', r => { other.push(r.request().url()); return r.abort() })
+        const got = []; v.context.on('request', q => { if (q.url().includes('/api/')) got.push(new URL(q.url()).pathname) })
+        await go(page, '/open/'); await page.waitForLoadState('networkidle')
+        assert.equal(await page.evaluate(async () => { const vault = await import('/api/v0.1.3/send/send-vault.js'); const g = await vault.ready(); return typeof g.SGVault }), 'function')
+        assert.deepEqual(other, [], 'nothing asked of the other host'); assert.ok(got.some(u => u.includes('/vendor/sg-vault/')), 'the vault library came from here'); assert.deepEqual(v.faults, [])
+    })
 })

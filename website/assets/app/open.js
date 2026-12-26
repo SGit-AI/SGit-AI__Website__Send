@@ -17,6 +17,9 @@ import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
 import { given as inside, filesIn, fromData, mayHold } from '../secret/given.mjs'
 
 const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
+let takeEarly = f => { waiting.push(f); status($('#progress'), 'Got it. It opens as soon as this page is ready…'); $('#progress').classList.add('going') }; const waiting = []
+window.sendEarly?.ready(f => takeEarly(f))          // before the API: what is dropped or chosen meanwhile waits here, with a sign that moves (../boot.js)
+const chosenEarly = e => { if (e.target.id === 'open-picture' && e.target.files.length) { takeEarly([...e.target.files]); e.target.value = '' } }; document.addEventListener('change', chosenEarly, true)
 const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
 const cfg = settings(send)
 const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form }
@@ -84,6 +87,9 @@ function give(sealed) { el.manual.value = ''; history.replaceState(null, '', loc
 
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
+document.removeEventListener('change', chosenEarly, true); takeEarly = f => picture([...f]); if (waiting.length) { $('#progress').classList.remove('going'); waiting.splice(0).forEach(takeEarly) }
+for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { import('./picture-file-look.js').catch(() => {}) }, { once: true, passive: true })          // what reads a picture, before it is given
+;(window.requestIdleCallback ?? setTimeout)(() => import('./picture-file-look.js').catch(() => {}))          // what was dropped or chosen before this was here (../boot.js)
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
@@ -106,13 +112,13 @@ else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
 
 async function picture(files) {
-    const want = wanted, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
+    const want = wanted, tell = (text, help) => { el.prog.classList.remove('going'); status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
     let mine = round
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('There is no message from Send in this file. Choose the picture, or the encrypted .txt file, that you got.') }          // #415
-    status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
+    status(el.prog, 'Reading the picture, in this browser…'); el.prog.classList.add('going'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas
     if (way && !want && await way.mayBe(files[0])) {
@@ -124,13 +130,22 @@ async function picture(files) {
     let found
     try { found = await inPicture(files[0]) } catch (e) { const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return
-    status(el.prog, '')
+    status(el.prog, ''); el.prog.classList.remove('going')
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
-    if ((found.kind === 'card' || found.kind === 'answer') && !want && leaveNote(btoa(String.fromCharCode(...found.card)), found.kind)) { status(el.prog, 'You swap keys on the home page. Going there…'); location.href = '/'; return }
+    if ((found.kind === 'card' || found.kind === 'answer') && !want) return swapHere(found)          // here, with no change of page (Dinis, 26 Dec)
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
     run(send.secret.toText(found.bytes), 'picture')
+}
+
+/** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */
+async function swapHere(found) {
+    const mine = ++round, place = h('div', { id: 'swap-place' }); forget(); about1(true); head(found.kind === 'card' ? 'Somebody sent you their key' : 'The answer to your key', '')
+    el.box.replaceChildren(place); status(el.prog, found.kind === 'card' ? 'Opening the card, in this browser…' : 'Opening the answer, in this browser…'); el.prog.classList.add('going')
+    const sendTo = text => { if (leaveNote(text, 'to')) location.href = '/send/' }
+    try { const m = await import('./swap.js'); if (mine === round) await m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place, sendTo }) }
+    catch (e) { if (mine === round) failed(el.prog, e) } finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
 }
 
 /** The key of a file, out of one of our pictures (issue 418): file-key.js. want: the address of the link that waits for a key. */

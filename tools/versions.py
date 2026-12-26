@@ -8,7 +8,7 @@ the new keystore.js beside the old api.js, an import failed, and the page was de
   stylesheets, import(), and the CSS that a module adds. Relative imports stay inside the folder by themselves. Pictures, fonts and data
   stay at /assets/, where links from outside find them.
 - The folder of the release before stays (tools/release.json, "keep"), copied from the www/ that is committed, so that a page that is still
-  open, or kept by the browser, finds its own files. release.py puts the id of what goes live there.
+  open, or kept by the browser, finds its own files. Before a release: python3 tools/versions.py --keep-live.
 - The code at /assets/ is frozen at what was live when this began (v0.2.13): the pages from before still find their own files. It too is
   taken from the committed www/, so that build.py --check writes the same.
 """
@@ -37,6 +37,34 @@ def build_id(assets):
 
 INLINE = re.compile(r'(<script(?![^>]*\bsrc=)[^>]*>.*?</script>)', re.S)
 PLAIN = re.compile(r'/r/[0-9a-f]{10}/assets/')
+HASH = re.compile(r'\b[0-9a-f]{64}\b')
+
+
+QUOTED = re.compile(r'''\'(?:\\.|[^\'\\\n])*\'|"(?:\\.|[^"\\\n])*"''')
+
+
+def lean(text, rel, css=False):
+    """The copy without its comments: the block at the top and every line that is only a comment (also a block of such lines), and nothing
+    inside a line. A line inside a template literal stays as it is. One line says where the readable file is (Issues__Send, v0.2.15)."""
+    out, block, tick, held = [], False, False, []
+    for line in text.split('\n'):
+        bare = line.strip()
+        if block:
+            held.append(line)
+            if '*/' in bare:
+                block, rest = False, bare.split('*/', 1)[1].strip()
+                if HASH.search(''.join(held)): out.extend(held)          # a comment that names the SHA-256 of a copy stays: a test or a reader checks it
+                elif rest: out.append(rest)
+            continue
+        if not tick and HASH.search(line) and (bare.startswith('/*') or bare.startswith('//')): out.append(line); continue
+        if not tick and (bare.startswith('/*') or (not css and bare.startswith('//'))):
+            if bare.startswith('/*') and '*/' not in bare: block, held = True, [line]
+            elif bare.startswith('/*') and bare.split('*/', 1)[1].strip(): out.append(line)          # code after the comment: kept as it is
+            continue
+        out.append(line)
+        if not css and (QUOTED.sub('', line.replace('\\`', '')).count('`') % 2): tick = not tick
+    head = f'/* {rel}, with its comments: website/assets/{rel} of github.com/SGit-AI/SGit-AI__Website__Send */'
+    return head + '\n' + '\n'.join(out)
 
 
 def rewrite(text, rid):
@@ -68,9 +96,12 @@ def save_old(www):
 def place(out, old):
     """After out/assets is written: this build's folder, the kept ones, and the frozen code back at /assets/. Gives the id."""
     rid = build_id(out / 'assets')
+    named = ' '.join(f.read_text(encoding='utf-8', errors='ignore') for f in (out / 'assets').rglob('*') if f.is_file() and f.suffix in CODE + ('.md', '.json', '.txt'))
     for p in code_files(out / 'assets'):
         to = out / 'r' / rid / 'assets' / p.relative_to(out / 'assets'); to.parent.mkdir(parents=True, exist_ok=True)
-        to.write_text(rewrite(p.read_text(encoding='utf-8'), rid), encoding='utf-8')
+        rel, text = p.relative_to(out / 'assets').as_posix(), p.read_text(encoding='utf-8')
+        verbatim = 'vendor' in p.parts or hashlib.sha256(p.read_bytes()).hexdigest() in named          # a copy of somebody's file, checked by its hash: byte for byte
+        to.write_text(text if verbatim else rewrite(lean(text, rel, p.suffix == '.css'), rid), encoding='utf-8')
     for rid_old in kept().get('keep', []):
         if rid_old != rid and (old / 'r' / rid_old).exists(): shutil.copytree(old / 'r' / rid_old, out / 'r' / rid_old)
     if (old / 'frozen').exists():
@@ -78,3 +109,22 @@ def place(out, old):
             to = out / 'assets' / p.relative_to(old / 'frozen'); to.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(p, to)
     shutil.rmtree(old, ignore_errors=True)
     return rid
+
+
+def keep_live(ref='origin/dev'):
+    """Before a release: the build that is live (the www/ of dev) is kept, with its folder taken out of git, and only it."""
+    import subprocess, io, tarfile
+    root = RELEASE.parent.parent
+    page = subprocess.run(['git', 'show', f'{ref}:www/send/index.html'], cwd=root, check=True, capture_output=True, text=True).stdout
+    m = re.search(r'/r/([0-9a-f]{10})/assets/', page)
+    if not m: RELEASE.write_text(json.dumps({'keep': []}) + '\n', encoding='utf-8'); return None          # live is from before this, and /assets/ holds its code
+    rid = m[1]; tar = subprocess.run(['git', 'archive', ref, f'www/r/{rid}'], cwd=root, check=True, capture_output=True).stdout
+    with tarfile.open(fileobj=io.BytesIO(tar)) as t: t.extractall(root, filter='data')
+    RELEASE.write_text(json.dumps({'keep': [rid]}) + '\n', encoding='utf-8')
+    return rid
+
+
+if __name__ == '__main__':
+    import sys
+    if sys.argv[1:2] == ['--keep-live']: print('kept:', keep_live(*sys.argv[2:3]) or 'nothing, live is from before /r/'); sys.exit(0)
+    sys.exit('python3 tools/versions.py --keep-live [ref]: before a release, keep the folder of the build that is live')

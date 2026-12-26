@@ -112,3 +112,4 @@ async function drawCards() {
 }
 const near = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) { near.disconnect(); drawCards().catch(() => {}) } }, { rootMargin: '800px' })
 if (document.querySelector('.h-cards')) near.observe(document.querySelector('.h-cards'))      // the other designs may have no cards
+window.sendEarly?.ready(f => given([...f]))          // what was dropped or chosen before this was here (../boot.js)

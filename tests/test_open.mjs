@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises'
 import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret } from './browser.mjs'
 
 let first, second, vault
-const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what)).length
+const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what) && !/\/api\/v\d+\.\d+\.\d+\//.test(r)).length          // the server's API, not the code of the pinned release that this site serves
 /** A link, pasted into the box of the page, or into the address when the page is about a link already and has no box. */
 const paste = async (page, link) => { if (await page.isVisible('#manual')) { await page.fill('#manual', link); await page.click('#open-it') } else await page.evaluate(h => { location.hash = h }, new URL(link.includes('#') ? link : `${origin}/open/#${link}`).hash) }
 const title = page => page.innerText('#link-title')

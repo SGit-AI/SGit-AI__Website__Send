@@ -102,7 +102,7 @@ describe('make: a password and a passphrase', { skip: skip('make') }, () => {
         }
     })
     test('a page that does not load its code says so, and a page inside another page does not work', async () => {
-        const v = await visitor(); await v.context.route('https://api.send.sgit.ai/**', r => r.abort()); await go(v.page, '/tools/passphrase/'); await says(v.page, '[data-tool]', /This page did not load[\s\S]*Nothing was made/)
+        const v = await visitor(); await v.context.route('https://api.send.sgit.ai/**', r => r.abort()); await v.context.route('**/api/v0.1.3/**', r => r.abort()); await go(v.page, '/tools/passphrase/'); await says(v.page, '[data-tool]', /This page did not load[\s\S]*Nothing was made/)          // the API is aborted wherever it is served from
         const { page } = await visitor(); await go(page, '/learn/'); await page.evaluate(src => { const f = document.createElement('iframe'); f.src = src; document.body.append(f) }, origin + '/tools/key-pair/'); await page.frameLocator('iframe').getByText('Open this page on its own').waitFor(); assert.equal(await page.frameLocator('iframe').locator('#make').count(), 0)
     })
 })
@@ -176,7 +176,7 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
         const f = await forms(), v = await tool('read-a-key'), { page } = v
         const png = async (draw, arg) => Buffer.from(await (async () => { const p = (await visitor()).page; await go(p, '/learn/'); return p.evaluate(draw, arg) })(), 'base64')
         const card = await png(async ([text, print]) => { const [papers, { toBytes }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs')]), c = document.createElement('canvas'); papers.drawPublic(c, { bytes: toBytes(text), print }); return c.toDataURL().split(',')[1] }, [f.short, f.print])
-        const code = await png(async link => { const { modules } = await import('https://api.send.sgit.ai/v0.1.3/send/send-qr.js'), m = modules(link, { ecc: 'L' }), c = document.createElement('canvas'), k = 6; c.width = c.height = (m.size + 8) * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.width); x.fillStyle = '#000'; for (let r = 0; r < m.size; r++) for (let q = 0; q < m.size; q++) if (m.dark(r, q)) x.fillRect((q + 4) * k, (r + 4) * k, k, k); return c.toDataURL().split(',')[1] }, f.all['a link of Send'])
+        const code = await png(async link => { const { modules } = await import('/api/v0.1.3/send/send-qr.js'), m = modules(link, { ecc: 'L' }), c = document.createElement('canvas'), k = 6; c.width = c.height = (m.size + 8) * k; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.width); x.fillStyle = '#000'; for (let r = 0; r < m.size; r++) for (let q = 0; q < m.size; q++) if (m.dark(r, q)) x.fillRect((q + 4) * k, (r + 4) * k, k, k); return c.toDataURL().split(',')[1] }, f.all['a link of Send'])
         const secret = await png(async text => { const [papers, { toBytes }] = await Promise.all([import('/assets/secret/papers.mjs'), import('/assets/secret/carry.mjs')]), c = document.createElement('canvas'); papers.drawPublic(c, { bytes: toBytes(text), print: 'sha256:0000000000000000' }); return c.toDataURL().split(',')[1] }, await send.keys.privateKeyText(f.pair.privateKey))
         await offline(v); await page.setInputFiles('#one-file', picture(card)); await says(page, '#one-says', new RegExp(f.print)); await page.setInputFiles('#two-file', picture(code)); await says(page, '#two-says', new RegExp(f.print)); await says(page, '#verdict', /^The same key$/)
         await page.setInputFiles('#two-file', picture(secret)); await says(page, '#two-says', new RegExp(`PRIVATE key[\\s\\S]*${f.print}`)); await says(page, '#verdict', /two halves/)
@@ -239,7 +239,7 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
     })
 })
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
         const o = await visitor(); await go(o.page, '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: picture.body })
         await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); const got = await o.page.textContent('#read-text'); await o.context.close(); return got
