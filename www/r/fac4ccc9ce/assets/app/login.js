@@ -9,7 +9,7 @@ import { browserPlace } from './places.mjs'
 import { current, start as startAccount, end, endedBefore, bringIn, RING } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/dbe1651e30/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/fac4ccc9ce/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -36,7 +36,8 @@ function ways(said = '') {
                 h('p', { class: 'muted' }, 'Good for every day.'),
                 button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
                 h('p', { class: 'muted', id: 'google-says' }, 'It comes next. When it is ready, one press moves an account of this browser there, and nothing is lost.'))),
-        h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of accounts. Nobody at Send can see that you have one, or bring it back.'))
+        h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of accounts. Nobody at Send can see that you have one, or bring it back.'),
+        h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store

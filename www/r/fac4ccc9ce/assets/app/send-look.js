@@ -13,7 +13,7 @@ import { square } from './gallery.js'
 
 /** The look of this and of the page after the sending. It comes with the code, and not with the page. */
 let styles = null
-export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/dbe1651e30/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/fac4ccc9ce/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
 
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())
