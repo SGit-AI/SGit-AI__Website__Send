@@ -72,6 +72,8 @@ Mock-ups to look at. They are not live pages, and some show ideas only.
 
 - [**The storyboards** Send, told in drawings.](/storyboards/)
 
+- [**Your Send: sign in** The first screen of Your Send (issue 507): an account of just this browser in one press. With Google comes next.](/login/)
+
 - [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 ## The cell

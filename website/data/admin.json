@@ -148,6 +148,11 @@
           "note": "Send, told in drawings."
         },
         {
+          "title": "Your Send: sign in",
+          "href": "/login/",
+          "note": "The first screen of Your Send (issue 507): an account of just this browser in one press. With Google comes next."
+        },
+        {
           "title": "The code",
           "href": "https://github.com/SGit-AI/SGit-AI__Website__Send",
           "note": "The repository of this site."
