@@ -1,8 +1,7 @@
 /* secret/drawn/engine.mjs, with its comments: website/assets/secret/drawn/engine.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
-import { rowsOf, howMany } from './marks.mjs'
+import { rowsOf, howMany, BAND, BAND_SIZES, drawingFrom, newer } from './marks.mjs'
 import { ALL } from './index.mjs'
-import { BAND, BAND_SIZES, drawingFrom, newer } from './area.mjs'
 import { drawAddress, BOX } from './address.mjs'
 import { atOnce } from './softly.mjs'
 

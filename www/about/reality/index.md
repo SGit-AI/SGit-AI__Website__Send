@@ -108,7 +108,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page | trial | v0.2.19 | `assets/secret/drawn/area.mjs`, `tests/test_letters.mjs` (Issues__Send #555) |
+| A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page | trial | v0.2.19 | `assets/secret/drawn/marks.mjs`, `tests/test_letters.mjs` (Issues__Send #555) |
 | Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once | shipped | v0.1.0 | `assets/app/open.js`, `tests/test_app.mjs`, `tests/test_open.mjs`, `tests/test_problems.mjs` |
 | Open a file with an encrypted key: the passphrase is asked for, or your key is used, before anything is downloaded; a secret for one person opens hidden, and nothing of it is kept | trial | v0.1.11 | `assets/app/unlock.js`, `assets/app/open.js`, `tests/test_lock.mjs` |
 | Both sides beside each other, for a demo: something that is encrypted for a test agent opens with one press, on `/send/`, the use cases and `/open/`, for a secret and for a file. On one side is what the agent has, and on the other what everybody else has. Only for the three test agents, whose private keys are public on purpose | trial | v0.1.33 | `assets/app/as-agent.js`, `tests/test_demo.mjs`; issue 331 |

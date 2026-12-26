@@ -1,4 +1,4 @@
-/* test_letters.mjs: a card that says itself where its marks are, for letters, a logo or any shape (issue 555): assets/secret/drawn/area.mjs, and its reader in engine.mjs.
+/* test_letters.mjs: a card that says itself where its marks are, for letters, a logo or any shape (issue 555): assets/secret/drawn/marks.mjs, and its reader in engine.mjs.
  * The site has no maker yet, so the cards are made here: the band is drawn as the format says, from cells. tests/letters-pictures/ was made by the trial of
  * cl-1.send.crm, 600 pixels wide and JPEG: the format never changes, so these open for ever. */
 import { describe, test, before, after } from 'node:test'
@@ -7,7 +7,7 @@ import { readFile } from 'node:fs/promises'
 import { randomBytes, randomInt } from 'node:crypto'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, visitor, go, toOpen, send } from './browser.mjs'
-import { GRID, LIMITS, writeArea, readArea, patchesOf, drawingFrom, newer } from '../website/assets/secret/drawn/area.mjs'
+import { GRID, LIMITS, writeArea, readArea, patchesOf, drawingFrom, newer } from '../website/assets/secret/drawn/marks.mjs'
 
 const { secret } = send, COUNT = GRID.cols * GRID.rows
 before(start, { timeout: WAIT }); after(end)
@@ -46,7 +46,7 @@ describe('the bytes of the band', { concurrency: 1 }, () => {
 async function lab() {
     const v = await visitor(); await go(v.page, '/404.html')
     await v.page.evaluate(async () => {
-        const [E, M, C, A, { ALL }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/marks', 'drawn/coded', 'drawn/area', 'drawn/index', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
+        const [E, M, C, { ALL }, { loadPicture }, { readPicture }] = await Promise.all(['drawn/engine', 'drawn/marks', 'drawn/coded', 'drawn/index', 'picture', 'kinds/index'].map(f => import(`/assets/secret/${f}.mjs`)))
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
         const words = { title: 'A message for you', who: 'Whoever has this can read it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Not sure who sent you this? Call them first.', until: 'It has no end date. Beta.' }
         const [{ colours, strong, alarm }] = ALL[0].moods
@@ -56,7 +56,7 @@ async function lab() {
             card({ bytes, patches, band }) {
                 const over = ({ path }) => {
                     if (!band) return
-                    const size = A.BAND_SIZES.find(s => { const coded = M.howMany(M.rowsOf(A.BAND.patches, s)) >> 2; return coded >= 71 && C.blocksFor(coded).room - 6 >= band.length }), rows = M.rowsOf(A.BAND.patches, size), coded = M.howMany(rows) >> 2, data = C.pack(Uint8Array.from(band), coded); let i = 0
+                    const size = M.BAND_SIZES.find(s => { const coded = M.howMany(M.rowsOf(M.BAND.patches, s)) >> 2; return coded >= 71 && C.blocksFor(coded).room - 6 >= band.length }), rows = M.rowsOf(M.BAND.patches, size), coded = M.howMany(rows) >> 2, data = C.pack(Uint8Array.from(band), coded); let i = 0
                     path([[168, 330], [1432, 330], [1432, 442], [168, 442]], colours[0])
                     for (const { n, at } of rows) for (let j = 0; j < n; j++, i++) { const v = i >> 2 < coded ? data[i >> 2] >> 6 - 2 * (i % 4) & 3 : i & 3; if (v) path([[.055, .055], [.945, .055], [.945, .945], [.055, .945]].map(([a, s]) => at(j + a, s)), colours[v]) }
                 }

@@ -11,14 +11,13 @@
  *   3. coded.mjs: a public pattern comes off, a repair code puts right what a chat has damaged, and a checksum says if all of it is right.
  * The reader finds out by itself which drawing it is, and how large the marks are: it tries them all, the likely ones first, and only the right one passes the checksum.
  *
- * And a card can say itself where its marks are, in a band above the drawing: area.mjs. The band is tried like a drawing, and what it says is read then, and not remembered.
+ * And a card can say itself where its marks are, in a band above the drawing: marks.mjs. The band is tried like a drawing, and what it says is read then, and not remembered.
  *
  * What one drawing looks like is in a file of its own, see index.mjs. By cl-2.send.conductor@dinis for Saturn (issue 300), and made one engine for every drawing by
  * cl-1.send.conductor@dinis. This is not encryption: the bytes are locked already. */
 import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
-import { rowsOf, howMany } from './marks.mjs'
+import { rowsOf, howMany, BAND, BAND_SIZES, drawingFrom, newer } from './marks.mjs'
 import { ALL } from './index.mjs'
-import { BAND, BAND_SIZES, drawingFrom, newer } from './area.mjs'
 import { drawAddress, BOX } from './address.mjs'
 import { atOnce } from './softly.mjs'
 
