@@ -4,6 +4,7 @@
  * The HTML is from a stranger. It never becomes a page or an element: one strict pattern takes the address of a picture out of it, and only an address that holds the picture
  * itself, or one that this browser made for our own site. An address of a server is not looked at.
  * The pattern stops at the next < and after 4,096 letters, so that long HTML made to be slow is still answered at once. */
+export const easy = t => new Set(t.toLowerCase().split(' ')).size < 5 && !(t.length >= 16 && new Set(t).size >= 10)
 export const OWN = 'application/x-send-encrypted'
 const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|blob:[\w:/.-]+)(?=["'\s>])/gi
 const MOST = 56e6                                         // letters. 40 MB as base64, the largest file that picture.mjs takes

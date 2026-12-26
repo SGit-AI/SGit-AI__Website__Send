@@ -641,10 +641,14 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto('about:blank'); await page.goto(base); await on(page, 'open'); await tab('choose'); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]); await ch.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await on(page, 'ask'); assert.equal(await id(), 'phrase'); assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read')
         assert.equal(await page.textContent('#read-text'), 'kept-by-keys'); await tab('hide'); await page.keyboard.press('Enter'); assert.equal(await page.textContent('#read-text'), 'Hidden')
     })
-    test('empty and weak answers get a clear message', async () => {
+    test('empty and weak answers get a clear message, and the same rule for own words as on /send/', async () => {
         const { page } = await visitor(); await sender(page); for (const b of ['#copy-picture', '#save-picture']) { await page.click(b); assert.match(await page.innerText('#secret-error'), /Type a secret first/); assert.ok(await page.isVisible('#make')) }
         await page.click('#made-up'); assert.match(await page.inputValue('#secret'), /^[a-z]+-[a-z]+-\d\d$/); assert.ok(await page.isHidden('#secret-error'))
+        const ours = await page.inputValue('#words')
         await page.fill('#words', '1234'); assert.match(await page.innerText('#words-note'), /too easy to guess/)
+        await live(page, 'easy'); await page.click('#save-picture'); assert.match(await page.innerText('#words-error'), /too easy to guess/); assert.ok(await page.isVisible('#make'), 'no picture with words that are too easy')
+        await page.fill('#words', 'tulip tulip tulip tulip'); await live(page, 'easy')
+        await page.fill('#words', ours); await live(page); assert.ok(await page.isHidden('#words-error'), 'ours always pass')
         await page.fill('#words', ' '); await live(page, 'words'); await page.click('#save-picture'); assert.match(await page.innerText('#words-error'), /switch it off/); assert.ok(await page.isVisible('#make'))
     })
     test('a third template needs only new data', async () => {
