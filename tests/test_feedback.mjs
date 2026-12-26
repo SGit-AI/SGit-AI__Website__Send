@@ -68,6 +68,9 @@ describe('feedback: the picture that sets it up', () => {
         await no('hello', 'not'); await no(U.MARK + '{', 'damaged'); await no(U.MARK + JSON.stringify({ v: 2 }), 'newer'); await no(U.text({ ...lane, bundle }).replace('"v":1', '"v":1,"x":"' + 'y'.repeat(6000) + '"'), 'damaged')
         await no(U.text({ ...lane, endpoint: 'https://example.com', bundle }), 'host'); await no(U.text({ ...lane, vault: '../x', bundle }), 'damaged'); await no(U.text({ ...lane, token: 'short', bundle }), 'damaged')
         await no(U.text({ ...lane, bundle: { ...bundle, fingerprint: 'sha256:0011223344556677' } }), 'fingerprint'); await no(U.text({ ...lane, bundle: { ...bundle, encrypt: 'not a key' } }), 'key')
+        for (const filler of [' '.repeat(1100), ' '.repeat(4000), '\n'.repeat(2000), 'A'.repeat(4000)]) {          // made-up keys full of filler, the whole text under 6,000: refused at once, not after seconds
+            const t0 = performance.now(); await no(U.text({ ...lane, bundle: { ...bundle, encrypt: `-----BEGIN PUBLIC KEY-----${filler}-----END PUBLIC KEY-----` } }), 'key'); assert.ok(performance.now() - t0 < 200, 'slow: ' + (performance.now() - t0))
+        }
         const weak = await crypto.subtle.generateKey({ ...RSA, modulusLength: 2048 }, true, ['encrypt', 'decrypt']); await no(U.text({ ...lane, bundle: { ...bundle, encrypt: await pem(weak.publicKey), fingerprint: await fpOf(weak.publicKey) } }), 'key')
     })
 })

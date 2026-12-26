@@ -77,5 +77,7 @@ export async function open({ send, payload, privateKey, me, signers, now = Date.
     return { record: r, signer: inner.k, card }
 }
 
-/** A signing key for this device: it cannot be taken out of the browser. */
+/** A signing key for this device: it cannot be taken out of the browser. It is kept as a CryptoKey in the account's IndexedDB: a key at rest
+ * in the browser, which Send does not do elsewhere. That is accepted for feedback only (security round 170, Info a): the worst a copy of it
+ * can do is sign feedback as this device, and only a device that the reader pinned after comparing is trusted. */
 export const makeSigner = () => subtle().generateKey(P256, false, ['sign', 'verify'])

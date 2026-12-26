@@ -3,7 +3,8 @@ export const MARK = 'feedback.', V = 1, KEY = 'send.sgit.ai.feedback', ON = 'sen
 export const HOSTS = ['https://dev.send.sgraph.ai']
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, P256 = { name: 'ECDSA', namedCurve: 'P-256' }
 const hex = bytes => [...bytes].map(b => b.toString(16).padStart(2, '0')).join('')
-const der = pem => { const m = /^-----BEGIN PUBLIC KEY-----\s*([A-Za-z0-9+/=\s]+?)\s*-----END PUBLIC KEY-----\s*$/.exec(pem ?? ''); if (!m) throw new SetupError('key'); return Uint8Array.from(atob(m[1].replace(/\s+/g, '')), c => c.charCodeAt(0)) }
+const PEM_MAX = 1200
+const der = pem => { if (typeof pem !== 'string' || pem.length > PEM_MAX) throw new SetupError('key'); const m = /^-----BEGIN PUBLIC KEY-----([A-Za-z0-9+/=\s]+)-----END PUBLIC KEY-----\s*$/.exec(pem); if (!m) throw new SetupError('key'); return Uint8Array.from(atob(m[1].replace(/\s+/g, '')), c => c.charCodeAt(0)) }
 const fingerprint = async spki => `sha256:${hex(new Uint8Array(await crypto.subtle.digest('SHA-256', spki)).subarray(0, 8))}`
 
 export class SetupError extends Error { constructor(code) { super(SAY[code] ?? code); this.name = 'SetupError'; this.code = code } }
