@@ -23,6 +23,7 @@ export function toBytes(text) {
 
 export function whatIs(bytes) {
     const starts = mark => [...mark].every((c, i) => bytes[i] === c.charCodeAt(0))
+    for (const [kind, mark] of [['part', 'part.'], ['key', 'key.']]) if (starts(mark)) return { kind }          // a half of a pair (#522): pair.mjs reads it
     if (starts(ACCESS)) return { kind: 'access-key', sealed: bytes.slice(ACCESS.length) }
     if (starts(FILE)) return { kind: 'file', sealed: bytes.slice(FILE.length) }
     for (const [kind, mark] of [['card', 'card.'], ['answer', 'answer.']]) if (starts(mark)) return { kind, card: bytes.slice(mark.length) }      // a key card, version 2, and the answer to one (issue 410): key-card.mjs

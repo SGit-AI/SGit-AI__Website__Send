@@ -3,7 +3,7 @@ import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from '
 import { TEMPLATES, CARD } from './templates.mjs'
 import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
-import { keepCard, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
+import { keepCard, makePair, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
 import { whatIs } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
@@ -11,8 +11,8 @@ import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } fr
 
 const WORD_COUNT = 6
 const AWAY = 10 * 60000                                 // so long Back brings back what a sender made, after they left these steps
-const MAKER = ['make', 'send', 'say', 'done']           // the steps of a sender: the form with the picture; after it was taken, 'say' with a passphrase and 'send' without; the end. The others are for who got something
-const SCREENS = ['open', 'make', 'send', 'say', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
+const MAKER = ['make', 'send', 'say', 'pair', 'done']   // the steps of a sender: the form with the picture; after it was taken, 'say' with a passphrase and 'send' without; 'pair', the two pictures of #522; the end. The others are for who got something
+const SCREENS = ['open', 'make', 'send', 'say', 'pair', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
 const box = document.querySelector('.sealed'), job = box.dataset
 const doors = $('doors'), HOME = '/secret/', SHARE = '/secret/share/'       // the two doors are on /secret/ and /secret/share/, and not on a page for one job
@@ -67,7 +67,7 @@ function go(name, options = {}) {
 function shown(step, options) {
     delete held.text; reading = false                        // it needs the words again
     if (MAKER.includes(step)) {
-        const has = { make: 'text' in mine, send: mine.made, say: mine.made?.words, done: mine.kept }[step]
+        const has = { make: 'text' in mine, send: mine.made, say: mine.made?.words, pair: mine.pair, done: mine.kept }[step]
         if (has) display(step, options); else if ('text' in mine) display('make', options); else start({ ...options, instead: true })
     } else if (['ask', 'read'].includes(step) && held.sealed) { if (held.opens === 'open') openNow({ ...options, instead: true }); else display('ask', options) }
     else if (step === 'paste') { drawPaste(false); display('paste', options) }
@@ -81,19 +81,20 @@ function enterStep() {
     if (now === 'say') { say('say-words', mine.made.words); say('say-status', mine.took) }
     if (now === 'send') say('took', mine.took)
     if (now === 'done') say('done-kept', mine.kept)
+    if (now === 'pair') drawPair()
     if (now === 'ask') drawAsk()
 }
 function leaveStep() {
     if (now === 'make') { mine.text = $('secret').value; mine.typed = $('words').value }
     for (const id of ['secret', 'words', 'block', 'phrase', 'pasted', 'file']) $(id).value = ''
-    for (const id of ['say-words', 'say-status', 'took', 'read-text', 'read-label', 'steps', 'open-error', 'open-status', 'send-status', 'message-status', 'block-status', 'read-status']) $(id).replaceChildren()
+    for (const id of ['say-words', 'say-status', 'pair-status', 'took', 'read-text', 'read-label', 'steps', 'open-error', 'open-status', 'send-status', 'message-status', 'block-status', 'read-status']) $(id).replaceChildren()
     for (const id of ['secret-error', 'words-error', 'words-note', 'make-error', 'ask-error', 'paste-error']) say(id, '')
     for (const id of ['secret', 'words', 'phrase', 'pasted']) $(id).removeAttribute('aria-invalid')
     $('block-box').open = $('message-box').open = false
     busy($('ask-button'), false)
 }
 function clearMine() {
-    leaveStep(); live.clear(); mine = {}; round++; left = 0; clearTimeout(timer); removeEventListener('beforeunload', warn)
+    leaveStep(); live.clear(); dropPair(); mine = {}; round++; left = 0; clearTimeout(timer); removeEventListener('beforeunload', warn)
     $('message').value = ''; for (const id of ['done-kept', 'send-until']) $(id).replaceChildren()
 }
 let reading = false                                      // the first step is about that picture, and not about the next one
@@ -235,6 +236,44 @@ const savePicture = () => hand(async card => {
     const { file } = live.now() ?? await card, url = URL.createObjectURL(file), a = document.createElement('a')
     a.href = url; a.download = file.name; a.click(); document.dispatchEvent(new CustomEvent('saved', { detail: { blob: file, name: file.name } })); setTimeout(() => URL.revokeObjectURL(url), 60000)
 }, 'Picture saved. Send it in any chat.', () => 'Not saved.')
+async function toPair() {
+    if (asked) return
+    const form = { ...FORM(), words: null }, no = why(form), over = size(form.text) - LIMIT
+    if (no === 'example') return wrong('secret', 'secret-error', 'Type a secret first, or use a made-up one.')
+    if (no === 'long') return wrong('secret', 'secret-error', `This is ${over} ${over === 1 ? 'byte' : 'bytes'} too long. Make it shorter until the count is ${LIMIT} or less. Nothing was made.`)
+    dropPair(); const ours = mine; ours.text = $('secret').value; asked = true; go('pair')
+    try {
+        const made = await makePair(form, () => mine === ours && now === 'pair'); if (!made || mine !== ours) return
+        ours.pair = { ...made, urls: { part: URL.createObjectURL(made.part.file), key: URL.createObjectURL(made.key.file) } }
+        if (now === 'pair') drawPair()
+    } catch (e) { if (mine === ours && now === 'pair') say('pair-status', e?.code === 'ECHECK' ? 'There are no pictures: this browser changes pictures, so they would not open. Try another browser.' : 'There are no pictures: something went wrong. Go back, and try once more.') }
+    finally { asked = false }
+}
+function drawPair() {
+    const p = mine.pair, can = !!(navigator.clipboard?.write && window.ClipboardItem)
+    for (const half of ['part', 'key']) {
+        const img = $(`pair-${half}`); if (p) img.src = p.urls[half]; else img.removeAttribute('src'); img.alt = p?.[half].alt ?? ''
+        show($(`copy-${half}`), can); $(`save-${half}`).classList.toggle('second', can); for (const id of [`copy-${half}`, `save-${half}`]) $(id).disabled = !p
+    }
+    say('pair-status', p ? `Pair ${p.mark}: the same mark is on both pictures.` : 'Making the two pictures. One moment.')
+}
+function dropPair() {
+    const p = mine.pair; if (!p) return
+    for (const url of Object.values(p.urls)) URL.revokeObjectURL(url)
+    for (const half of ['part', 'key']) { $(`pair-${half}`).removeAttribute('src'); $(`pair-${half}`).alt = '' }
+    delete mine.pair
+}
+const HALF = { part: ['The data is copied. Paste it in one chat.', 'The data is saved. Send it one way.'], key: ['The key is copied. Send it another way than the data: a mail, or another app.', 'The key is saved. Send it another way than the data.'] }
+async function copyHalf(half) {
+    const file = mine.pair?.[half]?.file; if (!file) return
+    try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]); say('pair-status', HALF[half][0]) }
+    catch { say('pair-status', 'Not copied. Save the picture, and send it from your app.') }
+}
+function saveHalf(half) {
+    const file = mine.pair?.[half]?.file; if (!file) return
+    const url = URL.createObjectURL(file), a = document.createElement('a'); a.href = url; a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(url), 60000)
+    say('pair-status', HALF[half][1])
+}
 const copyBlock = () => hand(async card => { $('block').value = (live.now() ?? await card).block; if (!await copy($('block').value, 'block-status', '', $('block'))) throw 0 }, `Encrypted text copied. ${PASTE}`, () => '')
 
 const UNKNOWN = {
@@ -262,6 +301,7 @@ const PROBLEMS = {
     EKIND: ['Our page cannot read this kind of picture.', 'Take a screenshot of it, and choose the screenshot. A PNG or a JPEG works.'],
     ENOTPICTURE: ['This file is not a picture.', 'Choose the picture that you got. It says "send.sgit.ai".'],
     ELARGE: ['This picture is too large for our page.', 'Take a screenshot of it, and choose the screenshot.'],
+    EPAIR: ['These two pictures do not belong together.', 'Ask for both pictures again.'],
     EMANY: ['That was more than one picture.', 'We open one at a time. Choose the first one, and then come back for the next.'],
     EEMPTY: ['There was no picture in that.', 'Take a screenshot of the picture, or save it, and choose that here.'],
     EADDRESS: ADDRESS_SAYS.split(/(?=Take)/),
@@ -283,10 +323,11 @@ function busySending() {
     say('notice', 'You are still sharing a secret. Finish that first, or open the picture in a new tab.'); toTop()
     return true
 }
-async function take(files, beside) {
+async function take(files, beside, { half = false } = {}) {
     if (busySending()) return
     if (!files.length && beside) { openStart({ focus: false }); try { return receive(fromText(beside)) } catch { /* it was changed on the way */ } }
     if (!files.length) return problem('EEMPTY')
+    if (files.length === 2) { if (await take([files[0]], null, { half: true })) take([files[1]], null, { half: true }); return }          // the two halves of a pair, given at once (#522); two of anything else are one too many
     if (files.length > 1) return problem('EMANY')
     openStart({ focus: false }); say('open-status', 'Reading the picture'); reading = true
     const turn = round
@@ -297,7 +338,16 @@ async function take(files, beside) {
     picture?.close()
     if (turn !== round) return
     if (code) return problem(code)
-    const { kind, sealed } = whatIs(bytes); if (!['access-key', 'file'].includes(kind)) return receive(bytes)
+    let { kind, sealed } = whatIs(bytes)
+    if (half && kind !== 'part' && kind !== 'key') { (await import('./pair-hold.mjs')).forget(); return problem('EMANY') }          // a half that came with it waits no more
+    if (kind === 'part' || kind === 'key') {          // a half of a pair: it waits for the other, in this page's memory (#522)
+        const [P, hold] = await Promise.all([import('./pair.mjs'), import('./pair-hold.mjs')]); let r
+        try { r = hold.give(P.which(bytes)) } catch (e) { return say('open-status', e.message) }
+        if (r.waiting) { say('open-status', r.waiting); return true }
+        pairMark = r.joined.mark; if (!r.joined.inner) return receive(r.joined.sealed)
+        kind = r.joined.inner === 'file.' ? 'file' : 'access-key'; sealed = r.joined.sealed
+    }
+    if (!['access-key', 'file'].includes(kind)) return receive(bytes)
     if (kind === 'file') {                                   // the key of a file that somebody sent (issue 418). This page can fetch nothing, so /open/ does it
         if (!leaveNote(toText(sealed), kind, small($('given')))) return problem('EFILE')
         say('open-status', 'This picture opens a file. That is on another page, because this one can talk to nobody. Going there'); location.href = '/open/'; return
@@ -352,9 +402,10 @@ function receive(input, noun = typeof input !== 'string' ? 'picture' : /#\s*s\./
     if (label.opens === 'open') return openNow()
     go('ask')
 }
+let pairMark = null          // the mark of the pair that was just joined (#522)
 async function openNow(options) {
-    const { sealed, noun } = held, turn = round; let got, error
-    try { got = await open(sealed) } catch (e) { error = e }
+    const { sealed, noun } = held, turn = round, m = pairMark; let got, error; pairMark = null
+    try { got = await open(sealed); if (m && got.template !== m && !String(got.template ?? '').endsWith('-' + m)) error = { code: 'EPAIR' } } catch (e) { error = e }
     if (turn !== round) return
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
     if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
@@ -392,7 +443,7 @@ async function openIt(event) {
     drawSecret(got, true, noun)
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
-    const t = [CARD, ...TEMPLATES].find(x => x.id === id) ?? TEMPLATES[0]
+    const t = [CARD, ...TEMPLATES].find(x => x.id === String(id ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')) ?? TEMPLATES[0]          // a secret from a pair ends its template in the mark (#522 c)
     say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
         const li = document.createElement('li')
@@ -445,6 +496,10 @@ $('block-box').addEventListener('toggle', () => { $('block').value = $('block-bo
 on('copy-block', copyBlock)
 on('copy-message', () => copy($('message').value, 'message-status', 'Message copied.', $('message')))
 on('to-say', () => go('say'))
+on('to-pair', toPair)
+for (const half of ['part', 'key']) { on(`copy-${half}`, () => copyHalf(half)); on(`save-${half}`, () => saveHalf(half)) }
+on('back-pair', () => back())
+on('pair-done', () => { const m = mine.pair?.mark; clear(); mine.kept = `This page kept nothing. The two pictures${m ? ` of pair ${m}` : ''} may still be on this device, and in the chats and mails that you sent them by.`; go('done', { instead: true }) })
 for (const id of ['back-link', 'back-open']) on(id, () => back())
 on('lock-it', () => back(() => { delete mine.made; $('lock').checked = true; drawLock(); drawWords(); feed(true) }))
 for (const [id, kept] of [

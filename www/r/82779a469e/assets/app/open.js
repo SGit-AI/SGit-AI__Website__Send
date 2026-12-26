@@ -101,6 +101,7 @@ async function picture(files) {
     let mine = round
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
+    if (files.length === 2) { await picture([files[0]]); return picture([files[1]]) }          // the two halves of a pair, given at once (#522)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('There is no message from Send in this file. Choose the picture, or the encrypted .txt file, that you got.') }          // #415
     status(el.prog, 'Reading the picture, in this browser…'); el.prog.classList.add('going'); if (!want) showGiven(files[0])
@@ -117,11 +118,24 @@ async function picture(files) {
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
+    if (found.kind === 'part' || found.kind === 'key') return pairHere(found.bytes, files[0], want)
     if ((found.kind === 'card' || found.kind === 'answer') && !want) return swapHere(found)          // here, with no change of page (Dinis, 26 Dec)
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
     run(send.secret.toText(found.bytes), 'picture')
+}
+
+async function pairHere(bytes, file, want) {
+    const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')]); let r
+    try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
+    if (r.waiting) return status(el.prog, r.waiting)
+    const { sealed, inner, mark } = r.joined
+    try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
+    const text = send.secret.toText(sealed)
+    if (inner === 'file.') return fileKey(text, file, want)
+    if (inner === 'access.') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))
+    run(text, 'picture')
 }
 
 async function swapHere(found) {

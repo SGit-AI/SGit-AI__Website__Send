@@ -367,6 +367,23 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
             assert.match(code, /^s\.[\w-]+$/); assert.match(said, /Not sure who sent you this\? Call them first\. 1\. Save this picture\. 2\. Open  send\.sgit\.ai\/open\/ 3\. Choose it there\. 4\. Type the words\..* Our page opens it until \d+ \w+ \d{4}/); assert.doesNotMatch(said, /trial|beta/i); assert.equal(/Gmail/.test(said), gmail); assert.ok(!said.includes('tulip') && !said.includes(words.split(' ').slice(0, 3).join(' ')))
         }
     })
+    test('two halves (#522): the data and the key as two pictures, with no words; one alone opens nothing, both open it, in any order', async () => {
+        const a = await visitor(), text = 'The made-up door code is 4071.'
+        await sender(a.page); await a.page.fill('#secret', text); await a.page.click('#to-pair'); await on(a.page, 'pair')
+        await a.page.waitForSelector('#save-key:not([disabled])', { timeout: WAIT })
+        const mark = (await a.page.textContent('#pair-status')).match(/^Pair ([a-z0-9]{4}):/)?.[1]; assert.ok(mark, await a.page.textContent('#pair-status'))
+        const halves = {}
+        for (const half of ['part', 'key']) { const [d] = await Promise.all([a.page.waitForEvent('download'), a.page.click(`#save-${half}`)]); assert.equal(d.suggestedFilename(), `send-${half === 'part' ? 'data' : 'key'}-${mark}.png`); halves[half] = await readFile(await d.path()) }
+        assert.match(await a.page.textContent('#pair-status'), /another way than the data/)
+        for (const [first, second] of [['key', 'part'], ['part', 'key']]) {
+            const b = (await visitor()).page; await b.goto(base); await on(b, 'open')
+            await choose(b, halves[first]); await b.waitForFunction(m => document.getElementById('open-status').textContent.includes(`pair ${m}`), mark, { timeout: WAIT })
+            assert.ok(!(await b.textContent('body')).includes(text), 'one half opened something')
+            await choose(b, halves[second]); await on(b, OPEN_STEP); await b.waitForFunction(t => document.getElementById('read-text').textContent === t, text, { timeout: WAIT })
+        }
+        await a.page.click('#pair-done'); await on(a.page, 'done'); assert.match(await a.page.textContent('#done-kept'), new RegExp(`pair ${mark}`))
+        assert.equal(a.kept.length, 0, 'nothing kept: ' + a.kept.join()); assert.deepEqual([...a.hosts].filter(h => !base.startsWith(h) && !h.startsWith('blob:') && h !== 'null'), [])
+    })
 })
 describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') }, () => {
     test('they come with the page, only a sender sees them, each in each colour makes a picture of its own that opens, and a plain code has none', async () => {
