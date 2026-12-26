@@ -7,7 +7,7 @@
  * everybody" are two buttons with two questions, because the first one stops nothing. */
 import { loadApi, settings } from './api.js'
 import { $, h, button, status, failed, bytesLabel } from './ui.js'
-import { rows, matching, counts, google, forKey } from './sent-list.mjs'
+import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
@@ -116,10 +116,12 @@ el.ask.addEventListener('click', async () => {
     draw(); el.ask.disabled = false
     status(el.prog, [`${n.works} ${n.works === 1 ? 'works' : 'work'}.`, n.over && `${n.over} ${n.over === 1 ? 'does' : 'do'} not work any more.`, n.silent && `For ${n.silent} the server did not answer.`].filter(Boolean).join(' '), n.silent ? 'error' : 'ok')
 })
+/** The names in the question: a file that was chosen may be off the screen after a search (security, round 129). */
+const named = list => { const all = list.map(e => `- ${nameOf(e)}`); return all.length > 12 ? [...all.slice(0, 11), `- and ${all.length - 11} more`].join('\n') : all.join('\n') }
 /** Stop every chosen file, one after the other, with one question. The ones that worked are marked stopped; the others stay chosen. */
 async function stopChosen() {
     const list = files().filter(e => chosen.has(e.id) && stoppable(e)), n = list.length
-    if (!n || !confirm(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody? The server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
+    if (!n || !confirm(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody?\n\n${named(list)}\n\nThe server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
     for (const b of el.box.querySelectorAll('#stop-chosen, [data-pick], [data-stop]')) b.disabled = true
     let done = 0, not = 0
     for (const e of list) {

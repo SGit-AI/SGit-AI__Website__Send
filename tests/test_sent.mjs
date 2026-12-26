@@ -144,7 +144,7 @@ describe('find, which ones, and stop several (#487)', () => {
         await item(page, 'three.txt').locator('[data-pick]').focus(); await page.keyboard.press('Space'); await says(page, '#chosen', /2 files chosen/)
         assert.equal(await page.evaluate(() => document.activeElement.dataset.pick !== undefined), true, 'the keyboard stays on the box that was ticked')
         assert.equal(await page.innerText('#stop-chosen'), 'Stop all 2 for everybody')
-        v.accept = false; await page.click('#stop-chosen'); assert.match(v.asked, /Stop these 2 files for everybody\?[\s\S]*cannot undo/); assert.equal((await kept(page)).filter(e => e.revoked).length, 0)
+        v.accept = false; await page.click('#stop-chosen'); assert.match(v.asked, /Stop these 2 files for everybody\?\n\n- [\s\S]+\n- [\s\S]+cannot undo/); assert.equal((await kept(page)).filter(e => e.revoked).length, 0)
         v.accept = true; await page.click('#stop-chosen'); await says(page, '#progress', /Stopped for everybody: 2 files\. The server deleted them\./)
         assert.equal(await page.locator('#chosen').count(), 0); assert.deepEqual((await kept(page)).filter(e => e.revoked).map(e => e.label).sort(), ['one.txt', 'three.txt'])
         await page.click('[data-show=stopped]'); await says(page, '#how-many', /2 files match/)
