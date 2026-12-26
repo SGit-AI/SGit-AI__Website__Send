@@ -1,6 +1,6 @@
 /* keys.js: the person's own key (mykey.js), and the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
  * never mistaken for a read key. Export moves it to a password manager; nothing here is uploaded anywhere. */
-import { loadApi } from './api.js'
+import { loadApi, ringOf } from './api.js'
 import { $, h, saveAs, button, copyButton, status, failed } from './ui.js'
 import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
@@ -9,7 +9,7 @@ import { thisDevice } from './device.js'
 import { leaveNote, takeNote } from '../secret/pass-on.mjs'
 
 const send = await loadApi()
-const ring = new send.Keyring()
+const ring = ringOf(send)
 const K = send.KEYRING_KINDS
 const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'where each one is, its key, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }

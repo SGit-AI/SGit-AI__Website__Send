@@ -17,22 +17,25 @@ export const ENDPOINTS = [
 ]
 export const DEFAULT_ENDPOINT = ENDPOINTS[0].endpoint
 
-let api = null
+let api = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
+const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || localStorage['send.sgit.ai.acct.here'] } catch {} }
+export const ringOf = send => new send.Keyring(accountNow() ? { storage: account.storage } : {})
+export const accountNow = () => { if (account === undefined && pointed()) throw Error('first loadApi()'); return account }
 export async function loadApi() {
     if (api) return api
     const { base, refused } = globalThis.SEND_CODE || {}                       // from assets/policy.js, which runs before everything else
     const url = base ? base + '/send/send-api.js' : PINNED
     if (base || refused) banner(base)
     try { api = await import(url) } catch (e) {
-        const main = document.querySelector('main')
-        if (main) { const d = document.createElement('div'); d.className = 'sg-danger'; d.setAttribute('role', 'alert'); d.textContent = `The code that this page runs did not load from ${new URL(url).host}. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`; main.prepend(d) }
+        stop(`The code that this page runs did not load from ${new URL(url).host}. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`)
         throw e
     }
+    try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { api = null; stop('Your account did not load. Load the page again.'); throw e }
     return api
 }
 
 export function settings(send) {
-    const ring = new send.Keyring()
+    const ring = ringOf(send)
     const tokens = ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })
     let endpoint = DEFAULT_ENDPOINT
     try { endpoint = localStorage.getItem('send.sgit.ai.endpoint') || DEFAULT_ENDPOINT } catch (e) { /* none */ }
@@ -65,7 +68,7 @@ export function setEndpoint(endpoint) {
 }
 
 export function setToken(send, endpoint, value) {
-    const ring = new send.Keyring()
+    const ring = ringOf(send)
     for (const t of ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })) if (t.endpoint === endpoint) ring.remove(t.id)
     if (value) ring.add({ kind: send.KEYRING_KINDS.ACCESS_TOKEN, label: new URL(endpoint).host, value, endpoint })
 }
@@ -75,6 +78,8 @@ export function openUrl() {
 }
 
 /** Shown for as long as this browser is told to load the code from somewhere else. */
+function stop(text) { const main = document.querySelector('main'); if (main) { const d = document.createElement('div'); d.className = 'sg-danger'; d.setAttribute('role', 'alert'); d.textContent = text; main.prepend(d) } }
+
 function banner(base) {
     const d = document.createElement('div'), b = document.createElement('button')
     d.className = 'sg-warn'; d.id = 'api-base-banner'; d.setAttribute('role', 'status')

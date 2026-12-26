@@ -11,7 +11,8 @@
  * under its own names: 'send.sgit.ai.acct.<id>/' in the storage, and the database 'send.sgit.ai.keys.<id>'.
  * A day that is over is ended inside current(), before it returns, and on pagehide. Ending is atomic for each account: it is marked ending
  * first, and an account found ending is finished before anything else (security, plan of step 2). The id is not a credential: it is never
- * sent anywhere as proof. */
+ * sent anywhere as proof.
+ * Separate names give separate lifetimes, not protection: every page of this address can read all of them (security). */
 
 export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
 export const prefix = id => `send.sgit.ai.acct.${id}/`
@@ -30,11 +31,35 @@ function finish(id, local, idb) {
     try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ }
     if (local.getItem(HERE) === id) local.removeItem(HERE)
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
+    told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
+}
+const told = typeof BroadcastChannel === 'function' ? new BroadcastChannel('send.sgit.ai.acct') : null
+told?.unref?.()          // Node keeps a process alive for an open channel; a browser has no unref
+
+/** Ends what is ending, or whose day is over; finishes a move that was cut off. */
+export function sweep({ local = globalThis.localStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+    for (const a of read(local, ACCOUNTS, [])) {
+        if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
+        else if (a.bringing) bringIn(a.id, { local })
+    }
 }
 
-/** Ends what is ending, or whose day is over. */
-export function sweep({ local = globalThis.localStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
-    for (const a of read(local, ACCOUNTS, [])) if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
+export const RING = 'send.sgit.ai.keyring.v1'
+/** Moves the list of what this browser sent before accounts into the account that stays until it is removed, never into one of a day or a tab:
+ * an end by itself never takes what was there before (the conductor, step 2). Marked first, so that a move cut off is finished at the next
+ * look, and after it the old place holds nothing of it (security). Entries that are there already, by id, are not doubled. */
+export function bringIn(id, { local = globalThis.localStorage } = {}) {
+    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    if (a?.ends !== 'never') throw Object.assign(new Error('Only an account that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
+    if (!a.bringing) { a.bringing = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
+    const old = read(local, RING, null), mine = read(local, prefix(id) + RING, null) ?? { version: 1, entries: [] }
+    if (old?.entries?.length) {
+        const have = new Set(mine.entries.map(e => e.id)), merged = { ...mine, version: mine.version ?? old.version ?? 1, entries: [...mine.entries, ...old.entries.filter(e => !have.has(e.id))] }
+        local.setItem(prefix(id) + RING, JSON.stringify(merged))
+        if (read(local, prefix(id) + RING, null)?.entries?.length !== merged.entries.length) throw Object.assign(new Error('The move could not be read back.'), { code: 'EMOVE' })
+    }
+    local.removeItem(RING)
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(x => x.id === id ? (({ bringing, ...rest }) => rest)(x) : x)))
 }
 
 export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
@@ -51,7 +76,7 @@ export function start(ends = 'never', { local = globalThis.localStorage, session
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); return a }
-    if (current({ local, session, now })) throw Object.assign(new Error('There is an account here already.'), { code: 'EHAVE' })
+    sweep({ local, now }); if (local.getItem(HERE)) throw Object.assign(new Error('There is an account here already.'), { code: 'EHAVE' })
     local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); return a
 }
 
@@ -64,3 +89,5 @@ export function end(id, { local = globalThis.localStorage, session = globalThis.
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
+const mine = typeof location === 'object' ? current()?.id : null
+if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) location.replace('/login/') }          // this tab's account ended in another tab: nothing of it stays in this page's memory

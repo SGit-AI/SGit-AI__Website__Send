@@ -48,6 +48,23 @@ describe('accounts: which one, where its things are, and its end', () => {
         assert.equal(A.current({ local, session: one, now: T0, idb: idb() }).id, here.id)
         A.end(t.id, { local, session: two, idb: idb() }); assert.equal(two.length, 0); assert.equal(A.current({ local, session: two, now: T0, idb: idb() }).id, here.id)
     })
+    test('bring it in: only into an account until removed; it moves, the old place holds nothing of it; a move cut off is finished at the next look', () => {
+        const local = new Store(BEFORE), session = new Store(), day = A.start('day', { local, session, now: T0 })
+        assert.throws(() => A.bringIn(day.id, { local }), e => e.code === 'ENOTHERE'); A.end(day.id, { local, session, idb: idb() })
+        assert.equal(local.getItem(A.RING), BEFORE[A.RING], 'a day account took nothing from before')
+        const a = A.start('never', { local, session, now: T0 }); A.bringIn(a.id, { local })
+        assert.equal(local.getItem(A.RING), null); assert.deepEqual(JSON.parse(local.getItem(A.prefix(a.id) + A.RING)).entries.map(e => e.id), ['old'])
+        assert.equal(JSON.parse(local.getItem(A.ACCOUNTS))[0].bringing, undefined)
+        local.setItem(A.RING, JSON.stringify({ version: 1, entries: [{ id: 'old' }, { id: 'later' }] }))          // as if cut off after the copy, before the removal
+        local.setItem(A.ACCOUNTS, JSON.stringify([{ ...a, bringing: true }]))
+        A.current({ local, session, now: T0, idb: idb() })
+        assert.equal(local.getItem(A.RING), null, 'finished: nothing left in the old place'); assert.deepEqual(JSON.parse(local.getItem(A.prefix(a.id) + A.RING)).entries.map(e => e.id), ['old', 'later'], 'and nothing doubled')
+        assert.equal(local.getItem('sgit.send.ui.theme'), 'night')
+    })
+    test('an account of a tab and one of this browser at once: starting the second is allowed, a second of this browser is not', () => {
+        const local = new Store(), one = new Store(); A.start('tab', { local, session: one, now: T0 }); const b = A.start('never', { local, session: one, now: T0 })
+        assert.equal(local.getItem(A.HERE), b.id); assert.throws(() => A.start('never', { local, session: new Store(), now: T0 }), e => e.code === 'EHAVE')
+    })
     test('a browser that keeps nothing: no account, no fault', () => {
         const broken = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') }, length: 0, key: () => null }
         assert.equal(A.current({ local: broken, session: broken, now: T0, idb: idb() }), null); assert.throws(() => A.start('x', { local: new Store(), session: new Store() }), TypeError)
