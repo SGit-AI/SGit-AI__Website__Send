@@ -159,7 +159,9 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
             const f = await find(checkName(n)); if (!f) return null
             const bytes = await bytesOfId(f.id); return bytes && { bytes, version: ver(f) }
         },
-        /** raced: true when the revision before ours is not the one that was read, so another device wrote in between: read theirs and merge. */
+        /** raced: true when the revision before ours is not the one that was read, so another device wrote in between: read theirs and merge. Drive
+         *  can merge or drop revisions that follow quickly, so raced can be true when nothing raced: that costs one merge more, and is safe (round 153).
+         *  A twin that another device made after the id was kept stays unseen here: the caller runs twins() again when raced, and when a page opens. */
         async write(n, bytes, { ifVersion, plain } = {}) {
             need(ifVersion); checkName(n); leaving(bytes, plain)
             const f = await find(n)

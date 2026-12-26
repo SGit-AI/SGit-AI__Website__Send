@@ -41,6 +41,8 @@ export async function save({ storage, place, secret, contacts = [], device = DEV
         for (const c of contacts) K.put(session, 'contacts', { ...c, id: c.fingerprint }, { now, device })
         await K.save(session, { now, device })
         let version = savedOf(storage)?.version ?? null, merged = false, extra = []          // extra: twins to remove once the merge is read back
+        const first = await place.twins(NAME)          // looked at again at each save, as a page opens: a twin made later by another device (round 153)
+        if (first.length > 1) { ({ version, extra } = await join(place, session, { now, device })); merged = true } else if (first.length === 1) await place.keep(NAME, first[0].id)
         for (let round = 0; round < 4; round++) {
             let w
             try { w = await place.write(NAME, bytes(session.file), { ifVersion: version }) }
@@ -55,6 +57,7 @@ export async function save({ storage, place, secret, contacts = [], device = DEV
                 storage.setItem(S.FILE, JSON.stringify(session.file)); const at = new Date(now).toISOString(); storage.setItem(SAVED, JSON.stringify({ at, version: w.version }))
                 return { at, version: w.version, merged }
             }
+            if ((await place.twins(NAME)).length > 1) { ({ version, extra } = await join(place, session, { now, device })); merged = true; continue }          // a twin made after the id was kept (round 153)
             for (const rev of w.between) { const b = await place.readRevision(NAME, rev); if (b) await mergeIn(session, JSON.parse(new TextDecoder().decode(b)), { now, device }) }          // theirs lies under ours
             if (!w.between.length) { const theirs = await place.read(NAME); await mergeIn(session, parse(theirs), { now, device }) }
             await K.save(session, { now, device }); version = w.version; merged = true
