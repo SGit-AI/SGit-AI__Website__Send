@@ -5,7 +5,7 @@
  * Every place has the same five calls:
  *   list(prefix = '')                 -> [{ name, size, changed, version }], by name
  *   read(name)                        -> { bytes, version } | null
- *   write(name, bytes, { ifVersion, plain }) -> { version }   ifVersion: the version read before; null for "must not exist yet"; '*' or none: blind
+ *   write(name, bytes, { ifVersion, plain }) -> { version }   ifVersion: the version read before; null for "must not exist yet"; '*': blind. Required
  *   remove(name, { ifVersion })       -> { removed }
  *   can()                             -> { kind, everyDevice, share, versions, notices, writable }
  * notices: 'refuses' (a write over a newer version is refused), 'check-first' (the version is read just before the write,
@@ -32,7 +32,9 @@ const NAME = /^[a-z][a-z0-9-]{0,31}(\.json)?$|^[a-z][a-z0-9-]{0,31}\/[A-Za-z0-9_
 const checkName = n => { if (typeof n !== 'string' || !NAME.test(n)) throw new TypeError(`not a name for a place: a word, or a word and newId(): ${String(n).slice(0, 40)}`); return n }
 /** A random id for a name: 16 bytes, 22 letters. */
 export const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-const sameVersion = (want, have) => want === undefined || want === '*' || (want === null ? have == null : String(want) === String(have))
+/** Every write and removal names the version it read, null for "must not be there", or '*' for a blind one: never blind by leaving it out (round 135, Info a). */
+const need = want => { if (want === undefined) throw new TypeError("name the version that was read, null, or '*' for a blind write"); return want }
+const sameVersion = (want, have) => { need(want); return want === '*' || (want === null ? have == null : String(want) === String(have)) }
 /** The keyring's file (keyring.mjs FORMAT): JSON with its body encrypted. Checked by shape only: the module holds no key. */
 export const KEYRING_FORMAT = 'send.sgit.ai/keyring'
 export function isSealed(bytes) {
@@ -69,7 +71,7 @@ export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.in
         },
         async read(n) { const t = await work('readonly', (s, q) => q(s.get(checkName(n)))); return t ? { bytes: new Uint8Array(t.bytes), version: t.version } : null },
         async write(n, bytes, { ifVersion } = {}) {
-            checkName(n); const copy = new Uint8Array(bytesOf(bytes))
+            need(ifVersion); checkName(n); const copy = new Uint8Array(bytesOf(bytes))
             const version = await work('readwrite', async (s, q) => {
                 const old = await q(s.get(n))
                 if (!sameVersion(ifVersion, old?.version)) throw changed(n)
@@ -78,7 +80,7 @@ export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.in
             told?.postMessage({ name: n, version }); return { version }
         },
         async remove(n, { ifVersion } = {}) {
-            checkName(n)
+            need(ifVersion); checkName(n)
             const removed = await work('readwrite', async (s, q) => {
                 const old = await q(s.get(n)); if (!old) return false
                 if (!sameVersion(ifVersion, old.version)) throw changed(n)
@@ -146,7 +148,7 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
             return { bytes: new Uint8Array(await r.arrayBuffer()), version: String(f.version ?? '') }
         },
         async write(n, bytes, { ifVersion, plain } = {}) {
-            checkName(n); leaving(bytes, plain)
+            need(ifVersion); checkName(n); leaving(bytes, plain)
             const f = await find(n)
             if (!sameVersion(ifVersion, f ? String(f.version ?? '') : null)) throw changed(n)
             let r
@@ -159,7 +161,7 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
             return { version: String((await r.json()).version ?? '') }
         },
         async remove(n, { ifVersion } = {}) {
-            const f = await find(checkName(n)); if (!f) return { removed: false }
+            need(ifVersion); const f = await find(checkName(n)); if (!f) return { removed: false }
             if (!sameVersion(ifVersion, String(f.version ?? ''))) throw changed(n)
             const r = await call(`${api}/files/${q(f.id)}`, { method: 'DELETE' }); return { removed: r.status !== 404 }
         },
@@ -189,15 +191,15 @@ export function vaultPlace({ send, vault, folder = '/places' }) {
             return { bytes: new Uint8Array(b), version: head() }
         },
         async write(n, bytes, { ifVersion, plain } = {}) {
-            if (!vault.writable) throw readOnly()
+            need(ifVersion); if (!vault.writable) throw readOnly()
             const { dir, file } = path(n); leaving(bytes, plain)
-            if (ifVersion !== undefined && ifVersion !== '*') { await vault.getBehindCount?.(); const now = await place.read(n); if (!sameVersion(ifVersion, now ? head() : null)) throw changed(n) }
+            if (ifVersion !== '*') { await vault.getBehindCount?.(); const now = await place.read(n); if (!sameVersion(ifVersion, now ? head() : null)) throw changed(n) }
             await V.writeFile(vault, dir, file, bytes)
             try { await V.publish(vault) } catch (e) { if (e.code === 'ECONFLICT') throw changed(n); throw e }
             return { version: head() }
         },
         async remove(n, { ifVersion } = {}) {
-            if (!vault.writable) throw readOnly()
+            need(ifVersion); if (!vault.writable) throw readOnly()
             const { dir, file } = path(n), had = await place.read(n); if (!had) return { removed: false }
             if (!sameVersion(ifVersion, had.version)) throw changed(n)
             await V.ensureLoaded(vault, dir); await vault.removeFile(dir, file)
