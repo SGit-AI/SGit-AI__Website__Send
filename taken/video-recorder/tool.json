@@ -1,0 +1,24 @@
+{
+ "note": "What tools/take-over.py takes of the Video Recorder (Issues__Send #416, step 1). The copy is in copy/, made by: python3 tools/take-over.py make <clone> taken/video-recorder/tool.json",
+ "repository": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools",
+ "commit": "a905a5cae8498d3f104234353b229c4c5c0af6e5",
+ "licence": "LICENSE",
+ "static_root": "sgraph_ai_tools__static",
+ "versions": "tools/v0/v0.1",
+ "version": "v0.1.64",
+ "entries": [
+  "en-gb/video-recorder/api/recorder-api.js",
+  "en-gb/video-recorder/manifest.json",
+  "en-gb/video-recorder/styles/recorder.css",
+  "en-gb/video-recorder/styles/controls.css",
+  "en-gb/video-recorder/styles/preview.css",
+  "core/sg-layout/v0.1.0/sg-layout.css",
+  "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.js",
+  "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js"
+ ],
+ "left_out": [
+  "en-gb/video-recorder/api/save-sg-send.js",
+  "en-gb/video-publisher/handoff/sg-publish-handoff.js",
+  "en-gb/youtube-editor/handoff/sg-youtube-handoff.js"
+ ]
+}

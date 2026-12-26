@@ -166,6 +166,8 @@ jobs:
           - { file: paste, part: all }      # "Paste picture" where people open one (Issues__Send #448)
           - { file: modes, part: data }
           - { file: modes, part: live }
+          - { file: taken, part: hashes }      # a tool of somebody else's, copied at a fixed commit, is the same as at its source (Issues__Send #416)
+          - { file: taken, part: source }      # and made again from a fresh clone at that commit, byte for byte
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }
