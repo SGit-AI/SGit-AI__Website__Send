@@ -14,7 +14,9 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 
 ## How to get an access key {#get-a-key}
 
-Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. Do not tell us what is in your file. We make each key by hand. When you have it, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
+**[Buy the Starter Pack, £5](https://sgraph.ai/en-gb/pricing/)**, once, by card. Or write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often.
+
+We make each access key by hand, so it does not come at once. Do not tell us what is in your file. When you have your access key, put it in [Settings](/settings/). It can come as a picture: then choose the picture there, or on [Send](/send/).
 
 An access key has a use limit and can be revoked. It belongs to one server. Your browser keeps it, and sends it only to that server, in a request header.
 
