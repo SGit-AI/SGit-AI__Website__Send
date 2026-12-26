@@ -106,8 +106,13 @@ def place(out, old):
     for rid_old in kept().get('keep', []):
         if rid_old != rid and (old / 'r' / rid_old).exists(): shutil.copytree(old / 'r' / rid_old, out / 'r' / rid_old)
     if (old / 'frozen').exists():
-        for p in code_files(old / 'frozen'):
-            to = out / 'assets' / p.relative_to(old / 'frozen'); to.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(p, to)
+        frozen = {p.relative_to(old / 'frozen') for p in code_files(old / 'frozen')}
+        for rel in frozen:
+            to = out / 'assets' / rel; to.parent.mkdir(parents=True, exist_ok=True); shutil.copy2(old / 'frozen' / rel, to)
+        for p in code_files(out / 'assets'):          # code that came after the freeze lives only under r/<id>/: no page asks for it at /assets/, and an old copy there would be served for ever (security round 172)
+            if p.relative_to(out / 'assets') not in frozen: p.unlink()
+        for d in sorted((d for d in (out / 'assets').rglob('*') if d.is_dir()), key=lambda d: -len(d.parts)):
+            if not any(d.iterdir()): d.rmdir()
     shutil.rmtree(old, ignore_errors=True)
     return rid
 

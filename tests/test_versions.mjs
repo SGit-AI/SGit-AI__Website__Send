@@ -29,6 +29,11 @@ describe('one version of the code for each page', () => {
             assert.match(t, new RegExp(`<script type="importmap">\\{"imports":\\{"/assets/":"/r/${rid}/assets/"\\}`), p + ': the import map')
         }
     })
+    test('/assets/ holds only the code frozen at v0.2.13: what came later is only in its folder, so no old copy of it is served (security round 172)', async () => {
+        for (const later of ['boot.js', 'feedback/setup.mjs', 'feedback/envelope.mjs', 'feedback/page.mjs', 'feedback/button.mjs']) {
+            assert.ok(!existsSync(path.join(M.WWW, 'assets', later)), '/assets/' + later); assert.ok(existsSync(path.join(M.WWW, 'r', await ridOf(), 'assets', later)), 'r/<id>/assets/' + later)
+        }
+    })
     test('the copies have no comments, and each still parses and exports the same names as its readable file', async () => {
         const rid = await ridOf(), base = path.join(M.WWW, 'r', rid, 'assets'), src = path.join(M.ROOT, 'website/assets')
         const walk = async d => (await Promise.all((await readdir(d, { withFileTypes: true })).map(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))).flat()
