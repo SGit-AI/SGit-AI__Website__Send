@@ -82,6 +82,7 @@ describe('places: one way to talk to three places (#508)', () => {
             await code(() => app.write('plain', enc('{"made":"up"}'), { ifVersion: '*' }), 'EPLAIN'); await app.write('sealed', SEALED, { ifVersion: null }); assert.ok(P.isSealed(SEALED))
             assert.equal(P.isSealed(enc(JSON.stringify({ format: 'send.sgit.ai/keyring', body: { iv: '', ct: '' } }))), false, 'an empty body is not sealed')
             assert.throws(() => P.drivePlace({ token: async () => 'x', api: d.base + '/drive/v3' }), TypeError, 'the token goes to Google only, unless the test says pretend')
+            for (const almost of [1, 'true', {}]) assert.throws(() => P.drivePlace({ ...opts, pretend: almost }), TypeError, 'only the boolean true')
             d.files.set('made-up-twin-0001-0123456789abcdef', { id: 'made-up-twin-0001-0123456789abcdef', name: 'twins', space: 'appDataFolder', bytes: Buffer.from('a'), version: 1 })
             d.files.set('made-up-twin-0002-0123456789abcdef', { id: 'made-up-twin-0002-0123456789abcdef', name: 'twins', space: 'appDataFolder', bytes: Buffer.from('b'), version: 3 })
             await code(() => app.read('twins'), 'ETWO'); await code(() => app.write('twins', SEALED, { ifVersion: '*' }), 'ETWO'); assert.equal((await app.list('twins')).length, 2, 'the list shows both')

@@ -112,7 +112,7 @@ export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.in
 const GOOGLE_API = 'https://www.googleapis.com'
 export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOOGLE_API + '/upload/drive/v3', space = 'app', fetch = globalThis.fetch.bind(globalThis), pretend = false } = {}) {
     if (!['app', 'files'].includes(space)) throw new TypeError("space is 'app' or 'files'")
-    const allowed = pretend ? [new URL(api).origin, new URL(upload).origin] : [GOOGLE_API]          // the token goes to Google's API only; pretend: the tests' own Drive on this machine
+    const allowed = pretend === true ? [new URL(api).origin, new URL(upload).origin] : [GOOGLE_API]          // the token goes to Google's API only; only the boolean true lets it go to the tests' own Drive on this machine (round 137)
     for (const u of [api, upload]) if (!allowed.includes(new URL(u).origin)) throw new TypeError(`the token goes only to ${GOOGLE_API}`)
     const where = space === 'app' ? 'appDataFolder' : 'drive', parent = space === 'app' ? ['appDataFolder'] : undefined
     const call = async (url, init = {}) => {
