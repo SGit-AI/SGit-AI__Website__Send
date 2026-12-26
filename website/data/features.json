@@ -929,6 +929,12 @@
       "title": "The site and the pipeline",
       "features": [
         {
+          "feature": "The media centre, since v0.2.7: /admin/media/ has every film, animation, carousel, picture and logo that was made for Send, from one list; what waits for Dinis comes first; the page has no login and decides nothing, so an answer is a line to copy; the large files come from a public vault, and the gate stops a piece with no file, no licence, or no word that AI helped",
+          "status": "shipped",
+          "since": "v0.2.7",
+          "evidence": "`website/data/media.json`, `tools/media.py`, `tools/media-files.mjs`, `tests/test_media.mjs` (Issues__Send #501)"
+        },
+        {
           "feature": "A home page that says what Send does, and is the product: the box that sends is at its top",
           "status": "shipped",
           "since": "v0.1.7",

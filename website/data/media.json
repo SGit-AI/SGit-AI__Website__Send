@@ -1,0 +1,717 @@
+{
+ "note": "Everything on /admin/media/, and nothing else holds the list. To add a piece, add it to `items` by pull request: tools/media.py says what is missing, and README.md has the steps. state: waiting (for Dinis), approved, posted or old. A state changes only when Dinis said so on the issue. file: a path in the public vault.",
+ "vault": {
+  "name": "the public vault of drafts",
+  "key": "sgit_public_read_f07f33578bd940484193d1941830b92934b0db0b9500952fc395b4976191fb50:3yf4c6df"
+ },
+ "colours": [
+  {
+   "hex": "#102B47",
+   "name": "Navy",
+   "for": "words, and the dark ground of cards"
+  },
+  {
+   "hex": "#0B2036",
+   "name": "Night",
+   "for": "the darkest ground"
+  },
+  {
+   "hex": "#007D73",
+   "name": "Teal",
+   "for": "buttons and links"
+  },
+  {
+   "hex": "#56E6CA",
+   "name": "Mint",
+   "for": "the same on a dark ground"
+  },
+  {
+   "hex": "#F8FCFF",
+   "name": "Paper",
+   "for": "light words on dark"
+  }
+ ],
+ "items": [
+  {
+   "id": "372-words",
+   "kind": "animation",
+   "state": "waiting",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "The picture in the chat, the words on a call",
+   "length": "8 seconds, no sound, repeats",
+   "for": [
+    "the site",
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "ask": "Is this the look for all six?",
+   "yes": "Yes, this look",
+   "note": "The small cards in it still show our old logo. They are drawn again when you like the look.",
+   "preview": "372-words.webp",
+   "alt": "Two people. A picture with a butterfly has gone through the chat, and six words go along another road, on a call.",
+   "about": "How Send works, in one move. Drawn with code, with a real card.",
+   "play": [
+    {
+     "label": "wide",
+     "file": "372-how-send-works/words/wide.mp4"
+    },
+    {
+     "label": "tall",
+     "file": "372-how-send-works/words/tall.mp4"
+    }
+   ],
+   "get": [
+    {
+     "label": "Wide",
+     "file": "372-how-send-works/words/wide.mp4",
+     "as": "send-words-wide.mp4"
+    },
+    {
+     "label": "Tall",
+     "file": "372-how-send-works/words/tall.mp4",
+     "as": "send-words-tall.mp4"
+    },
+    {
+     "label": "Still, wide",
+     "file": "372-how-send-works/words/wide.jpg",
+     "as": "send-words-wide.jpg"
+    },
+    {
+     "label": "Still, tall",
+     "file": "372-how-send-works/words/tall.jpg",
+     "as": "send-words-tall.jpg"
+    }
+   ],
+   "text": "A password in the chat? Send it inside a picture, and say the words on a call. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "372-hidden",
+   "kind": "animation",
+   "state": "waiting",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "A password inside a picture",
+   "length": "8 seconds, no sound, repeats",
+   "for": [
+    "the site",
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "ask": "Is this the look for all six?",
+   "yes": "Yes, this look",
+   "note": "The small cards in it still show our old logo. They are drawn again when you like the look.",
+   "preview": "372-hidden.webp",
+   "alt": "A note with a password on the left. Small coloured marks fly from it to a picture.",
+   "about": "The marks of the password become a planet, a butterfly and a lake. The three cards are real.",
+   "play": [
+    {
+     "label": "wide",
+     "file": "372-how-send-works/hidden/wide.mp4"
+    },
+    {
+     "label": "tall",
+     "file": "372-how-send-works/hidden/tall.mp4"
+    }
+   ],
+   "get": [
+    {
+     "label": "Wide",
+     "file": "372-how-send-works/hidden/wide.mp4",
+     "as": "send-hidden-wide.mp4"
+    },
+    {
+     "label": "Tall",
+     "file": "372-how-send-works/hidden/tall.mp4",
+     "as": "send-hidden-tall.mp4"
+    },
+    {
+     "label": "Small, for a page",
+     "file": "372-how-send-works/hidden/site.mp4",
+     "as": "send-hidden-small.mp4"
+    },
+    {
+     "label": "Still, wide",
+     "file": "372-how-send-works/hidden/wide.jpg",
+     "as": "send-hidden-wide.jpg"
+    },
+    {
+     "label": "Still, tall",
+     "file": "372-how-send-works/hidden/tall.jpg",
+     "as": "send-hidden-tall.jpg"
+    }
+   ],
+   "text": "The password is not behind the picture. It is the picture: every small mark is a part of it, encrypted. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "372-mine",
+   "kind": "animation",
+   "state": "waiting",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "You give your public key, and only you can open the answer",
+   "length": "8 seconds, no sound, repeats",
+   "for": [
+    "the site",
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "ask": "Is this the look for all six?",
+   "yes": "Yes, this look",
+   "note": "The small cards in it still show our old logo. They are drawn again when you like the look.",
+   "preview": "372-mine.webp",
+   "alt": "Two people. A picture of a planet comes back, encrypted, and the first person holds a key.",
+   "about": "The two cards are real: the second opened with the key of the first, and in no other browser.",
+   "play": [
+    {
+     "label": "wide",
+     "file": "372-how-send-works/mine/wide.mp4"
+    },
+    {
+     "label": "tall",
+     "file": "372-how-send-works/mine/tall.mp4"
+    }
+   ],
+   "get": [
+    {
+     "label": "Wide",
+     "file": "372-how-send-works/mine/wide.mp4",
+     "as": "send-mine-wide.mp4"
+    },
+    {
+     "label": "Tall",
+     "file": "372-how-send-works/mine/tall.mp4",
+     "as": "send-mine-tall.mp4"
+    },
+    {
+     "label": "Still, wide",
+     "file": "372-how-send-works/mine/wide.jpg",
+     "as": "send-mine-wide.jpg"
+    },
+    {
+     "label": "Still, tall",
+     "file": "372-how-send-works/mine/tall.jpg",
+     "as": "send-mine-tall.jpg"
+    }
+   ],
+   "text": "Give somebody your public key, as a picture. What they send back, only you can open. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "372-agents",
+   "kind": "animation",
+   "state": "waiting",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "Two agents, one secret",
+   "length": "8 seconds, no sound, repeats",
+   "for": [
+    "the site",
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "ask": "Is this the look for all six?",
+   "yes": "Yes, this look",
+   "note": "The small cards in it still show our old logo. They are drawn again when you like the look.",
+   "preview": "372-agents.webp",
+   "alt": "Two robots, and between them a log that holds only small coloured marks.",
+   "about": "The marks in the log are the first ones of the real card.",
+   "play": [
+    {
+     "label": "wide",
+     "file": "372-how-send-works/agents/wide.mp4"
+    },
+    {
+     "label": "tall",
+     "file": "372-how-send-works/agents/tall.mp4"
+    }
+   ],
+   "get": [
+    {
+     "label": "Wide",
+     "file": "372-how-send-works/agents/wide.mp4",
+     "as": "send-agents-wide.mp4"
+    },
+    {
+     "label": "Tall",
+     "file": "372-how-send-works/agents/tall.mp4",
+     "as": "send-agents-tall.mp4"
+    },
+    {
+     "label": "Still, wide",
+     "file": "372-how-send-works/agents/wide.jpg",
+     "as": "send-agents-wide.jpg"
+    },
+    {
+     "label": "Still, tall",
+     "file": "372-how-send-works/agents/tall.jpg",
+     "as": "send-agents-tall.jpg"
+    }
+   ],
+   "text": "Two AI agents can pass a secret on, and the log of their chat holds only coloured marks. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "188",
+   "kind": "carousel",
+   "state": "waiting",
+   "version": "26 December",
+   "date": "2026-12-26",
+   "title": "A secret in a picture",
+   "length": "7 pictures",
+   "for": [
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account G (ChatGPT), drawn again by account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 188,
+   "ask": "You said yes on 23 December. The words are new since. Is it still a yes?",
+   "preview": "188.webp",
+   "alt": "The first three pictures of the carousel \"A secret in a picture\".",
+   "about": "What to do in place of a password in a chat, step by step.",
+   "show": [
+    "188-a-secret-in-a-picture/01.png",
+    "188-a-secret-in-a-picture/02.png",
+    "188-a-secret-in-a-picture/03.png",
+    "188-a-secret-in-a-picture/04.png",
+    "188-a-secret-in-a-picture/05.png",
+    "188-a-secret-in-a-picture/06.png",
+    "188-a-secret-in-a-picture/07.png"
+   ],
+   "get": [
+    {
+     "label": "PDF, for LinkedIn",
+     "file": "188-a-secret-in-a-picture/all.pdf",
+     "as": "send-188.pdf"
+    },
+    {
+     "label": "All pictures, as a zip",
+     "file": "188-a-secret-in-a-picture/pictures.zip",
+     "as": "send-188-pictures.zip"
+    }
+   ],
+   "text": "A password in a chat can stay there for months. There is another way: encrypt it inside a picture, send the picture, and say the words on a call. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "189",
+   "kind": "carousel",
+   "state": "waiting",
+   "version": "26 December",
+   "date": "2026-12-26",
+   "title": "What we cannot see",
+   "length": "8 pictures",
+   "for": [
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account G (ChatGPT), drawn again by account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 189,
+   "ask": "You said yes on 23 December. The words are new since. Is it still a yes?",
+   "preview": "189.webp",
+   "alt": "The first three pictures of the carousel \"What we cannot see\".",
+   "about": "What Send sees of a file and of a secret, and how to check it yourself.",
+   "show": [
+    "189-what-we-cannot-see/01.png",
+    "189-what-we-cannot-see/02.png",
+    "189-what-we-cannot-see/03.png",
+    "189-what-we-cannot-see/04.png",
+    "189-what-we-cannot-see/05.png",
+    "189-what-we-cannot-see/06.png",
+    "189-what-we-cannot-see/07.png",
+    "189-what-we-cannot-see/08.png"
+   ],
+   "get": [
+    {
+     "label": "PDF, for LinkedIn",
+     "file": "189-what-we-cannot-see/all.pdf",
+     "as": "send-189.pdf"
+    },
+    {
+     "label": "All pictures, as a zip",
+     "file": "189-what-we-cannot-see/pictures.zip",
+     "as": "send-189-pictures.zip"
+    },
+    {
+     "label": "Descriptions, for people who cannot see",
+     "file": "189-what-we-cannot-see/descriptions.txt",
+     "as": "send-189-descriptions.txt"
+    }
+   ],
+   "text": "What can Send see? For a file on our server: its size, the time, the downloads and a scrambled internet address, and not what is in it. For a password in a picture: nothing. The last pictures show how to check it yourself. Drawn with the help of AI."
+  },
+  {
+   "id": "190",
+   "kind": "carousel",
+   "state": "waiting",
+   "version": "26 December",
+   "date": "2026-12-26",
+   "title": "Four ways to use Send",
+   "length": "6 pictures",
+   "for": [
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account G (ChatGPT), drawn again by account B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 190,
+   "ask": "Is it good?",
+   "preview": "190.webp",
+   "alt": "The first three pictures of the carousel \"Four ways to use Send\".",
+   "about": "In a picture, in your own Google Drive, on our server, or in a vault.",
+   "show": [
+    "190-four-ways-to-use-send/01.png",
+    "190-four-ways-to-use-send/02.png",
+    "190-four-ways-to-use-send/03.png",
+    "190-four-ways-to-use-send/04.png",
+    "190-four-ways-to-use-send/05.png",
+    "190-four-ways-to-use-send/06.png"
+   ],
+   "get": [
+    {
+     "label": "PDF, for LinkedIn",
+     "file": "190-four-ways-to-use-send/all.pdf",
+     "as": "send-190.pdf"
+    },
+    {
+     "label": "All pictures, as a zip",
+     "file": "190-four-ways-to-use-send/pictures.zip",
+     "as": "send-190-pictures.zip"
+    },
+    {
+     "label": "Descriptions, for people who cannot see",
+     "file": "190-four-ways-to-use-send/descriptions.txt",
+     "as": "send-190-descriptions.txt"
+    }
+   ],
+   "text": "Where should your file live? In a picture, in your own Google Drive, on our server or in a vault. Your browser encrypts it first, whichever way you choose. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "187",
+   "kind": "carousel",
+   "state": "waiting",
+   "version": "25 December",
+   "date": "2026-12-25",
+   "title": "Public keys without the maths",
+   "length": "6 pictures",
+   "for": [
+    "LinkedIn",
+    "Instagram"
+   ],
+   "by": "account B (Claude), with the kit of account G (ChatGPT)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 187,
+   "ask": "You said yes on 23 December. The words are new since. Is it still a yes?",
+   "preview": "187.webp",
+   "alt": "The first three pictures of the carousel \"Public keys without the maths\".",
+   "about": "First their key comes to you, and then your picture goes to them. ChatGPT reviewed it.",
+   "show": [
+    "187-public-keys-without-the-maths/01.png",
+    "187-public-keys-without-the-maths/02.png",
+    "187-public-keys-without-the-maths/03.png",
+    "187-public-keys-without-the-maths/04.png",
+    "187-public-keys-without-the-maths/05.png",
+    "187-public-keys-without-the-maths/06.png"
+   ],
+   "get": [
+    {
+     "label": "PDF, for LinkedIn",
+     "file": "187-public-keys-without-the-maths/all.pdf",
+     "as": "send-187.pdf"
+    },
+    {
+     "label": "All pictures, as a zip",
+     "file": "187-public-keys-without-the-maths/pictures.zip",
+     "as": "send-187-pictures.zip"
+    },
+    {
+     "label": "Descriptions, for people who cannot see",
+     "file": "187-public-keys-without-the-maths/descriptions.txt",
+     "as": "send-187-descriptions.txt"
+    }
+   ],
+   "text": "You do not need to agree a password first. They send you a picture with their public key. You encrypt the secret with it, and send a picture back that only they can open. On a call, compare the keys, so that you know it is really theirs. It is a beta. Drawn with the help of AI."
+  },
+  {
+   "id": "348-motion",
+   "kind": "logo",
+   "state": "waiting",
+   "version": "3",
+   "date": "2026-12-25",
+   "title": "The logo in motion",
+   "length": "seven moments",
+   "for": [
+    "the page that sends a file",
+    "films"
+   ],
+   "by": "account G (ChatGPT)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 348,
+   "ask": "May it move like this while a file is sent?",
+   "yes": "Yes, like this",
+   "preview": "logo-motion.webp",
+   "alt": "Seven moments: the bird, folding, turning into dots, the dots crossing in an S, coming together, unfolding, the bird.",
+   "about": "The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.",
+   "open": {
+    "title": "See it move",
+    "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-348/work/cg-1/fold-motion/"
+   },
+   "get": [
+    {
+     "label": "The seven moments",
+     "file": "logo/in-motion.jpg",
+     "as": "send-logo-in-motion.jpg"
+    }
+   ]
+  },
+  {
+   "id": "348",
+   "kind": "logo",
+   "state": "approved",
+   "brand": true,
+   "version": "Fold",
+   "date": "2026-12-24",
+   "title": "The logo, Fold",
+   "length": "",
+   "for": [
+    "everything"
+   ],
+   "by": "account G (ChatGPT)",
+   "ai": true,
+   "licence": "Only for SGit Send. Nobody has checked it as a trade mark",
+   "issue": 348,
+   "preview": "logo.webp",
+   "alt": "The logo: a bird folded from paper, and the name SGit Send.",
+   "about": "You chose it on 24 December. Do not stretch it, and keep a quarter of its height clear around it.",
+   "used": [
+    {
+     "title": "Every page and every picture of the site",
+     "href": "/"
+    }
+   ],
+   "get": [
+    {
+     "label": "Logo, PNG",
+     "file": "logo/logo.png",
+     "as": "sgit-send-logo.png"
+    },
+    {
+     "label": "Logo for dark ground, PNG",
+     "file": "logo/logo-dark.png",
+     "as": "sgit-send-logo-dark.png"
+    },
+    {
+     "label": "White, PNG",
+     "file": "logo/logo-white.png",
+     "as": "sgit-send-logo-white.png"
+    },
+    {
+     "label": "Black, PNG",
+     "file": "logo/logo-black.png",
+     "as": "sgit-send-logo-black.png"
+    },
+    {
+     "label": "The bird, PNG",
+     "file": "logo/fold.png",
+     "as": "sgit-send-bird.png"
+    },
+    {
+     "label": "Square, for a profile",
+     "file": "logo/app.png",
+     "as": "sgit-send-square.png"
+    },
+    {
+     "label": "Wide, for a link",
+     "file": "logo/chat.png",
+     "as": "sgit-send-link.png"
+    },
+    {
+     "label": "Everything, with SVG, as a zip",
+     "file": "logo/logo-kit.zip",
+     "as": "sgit-send-logo-kit.zip"
+    }
+   ]
+  },
+  {
+   "id": "cards",
+   "kind": "picture",
+   "state": "approved",
+   "brand": true,
+   "version": "26 December",
+   "date": "2026-12-26",
+   "title": "The seven drawings",
+   "for": [
+    "posts",
+    "the site"
+   ],
+   "by": "accounts A and B (Claude)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 336,
+   "about": "Each one is a real picture from our page. Drop it on the page Open: it says \"This is an example from SGit Send. It is made up.\" It has no end date.",
+   "used": [
+    {
+     "title": "Share a secret, to choose from",
+     "href": "/secret/share/"
+    }
+   ],
+   "pictures": [
+    {
+     "preview": "card-saturn.webp",
+     "alt": "A planet. Its wide ring is made of small marks in four colours.",
+     "name": "Saturn",
+     "file": "cards/saturn.png",
+     "as": "send-saturn.png"
+    },
+    {
+     "preview": "card-monarch.webp",
+     "alt": "A butterfly with open wings, made of small marks in four colours.",
+     "name": "Monarch",
+     "file": "cards/monarch.png",
+     "as": "send-monarch.png"
+    },
+    {
+     "preview": "card-alpine.webp",
+     "alt": "A lake between mountains. The water is made of small marks in four colours.",
+     "name": "Alpine",
+     "file": "cards/alpine.png",
+     "as": "send-alpine.png"
+    },
+    {
+     "preview": "card-liftoff.webp",
+     "alt": "A rocket that takes off. The fire and the cloud are made of small marks in four colours.",
+     "name": "Liftoff",
+     "file": "cards/liftoff.png",
+     "as": "send-liftoff.png"
+    },
+    {
+     "preview": "card-blossom.webp",
+     "alt": "A cherry flower. Its petals are made of small marks in four colours.",
+     "name": "Blossom",
+     "file": "cards/blossom.png",
+     "as": "send-blossom.png"
+    },
+    {
+     "preview": "card-helix.webp",
+     "alt": "A double helix. Its two ribbons are made of small marks in four colours.",
+     "name": "Double helix",
+     "file": "cards/helix.png",
+     "as": "send-helix.png"
+    },
+    {
+     "preview": "card-balloon.webp",
+     "alt": "A hot-air balloon. Its cloth is made of small marks in four colours.",
+     "name": "Balloon",
+     "file": "cards/balloon.png",
+     "as": "send-balloon.png"
+    }
+   ],
+   "get": [
+    {
+     "label": "All seven, as a zip",
+     "file": "cards/cards.zip",
+     "as": "send-seven-drawings.zip"
+    }
+   ],
+   "text": "This picture is a message. The small marks are the encrypted text, and nothing else is needed: drop it on send.sgit.ai/open/ and read it. Drawn with the help of AI."
+  },
+  {
+   "id": "191",
+   "kind": "film",
+   "state": "old",
+   "version": "4",
+   "date": "2026-12-24",
+   "title": "One night only",
+   "length": "46 seconds, with a voice",
+   "for": [
+    "LinkedIn"
+   ],
+   "by": "account B (Claude). The voice is made with ElevenLabs",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 191,
+   "out": "It has our old word for \"encrypted\", shows a button that is gone, and has the old logo. Do not post it. A new cut keeps the idea and the cards.",
+   "preview": "191.webp",
+   "alt": "First picture of the film: Send a password as a picture, beside a card with a butterfly.",
+   "about": "A password in a group chat, and the way out.",
+   "play": [
+    {
+     "label": "wide",
+     "file": "191-film-one-night-only/v4/wide.mp4"
+    },
+    {
+     "label": "tall",
+     "file": "191-film-one-night-only/v4/tall.mp4"
+    }
+   ]
+  },
+  {
+   "id": "372-see-01",
+   "kind": "picture",
+   "state": "old",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "Before it leaves",
+   "length": "an infographic, wide and for a phone",
+   "for": [
+    "the site"
+   ],
+   "by": "account G (ChatGPT)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "out": "It has our old word for \"encrypted\". It has to be drawn again.",
+   "preview": "372-see-01.webp",
+   "alt": "A note becomes coloured squares inside the browser, and only the squares travel to the server.",
+   "about": "The squares are drawn from bytes that were really encrypted.",
+   "show": [
+    "372-what-you-see/01-wide.webp",
+    "372-what-you-see/01-phone.webp"
+   ]
+  },
+  {
+   "id": "372-see-02",
+   "kind": "picture",
+   "state": "old",
+   "version": "1",
+   "date": "2026-12-24",
+   "title": "What you see, what we see",
+   "length": "an infographic, wide and for a phone",
+   "for": [
+    "the site"
+   ],
+   "by": "account G (ChatGPT)",
+   "ai": true,
+   "licence": "CC BY 4.0",
+   "issue": 372,
+   "out": "It has our old word for \"encrypted\". It has to be drawn again.",
+   "preview": "372-see-02.webp",
+   "alt": "The same made-up file from two sides: words in your browser, coloured squares on the server.",
+   "about": "The squares are drawn from bytes that were really encrypted.",
+   "show": [
+    "372-what-you-see/02-wide.webp",
+    "372-what-you-see/02-phone.webp"
+   ]
+  }
+ ]
+}

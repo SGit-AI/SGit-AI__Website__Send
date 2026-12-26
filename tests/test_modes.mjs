@@ -10,8 +10,9 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WAIT, api, origin, start, end, visitor, says, saved, openAndSave, go, toSend, toOpen, lockSecret } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { parts } from './stop.mjs'
 
-const skip = part => !!process.env.PART && process.env.PART !== part, json = async f => JSON.parse(await readFile(path.join(ROOT, 'website/data', f), 'utf8'))
+const { skip } = parts('data', 'live'), json = async f => JSON.parse(await readFile(path.join(ROOT, 'website/data', f), 'utf8'))
 const modes = await json('modes.json'), features = await json('features.json'), status = Object.fromEntries(features.sections.flatMap(s => s.features).filter(f => f.id).map(f => [f.id, f.status]))
 const live = modes.modes.filter(m => ['shipped', 'trial'].includes(status[m.entry])).map(m => m.id)
 

@@ -14,9 +14,10 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, start, end, visitor, says, picture, saved, lockedText, openText, toOpen, look, go, send, agents, agentFile, origin, stop, countSteps, ready, takePicture } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { parts } from './stop.mjs'
 
 if (!existsSync(path.join(WWW, 'use-cases/index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), PASSWORD = 'Harbour-Blue-42', { cases } = JSON.parse(await readFile(path.join(ROOT, 'website/data/use-cases.json'), 'utf8'))
+const { skip } = parts('jobs', 'looks'), crumb = agents.find(a => a.id === 'crumb'), PASSWORD = 'Harbour-Blue-42', { cases } = JSON.parse(await readFile(path.join(ROOT, 'website/data/use-cases.json'), 'utf8'))
 const PAGES = cases.filter(c => c.page).map(c => c.id), on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }), at = id => `/use-cases/${id}/`
 /** Nothing but plain requests for files, and none of `hidden` in a request, in storage as text, in the address or in the console. */
 async function quiet(v, ...hidden) {

@@ -12,8 +12,9 @@ import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOp
 import { DRAWINGS, ALL, KEY_DRAWING, ACCESS_DRAWING } from '../website/assets/secret/drawn/index.mjs'
 import { holds, CORNERS, SIZES } from '../website/assets/secret/drawn/engine.mjs'
 import { rowsOf } from '../website/assets/secret/drawn/marks.mjs'
+import { parts } from './stop.mjs'
 
-const skip = part => !!process.env.PART && process.env.PART !== part, { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), UNTIL = 'Our page opens it until 29 December 2026'
+const { skip } = parts('chat', 'old', 'strangers', 'pages'), { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), UNTIL = 'Our page opens it until 29 December 2026'
 const toLamp = async text => [...await secret.seal({ text, opens: 'person', to: (await keys.readPublicKey(lamp.publicKey)).publicKey, endsAt: null })]
 before(start, { timeout: WAIT }); after(end)
 

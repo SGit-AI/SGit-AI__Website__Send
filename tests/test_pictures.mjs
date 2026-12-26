@@ -10,8 +10,9 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { WAIT, start, end, visitor, says, picture, saved, look, go, toSend, toOpen, give, openText, lockedText, send, agents, origin, choice, asSecret, ready } from './browser.mjs'
+import { parts } from './stop.mjs'
 
-const skip = part => !!process.env.PART && process.env.PART !== part, crumb = agents.find(a => a.id === 'crumb'), { secret, keys } = send
+const { skip } = parts('ways', 'cards', 'pass', 'looks'), crumb = agents.find(a => a.id === 'crumb'), { secret, keys } = send
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', WORDS = 'maple otter lemon ridge cobalt wind', DAY = 864e5, on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
 const ALL = ['open', 'passphrase', 'person'], where = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
 let me                                                   // a person with a key of their own: { publicText, pem, print, publicKey }

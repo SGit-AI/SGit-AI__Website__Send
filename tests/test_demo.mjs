@@ -7,8 +7,9 @@ import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, visitor, says, saved, look, go, toSend, toOpen, openText, lockSecret, lockedText, picture, give, agents, send, asFile } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { parts } from './stop.mjs'
 
-const TEXT = 'Bread at noon. Made up.', crumb = agents.find(a => a.id === 'crumb'), KEYS = /test-private-keys\.js/, skip = part => !!process.env.PART && process.env.PART !== part
+const TEXT = 'Bread at noon. Made up.', crumb = agents.find(a => a.id === 'crumb'), KEYS = /test-private-keys\.js/, { skip } = parts('send', 'open', 'keys')
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, colorScheme: 'dark' }
 before(start, { timeout: WAIT }); after(end)
 const loaded = v => v.sent.filter(r => KEYS.test(r)).length

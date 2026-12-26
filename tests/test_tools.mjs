@@ -14,8 +14,9 @@ import path from 'node:path'
 import { ROOT, WWW, WAIT, send, origin, browser, start, end, visitor, says, saved, look, go, lockSecret, toSend, picture, openText } from './browser.mjs'
 import { below, KINDS, ALIKE, alphabets, password, passwords, bits, howLong, strength } from '../website/assets/tools/chance.mjs'
 import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
+import { parts } from './stop.mjs'
 
-const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data'], skip = part => !!process.env.PART && process.env.PART !== part
+const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand')
 const { WORDS } = await import(path.join(path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API')), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, 'send/send-words.js'))
 let folder
 before(async () => { await start(); folder = await mkdtemp(path.join(tmpdir(), 'send-tools-')) })

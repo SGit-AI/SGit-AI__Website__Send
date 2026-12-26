@@ -12,9 +12,10 @@ import { cp, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { ROOT, WWW, WAIT, start, end, visitor, says, look, go, origin } from './browser.mjs'
+import { parts } from './stop.mjs'
 
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8')), BOUNTY = '/learn/security/bounty/', FOUND = '/learn/security/found/', TXT = '/.well-known/security.txt'
-const data = await json('website/data/findings.json'), who = Object.fromEntries(data.finders.map(f => [f.id, f])), skip = !!process.env.PART && process.env.PART !== 'bounty'
+const data = await json('website/data/findings.json'), who = Object.fromEntries(data.finders.map(f => [f.id, f])), skip = parts('bounty').skip('bounty')
 const gate = (...more) => { const r = spawnSync('python3', ['tools/bounty.py', '--check', ...more], { cwd: ROOT, encoding: 'utf8' }); return { ok: r.status === 0, text: r.stdout + r.stderr } }
 const python = code => execFileSync('python3', ['-c', 'import sys, json; sys.path.insert(0, "tools"); import bounty\n' + code], { cwd: ROOT, encoding: 'utf8' })
 

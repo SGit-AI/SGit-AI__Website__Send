@@ -4,7 +4,7 @@
  *
  * The other tests serve the pages from this machine, with this machine added to the policy (tools/serve.mjs). Here https://send.sgit.ai
  * is answered with the files of www/ as they are, https://api.send.sgit.ai with the pinned release (SEND_API=<checkout>), and
- * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. CI treats a SKIP as a failure. */
+ * https://send.sgraph.ai by the SG/Send API in memory. Nothing reaches the real ones. When something is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { createHash } from 'node:crypto'
@@ -16,11 +16,11 @@ import http from 'node:http'
 import path from 'node:path'
 import { TYPES, page as localPage } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), SITE = 'https://send.sgit.ai', SERVER = 'https://send.sgraph.ai', FAR = 'https://stranger.example'
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))

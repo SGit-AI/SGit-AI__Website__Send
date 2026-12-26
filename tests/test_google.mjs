@@ -5,7 +5,7 @@
  * The real pages, the pinned release of the API (SEND_API=<checkout>), and a pretend Google on another port (pretend-google.mjs): a sign-in
  * page that cuts the tie to its opener as Google's may, uploads in pieces that can lose the connection, sharing, the
  * public address, and the bin. Nothing here reaches the real Google. AXE=/path/to/axe-core adds the accessibility check,
- * SHOTS=/some/folder keeps pictures. It prints SKIP when something is missing. CI treats a skip as a failure. */
+ * SHOTS=/some/folder keeps pictures. When something is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -18,6 +18,7 @@ import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
 import { pretend, SCOPE, CLIENT, KEY, UNIT } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
+import { stop, parts } from './stop.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
@@ -25,7 +26,6 @@ process.env.LC_ALL ??= 'C.UTF-8'          // Chromium reads the names of files o
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
@@ -94,7 +94,7 @@ before(async () => {
 })
 after(async () => { await browser?.close(); server?.closeAllConnections(); server?.close(); for (const f of cleanup) f() })
 
-describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: !!process.env.PART && process.env.PART !== 'google' }, () => {
+describe('google: a file through the sender\'s own Google Drive', { concurrency: 4, skip: parts('google').skip('google') }, () => {
     for (const width of [390, 1280]) test(`from the home page, ${width} px: drop a file, Google is chosen already, sign in, the card shows who, send, and another browser opens it (#385)`, async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g, { viewport: { width, height: 900 } }), { page } = a, at = `home-${width}`
         const real = await readFile(path.join(WWW, 'assets/obs/count.js'), 'utf8'); await a.context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body: real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push([step, band]); return true }') }))      // the steps, written down (#385)
@@ -138,7 +138,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await a.page.click('.take-back > summary').then(() => a.page.click('#take-back')); await says(a.page, '#result', /does not open any more. The encrypted file is in the bin/); const [f] = g.files.values(); assert.ok(f.trashed && !f.permissions.some(p => p.type === 'anyone'))
         const order = g.log.filter(r => ['DELETE', 'PATCH'].includes(r.method)).map(r => r.method); assert.deepEqual(order, ['DELETE', 'PATCH'], 'the sharing stops first')
         await b.page.reload(); await asText(b.page); await b.page.fill('#key', key); await b.page.click('#get'); await says(b.page, '#progress', /not shared any more[\s\S]*taken it back/)
-        await a.page.click('#signed-as > summary'); await a.page.click('#signed-out'); await says(a.page, '#google-says', /ended at Google too/); assert.deepEqual(g.revoked, [g.token]); assert.equal(await a.page.innerText('#go'), 'Sign in with Google and send', 'signed out: the one button signs in again (#385)')
+        await a.page.click('#signed-as > summary'); await a.page.click('#signed-out'); await says(a.page, '#google-says', /Disconnected here\. Your other devices and your files stay as they are/); assert.deepEqual(g.revoked, [], 'signing out never revokes: that would end it on every device (#511)'); assert.equal(await a.page.innerText('#go'), 'Sign in with Google and send', 'signed out: the one button signs in again (#385)')
         await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h3'); assert.match(await a.page.innerText('#keys'), /taken back/); assert.deepEqual([...a.faults, ...b.faults], [])
     })
     test('with a passphrase: the words are asked for before anything is fetched, and the bare key is nowhere', async () => {
@@ -163,14 +163,23 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await page.setInputFiles('#file', file); await page.waitForSelector('#send-form[data-stage="file"]'); await says(page, '#google-mail', /^maren@example\.com$/); assert.match(await page.innerText('#google-me'), /^It goes to the Drive of maren@example\.com$/)
         const open = () => page.click('#signed-as > summary'), item = id => page.locator('#signed-as #' + id), other = async press => { await open(); const [p] = await Promise.all([page.waitForEvent('popup'), item('other-account').click()]); await p.waitForSelector(press); assert.equal(g.ask.get('prompt'), 'select_account'); await p.click(press) }
         await other('#no'); await says(page, '#google-says', /did not agree/); assert.ok(await page.isVisible('#signed-as'), 'the first account stays'); assert.equal(await page.innerText('#google-mail'), 'maren@example.com')
-        g.o.account = { displayName: 'Tulip Collector of the Whole Made-Up North', emailAddress: long }; await other('#yes'); await says(page, '#google-mail', new RegExp(`^${long}$`)); await says(page, '#google-says', /go to a-very-long[\s\S]*The sign-in of the other account has ended/); assert.deepEqual(g.revoked, [first]); assert.notEqual(first, g.token)
-        await other('#yes'); await says(page, '#google-says', /It is the same account as before/); assert.deepEqual(g.revoked, [first], 'the same account: nothing is ended, because that would end the new sign-in too')
+        g.o.account = { displayName: 'Tulip Collector of the Whole Made-Up North', emailAddress: long }; await other('#yes'); await says(page, '#google-mail', new RegExp(`^${long}$`)); await says(page, '#google-says', /go to a-very-long/); assert.deepEqual(g.revoked, [], 'the other account is only forgotten here (#511)'); assert.notEqual(first, g.token)
+        await other('#yes'); await says(page, '#google-says', /It is the same account as before/); assert.deepEqual(g.revoked, [], 'nothing is ended at Google')
         await open(); assert.equal(await item('signed-mail').innerText(), long); const href = await item('drive-files').getAttribute('href'); assert.match(href, /^https:\/\/drive\.google\.com\/drive\/search\?q=%22Send%2C%20encrypted%20file%22$/); await look(page, `menu-${width}`)
         const box = await page.locator('#signed-as .sign-menu').boundingBox(); assert.ok(box.x >= 0 && box.x + box.width <= width, `the whole menu is on the screen: ${JSON.stringify(box)}`)
         await page.evaluate(() => { for (const e of document.querySelectorAll('.stage-bar *')) e.style.letterSpacing = '1.2px' }); const wide = await page.locator('#signed-as .sign-menu').boundingBox(); assert.ok(wide.x >= 0 && wide.x + wide.width <= width, `also with wider letters, where the bar takes two lines: ${JSON.stringify(wide)}`); await page.evaluate(() => { for (const e of document.querySelectorAll('.stage-bar *')) e.style.letterSpacing = '' }); await page.mouse.click(5, height - 5); assert.ok(await item('signed-out').isHidden(), 'a press beside it closes it')
         await page.click('#go'); await page.waitForSelector('#result:not(.hidden)'); assert.ok(g.log.some(r => r.method === 'POST' && r.url.startsWith('/upload') && r.headers.authorization === 'Bearer ' + g.token), 'it went with the new sign-in')
         assert.ok(!/maren|tulip-collector|a-very-long/i.test((await kept(v)) + v.sent.map(s => s.split(' ')[1]).join()), 'the account is kept nowhere, and in no address')
-        await page.click('#again'); await open(); await item('signed-out').click(); await page.waitForSelector('#sign-in:not(.hidden)'); assert.deepEqual(g.revoked, [first, g.token]); assert.equal(await page.evaluate(() => document.activeElement.parentElement.id), 'sign-in'); assert.ok(await page.isHidden('#google-me')); assert.deepEqual(v.faults, [])
+        await page.click('#again'); await open(); await item('signed-out').click(); await page.waitForSelector('#sign-in:not(.hidden)'); assert.deepEqual(g.revoked, [], 'disconnect does not revoke'); assert.equal(await page.evaluate(() => document.activeElement.parentElement.id), 'sign-in'); assert.ok(await page.isHidden('#google-me')); assert.deepEqual(v.faults, [])
+    })
+    test('Remove Send from my Google account: a button of its own, a warning first; no keeps it; yes revokes once and says that it ends on every device (#511)', async () => {
+        const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v
+        await page.goto(origin + '/send/'); await page.waitForSelector('input[name=where][value=google]:enabled', { state: 'attached' }); await signIn(v); await page.setInputFiles('#file', file); await page.waitForSelector('#send-form[data-stage="file"]'); await says(page, '#google-mail', /maren/)
+        await page.click('#signed-as > summary'); assert.match(await page.innerText('#signed-as .sign-menu'), /changes nothing on your other devices[\s\S]*Remove Send from my Google account[\s\S]*every device at once/)
+        let asked = ''; page.once('dialog', d => { asked = d.message(); d.dismiss() }); await page.click('#signed-as #remove-send'); await page.waitForTimeout(200)
+        assert.match(asked, /every device where you use it, at once\. Your files in Drive stay/); assert.deepEqual(g.revoked, []); assert.ok(await page.isVisible('#signed-as'))
+        const t = g.token; await page.click('#signed-as > summary'); page.once('dialog', d => d.accept()); await page.click('#signed-as #remove-send'); await says(page, '#google-says', /Send is removed from your Google account, on every device/)
+        assert.deepEqual(g.revoked, [t]); await page.waitForSelector('#sign-in:not(.hidden)'); assert.deepEqual(v.faults, [])
     })
     test('Google does not say who it is: the menu says so, no line names an account, and sending works (#448)', async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file), noAbout: true }), v = await visitor(g), { page } = v; await ready(v, file); await signIn(v); await page.click('#signed-as > summary'); await says(page, '#signed-mail', /did not say which account/)

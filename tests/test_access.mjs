@@ -9,8 +9,9 @@ import assert from 'node:assert/strict'
 import { WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, look, agentFile, send, agents, api, origin, choice } from './browser.mjs'
 import { pack, unpack, toCard, TEMPLATE, cardAlt, cardWords } from '../website/assets/secret/access-card.mjs'
 import { whatIs } from '../website/assets/secret/carry.mjs'
+import { parts } from './stop.mjs'
 
-const skip = part => !!process.env.PART && process.env.PART !== part, { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), WORDS = 'maple otter lemon ridge cobalt wind', DAY = 86400e3
+const { skip } = parts('make', 'take', 'strangers', 'looks'), { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), WORDS = 'maple otter lemon ridge cobalt wind', DAY = 86400e3
 const RING = 'send.sgit.ai.keyring.v1', OTHER = 'made-up-key-of-before-1234', TAIL = key => '…' + key.slice(-4)
 before(start, { timeout: WAIT }); after(end)
 

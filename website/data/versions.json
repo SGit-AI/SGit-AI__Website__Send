@@ -1,6 +1,55 @@
 {
   "versions": [
     {
+      "version": "v0.2.12",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Signing out of Google ends it here, and not on your other devices",
+      "notes": "Disconnect only forgets the sign-in in this page. Before, it took back the permission of Send on every device. To do that, there is a button of its own now: \"Remove Send from my Google account\", with a warning. And the page \"What you sent\" shows no search when nothing was sent yet (issues 511 and 487)."
+    },
+    {
+      "version": "v0.2.11",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "The page about counting says how long we keep the notes",
+      "notes": "The page about what this site counts says that the number of a page visit stays with the notes in our vault, that we take each note out of our records after 400 days, and that the history of the vault still holds it (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515)."
+    },
+    {
+      "version": "v0.2.10",
+      "date": "2026-12-26",
+      "kind": "docs",
+      "title": "A debrief: six days of running AI agents on GitHub issues",
+      "notes": "What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312)."
+    },
+    {
+      "version": "v0.2.9",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "The media centre shows only the files of our list, and the first part of Your Send",
+      "notes": "Each film, picture and download of the media centre is compared with our list before you see it, so nobody can exchange it in the vault (issue 501). The first part of Your Send is in the code: one encrypted file for each person, opened by a passkey, by eight words or by a recovery code. No page uses it yet (issue 486)."
+    },
+    {
+      "version": "v0.2.8",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Find a file that you sent, and stop several at once",
+      "notes": "The page \"What you sent\" finds a file by its name, or by the person it was for. It shows all files, those that may still work, the ended ones or the stopped ones. You can choose several and stop them for everybody with one question. The list is still only in your browser (issue 487)."
+    },
+    {
+      "version": "v0.2.7",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "The media centre: see, approve and download what was made for Send",
+      "notes": "Every film, animation, carousel, picture and logo of Send is on one page now, under Admin. What waits for a yes comes first. You play or see each piece there, copy your answer, and download it in each size, with a text for the post. The logo, the colours and the seven drawings are there too. The large files come from a public vault (issue 501)."
+    },
+    {
+      "version": "v0.2.6",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Room around a drawing, and tests that say when they did not run",
+      "notes": "The button \"See it as text\" beside an SVG drawing has room around it, as it has beside a table (issue 467). A test that cannot run now fails and says why, and a wrong name for a part of a test stops with the list of the right ones. The two tests that check our signatures with the program sgit run at GitHub (issue 289)."
+    },
+    {
       "version": "v0.2.5",
       "date": "2026-12-26",
       "kind": "fix",

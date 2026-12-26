@@ -10,8 +10,9 @@ import { randomBytes } from 'node:crypto'
 import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, countSteps, choice, WAIT } from './browser.mjs'
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
+import { parts } from './stop.mjs'
 
-const PART = process.env.PART, part = name => !PART || PART === name, cleanup = []
+const { run: part } = parts('look', 'going', 'ways', 'open', 'strangers', 'looks'), cleanup = []
 const PHONE = { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true }
 const photo = { name: 'harbour-at-dusk.jpg', mimeType: 'image/jpeg' }, latin = text => Buffer.from(text, 'latin1'); let PHOTO
 before(async () => {

@@ -6,7 +6,7 @@
  *   node --test tests/test_file_picture_page.mjs
  *
  * Serves www/ on a local port, with the pinned release of the SG/Send API (SEND_API=<checkout>), as test_lock.mjs. SHOTS=/some/folder
- * keeps pictures at 390 and 1280 px. It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure. */
+ * keeps pictures at 390 and 1280 px. When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -16,11 +16,11 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
 import { forThisMachine } from '../tools/serve.mjs'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'send/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))

@@ -5,16 +5,16 @@
  * Every page is served from www/ as https://send.sgit.ai, so the counter believes it is live. Requests to the note host
  * (dev.send.sgraph.ai) are answered here and never leave this machine; every other outside request is refused. The
  * notes are read with SGObs.sent(), which lists them as they were before they were sealed.
- * It prints SKIP when Playwright, Chromium or www/ is missing. CI treats a skip as a failure. */
+ * When Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(WWW, 'secret/done/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }

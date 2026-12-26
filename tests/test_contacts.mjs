@@ -2,7 +2,7 @@
  *
  *   node --test tests/test_contacts.mjs
  *
- * See browser.mjs for what it needs. It prints SKIP when that is missing, and CI treats a skip as a failure. */
+ * See browser.mjs for what it needs. When that is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { spawnSync } from 'node:child_process'

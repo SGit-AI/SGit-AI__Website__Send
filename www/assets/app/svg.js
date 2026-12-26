@@ -205,6 +205,7 @@ export async function page(text) {
     const asText = h('pre', { id: 'file-text', class: 'opened', tabindex: '0', translate: 'no', role: 'region', 'aria-label': 'The text in the file', hidden: true }, text.slice(0, 20_000).replace(/[\ud800-\udbff]$/, ''))
     const swap = h('button', { type: 'button', class: 'btn secondary', id: 'svg-as-text' }, 'See it as text'), wrap = h('div', { class: 'svg-wrap', id: 'file-svg' }, canvas)
     swap.addEventListener('click', () => { const t = asText.hidden; asText.hidden = !t; wrap.hidden = t; swap.textContent = t ? 'See it as a drawing' : 'See it as text' })
+    if (!document.getElementById('markdown-css')) document.head.append(h('link', { rel: 'stylesheet', href: new URL('markdown.css', import.meta.url).href, id: 'markdown-css' }))          // the same room around it as a table has
     const frame = h('div', { class: 'md-frame', id: 'file-svg-frame' }, h('p', { class: 'muted md-from' }, 'A drawing that the sender made, not Send. Links in it do not work here.'), h('p', { class: 'row-actions' }, swap), wrap, asText)
     return Object.assign(frame, { kind: 'SVG drawing', type: 'image/svg+xml', close() {} })
 }

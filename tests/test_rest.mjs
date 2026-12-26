@@ -10,10 +10,10 @@ import { copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { ROOT, WWW, WAIT, start, end, visitor, go, toOpen, look, saved } from './browser.mjs'
+import { ROOT, WWW, WAIT, start, end, stop, visitor, go, toOpen, look, saved } from './browser.mjs'
 import { twin, memory, TWIN_KEY } from '../tools/twin/send.mjs'
 
-try { execFileSync('python3', ['-c', 'import cryptography, segno'], { stdio: 'ignore' }) } catch { console.error('SKIP: nothing was tested. Run this first: python3 -m pip install cryptography segno'); process.exit(1) }          // a failure, and not a skip that looks like a pass
+try { execFileSync('python3', ['-c', 'import cryptography, segno'], { stdio: 'ignore' }) } catch { stop('run this first: python3 -m pip install cryptography segno') }
 const AT = path.join(WWW, 'use/rest-api'), md = await readFile(path.join(AT, 'index.md'), 'utf8'), api = JSON.parse(await readFile(path.join(AT, 'openapi.json'), 'utf8'))
 /** The commands under one heading of the page, as they stand there. */
 const commands = (text, heading) => { const part = text.split(/\n## /).find(p => p.startsWith(heading)), all = [...part?.matchAll(/```\w+\n([^]*?)\n```/g) ?? []].map(m => m[1]); assert.ok(all.length, heading); return all.join('\n') }
