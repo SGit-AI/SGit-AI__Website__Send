@@ -92,7 +92,8 @@ function keep(m) {
 
 const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(r => r.ok, () => false)
 
-// Sign out only forgets; a revoke ends Send everywhere (#511), so it is removeSend(), its own button
+/** Signing out only forgets the token here. Google's revoke ends Send's permission on every device of the person, and can take away what Send
+ *  keeps in Drive (#511, account B), so it is removeSend(), a button of its own with a warning. */
 export function signOut() { token = null; ends = 0; me = null }
 export async function removeSend() { const t = token; signOut(); return t ? revoke(t) : false }
 

@@ -13,14 +13,14 @@
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
  */
 import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
-import { TEMPLATES, CARD } from './templates.mjs'
+import { TEMPLATES } from './templates.mjs'
 import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
 import { whatIs } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
-import { given, filesIn, fromData, mayHold, easy } from './given.mjs'
+import { given, filesIn, fromData, mayHold } from './given.mjs'
 
 const WORD_COUNT = 6
 const AWAY = 10 * 60000                                 // so long Back brings back what a sender made, after they left these steps
@@ -170,12 +170,12 @@ KINDS.forEach((k, i) => {
 })
 /** Which drawing, and its colours. All of them came with the page, so they are here when somebody turns off the internet to check us. */
 const artwork = mountPicker($('art-picker'), undefined, { swatches: true, addressIn: $('with-address') })
-const FORM = () => ({ text: $('secret').value, words: $('lock').checked ? $('words').value : null, weak: tidy($('words').value) !== mine.suggested && easy(tidy($('words').value)), days: Number(document.querySelector('input[name=days]:checked').value), template: template(), kind: kindNow(), artwork: artwork() })
+const FORM = () => ({ text: $('secret').value, words: $('lock').checked ? $('words').value : null, days: Number(document.querySelector('input[name=days]:checked').value), template: template(), kind: kindNow(), artwork: artwork() })
 /** The one picture on the page, always of what stands in the form, see live.mjs. */
 const live = keepCard({ image: $('card'), changed: drawCard, taken: (card, how) => how === 'drag' ? took(card, 'You dragged the picture out of this page.') : hold(card) })
 /** What is in the form goes into the picture. A key waits for a pause, and a switch or another choice does not. */
 const feed = soon => { if (now === 'make') live.set(FORM(), { soon }) }
-const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', easy: 'The passphrase is too easy', error: 'There is no picture' }
+const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', error: 'There is no picture' }
 /** What the page says about the picture, and what goes with it. Nothing of a draft is announced: a screen reader would talk through every pause. */
 function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
@@ -212,10 +212,11 @@ function drawLock() {
     if (!on) { const b = document.createElement('strong'); b.textContent = 'Anyone who has the picture can read this.'; $('lock-off').append(b, ` ${WHOLE}`) }
 }
 function drawWords() {
-    const own = tidy($('words').value)
+    const own = tidy($('words').value), different = new Set(own.toLowerCase().split(' ')).size
     right('words', 'words-error')
     say('words-label', own === mine.suggested ? 'Suggested passphrase' : 'Your own passphrase')
-    say('words-note', !own || own === mine.suggested ? '' : !easy(own) ? 'Words that a person chooses are easier to guess than random ones.'
+    say('words-note', !own || own === mine.suggested ? ''
+        : different >= 5 || (own.length >= 16 && new Set(own).size >= 10) ? 'Words that a person chooses are easier to guess than random ones.'
         : 'This is too easy to guess. Someone with the picture can let a program try millions. Use the suggested words.')
     say('words-help', mine.made?.words && own === mine.made.words ? 'The same words as for the picture that you just made. They open both.' : 'They need these words to open it. They do not open an earlier picture.')
 }
@@ -246,7 +247,6 @@ function wanted() {
     if (no === 'example') return wrong('secret', 'secret-error', 'Type a secret first, or use a made-up one.'), null
     if (no === 'long') return wrong('secret', 'secret-error', `This is ${over} ${over === 1 ? 'byte' : 'bytes'} too long. Make it shorter until the count is ${LIMIT} or less, or share it in parts. Nothing was made.`), null
     if (no === 'words') return wrong('words', 'words-error', 'Type a passphrase, or switch it off.'), null
-    if (no === 'easy') return wrong('words', 'words-error', 'This is too easy to guess. Someone with the picture can let a program try millions. Use the suggested words.'), null
     say('send-status', live.now() ? '' : 'Making the picture. One moment.')
     const card = live.ready(); card.catch(() => {}); return card
 }
@@ -440,7 +440,7 @@ async function openIt(event) {
     drawSecret(got, true, noun)
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
-    const t = [CARD, ...TEMPLATES].find(x => x.id === id) ?? TEMPLATES[0]
+    const t = TEMPLATES.find(x => x.id === id) ?? TEMPLATES[0]
     say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
         const li = document.createElement('li')
@@ -448,7 +448,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         return li
     }))
     show($('read-steps'), t.steps.length > 0); say('read-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
-    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
+    say('read-until', `Save it where you keep passwords. Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
 

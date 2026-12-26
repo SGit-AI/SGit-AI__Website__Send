@@ -39,6 +39,7 @@ import sys
 from pathlib import Path
 
 import free
+import versions
 import keyscan
 import modules
 import sitekit
@@ -232,17 +233,18 @@ class Gate:
                     if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
                     elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
         for page in WWW.rglob('*.html'):                              # `strict: yes` in the front matter: tools/sitekit.py policy()
-            text = page.read_text(encoding='utf-8')
+            raw = page.read_text(encoding='utf-8'); text = versions.plain(raw)
             if 'http-equiv="Content-Security-Policy"' not in text: continue
             rel = page.relative_to(WWW)
             policy = html.unescape(re.search(r'http-equiv="Content-Security-Policy" content="([^"]*)"', text).group(1))
             rule = {r.split()[0]: r.split()[1:] for r in policy.split('; ')}
             allowed = {"'self'", prefix, pin['host'] + '/'}
-            table = re.search(r'<script type="importmap">(.*?)</script>', text)
+            table = re.search(r'<script type="importmap">(.*?)</script>', raw)
+            if table and 'integrity' not in json.loads(table.group(1)): allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'"); table = None          # only the map to this build's copy (tools/versions.py)
             if table:
                 allowed.add("'sha256-" + base64.b64encode(hashlib.sha256(table.group(1).encode()).digest()).decode() + "'")
                 want = {prefix + p: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for p, e in manifest['entries'].items() if p.endswith(('.js', '.mjs')) and not p.startswith('tests/')}
-                if json.loads(table.group(1)) != {'integrity': want}: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
+                if json.loads(table.group(1)).get('integrity') != want: self.fail(f'{rel}: the hashes of the API are not those of the pinned manifest')
                 if text.index('type="importmap"') > text.index(' src='): self.fail(f'{rel}: a script loads before the hashes of the API')
             elif 'api.send.sgit.ai/' in ' '.join(rule['script-src']) and rel.parts[0] != 'google': self.fail(f'{rel}: loads the API without its hashes')
             inline = [(m[1], m[2]) for m in re.finditer(r'<script(?![^>]*\bsrc=)(?! type="importmap")([^>]*)>(.*?)</script>', text, re.S)]          # one script stands in the page, and it is our own files: sitekit.py start_script()
@@ -285,7 +287,7 @@ class Gate:
             if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
             if kb > most['kb']: self.fail(f"{address}: {kb} KB before it works, and tools/budget.json allows {most['kb']}")
             if 'with_account' in most:          # the same page for somebody with an account of #507: it also loads accounts.mjs (and is a request more)
-                with_kb = round((raw + travel(WWW / 'assets' / 'app' / 'accounts.mjs')) / 1024)
+                with_kb = round((raw + travel(WWW / (m[0].lstrip('/') if (m := re.search(r'/r/[0-9a-f]{10}/assets/', text)) else 'assets/') / 'app' / 'accounts.mjs')) / 1024)
                 print(f"   {address} with an account: {requests + 1} requests, {with_kb} KB of {most['with_account']}")
                 if with_kb > most['with_account']: self.fail(f"{address}: {with_kb} KB with an account, and tools/budget.json allows {most['with_account']}")
 
@@ -413,7 +415,7 @@ class Gate:
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.0 ({got[:16]})')
         quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
-            rel, text = page.relative_to(WWW).as_posix(), page.read_text(encoding='utf-8')
+            rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8'))
             loads = 'src="/assets/obs/sg-obs.js"' in text
             silent = rel.startswith(quiet) and rel != 'secret/done/index.html'
             if silent and loads: self.fail(f'{rel}: a page that counts nothing loads the counter')
