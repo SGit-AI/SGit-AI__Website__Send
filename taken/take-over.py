@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
 """take-over.py: a tool of somebody else's, copied at a fixed commit, file for file, with the hash of each file (Issues__Send #416, point 4).
 
-    python3 tools/take-over.py make  <clone> <tool.json>    writes the copy and its SOURCE.json into the folder that tool.json names
-    python3 tools/take-over.py check <clone> <tool.json>    makes it again in a temporary folder and says whether every byte is the same
+    python3 take-over.py make  <clone> <tool>/tool.json    writes the copy and its SOURCE.json into <tool>/copy/
+    python3 take-over.py check <clone> <tool>/tool.json    makes it again in a temporary folder and says whether every byte is the same
+
+This folder (taken/) holds everything it needs, this program and its test (test_taken.mjs) too, so that it can move to another repository as it is.
 
 <clone> is a git clone of the source that holds the commit (any depth that reaches it); files are read from the commit itself with git, never from
 the working tree, and nothing is fetched. <tool.json> says what is taken: the repository, the commit, its licence file, the static root, the folder of
 versions and the last version (each version folder holds only what changed, so a version is every folder up to it laid over each other, in order, as
 the source builds it), the entries, and the files that our own files replace (those are left out, and their imports are not followed).
-The files that are taken are the entries and everything they import, by relative or absolute path. Nothing from another site is taken: an import of
+The files that are taken are the entries and everything they import, by relative or absolute path, and for each script the files beside it with the
+same name and an ending from `companions` (a component that loads its own .html and .css by fetch). Nothing from another site is taken: an import of
 another site is refused, unless the file that has it is left out."""
 import hashlib, json, re, shutil, subprocess, sys, tempfile
 from pathlib import Path, PurePosixPath
@@ -64,6 +67,7 @@ def make(clone, spec, out):
         if at in taken or at in skip: continue
         if at not in files: sys.exit(f'{at} is imported, and the source has no such file')
         data = git(clone, 'show', f'{commit}:{files[at]}'); taken[at] = (data, files[at])
+        if at.endswith(('.js', '.mjs')): todo += [c for c in (at.rsplit('.', 1)[0] + e for e in spec.get('companions', [])) if c in files]
         if not at.endswith(('.js', '.mjs', '.css')): continue
         for ref in IMPORT.findall(code_only(data.decode('utf-8'))):
             if re.match(r'^[a-z][a-z0-9+.-]*:|^//', ref, re.I): sys.exit(f'{at} loads {ref} from another site: leave {at} out, or take it over by hand')
@@ -82,7 +86,7 @@ def make(clone, spec, out):
     licence = git(clone, 'show', f"{commit}:{spec['licence']}"); (out / 'LICENSE').write_bytes(licence)
     source = {'note': 'Made by tools/take-over.py: a copy at a fixed commit. Do not change these files; our changes are files of our own.',
               'repository': spec['repository'], 'commit': commit, 'version': spec['version'], 'licence': spec['licence'],
-              'licence_sha256': hashlib.sha256(licence).hexdigest(), 'entries': spec['entries'], 'left_out': sorted(skip), 'files': entries}
+              'licence_sha256': hashlib.sha256(licence).hexdigest(), 'entries': spec['entries'], 'companions': spec.get('companions', []), 'left_out': sorted(skip), 'files': entries}
     (out / 'SOURCE.json').write_text(json.dumps(source, indent=1) + '\n', encoding='utf-8')
     return taken
 

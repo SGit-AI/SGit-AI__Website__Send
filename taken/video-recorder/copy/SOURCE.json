@@ -15,6 +15,10 @@
   "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.js",
   "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js"
  ],
+ "companions": [
+  ".html",
+  ".css"
+ ],
  "left_out": [
   "en-gb/video-publisher/handoff/sg-publish-handoff.js",
   "en-gb/video-recorder/api/save-sg-send.js",
@@ -31,15 +35,45 @@
    "sha256": "af3022f5a3c064966671c4bf19f183088ffea29b2fa184f7c60bac658776b95e",
    "bytes": 14792
   },
+  "components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.css": {
+   "from": "sgraph_ai_tools__static/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.css",
+   "sha256": "a0522de626ecf085907ae484c7d1f80cde9f8b1a0bef562b814079ad8b0e5fce",
+   "bytes": 295
+  },
+  "components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.html": {
+   "from": "sgraph_ai_tools__static/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.html",
+   "sha256": "bdde2aab103ad62501881283442f5fbf2a1525144383b7a1eb19db11d2130271",
+   "bytes": 32
+  },
   "components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.js": {
    "from": "sgraph_ai_tools__static/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.js",
    "sha256": "a07d41aad9d0a5b2836f1c7edca973c7a08c028eba4951947b4f2f5fe428dbb0",
    "bytes": 16059
   },
+  "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.css": {
+   "from": "sgraph_ai_tools__static/components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.css",
+   "sha256": "d6afdd72f15a16f35e1a98710cd71c4d90371e9b7d6916d5d6df65535a432efe",
+   "bytes": 1017
+  },
+  "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.html": {
+   "from": "sgraph_ai_tools__static/components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.html",
+   "sha256": "78190ca0a716679722248140f29bb018c7b034983577374031591dec9132401b",
+   "bytes": 118
+  },
   "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.js": {
    "from": "sgraph_ai_tools__static/components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.js",
    "sha256": "46b7e894f9541c9bb049293505e50bdf66bf385747cafeaf4b30986f51af42c6",
    "bytes": 6023
+  },
+  "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.css": {
+   "from": "sgraph_ai_tools__static/components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.css",
+   "sha256": "74675c1cc6c022091d95eacf33339c1d68a05d208d30d49c5f8e3add34b61ab7",
+   "bytes": 848
+  },
+  "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.html": {
+   "from": "sgraph_ai_tools__static/components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.html",
+   "sha256": "6d5e6db445591f4bf41906666da85d94892c414b6d134730fff2a4bdd732c6ac",
+   "bytes": 232
   },
   "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js": {
    "from": "sgraph_ai_tools__static/components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js",
