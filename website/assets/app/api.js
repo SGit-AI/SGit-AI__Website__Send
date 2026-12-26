@@ -1,11 +1,6 @@
-/* api.js: the one place this site loads the API from, and the settings every app page shares.
- *
- * The release is pinned in tools/api.json; the gate checks that PINNED below is that file's entry. The browser checks
- * every file of it against its hash, where it can (the import map that tools/sitekit.py writes). A developer can point one
- * browser at another copy with localStorage['send.sgit.ai.api-base']: assets/policy.js says which addresses it accepts. It
- * never changes what other readers get. The endpoint (the SG/Send server) and the access token live in the keyring,
- * in this browser only. The free access key of the site is not a setting: only send.js has it, see freeKey below.
- */
+/* api.js: where the site loads the API from, and the settings every app page shares. PINNED is the release of tools/api.json (the gate
+ * checks it), and the browser checks each file against its hash (the import map of tools/sitekit.py). assets/policy.js says which other copy
+ * a developer may load (send.sgit.ai.api-base). The endpoint and the access key live in this browser's keyring; the free key only in send.js. */
 import { FREE } from './free.js'
 
 export const PINNED   = 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
@@ -17,22 +12,25 @@ export const ENDPOINTS = [
 ]
 export const DEFAULT_ENDPOINT = ENDPOINTS[0].endpoint
 
-let api = null
+let api = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
+const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || localStorage['send.sgit.ai.acct.here'] } catch {} }
+export const ringOf = send => new send.Keyring(accountNow() ? { storage: account.storage } : {})
+export const accountNow = () => { if (account === undefined && pointed()) throw Error('first loadApi()'); return account }
 export async function loadApi() {
     if (api) return api
     const { base, refused } = globalThis.SEND_CODE || {}                       // from assets/policy.js, which runs before everything else
     const url = base ? base + '/send/send-api.js' : PINNED
     if (base || refused) banner(base)
     try { api = await import(url) } catch (e) {
-        const main = document.querySelector('main')
-        if (main) { const d = document.createElement('div'); d.className = 'sg-danger'; d.setAttribute('role', 'alert'); d.textContent = `The code that this page runs did not load from ${new URL(url).host}. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`; main.prepend(d) }
+        stop(`The code that this page runs did not load from ${new URL(url).host}. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`)
         throw e
     }
+    try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { api = null; stop('Your account did not load. Load the page again.'); throw e }
     return api
 }
 
 export function settings(send) {
-    const ring = new send.Keyring()
+    const ring = ringOf(send)
     const tokens = ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })
     let endpoint = DEFAULT_ENDPOINT
     try { endpoint = localStorage.getItem('send.sgit.ai.endpoint') || DEFAULT_ENDPOINT } catch (e) { /* none */ }
@@ -40,14 +38,13 @@ export function settings(send) {
     return { ring, endpoint, token: token ? token.value : '', tokenEntry: token }
 }
 
-/** What the site gives somebody who has no access key of their own, for one small file on /send/: { key, megabytes, days }, or null. Their own
- *  key always comes first, and the free one belongs to our own server only. It is not in settings(), so a vault or another page never gets it, and
- *  it goes in the header of a sending and nowhere else: not in the keyring, a link or a message. Everybody can read it in the code: that is known. */
+/** The site's free key for somebody with no access key of their own, for one small file on /send/: { key, megabytes, days }, or null. Their
+ *  own key first; ours only for our server; not in settings(), so no vault or other page gets it; only ever in the header of a sending. It is
+ *  public in the code, on purpose. */
 export const freeKey = cfg => FREE && !cfg.token && cfg.endpoint === DEFAULT_ENDPOINT ? FREE : null
 
-/** Does the server accept the access key of this api? It is asked to finish a sending that does not exist. It looks at the key first, which goes in the header as always, and then
- *  says that there is no such thing. So nothing is made, and no use of the key is counted. The server has an address of its own for this question, check-token, but the key would be in it,
- *  and an access key never goes in an address. */
+/** Does the server accept this access key? It is asked to finish a sending that does not exist: it checks the key first, then says that
+ *  there is none, so nothing is made or counted. Not check-token: that puts the key in an address, and an access key never goes in one. */
 export async function keyWorks(api) {
     try { await api.complete('access-key-check') } catch (e) {
         if (e.code === 'EAUTH') return false
@@ -65,7 +62,7 @@ export function setEndpoint(endpoint) {
 }
 
 export function setToken(send, endpoint, value) {
-    const ring = new send.Keyring()
+    const ring = ringOf(send)
     for (const t of ring.list({ kind: send.KEYRING_KINDS.ACCESS_TOKEN })) if (t.endpoint === endpoint) ring.remove(t.id)
     if (value) ring.add({ kind: send.KEYRING_KINDS.ACCESS_TOKEN, label: new URL(endpoint).host, value, endpoint })
 }
@@ -75,6 +72,8 @@ export function openUrl() {
 }
 
 /** Shown for as long as this browser is told to load the code from somewhere else. */
+function stop(text) { const main = document.querySelector('main'); if (main) { const d = document.createElement('div'); d.className = 'sg-danger'; d.setAttribute('role', 'alert'); d.textContent = text; main.prepend(d) } }
+
 function banner(base) {
     const d = document.createElement('div'), b = document.createElement('button')
     d.className = 'sg-warn'; d.id = 'api-base-banner'; d.setAttribute('role', 'status')

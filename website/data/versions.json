@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.13",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "A first account: one press, in this browser only",
+      "notes": "A page of its own, /login/, starts an account that lives in this browser and has its own place for what it keeps. Its key is encrypted: eight words, a recovery code or a passkey of the device open it. Without an account nothing changes. It is a first trial, reached from Admin only; the account with Google comes next (issues 507, 486 and 508)."
+    },
+    {
       "version": "v0.2.12",
       "date": "2026-12-26",
       "kind": "fix",

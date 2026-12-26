@@ -280,10 +280,14 @@ class Gate:
             text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
             files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
             own = [WWW / f.lstrip('/') for f in files if not f.startswith('https:')]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))
-            requests, kb = 1 + len(files), round((len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own))) / 1024)
+            raw = len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own)); requests, kb = 1 + len(files), round(raw / 1024)
             print(f"   {address} {requests} requests of {most['requests']}, {kb} KB of {most['kb']}")
             if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
             if kb > most['kb']: self.fail(f"{address}: {kb} KB before it works, and tools/budget.json allows {most['kb']}")
+            if 'with_account' in most:          # the same page for somebody with an account of #507: it also loads accounts.mjs (and is a request more)
+                with_kb = round((raw + travel(WWW / 'assets' / 'app' / 'accounts.mjs')) / 1024)
+                print(f"   {address} with an account: {requests + 1} requests, {with_kb} KB of {most['with_account']}")
+                if with_kb > most['with_account']: self.fail(f"{address}: {with_kb} KB with an account, and tools/budget.json allows {most['with_account']}")
 
     def storyboards_pin(self):
         print('== the storyboard kit pin: tools/storyboards-api.json')

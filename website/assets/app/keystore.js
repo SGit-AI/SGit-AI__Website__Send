@@ -5,7 +5,8 @@
  * It is IndexedDB, because that can hold a CryptoKey that no page can take the bytes out of: this page can use the private
  * key to open something, and nothing can copy it. An entry is { fingerprint, privateKey, publicText, created, backup }.
  * A contact is { fingerprint, publicText, name, from, created, compared }, see people.js. */
-const DB = 'send.sgit.ai.keys', VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
+import { accountNow as acct } from './api.js'          // #507
+const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }        // name: the field that finds an entry. A new store needs the next VERSION
 
 /** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. */
 let ended = false
@@ -15,16 +16,17 @@ const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(re
 
 /** One of the stores above, as a place with four functions. */
 export function place(name) {
-    let db = null
+    let db = null, m = null
     const open = () => db ??= new Promise((ok, no) => {
         const cannot = () => { db = null; no(Object.assign(new Error('This browser does not let us keep a key. A private window can be the reason. Try a normal window.'), { code: 'ESTORE' })) }
         if (ended || !globalThis.indexedDB) return cannot()
-        const r = indexedDB.open(DB, VERSION)
+        const r = indexedDB.open(acct()?.keys ?? 'send.sgit.ai.keys', VERSION)
         r.onupgradeneeded = () => { for (const [s, by] of Object.entries(STORES)) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: by }) }
         r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = () => { r.result.close(); db = null }; ok(r.result) }
         r.onerror = r.onblocked = cannot
     })
     const work = async (mode, f) => {
+        if (acct() && !acct().keys) { m ??= new Map(); return f({ getAll: () => [...m.values()], get: id => m.get(id), put: e => m.set(e[STORES[name]], e), delete: id => m.delete(id) }) }          // a tab account: memory
         const t = (await open()).transaction(name, mode), done = new Promise((ok, no) => { t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error) })
         const [value] = await Promise.all([ask(f(t.objectStore(name))), done])
         return value
@@ -42,6 +44,7 @@ const mine = place('mine')
 export const myKeys = {
     ...mine,
     async put(entry) {
+        if (acct()) throw Error('In an account your key is kept sealed. That comes next.')          // never an open key at rest
         if (entry.privateKey?.extractable !== false || entry.signingKey && entry.signingKey.extractable !== false) throw new TypeError('a private key that can be taken out is not kept')
         await mine.put(entry)
         stay()
