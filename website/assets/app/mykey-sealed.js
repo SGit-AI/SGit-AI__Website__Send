@@ -7,6 +7,7 @@
 import { h, copy, errorText, status } from './ui.js'
 import * as S from './sealed-key.mjs'
 import { makeWords } from '../secret/keyring.mjs'
+import { canPasskey, register, prfFor } from './passkey.mjs'
 
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
@@ -34,11 +35,25 @@ export async function sealedKey({ send, box, account, counted = () => {} }) {
         } else if (!S.hasFile(storage)) { counted(0); return start() }
         else {
             const [k] = S.publicParts(storage); counted(k ? 1 : 0)
-            if (open && S.checked(open.fingerprint)) show(h('h3', {}, 'Your key'), h('p', {}, 'Open in this page, and checked against your sealed keyring.'), ...shareable(open))
+            if (open && S.checked(open.fingerprint)) show(h('h3', {}, 'Your key'), h('p', {}, 'Open in this page, and checked against your sealed keyring.'), ...shareable(open), addPasskey())
             else show(h('h3', {}, 'Your key'), h('p', { id: 'not-checked' }, `Sealed. Not checked in this page since it was made on ${day(k?.created)}: open it to check it, and to share it.`),
                 h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k?.fingerprint ?? '')), unlockForm())
         }
         if (said) status(progress, said, kind)
+    }
+
+    /** One more way to open it: a passkey of this device. The words are asked for again at that moment, as keyring.mjs wants for a new way. */
+    function addPasskey() {
+        if (!canPasskey()) return ''
+        const words = h('input', { type: 'text', id: 'again-words', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none' })
+        const add = button('secondary', 'Add the passkey', async () => {
+            add.disabled = true
+            try { const { credentialId } = await register({ name: 'Your Send' }); const { prf } = await prfFor({ ...S.passkeys(storage), ids: [credentialId] }); await S.addPasskey({ storage, secret: { kind: 'words', words: words.value }, credentialId, prf, name: 'Passkey of this device' }); words.value = ''; draw('Added: this device can open your key with its passkey now.') }
+            catch (e) { words.value = ''; add.disabled = false; failed(e.code === 'wrong' || e.code === 'wrong-way' ? new Error('Those words did not open your key, so no passkey was added.') : e) }
+        }, { id: 'add-passkey' })
+        return h('details', { id: 'passkey-add' }, h('summary', {}, 'Open it with a passkey of this device too'),
+            h('p', {}, 'Your face, your finger or the PIN of this device, in place of the words. The words and the recovery code still work.'),
+            h('label', { for: 'again-words' }, 'Your eight words, once more'), words, row(add))
     }
 
     function unlockForm() {
@@ -51,7 +66,11 @@ export async function sealedKey({ send, box, account, counted = () => {} }) {
         const enter = (input, run) => input.addEventListener('keydown', e => { if (e.key === 'Enter') run() })
         const byWords = () => go(() => ({ kind: 'words', words: words.value }), words), byCode = () => go(() => ({ kind: 'recovery', code: code.value }), code)
         enter(words, byWords); enter(code, byCode)
-        return h('div', { id: 'unlock-key' }, h('label', { for: 'unlock-words' }, 'Your eight words'), words, row(button('', 'Open my key', byWords, { id: 'open-key' })),
+        const { ids } = S.passkeys(storage), byPasskey = ids.length && canPasskey() && button('', 'Open with your passkey', async () => {
+            try { const keys = await S.unlock({ storage, secret: { kind: 'passkey', ...await prfFor(S.passkeys(storage)) } }); open = keys[0]; draw('Opened with your passkey and checked, in this page only.'); focus() } catch (e) { failed(e) }
+        }, { id: 'open-passkey' })
+        return h('div', { id: 'unlock-key' }, byPasskey ? [h('p', { class: 'muted' }, 'This page, Keys on send.sgit.ai, asks your passkey to open your key.'), row(byPasskey)] : '',
+            h('label', { for: 'unlock-words' }, 'Your eight words'), words, row(button('', 'Open my key', byWords, { id: 'open-key' })),
             h('details', {}, h('summary', {}, 'Use the recovery code instead'), h('label', { for: 'unlock-code' }, 'Your recovery code'), code, row(button('secondary', 'Open with the code', byCode, { id: 'open-code' }))))
     }
 

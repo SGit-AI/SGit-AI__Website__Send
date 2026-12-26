@@ -8,6 +8,8 @@
  *   publicParts(storage)                     -> [{ fingerprint, publicText, created }]      the copy in the clear, to show before an unlock
  *   checked(fingerprint)                     -> true once this page's unlock found the clear copy the same as the sealed one
  *   makeOnlyHere(send)                       -> { fingerprint, publicText, privateKey }      an account of one tab: no file, no passkey, this page only
+ *   passkeys(storage)                        -> { prfSalt, ids }                             what navigator.credentials.get needs to open it with a passkey
+ *   addPasskey({ storage, secret, credentialId, prf, name })   a passkey as one more way, after the words or the code were given again
  *
  * At rest, under the account's own names: the sealed file (FILE), and the public parts in the clear (PUBLIC), so that a page can show the key
  * without an unlock. The clear copy can be changed by any page of this address, so it is compared with the sealed one at every unlock, and a key
@@ -45,7 +47,8 @@ export async function make({ send, storage, way, device = { id: 'this-browser', 
 export async function unlock({ storage, secret, now = Date.now() }) {
     let file; try { file = JSON.parse(storage.getItem(FILE)) } catch { file = null }
     if (!file) throw fault('ENOKEY', 'This account has no key yet.')
-    const session = await K.open(file, secret, { now })
+    let session
+    try { session = await K.open(file, secret, { now }) } finally { if (secret?.kind === 'passkey') secret.prf?.fill?.(0) }
     try {
         const keys = (session.body.items.keys ?? []).filter(k => !k.deleted), clear = publicParts(storage), out = []
         for (const k of keys) {
@@ -57,6 +60,17 @@ export async function unlock({ storage, secret, now = Date.now() }) {
         for (const k of out) seen.add(k.fingerprint)
         return out
     } finally { K.lockSession(session) }
+}
+
+const fileOf = storage => { try { return JSON.parse(storage.getItem(FILE)) } catch { return null } }
+export const passkeys = storage => { const f = fileOf(storage); return { prfSalt: f?.prfSalt ?? null, ids: (f?.ways ?? []).filter(w => w.kind === 'passkey').map(w => w.credentialId) } }
+
+/** prf: the output of the passkey for prfInput(prfSalt); it is overwritten here once it was used (security, plan C, point 2). */
+export async function addPasskey({ storage, secret, credentialId, prf, name = 'Passkey', device = { id: 'this-browser', name: 'This browser' }, now = Date.now() }) {
+    const file = fileOf(storage); if (!file) throw fault('ENOKEY', 'This account has no key yet.')
+    const session = await K.open(file, secret, { now })
+    try { storage.setItem(FILE, JSON.stringify(await K.addWay(session, secret, { kind: 'passkey', credentialId, prf, name }, { now, device }))) }
+    finally { prf?.fill?.(0); K.lockSession(session) }
 }
 
 export async function makeOnlyHere(send) {

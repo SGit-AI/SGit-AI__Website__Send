@@ -94,7 +94,18 @@ def no_pretend(root):
             for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
                 if re.search(r"[{,]\s*pretend\s*[:,}]", line): yield f"{f.relative_to(root)}:{i}: a pretend key is for tests/ only"
 
-CHECKS = {f.__name__: f for f in (control_names, no_code_in_markup, column_titles, same_words_same_place, named_colours, no_mocks, no_pretend)}
+PASSKEY_FILE, PASSKEY_PAGES = 'passkey.mjs', ('mykey-sealed.js', 'unlock.js', 'swap.js')
+def passkey_calls(root):
+    """Only assets/app/passkey.mjs calls navigator.credentials, and only the code that opens a person's key imports it (#507, security's plan C,
+    point 4): no other page, and never the recorder, can raise a passkey prompt."""
+    call, imp = re.compile(r"\bnavigator\s*\.\s*credentials\b|\bcredentials\s*\.\s*(get|create)\s*\("), re.compile(r"['\"]\./passkey\.mjs['\"]")
+    for f in sorted((root / "website").rglob("*")):
+        if f.suffix not in (".js", ".mjs", ".html"): continue
+        for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
+            if call.search(line) and f.name != PASSKEY_FILE and not line.lstrip().startswith(('*', '/*', '//')): yield f"{f.relative_to(root)}:{i}: only {PASSKEY_FILE} may ask for a passkey"
+            if imp.search(line) and f.name not in PASSKEY_PAGES: yield f"{f.relative_to(root)}:{i}: only {', '.join(PASSKEY_PAGES)} may import {PASSKEY_FILE}"
+
+CHECKS = {f.__name__: f for f in (control_names, no_code_in_markup, column_titles, same_words_same_place, named_colours, no_mocks, no_pretend, passkey_calls)}
 
 GOOD = {"www/index.html": '<label for="s">Secret</label><input id="s"><div role="button" aria-label="Choose a file"><input type="file"></div><button aria-label="Close"><svg></svg></button><a href="/send/">Send a file</a><a href="/send/">Send a file</a><table><tr><th>Step</th></tr></table>',
         "website/assets/a.css": ":root{--ink:#123456}\n/* #fff */ p{color:var(--ink)}", "tests/t.mjs": "assert(open(sealed) === text)"}
@@ -102,7 +113,8 @@ BAD = {"control_names": ("www/index.html", "<button><svg></svg></button>"), "no_
        "column_titles": ("www/index.html", "<table><tr><th> </th></tr></table>"),
        "same_words_same_place": ("www/index.html", '<a href="/a/">Share a secret</a><a href="/a/#b">Share a secret</a>'),
        "named_colours": ("website/assets/a.css", "p{color:#fff}"), "no_mocks": ("tests/t.mjs", "jest.mock('x')"),
-       "no_pretend": ("website/assets/app/a.mjs", "drivePlace({ token, pretend })")}
+       "no_pretend": ("website/assets/app/a.mjs", "drivePlace({ token, pretend })"),
+       "passkey_calls": ("website/assets/app/a.js", "await navigator.credentials.get({ publicKey })")}
 
 def self_test():
     wrong = 0
