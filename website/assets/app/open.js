@@ -141,18 +141,22 @@ async function picture(files) {
     run(send.secret.toText(found.bytes), 'picture')
 }
 
-/** A half of a pair (#522): it waits in this page's memory for the other half; joined, the secret is opened once here to check that both are of
- *  one pair, and goes on as a secret of the open kind does. A file key or an access key in two pictures goes on as one in one picture. */
+/** A half of a pair (#522): it waits in this page's memory for the other half. A file key or an access key in two pictures is opened once here to
+ *  check that both are of one pair, and goes on as one in one picture. A secret to read is never opened here: it goes to /secret/ with its mark,
+ *  and is checked there after opening (security round 174). */
 async function pairHere(bytes, file, want) {
     const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')]); let r
     try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
     if (r.waiting) return status(el.prog, r.waiting)
     const { sealed, inner, mark } = r.joined
+    if (!inner) {
+        if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
+        status(el.prog, 'This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there'); location.href = '/secret/'; return
+    }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
     if (inner === 'file.') return fileKey(text, file, want)
-    if (inner === 'access.') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))
-    run(text, 'picture')
+    return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
 }
 
 /** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */

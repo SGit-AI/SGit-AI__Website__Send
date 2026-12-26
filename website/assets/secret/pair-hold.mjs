@@ -14,5 +14,3 @@ export function give(half) {
 }
 /** Forgets every half: Start again, or a page that leaves. */
 export const forget = () => halves.clear()
-/** The template name of a secret from a pair, as the page knows it: the mark at its end is taken away before it is looked up (security, #522 c). */
-export const plainTemplate = t => String(t ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')

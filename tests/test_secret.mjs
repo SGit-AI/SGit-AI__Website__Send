@@ -381,6 +381,11 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
             assert.ok(!(await b.textContent('body')).includes(text), 'one half opened something')
             await choose(b, halves[second]); await on(b, OPEN_STEP); await b.waitForFunction(t => document.getElementById('read-text').textContent === t, text, { timeout: WAIT })
         }
+        const c = (await visitor()).page, onSecret = c.waitForURL('**/secret/', { timeout: WAIT })          // on /open/ a secret to read is never opened: it goes to /secret/ with its mark (security round 174)
+        await c.goto(new URL('/open/', base).href); await c.setInputFiles('#open-picture', { name: 'data.png', mimeType: 'image/png', buffer: halves.part })
+        await c.waitForFunction(m => document.getElementById('progress')?.textContent.includes(`pair ${m}`), mark, { timeout: WAIT })
+        await c.setInputFiles('#open-picture', { name: 'key.png', mimeType: 'image/png', buffer: halves.key }); await onSecret
+        await on(c, OPEN_STEP); await c.waitForFunction(t => document.getElementById('read-text').textContent === t, text, { timeout: WAIT })
         await a.page.click('#pair-done'); await on(a.page, 'done'); assert.match(await a.page.textContent('#done-kept'), new RegExp(`pair ${mark}`))
         assert.equal(a.kept.length, 0, 'nothing kept: ' + a.kept.join()); assert.deepEqual([...a.hosts].filter(h => !base.startsWith(h) && !h.startsWith('blob:') && h !== 'null'), [])
     })

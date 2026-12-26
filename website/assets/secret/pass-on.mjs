@@ -4,10 +4,12 @@
 const NOTE = 'send.sgit.ai.pass-on'
 export const FROM = ['picture', 'text', 'link'], AGAIN = 'again'
 
-/** Leaves the note. noun: what it came from. picture: the picture that was given, small and as a data: address, so that the next page can show it. Without room for it the note goes alone. false: this browser keeps no notes, so nothing was left. */
-export function leaveNote(sealed, noun, picture) {
+/** Leaves the note. noun: what it came from. picture: the picture that was given, small and as a data: address, so that the next page can show it. Without room for it the note goes alone. false: this browser keeps no notes, so nothing was left.
+ *  mark: a secret joined from the two halves of a pair (#522); /secret/ checks it after opening, and only /secret/ opens it (security round 174). */
+export function leaveNote(sealed, noun, picture, mark) {
     const leave = what => { const note = JSON.stringify({ ...what, at: Date.now() }); try { sessionStorage.setItem(NOTE, note); return sessionStorage.getItem(NOTE) === note } catch { return false } }
-    return !!picture && leave({ sealed, noun, picture }) || leave({ sealed, noun })
+    const m = mark ? { mark } : {}
+    return !!picture && leave({ sealed, noun, picture, ...m }) || leave({ sealed, noun, ...m })
 }
 /** The picture on a canvas of the page, for a note. */
 export const small = canvas => { try { return canvas.width ? canvas.toDataURL('image/jpeg', .85) : undefined } catch { return undefined } }
@@ -19,6 +21,6 @@ export function sweep(now = Date.now()) {
 export function takeNote(from = FROM) {
     let note = null
     try { note = sessionStorage.getItem(NOTE); sessionStorage.removeItem(NOTE) } catch { return null }          // it could not be removed, so it does not count
-    try { const { sealed, noun, at, picture } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun, picture: typeof picture === 'string' && picture.length < 3e6 ? picture : undefined } : null } catch { return null }      // read once, and only for a minute (issue 385)
+    try { const { sealed, noun, at, picture, mark } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun, picture: typeof picture === 'string' && picture.length < 3e6 ? picture : undefined, mark: typeof mark === 'string' && /^[a-hj-km-np-z2-9]{4}$/.test(mark) ? mark : undefined } : null } catch { return null }      // read once, and only for a minute (issue 385)
 }
 sweep()          // wherever a page can leave or take a note, a stale one goes at once

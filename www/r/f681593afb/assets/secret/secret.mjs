@@ -530,7 +530,7 @@ if (window.top !== window.self) show($('framed'), true)
 else {
     if (!note || location.hash.length > 1) arrive({ focus: false })
     else if (note.noun === AGAIN) { openStart({ focus: false }); say('notice', ONCE_MORE) }
-    else { receive(note.sealed, note.noun); showNote(note.picture) }
+    else { pairMark = note.mark ?? null; receive(note.sealed, note.noun); showNote(note.picture) }          // a secret joined from a pair on /open/ is checked here (#522, security round 174)
     show($('paste-button'), !!navigator.clipboard?.read)
     const field = e => e.target.closest?.('textarea:not([readonly]), input[type=text]')
     const ours = e => !ownDrag && (mayHold(e.dataTransfer, true) || !field(e))

@@ -131,11 +131,14 @@ async function pairHere(bytes, file, want) {
     try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
     if (r.waiting) return status(el.prog, r.waiting)
     const { sealed, inner, mark } = r.joined
+    if (!inner) {
+        if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
+        status(el.prog, 'This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there'); location.href = '/secret/'; return
+    }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
     if (inner === 'file.') return fileKey(text, file, want)
-    if (inner === 'access.') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))
-    run(text, 'picture')
+    return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
 }
 
 async function swapHere(found) {

@@ -10,4 +10,3 @@ export function give(half) {
     return { waiting: `${half.kind === 'part' ? SAY.half : SAY.key} (pair ${half.mark})` }
 }
 export const forget = () => halves.clear()
-export const plainTemplate = t => String(t ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, '')
