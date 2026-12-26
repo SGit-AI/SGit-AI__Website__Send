@@ -47,5 +47,3 @@ A UUID has 128 bits. In version 4, 122 of them come from the random numbers of y
 A version 7 begins with the time in milliseconds, then random bits. When several are made in the same millisecond, they count up, so they still sort in the order in which they were made. Both follow RFC 9562. A GUID, as Windows calls it, is the same thing.
 
 Nothing that you make is sent, and nothing is kept: when you close this page, the UUIDs are gone. [How to check that](/tools/#check)
-
-[All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)

@@ -138,7 +138,7 @@ Your browser encrypts the file, then saves it in your Google Drive. Google holds
 
 For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
-Encrypted in your browser, before it leaves your device.
+Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 **Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the encrypted secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 

@@ -44,5 +44,3 @@ Your browser gives the random numbers. We draw each character from all the kinds
 The strength is the exact count of those passwords. One bit more means twice as many.
 
 Nothing that you type or make is sent, and nothing is kept: when you close this page, the password is gone. [How to check that](/tools/#check)
-
-[All tools](/tools/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)

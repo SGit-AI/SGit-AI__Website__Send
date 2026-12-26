@@ -1,14 +1,21 @@
 {
+  "links": {
+    "about": "Words in the notes that lead to a page: the first time in each version. An address of a page, as /login/, and the numbers of issues become links by themselves.",
+    "What you sent": "/sent/", "card creator": "/tools/cards/", "a card for a birthday": "/tools/cards/", "media centre": "/admin/media/", "Prices": "/use/pricing/", "Settings": "/settings/", "debrief": "/admin/debriefs/",
+    "Under Tools": "/tools/", "test agents": "/test-agents/", "contacts": "/contacts/", "key pair": "/tools/key-pair/", "UUID": "/tools/uuid/", "the photo tool": "/tools/photo-data/", "storyboards": "/storyboards/",
+    "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the home page": "/"
+  },
   "versions": [
     {
       "version": "v0.2.14",
       "date": "2026-12-26",
       "kind": "feature",
       "title": "Make a card with a message inside, for any occasion",
-      "notes": "Under Tools: a card for a birthday, the new year, a thank-you or your own words. The drawing on it is your message, encrypted, and your friend opens it on Send with no account. The three steps on the home page are drawn from the real pages. The part \"You stay in charge\" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Sign in and Tools stand in the bar at the top, and the menu over the box is gone. The two example pictures of the home page open now when they are dragged from another window: before, only their address came along, and the page said that there was no picture. In the menu of Drive, the button opens the list of what you sent, and no longer a search that can be empty (issues 507, 511, 525, 498, 496, 82, 304 and 406)."
+      "notes": "Under Tools: a card for a birthday, the new year, a thank-you or your own words. The drawing on it is your message, encrypted, and your friend opens it on Send with no account. The three steps on the home page are drawn from the real pages. The part \"You stay in charge\" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Sign in and Tools stand in the bar at the top, with our code on GitHub beside them on every page and every phone, and the menu over the box is gone. The tools have a menu of their own. An address that is not there shows a page where our swift flies. The two example pictures of the home page open now when they are dragged from another window: before, only their address came along, and the page said that there was no picture. In the menu of Drive, the button opens the list of what you sent, and no longer a search that can be empty (issues 507, 511, 525, 498, 496, 82, 304 and 406)."
     },
     {
       "version": "v0.2.13",
+      "released": true,
       "date": "2026-12-26",
       "kind": "feature",
       "title": "A first account: one press, in this browser only",
@@ -16,6 +23,7 @@
     },
     {
       "version": "v0.2.12",
+      "released": true,
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Signing out of Google ends it here, and not on your other devices",
@@ -65,6 +73,7 @@
     },
     {
       "version": "v0.2.5",
+      "released": true,
       "date": "2026-12-26",
       "kind": "fix",
       "title": "The programs for scripts ask for your access key, and never show it",
@@ -100,6 +109,7 @@
     },
     {
       "version": "v0.2.0",
+      "released": true,
       "date": "2026-12-25",
       "kind": "release",
       "title": "The first release: send a file, a folder or a password, encrypted, as a picture",
@@ -107,6 +117,7 @@
     },
     {
       "version": "v0.1.81",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo is shown where the browser can",
@@ -114,6 +125,7 @@
     },
     {
       "version": "v0.1.80",
+      "released": true,
       "date": "2026-12-25",
       "kind": "fix",
       "title": "A gallery that is easier to read and to use with the keyboard",
@@ -163,6 +175,7 @@
     },
     {
       "version": "v0.1.73",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo as a JPEG: built, not switched on yet",
@@ -170,6 +183,7 @@
     },
     {
       "version": "v0.1.72",
+      "released": true,
       "date": "2026-12-25",
       "kind": "fix",
       "title": "A file that opens on the home page has one title, and room",
@@ -191,6 +205,7 @@
     },
     {
       "version": "v0.1.69",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "A HEIC photo loses its place too",
@@ -198,6 +213,7 @@
     },
     {
       "version": "v0.1.68",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "Drive connected: which account your files go to",
@@ -212,6 +228,7 @@
     },
     {
       "version": "v0.1.66",
+      "released": true,
       "date": "2026-12-25",
       "kind": "fix",
       "title": "What you sent: two files with the same name are told apart",
@@ -282,6 +299,7 @@
     },
     {
       "version": "v0.1.56",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "The tools hand on what they made, and a new tool makes UUIDs",
@@ -324,6 +342,7 @@
     },
     {
       "version": "v0.1.50",
+      "released": true,
       "date": "2026-12-25",
       "kind": "feature",
       "title": "swap keys with somebody in three messages, and on a phone the button to send is always in view",
@@ -338,6 +357,7 @@
     },
     {
       "version": "v0.1.48",
+      "released": true,
       "date": "2026-12-24",
       "kind": "feature",
       "title": "a file inside a picture: up to 20 MB, with no account and no server",
@@ -359,6 +379,7 @@
     },
     {
       "version": "v0.1.45",
+      "released": true,
       "date": "2026-12-24",
       "kind": "feature",
       "title": "start on the home page: send a file, a folder or a password, or open what you got",
@@ -373,6 +394,7 @@
     },
     {
       "version": "v0.1.43",
+      "released": true,
       "date": "2026-12-24",
       "kind": "feature",
       "title": "how our agents are governed, and what has been reviewed",
@@ -387,6 +409,7 @@
     },
     {
       "version": "v0.1.41",
+      "released": true,
       "date": "2026-12-24",
       "kind": "feature",
       "title": "the picture of your open lock in place of a link to receive",
@@ -450,6 +473,7 @@
     },
     {
       "version": "v0.1.32",
+      "released": true,
       "date": "2026-12-23",
       "kind": "feature",
       "title": "the designs of the home page in a pop-up, to show and to pick, and three new ones",
@@ -478,6 +502,7 @@
     },
     {
       "version": "v0.1.27",
+      "released": true,
       "date": "2026-12-23",
       "kind": "feature",
       "title": "contacts for demos first, a place for people and agents of other teams, and a team from a file",
@@ -485,6 +510,7 @@
     },
     {
       "version": "v0.1.26",
+      "released": true,
       "date": "2026-12-23",
       "kind": "fix",
       "title": "when something goes wrong, the pages say the right thing, and one link does not disturb the next",
@@ -520,6 +546,7 @@
     },
     {
       "version": "v0.1.21",
+      "released": true,
       "date": "2026-12-23",
       "kind": "feature",
       "title": "small tools: make a password, a passphrase or a key pair, and read a key",
@@ -541,6 +568,7 @@
     },
     {
       "version": "v0.1.18",
+      "released": true,
       "date": "2026-12-23",
       "kind": "fix",
       "title": "when something goes wrong, there is a page for it, and large text fits",
@@ -555,6 +583,7 @@
     },
     {
       "version": "v0.1.16",
+      "released": true,
       "date": "2026-12-23",
       "kind": "fix",
       "title": "no new links in the form river-cloud-3847",
@@ -562,6 +591,7 @@
     },
     {
       "version": "v0.1.15",
+      "released": true,
       "date": "2026-12-23",
       "kind": "feature",
       "title": "five designs of the home page to choose from, Prices answers first, and an honest size for files",
@@ -569,6 +599,7 @@
     },
     {
       "version": "v0.1.14",
+      "released": true,
       "date": "2026-12-23",
       "kind": "fix",
       "title": "a photo to send is not stopped any more, and the picture says how to open it",
@@ -604,6 +635,7 @@
     },
     {
       "version": "v0.1.9",
+      "released": true,
       "date": "2026-12-22",
       "kind": "feature",
       "title": "the prompt that brings another account into the team, on a page of the admin section",
@@ -611,6 +643,7 @@
     },
     {
       "version": "v0.1.8",
+      "released": true,
       "date": "2026-12-22",
       "kind": "feature",
       "title": "who it is for: the first two pages, for people who hand over logins and for AI agents",
@@ -618,6 +651,7 @@
     },
     {
       "version": "v0.1.7",
+      "released": true,
       "date": "2026-12-22",
       "kind": "feature",
       "title": "a new home page, the send box at its own address, and an admin page",
@@ -625,6 +659,7 @@
     },
     {
       "version": "v0.1.6",
+      "released": true,
       "date": "2026-12-22",
       "kind": "feature",
       "title": "a trial: send one secret as a picture, and open one that you got",
@@ -632,6 +667,7 @@
     },
     {
       "version": "v0.1.5",
+      "released": true,
       "date": "2026-12-22",
       "kind": "fix",
       "title": "the box for the vault's name appears with several files, and the site goes live only when the browser tests pass",
@@ -639,6 +675,7 @@
     },
     {
       "version": "v0.1.4",
+      "released": true,
       "date": "2026-10-20",
       "kind": "feature",
       "title": "Send, as storyboards: eight boards on two shelves, drawn in the browser by the storyboard kit",
@@ -646,6 +683,7 @@
     },
     {
       "version": "v0.1.3",
+      "released": true,
       "date": "2026-10-20",
       "kind": "docs",
       "title": "an article records the naming rule for the two kinds of API",
@@ -653,6 +691,7 @@
     },
     {
       "version": "v0.1.2",
+      "released": true,
       "date": "2026-10-20",
       "kind": "fix",
       "title": "the pin check leaves articles alone",
@@ -667,6 +706,7 @@
     },
     {
       "version": "v0.1.0",
+      "released": true,
       "date": "2026-10-20",
       "kind": "release",
       "title": "the first version of send.sgit.ai: send, open, vaults, keys and settings on the pinned API, with the explanations, the examples, the commercial model and three articles",

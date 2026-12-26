@@ -35,5 +35,3 @@ Your browser reads the parts of the file that hold this data. Nothing of the pho
 **HEIC as a JPEG.** Send can make a JPEG of a HEIC photo in a browser that can draw one. It is switched off until it has been tried on a real iPhone. On an iPhone, you can help: [try HEIC to JPEG on this device](/tools/heic-test/).
 
 Such data can be changed by anybody, so it proves nothing about a photo. Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. [How to check that](/tools/#check)
-
-[All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)[Make a UUID](/tools/uuid/)

@@ -55,5 +55,3 @@ Nothing that you type or make is sent, and nothing is kept. [How to check that](
 ## Do you have a password for somebody?
 
 [Send it to somebody](/use-cases/send-a-password/), encrypted in a picture.
-
-[All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)

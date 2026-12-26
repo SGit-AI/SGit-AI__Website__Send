@@ -138,7 +138,7 @@ Your browser encrypts the file, then saves it in your Google Drive. Google holds
 
 For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
-Encrypted in your browser, before it leaves your device.
+Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 **Did somebody send you something?**
 A picture from Send? Choose it here, or drop it on this page.
@@ -192,7 +192,10 @@ At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save t
 
 Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
-[Put a password in a picture](/secret/share/)
+[Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
+
+A birthday, the new year, a thank-you: your friend opens the picture, and reads what you wrote.
+
 These are six of the seven drawings that you can choose from, and each comes in three sets of colours. These cards hold nothing. The two at the top of this page are real: save one, and [open it](/secret/) with the words beside it.
 
 -

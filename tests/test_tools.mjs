@@ -239,7 +239,7 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
     })
 })
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
         const o = await visitor(); await go(o.page, '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: picture.body })
         await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); const got = await o.page.textContent('#read-text'); await o.context.close(); return got

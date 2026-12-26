@@ -44,5 +44,3 @@ Your browser gives the random numbers, and we pick each word from a list of 320.
 Do not change words to ones that you like better. Then the number is not true any more.
 
 Nothing that you type or make is sent, and nothing is kept: when you close this page, the words are gone. [How to check that](/tools/#check)
-
-[All tools](/tools/)[Make a password](/tools/password/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)

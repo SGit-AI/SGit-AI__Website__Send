@@ -296,7 +296,7 @@ class Site:
     def expand(self, body):
         if '<!-- articles -->' in body: body = body.replace('<!-- articles -->', self.articles_index_md())
         if '<!-- debriefs -->' in body: body = body.replace('<!-- debriefs -->', self.articles_index_md('/admin/debriefs/'))
-        if '<!-- versions -->' in body: body = body.replace('<!-- versions -->', self.versions_md())
+        body = re.sub(r'<!-- versions (\d+\.\d+) -->', lambda m: self.versions_md(m[1]), body)
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
         if '<!-- rest -->' in body: body = body.replace('<!-- rest -->', self.rest_md()[0]).replace('<!-- rest fields -->', self.rest_md()[1])
@@ -384,11 +384,30 @@ class Site:
         page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{html_to_md(re.sub(r'<details class=.raw.>.*?</details>|<button.*?</button>', '', body, flags=re.S))}"
         return body.replace('<!-- prompt raw -->', html.escape(raw))
 
-    def versions_md(self):
-        data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
-        rows = ['| Version | Date | Kind | What changed, and why |', '|---|---|---|---|']
-        for v in data['versions']:
-            rows.append(f"| **{v['version']}** | {v['date']} | {v.get('kind', '')} | **{v['title']}.** {v['notes']} |")
+    def versions_md(self, line):
+        """The versions of one line, as 0.2, from website/data/versions.json. One that went live has a tag of its own ("released"; the newest gets its tag from the deploy), and the one
+        before it to compare with. One that never went live by itself says in which it came."""
+        data, repo = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['versions'], self.cfg['source']
+        live = [i for i, v in enumerate(data) if i == 0 or v.get('released')]
+        words = {k: a for k, a in json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['links'].items() if k != 'about'}
+        pages = {p['url'] for p in self.pages}
+        for k, a in words.items():
+            if a not in pages and a != '/storyboards/': raise SystemExit(f'versions.json: "{k}" leads to {a}, and there is no such page')
+        def linked(text):
+            """The notes with their links: issue numbers, the addresses of our pages, and the words of "links", each once. The longest words first, and never inside another link."""
+            made = []
+            def keep(label, to): made.append(f'[{label}]({to})'); return f'\x00{len(made) - 1}\x00'
+            text = re.sub(r'\b[Ii]ssues? \d+(?:(?:, | and |, and )\d+)*', lambda m: re.sub(r'\d+', lambda n: keep(n[0], f'https://sovereignwebsite.github.io/Issues__Send/issues/send-{n[0]}/'), m[0]), text)
+            text = re.sub(r'`?(?<![\w.])(/(?:[a-z0-9-]+/)+)`?(?![\w.])', lambda m: keep(m[1], m[1]) if m[1] in pages else m[0], text)
+            for k in sorted(words, key=len, reverse=True): text = re.sub(rf'(?<![\w-]){re.escape(k)}(?![\w-])', lambda m: keep(k, words[k]), text, count=1)
+            return re.sub(r'\x00(\d+)\x00', lambda m: made[int(m[1])], text)
+        rows = ['| Version | Date | What changed, and why | The code |', '|---|---|---|---|']
+        for i, v in enumerate(data):
+            if not v['version'].startswith(f'v{line}.'): continue
+            name, came = v['version'], next(data[k]['version'] for k in reversed(live) if k <= i)
+            before = next((data[k]['version'] for k in live if k > i), None)
+            code = (f"[{name}]({repo}/tree/{name})" + (f", [what changed]({repo}/compare/{before}...{name})" if before else '')) if i in live else f"with [{came}]({repo}/tree/{came})"
+            rows.append(f"| **{name}** | {v['date']} | **{v['title']}.** {linked(v['notes'])} | {code} |")
         return '\n'.join(rows)
 
     def reality_md(self):
@@ -574,6 +593,9 @@ class Site:
         first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
+        if page['url'].startswith('/tools/') and page['url'] != '/tools/':       # the tools have a menu of their own: back to all of them, and from one to the next
+            each = ''.join(f'<a href="{s["href"]}"{" aria-current=" + chr(34) + "page" + chr(34) if s["href"] == page["url"] else ""}>{html.escape(s["title"])}</a>' for s in self.cfg['tools'])
+            body_html = f'<nav class="t-nav" aria-label="Tools"><a class="t-all" href="/tools/">All tools</a><div>{each}</div></nav>\n{body_html}'
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
@@ -631,6 +653,7 @@ class Site:
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
+<a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
 <a class="nl sign" href="/login/">Sign in</a>
 </div>
 </nav>
