@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.18 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -203,6 +203,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| Tell us: a message about the page you are on, encrypted in the browser for one reader and signed by a key of this device that cannot be taken out. The button is there only on a device that was set up with a picture | trial | v0.2.18 | `assets/feedback/`, `/feedback/`, `tests/test_feedback.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228) |
 | Choose the server (hosted, dev, local, custom); the access key per server; after a press, a health check, and whether the server accepts the access key, which does not count a use | shipped | v0.1.0 | `assets/app/settings.js`, `tests/test_problems.mjs` against the server in memory; on dev.send.sgraph.ai the answer to a key that works was tried on 23 December 2026, and the answer to a wrong one was not |
 | The API pinned to api.send.sgit.ai v0.1.3 with its manifest copied; the gate refuses an unpinned reference | shipped | v0.1.0 | `tools/api.json`, `tools/api-manifest.json`, `tools/check.py` |
 | A strict content policy on the home page, `/send/`, `/open/`, `/keys/`, `/settings/`, `/vaults/`, `/admin/`, `/secret/`, `/google/`, `/contacts/`, `/test-agents/`, the four pages under `/use-cases/` that have the product on them, and the two about weaknesses under `/learn/security/`: no script from somewhere else, no inline script, no markup from a string, and requests only to the server that this browser is set to and the hosts that the page needs. The other pages, and the storyboards, have none | shipped | v0.1.11 | `tools/sitekit.py`, `assets/policy.js`, `tests/test_policy.mjs` |
@@ -264,4 +265,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 75 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 76 trial.

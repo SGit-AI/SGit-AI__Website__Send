@@ -793,6 +793,12 @@
       "title": "Settings and the code",
       "features": [
         {
+          "feature": "Tell us: a message about the page you are on, encrypted in the browser for one reader and signed by a key of this device that cannot be taken out. The button is there only on a device that was set up with a picture",
+          "status": "trial",
+          "since": "v0.2.18",
+          "evidence": "`assets/feedback/`, `/feedback/`, `tests/test_feedback.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228)"
+        },
+        {
           "feature": "Choose the server (hosted, dev, local, custom); the access key per server; after a press, a health check, and whether the server accepts the access key, which does not count a use",
           "status": "shipped",
           "since": "v0.1.0",

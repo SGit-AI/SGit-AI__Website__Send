@@ -7,6 +7,20 @@
   },
   "versions": [
     {
+      "version": "v0.2.18",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "Tell us: feedback from the page you are on",
+      "notes": "On a device that is set up for it, a button \"Tell us\" stands on every page. The message is encrypted in your browser for the one person who reads it, and signed by your device. The server keeps it and cannot read it. It is a trial with our own team, and it needs a picture that we give (issue 228)."
+    },
+    {
+      "version": "v0.2.17",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "A page that says what it is doing, also when it is slow",
+      "notes": "A file that you drop, choose or paste before the page is ready is kept, and the page says so. A slow page says that it is slow, and a page that did not load well says that, each with a button to load it again. When somebody sends you their key, you answer on the page where you opened it. The pages are smaller, and all the code that they run comes from this site (issues 528 and 541)."
+    },
+    {
       "version": "v0.2.16",
       "date": "2026-12-26",
       "kind": "fix",
