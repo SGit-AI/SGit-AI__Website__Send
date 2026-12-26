@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.12 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.12** | 2026-12-26 | fix | **Signing out of Google ends it here, and not on your other devices.** Disconnect only forgets the sign-in in this page. Before, it took back the permission of Send on every device. To do that, there is a button of its own now: "Remove Send from my Google account", with a warning. And the page "What you sent" shows no search when nothing was sent yet (issues 511 and 487). |
 | **v0.2.11** | 2026-12-26 | fix | **The page about counting says how long we keep the notes.** The page about what this site counts says that the number of a page visit stays with the notes in our vault, that we take each note out of our records after 400 days, and that the history of the vault still holds it (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |
 | **v0.2.10** | 2026-12-26 | docs | **A debrief: six days of running AI agents on GitHub issues.** What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312). |
 | **v0.2.9** | 2026-12-26 | fix | **The media centre shows only the files of our list, and the first part of Your Send.** Each film, picture and download of the media centre is compared with our list before you see it, so nobody can exchange it in the vault (issue 501). The first part of Your Send is in the code: one encrypted file for each person, opened by a passkey, by eight words or by a recovery code. No page uses it yet (issue 486). |

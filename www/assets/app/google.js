@@ -92,12 +92,10 @@ function keep(m) {
 
 const revoke = t => fetch(GOOGLE.revoke, { method: 'POST', credentials: 'omit', body: new URLSearchParams({ token: t }) }).then(r => r.ok, () => false)
 
-/** Forget the token here and end it at Google. True when Google confirmed. */
-export async function signOut() {
-    const t = token
-    token = null; ends = 0; me = null
-    return t ? revoke(t) : true
-}
+/** Signing out only forgets the token here. Google's revoke ends Send's permission on every device of the person, and can take away what Send
+ *  keeps in Drive (#511, account B), so it is removeSend(), a button of its own with a warning. */
+export function signOut() { token = null; ends = 0; me = null }
+export async function removeSend() { const t = token; signOut(); return t ? revoke(t) : false }
 
 // --- what Google answers -------------------------------------------------------------------------------------------
 
@@ -126,11 +124,10 @@ const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file
  *  token does: never in storage, a log or an address. */
 let me = null
 const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
-export function whoAmI() {          // me: the promise, one for each sign-in. end(): ends that one at Google
+export function whoAmI() {          // me: the promise, one for each sign-in
     if (me) return me
-    const t = token
     const mine = me = call(`${GOOGLE.drive}/about?fields=${encodeURIComponent('user(displayName,emailAddress,photoLink)')}`).then(r => r.json()).then(({ user: u = {} }) =>
-        ({ name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '', end: () => revoke(t) }))
+        ({ name: String(u.displayName || '').slice(0, 80), email: String(u.emailAddress || '').slice(0, 120), photo: PHOTO.test(u.photoLink || '') ? u.photoLink : '' }))
     mine.catch(() => { if (me === mine) me = null })
     return mine
 }

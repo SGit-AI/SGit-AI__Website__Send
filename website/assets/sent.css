@@ -1,4 +1,5 @@
 /* sent.css: /sent/ (Issues__Send #487), on top of site.css: find a file, which ones, choose several to stop. Colours: tokens of themes.css. */
+.sent-find[hidden] { display: none; }
 .sent-find { margin: var(--sg-sp-4) 0; display: grid; gap: var(--sg-sp-2); }
 .sent-find label { font-weight: 600; color: var(--sg-text-heading); }
 .sent-find input[type=search] { width: 100%; max-width: 32rem; box-sizing: border-box; min-height: 44px; padding: var(--sg-sp-2) var(--sg-sp-3); font: inherit; color: var(--sg-text); background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); }

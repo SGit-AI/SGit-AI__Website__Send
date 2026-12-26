@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.12",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Signing out of Google ends it here, and not on your other devices",
+      "notes": "Disconnect only forgets the sign-in in this page. Before, it took back the permission of Send on every device. To do that, there is a button of its own now: \"Remove Send from my Google account\", with a warning. And the page \"What you sent\" shows no search when nothing was sent yet (issues 511 and 487)."
+    },
+    {
       "version": "v0.2.11",
       "date": "2026-12-26",
       "kind": "fix",

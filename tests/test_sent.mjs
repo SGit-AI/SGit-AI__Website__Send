@@ -29,7 +29,7 @@ async function have(page, list) {
 describe('what this browser sent', () => {
     test('nothing sent: it says so, offers one thing, and asks nobody', async () => {
         const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /sent no files yet/)
-        assert.equal(await page.locator('#ask-all').isVisible(), false); assert.equal(await page.locator('#sent a[href="/send/"]').count(), 1); assert.deepEqual(toServer(v), []); await look(page, 'sent-none'); clean(v); await v.context.close()
+        assert.equal(await page.locator('#ask-all').isVisible(), false); assert.equal(await page.locator('#find').isVisible(), false, 'no search for an empty list'); assert.equal(await page.locator('#sent a[href="/send/"]').count(), 1); assert.deepEqual(toServer(v), []); await look(page, 'sent-none'); clean(v); await v.context.close()
     })
     test('a sent file: from the page after the sending to the list; no key is shown; "Share again" gives the picture that opens it, byte for byte', async () => {
         const v = await visitor({ token: true }), { page } = v, body = 'A made-up plan.\n'.repeat(30); await sendOne(page, 'plan.txt', body)
