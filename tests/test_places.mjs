@@ -31,13 +31,15 @@ async function same(place, label) {
     const b = await place.write('keyring.json', enc('second'), { ifVersion: got.version }); assert.notEqual(String(b.version), String(a.version), `${label}: a new version`)
     if (c.notices !== 'no') await code(() => place.write('keyring.json', enc('third'), { ifVersion: a.version }), 'ECHANGED')
     assert.equal(dec((await place.read('keyring.json')).bytes), 'second', `${label}: a refused write changed nothing`)
-    await place.write('files/empty', new Uint8Array(0)); assert.equal((await place.read('files/empty')).bytes.length, 0, `${label}: 0 bytes`)
-    const five = big(); await place.write('files/five', five); const back = (await place.read('files/five')).bytes
+    const E = 'files/' + 'e'.repeat(22), F = 'files/' + 'f'.repeat(22)
+    await place.write(E, new Uint8Array(0)); assert.equal((await place.read(E)).bytes.length, 0, `${label}: 0 bytes`)
+    const five = big(); await place.write(F, five); const back = (await place.read(F)).bytes
     assert.equal(back.length, five.length); assert.ok(Buffer.from(back).equals(Buffer.from(five)), `${label}: 5 MB, byte for byte`)
-    assert.deepEqual((await place.list()).map(f => f.name), ['files/empty', 'files/five', 'keyring.json']); assert.deepEqual((await place.list('files/')).map(f => [f.name, f.size]), [['files/empty', 0], ['files/five', five.length]])
-    await assert.rejects(() => place.write('../out', enc('x')), TypeError); await assert.rejects(() => place.write('a', 'text, not bytes'), TypeError)
-    assert.deepEqual(await place.remove('files/five'), { removed: true }); assert.deepEqual(await place.remove('files/five'), { removed: false }); assert.equal(await place.read('files/five'), null)
-    assert.deepEqual((await place.list()).map(f => f.name), ['files/empty', 'keyring.json'])
+    assert.deepEqual((await place.list()).map(f => f.name), [E, F, 'keyring.json']); assert.deepEqual((await place.list('files/')).map(f => [f.name, f.size]), [[E, 0], [F, five.length]])
+    for (const bad of ['../out', 'files/my tax return.pdf', 'files/short', 'Files/' + 'a'.repeat(22), 'people/Jo Example', 'a/b/' + 'c'.repeat(22)]) await assert.rejects(() => place.write(bad, enc('x')), TypeError, `${label}: ${bad} is refused`)
+    await assert.rejects(() => place.write('a', 'text, not bytes'), TypeError)
+    assert.deepEqual(await place.remove(F), { removed: true }); assert.deepEqual(await place.remove(F), { removed: false }); assert.equal(await place.read(F), null)
+    assert.deepEqual((await place.list()).map(f => f.name), [E, 'keyring.json'])
 }
 
 /** The browser's place, worked from Node through a page of the site's origin, so that IndexedDB is the real one. */
@@ -56,6 +58,8 @@ describe('places: one way to talk to three places (#508)', () => {
     test('this browser: the checks, and a second tab hears of a change', async () => {
         const v = await M.visitor(), page = await v.context.newPage(), place = await inBrowser(page, 'test.places.one')
         assert.deepEqual(await page.evaluate(() => window.place.can()), { kind: 'browser', everyDevice: false, share: false, versions: false, notices: 'refuses', writable: true })
+        const l = await page.evaluate(() => window.place.lasting()); assert.equal(typeof l.persisted, 'boolean'); assert.equal(l.sure, false); assert.equal(l.safariDays, 7); assert.ok(l.room > 0)
+        assert.equal(typeof await page.evaluate(() => window.place.persist()), 'boolean')
         await same(place, 'browser')
         const other = await v.context.newPage(); await other.goto(M.origin + '/no-such-page')
         await other.evaluate(async () => { const P = await import('/assets/app/places.mjs'); window.heard = []; P.browserPlace({ name: 'test.places.one' }).onChange(e => window.heard.push(e)) })
@@ -73,7 +77,7 @@ describe('places: one way to talk to three places (#508)', () => {
             assert.ok(d.log.some(l => l.includes('spaces=appDataFolder')), 'the hidden folder is asked for by name')
             await app.write('only-hidden', enc('x')); assert.equal((await files.list()).some(f => f.name === 'only-hidden'), false)
             await code(() => P.drivePlace({ ...opts, token: async () => '' }).list(), 'ESIGNIN'); await code(() => P.drivePlace({ ...opts, token: async () => 'wrong' }).list(), 'ESIGNIN')
-            for (let i = 0; i < 12; i++) await files.write(`many/${String(i).padStart(2, '0')}`, enc(String(i)))
+            for (let i = 0; i < 12; i++) await files.write(`many/${String(i).padStart(2, '0')}${'m'.repeat(20)}`, enc(String(i)))
             const one = P.drivePlace({ ...opts, space: 'files', fetch: (u, i) => fetch(String(u).replace('pageSize=1000', 'pageSize=5'), i) })
             assert.equal((await one.list('many/')).length, 12, 'every page of the list')
         } finally { await d.close() }
@@ -93,7 +97,11 @@ describe('places: one way to talk to three places (#508)', () => {
             const drive = P.drivePlace({ token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3' })
             await M.send.vault.ready(); const sg = M.send.vault.client({ endpoint: M.api.base, accessToken: M.api.token }), { vault } = await M.send.vault.createVault(sg, { name: 'made-up many' })
             const both = P.many([drive, P.vaultPlace({ send: M.send, vault })])
-            const w = await both.write('keyring.json', enc('in both')); assert.deepEqual(w.done.map(x => [x.at, !!x.version]), [[0, true], [1, true]])
+            const w = await both.write('keyring.json', enc('in both')); assert.equal(w.kept, true); assert.deepEqual(w.done.map(x => [x.at, x.ok, !!x.version]), [[0, true, true], [1, true, true]])
+            const off = P.many([drive, P.drivePlace({ token: async () => '', api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3' })])
+            const half = await off.write('people', enc('x')); assert.equal(half.kept, false, 'one of two is not "kept"'); assert.deepEqual(half.done.map(x => [x.at, x.ok, x.error ?? '']), [[0, true, ''], [1, false, 'ESIGNIN']])
+            await drive.remove('people')
+            assert.match(P.newId(), /^[A-Za-z0-9_-]{22}$/); assert.notEqual(P.newId(), P.newId())
             await drive.write('only-drive', enc('d'))
             assert.deepEqual((await both.list()).map(f => [f.name, f.where]), [['keyring.json', [0, 1]], ['only-drive', [0]]])
             const r = await both.read('keyring.json'); assert.equal(r.from, 0); assert.equal(dec(r.bytes), 'in both')
