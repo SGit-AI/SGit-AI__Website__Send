@@ -9,6 +9,7 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
+import { CODE, patientDrawings } from './code.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -22,7 +23,7 @@ const { chromium } = await import('playwright').catch(() => import(path.join(exe
 const axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 export const { agents } = JSON.parse(await readFile(path.join(ROOT, 'website/data/agents.json'), 'utf8'))
 // The reader of the strip stops after 2 seconds, and a busy machine is slower than that. Only this number is changed.
-const strip = await readFile(path.join(WWW, 'assets/secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000'))
+const strip = await readFile(path.join(CODE, 'secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000'))
 const patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
 
 export let api, origin, browser
@@ -48,6 +49,7 @@ export async function visitor({ token = false, accept = true, ...options } = {})
         const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
         return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
     })
+    await patientDrawings(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
     await context.addInitScript(([base, token]) => {
         if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
@@ -127,7 +129,7 @@ export async function asFile(page) { if (await page.locator('#start-again').isVi
 
 /** Each step that the pages count, as [step, band], in window.__steps: count.js with its count() writing down instead of sending (the counter is off on this machine). */
 export async function countSteps(context) {
-    const real = await readFile(path.join(WWW, 'assets/obs/count.js'), 'utf8')
+    const real = await readFile(path.join(CODE, 'obs/count.js'), 'utf8')
     const body = real.replace(/export function count\(step, band\) \{[\s\S]*?\n\}/, 'export function count(step, band) { (window.__steps ||= []).push(band === undefined ? [step] : [step, band]); return true }')
     await context.route('**/assets/obs/count.js', r => r.fulfill({ contentType: 'text/javascript', body }))
 }

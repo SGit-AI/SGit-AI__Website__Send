@@ -351,11 +351,11 @@ describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
     })
     test('the menu and the foot lead there, and the row of the menu stays one row at 1160 px in a wide font', async () => {
         const { page } = await visitor({ viewport: { width: 1160, height: 800 } }); for (const p of ['/', '/tools/', '/tools/password/']) { await go(page, p); await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok(await page.isHidden('.nav-toggle'), p); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, p); assert.equal(await page.locator('nav.site a[href="/tools/"]').count(), 1) }
-        assert.match(await page.locator('nav.site .nl.here').innerText(), /^Send/); assert.equal(await page.locator('footer a[href="/tools/"]').count(), 1)
+        assert.match(await page.locator('nav.site .nl.here').innerText(), /^Tools/); assert.equal(await page.getAttribute('.t-nav .t-all', 'href'), '/tools/'); assert.equal(await page.locator('.t-nav [aria-current]').innerText(), 'Password'); assert.equal(await page.locator('footer a[href="/tools/"]').count(), 1)
     })
     test('with the keyboard alone: another password, a kind less, one longer, and copy', async () => {
         const { page } = await tool('password'), press = async (...keys) => { for (const k of keys) await page.keyboard.press(k) }, at = () => page.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return [a.id || a.value || a.getAttribute('aria-label'), s.outlineStyle !== 'none'] })
-        await page.focus('#main'); await press('Tab'); assert.deepEqual(await at(), ['copy', true]); await press('Enter'); await says(page, '#says', /^Copied/); await press('Tab'); assert.deepEqual(await at(), ['another', true]); const old = await text(page, 'made'); await press('Enter'); assert.notEqual(await text(page, 'made'), old)
+        await page.locator('.t-nav div a').last().focus(); await press('Tab'); assert.deepEqual(await at(), ['copy', true]); await press('Enter'); await says(page, '#says', /^Copied/); await press('Tab'); assert.deepEqual(await at(), ['another', true]); const old = await text(page, 'made'); await press('Enter'); assert.notEqual(await text(page, 'made'), old)
         await press('Tab', 'Tab', 'Tab'); assert.deepEqual(await at(), ['One longer', true]); await press('Enter'); assert.equal((await text(page, 'made')).length, 21); await press('Tab'); assert.deepEqual(await at(), ['small', true]); await press('Space'); assert.doesNotMatch(await text(page, 'made'), /[a-z]/)
     })
 })

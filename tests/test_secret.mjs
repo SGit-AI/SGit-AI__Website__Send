@@ -22,10 +22,11 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { stop, parts } from './stop.mjs'
+import { CODE, patientDrawings } from './code.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(CODE, 'secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
@@ -66,6 +67,7 @@ async function visitor(options = {}) {
         if (!q.url().startsWith(API) || q.method() !== 'GET' || !file.startsWith(RELEASE) || !existsSync(file)) return route.fulfill({ status: 404 })
         return route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) })
     })
+    await patientDrawings(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
     v.page = await context.newPage()
     v.page.on('filechooser', () => {})                     // from the start, so that a slow browser is ready when a test waits for one
@@ -216,7 +218,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.page.textContent('#say-words'), words)
         for (const v of [a, b]) {
             assert.ok(v.sent.length > 5); await clean(v, text, 'tulip-ladder-42', words, png.toString('base64').slice(200, 240), '\x89PNG', 's.E')
-            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
+            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
         }
     })
     test('"turn off your internet": with the page open and no network, it makes, saves and opens a picture, of both kinds, on the same page and on another', async () => {
@@ -316,7 +318,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'strip.mjs'))).digest('hex'); assert.ok((await readFile(path.join(ASSETS, 'kinds/strip.mjs'), 'utf8')).includes(sum))
     })
     test('the copy of jsQR is the one that its README names', async () => {
-        const dir = path.join(ASSETS, 'vendor/jsqr/1.4.0'), sum = createHash('sha256').update(await readFile(path.join(dir, 'jsQR.js'))).digest('hex')
+        const dir = path.join(WWW, 'assets/secret/vendor/jsqr/1.4.0'), sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'vendor/jsqr/1.4.0/jsQR.js'))).digest('hex')
         assert.ok((await readFile(path.join(dir, 'README.md'), 'utf8')).includes(sum)); assert.match(await readFile(path.join(dir, 'LICENSE'), 'utf8'), /Apache License/)
     })
     test('a secret that is not finished is not lost by a drop', async () => {

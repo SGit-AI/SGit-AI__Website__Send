@@ -44,9 +44,9 @@ describe('one version of the code for each page', () => {
 })
 
 test('the version history: one page for each line, every version once, and each with its code, or with the version in which it went live (issue 528)', async () => {
-    const { versions: all } = JSON.parse(await readFile(path.join(ROOT, 'website/data/versions.json'), 'utf8')), seen = []
+    const { versions: all } = JSON.parse(await readFile(path.join(M.ROOT, 'website/data/versions.json'), 'utf8')), seen = []
     for (const [page, line] of [['versions', 'v0.2.'], ['versions/0.1', 'v0.1.']]) {
-        const html = await readFile(path.join(ROOT, 'www', page, 'index.html'), 'utf8'), rows = [...html.matchAll(/<tr><td><strong>(v[\d.]+)<\/strong>(.*?)<\/tr>/gs)]
+        const html = await readFile(path.join(M.ROOT, 'www', page, 'index.html'), 'utf8'), rows = [...html.matchAll(/<tr><td><strong>(v[\d.]+)<\/strong>(.*?)<\/tr>/gs)]
         for (const [, v, row] of rows) { assert.ok(v.startsWith(line), `${v} on /${page}/`); seen.push(v); assert.match(row, /https:\/\/github\.com\/SGit-AI\/SGit-AI__Website__Send\/tree\/v0\.\d+\.\d+"/, v); if (all.find(x => x.version === v).released) assert.ok(row.includes(`/tree/${v}"`), v) }
     }
     assert.deepEqual(seen, all.map(v => v.version))

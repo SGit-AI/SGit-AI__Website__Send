@@ -219,7 +219,7 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         await b.goto(origin + '/'); await b.waitForFunction(async () => !(await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'), null, { timeout: WAIT, polling: 200 })
         await v.context.close()
     })
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
     const open = async (options = {}) => { const v = await visitor({ acceptDownloads: true, ...options }); await v.page.goto(origin + '/tools/photo-data/'); await v.page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await v.page.waitForLoadState('networkidle'); return v }
     const give = async (page, ...names) => page.setInputFiles('#photos', await Promise.all(names.map(async ([name, file, mimeType = 'image/jpeg']) => ({ name, mimeType, buffer: Buffer.from(await photo(file)) }))))
     test('one photo: the place as numbers and how near, no map loaded, the time, the phone, its own numbers, everything; one press saves a clean copy that Pillow finds clean, with every dot the same', async () => {

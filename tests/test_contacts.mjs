@@ -11,6 +11,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW, choice, another, asSecret } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
+import { CODE } from './code.mjs'
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -43,7 +44,7 @@ const others = () => [{ id: 'otis', name: 'Otis Lanternby', kind: 'person', team
 /** The page as it will be when they are in the data. The module is made by the same function that the build uses. */
 async function withOthers(v) {
     const list = others(), made = spawnSync('python3', ['-c', 'import sys, json; sys.path.insert(0, sys.argv[1]); import people; print(json.dumps(people.shown(json.load(sys.stdin))))', path.join(ROOT, 'tools')], { input: all({ people: [...people, ...list] }), encoding: 'utf8' }).stdout
-    const now = await readFile(path.join(WWW, 'assets/app/people-to-add.js'), 'utf8'), body = `export const PEOPLE = ${made}\n${now.slice(now.indexOf('export const TESTS'))}`
+    const now = await readFile(path.join(CODE, 'app/people-to-add.js'), 'utf8'), body = `export const PEOPLE = ${made}\n${now.slice(now.indexOf('export const TESTS'))}`
     await v.context.route('**/assets/app/people-to-add.js', r => r.fulfill({ contentType: 'text/javascript', body })); return list
 }
 /** One contact as the export writes it, and a file with a list of them, given to "Add a team from a file". */
@@ -172,7 +173,7 @@ describe('contacts', { concurrency: 3 }, () => {
         const all = await page.innerText('#ready'); for (const w of [/For demos and for trying[\s\S]*public on purpose[\s\S]*whoever shows Send can also open what was sent[\s\S]*Everybody can read what you encrypt for them. Made-up content only[\s\S]*Lamp[\s\S]*Team Send: our five working agents[\s\S]*Nobody opens by itself what you encrypt for them[\s\S]*stays in its working session/]) assert.match(all, w); assert.ok(!/issue|comment/.test(all), 'nobody is told to bring it to an issue'); assert.equal(ours.length, 5)
         if (ours.length === offered.length) assert.equal(await page.innerText('#ready-others'), '', 'no other team yet: no title of an empty group')
         const ask = page.locator('main a[href^="https://github.com/SovereignWebsite/Issues__Send/"]'); assert.deepEqual(await ask.evaluateAll(l => l.map(a => a.getAttribute('href'))), ['https://github.com/SovereignWebsite/Issues__Send/issues/new?template=contact.yml']); assert.match(await page.innerText('main'), /Never put a private key in it, and no email address or phone number[\s\S]*We check where the key is published. We do not check who the person is[\s\S]*Do you want to leave/)
-        await page.reload(); await page.waitForSelector(offer(conductor)); assert.deepEqual(await kept(page), []); assert.deepEqual(v.sent.filter(s => !s.startsWith('GET ')), []); assert.ok(!v.sent.some(s => /github/.test(s.split(' ')[1])), 'nothing is asked from GitHub'); clean(v)
+        await page.reload(); await page.waitForSelector(offer(conductor)); assert.deepEqual(await kept(page), []); assert.deepEqual(v.sent.filter(s => !s.startsWith('GET ')), []); assert.ok(!v.sent.some(s => /github/.test(s.split(' ')[1].replace('/assets/github.svg', ''))), 'nothing is asked from GitHub'); clean(v)
     })
     test('one press adds an agent as every other contact, not compared; then a secret is encrypted for exactly that key', async () => {
         const v = await visitor(), { page } = v; await open(v); const at = offer(conductor); await page.waitForSelector(at); const before = v.sent.length
@@ -203,7 +204,7 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('somebody who waits for a key is prepared, and is nowhere on the page or in what it loads', async () => {
         assert.deepEqual(hidden.map(p => p.name).sort(), ['Dinis Cruz', 'send.sgit.ai']); for (const p of hidden) assert.deepEqual([p.key, !!p.waits, 'fingerprint' in p], [null, true, false])
-        const module = await readFile(path.join(WWW, 'assets/app/people-to-add.js'), 'utf8'); for (const w of ['Dinis Cruz', 'null', 'waits', 'private.', ...hidden.map(p => p.waits)]) assert.ok(!module.includes(w), w); assert.equal(module.match(/"key": "to\./g).length, offered.length + agents.length)
+        const module = await readFile(path.join(CODE, 'app/people-to-add.js'), 'utf8'); for (const w of ['Dinis Cruz', 'null', 'waits', 'private.', ...hidden.map(p => p.waits)]) assert.ok(!module.includes(w), w); assert.equal(module.match(/"key": "to\./g).length, offered.length + agents.length)
         const v = await visitor(), { page } = v; await open(v); const names = await page.locator('#ready h3, #ready h4').allInnerTexts(); for (const p of hidden) assert.ok(!names.includes(p.name)); assert.ok(!(await page.innerText('main')).includes('Dinis Cruz')); clean(v)
     })
     test('with no contacts, the send page leads to them', async () => {
