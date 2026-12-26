@@ -145,7 +145,7 @@ describe('where the code comes from', { concurrency: 3 }, () => {
     })
     test('a changed file of the API is refused: the first one, one that it imports, one of the vault library, and on /secret/', async () => {
         const changed = t => t + '\nglobalThis.ran = "a changed file"\n'
-        for (const name of ['send/send-api.js', 'send/send-crypto.js', 'vendor/qrcode-generator/2.0.4/qrcode.mjs']) { const { page } = await visitor({ change: { [name]: changed } }); await page.goto(SITE + '/open/'); await says(page, 'main .sg-danger', /did not load from (api\.)?send\.sgit\.ai/); assert.equal(await page.evaluate(() => window.ran), undefined, name) }
+        for (const name of ['send/send-api.js', 'send/send-crypto.js', 'vendor/qrcode-generator/2.0.4/qrcode.mjs']) { const { page } = await visitor({ change: { [name]: changed } }); await page.goto(SITE + '/open/'); await says(page, 'main .sg-danger', /The code that this page runs did not load\./); assert.equal(await page.evaluate(() => window.ran), undefined, name) }
         for (const name of ['vendor/sg-vault/v0.2.3/sg-send/sg-send.js', 'send/send-vault-expose.js']) { const { page } = await visitor({ change: { [name]: changed }, storage: { 'send.sgit.ai.endpoint': SERVER } }); await page.goto(SITE + '/vaults/'); await page.waitForSelector('#vault-list li'); await page.click('#create'); await says(page, '#progress', /it is not the released file/); assert.equal(await page.evaluate(() => window.ran), undefined, name) }
         const { page } = await visitor({ change: { 'send/send-secret.js': changed } }); await page.goto(SITE + '/secret/'); await page.waitForSelector('#broken:not([hidden])', { timeout: 30000 }); assert.equal(await page.evaluate(() => window.ran), undefined)
     })

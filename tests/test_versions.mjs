@@ -45,6 +45,18 @@ describe('one version of the code for each page', () => {
         }
         assert.ok(n > 100 && smaller > n / 2, `${n} copies, ${smaller} smaller`)
     })
+    test('every copy without comments has the syntax tree of its readable file: no line of code was taken for a comment (security round 168)', async () => {
+        const { parse } = await import('./vendor/acorn/8.19.2/acorn.mjs'), rid = await ridOf(), base = path.join(M.WWW, 'r', rid, 'assets'), src = path.join(M.ROOT, 'website/assets')
+        const walk = async d => (await Promise.all((await readdir(d, { withFileTypes: true })).map(e => e.isDirectory() ? walk(path.join(d, e.name)) : [path.join(d, e.name)]))).flat()
+        const tree = t => { for (const sourceType of ['module', 'script']) { try { return JSON.stringify(parse(t, { ecmaVersion: 'latest', sourceType }), (k, v) => ['start', 'end', 'raw', 'loc', 'range'].includes(k) ? undefined : typeof v === 'bigint' ? `${v}n` : v) } catch { /* the other kind */ } } return null }
+        let n = 0
+        for (const f of (await walk(base)).filter(f => /\.m?js$/.test(f))) {
+            const rel = path.relative(base, f); if (!existsSync(path.join(src, rel))) continue
+            const o = await readFile(path.join(src, rel), 'utf8'), c = (await readFile(f, 'utf8')).replaceAll(`/r/${rid}/assets/`, '/assets/'); if (c === o) continue
+            const a = tree(o); assert.ok(a, rel + ': the readable file parses'); assert.equal(tree(c), a, rel + ': the same syntax tree'); n++
+        }
+        assert.ok(n > 100, `${n} copies compared`)
+    })
     for (const p of ['/', '/send/', '/open/', '/secret/share/', '/keys/']) test(`${p}: all its code comes from its own folder, the modules it loads later too`, async () => {
         const v = await visitor(), got = watch(v), rid = await ridOf(); await go(v.page, p); await v.page.waitForLoadState('networkidle')
         await v.page.evaluate(() => import('/assets/app/ui.js'))          // an import() of /assets/, as a page's code or a test makes it
@@ -92,7 +104,15 @@ describe('never silence: the first script of a page (boot.js)', () => {
         await v.context.route('**/assets/app/open.js', () => {})          // never answered
         await page.goto(M.origin + '/open/', { waitUntil: 'commit' }); await page.waitForSelector('#early, h1', { state: 'attached', timeout: WAIT })
         await dropOn(page, 'h1'); assert.match(await page.innerText('#boot-say'), /Got it/); await page.clock.fastForward(10_500)
-        await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /did not load well/)
+        await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /slow to load/); assert.equal(await page.getByRole('button', { name: 'Load it again' }).count(), 1)
+    })
+    test('/send/: slow is not broken: after 10 seconds it says the page is slow, a file dropped then is kept, and when the code comes the words go and the file is there', async () => {
+        const v = await visitor(), { page } = v; let release; const waits = new Promise(ok => { release = ok }); await page.clock.install()
+        await v.context.route('**/assets/app/send.js', async r => { await waits; await r.continue() })
+        await page.goto(M.origin + '/send/', { waitUntil: 'commit' }); await page.waitForSelector('#send-form', { state: 'attached', timeout: WAIT }); await page.clock.fastForward(10_500)
+        await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /slow to load/)
+        await dropOn(page, 'h1'); assert.match(await page.innerText('#boot-say'), /slow to load/, 'still said, and the file is kept')
+        release(); await page.waitForSelector('#send-form[data-stage="file"]', { timeout: WAIT }); assert.equal(await page.locator('#boot-say').count(), 0, 'the words go when the code comes'); assert.deepEqual(v.faults, [])
     })
 })
 

@@ -294,8 +294,10 @@ It needs your access key in the same browser. Without it that button is not ther
 - "The server could not be reached. Look if your internet works, and try again. ENETWORK"
 - "No connection to the server. Nothing was sent. Try again. ENETWORK"
 - "No connection to the server. The sending was not finished, so there is no link. Try again. ENETWORK"
-- "The code that this page runs did not load from api.send.sgit.ai."
+- "The code that this page runs did not load."
 - "This page did not load"
+- "This page did not load well, so nothing happens. Load it again."
+- "This page is slow to load. Wait a little, or load it again."
 
 **Why:** your browser got no answer. Your internet is off or weak, something on the way blocks our server, or the server does not answer.
 
