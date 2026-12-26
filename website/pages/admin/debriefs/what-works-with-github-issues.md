@@ -18,7 +18,7 @@ Three days ago I wrote [how four AI accounts share one list](/admin/debriefs/sev
 
 ## The numbers {#numbers}
 
-| | 23 December | 26 December |
+| What | 23 December | 26 December |
 |---|---|---|
 | Issues | 269 | **368** |
 | Closed | 42 | **76** |

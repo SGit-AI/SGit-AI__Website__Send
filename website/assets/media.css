@@ -1,4 +1,5 @@
 /* media.css: /admin/media/ (Issues__Send #501) */
+:root{--m-dark:#0b2036;--m-paper:#fff} /* behind a film, and behind the logo, in both themes */
 .m-page h2{margin:0;border:0;padding:0}.m-page h3{margin:0;font-size:1.25rem}.m-page p{margin:0}
 .m-jump ul{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:8px 10px}.m-jump a{display:inline-flex;gap:8px;align-items:center;min-height:44px;padding:6px 16px;border:1px solid var(--sg-control-border);border-radius:999px;color:var(--sg-text-heading);text-decoration:none;font-weight:600}
 .m-jump a:hover{background:var(--sg-tint);border-color:var(--sg-accent)}.m-jump b{color:var(--sg-accent)}
@@ -8,8 +9,8 @@
 .m-get small{color:var(--sg-text-muted);font-weight:400}[aria-busy=true]{cursor:progress;opacity:.7}
 #media{display:grid;gap:clamp(40px,5vw,60px)}.m-part{min-width:0}
 .m-one{display:grid;gap:20px 28px;align-items:start;padding:20px;border:1px solid var(--sg-border);border-radius:20px;background:var(--sg-bg-surface);min-width:0}
-.m-words,.m-see{min-width:0}.m-words{display:grid;gap:12px}.m-see img,.m-see video{display:block;width:100%;height:auto;border-radius:12px;background:#0b2036}.m-see .m-tall{width:auto;max-width:100%;max-height:80vh;margin:0 auto}
-#m-348 .m-see img{background:#fff;padding:24px;box-sizing:border-box}
+.m-words,.m-see{min-width:0}.m-words{display:grid;gap:12px}.m-see img,.m-see video{display:block;width:100%;height:auto;border-radius:12px;background:var(--m-dark)}.m-see .m-tall{width:auto;max-width:100%;max-height:80vh;margin:0 auto}
+#m-348 .m-see img{background:var(--m-paper);padding:24px;box-sizing:border-box}
 .m-meta{color:var(--sg-text-muted);font-size:.95rem}.m-ask{font-weight:700;color:var(--sg-text-heading)}.m-out{border-left:4px solid var(--sg-control-border);padding-left:12px}
 .m-row{display:flex;flex-wrap:wrap;gap:8px}.m-says{color:var(--sg-text-heading);overflow-wrap:anywhere}.m-says:empty{display:none}
 .m-strip{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;padding-bottom:8px}.m-strip img{flex:none;width:min(85%,420px);height:auto;scroll-snap-align:start;align-self:start}
