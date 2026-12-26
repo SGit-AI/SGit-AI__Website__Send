@@ -10,9 +10,9 @@ export async function pretendDrive({ token = 'made-up-token' } = {}) {
         const body = Buffer.concat(chunks), u = new URL(q.url, 'http://x'); d.log.push(`${q.method} ${u.pathname}${u.search}`)
         const answer = (status, j) => { r.writeHead(status, { 'content-type': 'application/json' }); r.end(j === undefined ? '' : JSON.stringify(j)) }
         if (d.expired || q.headers.authorization !== 'Bearer ' + d.token) return answer(401, { error: { code: 401 } })
-        const fresh = f => { const id = `rev-${String(d.rev++).padStart(4, '0')}`; f.revisions = [...(f.revisions ?? []), id]; f.head = id }
+        const fresh = f => { const id = `rev-${String(d.rev++).padStart(4, '0')}`; f.revisions = [...(f.revisions ?? []), id]; f.head = id; (f.kept ??= {})[id] = f.bytes }
         const meta = f => ({ id: f.id, name: f.name, size: String(f.bytes.length), modifiedTime: f.modifiedTime, version: String(f.version), headRevisionId: f.head, trashed: false })
-        const [, id, sub] = /^\/(?:upload\/)?drive\/v3\/files\/([^/]+)(\/revisions)?$/.exec(u.pathname) || [], f = id && d.files.get(id)
+        const [, id, sub, rid] = /^\/(?:upload\/)?drive\/v3\/files\/([^/]+)(\/revisions)?(?:\/([^/]+))?$/.exec(u.pathname) || [], f = id && d.files.get(id)
         if (u.pathname === '/drive/v3/files' && q.method === 'GET') {
             const space = u.searchParams.get('spaces') ?? 'drive', filter = u.searchParams.get('q') ?? ''
             const is = /name = '((?:[^'\\]|\\.)*)'/.exec(filter)?.[1]?.replace(/\\(.)/g, '$1'), has = /name contains '((?:[^'\\]|\\.)*)'/.exec(filter)?.[1]?.replace(/\\(.)/g, '$1')
@@ -28,6 +28,7 @@ export async function pretendDrive({ token = 'made-up-token' } = {}) {
             fresh(nf); d.files.set(nf.id, nf); return answer(200, meta(nf))
         }
         if (!f) return answer(404, { error: { code: 404 } })
+        if (sub && rid && q.method === 'GET') { const b = f.kept?.[rid]; if (!b) return answer(404, {}); r.writeHead(200, { 'content-type': 'application/octet-stream' }); return r.end(b) }
         if (sub && q.method === 'GET') return answer(200, { revisions: (f.revisions ?? []).map(id => ({ id })) })
         if (q.method === 'PATCH' && u.pathname.startsWith('/upload/') && u.searchParams.get('uploadType') === 'media') { f.bytes = body; f.version++; f.modifiedTime = new Date().toISOString(); fresh(f); return answer(200, meta(f)) }
         if (q.method === 'GET' && u.searchParams.get('alt') === 'media') { r.writeHead(200, { 'content-type': 'application/octet-stream' }); return r.end(f.bytes) }
@@ -37,7 +38,7 @@ export async function pretendDrive({ token = 'made-up-token' } = {}) {
         return answer(400, {})
     })
     await new Promise(ok => s.listen(0, '127.0.0.1', ok)); d.base = `http://127.0.0.1:${s.address().port}`
-    d.otherWrites = (id, bytes) => { const f = d.files.get(id); f.bytes = Buffer.from(bytes); f.version++; const r = `rev-${String(d.rev++).padStart(4, '0')}`; f.revisions = [...(f.revisions ?? []), r]; f.head = r }
+    d.otherWrites = (id, bytes) => { const f = d.files.get(id); f.bytes = Buffer.from(bytes); f.version++; const r = `rev-${String(d.rev++).padStart(4, '0')}`; f.revisions = [...(f.revisions ?? []), r]; f.head = r; (f.kept ??= {})[r] = f.bytes }
     d.close = () => new Promise(ok => { s.closeAllConnections(); s.close(ok) })
     return d
 }

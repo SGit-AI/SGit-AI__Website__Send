@@ -174,8 +174,11 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
             const out = await r.json(), version = ver(out); ids.set(n, out.id)
             if (!f || ifVersion === null || ifVersion === '*') return { version, raced: false }
             const revs = (await (await call(`${api}/files/${q(out.id)}/revisions?fields=${q('revisions(id)')}&pageSize=1000`)).json()).revisions ?? [], at = revs.findIndex(x => x.id === version)
-            return { version, raced: at < 1 || revs[at - 1].id !== String(ifVersion) }
+            const from = revs.findIndex(x => x.id === String(ifVersion)), between = at > 0 && from >= 0 ? revs.slice(from + 1, at).map(x => x.id) : []
+            return { version, raced: at < 1 || revs[at - 1].id !== String(ifVersion), between }          // between: what other devices wrote after the read and before ours
         },
+        /** The bytes of one revision of a file: what another device wrote that ours then covered (raced). */
+        async readRevision(n, rev) { const f = await find(checkName(n)); if (!f) return null; const r = await call(`${api}/files/${q(f.id)}/revisions/${q(rev)}?alt=media`); return r.status === 404 ? null : new Uint8Array(await r.arrayBuffer()) },
         async remove(n, { ifVersion } = {}) {
             need(ifVersion); const f = await find(checkName(n)); if (!f) return { removed: false }
             if (!sameVersion(ifVersion, ver(f))) throw changed(n)

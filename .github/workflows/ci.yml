@@ -130,6 +130,7 @@ jobs:
           - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
           - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
           - { file: places, part: all }            # one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)
+          - { file: account_drive, part: all }     # an account kept in Google Drive by two devices, in Node (Issues__Send #507, #508)
           - { file: login, part: all }             # /login/, the first screen of Your Send (Issues__Send #507)
           - { file: accounts, part: all }          # which account a page is in, and its end (Issues__Send #507, step 2)
           - { file: sealed, part: all }            # the sealed key of an account, in Node (Issues__Send #507, must 5)
