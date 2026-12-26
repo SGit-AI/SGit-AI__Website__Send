@@ -52,10 +52,6 @@
           "href": "/vaults/"
         },
         {
-          "title": "Tools: passwords and keys",
-          "href": "/tools/"
-        },
-        {
           "title": "Settings",
           "href": "/settings/"
         }
@@ -82,6 +78,10 @@
           "href": "/test-agents/"
         }
       ]
+    },
+    {
+      "title": "Tools",
+      "href": "/tools/"
     },
     {
       "title": "How it works",
