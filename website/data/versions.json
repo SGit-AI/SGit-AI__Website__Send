@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.7",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "The media centre: see, approve and download what was made for Send",
+      "notes": "Every film, animation, carousel, picture and logo of Send is on one page now, under Admin. What waits for a yes comes first. You play or see each piece there, copy your answer, and download it in each size, with a text for the post. The logo, the colours and the seven drawings are there too. The large files come from a public vault (issue 501)."
+    },
+    {
       "version": "v0.2.6",
       "date": "2026-12-26",
       "kind": "fix",

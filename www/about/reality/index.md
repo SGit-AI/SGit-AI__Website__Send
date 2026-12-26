@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -236,6 +236,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| The media centre, since v0.2.7: /admin/media/ has every film, animation, carousel, picture and logo that was made for Send, from one list; what waits for Dinis comes first; the page has no login and decides nothing, so an answer is a line to copy; the large files come from a public vault, and the gate stops a piece with no file, no licence, or no word that AI helped | shipped | v0.2.7 | `website/data/media.json`, `tools/media.py`, `tools/media-files.mjs`, `tests/test_media.mjs` (Issues__Send #501) |
 | A home page that says what Send does, and is the product: the box that sends is at its top | shipped | v0.1.7 | `website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs`; the box is there since v0.1.45 |
 | An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it | shipped | v0.1.7 | `/admin/`, `website/data/admin.json` |
 | A page that says what the agents that build this site may do, what they never do, and what needs a yes. The policy itself is a file | shipped | v0.1.43 | `/policy/`, `/policy/abp.json` |
@@ -261,4 +262,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 40 shipped, 73 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 73 trial.

@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en-GB" class="product">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://api.send.sgit.ai/v0.1.3/ 'sha256-KoR8dfw51PxGLAzIKxM6FFPz0MOzDqiBfnHVcvW36Yo=' 'sha256-ndjXpfQamQmkjf+dst0MjGuzZg3uj/f9o3EExAt7r2A='; style-src 'self'; img-src 'self' blob:; media-src blob:; manifest-src 'self'; connect-src https:; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types send-vault">
+<script type="importmap">{"integrity":{"https://api.send.sgit.ai/v0.1.3/send/send-api.js":"sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=","https://api.send.sgit.ai/v0.1.3/send/send-crypto.js":"sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=","https://api.send.sgit.ai/v0.1.3/send/send-envelope.js":"sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=","https://api.send.sgit.ai/v0.1.3/send/send-friendly.js":"sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=","https://api.send.sgit.ai/v0.1.3/send/send-keyring.js":"sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=","https://api.send.sgit.ai/v0.1.3/send/send-keys.js":"sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=","https://api.send.sgit.ai/v0.1.3/send/send-link.js":"sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=","https://api.send.sgit.ai/v0.1.3/send/send-qr.js":"sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=","https://api.send.sgit.ai/v0.1.3/send/send-secret.js":"sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=","https://api.send.sgit.ai/v0.1.3/send/send-transfers.js":"sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=","https://api.send.sgit.ai/v0.1.3/send/send-vault-expose.js":"sha256-yxQ/pnBLz6f4MW22zzDLasWmXMhoue5lvI4fn3XaMw0=","https://api.send.sgit.ai/v0.1.3/send/send-vault.js":"sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=","https://api.send.sgit.ai/v0.1.3/send/send-words.js":"sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=","https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs":"sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send-crypto.js":"sha256-LErxa7r09D5+sPgpipzYM4Qp+Zx77CDF1/TalsiOOc4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-send/sg-send.js":"sha256-m8mOWA9fwa2/ji0nMYHmr6O9mjgT6oob8k3dB+G4tB4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--branches.js":"sha256-vB7si7wjJqc+wYCe1YjSbz/nURvyS1LkdEDD2QUm89E=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--file-ops.js":"sha256-8RTbiXVGOLXkreHcP11HU6xnKkMjwoboyO0EEnYOaGE=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--folder-ops.js":"sha256-EP6hN3QixTaK6tBAUAwoE1+vy5GEJ5AadEg+I+GzbX8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--history.js":"sha256-JlshXichatJej6fIO0fIMHt5kKCj+4glTuIUnSg13S0=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault--sync.js":"sha256-ufUh57cMpm9tEZc3gzf5VN7qTtNGhTXsMGQUnHzx/MY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-commit.js":"sha256-5obeN1bq7tGFcIprqWGUQpr7MGfxRRCOdYDYdlmN2c4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-crypto.js":"sha256-+NMTWSBKnjM9J0ROoqN8G7EbvHkNDPTPqV/p+SgtbmY=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-object-store.js":"sha256-pF160Pnb2RZ3eFwxKKgyLUIJyzWrXYFVUdy/Hs7tnJ4=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault-ref-manager.js":"sha256-W46oes6D1Z6JVFEdmTK9OWgCDFcHA3UZTHQnoIP7cp8=","https://api.send.sgit.ai/v0.1.3/vendor/sg-vault/v0.2.3/sg-vault/sg-vault.js":"sha256-AQiIT5uNU55MlFcZAybWStxaksgIgD8NqxS553KzrSY="}}</script>
+<script data-api="https://api.send.sgit.ai/v0.1.3/" data-server="https://send.sgraph.ai" data-connect="https://*.amazonaws.com https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10">(function () {
+    'use strict'
+    var tag = document.currentScript.dataset, HERE = ['127.0.0.1', 'localhost']
+    function read(key) { try { return localStorage.getItem(key) } catch (e) { return null } }
+    function origin(address) { try { var u = new URL(address); return /^https?:$/.test(u.protocol) && /^[a-z0-9.:[\]-]+$/i.test(u.host) ? u.origin : '' } catch (e) { return '' } }
+
+    function accept(address) {
+        try {
+            var u = new URL(address)
+            if (u.username || u.password || u.search || u.hash) return ''
+            var here = /^https?:$/.test(u.protocol) && HERE.indexOf(u.hostname) >= 0 && HERE.indexOf(location.hostname) >= 0 && /^[\w./-]*$/.test(u.pathname)
+            return here ? (u.origin + u.pathname).replace(/\/+$/, '') : ''
+        } catch (e) { return '' }
+    }
+    var wanted = read('send.sgit.ai.api-base'), base = wanted ? accept(wanted) : ''
+    Object.defineProperty(window, 'SEND_CODE', { value: Object.freeze({ base: base, refused: !!wanted && !base, accept: accept }) })
+
+    var servers = [origin(read('send.sgit.ai.endpoint')) || origin(tag.server)]
+    if ('keyring' in tag) try {                                        // /keys/ can stop a transfer on every server that it has an access key for
+        JSON.parse(read('send.sgit.ai.keyring.v1')).entries.forEach(function (e) { if (e.kind === 'send-access-token' && origin(e.endpoint)) servers.push(origin(e.endpoint)) })
+    } catch (e) { /* no keyring */ }
+    var meta = document.createElement('meta')
+    meta.httpEquiv = 'Content-Security-Policy'
+    meta.content = "script-src 'self' " + (base ? base + '/' : tag.api) + '; connect-src ' + servers.join(' ') + ' ' + (tag.connect || '')
+    document.head.appendChild(meta)
+})()
+;
+(function () {
+    'use strict'
+    var tag = document.currentScript, KEY = tag.getAttribute('data-key'), OTHERS = tag.getAttribute('data-others').split(' '), root = document.documentElement
+    function picked() { try { var v = localStorage.getItem(KEY); return OTHERS.indexOf(v) >= 0 ? v : '' } catch (e) { return '' } }
+    function on(what, f) { window.addEventListener(what, f, true) }                  // before the page itself hears of it
+    function plain(e) { return !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey }
+    var frame = window.frameElement                                                 // null, also in a frame of somebody else
+
+    if (frame && frame.hasAttribute('data-design')) {
+        root.classList.add('d-shown')
+        var tell = function (what) { frame.dispatchEvent(new CustomEvent('design', { detail: what })) }
+        var stop = function (e) { e.preventDefault(); e.stopImmediatePropagation() }
+        on('click', function (e) {
+            var a = e.target.closest && e.target.closest('a[href], #choose, [type=file]')
+            if (a && !/^#/.test(a.getAttribute('href') || '')) { stop(e); tell('link') }
+        })
+        on('auxclick', function (e) { if (e.target.closest && e.target.closest('a[href]')) stop(e) })
+        on('dragover', stop)
+        on('drop', function (e) { stop(e); tell('link') })
+        on('paste', function (e) { if (e.clipboardData && e.clipboardData.files.length) stop(e) })
+        on('keydown', function (e) {
+            var what = { ArrowLeft: 'back', ArrowRight: 'next', Escape: 'out' }[e.key]
+            if (what && plain(e) && !e.target.closest('input, textarea, select')) { stop(e); tell(what) }
+        })
+        return
+    }
+
+    if (location.pathname === '/' && !location.hash && picked()) {
+        root.style.display = 'none'                                                 // nothing of this page is seen on the way
+        location.replace('/designs/' + picked() + '/' + location.search)
+        return
+    }
+    function usual() { document.querySelectorAll('a[data-design="1"]').forEach(function (a) { a.href = picked() ? '/index.html' : '/' }) }
+    document.addEventListener('DOMContentLoaded', function () {
+        usual()
+        document.querySelectorAll('a[data-designs]').forEach(function (a) { a.setAttribute('role', 'button'); a.setAttribute('aria-haspopup', 'dialog') })
+    })
+    window.addEventListener('design-picked', usual)
+    document.addEventListener('click', function (e) {
+        var a = e.target.closest && e.target.closest('[data-designs]')
+        if (!a || !plain(e) || e.button) return
+        e.preventDefault()
+        import('/assets/designs/popup.js').then(function (m) { return m.open(a, a.getAttribute('data-designs')) }).catch(function () { location.href = '/designs/' })
+    })
+    document.addEventListener('keydown', function (e) {                             // a button hears the space bar, a link does not
+        var a = e.key === ' ' && e.target.closest && e.target.closest('a[data-designs]')
+        if (a) { e.preventDefault(); a.click() }
+    })
+}())
+;
+(function () {
+    'use strict'
+    var KEY = (document.currentScript && document.currentScript.getAttribute('data-theme-key')) || 'sgit.send.ui.theme'
+    var THEMES = ['night', 'day']
+    function current() {
+        try { var v = localStorage.getItem(KEY); if (THEMES.indexOf(v) >= 0) return v } catch (e) { /* no storage */ }
+        return (window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches) ? 'day' : 'night'
+    }
+    function apply(t) {
+        document.documentElement.setAttribute('data-theme', t)
+        var buttons = document.querySelectorAll('[data-theme-pick]')
+        for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
+    }
+    apply(current())
+    window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
+    document.addEventListener('DOMContentLoaded', function () {
+        apply(current())
+        document.addEventListener('click', function (e) {
+            var b = e.target.closest && e.target.closest('[data-theme-pick]')
+            if (!b) return
+            var t = b.getAttribute('data-theme-pick')
+            try { localStorage.setItem(KEY, t) } catch (err) { /* no storage */ }
+            apply(t)
+        })
+    })
+    window.addEventListener('storage', function (e) {
+        if (e.key !== null || !quiet(function () { return e.storageArea === localStorage })) return
+        quiet(function () { sessionStorage.clear() }); location.replace('/')
+    })
+    function quiet(f) { try { return f() } catch (e) { return null } }
+}())
+;
+</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Media centre, send.sgit.ai</title>
+<meta name="description" content="Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.">
+<meta name="robots" content="noindex">
+<link rel="canonical" href="https://send.sgit.ai/admin/media/">
+<link rel="alternate" type="text/markdown" href="/admin/media/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Media centre, send.sgit.ai">
+<meta property="og:description" content="Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.">
+<meta property="og:url" content="https://send.sgit.ai/admin/media/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Media centre, send.sgit.ai">
+<meta name="twitter:description" content="Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
+<link rel="stylesheet" href="/assets/themes.css">
+<link rel="stylesheet" href="/assets/site.css">
+<link rel="stylesheet" href="/assets/product.css">
+<script src="/assets/nav.js" defer></script>
+<script src="/assets/obs/config.js" defer></script>
+<script src="/assets/obs/sg-obs.js" defer></script>
+
+<link rel="stylesheet" href="/assets/media.css">
+<link rel="modulepreload" href="/assets/app/media.js">
+<link rel="modulepreload" href="/assets/app/api.js">
+<link rel="modulepreload" href="/assets/app/ui.js">
+<link rel="modulepreload" href="/assets/app/free.js">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-api.js" crossorigin integrity="sha256-wCv66WoTaEACi7sDK8eHAXNBuH3pUexO7WcHcDWIXwA=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-crypto.js" crossorigin integrity="sha256-VR9VSUEy4RIW0y5R9NGr7LdgxCtVFjiZCM1eMzuhSHo=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-envelope.js" crossorigin integrity="sha256-wepsIWEaGJ3OLajPaqZ7+7noehyq3+1g2mqsZ431QAI=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-friendly.js" crossorigin integrity="sha256-kjgeAcJuk66PcwCfv06IXDn8YnE01Lmqi4rocD8lgbM=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-keys.js" crossorigin integrity="sha256-+bCU1t6Fi5Kme3Lva8lfL4B+eAq9sOGEYlET7yuBXgc=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-link.js" crossorigin integrity="sha256-l/hoVyEs19VenMOyXcnn0g0hWN4cTU9x7HmRTc8hFpo=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-qr.js" crossorigin integrity="sha256-5i+dxzDdBoeiXy5TuQSW6MGZWMGWaaqxfITwQZ2yqIQ=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-secret.js" crossorigin integrity="sha256-eZnBQmTOECQL4Zq9YP98hNgQV4Ds4d1uRxW/mjIEnxg=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-vault.js" crossorigin integrity="sha256-EI+iEkkfOkQUmjywh0rZ8+jQ1+wP/9/04eQZlDMApjs=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-words.js" crossorigin integrity="sha256-Kl3WSj+sIYkS6dKejapYC/lApP5KShoYx1BjakjYdVU=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-transfers.js" crossorigin integrity="sha256-FSvUGS/AJziXWVf+do7mjNI0gJ7eEcI4Z8xrn7cHh5c=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/send/send-keyring.js" crossorigin integrity="sha256-UXN2Isfw/JKt2FmHsc1PODOLzewoyOxhu96e7G8Rr2A=">
+<link rel="modulepreload" href="https://api.send.sgit.ai/v0.1.3/vendor/qrcode-generator/2.0.4/qrcode.mjs" crossorigin integrity="sha256-6pHXEYpTlSiRcNqEi3xnWLmWFjv7zPMSWRq2WkkRt8A=">
+</head>
+<body data-page="/admin/media/">
+<a class="sg-skip" href="#main">Skip to the page</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<div class="sg-logo"><a class="brand" href="/" aria-label="SGit Send, home"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__site">send.sgit.ai</span></div>
+<a class="sg-badge ver" href="/versions/" data-version="v0.2.7" title="released 2026-12-26">v0.2.7 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/send/">Send<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/send/">Send a file or a secret</a><a class="sl" href="/use-cases/">Use cases, one page for each job</a><a class="sl" href="/open/">Open what you got</a><a class="sl" href="/secret/share/">A secret as a picture</a><a class="sl" href="/vaults/">Vaults</a><a class="sl" href="/tools/">Tools: passwords and keys</a><a class="sl" href="/settings/">Settings</a></div></div><div class="ni ni-has"><a class="nl" href="/keys/">Keys and contacts<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/keys/">Your key, and the keyring</a><a class="sl" href="/sent/">What you sent</a><a class="sl" href="/contacts/">Your contacts</a><a class="sl" href="/test-agents/">Test agents, to try it</a></div></div><div class="ni ni-has"><a class="nl" href="/learn/">How it works<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/learn/start/">Your first five minutes</a><a class="sl" href="/learn/">How it works</a><a class="sl" href="/#help">Questions people ask first</a><a class="sl" href="/learn/vaults-and-keys/">Vaults and keys</a><a class="sl" href="/learn/qr-codes/">QR codes and friendly tokens</a><a class="sl" href="/learn/from-sgraph/">From send.sgraph.ai to here</a><a class="sl" href="/storyboards/">The storyboards</a><a class="sl" href="/storyboards/send-a-file/">Start here: Send a file. Keep the key.</a><a class="sl" href="/storyboards/all/">Every panel on one page</a><a class="sl" href="/storyboards/model-sheet/">The cast and the model sheet</a><a class="sl" href="/for/">Who it is for</a><a class="sl" href="/for/handing-over-logins/">Freelancers, small web agencies, and the person who does IT for everybody else</a><a class="sl" href="/for/ai-agents/">You run one agent or several, and they make files that somebody needs</a></div></div><div class="ni"><a class="nl" href="/learn/security/">Security</a></div><div class="ni"><a class="nl" href="/use/pricing/">Prices</a></div><div class="ni ni-has"><a class="nl" href="/use/">Build with it<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Examples</a><a class="sl" href="/use/rest-api/">The REST API</a><a class="sl" href="/use/embed/">Embed it in your site</a><a class="sl" href="/use/agents/">For agents</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">About<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">About this site</a><a class="sl" href="/articles/">Articles</a><a class="sl" href="/about/brief/">The brief, in full</a><a class="sl" href="/about/corrections/">Brief corrections</a><a class="sl" href="/about/reality/">Reality: what exists</a><a class="sl" href="/versions/">Version history</a><a class="sl" href="/about/team/">The team</a><a class="sl" href="/policy/">How our agents are governed</a><a class="sl" href="/about/needs/">What needs a human</a><a class="sl" href="/about/participant/">Participant disclosure</a></div></div><div class="ni"><a class="nl here" href="/admin/">Admin</a></div><div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button><small class="sub-note">Your choice is kept in this browser only, as <code>sgit.send.ui.theme</code>.</small></div></div></div>
+</div>
+</nav>
+</header>
+<main id="main" class="h" tabindex="-1">
+<div class="h-wrap h-admin m-page">
+<div class="h-admin__top"><h1>Media centre</h1>
+<p class="h-lead">See it, say yes, and download it. Nothing is posted before Dinis says yes.</p>
+<p>This page is public and has no login, so a button here decides nothing: it copies one line for you to paste. The large files come from a public vault, and your browser opens them. Everything is made up.</p></div>
+<nav class="m-jump" aria-label="The parts of this page"><ul><li><a href="#waiting">Waiting for you <b>9</b></a></li>
+<li><a href="#brand">The brand <b>2</b></a></li>
+<li><a href="#approved">Approved <b>0</b></a></li>
+<li><a href="#posted">Posted <b>0</b></a></li>
+<li><a href="#old">Old, do not use <b>3</b></a></li></ul></nav>
+<div class="m-kinds" id="kinds" role="group" aria-label="Show only" hidden><button type="button" aria-pressed="true" data-only="">All</button> <button type="button" aria-pressed="false" data-only="film">Films</button> <button type="button" aria-pressed="false" data-only="animation">Animations</button> <button type="button" aria-pressed="false" data-only="carousel">Carousels</button> <button type="button" aria-pressed="false" data-only="picture">Pictures</button> <button type="button" aria-pressed="false" data-only="logo">Logo</button></div>
+<div id="media" data-key="sgit_public_read_f07f33578bd940484193d1941830b92934b0db0b9500952fc395b4976191fb50:3yf4c6df">
+<section class="m-part" id="waiting"><h2>Waiting for you</h2><p>Look at it, and copy your answer into your session with Claude. The newest answer is written on the issue, and then this page shows it.</p>
+<article class="m-one" id="m-372-words" data-kind="animation">
+<div class="m-see"><img src="/assets/media/372-words.webp" alt="Two people. A picture with a butterfly has gone through the chat, and six words go along another road, on a call."></div>
+<div class="m-words"><h3>The picture in the chat, the words on a call</h3>
+<p class="m-meta">Animation, 8 seconds, no sound, repeats. For: the site, LinkedIn and Instagram.</p>
+<p class="m-ask">Is this the look for all six?</p>
+<p>How Send works, in one move. Drawn with code, with a real card. The small cards in it still show our old logo. They are drawn again when you like the look.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/words/wide.mp4">Play, wide</button> <button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/words/tall.mp4">Play, tall</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="The picture in the chat, the words on a call (372-words, version 1): yes, this look.">Yes, this look</button> <button type="button" class="h-btn h-btn--two" data-say="The picture in the chat, the words on a call (372-words, version 1): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="372-how-send-works/words/wide.mp4" data-as="send-words-wide.mp4">Wide <small>873 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/words/tall.mp4" data-as="send-words-tall.mp4">Tall <small>844 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/words/wide.jpg" data-as="send-words-wide.jpg">Still, wide <small>177 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/words/tall.jpg" data-as="send-words-tall.jpg">Still, tall <small>162 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-372-words">A password in the chat? Send it inside a picture, and say the words on a call. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-372-words">Copy the text</button></p></details>
+<p class="m-meta">Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article>
+<article class="m-one" id="m-372-hidden" data-kind="animation">
+<div class="m-see"><img src="/assets/media/372-hidden.webp" alt="A note with a password on the left. Small coloured marks fly from it to a picture."></div>
+<div class="m-words"><h3>A password inside a picture</h3>
+<p class="m-meta">Animation, 8 seconds, no sound, repeats. For: the site, LinkedIn and Instagram.</p>
+<p class="m-ask">Is this the look for all six?</p>
+<p>The marks of the password become a planet, a butterfly and a lake. The three cards are real. The small cards in it still show our old logo. They are drawn again when you like the look.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/hidden/wide.mp4">Play, wide</button> <button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/hidden/tall.mp4">Play, tall</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="A password inside a picture (372-hidden, version 1): yes, this look.">Yes, this look</button> <button type="button" class="h-btn h-btn--two" data-say="A password inside a picture (372-hidden, version 1): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="372-how-send-works/hidden/wide.mp4" data-as="send-hidden-wide.mp4">Wide <small>3.0 MB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/hidden/tall.mp4" data-as="send-hidden-tall.mp4">Tall <small>3.9 MB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/hidden/site.mp4" data-as="send-hidden-small.mp4">Small, for a page <small>425 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/hidden/wide.jpg" data-as="send-hidden-wide.jpg">Still, wide <small>171 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/hidden/tall.jpg" data-as="send-hidden-tall.jpg">Still, tall <small>192 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-372-hidden">The password is not behind the picture. It is the picture: every small mark is a part of it, encrypted. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-372-hidden">Copy the text</button></p></details>
+<p class="m-meta">Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article>
+<article class="m-one" id="m-372-mine" data-kind="animation">
+<div class="m-see"><img src="/assets/media/372-mine.webp" alt="Two people. A picture of a planet comes back, encrypted, and the first person holds a key." loading="lazy"></div>
+<div class="m-words"><h3>You give your public key, and only you can open the answer</h3>
+<p class="m-meta">Animation, 8 seconds, no sound, repeats. For: the site, LinkedIn and Instagram.</p>
+<p class="m-ask">Is this the look for all six?</p>
+<p>The two cards are real: the second opened with the key of the first, and in no other browser. The small cards in it still show our old logo. They are drawn again when you like the look.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/mine/wide.mp4">Play, wide</button> <button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/mine/tall.mp4">Play, tall</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="You give your public key, and only you can open the answer (372-mine, version 1): yes, this look.">Yes, this look</button> <button type="button" class="h-btn h-btn--two" data-say="You give your public key, and only you can open the answer (372-mine, version 1): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="372-how-send-works/mine/wide.mp4" data-as="send-mine-wide.mp4">Wide <small>1.1 MB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/mine/tall.mp4" data-as="send-mine-tall.mp4">Tall <small>1.1 MB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/mine/wide.jpg" data-as="send-mine-wide.jpg">Still, wide <small>170 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/mine/tall.jpg" data-as="send-mine-tall.jpg">Still, tall <small>158 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-372-mine">Give somebody your public key, as a picture. What they send back, only you can open. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-372-mine">Copy the text</button></p></details>
+<p class="m-meta">Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article>
+<article class="m-one" id="m-372-agents" data-kind="animation">
+<div class="m-see"><img src="/assets/media/372-agents.webp" alt="Two robots, and between them a log that holds only small coloured marks." loading="lazy"></div>
+<div class="m-words"><h3>Two agents, one secret</h3>
+<p class="m-meta">Animation, 8 seconds, no sound, repeats. For: the site, LinkedIn and Instagram.</p>
+<p class="m-ask">Is this the look for all six?</p>
+<p>The marks in the log are the first ones of the real card. The small cards in it still show our old logo. They are drawn again when you like the look.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/agents/wide.mp4">Play, wide</button> <button type="button" class="h-btn h-btn--two" data-play="372-how-send-works/agents/tall.mp4">Play, tall</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="Two agents, one secret (372-agents, version 1): yes, this look.">Yes, this look</button> <button type="button" class="h-btn h-btn--two" data-say="Two agents, one secret (372-agents, version 1): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="372-how-send-works/agents/wide.mp4" data-as="send-agents-wide.mp4">Wide <small>647 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/agents/tall.mp4" data-as="send-agents-tall.mp4">Tall <small>536 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/agents/wide.jpg" data-as="send-agents-wide.jpg">Still, wide <small>155 KB</small></button> <button type="button" class="m-get" data-get="372-how-send-works/agents/tall.jpg" data-as="send-agents-tall.jpg">Still, tall <small>159 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-372-agents">Two AI agents can pass a secret on, and the log of their chat holds only coloured marks. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-372-agents">Copy the text</button></p></details>
+<p class="m-meta">Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article>
+<article class="m-one" id="m-188" data-kind="carousel">
+<div class="m-see"><img src="/assets/media/188.webp" alt="The first three pictures of the carousel &quot;A secret in a picture&quot;." loading="lazy"></div>
+<div class="m-words"><h3>A secret in a picture</h3>
+<p class="m-meta">Carousel, 7 pictures. For: LinkedIn and Instagram.</p>
+<p class="m-ask">You said yes on 23 December. The words are new since. Is it still a yes?</p>
+<p>What to do in place of a password in a chat, step by step.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="188-a-secret-in-a-picture/01.png 188-a-secret-in-a-picture/02.png 188-a-secret-in-a-picture/03.png 188-a-secret-in-a-picture/04.png 188-a-secret-in-a-picture/05.png 188-a-secret-in-a-picture/06.png 188-a-secret-in-a-picture/07.png">See all 7, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="A secret in a picture (188, version 26 December): yes, use it.">Yes, use it</button> <button type="button" class="h-btn h-btn--two" data-say="A secret in a picture (188, version 26 December): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="188-a-secret-in-a-picture/all.pdf" data-as="send-188.pdf">PDF, for LinkedIn <small>74 KB</small></button> <button type="button" class="m-get" data-get="188-a-secret-in-a-picture/pictures.zip" data-as="send-188-pictures.zip">All pictures, as a zip <small>480 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-188">A password in a chat can stay there for months. There is another way: encrypt it inside a picture, send the picture, and say the words on a call. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-188">Copy the text</button></p></details>
+<p class="m-meta">Version 26 December. Made by account G (ChatGPT), drawn again by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/188">Issue 188</a></p></div></article>
+<article class="m-one" id="m-189" data-kind="carousel">
+<div class="m-see"><img src="/assets/media/189.webp" alt="The first three pictures of the carousel &quot;What we cannot see&quot;." loading="lazy"></div>
+<div class="m-words"><h3>What we cannot see</h3>
+<p class="m-meta">Carousel, 8 pictures. For: LinkedIn and Instagram.</p>
+<p class="m-ask">You said yes on 23 December. The words are new since. Is it still a yes?</p>
+<p>What Send sees of a file and of a secret, and how to check it yourself.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="189-what-we-cannot-see/01.png 189-what-we-cannot-see/02.png 189-what-we-cannot-see/03.png 189-what-we-cannot-see/04.png 189-what-we-cannot-see/05.png 189-what-we-cannot-see/06.png 189-what-we-cannot-see/07.png 189-what-we-cannot-see/08.png">See all 8, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="What we cannot see (189, version 26 December): yes, use it.">Yes, use it</button> <button type="button" class="h-btn h-btn--two" data-say="What we cannot see (189, version 26 December): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="189-what-we-cannot-see/all.pdf" data-as="send-189.pdf">PDF, for LinkedIn <small>249 KB</small></button> <button type="button" class="m-get" data-get="189-what-we-cannot-see/pictures.zip" data-as="send-189-pictures.zip">All pictures, as a zip <small>776 KB</small></button> <button type="button" class="m-get" data-get="189-what-we-cannot-see/descriptions.txt" data-as="send-189-descriptions.txt">Descriptions, for people who cannot see <small>1 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-189">What can Send see? For a file on our server: its size, the time, the downloads and a scrambled internet address, and not what is in it. For a password in a picture: nothing. The last pictures show how to check it yourself. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-189">Copy the text</button></p></details>
+<p class="m-meta">Version 26 December. Made by account G (ChatGPT), drawn again by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/189">Issue 189</a></p></div></article>
+<article class="m-one" id="m-190" data-kind="carousel">
+<div class="m-see"><img src="/assets/media/190.webp" alt="The first three pictures of the carousel &quot;Four ways to use Send&quot;." loading="lazy"></div>
+<div class="m-words"><h3>Four ways to use Send</h3>
+<p class="m-meta">Carousel, 6 pictures. For: LinkedIn and Instagram.</p>
+<p class="m-ask">Is it good?</p>
+<p>In a picture, in your own Google Drive, on our server, or in a vault.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="190-four-ways-to-use-send/01.png 190-four-ways-to-use-send/02.png 190-four-ways-to-use-send/03.png 190-four-ways-to-use-send/04.png 190-four-ways-to-use-send/05.png 190-four-ways-to-use-send/06.png">See all 6, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="Four ways to use Send (190, version 26 December): yes, use it.">Yes, use it</button> <button type="button" class="h-btn h-btn--two" data-say="Four ways to use Send (190, version 26 December): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="190-four-ways-to-use-send/all.pdf" data-as="send-190.pdf">PDF, for LinkedIn <small>133 KB</small></button> <button type="button" class="m-get" data-get="190-four-ways-to-use-send/pictures.zip" data-as="send-190-pictures.zip">All pictures, as a zip <small>527 KB</small></button> <button type="button" class="m-get" data-get="190-four-ways-to-use-send/descriptions.txt" data-as="send-190-descriptions.txt">Descriptions, for people who cannot see <small>1 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-190">Where should your file live? In a picture, in your own Google Drive, on our server or in a vault. Your browser encrypts it first, whichever way you choose. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-190">Copy the text</button></p></details>
+<p class="m-meta">Version 26 December. Made by account G (ChatGPT), drawn again by account B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/190">Issue 190</a></p></div></article>
+<article class="m-one" id="m-187" data-kind="carousel">
+<div class="m-see"><img src="/assets/media/187.webp" alt="The first three pictures of the carousel &quot;Public keys without the maths&quot;." loading="lazy"></div>
+<div class="m-words"><h3>Public keys without the maths</h3>
+<p class="m-meta">Carousel, 6 pictures. For: LinkedIn and Instagram.</p>
+<p class="m-ask">You said yes on 23 December. The words are new since. Is it still a yes?</p>
+<p>First their key comes to you, and then your picture goes to them. ChatGPT reviewed it.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="187-public-keys-without-the-maths/01.png 187-public-keys-without-the-maths/02.png 187-public-keys-without-the-maths/03.png 187-public-keys-without-the-maths/04.png 187-public-keys-without-the-maths/05.png 187-public-keys-without-the-maths/06.png">See all 6, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="Public keys without the maths (187, version 25 December): yes, use it.">Yes, use it</button> <button type="button" class="h-btn h-btn--two" data-say="Public keys without the maths (187, version 25 December): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="187-public-keys-without-the-maths/all.pdf" data-as="send-187.pdf">PDF, for LinkedIn <small>106 KB</small></button> <button type="button" class="m-get" data-get="187-public-keys-without-the-maths/pictures.zip" data-as="send-187-pictures.zip">All pictures, as a zip <small>560 KB</small></button> <button type="button" class="m-get" data-get="187-public-keys-without-the-maths/descriptions.txt" data-as="send-187-descriptions.txt">Descriptions, for people who cannot see <small>1 KB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-187">You do not need to agree a password first. They send you a picture with their public key. You encrypt the secret with it, and send a picture back that only they can open. On a call, compare the keys, so that you know it is really theirs. It is a beta. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-187">Copy the text</button></p></details>
+<p class="m-meta">Version 25 December. Made by account B (Claude), with the kit of account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/187">Issue 187</a></p></div></article>
+<article class="m-one" id="m-348-motion" data-kind="logo">
+<div class="m-see"><img src="/assets/media/logo-motion.webp" alt="Seven moments: the bird, folding, turning into dots, the dots crossing in an S, coming together, unfolding, the bird." loading="lazy"></div>
+<div class="m-words"><h3>The logo in motion</h3>
+<p class="m-meta">Logo, seven moments. For: the page that sends a file and films.</p>
+<p class="m-ask">May it move like this while a file is sent?</p>
+<p>The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.</p>
+<p class="m-row"><a class="h-btn h-btn--two" href="https://sovereignwebsite.github.io/Issues__Send/issues/send-348/work/cg-1/fold-motion/">See it move</a></p>
+<p class="m-says" role="status"></p>
+<p class="m-row"><button type="button" class="h-btn" data-say="The logo in motion (348-motion, version 3): yes, like this.">Yes, like this</button> <button type="button" class="h-btn h-btn--two" data-say="The logo in motion (348-motion, version 3): please change this: ">Change this</button></p>
+<details><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="logo/in-motion.jpg" data-as="send-logo-in-motion.jpg">The seven moments <small>89 KB</small></button></p></details>
+<p class="m-meta">Version 3. Made by account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/348">Issue 348</a></p></div></article></section>
+<section class="m-part" id="brand"><h2>The brand</h2><p>The logo, the colours and the drawings. All of it is in use, and you may use it.</p>
+<article class="m-one" id="m-348" data-kind="logo">
+<div class="m-see"><img src="/assets/media/logo.webp" alt="The logo: a bird folded from paper, and the name SGit Send." loading="lazy"></div>
+<div class="m-words"><h3>The logo, Fold</h3>
+<p class="m-meta">Logo. For: everything.</p>
+<p>You chose it on 24 December. Do not stretch it, and keep a quarter of its height clear around it.</p>
+<p class="m-says" role="status"></p>
+<details open><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="logo/logo.png" data-as="sgit-send-logo.png">Logo, PNG <small>79 KB</small></button> <button type="button" class="m-get" data-get="logo/logo-dark.png" data-as="sgit-send-logo-dark.png">Logo for dark ground, PNG <small>80 KB</small></button> <button type="button" class="m-get" data-get="logo/logo-white.png" data-as="sgit-send-logo-white.png">White, PNG <small>67 KB</small></button> <button type="button" class="m-get" data-get="logo/logo-black.png" data-as="sgit-send-logo-black.png">Black, PNG <small>64 KB</small></button> <button type="button" class="m-get" data-get="logo/fold.png" data-as="sgit-send-bird.png">The bird, PNG <small>64 KB</small></button> <button type="button" class="m-get" data-get="logo/app.png" data-as="sgit-send-square.png">Square, for a profile <small>48 KB</small></button> <button type="button" class="m-get" data-get="logo/chat.png" data-as="sgit-send-link.png">Wide, for a link <small>67 KB</small></button> <button type="button" class="m-get" data-get="logo/logo-kit.zip" data-as="sgit-send-logo-kit.zip">Everything, with SVG, as a zip <small>476 KB</small></button></p></details>
+<p class="m-meta">Used on: <a href="/">Every page and every picture of the site</a>.</p>
+<p class="m-meta">Version Fold. Made by account G (ChatGPT), with the help of AI. Licence: Only for SGit Send. Nobody has checked it as a trade mark. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/348">Issue 348</a></p></div></article>
+<article class="m-one" id="m-cards" data-kind="picture">
+<ul class="m-seven"><li><img src="/assets/media/card-saturn.webp" alt="A planet. Its wide ring is made of small marks in four colours." loading="lazy"><b>Saturn</b><button type="button" class="m-get" data-get="cards/saturn.png" data-as="send-saturn.png">Download <small>450 KB</small></button></li><li><img src="/assets/media/card-monarch.webp" alt="A butterfly with open wings, made of small marks in four colours." loading="lazy"><b>Monarch</b><button type="button" class="m-get" data-get="cards/monarch.png" data-as="send-monarch.png">Download <small>404 KB</small></button></li><li><img src="/assets/media/card-alpine.webp" alt="A lake between mountains. The water is made of small marks in four colours." loading="lazy"><b>Alpine</b><button type="button" class="m-get" data-get="cards/alpine.png" data-as="send-alpine.png">Download <small>377 KB</small></button></li><li><img src="/assets/media/card-liftoff.webp" alt="A rocket that takes off. The fire and the cloud are made of small marks in four colours." loading="lazy"><b>Liftoff</b><button type="button" class="m-get" data-get="cards/liftoff.png" data-as="send-liftoff.png">Download <small>341 KB</small></button></li><li><img src="/assets/media/card-blossom.webp" alt="A cherry flower. Its petals are made of small marks in four colours." loading="lazy"><b>Blossom</b><button type="button" class="m-get" data-get="cards/blossom.png" data-as="send-blossom.png">Download <small>475 KB</small></button></li><li><img src="/assets/media/card-helix.webp" alt="A double helix. Its two ribbons are made of small marks in four colours." loading="lazy"><b>Double helix</b><button type="button" class="m-get" data-get="cards/helix.png" data-as="send-helix.png">Download <small>486 KB</small></button></li><li><img src="/assets/media/card-balloon.webp" alt="A hot-air balloon. Its cloth is made of small marks in four colours." loading="lazy"><b>Balloon</b><button type="button" class="m-get" data-get="cards/balloon.png" data-as="send-balloon.png">Download <small>330 KB</small></button></li></ul>
+<div class="m-words"><h3>The seven drawings</h3>
+<p class="m-meta">Picture. For: posts and the site.</p>
+<p>Each one is a real picture from our page. Drop it on the page Open: it says &quot;This is an example from SGit Send. It is made up.&quot; It has no end date.</p>
+<p class="m-says" role="status"></p>
+<details open><summary>Download</summary><p class="m-row"><button type="button" class="m-get" data-get="cards/cards.zip" data-as="send-seven-drawings.zip">All seven, as a zip <small>2.8 MB</small></button></p></details>
+<details><summary>Text for the post</summary><p id="t-cards">This picture is a message. The small marks are the encrypted text, and nothing else is needed: drop it on send.sgit.ai/open/ and read it. Drawn with the help of AI.</p><p class="m-row"><button type="button" class="m-get" data-copy="t-cards">Copy the text</button></p></details>
+<p class="m-meta">Used on: <a href="/secret/share/">Share a secret, to choose from</a>.</p>
+<p class="m-meta">Version 26 December. Made by accounts A and B (Claude), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/336">Issue 336</a></p></div></article><h3>The colours</h3><ul class="m-colours"><li><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#102B47"/></svg><b>Navy</b> <code id="c-0">#102B47</code><span>words, and the dark ground of cards</span><button type="button" class="m-get" data-copy="c-0">Copy</button></li><li><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#0B2036"/></svg><b>Night</b> <code id="c-1">#0B2036</code><span>the darkest ground</span><button type="button" class="m-get" data-copy="c-1">Copy</button></li><li><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#007D73"/></svg><b>Teal</b> <code id="c-2">#007D73</code><span>buttons and links</span><button type="button" class="m-get" data-copy="c-2">Copy</button></li><li><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#56E6CA"/></svg><b>Mint</b> <code id="c-3">#56E6CA</code><span>the same on a dark ground</span><button type="button" class="m-get" data-copy="c-3">Copy</button></li><li><svg viewBox="0 0 60 40" preserveAspectRatio="none" aria-hidden="true"><rect width="60" height="40" fill="#F8FCFF"/></svg><b>Paper</b> <code id="c-4">#F8FCFF</code><span>light words on dark</span><button type="button" class="m-get" data-copy="c-4">Copy</button></li></ul><p>To draw a new carousel in the same look: <a href="https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-187/work">the kit of issue 187</a>.</p></section>
+<section class="m-part" id="approved"><h2>Approved</h2><p>You said yes. It may be used.</p>
+<p class="m-none">Nothing yet, but for the brand above. What you say yes to comes here.</p></section>
+<section class="m-part" id="posted"><h2>Posted</h2><p>It is out, with the place and the day.</p>
+<p class="m-none">Nothing is posted yet.</p></section>
+<section class="m-part" id="old"><h2>Old, do not use</h2><p>Kept to compare. Each one says why.</p>
+<article class="m-one" id="m-191" data-kind="film">
+<div class="m-see"><img src="/assets/media/191.webp" alt="First picture of the film: Send a password as a picture, beside a card with a butterfly."></div>
+<div class="m-words"><h3>One night only</h3>
+<p class="m-meta">Film, 46 seconds, with a voice. For: LinkedIn.</p>
+<p class="m-out"><b>Out of date.</b> It has our old word for &quot;encrypted&quot;, shows a button that is gone, and has the old logo. Do not post it. A new cut keeps the idea and the cards.</p>
+<p>A password in a group chat, and the way out.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-play="191-film-one-night-only/v4/wide.mp4">Play, wide</button> <button type="button" class="h-btn h-btn--two" data-play="191-film-one-night-only/v4/tall.mp4">Play, tall</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-meta">Version 4. Made by account B (Claude). The voice is made with ElevenLabs, with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/191">Issue 191</a></p></div></article>
+<article class="m-one" id="m-372-see-01" data-kind="picture">
+<div class="m-see"><img src="/assets/media/372-see-01.webp" alt="A note becomes coloured squares inside the browser, and only the squares travel to the server."></div>
+<div class="m-words"><h3>Before it leaves</h3>
+<p class="m-meta">Picture, an infographic, wide and for a phone. For: the site.</p>
+<p class="m-out"><b>Out of date.</b> It has our old word for &quot;encrypted&quot;. It has to be drawn again.</p>
+<p>The squares are drawn from bytes that were really encrypted.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="372-what-you-see/01-wide.webp 372-what-you-see/01-phone.webp">See both, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-meta">Version 1. Made by account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article>
+<article class="m-one" id="m-372-see-02" data-kind="picture">
+<div class="m-see"><img src="/assets/media/372-see-02.webp" alt="The same made-up file from two sides: words in your browser, coloured squares on the server." loading="lazy"></div>
+<div class="m-words"><h3>What you see, what we see</h3>
+<p class="m-meta">Picture, an infographic, wide and for a phone. For: the site.</p>
+<p class="m-out"><b>Out of date.</b> It has our old word for &quot;encrypted&quot;. It has to be drawn again.</p>
+<p>The squares are drawn from bytes that were really encrypted.</p>
+<p class="m-row"><button type="button" class="h-btn h-btn--two" data-show="372-what-you-see/02-wide.webp 372-what-you-see/02-phone.webp">See both, large</button></p>
+<p class="m-says" role="status"></p>
+<p class="m-meta">Version 1. Made by account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/372">Issue 372</a></p></div></article></section>
+</div>
+</div>
+<script type="module" src="/assets/app/media.js"></script>
+
+</main>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Use it</h2><ul><li><a href="/send/">Send a file or a secret</a></li><li><a href="/use-cases/">Use cases</a></li><li><a href="/secret/share/">A secret as a picture</a></li><li><a href="/open/">Open what you got</a></li><li><a href="/use/phone/">An icon on your phone</a></li><li><a href="/vaults/">Vaults</a></li><li><a href="/keys/">Keys</a></li><li><a href="/contacts/">Contacts</a></li><li><a href="/test-agents/">Test agents</a></li><li><a href="/tools/">Tools</a></li></ul></div>
+<div><h2>Understand it</h2><ul><li><a href="/learn/start/">Your first five minutes</a></li><li><a href="/learn/">How it works</a></li><li><a href="/learn/security/">What the server sees</a></li><li><a href="/learn/problems/">When something goes wrong</a></li><li><a href="/learn/security/bounty/">Found a weakness?</a></li><li><a href="/about/reality/">What works today</a></li><li><a href="/use/pricing/">Prices</a></li><li><a href="/storyboards/">As drawings</a></li></ul></div>
+<div><h2>Build with it</h2><ul><li><a href="/use/">Examples</a></li><li><a href="/use/embed/">In your own site</a></li><li><a href="/use/agents/">For agents</a></li><li><a href="/#msp">For MSPs</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">The code</a></li></ul></div>
+<div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p class="counts">This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
+<p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p><a href="/admin/media/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
+</div></footer>
+</body>
+</html>

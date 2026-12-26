@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,6 +13,8 @@ Everything we use to run this site, on one page. It is public on purpose: there 
 ## For Dinis
 
 What to look at, and what waits for you.
+
+- [**The media centre** Every film, animation, carousel, picture and logo: see it, say yes, download it.](/admin/media/)
 
 - [**Where Send is today** What is live, who works on what, and which tasks are free.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/)
 
