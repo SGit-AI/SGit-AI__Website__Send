@@ -1,0 +1,13 @@
+/* sent.css: /sent/ (Issues__Send #487), on top of site.css: find a file, which ones, choose several to stop. Colours: tokens of themes.css. */
+.sent-find { margin: var(--sg-sp-4) 0; display: grid; gap: var(--sg-sp-2); }
+.sent-find label { font-weight: 600; color: var(--sg-text-heading); }
+.sent-find input[type=search] { width: 100%; max-width: 32rem; box-sizing: border-box; min-height: 44px; padding: var(--sg-sp-2) var(--sg-sp-3); font: inherit; color: var(--sg-text); background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); }
+.sent-find p { margin: 0; font-size: var(--sg-fs-small); }
+.sent-groups { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); }
+.sent-groups button { min-height: 44px; }
+.sent-groups button[aria-pressed="true"] { border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); color: var(--sg-accent); font-weight: 600; }
+.sent-head { display: flex; align-items: center; gap: var(--sg-sp-2); }
+.sent-head h3 { margin: 0; overflow-wrap: anywhere; min-width: 0; }
+.sent-pick { flex: none; width: 24px; height: 24px; margin: 0; accent-color: var(--sg-accent); }
+.sent-chosen { position: sticky; top: calc(var(--sg-head) + 8px); z-index: 1; padding: var(--sg-sp-2) var(--sg-sp-3); background: linear-gradient(var(--sg-bg-surface), var(--sg-bg-surface)), var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); }
+.sent-chosen span { font-weight: 600; }

@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.7 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.8** | 2026-12-26 | fix | **Find a file that you sent, and stop several at once.** The page "What you sent" finds a file by its name, or by the person it was for. It shows all files, those that may still work, the ended ones or the stopped ones. You can choose several and stop them for everybody with one question. The list is still only in your browser (issue 487). |
 | **v0.2.7** | 2026-12-26 | feature | **The media centre: see, approve and download what was made for Send.** Every film, animation, carousel, picture and logo of Send is on one page now, under Admin. What waits for a yes comes first. You play or see each piece there, copy your answer, and download it in each size, with a text for the post. The logo, the colours and the seven drawings are there too. The large files come from a public vault (issue 501). |
 | **v0.2.6** | 2026-12-26 | fix | **Room around a drawing, and tests that say when they did not run.** The button "See it as text" beside an SVG drawing has room around it, as it has beside a table (issue 467). A test that cannot run now fails and says why, and a wrong name for a part of a test stops with the list of the right ones. The two tests that check our signatures with the program sgit run at GitHub (issue 289). |
 | **v0.2.5** | 2026-12-26 | fix | **The programs for scripts ask for your access key, and never show it.** The two programs of the page "Use the REST API" ask for the access key and for a passphrase without showing them, so neither stays in the history of a shell. The file with the key of what you sent is always a new one that only you can read. The program in JavaScript gets the released code of Send itself, and checks every file of it before it runs (issue 289). |

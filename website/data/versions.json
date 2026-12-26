@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.8",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Find a file that you sent, and stop several at once",
+      "notes": "The page \"What you sent\" finds a file by its name, or by the person it was for. It shows all files, those that may still work, the ended ones or the stopped ones. You can choose several and stop them for everybody with one question. The list is still only in your browser (issue 487)."
+    },
+    {
       "version": "v0.2.7",
       "date": "2026-12-26",
       "kind": "feature",
