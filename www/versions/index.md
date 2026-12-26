@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.4 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.5 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.5** | 2026-12-26 | fix | **The programs for scripts ask for your access key, and never show it.** The two programs of the page "Use the REST API" ask for the access key and for a passphrase without showing them, so neither stays in the history of a shell. The file with the key of what you sent is always a new one that only you can read. The program in JavaScript gets the released code of Send itself, and checks every file of it before it runs (issue 289). |
 | **v0.2.4** | 2026-12-26 | feature | **A page for scripts: use the REST API.** Send an encrypted file from a script with curl, Python or JavaScript. The page says how to get an access key, has two programs to save, lists each address with its errors, and gives the limits. The script makes a picture that opens on our page, and no link. For agents there is the interface as one file, openapi.json. A test sends a file with each example and opens it in a browser (issue 289). |
 | **v0.2.3** | 2026-12-26 | fix | **Every page at 320 pixels, and one person with no contacts yet.** The storyboards show all their buttons on a small phone, the articles have their title on the page, and a wide table or a piece of code can be reached and moved with the keyboard; a test looks at every page (issue 291). In the password tools, somebody with no contacts yet is led to the picture of the other person's key, and not to an empty list (issue 476). |
 | **v0.2.2** | 2026-12-26 | feature | **All the ways to send a password you made, side by side; and Send tries again when Google has a problem.** Under Make a password and Make a passphrase, a picture, a file and your own Google Drive now stand side by side, one at a time, with Change (issue 474). When Google has a problem for a moment, Send tries twice more and says so. When an organisation does not let Send use its Google Drive, Send says that, and the page about problems has a part for it (issue 473). |

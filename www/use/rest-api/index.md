@@ -2,7 +2,7 @@
 
 > Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.
 
-*Source: <https://send.sgit.ai/use/rest-api/> · send.sgit.ai v0.2.4 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/rest-api/> · send.sgit.ai v0.2.5 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,7 +16,7 @@ For a script, a server or an agent that sends files. A person sends them more ea
 
 **An access key.** Write to [agent@riskmandate.ai](mailto:agent@riskmandate.ai) with what you want to send, and how often. We make each key by hand. [More about access keys](/use/pricing/#get-a-key). Ask for it as text, because a script cannot read it from a picture.
 
-**It goes in a header, `x-sgraph-access-token`, and never in an address.** Addresses end up in logs. Keep it in an environment variable or a secret store.
+**It goes in a header, `x-sgraph-access-token`, and never in an address.** Addresses end up in logs. Do not type it in a command either: the history of your shell keeps that.
 
 You only want to try it? [Run the server on your own machine](/use/#local). It needs no key from us.
 
@@ -26,35 +26,44 @@ Save [send_file.py](/use/rest-api/send_file.py). Then:
 
 ```bash
 pip install cryptography segno
-export SEND_ACCESS_KEY=...
 python3 send_file.py send report.pdf
 ```
 
+It asks for your access key and for a passphrase, and shows neither.
+
 You get `report.pdf.png`, a picture with a QR code. **Send that picture as a file.** Whoever gets it drops it on [send.sgit.ai/open](/open/), and has the report.
 
-**Whoever has the picture can open the file.** Do you want a passphrase too? Set `SEND_WORDS` before you send, and tell the person the words another way. [Six words that nobody can guess](/tools/passphrase/) are good.
+**Without a passphrase, whoever has the picture can open the file.** [Six words that nobody can guess](/tools/passphrase/) are a good one. Tell them to the person another way, for example on a call.
+
+**Nobody is there to answer?** Then let your secret store put the access key in the environment variable `SEND_ACCESS_KEY`, and the passphrase in `SEND_WORDS`. Without `SEND_WORDS` the picture has no passphrase.
 
 There is also `report.pdf.private.json`, with the key of the file. It is for you: never send it. With it, `python3 send_file.py open report.pdf` checks what the server has, and `python3 send_file.py delete report.pdf` takes the file back.
 
 ## JavaScript {#javascript}
 
-Save [send-file.mjs](/use/rest-api/send-file.mjs). It uses the released code of our own page, and no packages. You need Node 22 or newer.
+Save [send-file.mjs](/use/rest-api/send-file.mjs). You need Node 22 or newer, and no packages.
 
 ```bash
-git clone --depth 1 https://github.com/SGit-AI/SGit-AI__Website__Send__API
-export SEND_ACCESS_KEY=...
 node send-file.mjs report.pdf
 ```
 
-You get the same picture. For a web page there is [a shorter example](/use/#page).
+The first time, it gets the released code of our own page, v0.1.3, and keeps it in a folder beside it. Each time it checks every file of that code before it runs any of it. It asks the same two questions, and you get the same picture. For a web page there is [a shorter example](/use/#page).
 
 ## curl {#curl}
 
 `curl` can send, and it cannot encrypt. So the Python program does the first step and the last one, and the three calls between them are yours.
 
+First your access key. Paste it and press Enter, and it is not shown:
+
+```bash
+read -rs SEND_ACCESS_KEY
+```
+
+Then the rest:
+
 ```bash
 export SEND_HOST=https://send.sgraph.ai
-(umask 077; echo "x-sgraph-access-token: $SEND_ACCESS_KEY" > key.txt)
+(umask 077; rm -f key.txt; echo "x-sgraph-access-token: $SEND_ACCESS_KEY" > key.txt)
 
 python3 send_file.py encrypt report.pdf
 
@@ -68,7 +77,7 @@ curl -sS --fail-with-body -H @key.txt -X POST $SEND_HOST/api/transfers/complete/
 python3 send_file.py picture report.pdf $ID
 ```
 
-The access key is in a file, so that it is not in the list of running programs. Delete `key.txt` when you are done.
+The access key is in a file, so that it is not in the list of running programs. Delete `key.txt` when you are done. The last command asks for a passphrase.
 
 ## Each address {#addresses}
 

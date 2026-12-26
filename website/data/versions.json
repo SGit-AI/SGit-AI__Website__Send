@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.5",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "The programs for scripts ask for your access key, and never show it",
+      "notes": "The two programs of the page \"Use the REST API\" ask for the access key and for a passphrase without showing them, so neither stays in the history of a shell. The file with the key of what you sent is always a new one that only you can read. The program in JavaScript gets the released code of Send itself, and checks every file of it before it runs (issue 289)."
+    },
+    {
       "version": "v0.2.4",
       "date": "2026-12-26",
       "kind": "feature",

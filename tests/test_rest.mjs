@@ -6,22 +6,26 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { execFile, execFileSync } from 'node:child_process'
-import { copyFile, mkdir, mkdtemp, readFile, rm, stat, symlink, writeFile } from 'node:fs/promises'
+import { copyFile, mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
-import { ROOT, WWW, WAIT, start, end, stop, visitor, go, toOpen, look, saved } from './browser.mjs'
+import { createHash } from 'node:crypto'
+import { ROOT, WWW, WAIT, start, end, visitor, go, toOpen, look, saved } from './browser.mjs'
 import { twin, memory, TWIN_KEY } from '../tools/twin/send.mjs'
 
-try { execFileSync('python3', ['-c', 'import cryptography, segno'], { stdio: 'ignore' }) } catch { stop('python3 with cryptography and segno is not here') }
+try { execFileSync('python3', ['-c', 'import cryptography, segno'], { stdio: 'ignore' }) } catch { console.error('SKIP: nothing was tested. Run this first: python3 -m pip install cryptography segno'); process.exit(1) }          // a failure, and not a skip that looks like a pass
 const AT = path.join(WWW, 'use/rest-api'), md = await readFile(path.join(AT, 'index.md'), 'utf8'), api = JSON.parse(await readFile(path.join(AT, 'openapi.json'), 'utf8'))
 /** The commands under one heading of the page, as they stand there. */
-const commands = (text, heading) => { const m = new RegExp(`\\n## ${heading}[^\\n]*\\n[^]*?\`\`\`\\w+\\n([^]*?)\\n\`\`\``).exec(text); assert.ok(m, heading); return m[1] }
-const API = path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API'))
+const commands = (text, heading) => { const part = text.split(/\n## /).find(p => p.startsWith(heading)), all = [...part?.matchAll(/```\w+\n([^]*?)\n```/g) ?? []].map(m => m[1]); assert.ok(all.length, heading); return all.join('\n') }
+const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release)
 const NAME = 'réport & notes.txt', TEXT = 'Made-up numbers for a made-up report: 42.\n'
 let box, server, host, log, sg
 
 before(async () => {
-    await start(); box = await mkdtemp(path.join(tmpdir(), 'rest-')); sg = twin({ storage: memory() }); log = []
+    await start(); box = await mkdtemp(path.join(tmpdir(), 'rest-'))
+    // api.send.sgit.ai for the program in Node: the checkout of the release, and no network. BAD: a file that somebody changed. Each file that was asked for is written down
+    await writeFile(path.join(box, 'release.mjs'), `import { appendFileSync, readFileSync } from 'node:fs'\nconst real = fetch, R = 'https://api.send.sgit.ai/v0.1.3/'\nglobalThis.fetch = async (u, i) => { if (!String(u).startsWith(R)) return real(u, i); const f = String(u).slice(R.length); appendFileSync('asked.txt', f + '\\n'); return new Response(readFileSync(${JSON.stringify(RELEASE)} + '/' + f) + (f === process.env.BAD ? ' ' : '')) }\n`)
+    sg = twin({ storage: memory() }); log = []
     server = http.createServer(async (q, r) => {
         const parts = []; for await (const p of q) parts.push(p)
         const cors = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*, x-sgraph-access-token, content-type', 'access-control-allow-methods': '*' }
@@ -37,11 +41,11 @@ after(async () => { server?.closeAllConnections(); server?.close(); await end();
 async function room(name = 'report.pdf') {
     const at = await mkdtemp(path.join(box, 'r-')); await writeFile(path.join(at, name), TEXT)
     for (const f of ['send_file.py', 'send-file.mjs']) await copyFile(path.join(AT, f), path.join(at, f))
-    await symlink(API, path.join(at, 'SGit-AI__Website__Send__API')); sg.reset(); log.length = 0; return at
+    sg.reset(); log.length = 0; return at
 }
-/** Runs commands in bash. Only what would leave this machine or change it is taken out: pip and git. The access key and the address of the server are ours. */
-const run = (cwd, script, env = {}) => new Promise(ok => execFile('bash', ['-c', 'set -euo pipefail\n' + script.replace(/^(pip install|git clone) .*$/gm, ':').replace('SEND_ACCESS_KEY=...', `SEND_ACCESS_KEY=${env.SEND_ACCESS_KEY ?? TWIN_KEY}`).replace('SEND_HOST=https://send.sgraph.ai', `SEND_HOST=${host}`)],
-    { cwd, env: { PATH: process.env.PATH, HOME: process.env.HOME, PYTHONUTF8: '1', SEND_HOST: host, SEND_ACCESS_KEY: TWIN_KEY, ...env } }, (e, out, err) => ok({ code: e?.code ?? 0, out: out + err })))
+/** Runs commands in bash. Only pip is taken out. The access key, which is also what is typed, and the address of the server are ours. */
+const run = (cwd, script, env = {}) => new Promise(ok => { const child = execFile('bash', ['-c', 'set -euo pipefail\n' + script.replace(/^pip install .*$/gm, ':').replace('SEND_HOST=https://send.sgraph.ai', `SEND_HOST=${host}`)],
+    { cwd, env: { PATH: process.env.PATH, HOME: process.env.HOME, PYTHONUTF8: '1', NODE_OPTIONS: `--import=${path.join(box, 'release.mjs')}`, SEND_HOST: host, SEND_ACCESS_KEY: TWIN_KEY, ...env } }, (e, out, err) => ok({ code: e?.code ?? 0, out: out + err })); child.stdin.on('error', () => {}); child.stdin.end((env.SEND_ACCESS_KEY ?? TWIN_KEY) + '\n') })
 /** Gives the picture to /open/ in a new browser, and gives { name, body } of what a person saves there. */
 async function opened(picture, words) {
     const v = await visitor(), { page } = v; await page.goto('about:blank'); await v.context.addInitScript(h => { if (location.protocol === 'http:') localStorage.setItem('send.sgit.ai.endpoint', h) }, host)
@@ -76,6 +80,38 @@ test('check it and take it back, with Python, whoever sent it', async () => {
         did = await run(at, 'python3 send_file.py delete report.pdf'); assert.equal(did.code, 0, did.out)
         did = await run(at, 'python3 send_file.py open report.pdf'); assert.equal(did.code, 1); assert.match(did.out, /The server said 404/)
     }
+})
+/** Runs a command in a terminal of its own, and types an answer after each question. Gives what stood on the screen. */
+const typed = (cwd, command, answers) => new Promise((ok, no) => execFile('python3', ['-c', `import os, pty, sys, time
+pid, fd = pty.fork()
+if pid == 0: os.execvp(sys.argv[1], sys.argv[1:])
+screen, answers = b'', ${JSON.stringify(answers)}
+while True:
+    try: data = os.read(fd, 4096)
+    except OSError: break
+    if not data: break
+    screen += data
+    if answers and screen.endswith(b': '): time.sleep(.3); os.write(fd, answers.pop(0).encode() + b'\\r')
+sys.stdout.buffer.write(screen); sys.exit(os.waitstatus_to_exitcode(os.waitpid(pid, 0)[1]))`, ...command], { cwd, timeout: WAIT, env: { PATH: process.env.PATH, HOME: process.env.HOME, PYTHONUTF8: '1', NODE_OPTIONS: `--import=${path.join(box, 'release.mjs')}`, SEND_HOST: host } }, (e, out, err) => e ? no(new Error(out + err)) : ok(out)))
+for (const command of [['python3', 'send_file.py', 'send', 'report.pdf'], ['node', 'send-file.mjs', 'report.pdf']]) test(`${command[0]}: it asks for the access key and the passphrase, and shows neither`, async () => {
+    const at = await room(), screen = await typed(at, command, [TWIN_KEY, 'made-up words one', 'made-up words two', 'six  made-up words', 'six made-up words']); threeCalls(); await serverKnowsNothing(at, 'report.pdf')
+    assert.match(screen, /access key \(it is not shown\)/); assert.match(screen, /That was not the same/); assert.match(screen, /with your passphrase/); assert.ok(!screen.includes(TWIN_KEY) && !screen.includes('made-up words'), screen)
+    assert.equal((await opened(await readFile(path.join(at, 'report.pdf.png')), 'six made-up words')).text, TEXT)
+    const open = await room(); assert.match(await typed(open, command, [TWIN_KEY, '']), /for whoever has it/)
+})
+test('files with a key in them are always new, and only their owner can read them', async () => {
+    for (const script of ['python3 send_file.py send report.pdf', 'node send-file.mjs report.pdf', commands(md, 'curl')]) {
+        const at = await room(), old = ['report.pdf.private.json', 'key.txt']; for (const f of old) await writeFile(path.join(at, f), 'old', { mode: 0o644 })
+        const did = await run(at, script); assert.equal(did.code, 0, did.out); for (const f of script.includes('key.txt') ? old : old.slice(0, 1)) { const s = await stat(path.join(at, f)); assert.equal(s.mode & 0o777, 0o600, `${script.slice(0, 30)} ${f}`); assert.notEqual(await readFile(path.join(at, f), 'utf8'), 'old') }
+    }
+})
+test('the program in Node runs only the code that we released', async () => {
+    const program = await readFile(path.join(AT, 'send-file.mjs'), 'utf8'), list = await readFile(path.join(ROOT, 'tools/api-manifest.json')); assert.ok(program.includes(createHash('sha256').update(list).digest('hex')), 'the hash of the list of this release'); assert.ok(program.includes(path.basename(RELEASE)))
+    const asked = async at => (await readFile(path.join(at, 'asked.txt'), 'utf8').catch(() => '')).split('\n').filter(Boolean)
+    for (const BAD of ['manifest.json', 'send/send-crypto.js']) { const at = await room(), did = await run(at, 'node send-file.mjs report.pdf', { BAD }); assert.equal(did.code, 1); assert.match(did.out, /is not the file that we released/); assert.equal(log.length, 0) }
+    const at = await room(); assert.equal((await run(at, 'node send-file.mjs report.pdf')).code, 0); const first = (await asked(at)).length; assert.ok(first > 10)
+    await run(at, 'node send-file.mjs report.pdf'); assert.equal((await asked(at)).length, first, 'the second time nothing is asked for')
+    await writeFile(path.join(at, 'send-v0.1.3/send/send-crypto.js'), 'throw new Error("changed")'); const did = await run(at, 'node send-file.mjs report.pdf'); assert.equal(did.code, 0, did.out); assert.deepEqual((await asked(at)).slice(first), ['send/send-crypto.js'], 'a file that was changed here comes again')
 })
 test('a wrong access key: the program says 401 and stops, and does not print the key', async () => {
     for (const script of ['python3 send_file.py send report.pdf', 'node send-file.mjs report.pdf', commands(md, 'curl')]) {
