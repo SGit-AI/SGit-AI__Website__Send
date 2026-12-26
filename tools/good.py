@@ -88,11 +88,11 @@ def no_mocks(root):
                 if re.search(r"\b(?:jest|vi)\.(?:mock|fn|spyOn)\b|\bsinon\b|unittest\.mock|\bMagicMock\b|\bmonkeypatch\b", line): yield f"{f.relative_to(root)}:{i}: a mock"
 
 def no_pretend(root):
-    """The token of a sign-in goes only to Google's API: places.mjs lets it go elsewhere only with pretend: true, for the tests' own Drive (security round 135)."""
+    """The token of a sign-in goes only to Google's API: places.mjs lets it go elsewhere only with the pretend key set to true, for the tests' own Drive. Any pretend key in website/ fails, whatever its value (security rounds 135 and 137)."""
     for f in sorted((root / "website").rglob("*")):
         if f.suffix in (".js", ".mjs", ".html"):
             for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
-                if re.search(r"\bpretend\s*:\s*true\b", line): yield f"{f.relative_to(root)}:{i}: pretend: true is for tests/ only"
+                if re.search(r"[{,]\s*pretend\s*[:,}]", line): yield f"{f.relative_to(root)}:{i}: a pretend key is for tests/ only"
 
 CHECKS = {f.__name__: f for f in (control_names, no_code_in_markup, column_titles, same_words_same_place, named_colours, no_mocks, no_pretend)}
 
@@ -102,7 +102,7 @@ BAD = {"control_names": ("www/index.html", "<button><svg></svg></button>"), "no_
        "column_titles": ("www/index.html", "<table><tr><th> </th></tr></table>"),
        "same_words_same_place": ("www/index.html", '<a href="/a/">Share a secret</a><a href="/a/#b">Share a secret</a>'),
        "named_colours": ("website/assets/a.css", "p{color:#fff}"), "no_mocks": ("tests/t.mjs", "jest.mock('x')"),
-       "no_pretend": ("website/assets/app/a.mjs", "drivePlace({ token, pretend: true })")}
+       "no_pretend": ("website/assets/app/a.mjs", "drivePlace({ token, pretend })")}
 
 def self_test():
     wrong = 0
