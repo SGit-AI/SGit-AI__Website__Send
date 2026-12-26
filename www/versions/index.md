@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.11 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.11** | 2026-12-26 | docs | **What Dinis says about running agents on GitHub issues.** The debrief about GitHub issues has his answer: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |
 | **v0.2.10** | 2026-12-26 | docs | **A debrief: six days of running AI agents on GitHub issues.** What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312). |
 | **v0.2.9** | 2026-12-26 | fix | **The media centre shows only the files of our list, and the first part of Your Send.** Each film, picture and download of the media centre is compared with our list before you see it, so nobody can exchange it in the vault (issue 501). The first part of Your Send is in the code: one encrypted file for each person, opened by a passkey, by eight words or by a recovery code. No page uses it yet (issue 486). |
 | **v0.2.8** | 2026-12-26 | fix | **Find a file that you sent, and stop several at once.** The page "What you sent" finds a file by its name, or by the person it was for. It shows all files, those that may still work, the ended ones or the stopped ones. You can choose several and stop them for everybody with one question. The list is still only in your browser (issue 487). |

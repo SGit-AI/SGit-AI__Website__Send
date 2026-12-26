@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.11",
+      "date": "2026-12-26",
+      "kind": "docs",
+      "title": "What Dinis says about running agents on GitHub issues",
+      "notes": "The debrief about GitHub issues has his answer: easy to open, as easy to close, and no idea is lost (issues 312 and 515)."
+    },
+    {
       "version": "v0.2.10",
       "date": "2026-12-26",
       "kind": "docs",
