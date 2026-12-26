@@ -106,6 +106,24 @@ describe('places: one way to talk to three places (#508)', () => {
         const reader = P.vaultPlace({ send, vault: await send.vault.openReadOnly(sg, readKey) }); assert.equal(reader.can().writable, false)
         assert.equal(dec((await reader.read('keyring.json')).bytes), 'second'); await code(() => reader.write('keyring.json', enc('no'), { plain: true, ifVersion: '*' }), 'EREADONLY')
     })
+    test('Drive and two devices: the version is the head revision; a write that another device beat is told as raced; two files of one name can be joined by id; a 401 changes nothing (#511, plan D)', async () => {
+        const d = await pretendDrive(), base = { token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3', pretend: true }
+        try {
+            const app = P.drivePlace({ ...base, space: 'app' }), first = await app.write('keyring.json', SEALED, { ifVersion: null }); assert.match(first.version, /^rev-/)
+            const [id] = [...d.files.keys()], got = await app.read('keyring.json'); assert.equal(got.version, first.version)
+            const calm = await app.write('keyring.json', SEALED, { ifVersion: got.version }); assert.equal(calm.raced, false)
+            const sneaky = P.drivePlace({ ...base, space: 'app', fetch: async (u, i) => { if (i?.method === 'PATCH') d.otherWrites(id, Buffer.from('another device')); return fetch(u, i) } })
+            await sneaky.read('keyring.json'); const beaten = await sneaky.write('keyring.json', SEALED, { ifVersion: calm.version }); assert.equal(beaten.raced, true, 'another device wrote between our read and our write')
+            assert.ok(d.log.some(l => /\/files\/[^/]+\?fields=/.test(l)), 'after the first search the file is found by its id')
+            d.files.set('made-up-twin-a-0123456789abcdef', { id: 'made-up-twin-a-0123456789abcdef', name: 'pair.json', space: 'appDataFolder', bytes: Buffer.from('a'), version: 1, head: 'rev-a' })
+            d.files.set('made-up-twin-b-0123456789abcdef', { id: 'made-up-twin-b-0123456789abcdef', name: 'pair.json', space: 'appDataFolder', bytes: Buffer.from('b'), version: 1, head: 'rev-b' })
+            await assert.rejects(() => app.read('pair.json'), e => e.code === 'ETWO' && e.files.map(f => f.id).join() === 'made-up-twin-a-0123456789abcdef,made-up-twin-b-0123456789abcdef')
+            const both = await app.twins('pair.json'); assert.deepEqual(both.map(t => [t.id.slice(13, 14), Buffer.from(t.bytes).toString()]), [['a', 'a'], ['b', 'b']], 'lowest id first')
+            await app.removeId(both[1].id); await app.keep('pair.json', both[0].id); assert.equal(Buffer.from((await app.read('pair.json')).bytes).toString(), 'a')
+            d.expired = true; await assert.rejects(() => app.write('keyring.json', SEALED, { ifVersion: '*' }), e => e.code === 'ESIGNIN'); d.expired = false
+            assert.equal((await app.read('keyring.json')).version, d.files.get(id).head, 'the 401 wrote nothing')
+        } finally { await d.close() }
+    })
     test('several at once: a write goes to each, the list says where, a read takes the first that has it', async () => {
         const d = await pretendDrive()
         try {
