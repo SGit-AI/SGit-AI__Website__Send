@@ -189,7 +189,7 @@ def html_to_md(fragment):
 
 # --- the script in the head ------------------------------------------------------------------------------------------
 
-STARTS = 'assets/policy.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js'          # what runs before the first paint, in this order. policy.js is always the first
+STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js'          # what runs before the first paint, in this order. policy.js is always the first
 
 def start_code(website, files):
     """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
@@ -546,9 +546,9 @@ class Site:
         closed = self.closed(page)
         read = lambda f: json.loads((self.root / 'tools' / f).read_text(encoding='utf-8'))
         pin, server = read('api.json'), 'server' in (hosts or [])
-        release = f"{pin['host']}/{pin['release']}/"
+        release = f"{pin.get('served', pin['host'])}/{pin['release']}/"          # served from this site, byte for byte: 'self' covers it
         scripts, extra = ["'self'"], ''
-        if strict or server or page['meta'].get('api') == 'yes': scripts.append(release)
+        if (strict or server or page['meta'].get('api') == 'yes') and release.startswith('https:'): scripts.append(release)
         hashes = {}
         if server or page['meta'].get('api') == 'yes':            # the browser checks every module of the API against its hash, static or dynamic
             hashes = {release + f: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for f, e in read('api-manifest.json')['entries'].items() if f.endswith(('.js', '.mjs')) and not f.startswith('tests/')}
@@ -558,7 +558,7 @@ class Site:
         if server:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
-            extra += f'<script src="/assets/policy.js" data-api="{release}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
+            extra += f'<script src="/assets/policy.js" data-api="{release if release.startswith("https:") else ""}" data-server="{default}" data-connect="{" ".join(self.HOSTS[h] for h in hosts if h in self.HOSTS)}"{keyring}></script>\n'
         rules = ["default-src 'none'", 'script-src ' + ' '.join(scripts), "style-src 'self'", "img-src 'self'" + {'blob': " blob:; media-src blob:", 'own': ' blob:'}.get(page['meta'].get('pictures'), ''), "manifest-src 'self'"] + (["font-src 'self'"] if page['meta'].get('fonts') == 'yes' else []) + (['connect-src https:'] if server else ['connect-src ' + ' '.join(self.HOSTS[h] for h in hosts)] if hosts else []) + (
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
@@ -594,7 +594,7 @@ class Site:
             toc = '<nav class="sg-toc" aria-label="On this page"><p>On this page</p><ul>' + ''.join(f'<li><a href="#{a}">{html.escape(t)}</a></li>' for _, a, t in hs) + '</ul></nav>'
         twin = '/' + page['twin']
         policy = self.policy(page)
-        first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
+        first = ('<script src="/assets/boot.js"></script>\n' if page['meta'].get('boot') == 'yes' else '') + (page['meta']['first'] + '\n' if page['meta'].get('first') else '')   # boot.js first: never a page dead in silence; a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
         if page['url'].startswith('/tools/') and page['url'] != '/tools/':       # the tools have a menu of their own: back to all of them, and from one to the next

@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/6b91259c16/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/b9a9e8b4c4/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Security, who can open it and what the server sees, send.sgit.ai</title>
 <meta name="description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
@@ -27,15 +27,15 @@
 <meta name="twitter:description" content="Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/6b91259c16/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/6b91259c16/assets/theme.js"></script>
-<link rel="stylesheet" href="/r/6b91259c16/assets/themes.css">
-<link rel="stylesheet" href="/r/6b91259c16/assets/site.css">
-<script src="/r/6b91259c16/assets/nav.js" defer></script>
-<script src="/r/6b91259c16/assets/obs/config.js" defer></script>
-<script src="/r/6b91259c16/assets/obs/sg-obs.js" defer></script>
+<script src="/r/b9a9e8b4c4/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/b9a9e8b4c4/assets/theme.js"></script>
+<link rel="stylesheet" href="/r/b9a9e8b4c4/assets/themes.css">
+<link rel="stylesheet" href="/r/b9a9e8b4c4/assets/site.css">
+<script src="/r/b9a9e8b4c4/assets/nav.js" defer></script>
+<script src="/r/b9a9e8b4c4/assets/obs/config.js" defer></script>
+<script src="/r/b9a9e8b4c4/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/6b91259c16/assets/wide.js" defer></script>
+<script src="/r/b9a9e8b4c4/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/learn/security/">
@@ -70,7 +70,7 @@
 <p>There is no unencrypted copy on any server. An encrypted one is kept by whoever carries it:</p>
 <ul><li><strong>A secret or an access key as a picture:</strong> we get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it. That is so with a passphrase, or for one person. A picture that is open for all can be read by whoever has it, the chat service too.</li><li><strong>A file inside a picture:</strong> the same. The encrypted file is in the picture, up to 20 MB, and no server of ours gets it.</li><li><strong>A file through our server:</strong> SG/Send keeps the encrypted file until it ends, and cannot read it.</li><li><strong>A file through your own Google Drive:</strong> your Google Drive keeps the encrypted file until you remove it, and Google cannot read it.</li></ul>
 <h2 id="this-site">This site</h2>
-<p>This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, comes from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, pinned to one release whose every file is hashed in <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">the manifest</a>. Your browser compares the files with those hashes and refuses a changed one. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the <a href="/storyboards/">storyboards</a> comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Your browser keeps your keys, your contacts, your badges, your settings and how the site looks. <a href="/keys/">Keys</a> has a button that removes all of it. The site also counts visits, with a random number in this browser and without what you send: <a href="/about/privacy/">what this site counts</a>. <a href="/secret/">Share a secret</a> stores nothing at all.</p>
+<p>This site is static files on GitHub Pages: it has no way to receive a request body. The code that encrypts and decrypts, with the keys, the links and the QR codes, is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>. This site serves a copy of it, byte for byte, at /api/v0.1.3/, so that a page needs no second host. Every file is hashed in the release's <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">manifest</a>, and your browser compares the files with those hashes and refuses a changed one. To compare the copy yourself: <code>curl -s https://send.sgit.ai/api/v0.1.3/manifest.json | cmp - &lt;(curl -s https://api.send.sgit.ai/v0.1.3/manifest.json)</code>, and each file's SHA-256 with its line in it. That needs Chrome or Edge 127, Safari 18 or Firefox 138, or newer; an older browser runs the code without this check. The pages that hold keys also have a strict policy: they run no script from anywhere else, and they send requests only to the server that you chose in Settings and to the hosts that the page needs. The code that draws the <a href="/storyboards/">storyboards</a> comes from api.storyboards.sgit.ai. Every other script comes from this site, and is not in that list of hashes. Your browser keeps your keys, your contacts, your badges, your settings and how the site looks. <a href="/keys/">Keys</a> has a button that removes all of it. The site also counts visits, with a random number in this browser and without what you send: <a href="/about/privacy/">what this site counts</a>. <a href="/secret/">Share a secret</a> stores nothing at all.</p>
 <p><strong>Inside another app, the app can look too.</strong> LinkedIn and some others open a link in a small browser of their own. Such an app can read the page, with what you type there, and nothing that we build can stop that. Open Send in your usual browser.</p>
 <h2 id="google-drive">A file in your own Google Drive</h2>
 <p><a href="https://github.com/SovereignWebsite/Issues__Send/blob/dev/issues/send-72/work/threat-model.md">The threat model</a> says what our two public values at Google can do, and what they cannot. Our own security agent has read it: <a href="#review">what has been reviewed</a>.</p>
@@ -105,7 +105,7 @@
 <div><h2>About</h2><ul><li><a href="/about/">This site</a></li><li><a href="/articles/">Articles</a></li><li><a href="/versions/">Versions</a></li><li><a href="/about/participant/">Who publishes this</a></li><li><a href="/admin/">Admin</a></li></ul></div>
 </div>
 <p class="counts">This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span></p>
-<p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is code from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> v0.1.3, pinned; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p>Nothing illegal, please. Everything in the repository is public. On our pages, what encrypts and decrypts is release v0.1.3 of the Send API from <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, served from here byte for byte and checked by your browser against <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">its manifest</a>; the pages themselves are from send.sgit.ai. Content <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, code Apache-2.0. AI agents build this site, <a href="/policy/">under written rules</a>. Powered by <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
 <p><a href="/learn/security/index.md">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · Part of the sgit.ai network: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (the code that encrypts and decrypts) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (the service this one grew from) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">the full network</a></p>
 </div></footer>
 </body>

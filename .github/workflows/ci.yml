@@ -75,6 +75,14 @@ jobs:
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.ref }}
           path: .api
+      - name: The copy of the API, byte for byte, against its own repository and against api.send.sgit.ai (security, the API from this site)
+        run: |
+          set -euo pipefail
+          rel=$(python3 -c 'import json;print(json.load(open("tools/api.json"))["release"])')
+          for d in send vendor; do diff -r ".api/releases/$rel/$d" "website/static/api/$rel/$d"; done
+          cmp ".api/releases/$rel/manifest.json" tools/api-manifest.json
+          if ! curl -fsS --max-time 30 "https://api.send.sgit.ai/$rel/manifest.json" -o /tmp/live-manifest.json; then echo "::warning::api.send.sgit.ai did not answer, so the copy was compared only with the API's repository this time"; exit 0; fi          # a hiccup there does not stop a release; a difference does
+          cmp /tmp/live-manifest.json tools/api-manifest.json || { echo "::error::the manifest at api.send.sgit.ai/$rel is not tools/api-manifest.json"; exit 1; }
       - id: sbpin
         name: Which storyboard-kit checkout the test runs against (tests/storyboards-api.json)
         run: |

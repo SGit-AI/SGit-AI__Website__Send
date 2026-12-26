@@ -295,7 +295,7 @@ const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.cl
 const sendTo = text => { begin(); startText.focus(); shut = true; more.open = false; return who.choose(text) }
 
 $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
-const handed = passed(['card', 'answer']); if (handed) swapOpen(m => m[handed.noun === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: Uint8Array.from(atob(handed.sealed), c => c.charCodeAt(0)), place: openCard, sendTo }))          // a key card, or its answer, that /open/ was given (pass-on.mjs)
+const handed = passed(['card', 'answer', 'to']); if (handed?.noun === 'to') sendTo(handed.sealed); else if (handed) swapOpen(m => m[handed.noun === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: Uint8Array.from(atob(handed.sealed), c => c.charCodeAt(0)), place: openCard, sendTo }))          // a key card, or its answer, that /open/ was given (pass-on.mjs)
 /** A contact with a key card gets a secret signed by this browser's key that signs: signed.js. */
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
 function signFor() { const print = who.now().person?.print ?? ''; if (!awake || print === signedFor) return;          // not before the picture wakes: nothing of it loads with the page
@@ -606,3 +606,4 @@ arrive()
 if (el.input.files.length) takeAny([...el.input.files])   // chosen before this code was here, on a slow connection
 if (what() === 'secret') toStage('secret')                  // a page for one job may have chosen it already
 else if (startText.value.trim()) { if (document.activeElement === startText) whenReady(); else fromStart(startText.value) }  // typed before this code was here, and perhaps not ready yet
+if (document.body.dataset.page === '/send/') window.sendEarly?.ready(f => takeAny([...f]))          // on / the home page's code takes them (../boot.js)

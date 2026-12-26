@@ -8,7 +8,7 @@ import { readFile } from 'node:fs/promises'
 import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret } from './browser.mjs'
 
 let first, second, vault
-const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what)).length
+const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what) && !/\/api\/v\d+\.\d+\.\d+\//.test(r)).length          // the server's API, not the code of the pinned release that this site serves
 /** A link, pasted into the box of the page, or into the address when the page is about a link already and has no box. */
 const paste = async (page, link) => { if (await page.isVisible('#manual')) { await page.fill('#manual', link); await page.click('#open-it') } else await page.evaluate(h => { location.hash = h }, new URL(link.includes('#') ? link : `${origin}/open/#${link}`).hash) }
 const title = page => page.innerText('#link-title')
@@ -215,3 +215,15 @@ test('a link that opens once: the browser asks before the only copy is gone, unt
     }
     assert.deepEqual(asks, [1, 0, 0])
 })
+
+for (const how of ['drop', 'paste']) test(`a picture that comes before the code of the page (${how}): it stays, the page says so at once, and it is read once when the code is there (#541, with boot.js)`, async () => {
+    const v = await visitor(), { page } = v; let go1; const wait = new Promise(ok => { go1 = ok })
+    for (const at of ['https://api.send.sgit.ai/**', '**/api/v0.1.3/**']) await v.context.route(at, async r => { await wait; await r.fallback() })
+    await page.goto(origin + '/open/', { waitUntil: 'commit' }); await page.waitForSelector('footer', { state: 'attached', timeout: WAIT })
+    await page.evaluate(() => { window.reads = 0; new MutationObserver(() => { if (/^Reading/.test(document.querySelector('#progress')?.textContent)) window.reads++ }).observe(document.querySelector('#progress'), { childList: true, characterData: true, subtree: true }) })
+    const png = Buffer.from('89504e470d0a1a0a0000000d4948445200000001000000010806000000', 'hex').toString('base64')
+    const taken = await page.evaluate(([b64, how]) => { const d = new DataTransfer(), at = document.querySelector('h1'); d.items.add(new File([Uint8Array.from(atob(b64), c => c.charCodeAt(0))], 'made-up.png', { type: 'image/png' })); if (how === 'paste') return !at.dispatchEvent(new ClipboardEvent('paste', { bubbles: true, cancelable: true, clipboardData: d })); at.dispatchEvent(new DragEvent('dragover', { bubbles: true, cancelable: true, dataTransfer: d })); return !at.dispatchEvent(new DragEvent('drop', { bubbles: true, cancelable: true, dataTransfer: d })) }, [png, how])
+    assert.ok(taken, 'the browser does not show the picture in place of the page'); assert.match(await page.innerText('#progress') + ' ' + (await page.locator('#boot-say').count() ? await page.innerText('#boot-say') : ''), /One moment|Got it/)
+    go1(); await page.waitForFunction(() => window.reads > 0, null, { timeout: WAIT }); await page.waitForTimeout(1500); assert.equal(await page.evaluate(() => window.reads), 1); assert.equal(page.url(), origin + '/open/'); await v.context.close()
+})
+

@@ -155,7 +155,7 @@ async function openLink(page, link, words) {
 /** No part of any of these was sent, nothing was kept, no host was asked but ours and the API's, and the page had no errors. */
 async function clean(v, ...hidden) {
     for (const s of v.sent) for (const h of hidden) assert.ok(!leaks(s, h), 'a request carries it: ' + h.slice(0, 20))
-    assert.deepEqual([...v.hosts].sort(), [new URL(base).origin, pin.host])
+    assert.deepEqual([...v.hosts].sort(), pin.served ? [new URL(base).origin] : [new URL(base).origin, pin.host])
     assert.deepEqual(v.faults, [])
     assert.deepEqual(v.kept, [])
     const left = await v.page.evaluate(async () => ({ l: localStorage.length, s: sessionStorage.length, c: document.cookie, i: (await indexedDB.databases()).length, k: (await caches.keys()).length, w: (await navigator.serviceWorker.getRegistrations()).length }))
@@ -218,7 +218,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.page.textContent('#say-words'), words)
         for (const v of [a, b]) {
             assert.ok(v.sent.length > 5); await clean(v, text, 'tulip-ladder-42', words, png.toString('base64').slice(200, 240), '\x89PNG', 's.E')
-            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
+            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets|api\/v[\d.]+\/(send|vendor))\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
         }
     })
     test('"turn off your internet": with the page open and no network, it makes, saves and opens a picture, of both kinds, on the same page and on another', async () => {
@@ -257,7 +257,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         await page.goto(base); await choose(page, was.png); await unlock(page, was.words, 'tulip-ladder-42')
     })
     test('a picture that was made before v0.1.17, with the words Trial version on it, still opens, and its code is the same', async () => {
-        const card = await readFile(path.join(ASSETS, 'card.mjs'), 'utf8'), mark = "    // Large enough to read in a chat", v = await visitor(); assert.ok(card.includes(mark) && !/Trial/.test(card))
+        const card = await readFile(path.join(ROOT, 'website/assets/secret/card.mjs'), 'utf8'), mark = "    // Large enough to read in a chat", v = await visitor(); assert.ok(card.includes(mark) && !/Trial/.test(card))
         const before = card.replace(mark, "    write('Trial version', 80, '#fff', WIDTH - PAD - wide('Trial version', 30))\n" + mark)
         await v.context.route('**/secret/card.mjs', r => r.fulfill({ contentType: 'text/javascript', body: before })); await v.context.route('**/secret/card.mjs?now', r => r.fulfill({ contentType: 'text/javascript', body: card }))
         const same = await (async () => { await sender(v.page); return v.page.evaluate(async () => {
@@ -1042,7 +1042,7 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
     const quiet = async (v, png) => {
         for (const s of v.sent) assert.match(s, /^(GET\n|(?:blob:)?http:\/\/127\.0\.0\.1:\d+\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/)
         for (const s of v.sent) assert.ok(!leaks(s, png.toString('base64').slice(200, 240)) && !s.includes('s.E'))
-        assert.deepEqual([...v.hosts].sort(), [new URL(base).origin, pin.host]); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
+        assert.deepEqual([...v.hosts].sort(), pin.served ? [new URL(base).origin] : [new URL(base).origin, pin.host]); assert.deepEqual(v.kept, []); assert.deepEqual(v.faults, [])
     }
     /** The page has looked: the same look, started later, is over too. */
     const looked = page => page.evaluate(async () => { const { glance } = await import('/assets/app/picture.js'); await glance(document.querySelector('#file').files[0] ?? new File([], 'x')); await new Promise(ok => setTimeout(ok, 100)) })

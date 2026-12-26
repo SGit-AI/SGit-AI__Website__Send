@@ -1,0 +1,24 @@
+/* secret/message-card.mjs, with its comments: website/assets/secret/message-card.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import { drawCard, drawing } from './drawn/engine.mjs'
+import { DRAWINGS } from './drawn/index.mjs'
+
+const PLACE = 'open'
+
+export function cardWords({ opens = 'person', print = '', name = '', title, until }) {
+    const person = opens === 'person', words = opens === 'passphrase'
+    return {
+        title: title ?? (person ? 'An encrypted message' : words ? 'A secret with a passphrase' : 'A secret for you'),
+        who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.',
+        alarm: !!name || opens === 'open',
+        how: `Open this picture at send.sgit.ai/${PLACE}/`,
+        note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
+        until: `${until.replace(/\.$/, '')}. Beta.`,
+    }
+}
+export function cardAlt(what) {
+    const { title, who, how, note, until } = cardWords(what), { alt, says } = DRAWINGS[what.artwork?.drawing ?? 0]
+    return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
+}
+const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && PLACE })
+export const drawMessage = (canvas, what) => drawCard(canvas, all(what))
+export const messageDrawing = (canvas, what) => drawing(canvas, all(what))
