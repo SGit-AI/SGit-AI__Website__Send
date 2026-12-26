@@ -57,7 +57,8 @@ try { browser = await pw.chromium.launch() } catch (e) {
     try { browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) } catch (e2) { stop('chromium is not available') }
 }
 const ctx = await browser.newContext({ acceptDownloads: true })
-const apiHits = []
+const apiHits = []          // the pinned release: from its own host, or from this site at /api/<release>/ (tools/api.json served)
+ctx.on('request', r => { const m = new RegExp(`/api/${pin.release.replace(/\./g, '\\.')}/(.+)$`).exec(new URL(r.url()).pathname); if (pin.served && m) apiHits.push(m[1]) })
 await ctx.route(`${pin.host}/**`, route => {
     const u = new URL(route.request().url())
     const m = new RegExp(`^/${pin.release.replace(/\./g, '\\.')}/(.+)$`).exec(u.pathname)
@@ -82,7 +83,7 @@ try {
     await page.fill('#token', api.token)
     await page.click('#settings-form button[type=submit]')
     await page.waitForFunction(() => /answers/.test(document.querySelector('#progress')?.textContent), null, { timeout: 20000 })
-    check(apiHits.some(h => h === 'send/send-api.js'), 'the page loaded the pinned release from the API host')
+    check(apiHits.some(h => h === 'send/send-api.js'), 'the page loaded the pinned release')
 
     // send a file
     const original = Buffer.alloc(3000); for (let i = 0; i < original.length; i++) original[i] = (i * 7) % 251

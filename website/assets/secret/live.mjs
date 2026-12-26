@@ -33,9 +33,10 @@ import { softly } from './drawn/softly.mjs'
 import { toPng } from './drawn/png.mjs'
 import { untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
+import { KINDS } from './kinds/index.mjs'
 
 export const LIMIT = 240                                // bytes of UTF-8 on /secret/share/. The size to which every kind of picture was measured. A drawing holds 1,500, see carry.mjs
-export const PAGE = 'https://send.sgit.ai/open/'  // one door for whatever somebody got (Dinis, 26 Dec 2026); /secret/ stands on older pictures, and stays. the address on the card and in the message. Always the real one, also in a test
+export const PAGE = 'https://send.sgit.ai/open/'  // on the card and in the message, also in a test
 export const PAUSE = 350, OLD = 10 * 60000              // milliseconds: without a key, before it is made. And how old a picture may be when it is taken
 export const NAMES = { drawn: 'a drawing', strip: 'plain colour code', qr: 'QR code' }
 const DAY = 86400000
@@ -58,6 +59,10 @@ async function make(what, goOn, name) {
     const signed = opens === 'person' && what.sign ? await what.sign(what.text, what.template.id) : null          // signed by the sender for a contact with a key card (issue 410). When it cannot be signed, there is no picture: never one unsigned in its place: app/signed.js
     const sealed = await seal({ text: signed?.text ?? what.text, template: signed?.template ?? what.template.id, opens, passphrase: words, to: what.person?.to, endsAt: what.days ? new Date(at + what.days * DAY) : null })
     if (!goOn()) return null
+    return picture(sealed, what, goOn, name, words, at)
+}
+/** The card of these sealed bytes, read back before it is given. */
+async function picture(sealed, what, goOn, name, words, at) {
     const canvas = document.createElement('canvas'), { endsAt } = inspect(sealed), bytes = what.as ? what.as.mark(sealed) : sealed
     try {
         const alt = await draw(canvas, bytes, endsAt, what, goOn), blob = alt && await toPng(canvas, work => softly(work, goOn))
@@ -71,6 +76,23 @@ async function make(what, goOn, name) {
         if (back?.length !== bytes.length || !back.every((b, i) => b === bytes[i])) throw Object.assign(new Error('This browser changes pictures.'), { code: 'ECHECK' })
         return { file: new File([blob], what.as?.name ?? name, { type: 'image/png' }), bytes: new Uint8Array(await blob.arrayBuffer()), block: what.as ? '' : toText(sealed), words, endsAt, at, alt }
     } finally { canvas.width = canvas.height = 0 }          // a phone has little room for large canvases, and gives it back late
+}
+/** A secret in two pictures (Issues__Send #522): one seal of the open kind, with no words, whose template ends in a fresh mark; pair.mjs takes its key out
+ * into a picture of its own. Each half is a drawing, whatever kind was chosen, so that it can say what it is, and each is read back like any card.
+ * Gives { mark, part, key }: two cards as make() gives them (no block of text), or null when goOn() said no. */
+export async function makePair(what, goOn = () => true) {
+    const [{ mark, template: paired, split }, { halfDrawing, halfAlt, keyMood }] = await Promise.all([import('./pair.mjs'), import('./pair-card.mjs')])          // only when somebody asks for two halves
+    const m = mark(), at = Date.now(), kind = KINDS.find(k => k.shape === 'drawn')
+    const sealed = await seal({ text: what.text, template: paired(what.template.id, m), opens: 'open', endsAt: what.days ? new Date(at + what.days * DAY) : null })
+    if (!goOn()) return null
+    const halves = split(sealed, m), until = untilLine(inspect(sealed).endsAt), out = { mark: m }
+    for (const half of ['part', 'key']) {
+        const as = { id: half, name: `send-${half === 'part' ? 'data' : 'key'}-${m}.png`, until, mark: () => halves[half], drawing: (canvas, all) => halfDrawing(canvas, { ...all, kind: half, mark: m }), alt: all => halfAlt({ ...all, kind: half, mark: m }) }
+        const artwork = half === 'key' ? { ...what.artwork, mood: keyMood(what.artwork) } : what.artwork          // the key in the other colours of the same drawing
+        out[half] = await picture(sealed, { ...what, artwork, words: null, person: undefined, kind, as }, goOn, as.name, undefined, at)
+        if (!out[half]) return null
+    }
+    return out
 }
 /** The same card with made-up bytes, and the word Example across it. Its four corner marks are painted over, or its code is left out, so no reader takes it for a message. */
 async function example(what, goOn) {

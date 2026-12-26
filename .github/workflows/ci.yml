@@ -75,6 +75,14 @@ jobs:
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.ref }}
           path: .api
+      - name: The copy of the API, byte for byte, against its own repository and against api.send.sgit.ai (security, the API from this site)
+        run: |
+          set -euo pipefail
+          rel=$(python3 -c 'import json;print(json.load(open("tools/api.json"))["release"])')
+          for d in send vendor; do diff -r ".api/releases/$rel/$d" "website/static/api/$rel/$d"; done
+          cmp ".api/releases/$rel/manifest.json" tools/api-manifest.json
+          if ! curl -fsS --max-time 30 "https://api.send.sgit.ai/$rel/manifest.json" -o /tmp/live-manifest.json; then echo "::warning::api.send.sgit.ai did not answer, so the copy was compared only with the API's repository this time"; exit 0; fi          # a hiccup there does not stop a release; a difference does
+          cmp /tmp/live-manifest.json tools/api-manifest.json || { echo "::error::the manifest at api.send.sgit.ai/$rel is not tools/api-manifest.json"; exit 1; }
       - id: sbpin
         name: Which storyboard-kit checkout the test runs against (tests/storyboards-api.json)
         run: |
@@ -141,6 +149,9 @@ jobs:
           - { file: versions, part: all }          # one version of the code for each page: its own folder, and a page from v0.2.13 after the release
           - { file: sealed, part: all }            # the sealed key of an account, in Node (Issues__Send #507, must 5)
           - { file: sealed_page, part: all }       # the sealed key on /keys/ in an account
+          - { file: feedback, part: all }          # one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)
+          - { file: feedback_page, part: all }     # feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)
+          - { file: pair, part: all }              # a secret in two pictures: split, joined strictly, the mark checked (Issues__Send #522)
           - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard
           - { file: rest, part: all }              # the page "Use the REST API": its commands and programs, run as they stand there (Issues__Send #289)
           - { file: media, part: all }             # /admin/media/: see, approve and download what was made for Send (Issues__Send #501)
@@ -194,6 +205,7 @@ jobs:
           - { file: drawn, part: old }
           - { file: drawn, part: strangers }
           - { file: drawn, part: pages }
+          - { file: letters, part: all }      # a card that says itself where its marks are (#555)
           - { file: access, part: make }
           - { file: access, part: take }
           - { file: access, part: strangers }

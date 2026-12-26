@@ -104,3 +104,8 @@ node tools/serve.mjs                   # serve the built site on this machine; i
 
 Every change that lands on `dev` is a version (`tools/version.json`); the deploy tags it, publishes `www/`, and then
 polls the live site for the version. Code Apache-2.0 (see [LICENSE](LICENSE)); content CC BY 4.0.
+
+## Before a release
+
+1. `python3 tools/versions.py --keep-live`: the folder of the build that is live now (www/r/<id>/) stays in the next one, so that a page that is still open finds its own code. The build stops if a kept folder is missing.
+2. Look at the CI run of the commit for the warning "api.send.sgit.ai did not answer". The copy of the API is then compared only with the API's repository. Before releasing, compare it with the live site by hand: `curl -s https://send.sgit.ai/api/v0.1.3/manifest.json | cmp - <(curl -s https://api.send.sgit.ai/v0.1.3/manifest.json)` (after the release, or against www/api/v0.1.3/manifest.json before it).

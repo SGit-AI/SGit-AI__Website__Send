@@ -21,7 +21,7 @@ def pinned():
     read = lambda f: json.loads((HERE / f).read_text(encoding='utf-8'))
     pin, api = read('api.json'), read('api-modules.json')
     if api['release'] != pin['release']: raise SystemExit(f"tools/api-modules.json is for {api['release']}, the pin says {pin['release']}: run python3 tools/modules.py <folder of the release>")
-    return f"{pin['host']}/{pin['release']}/", api['modules']
+    return f"{pin.get('served', pin['host'])}/{pin['release']}/", api['modules']
 
 def needed(page, read):
     """The addresses of all modules that this page loads by itself, in the order a browser finds them. read: the text of a file of www/."""

@@ -328,6 +328,12 @@
       "title": "Opening",
       "features": [
         {
+          "feature": "A card of any shape, with letters or a logo as the drawing: a band in the picture says which cells of a grid of 64 x 48 hold the data. Opening only; it is made on a trial page",
+          "status": "trial",
+          "since": "v0.2.19",
+          "evidence": "`assets/secret/drawn/marks.mjs`, `tests/test_letters.mjs` (Issues__Send #555)"
+        },
+        {
           "feature": "Open a transfer link with its key, link-only with the key pasted, or a friendly token; decrypt here; save with the name from the envelope. One that ended, was used up or was stopped says so at once",
           "status": "shipped",
           "since": "v0.1.0",
@@ -400,6 +406,12 @@
     {
       "title": "A secret as a picture",
       "features": [
+        {
+          "feature": "A secret in two pictures, the encrypted data and its key, for two different ways. Neither opens anything alone, both have the same mark, and Open asks for the one that is missing",
+          "status": "trial",
+          "since": "v0.2.20",
+          "evidence": "`assets/secret/pair.mjs`, `tests/test_pair.mjs`, `tests/test_secret.mjs` (Issues__Send #522)"
+        },
         {
           "feature": "Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects",
           "status": "trial",
@@ -792,6 +804,12 @@
     {
       "title": "Settings and the code",
       "features": [
+        {
+          "feature": "Tell us: a message about the page you are on, encrypted in the browser for one reader and signed by a key of this device that cannot be taken out. The button is there only on a device that was set up with a picture",
+          "status": "trial",
+          "since": "v0.2.18",
+          "evidence": "`assets/feedback/`, `/feedback/`, `tests/test_feedback.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228)"
+        },
         {
           "feature": "Choose the server (hosted, dev, local, custom); the access key per server; after a press, a health check, and whether the server accepts the access key, which does not count a use",
           "status": "shipped",

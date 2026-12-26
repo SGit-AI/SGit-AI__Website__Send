@@ -7,7 +7,42 @@
   },
   "versions": [
     {
-      "version": "v0.2.15",
+      "version": "v0.2.20",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "A secret in two pictures: the data, and its key",
+      "notes": "Send a secret has a new button, \"Send it in two halves\". It makes two pictures: one has the encrypted data, the other has its key, and each says so in colours of its own. You send them two different ways, for example one in a chat and one in a mail. Neither opens anything alone. Open takes them in any order, and asks for the one that is missing. No passphrase is needed (issue 522)."
+    },
+    {
+      "version": "v0.2.19",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "Open a card whose letters are the message",
+      "notes": "A name, a word or a logo can be the drawing that holds the message. Such a card says itself where its data is, in a band above the letters, so a new shape opens with no new version of this site. Open reads them, from a screenshot too. To make one, there is only a trial page until now: the card creator comes later (issue 555)."
+    },
+    {
+      "version": "v0.2.18",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "Tell us: feedback from the page you are on",
+      "notes": "On a device that is set up for it, a button \"Tell us\" stands on every page. The message is encrypted in your browser for the one person who reads it, and signed by your device. The server keeps it and cannot read it. It is a trial with our own team, and it needs a picture that we give (issue 228)."
+    },
+    {
+      "version": "v0.2.17",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "A page that says what it is doing, also when it is slow",
+      "notes": "A file that you drop, choose or paste before the page is ready is kept, and the page says so. A slow page says that it is slow, and a page that did not load well says that, each with a button to load it again. When somebody sends you their key, you answer on the page where you opened it. The pages are smaller, and all the code that they run comes from this site (issues 528 and 541)."
+    },
+    {
+      "version": "v0.2.16",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Copied from a web page: the page says what to do",
+      "notes": "Whoever copies a picture from a web page or a post often copies its address, and not the picture. Send said nothing then, or spoke of a chat. It says now what happened and what works: a screenshot of the picture, or Copy image on a computer. And when a screenshot has several cards in it, it says to tap one of them first (issue 525)."
+    },
+    {
+      "version": "v0.2.15", "released": true,
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Whoever gets a picture sees at once what to do with it",

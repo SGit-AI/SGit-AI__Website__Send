@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -25,6 +25,8 @@ What to look at, and what waits for you.
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
 
 - [**Asked somebody to try Send** What to write next, and when: five steps and three messages.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.crm/asked/)
+
+- [**Tell us** Feedback from any page, encrypted and signed by your device, once it is set up with the set-up picture from the conductor of the cell (#228).](/feedback/)
 
 ## The work
 

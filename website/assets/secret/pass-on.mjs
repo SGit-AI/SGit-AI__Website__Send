@@ -1,15 +1,15 @@
-/* pass-on.mjs: /open/ gives a secret that needs no key of a person to /secret/, because that page can talk to nobody (issue 315).
- * The encrypted bytes go as a note in the session storage of this tab, and never in an address. /secret/ reads the note once and removes it at
- * once. The other way round: an old link for one person, pasted on /secret/, goes to /open/ as 'person' (issue 299). And 'again' has no secret in it: a page that only
- * looks found one of our pictures, and /secret/ asks for it once more. A locked access key goes to /settings/ in the same way, from /secret/ (issue 343). The sealed key of a file goes to /open/ as 'file', from every page that
- * found one in a picture (issue 418), and /keys/ gives /open/ the address and the key of a file that this browser sent itself as 'own', so that neither is in an address. A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. A key card, or its answer, goes from /open/ to the home page as 'card' or 'answer' (issue 410). */
+/* pass-on.mjs: one page of ours gives another what it found, as a note in the session storage of this tab, never in an address. Read once, removed at once, and only for a minute.
+ * picture, text, link: a secret, for /secret/, which can talk to nobody (#315). person: for /open/ (#299). again: no secret in it, ask once more. access key: for /settings/ (#343).
+ * file, own: the key of a file, for /open/ (#418). card, answer: a key card, for the home page (#410). */
 const NOTE = 'send.sgit.ai.pass-on'
 export const FROM = ['picture', 'text', 'link'], AGAIN = 'again'
 
-/** Leaves the note. noun: what it came from. picture: the picture that was given, small and as a data: address, so that the next page can show it. Without room for it the note goes alone. false: this browser keeps no notes, so nothing was left. */
-export function leaveNote(sealed, noun, picture) {
+/** Leaves the note. noun: what it came from. picture: the picture that was given, small and as a data: address, so that the next page can show it. Without room for it the note goes alone. false: this browser keeps no notes, so nothing was left.
+ *  mark: a secret joined from the two halves of a pair (#522); /secret/ checks it after opening, and only /secret/ opens it (security round 174). */
+export function leaveNote(sealed, noun, picture, mark) {
     const leave = what => { const note = JSON.stringify({ ...what, at: Date.now() }); try { sessionStorage.setItem(NOTE, note); return sessionStorage.getItem(NOTE) === note } catch { return false } }
-    return !!picture && leave({ sealed, noun, picture }) || leave({ sealed, noun })
+    const m = mark ? { mark } : {}
+    return !!picture && leave({ sealed, noun, picture, ...m }) || leave({ sealed, noun, ...m })
 }
 /** The picture on a canvas of the page, for a note. */
 export const small = canvas => { try { return canvas.width ? canvas.toDataURL('image/jpeg', .85) : undefined } catch { return undefined } }
@@ -21,6 +21,6 @@ export function sweep(now = Date.now()) {
 export function takeNote(from = FROM) {
     let note = null
     try { note = sessionStorage.getItem(NOTE); sessionStorage.removeItem(NOTE) } catch { return null }          // it could not be removed, so it does not count
-    try { const { sealed, noun, at, picture } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun, picture: typeof picture === 'string' && picture.length < 3e6 ? picture : undefined } : null } catch { return null }      // read once, and only for a minute (issue 385)
+    try { const { sealed, noun, at, picture, mark } = JSON.parse(note), age = Date.now() - at; return typeof sealed === 'string' && from.includes(noun) && age >= 0 && age <= 60000 ? { sealed, noun, picture: typeof picture === 'string' && picture.length < 3e6 ? picture : undefined, mark: typeof mark === 'string' && /^[a-hj-km-np-z2-9]{4}$/.test(mark) ? mark : undefined } : null } catch { return null }      // read once, and only for a minute (issue 385)
 }
 sweep()          // wherever a page can leave or take a note, a stale one goes at once

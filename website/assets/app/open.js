@@ -14,9 +14,12 @@ import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
-import { given as inside, filesIn, fromData, mayHold } from '../secret/given.mjs'
+import { given as inside, filesIn, fromData, mayHold, ADDRESS_SAYS } from '../secret/given.mjs'
 
 const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
+let takeEarly = f => { waiting.push(f); status($('#progress'), 'Got it. It opens as soon as this page is ready…'); $('#progress').classList.add('going') }; const waiting = []
+window.sendEarly?.ready(f => takeEarly(f))          // before the API: what is dropped or chosen meanwhile waits here, with a sign that moves (../boot.js)
+const chosenEarly = e => { if (e.target.id === 'open-picture' && e.target.files.length) { takeEarly([...e.target.files]); e.target.value = '' } }; document.addEventListener('change', chosenEarly, true)
 const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
 const cfg = settings(send)
 const el = { box: $('#open-box'), prog: $('#progress'), manual: $('#manual'), form }
@@ -84,21 +87,24 @@ function give(sealed) { el.manual.value = ''; history.replaceState(null, '', loc
 
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
 const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
+document.removeEventListener('change', chosenEarly, true); takeEarly = f => picture([...f]); if (waiting.length) { $('#progress').classList.remove('going'); waiting.splice(0).forEach(takeEarly) }
+for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { import('./picture-file-look.js').catch(() => {}) }, { once: true, passive: true })          // what reads a picture, before it is given
+;(window.requestIdleCallback ?? setTimeout)(() => import('./picture-file-look.js').catch(() => {}))          // what was dropped or chosen before this was here (../boot.js)
 chosen.addEventListener('change', fromInput)
 const field = e => !!e.target.closest?.('input:not([type=file]), textarea')
 document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e))) { e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; document.body.classList.add('o-dropping') } })
 for (const over of ['dragleave', 'drop']) document.addEventListener(over, () => document.body.classList.remove('o-dropping'))
 document.addEventListener('drop', e => { if (mayHold(e.dataTransfer, field(e)) && !(e.dataTransfer.files.length && e.target.closest('input[type=file]'))) { e.preventDefault(); takeGiven(inside(e.dataTransfer)) } })
 /** See ../secret/given.mjs. */
-async function takeGiven(got) { const files = await filesIn(got), sealed = got.sealed || lockedText(got.text); if (files.length) picture(files); else if (sealed) give(sealed); else { status(el.prog, 'There was no picture in that. Save the picture, and choose the saved one.', 'error') } }
+async function takeGiven(got) { const files = await filesIn(got), sealed = got.sealed || lockedText(got.text); if (files.length) picture(files); else if (sealed) give(sealed); else if (got.text.trim().startsWith(`${location.origin}/open/#`)) { el.manual.value = got.text.trim(); form.requestSubmit() } else status(el.prog, got.address ? ADDRESS_SAYS : 'There was no picture in that. Save the picture or take a screenshot of it, and choose that.', 'error') }
 document.addEventListener('paste', e => {
     const got = inside(e.clipboardData)
-    if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && lockedText(got.text)) { e.preventDefault(); takeGiven(got) }
+    if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && (got.text || got.address)) { e.preventDefault(); takeGiven(got) }
 })
 
 // issue 448
 const pastePicture = $('#paste-picture')
-if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat? Copy it there, or save it.' }
+if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat or a post? A screenshot of it works too.' }
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
@@ -106,13 +112,14 @@ else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
 
 async function picture(files) {
-    const want = wanted, tell = (text, help) => { status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
+    const want = wanted, tell = (text, help) => { el.prog.classList.remove('going'); status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
     let mine = round
     const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
+    if (files.length === 2) { await picture([files[0]]); return picture([files[1]]) }          // the two halves of a pair, given at once (#522)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
     if (!isPicture(files[0])) { const t = files[0].size < 1e5 && lockedText(await files[0].text()); return t ? give(t) : tell('There is no message from Send in this file. Choose the picture, or the encrypted .txt file, that you got.') }          // #415
-    status(el.prog, 'Reading the picture, in this browser…'); if (!want) showGiven(files[0])
+    status(el.prog, 'Reading the picture, in this browser…'); el.prog.classList.add('going'); if (!want) showGiven(files[0])
     await new Promise(ok => setTimeout(ok, 30))            // so that the line above is on the screen
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas
     if (way && !want && await way.mayBe(files[0])) {
@@ -124,13 +131,45 @@ async function picture(files) {
     let found
     try { found = await inPicture(files[0]) } catch (e) { const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
     if (mine !== round) return
-    status(el.prog, '')
+    status(el.prog, ''); el.prog.classList.remove('going')
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
-    if ((found.kind === 'card' || found.kind === 'answer') && !want && leaveNote(btoa(String.fromCharCode(...found.card)), found.kind)) { status(el.prog, 'You swap keys on the home page. Going there…'); location.href = '/'; return }
+    if (found.kind === 'part' || found.kind === 'key') return pairHere(found.bytes, files[0], want)
+    if ((found.kind === 'card' || found.kind === 'answer') && !want) return swapHere(found)          // here, with no change of page (Dinis, 26 Dec)
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
     run(send.secret.toText(found.bytes), 'picture')
+}
+
+/** A half of a pair (#522): it waits in this page's memory for the other half. A file key or an access key in two pictures is opened once here to
+ *  check that both are of one pair, and goes on as one in one picture. A secret to read is never opened here: it goes to /secret/ with its mark,
+ *  and is checked there after opening (security round 174). */
+async function pairHere(bytes, file, want) {
+    const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')]); let r
+    try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
+    if (r.waiting) {          // the next thing to do is the other picture: one large button for it, and paste and drop still work (the conductor, 26 Dec)
+        status(el.prog, r.waiting)
+        const next = h('button', { type: 'button', class: 'btn', id: 'pair-next' }, `Choose the picture with the ${r.next}`); next.addEventListener('click', () => document.getElementById('open-picture').click())
+        el.box.replaceChildren(h('p', {}, next)); return
+    }
+    const { sealed, inner, mark } = r.joined
+    if (!inner) {
+        if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')
+        status(el.prog, 'This is a secret to read. It opens on the page for secrets, which can talk to nobody. Going there'); location.href = '/secret/'; return
+    }
+    try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
+    const text = send.secret.toText(sealed)
+    if (inner === 'file.') return fileKey(text, file, want)
+    return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
+}
+
+/** A key card, or the answer to one, swapped on this page. "Write to" goes to the box that sends, with the key in a note of this tab, never in an address. */
+async function swapHere(found) {
+    const mine = ++round, place = h('div', { id: 'swap-place' }); forget(); about1(true); head(found.kind === 'card' ? 'Somebody sent you their key' : 'The answer to your key', '')
+    el.box.replaceChildren(place); status(el.prog, found.kind === 'card' ? 'Opening the card, in this browser…' : 'Opening the answer, in this browser…'); el.prog.classList.add('going')
+    const sendTo = text => { if (leaveNote(text, 'to')) location.href = '/send/' }
+    try { const m = await import('./swap.js'); if (mine === round) await m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place, sendTo }) }
+    catch (e) { if (mine === round) failed(el.prog, e) } finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
 }
 
 /** The key of a file, out of one of our pictures (issue 418): file-key.js. want: the address of the link that waits for a key. */

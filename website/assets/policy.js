@@ -28,6 +28,6 @@
     } catch (e) { /* no keyring */ }
     var meta = document.createElement('meta')
     meta.httpEquiv = 'Content-Security-Policy'
-    meta.content = "script-src 'self' " + (base ? base + '/' : tag.api) + '; connect-src ' + servers.join(' ') + ' ' + (tag.connect || '')
+    meta.content = "script-src 'self'" + (base ? ' ' + base + '/' : tag.api ? ' ' + tag.api : '') + '; connect-src ' + servers.join(' ') + ' ' + (tag.connect || '')
     document.head.appendChild(meta)
 })()

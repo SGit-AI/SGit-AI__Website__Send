@@ -11,10 +11,12 @@
  *   3. coded.mjs: a public pattern comes off, a repair code puts right what a chat has damaged, and a checksum says if all of it is right.
  * The reader finds out by itself which drawing it is, and how large the marks are: it tries them all, the likely ones first, and only the right one passes the checksum.
  *
+ * And a card can say itself where its marks are, in a band above the drawing: marks.mjs. The band is tried like a drawing, and what it says is read then, and not remembered.
+ *
  * What one drawing looks like is in a file of its own, see index.mjs. By cl-2.send.conductor@dinis for Saturn (issue 300), and made one engine for every drawing by
  * cl-1.send.conductor@dinis. This is not encryption: the bytes are locked already. */
 import { pack, unpack, blocksFor, lightness, difference } from './coded.mjs'
-import { rowsOf, howMany } from './marks.mjs'
+import { rowsOf, howMany, BAND, BAND_SIZES, drawingFrom, newer } from './marks.mjs'
 import { ALL } from './index.mjs'
 import { drawAddress, BOX } from './address.mjs'
 import { atOnce } from './softly.mjs'
@@ -29,11 +31,9 @@ export const LIMITS = { milliseconds: 4000, corners: 300, cards: 4, bytes: 2600 
 
 const TAU = 2 * Math.PI, known = new Map()
 /** What a drawing holds with marks of this size: { rows, marks, coded, room }. */
-function plan(d, size) {
-    const name = `${d.id} ${size}`
-    if (!known.has(name)) { const rows = rowsOf(d.patches, size), marks = howMany(rows), coded = marks >> 2; known.set(name, { rows, marks, coded, size, room: coded < 71 ? 0 : blocksFor(coded).room - 6 }) }
-    return known.get(name)
-}
+function planOf(patches, size) { const rows = rowsOf(patches, size), marks = howMany(rows), coded = marks >> 2; return { rows, marks, coded, size, room: coded < 71 ? 0 : blocksFor(coded).room - 6 } }
+/** The same, remembered: for our own drawings, and never for one that a picture brings. */
+function plan(d, size) { const name = `${d.id} ${size}`; if (!known.has(name)) known.set(name, planOf(d.patches, size)); return known.get(name) }
 /** The most bytes that a drawing holds. */
 export const holds = d => Math.min(LIMITS.bytes, plan(d, SIZES.at(-1)).room)
 
@@ -102,7 +102,8 @@ export function* drawing(canvas, { bytes, words, drawing = 0, mood = 0, address 
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
-    if (address) { drawAddress(ctx, address); narrow(d.says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
+    const says = words.says ?? d.says          // a card may say it in its own words: the key of a pair (#522)
+    if (address) { drawAddress(ctx, address); narrow(says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
     line(words.how, L, 1856, LOW, 54, strong, 700); line(words.note, L, 1912, LOW, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, LOW, 34, ink)
     yield; yield* flatten(ctx, canvas)
     return { size, marks }
@@ -199,9 +200,8 @@ function* readFrame(colour, marks, late) {
         return seen
     }
     // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.
-    const tries = []; for (const d of ALL) for (const size of SIZES) { yield; const p = plan(d, size); if (p.room) tries.push({ d, p }) }          // the first card has to work these out
+    const plans = function* (all, how) { const tries = []; for (const [d, sizes] of all) for (const size of sizes) { yield; if (late()) break; const p = how(d, size); if (p.room) tries.push({ d, p }) } return tries }          // the first card has to work these out
     const off = p => { const seen = look(p, 240); return seen.reduce((sum, c) => sum + difference(c, key[nearest(c, key)]), 0) / seen.length }
-    for (const t of tries) { yield; if (late()) return { status: 'refused' }; t.off = off(t.p) }
     const attempt = ({ d, p: { coded, size, ...p } }) => {                       // a function of its own, because a browser is slower inside a generator
         const seen = look(p, 4 * coded); let means = key
         for (let turn = 0; turn < 3; turn++) {                                  // the key first, and then what the marks themselves look like: small ones lose some of their colour
@@ -210,8 +210,14 @@ function* readFrame(colour, marks, late) {
             const sums = means.map(() => [0, 0, 0, 0]); seen.forEach((c, i) => { const s = sums[values[i]]; c.forEach((v, j) => { s[j] += v }); s[3]++ }); means = sums.map((s, i) => s[3] ? s.slice(0, 3).map(v => v / s[3]) : means[i])
         }
     }
-    for (const t of tries.sort((a, b) => a.off - b.off)) { yield; if (late()) return { status: 'refused' }; const got = attempt(t); if (got) return got }
-    return { status: 'damaged' }
+    const first = function* (tries) {
+        for (const t of tries) { yield; if (late()) return { status: 'refused' }; t.off = off(t.p) }
+        for (const t of tries.sort((a, b) => a.off - b.off)) { yield; if (late()) return { status: 'refused' }; const got = attempt(t); if (got) return got }
+        return { status: late() ? 'refused' : 'damaged' }
+    }
+    const got = yield* first(yield* plans([[BAND, BAND_SIZES], ...ALL.map(d => [d, SIZES])], plan)); if (got.drawing !== BAND.id) return got
+    const said = drawingFrom(got.bytes); if (!said) return { status: newer(got.bytes) ? 'newer' : 'damaged' }          // the band is whole, and says where the marks are
+    return yield* first(yield* plans([[said, SIZES]], (d, size) => planOf(d.patches, size)))
 }
 
 export const readCards = (picture, how) => atOnce(reading(picture, how))
@@ -223,7 +229,7 @@ export function* reading(picture, { milliseconds = LIMITS.milliseconds } = {}) {
         if (found.length === LIMITS.cards) break
         if (marks.some(m => used.has(m))) continue
         const got = yield* readFrame(colour, marks, late)
-        if (got.status === 'ok') { found.push(got.bytes); details.push(got); marks.forEach(m => used.add(m)) } else if (status !== 'refused') status = got.status
+        if (got.status === 'ok') { found.push(got.bytes); details.push(got); marks.forEach(m => used.add(m)) } else if (status === 'none' || status === 'damaged') status = got.status
     }
     return { found, status: found.length ? 'ok' : status, details }
 }

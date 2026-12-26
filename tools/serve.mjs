@@ -16,8 +16,8 @@ export const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', 
  *  The home page and its designs name each other's addresses, for the pop-up of the designs: those are here too. */
 const framesHere = html => html.replace(/frame-src [^;"]*/, rule => rule.replaceAll('https://send.sgit.ai/', 'http://127.0.0.1:*/'))      // the home page has the box that sends and the pop-up of the designs (Issues__Send #385)
 export const forThisMachine = html => !html.includes('connect-src https:;') ? framesHere(html) : framesHere(html).replace('connect-src https:;', `connect-src https: ${HERE};`)
-    .replace(/script-src 'self' https:\/\/api\.send\.sgit\.ai\/[^ ]+ /, found => `${found}${HERE} `)
-    .replace(/<link rel="modulepreload" href="https:[^>]*>\n/g, '')
+    .replace(/script-src 'self' (https:\/\/api\.send\.sgit\.ai\/[^ ]+ )?/, found => `${found}${HERE} `)
+    .replace(/<link rel="modulepreload" href="(https:|\/api\/)[^>]*>\n/g, '')
     .replace('data-connect="', `data-connect="${HERE} `)
 
 /** The file for an address, as { type, body }, or null. */

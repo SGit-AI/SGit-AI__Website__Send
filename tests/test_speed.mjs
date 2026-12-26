@@ -50,7 +50,7 @@ test('a drawing whose secret was read is not opened either while the QR reader i
     gone = false; await page.setInputFiles('#file', lake); await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await v.context.close()
 })
 const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html')).sort(), named = async f => [...(await readFile(path.join(WWW, f), 'utf8')).matchAll(/<link rel="modulepreload" href="([^"]+)"/g)].map(m => new URL(m[1], SITE).href)
-const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$/                    // after the page works, or after a press
+const LATER = /\/jsQR\.js$|\/designs\/(list|popup)\.js$|\/picture-file-look\.js$/                    // after the page works, or after a press; /open/ reads pictures sooner when it is idle
 test('the head of each page names every module that the page loads by itself, and no other one', async () => {
     const v = await visit({ html: t => t.replace(/<link rel="modulepreload"[^>]*>\n/g, '') }), { page } = v; let with_modules = 0
     for (const f of pages) {

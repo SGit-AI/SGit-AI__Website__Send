@@ -3,7 +3,7 @@
  * a developer may load (send.sgit.ai.api-base). The endpoint and the access key live in this browser's keyring; the free key only in send.js. */
 import { FREE } from './free.js'
 
-export const PINNED   = 'https://api.send.sgit.ai/v0.1.3/send/send-api.js'
+export const PINNED   = '/api/v0.1.3/send/send-api.js'
 export const API_BASE_KEY = 'send.sgit.ai.api-base'
 export const ENDPOINTS = [
     { id: 'prod',  label: 'send.sgraph.ai (the hosted service)', endpoint: 'https://send.sgraph.ai' },
@@ -22,7 +22,7 @@ export async function loadApi() {
     const url = base ? base + '/send/send-api.js' : PINNED
     if (base || refused) banner(base)
     try { api = await import(url) } catch (e) {
-        stop(`The code that this page runs did not load from ${new URL(url).host}. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`)
+        stop(`The code that this page runs did not load. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`)
         throw e
     }
     try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { api = null; stop('Your account did not load. Load the page again.'); throw e }

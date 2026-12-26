@@ -114,6 +114,9 @@ describe('two browsers side by side: three messages, two drags', () => {
         await shot(page, '1280-5-opened'); await checkAxe(page, 'opened')
         assert.deepEqual(ana.faults, []); assert.deepEqual(ben.faults, [])
     })
+    test('her card, chosen under "Did somebody send you something?" on the home page: it goes on in the box at the top, and does not send one to the page where one is (#541)', async () => {
+        const { page } = ben; await home(page); await page.setInputFiles('#got-file', { name: 'card.png', mimeType: 'image/png', buffer: card }); await page.waitForSelector('#swap-have, #swap-answer', { timeout: WAIT }); assert.equal(await page.innerText('#got-picture'), '')
+    })
     test('her card a second time: "You have them already", and one press writes to her', async () => {
         const { page } = ben
         assert.ok(await mineCardOf(page, 'Ana Made-Up'), 'Ben keeps with Ana the card of his that he answered with')
@@ -265,8 +268,18 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.click('#start-again'); assert.notEqual(await page.innerText('h1'), 'Swap keys with somebody')
         await page.goto(origin + '/contacts/'); await page.setInputFiles('#key-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => /This is a key card/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
         await page.goto(origin + '/secret/'); await page.waitForLoadState('networkidle'); await page.locator('input[type=file]').first().setInputFiles({ name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForFunction(() => /This is a key card/.test(document.querySelector('main').innerText), null, { timeout: WAIT })
-        await page.goto(origin + '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForURL(origin + '/', { timeout: WAIT }); await page.waitForSelector('#swap-answer', { timeout: WAIT })          // /open/ passes a key card on to the home page by itself
-        assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'the note was read once and removed')
+        await page.goto(origin + '/open/'); await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForSelector('#swap-answer', { timeout: WAIT })          // the swap on /open/ itself, with no change of page (Dinis, 26 Dec)
+        assert.equal(page.url(), origin + '/open/'); assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'no note was needed')
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
+    test('a key card dropped on /open/ while the API is 8 seconds slow: from the drop to the swap there is always a sign that moves, and it names the card', async () => {
+        const v = await visitor(), { page } = v, wait = ms => new Promise(ok => setTimeout(ok, ms))
+        for (const at of [`${pin.host}/**`, '**/api/v0.1.3/**']) await v.context.route(at, async r => { await wait(8000); await r.fallback() })
+        await page.goto(origin + '/open/', { waitUntil: 'commit' }); await page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
+        await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); const seen = []
+        for (let i = 0; i < 400 && !(await page.isVisible('#swap-answer').catch(() => false)); i++) { seen.push(await page.evaluate(() => [!!document.querySelector('.going'), (document.querySelector('#progress')?.textContent ?? '') + ' ' + (document.querySelector('#boot-say')?.textContent ?? '')])); await wait(100) }
+        assert.ok(await page.isVisible('#swap-answer'), 'the swap came'); assert.equal(page.url(), origin + '/open/'); assert.ok(seen.length > 20, 'it waited for the API')
+        assert.deepEqual(seen.filter(([moving]) => !moving).map(([, text]) => text), [], 'never a wait without a sign that moves'); assert.ok(seen.some(([, text]) => /card/.test(text)), 'the sign names the card')
         assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('an answer given to a third browser is refused with its sentence', async () => {

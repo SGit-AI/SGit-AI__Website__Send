@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,12 +79,13 @@ A picture that was cut cannot be repaired. The missing part is not in it.
 
 **You see** one of these:
 
-- "There is no picture in what you copied. In the chat, hold your finger on the picture and choose Copy. Then press Paste once more. Or save the picture there, and choose the saved one here."
-- "This browser did not let the page read what you copied. Save the picture in the chat, and choose the saved one here."
+- "That was the address of the picture, and not the picture itself. Take a screenshot of it, or save it, and choose that here."
+- "There is no picture in what you copied. Take a screenshot of the picture, and choose the screenshot here. Or hold your finger on the picture and choose Copy, and press Paste once more."
+- "This browser did not let the page read what you copied. Take a screenshot of the picture, or save it, and choose that here."
 
-**Why:** some chats copy a link or a name, and not the picture. And a browser can ask you first, or say no to a page that wants to read what you copied. Our page reads it only when you press.
+**Why:** some chats and many web pages, LinkedIn for example, copy the address of a picture, and not the picture. And a browser can ask you first, or say no to a page that wants to read what you copied. Our page reads it only when you press.
 
-**What to do:** save the picture in the chat, and choose the saved one on [Open](/open/).
+**What to do:** tap the picture, so that you see it alone. Take a screenshot, and choose the screenshot on [Open](/open/). On a computer, press on the picture with the right button, and choose "Copy image". Saving the picture and choosing the saved one works too.
 
 ### The passphrase does not open it {#passphrase}
 
@@ -293,8 +294,10 @@ It needs your access key in the same browser. Without it that button is not ther
 - "The server could not be reached. Look if your internet works, and try again. ENETWORK"
 - "No connection to the server. Nothing was sent. Try again. ENETWORK"
 - "No connection to the server. The sending was not finished, so there is no link. Try again. ENETWORK"
-- "The code that this page runs did not load from api.send.sgit.ai."
+- "The code that this page runs did not load."
 - "This page did not load"
+- "This page did not load well, so nothing happens. Load it again."
+- "This page is slow to load. Wait a little, or load it again."
 
 **Why:** your browser got no answer. Your internet is off or weak, something on the way blocks our server, or the server does not answer.
 

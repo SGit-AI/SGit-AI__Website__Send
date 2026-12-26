@@ -1,0 +1,62 @@
+/* app/sealed-key.mjs, with its comments: website/assets/app/sealed-key.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import * as K from '../secret/keyring.mjs'
+
+export const FILE = 'send.sgit.ai.keyring-file', PUBLIC = 'send.sgit.ai.mykeys-public'
+const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }
+const subtle = () => globalThis.crypto.subtle
+const seen = new Set()          // the fingerprints that this page's unlock checked
+const fault = (code, message) => Object.assign(new Error(message), { code })
+
+export const publicParts = storage => { try { return JSON.parse(storage.getItem(PUBLIC)) ?? [] } catch { return [] } }
+export const checked = fingerprint => seen.has(fingerprint)
+export const hasFile = storage => !!storage.getItem(FILE)
+
+export async function make({ send, storage, way, device = { id: 'this-browser', name: 'This browser' }, now = Date.now(), iterations }) {
+    if (hasFile(storage)) throw fault('EHAVE', 'This account has its key already.')
+    const pair = await send.keys.makeKeyPair({ extractable: true })
+    const pkcs8 = new Uint8Array(await subtle().exportKey('pkcs8', pair.privateKey))
+    const recovery = K.makeRecovery()
+    let session = null
+    try {
+        const fingerprint = await send.keys.fingerprint(pair.publicKey), publicText = await send.keys.publicKeyText(pair.publicKey), created = new Date(now).toISOString()
+        session = await K.create({ ways: [way, { kind: 'recovery', code: recovery.bytes }], device, now, ...(iterations ? { iterations } : {}), items: { keys: [{ id: fingerprint, publicText, private: K.b64u(pkcs8), created }] } })
+        storage.setItem(FILE, JSON.stringify(session.file)); storage.setItem(PUBLIC, JSON.stringify([{ fingerprint, publicText, created }]))
+        const privateKey = await subtle().importKey('pkcs8', pkcs8, RSA, false, ['decrypt'])
+        seen.add(fingerprint)
+        return { recovery: recovery.text, key: { fingerprint, publicText, privateKey } }
+    } finally { pkcs8.fill(0); recovery.bytes.fill(0); K.lockSession(session) }
+}
+
+export async function unlock({ storage, secret, now = Date.now() }) {
+    let file; try { file = JSON.parse(storage.getItem(FILE)) } catch { file = null }
+    if (!file) throw fault('ENOKEY', 'This account has no key yet.')
+    let session
+    try { session = await K.open(file, secret, { now }) } finally { if (secret?.kind === 'passkey') secret.prf?.fill?.(0) }
+    try {
+        const keys = (session.body.items.keys ?? []).filter(k => !k.deleted), clear = publicParts(storage), out = []
+        for (const k of keys) {
+            const bytes = K.unb64u(k.private)
+            try { out.push({ fingerprint: k.id, publicText: k.publicText, privateKey: await subtle().importKey('pkcs8', bytes, RSA, false, ['decrypt']) }) } finally { bytes.fill(0) }
+        }
+        const same = keys.length === clear.length && keys.every(k => clear.some(c => c.fingerprint === k.id && c.publicText === k.publicText))
+        if (!same) { seen.clear(); throw fault('EPUBLIC', 'The key shown in this browser is not the one in your sealed keyring. It was changed by something else: do not share it. Your keyring is unharmed.') }
+        for (const k of out) seen.add(k.fingerprint)
+        return out
+    } finally { K.lockSession(session) }
+}
+
+const fileOf = storage => { try { return JSON.parse(storage.getItem(FILE)) } catch { return null } }
+export const passkeys = storage => { const f = fileOf(storage); return { prfSalt: f?.prfSalt ?? null, ids: (f?.ways ?? []).filter(w => w.kind === 'passkey').map(w => w.credentialId) } }
+
+export async function addPasskey({ storage, secret, credentialId, prf, name = 'Passkey', device = { id: 'this-browser', name: 'This browser' }, now = Date.now() }) {
+    const file = fileOf(storage); if (!file) throw fault('ENOKEY', 'This account has no key yet.')
+    const session = await K.open(file, secret, { now })
+    try { storage.setItem(FILE, JSON.stringify(await K.addWay(session, secret, { kind: 'passkey', credentialId, prf, name }, { now, device }))) }
+    finally { prf?.fill?.(0); K.lockSession(session) }
+}
+
+export async function makeOnlyHere(send) {
+    const pair = await send.keys.makeKeyPair({ extractable: false }), fingerprint = await send.keys.fingerprint(pair.publicKey)
+    seen.add(fingerprint)
+    return { fingerprint, publicText: await send.keys.publicKeyText(pair.publicKey), privateKey: pair.privateKey }
+}

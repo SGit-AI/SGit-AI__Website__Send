@@ -14,8 +14,8 @@ export const isPicture = file => file.type ? file.type.startsWith('image/') : IM
 const UNSURE = {
     EDAMAGED: 'There may be a code in this picture, but we could not read it.',
     ENEWER: 'This picture was made with a newer version of our page. Load this page again, and try once more.',
-    ETWO: 'There is more than one secret in this picture. Choose the one picture that was sent to you.',
-    EMORE: 'There may be more than one code in this picture. If one is ours, choose the one picture that was sent to you.',
+    ETWO: 'There is more than one card in this picture. Tap one of them first, so that you see it alone, and take the screenshot then.',
+    EMORE: 'There may be more than one code in this picture. Tap one of the pictures first, so that you see it alone, and take the screenshot then.',
     ESLOW: 'It took too long to look for a secret in this picture.',
     ELARGE: 'This picture is too large for us to look for a secret in it.',
     ELOAD: 'A part of this page did not arrive, so we could not look for every kind of secret in this picture. Load the page again.',

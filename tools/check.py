@@ -155,7 +155,7 @@ class Gate:
             if rel != 'index.html' and rel not in linked and rel != '404.html':
                 self.fail(f'{rel}: no page links to it (an orphan is unpublished)')
         for p in WWW.rglob('*.md'):
-            if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md'): self.fail(f'{p.relative_to(WWW)}: a twin without a page')
+            if not p.with_suffix('.html').exists() and p.name not in ('README.md', 'prompt.md') and p.relative_to(WWW).parts[0] != 'api': self.fail(f'{p.relative_to(WWW)}: a twin without a page')
 
     def leaks(self, name, data, allow):
         """What is wrong with the bytes of one file, as a set of words. No file is skipped, for its ending or for what is in it."""
@@ -223,15 +223,26 @@ class Gate:
         m = re.search(r"PINNED\s*=\s*'([^']+)'", src)
         if not m: self.fail('assets/app/api.js: no PINNED constant'); return
         if m.group(1) != pin['entry']: self.fail(f"assets/app/api.js pins {m.group(1)}, tools/api.json says {pin['entry']}")
-        prefix = f"{pin['host']}/{pin['release']}/"
+        source, prefix = f"{pin['host']}/{pin['release']}/", f"{pin.get('served', pin['host'])}/{pin['release']}/"
         if not pin['entry'].startswith(prefix): self.fail(f"tools/api.json: entry is not under {prefix}")
+        if hashlib.sha256((ROOT / 'tools' / 'api-manifest.json').read_bytes()).hexdigest() != pin.get('manifest_sha256'): self.fail('tools/api-manifest.json changed without tools/api.json: the release, the manifest and its sha256 change together (security, the API from this site)')
+        if pin.get('served'):          # the copy of the release, byte for byte, in the source and as published (security, conditions 1 and 3)
+            for where in (ROOT / 'website' / 'static' / 'api' / pin['release'], WWW / 'api' / pin['release']):
+                files = {f.relative_to(where).as_posix(): f for f in where.rglob('*') if f.is_file()} if where.exists() else {}
+                if not files: self.fail(f'{where.relative_to(ROOT)}: the copy of the API is missing'); continue
+                for name, f in files.items():
+                    e = manifest['entries'].get(name)
+                    if name != 'manifest.json' and (not e or hashlib.sha256(f.read_bytes()).hexdigest() != e['sha256']): self.fail(f'{f.relative_to(ROOT)}: not the file of the release, byte for byte')
+                if files.get('manifest.json') and files['manifest.json'].read_bytes() != (ROOT / 'tools' / 'api-manifest.json').read_bytes(): self.fail(f'{where.relative_to(ROOT)}/manifest.json is not the release\'s manifest')
+                for name in manifest['entries']:
+                    if name.startswith(('send/', 'vendor/')) and name not in files: self.fail(f'{where.relative_to(ROOT)}: {name} of the release is missing')
         if manifest.get('release') != pin['release']: self.fail(f"tools/api-manifest.json is for {manifest.get('release')}, the pin says {pin['release']}")
         if pin['entry'][len(prefix):] not in manifest.get('entries', {}): self.fail(f"the entry {pin['entry'][len(prefix):]} is not in the manifest")
         for f in tracked():
             if f.suffix in ('.js', '.mjs', '.html', '.md') and 'www' not in f.parts and 'vendor' not in f.parts and 'articles' not in f.parts:   # an article is the record of its day and may name the release it was written against
                 for hit in re.findall(r'https://api\.send\.sgit\.ai/v\d+\.\d+\.\d+/send/[\w./-]+\.js', f.read_text(encoding='utf-8')):
-                    if not hit.startswith(prefix): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
-                    elif hit[len(prefix):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
+                    if not hit.startswith(source): self.fail(f'{f.relative_to(ROOT)}: references a release other than the pinned one: {hit}')
+                    elif hit[len(source):] not in manifest.get('entries', {}): self.fail(f'{f.relative_to(ROOT)}: {hit} is not in the pinned manifest')
         for page in WWW.rglob('*.html'):                              # `strict: yes` in the front matter: tools/sitekit.py policy()
             raw = page.read_text(encoding='utf-8'); text = versions.plain(raw)
             if 'http-equiv="Content-Security-Policy"' not in text: continue
@@ -257,6 +268,7 @@ class Gate:
             back = rel.as_posix() == 'google/index.html'          # it may do one thing: give an unwanted sign-in back to Google (threat model of issue 72, number 3)
             only = ['https://oauth2.googleapis.com', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] if back else ['https:']      # /google/ may also send the counter's notes (Issues__Send #206)
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
+            notes = notes or (rel.as_posix() == 'feedback/index.html' and set(rule.get('connect-src', [])) <= {'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'})          # /feedback/ writes to its lane, and to nothing else (Issues__Send #228)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not back and not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
@@ -281,7 +293,7 @@ class Gate:
         for address, most in budget.items():
             text = (WWW / address.strip('/') / 'index.html').read_text(encoding='utf-8')
             files = set(modules.needed(text, read)) | set(re.findall(r'<script[^>]* src="([^"]+)"', text)) | set(re.findall(r'<link rel="stylesheet" href="([^"]+)"', text)) | {m[1] for m in re.finditer(r'<img (?![^>]*loading="lazy")[^>]*src="([^"]+)"', text)}
-            own = [WWW / f.lstrip('/') for f in files if not f.startswith('https:')]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))
+            own = [WWW / f.lstrip('/') for f in files if not f.startswith(('https:', base))]; travel = lambda f: f.stat().st_size if f.suffix in ('.webp', '.jpg', '.png') else len(gzip.compress(f.read_bytes(), 6, mtime=0))          # the API is counted as before, when it came from its own host
             raw = len(gzip.compress(text.encode(), 6, mtime=0)) + sum(map(travel, own)); requests, kb = 1 + len(files), round(raw / 1024)
             print(f"   {address} {requests} requests of {most['requests']}, {kb} KB of {most['kb']}")
             if requests > most['requests']: self.fail(f"{address}: {requests} requests before it works, and tools/budget.json allows {most['requests']}")
