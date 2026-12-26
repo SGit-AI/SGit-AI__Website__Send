@@ -1,0 +1,9 @@
+/* reality.css: /about/reality/ on a phone. Four columns do not fit there, so each row is a card: what it is, its status and since when, and then the evidence (Issues__Send #291) */
+@media (max-width: 760px) {
+    main table, main tbody, main tr, main td { display: block; }
+    main thead { clip-path: inset(50%); height: 1px; overflow: hidden; position: absolute; width: 1px; }
+    main tr { border: 1px solid var(--sg-border); border-radius: var(--sg-radius); margin-bottom: var(--sg-sp-3); padding: var(--sg-sp-3); }
+    main td { border: 0; padding: 0; }
+    main td:nth-child(2), main td:nth-child(3) { display: inline-block; margin: var(--sg-sp-2) var(--sg-sp-2) 0 0; }
+    main td:nth-child(4) { font-size: var(--sg-fs-xs); margin-top: var(--sg-sp-2); overflow-wrap: anywhere; }
+}

@@ -1,0 +1,67 @@
+/* 8.css: design 8, The jumper. The page is one jumper, from the neck to the hem, and its patterns are drawn by 8.js. The wool is one stitch, 8-wool-*.svg, again and again.
+ * It is loaded by this page only, so its names are short.
+ * Letters: a subset of Courier 10 Pitch, made for this page. (c) Copyright 1989-1992, Bitstream Inc., Cambridge, MA.
+ * You may use, copy and change them for any purpose, when their notice stays with them: fonts/LICENCES.txt. */
+@font-face{font-family:Typed;src:url(/assets/designs/fonts/courier-10-pitch.woff2) format("woff2")}
+@font-face{font-family:Typed;font-weight:700;src:url(/assets/designs/fonts/courier-10-pitch-bold.woff2) format("woff2")}
+:root{color-scheme:light;--edge:#0002;--none:#0000;--dots:#97204A80;--go:#97204A;--on-go:#FFF7E6;--go-over:#6F1233;--hole:#6b3b10;--button:#E0A033;--button-low:#B97B1B;--button-high:#F0BC5C;--card:#11152F;--wool:#A9C3D3;--v1:#B4CCDA;--v2:#9DB8C9;--navy:#1D2C42;--berry:#97204A;--gold:#E0A033;--cream:#FBF2DF;--word:#1D2C42;--cloth:#FBF2DF;--ink:#1D2C42;--floor:#E9DBC0;--rib:#1D2C42;--seam:#97204A;--link:#7E173B}
+:root[data-theme="night"]{color-scheme:dark;--wool:#28374C;--v1:#30415A;--v2:#233145;--navy:#0E1623;--word:#FBF2DF;--cloth:#121A27;--ink:#F3E8D2;--floor:#0B111B;--rib:#97204A;--seam:#E0A033;--link:#F0B95A}
+:root[data-theme="night"] body{background-image:url(/assets/designs/8-wool-night.svg)}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--wool) url(/assets/designs/8-wool-day.svg) 0 0/8px 7px;color:var(--ink);font:400 1.0625rem/1.55 Typed,"Courier 10 Pitch","Courier Prime","Nimbus Mono PS","Courier New",monospace}
+h1,h2,h3,p,ul,ol{margin:0;padding:0}ul,ol{list-style:none}
+b,h3,th{font-weight:700}h3{font-size:1.1875rem;line-height:1.3}
+a{color:var(--link);text-underline-offset:.2em}a:hover{text-decoration-thickness:3px}
+:focus-visible{outline:3px solid var(--link);outline-offset:3px}
+main:focus{outline:0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+header{background:var(--cloth);position:relative;z-index:2;border-bottom:2px dashed var(--seam)}
+header .r{width:min(1180px,100% - 2.5rem);margin:auto;display:flex;gap:1.6rem;align-items:center;min-height:58px}
+header b{margin-right:auto;font-size:1.1em}header a{color:inherit;text-decoration:none;padding:.7rem 0}header a:hover{text-decoration:underline}
+#hero{position:relative;text-align:center;overflow:hidden}
+#yoke{position:absolute;inset:0;width:100%;height:100%}
+#hero .chest{position:relative;padding:var(--drop) 1.25rem 4rem;--drop:clamp(17rem,47vh,34vw)}
+#hero h1{min-height:102px;height:112px;overflow:hidden;font-size:clamp(2.4rem,8vw,5rem);line-height:1.2}
+.cloth{background:var(--cloth);padding:2rem 2.2rem 2.2rem;outline:2px dashed var(--seam);outline-offset:-10px;border-radius:5px;box-shadow:0 0 0 1px var(--edge),0 5px 0 -1px var(--edge)}
+#hero .cloth{width:min(60rem,100%);margin:.6rem auto 0;padding:1.6rem 2rem 1.5rem}#hero .row{margin-top:1rem}#hero .small{margin-top:.8rem}
+.go{display:inline-flex;align-items:center;gap:.8rem;min-height:54px;padding:.5rem 1.4rem .5rem .75rem;border-radius:27px;background:var(--go);color:var(--on-go);font-weight:700;text-decoration:none;font-size:1.125rem;line-height:1.2;text-align:left}
+.go:hover{background:var(--go-over);text-decoration:none}
+/* a button that is a button */
+.go::before{content:"";flex:none;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 12px 12px,var(--hole) 2.4px,var(--none) 3px),radial-gradient(circle at 22px 12px,var(--hole) 2.4px,var(--none) 3px),radial-gradient(circle at 12px 22px,var(--hole) 2.4px,var(--none) 3px),radial-gradient(circle at 22px 22px,var(--hole) 2.4px,var(--none) 3px),radial-gradient(circle,var(--button) 11.5px,var(--button-low) 12px 13.5px,var(--button-high) 14px)}
+.go--2{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}.go--2:hover{background:var(--ink);color:var(--cloth)}
+.row{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.3rem}#hero .row{justify-content:center}
+.small{font-size:1rem;margin-top:1rem}
+#hem{--h:120px}.cloth .low{margin-top:auto;padding-top:1.5rem}
+.band{display:block;width:100%;height:var(--h,150px)}
+section.s{width:min(1180px,100% - 2.5rem);margin:0 auto;padding:4.5rem 0;display:grid;grid-template-columns:25rem 1fr;gap:3.5rem;align-items:start}
+section.s.r{grid-template-columns:1fr 25rem}section.s.r .head{order:2}
+.head{position:relative;min-height:60px}.head canvas,#hero h1 canvas{display:block;position:relative}
+.head{font-size:1.8rem;line-height:1.2}.wide{grid-column:1/-1}
+#steps li{display:grid;grid-template-columns:6.4rem 1fr;gap:.2rem 1rem;padding:1.1rem 0}#steps li+li,.rule>li+li{border-top:2px dotted var(--dots)}
+#steps li>b{font-size:1.1875rem;line-height:1.3;color:var(--link)}
+.pics{display:grid;grid-template-columns:1fr 1fr;gap:1.2rem;margin-top:1.4rem}.pics canvas{width:100%;display:block;aspect-ratio:1;background:var(--card);border-radius:3px}.pics figure{margin:0}.pics figcaption{padding-top:.4rem}
+.cloth p+p{margin-top:.9rem}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1.6rem 2.4rem}
+.same{display:grid;grid-template-columns:1fr 1fr;gap:2rem}
+.same .cloth{display:flex;flex-direction:column}
+.letter{font-size:1.55rem;line-height:1.65;margin-top:1rem!important}
+#mitt{width:100%;max-width:26rem;margin:.4rem auto 0;display:block}
+.care{margin-top:2rem;display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;font-size:1rem;line-height:1.45}.care li+li{margin-top:.5rem}.care h3{margin-bottom:.4rem;font-size:1.0625rem}
+.rule>li{padding:1.15rem 0}.rule>li:first-child,#steps li:first-child{padding-top:.2rem}.rule>li:last-child,#steps li:last-child{padding-bottom:0}.rule a{display:inline-block;padding:.35rem 1.2rem .2rem 0}
+table{border-collapse:collapse;width:100%;text-align:left;margin-top:1.2rem}tr{border-top:2px dotted var(--dots)}th,td{padding:1rem 1.2rem 1rem 0;vertical-align:baseline}td:nth-child(2){font-weight:700;font-size:1.375rem;color:var(--link);white-space:nowrap}td p{margin-bottom:.1rem}td a{display:inline-block;padding:.35rem 0}th{width:25%}td:last-child{padding-right:0}
+details{border-top:2px dotted var(--dots)}details:first-child{border:0}summary{cursor:pointer;font-weight:700;padding:.9rem 0;list-style:none;display:flex;gap:1rem;justify-content:space-between}summary::-webkit-details-marker{display:none}summary::after{content:"+";font-size:1.5rem;line-height:1}details[open] summary::after{content:"-"}details p{padding-bottom:1.1rem}
+#floor{background:var(--floor);color:var(--ink);position:relative;overflow:hidden}
+#ball{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none}
+#end{position:relative;width:min(1180px,100% - 2.5rem);margin:auto;padding:8.5rem 0 7rem}
+#end h2{font-size:clamp(2rem,4.2vw,3.2rem);line-height:1.1;letter-spacing:-.04em;margin-bottom:.7rem}
+footer{position:relative;width:min(1180px,100% - 2.5rem);margin:auto;display:flex;flex-wrap:wrap;gap:.2rem 1.6rem;align-items:baseline;padding:1rem 0 2rem}footer p{margin-right:auto}footer a{color:inherit;padding:.6rem 0}
+@media (max-width:900px){
+header .w{display:none}header .r{font-size:1rem;gap:.8rem}header a{white-space:nowrap}
+#hero .chest{--drop:min(76vw,max(18rem,45vw));padding-bottom:3rem}
+section.s,section.s.r{grid-template-columns:minmax(0,1fr);gap:1.4rem;padding:3rem 0}section.s.r .head{order:0}
+.cloth{padding:1.6rem 1.5rem 1.7rem;margin:0 -.5rem}#hero h1{height:auto}#hero .cloth{padding:1.5rem 1.3rem;margin:.2rem auto 0}.care{margin-top:1.4rem!important}.letter{font-size:1.25rem!important}
+.two,.same,.care{grid-template-columns:minmax(0,1fr);gap:1.4rem}
+#steps li{grid-template-columns:minmax(0,1fr)}
+table,tbody,tr,th,td{display:block;width:auto!important}tr{border-top:2px dotted var(--dots);padding:.9rem 0}th,td{border:0;padding:.1rem 0}
+#end{padding:15rem 0 3rem}.band{--h:92px}
+}

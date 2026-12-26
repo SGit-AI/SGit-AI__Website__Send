@@ -9,7 +9,7 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
-import { CODE, patientDrawings } from './code.mjs'
+import { CODE, patientDrawings, emptyPage } from './code.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
@@ -49,7 +49,7 @@ export async function visitor({ token = false, accept = true, ...options } = {})
         const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
         return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
     })
-    await patientDrawings(context)
+    await patientDrawings(context); await emptyPage(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
     await context.addInitScript(([base, token]) => {
         if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return

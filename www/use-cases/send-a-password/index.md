@@ -2,7 +2,7 @@
 
 > Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-a-password/> · send.sgit.ai v0.2.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -45,7 +45,7 @@ They get your picture and this message. The page writes it for you.
 
 ### In the chat
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/secret/
+I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
 It asks for a passphrase. I will tell you that another way.
 
 **On a call**"maple river candle orbit velvet stone"

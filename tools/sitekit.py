@@ -486,9 +486,13 @@ class Site:
     def foot_html(self):
         return ''.join(f'<div><h2>{html.escape(col["title"])}</h2><ul>' + ''.join(f'<li><a href="{html.escape(i["href"])}">{html.escape(i["title"])}</a></li>' for i in col['items']) + '</ul></div>\n' for col in self.cfg['foot'])
 
-    def preview_tags(self, title, desc):
-        """What a chat or a post shows for a link: one picture for the whole site, drawn by tools/preview.mjs."""
-        c, p = self.cfg, self.cfg['preview']
+    def preview_for(self, url):
+        """The picture of a link: one for the whole site, and one of its own for the pages in `previews`, where somebody arrives who got something."""
+        return next((p for p in self.cfg.get('previews', []) if url in p['pages']), self.cfg['preview'])
+
+    def preview_tags(self, title, desc, url):
+        """What a chat or a post shows for a link. The pictures are drawn by tools/preview.mjs."""
+        c, p = self.cfg, self.preview_for(url)
         tags = [('property', 'og:image', c['host'] + p['image']), ('property', 'og:image:type', 'image/jpeg'), ('property', 'og:image:width', p['width']), ('property', 'og:image:height', p['height']), ('property', 'og:image:alt', p['alt']),
                 ('name', 'twitter:card', 'summary_large_image'), ('name', 'twitter:title', title), ('name', 'twitter:description', desc), ('name', 'twitter:image', c['host'] + p['image']), ('name', 'twitter:image:alt', p['alt'])]
         return '\n'.join(f'<meta {k}="{n}" content="{html.escape(str(v))}">' for k, n, v in tags)
@@ -623,7 +627,7 @@ class Site:
 <meta property="og:title" content="{html.escape(title)}">
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
-{self.preview_tags(title, desc)}
+{self.preview_tags(title, desc, page['url'])}
 {self.designs_script(page)}<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
@@ -711,8 +715,12 @@ class Site:
     # --- build
 
     def preview_problem(self):
-        """Why the preview picture cannot be used, or ''. Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
-        p = self.cfg['preview']; f = self.root / 'website' / p['image'].lstrip('/')
+        """Why a preview picture cannot be used, or ''."""
+        return next((x for x in map(self.picture_problem, [self.cfg['preview'], *self.cfg.get('previews', [])]) if x), '')
+
+    def picture_problem(self, p):
+        """Chats want a JPEG of 1200 by 630, and give up on a heavy one."""
+        f = self.root / 'website' / p['image'].lstrip('/')
         if not f.exists(): return f'{p["image"]} is missing: node tools/preview.mjs'
         b, at = f.read_bytes(), 2
         if b[:2] != b'\xff\xd8': return f'{p["image"]} is not a JPEG'

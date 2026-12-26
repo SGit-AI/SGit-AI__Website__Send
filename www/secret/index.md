@@ -1,8 +1,8 @@
-# Open a picture you got
+# Open the picture you got
 
-> Open a picture with a secret in it, or send one. It is encrypted and opened in your browser, and the address of the page carries nothing.
+> Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
 
-*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/secret/> · send.sgit.ai v0.2.15 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
