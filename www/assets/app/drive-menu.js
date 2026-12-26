@@ -7,14 +7,21 @@ import { styled } from './send-look.js'
 /** Drive's own search for the name that Send gives to its files, driveName() in google.js. */
 const FILES = `https://drive.google.com/drive/search?q=${encodeURIComponent('"Send, encrypted file"')}`
 
-/** as: the <details> in the bar. to: the line beside the way, with the address in it. other(), leave(): what the two buttons do. Gives show(), for every time that somebody is signed in. */
-export async function driveMenu({ google, as, to, other, leave }) {
+/** as: the <details> in the bar. to: the line beside the way, with the address in it. other(), leave(): what two of the buttons do; said(): a word in the box after the third. Gives show(), for every time that somebody is signed in. */
+export async function driveMenu({ google, as, to, other, leave, said }) {
+    /** Google's revoke ends the permission of Send on every device of the person (#511), so it is this button of its own, with a warning. */
+    async function remove() {
+        if (!confirm('Remove Send from your Google account? It ends the permission of Send on every device where you use it, at once. Your files in Drive stay, but Send cannot reach them until you sign in again and agree.')) return
+        const ended = await google.removeSend()
+        said(ended ? 'Send is removed from your Google account, on every device.' : 'Disconnected here. Google did not confirm the removal: you can remove Send in the settings of your Google account.', ended ? 'ok' : 'error')
+    }
     const canvas = h('canvas', { width: '96', height: '96', 'aria-hidden': 'true' }), name = h('b', { id: 'signed-name' }), mail = h('span', { id: 'signed-mail', translate: 'no' }), x = canvas.getContext('2d')
     const press = (words, does, id, look = 'secondary') => button(words, async () => { as.open = false; await does() }, look, { id })
     as.querySelector('.sign-menu').replaceChildren(h('div', { class: 'who-is' }, canvas, h('span', {}, name, mail)),
         h('p', {}, 'Your files go here. Send sees only the files that it made.'),
         h('a', { class: 'btn secondary', id: 'drive-files', href: FILES, target: '_blank', rel: 'noopener noreferrer' }, 'See them in Drive'), press('Use another account', other, 'other-account'), press('Disconnect', leave, 'signed-out'),
-        h('p', { class: 'muted' }, 'Drive can open with another account, if you have several. To disconnect removes no file.'))
+        h('p', { class: 'muted' }, 'Drive can open with another account, if you have several. To disconnect removes no file, and changes nothing on your other devices.'),
+        press('Remove Send from my Google account', remove, 'remove-send', 'danger'), h('p', { class: 'muted' }, 'This ends the permission of Send on every device at once.'))
     let shown = null, round = 0
     await styled()          // its look is in ../send-file.css
     return async () => {

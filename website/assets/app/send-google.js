@@ -20,7 +20,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         const on = google.isSignedIn(), can = google.canSend()
         top.classList.toggle('hidden', on); as.classList.toggle('hidden', !can || !on); $('#sign-in-google').classList.toggle('hidden', !can)      // "Sign in" is there from the start; Google in it only while it is switched on
         if (!on) { as.open = false; to.classList.add('hidden'); return }
-        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); top.querySelector('summary').focus() } })); menu.then(show => show()).catch(() => { menu = null })
+        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); top.querySelector('summary').focus() }, said: (t, k) => { redraw(); draw(t, k); top.querySelector('summary').focus() } })); menu.then(show => show()).catch(() => { menu = null })
     }
     $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
     for (const m of [top, as]) {          // as every menu: a press beside it, or Escape, closes it
@@ -44,14 +44,10 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     async function other() {
         const was = google.whoAmI().catch(() => ({}))          // not waited for here: Safari blocks a window that does not open straight from the press
         try { await signIn(true) } catch { return as.querySelector('summary').focus() }
-        const { email: before, end } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
-        const ended = before && now && now !== before && await end()          // not for the same account: at Google that would end the new sign-in too
-        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now. The sign-in of the other account ${ended ? 'has ended' : 'ends by itself within the hour'}.`, 'ok')
+        const { email: before } = await was, now = (await google.whoAmI().catch(() => ({}))).email; as.querySelector('summary').focus()
+        if (now && google.isSignedIn()) draw(now === before ? 'It is the same account as before.' : `Your files go to ${now} now.`, 'ok')          // the other account is only forgotten here, never ended at Google (#511)
     }
-    async function leave() {
-        const ended = await google.signOut()
-        redraw(); draw(ended ? 'Disconnected. The sign-in has ended at Google too.' : 'Disconnected here. Google did not confirm it, so the sign-in ends there by itself within the hour.')      // the box first, then what Google said
-    }
+    async function leave() { google.signOut(); redraw(); draw('Disconnected here. Your other devices and your files stay as they are.') }
     button.addEventListener('click', () => signIn().catch(() => {}))
     out.addEventListener('click', leave)
 
