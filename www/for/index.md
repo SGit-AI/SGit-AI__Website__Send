@@ -2,7 +2,7 @@
 
 > One page for each group that Send is made for: what it does for them today, and one way to start.
 
-*Source: <https://send.sgit.ai/for/> · send.sgit.ai v0.2.9 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/> · send.sgit.ai v0.2.10 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

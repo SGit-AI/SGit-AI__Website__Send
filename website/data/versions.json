@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.10",
+      "date": "2026-12-26",
+      "kind": "docs",
+      "title": "A debrief: six days of running AI agents on GitHub issues",
+      "notes": "What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312)."
+    },
+    {
       "version": "v0.2.9",
       "date": "2026-12-26",
       "kind": "fix",

@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.2.9 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/> · send.sgit.ai v0.2.10 · generated from the same data as the page, so the two cannot drift.*
 
 # Send, as storyboards
 
