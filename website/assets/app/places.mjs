@@ -16,14 +16,19 @@
  *   browserPlace({ name })                                         IndexedDB in this browser
  *   drivePlace({ token, api, upload, space, fetch })               space 'app': the hidden folder of the app; 'files': files that the person sees
  *   vaultPlace({ send, vault, folder })                            a vault of the Send API, opened by the page
- *   many([a, b, ...])                                              several at once: writes to each, reads from the first that has it
+ *   many([a, b, ...])                                              several at once: writes to each, says for each whether it came through
+ *   newId()                                                        a random id for a name: names say nothing private
  */
 
 export const changed = name => Object.assign(new Error(`${name} was changed somewhere else since it was read.`), { code: 'ECHANGED' })
 const readOnly = () => Object.assign(new Error('This place can only be read.'), { code: 'EREADONLY' })
 const bytesOf = b => { if (!(b instanceof Uint8Array)) throw new TypeError('a place keeps bytes: a Uint8Array'); return b }
-const NAME = /^[\w.-]+(\/[\w.-]+)*$/
-const checkName = n => { if (typeof n !== 'string' || !NAME.test(n) || n.split('/').some(p => p === '.' || p === '..') || n.length > 200) throw new TypeError(`not a name for a place: ${n}`); return n }
+/** Google and a server see the names, so a name says nothing private: a short word ('keyring.json'), or a word and a random id
+ * ('files/<newId()>'), never the name of a file or of a person (the conductor's wish, 26 Dec 2026). */
+const NAME = /^[a-z][a-z0-9-]{0,31}(\.json)?$|^[a-z][a-z0-9-]{0,31}\/[A-Za-z0-9_-]{16,64}$/
+const checkName = n => { if (typeof n !== 'string' || !NAME.test(n)) throw new TypeError(`not a name for a place: a word, or a word and newId(): ${String(n).slice(0, 40)}`); return n }
+/** A random id for a name: 16 bytes, 22 letters. */
+export const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const sameVersion = (want, have) => want === undefined || (want === null ? have == null : String(want) === String(have))
 
 /** This browser: IndexedDB, because localStorage holds only about 5 MB. Each name has a version that counts up; other tabs hear of a change. */
@@ -73,6 +78,16 @@ export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.in
             return { removed }
         },
         can: () => ({ kind: 'browser', everyDevice: false, share: false, versions: false, notices: 'refuses', writable: true }),
+        /** How sure it is that what is kept here stays, for the page to say (#507). persisted: the browser promised not to clear it on its own
+         * when space runs short. Safari, whatever it promised, may remove everything a site keeps after seven days of Safari use with no
+         * press, tap or key on that site; a site added to the Home Screen counts its own days (webkit.org, "Full Third-Party Cookie
+         * Blocking and More", March 2020, and "Updates to Storage Policy", 2023). Sure is never true: the person can clear it at any time. */
+        async lasting() {
+            const st = globalThis.navigator?.storage, persisted = !!(await st?.persisted?.().catch(() => false)), e = await st?.estimate?.().catch(() => null)
+            return { persisted, sure: false, used: e?.usage ?? null, room: e?.quota ?? null, safariDays: 7 }
+        },
+        /** Asks the browser to keep it (navigator.storage.persist). Some browsers decide by themselves, and Safari often says no. */
+        async persist() { return !!(await globalThis.navigator?.storage?.persist?.().catch(() => false)) },
         /** f({ name, version }) when another tab of this browser changed something. Returns the function that stops it. */
         onChange(f) { if (!told) return () => {}; const g = e => f(e.data); told.addEventListener('message', g); return () => told.removeEventListener('message', g) },
         close() { told?.close(); db?.then(d => d.close(), () => {}); db = null },
@@ -175,6 +190,14 @@ export function vaultPlace({ send, vault, folder = '/places' }) {
 /** Several places at once. A write goes to every place that can write; list says where each name is; read takes the first that has it. */
 export function many(places) {
     if (!places.length) throw new TypeError('many places, so at least one')
+    const each = async f => {
+        const done = []
+        for (const [i, p] of places.entries()) {
+            if (!p.can().writable) { done.push({ at: i, ok: false, error: 'EREADONLY' }); continue }
+            try { done.push({ at: i, ok: true, ...(await f(p)) }) } catch (e) { done.push({ at: i, ok: false, error: e.code ?? e.message }) }
+        }
+        return { kept: done.every(d => d.ok), done }
+    }
     return {
         places,
         async list(prefix = '') {
@@ -183,12 +206,10 @@ export function many(places) {
             return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name))
         },
         async read(n) { for (const [i, p] of places.entries()) { const got = await p.read(n).catch(() => null); if (got) return { ...got, from: i } } return null },
-        async write(n, bytes) {
-            const done = []
-            for (const [i, p] of places.entries()) if (p.can().writable) { try { done.push({ at: i, ...(await p.write(n, bytes)) }) } catch (e) { done.push({ at: i, error: e.code ?? e.message }) } }
-            return { done }
-        },
-        async remove(n) { const done = []; for (const [i, p] of places.entries()) if (p.can().writable) { try { done.push({ at: i, ...(await p.remove(n)) }) } catch (e) { done.push({ at: i, error: e.code ?? e.message }) } } return { done } },
+        /** done: one entry for each place, { at, ok, version } or { at, ok: false, error }, places that only read included. kept: true only
+         * when every place took it, so that a page never says "kept" when only one of two did. */
+        async write(n, bytes) { return each(p => p.write(n, bytes)) },
+        async remove(n) { return each(p => p.remove(n)) },
         can: () => ({ kind: 'many', everyDevice: places.some(p => p.can().everyDevice), share: places.some(p => p.can().share), versions: places.some(p => p.can().versions), notices: 'no', writable: places.some(p => p.can().writable) }),
     }
 }
