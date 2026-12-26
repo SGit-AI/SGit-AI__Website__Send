@@ -239,7 +239,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
     })
     test('the picture is asked for by a phone: choosing is the big button, and it opens the file chooser', async () => {
         const a = await visitor(), { png, words } = await makePicture(a.page), { page } = await visitor({ isMobile: true, hasTouch: true })
-        await page.goto(base); assert.match(await page.innerText('#open'), /Open the full picture there and save it\. Choose the saved one here/); assert.doesNotMatch(await page.innerText('#open'), /Ctrl/)
+        await page.goto(base); assert.match(await page.innerText('#open'), /Open the picture so that you see it alone, and save it or take a screenshot\. Choose that here/); assert.doesNotMatch(await page.innerText('#open'), /Ctrl/)
         const b = await page.locator('#choose').boundingBox(); assert.ok(b.height >= 60 && b.width > 280 && b.y + b.height < 480, JSON.stringify(b))
         const [chooser] = await Promise.all([page.waitForEvent('filechooser'), page.tap('#choose')]); assert.ok(!chooser.isMultiple())
         await chooser.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await unlock(page, words, 'tulip-ladder-42')
