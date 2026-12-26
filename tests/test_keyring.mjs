@@ -183,6 +183,19 @@ describe('the keyring in Node: made, opened, changed and merged as the plan says
         K.put(s, 'contacts', { id: 'x' }, { now: T0 + 3, device: LAPTOP }); m = K.mergeBodies(s.body, s.body, { now: T0 })
         assert.equal(m.body.items.contacts.some(c => c.id === 'old'), false, 'every device seen after the delete')
     })
+    test('mergeFiles: two devices that each added words keep the later set, and the earlier no longer opens the merged file (security round 126)', async () => {
+        const recovery = K.makeRecovery(), rec = { kind: 'recovery', code: recovery.bytes }
+        const start = await K.create({ ways: [rec, { kind: 'passkey', credentialId: 'cred-phone', prf: fakePrf(1), name: 'Phone passkey' }], device: PHONE, now: T0, iterations: FAST })
+        const phone = await K.open(start.file, rec), laptop = await K.open(start.file, rec), w1 = K.makeWords(LIST), w2 = K.makeWords(LIST)
+        const fromPhone = await K.addWay(phone, rec, { kind: 'words', words: w1, name: 'Phone words' }, { now: T0 + 5, device: PHONE, iterations: FAST })
+        const fromLaptop = await K.addWay(laptop, rec, { kind: 'words', words: w2, name: 'Laptop words' }, { now: T0 + 9, device: LAPTOP, iterations: FAST })
+        const { file, warnings } = await K.mergeFiles(phone, fromLaptop, { now: T0 + 10, device: PHONE })
+        assert.ok(warnings.includes('words-dropped')); assert.equal(file.ways.filter(w => w.kind === 'words').length, 1)
+        assert.deepEqual(K.waysOf(await K.open(file, { kind: 'words', words: w2 })).filter(w => w.kind === 'words').map(w => w.name), ['Laptop words'])
+        await code(() => K.open(file, { kind: 'words', words: w1 }), 'wrong')
+        const back = await K.mergeFiles(laptop, file, { now: T0 + 11, device: LAPTOP }); assert.equal(back.file.ways.filter(w => w.kind === 'words').length, 1, 'and it stays dropped')
+        assert.ok(fromPhone.ways.some(w => w.kind === 'words'))
+    })
     test('mergeFiles: same gen merges and writes; a newer gen asks to unlock again; an older one is refused; ways added on the other device are kept', async () => {
         const { session, words } = await make()
         const phone = await K.open(session.file, { kind: 'words', words }), laptop = await K.open(session.file, { kind: 'words', words })

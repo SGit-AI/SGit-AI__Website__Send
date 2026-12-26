@@ -22,7 +22,7 @@
  *   removeWay(session, wayId, present, { now, device, newRecovery })    -> file      a new data key (gen + 1), locked again for the ways present
  *   changeKey(session, present, { now, device, newRecovery })           -> file      the same, with no way removed
  *   lockAgain(session, opener, passkey, { now, device })                -> file      a dropped passkey of another device, after the words or the code once
- *   mergeFiles(session, remote, { now })                -> { file, warnings, newWays } | { needsUnlock: true }      newWays: ways that came from the other device
+ *   mergeFiles(session, remote, { now })                -> { file, warnings, newWays } | { needsUnlock: true }      newWays: ways that came from the other device; 'words-dropped': of two sets of words the earlier went
  *   makeWords(list), makeRecovery(), readRecovery(text), prfInput(prfSalt), tick(now, seen)
  */
 export const FORMAT = 'send.sgit.ai/keyring', V = 1
@@ -336,6 +336,11 @@ export async function mergeFiles(session, remote, { now = Date.now(), device } =
     if (remote.gen < session.file.gen) return { file: session.file, warnings: ['older'] }
     const theirs = await openBody(remote, session.dataKey), mine = new Set(session.file.ways.map(w => w.id))
     const { body, warnings } = mergeBodies(session.body, theirs, { now })
+    const words = body.ways.filter(w => w.kind === 'words').sort((x, y) => String(x.createdAt).localeCompare(String(y.createdAt)) || String(x.id).localeCompare(String(y.id)))
+    if (words.length > 1) {          // two devices each added words at the same gen: findWay tries only the first of a kind, so the later set stays (security round 126, info)
+        const drop = words.slice(0, -1).map(w => w.id)
+        body.removedWays = [...new Set([...body.removedWays, ...drop])]; body.ways = body.ways.filter(w => !drop.includes(w.id)); warnings.push('words-dropped')
+    }
     const newWays = remote.ways.filter(w => !mine.has(w.id) && !body.removedWays.includes(w.id)).map(w => { const m = body.ways.find(x => x.id === w.id); return { id: w.id, kind: w.kind, name: m?.name ?? '', by: body.devices.find(d => d.id === m?.by)?.name ?? m?.by ?? '' } })          // for "A new way in was added"
     if (newWays.length) warnings.push('new-way')
     const away = body.devices.filter(d => d.id !== device?.id && d.lastSeen && d.lastSeen < (now - AWAY) * 1000 && !session.body.devices.some(x => x.id === d.id && x.lastSeen === d.lastSeen))
