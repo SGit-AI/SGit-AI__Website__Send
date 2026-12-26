@@ -625,6 +625,7 @@ class Site:
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
+<a class="nl sign" href="/login/">Sign in</a>
 </div>
 </nav>
 </header>

@@ -13,10 +13,6 @@ You get a picture that you can send in any chat. It opens what you sent.
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 Start here
-Sign in
-Sign in with Google [I have an access key](/settings/)
-Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
-
 Drive connected
 
 Start again
