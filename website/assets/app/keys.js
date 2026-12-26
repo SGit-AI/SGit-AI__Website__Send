@@ -1,6 +1,6 @@
 /* keys.js: the person's own key (mykey.js), and the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
  * never mistaken for a read key. Export moves it to a password manager; nothing here is uploaded anywhere. */
-import { loadApi, ringOf } from './api.js'
+import { loadApi, ringOf, accountNow } from './api.js'
 import { $, h, saveAs, button, copyButton, status, failed } from './ui.js'
 import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
@@ -18,7 +18,8 @@ render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
 const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = shelf($('#badge-shelf'), $('#badge-part'))
-myKey({ send, given: takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
+if (accountNow()) (await import('./mykey-sealed.js')).sealedKey({ send, box: $('#my-key'), account: accountNow(), counted: n => { mine = n; says() } })          // #507: in an account, the key is sealed
+else myKey({ send, given: takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 
 thisDevice({ send, ring, box: $('#this-device') })
 
