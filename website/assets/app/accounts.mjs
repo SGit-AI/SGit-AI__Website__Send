@@ -1,0 +1,66 @@
+/* accounts.mjs: which account a page is in, and where that account keeps its things (Issues__Send #507, step 2). Synchronous, so that a page
+ * asks it before it reads anything. No account: this browser's storage as it was before accounts, untouched.
+ *
+ *   current()            -> { id, ends, made, until, storage, keys } | null    storage: for new send.Keyring({ storage }); keys: the IndexedDB
+ *                           name for keystore.js, or null for memory only (an account of this tab)
+ *   start(ends)          -> the new account: 'tab' (this tab only), 'day' (one day) or 'never' (until removed)
+ *   end(id)              -> removes that account and only its own names
+ *
+ * Where: the list of the accounts of this browser in localStorage ACCOUNTS ([{ id, ends, made, until, ending }]); the one this browser is in,
+ * HERE; an account of one tab in sessionStorage only (TAB), with its things, so that closing the tab ends it in fact. An account's things are
+ * under its own names: 'send.sgit.ai.acct.<id>/' in the storage, and the database 'send.sgit.ai.keys.<id>'.
+ * A day that is over is ended inside current(), before it returns, and on pagehide. Ending is atomic for each account: it is marked ending
+ * first, and an account found ending is finished before anything else (security, plan of step 2). The id is not a credential: it is never
+ * sent anywhere as proof. */
+
+export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
+export const prefix = id => `send.sgit.ai.acct.${id}/`
+const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
+const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+export const names = (base, id) => { const p = prefix(id), out = []; for (let i = 0; i < base.length; i++) { const k = base.key(i); if (k?.startsWith(p)) out.push(k) } return out }
+
+/** A storage of the shape of localStorage that keeps everything under the account's own names. */
+const under = (base, id) => ({ getItem: k => base.getItem(prefix(id) + k), setItem: (k, v) => base.setItem(prefix(id) + k, v), removeItem: k => base.removeItem(prefix(id) + k) })
+
+/** Ends one account of the list: marked first, then its names, then its database, then it leaves the list. Run again, it finishes. */
+function finish(id, local, idb) {
+    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
+    for (const k of names(local, id)) local.removeItem(k)
+    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ }
+    if (local.getItem(HERE) === id) local.removeItem(HERE)
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
+}
+
+/** Ends what is ending, or whose day is over. */
+export function sweep({ local = globalThis.localStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+    for (const a of read(local, ACCOUNTS, [])) if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
+}
+
+export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+    try {
+        sweep({ local, now, idb })
+        const tab = read(session, TAB, null)
+        if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
+        const id = local.getItem(HERE), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
+        return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
+    } catch { return null }          // a browser that keeps nothing has no account
+}
+
+export function start(ends = 'never', { local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
+    if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
+    const a = { id: newId(), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); return a }
+    if (current({ local, session, now })) throw Object.assign(new Error('There is an account here already.'), { code: 'EHAVE' })
+    local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); return a
+}
+
+export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); return }
+    finish(id, local, idb)
+}
+
+/** The account that ended by itself, said once. */
+export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
+
+if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })

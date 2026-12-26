@@ -1,0 +1,55 @@
+/* test_accounts.mjs: accounts.mjs (Issues__Send #507, step 2) in Node, with storages of the shape of localStorage. Which account a page is in,
+ * two tabs, a day that is over, an ending that was cut off halfway, and that no account ever touches this browser's storage from before.
+ *
+ *   node --test tests/test_accounts.mjs */
+import { describe, test } from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+const A = await import(path.join(import.meta.dirname, '../website/assets/app/accounts.mjs'))
+
+class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
+const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
+const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
+const T0 = Date.parse('2026-12-26T13:00:00Z')
+
+describe('accounts: which one, where its things are, and its end', () => {
+    test('no account: none, and nothing written', () => {
+        const local = new Store(BEFORE), session = new Store()
+        assert.equal(A.current({ local, session, now: T0, idb: idb() }), null); assert.deepEqual([...local.m.keys()], Object.keys(BEFORE))
+    })
+    test('an account until removed: its things under its own names; this browser from before untouched; one per browser', () => {
+        const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { local, session, now: T0 })
+        const c = A.current({ local, session, now: T0 + 1e9, idb: db }); assert.equal(c.id, a.id); assert.equal(c.keys, 'send.sgit.ai.keys.' + a.id)
+        c.storage.setItem('send.sgit.ai.keyring.v1', '{"mine":true}'); assert.equal(local.getItem(A.prefix(a.id) + 'send.sgit.ai.keyring.v1'), '{"mine":true}')
+        assert.equal(local.getItem('send.sgit.ai.keyring.v1'), BEFORE['send.sgit.ai.keyring.v1'], 'the keyring from before is not the account\'s')
+        assert.throws(() => A.start('day', { local, session, now: T0 }), e => e.code === 'EHAVE')
+        A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
+        assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+    })
+    test('a day: there before its end; after it, current() ends it before it returns, says so once, and leaves the rest alone', () => {
+        const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('day', { local, session, now: T0 })
+        A.current({ local, session, now: T0, idb: db }).storage.setItem('k', 'made in the account')
+        assert.equal(A.current({ local, session, now: T0 + A.DAY - 1, idb: db }).id, a.id)
+        assert.equal(A.current({ local, session, now: T0 + A.DAY, idb: db }), null, 'over: no account, and nothing of it to read')
+        assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+        assert.equal(A.endedBefore(local), a.until); assert.equal(A.endedBefore(local), null, 'said once')
+        for (const [k, v] of Object.entries(BEFORE)) assert.equal(local.getItem(k), v)
+    })
+    test('an ending cut off halfway is finished at the next look, before anything is read', () => {
+        const local = new Store(BEFORE), session = new Store(), a = A.start('never', { local, session, now: T0 })
+        A.current({ local, session, now: T0, idb: idb() }).storage.setItem('k', 'v')
+        local.setItem(A.ACCOUNTS, JSON.stringify([{ ...a, ending: true }]))          // as if the tab closed after the mark
+        const db = idb(); assert.equal(A.current({ local, session, now: T0, idb: db }), null); assert.equal(local.getItem(A.prefix(a.id) + 'k'), null); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+    })
+    test('two tabs: an account of one tab is only there, wins there, and ends with it; the other tab is in the browser\'s account', () => {
+        const local = new Store(BEFORE), one = new Store(), two = new Store(), here = A.start('never', { local, session: one, now: T0 })
+        const t = A.start('tab', { local, session: two, now: T0 }), c2 = A.current({ local, session: two, now: T0, idb: idb() }); assert.equal(c2.id, t.id); assert.equal(c2.keys, null, 'memory only')
+        c2.storage.setItem('k', 'in the tab'); assert.equal(two.getItem(A.prefix(t.id) + 'k'), 'in the tab'); assert.equal([...local.m.keys()].some(k => k.includes(t.id)), false, 'nothing of it in localStorage')
+        assert.equal(A.current({ local, session: one, now: T0, idb: idb() }).id, here.id)
+        A.end(t.id, { local, session: two, idb: idb() }); assert.equal(two.length, 0); assert.equal(A.current({ local, session: two, now: T0, idb: idb() }).id, here.id)
+    })
+    test('a browser that keeps nothing: no account, no fault', () => {
+        const broken = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') }, length: 0, key: () => null }
+        assert.equal(A.current({ local: broken, session: broken, now: T0, idb: idb() }), null); assert.throws(() => A.start('x', { local: new Store(), session: new Store() }), TypeError)
+    })
+})
