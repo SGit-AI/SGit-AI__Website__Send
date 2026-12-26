@@ -204,6 +204,7 @@ jobs:
           - { file: drawn, part: old }
           - { file: drawn, part: strangers }
           - { file: drawn, part: pages }
+          - { file: letters, part: all }      # a card that says itself where its marks are (#555)
           - { file: access, part: make }
           - { file: access, part: take }
           - { file: access, part: strangers }

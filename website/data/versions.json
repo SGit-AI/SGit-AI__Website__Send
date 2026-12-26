@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.19",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "Open a card whose letters are the message",
+      "notes": "A name, a word or a logo can be the drawing that holds the message. Such a card says itself where its data is, in a band above the letters, so a new shape opens with no new version of this site. Open reads them, from a screenshot too. To make one, there is only a trial page until now: the card creator comes later (issue 555)."
+    },
+    {
       "version": "v0.2.18",
       "date": "2026-12-26",
       "kind": "feature",

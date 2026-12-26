@@ -2,7 +2,7 @@
 import { readCards } from '../drawn/engine.mjs'
 
 const SIZES = [2000, 3000], fail = code => { throw Object.assign(new Error('This drawing was not read.'), { code }) }      // the longest side, in pixels: a small card in a large picture needs the second
-const CODES = { damaged: 'EDAMAGED', refused: 'ESLOW' }
+const CODES = { damaged: 'EDAMAGED', refused: 'ESLOW', newer: 'ENEWER' }
 
 function read(picture, { brief } = {}) {
     let status = 'none', tried = 0
