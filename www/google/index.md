@@ -2,7 +2,7 @@
 
 > Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
 
-*Source: <https://send.sgit.ai/google/> · send.sgit.ai v0.2.2 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/google/> · send.sgit.ai v0.2.3 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

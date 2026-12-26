@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.2 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.3 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.3** | 2026-12-26 | fix | **Every page at 320 pixels, and one person with no contacts yet.** The storyboards show all their buttons on a small phone, the articles have their title on the page, and a wide table or a piece of code can be reached and moved with the keyboard; a test looks at every page (issue 291). In the password tools, somebody with no contacts yet is led to the picture of the other person's key, and not to an empty list (issue 476). |
 | **v0.2.2** | 2026-12-26 | feature | **All the ways to send a password you made, side by side; and Send tries again when Google has a problem.** Under Make a password and Make a passphrase, a picture, a file and your own Google Drive now stand side by side, one at a time, with Change (issue 474). When Google has a problem for a moment, Send tries twice more and says so. When an organisation does not let Send use its Google Drive, Send says that, and the page about problems has a part for it (issue 473). |
 | **v0.2.1** | 2026-12-25 | feature | **An SVG drawing is shown as a picture.** When somebody sends you an SVG drawing, it is now shown as a picture, drawn once and copied, so nothing in it can run and nothing is fetched from elsewhere. It is checked before it is drawn: a drawing with scripts, filters, outside addresses or anything that could make it hang stays as text, with Save, as before. A line says that the sender made it, and links in it do not work here. In a zip, its card keeps its sign until you open it. And the size of a HEIC photo is now read from the picture itself too, before the browser draws it (issue 467). |
 | **v0.2.0** | 2026-12-25 | release | **The first release: send a file, a folder or a password, encrypted, as a picture.** Everything since the site began in October 2026, gathered in one release: three ways for a file, three ways to say who can open it, photos that lose their hidden data on the way, files that are shown before they are saved, keys to swap with somebody, and small tools. The notes of the release say what is in it, and what was not tried (issue 59). |

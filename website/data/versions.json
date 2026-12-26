@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.3",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Every page at 320 pixels, and one person with no contacts yet",
+      "notes": "The storyboards show all their buttons on a small phone, the articles have their title on the page, and a wide table or a piece of code can be reached and moved with the keyboard; a test looks at every page (issue 291). In the password tools, somebody with no contacts yet is led to the picture of the other person's key, and not to an empty list (issue 476)."
+    },
+    {
       "version": "v0.2.2",
       "date": "2026-12-26",
       "kind": "feature",

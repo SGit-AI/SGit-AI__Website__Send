@@ -55,29 +55,31 @@ export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}
 
     // ---------- who opens it: the six words, or one person ----------
     const radio = (value, label, small, on) => h('label', {}, h('input', { type: 'radio', name: 'tool-who', value, checked: on, autocomplete: 'off' }), h('span', {}, h('b', {}, label), ' ', h('small', {}, small)))
-    const contact = h('select', { id: 'tool-contact', 'aria-describedby': 'tool-person-says' }), keyFile = h('input', { type: 'file', id: 'tool-key-picture', accept: 'image/png,image/jpeg,image/webp' })
+    const contact = h('select', { id: 'tool-contact', 'aria-describedby': 'tool-person-says' }), keyFile = h('input', { type: 'file', id: 'tool-key-picture', accept: 'image/png,image/jpeg,image/webp', 'aria-describedby': 'tool-person-says' })
     const personSays = h('p', { class: 't-says', id: 'tool-person-says', role: 'status' }), wordsLine = h('p', { id: 'tool-words', translate: 'no' }, 'The words that open it: ', line, '. Say them on a call, not in the same chat.')
-    const forWhom = h('div', { id: 'tool-person', hidden: true }, h('label', { class: 't-label', for: 'tool-contact' }, 'Who is it for?'), contact,
-        h('label', { class: 't-label', for: 'tool-key-picture' }, 'Or the picture of their key'), keyFile, personSays)
+    const contactLabel = h('label', { class: 't-label', for: 'tool-contact' }, 'Who is it for?'), keyLabel = h('label', { class: 't-label', for: 'tool-key-picture' }, 'Or the picture of their key')
+    const forWhom = h('div', { id: 'tool-person', hidden: true }, contactLabel, contact, keyLabel, keyFile, personSays); let looked = null          // the look for contacts, once
     const who = h('fieldset', { id: 'tool-who' }, h('legend', {}, 'Who opens it?'), h('div', { class: 't-pick' }, radio('words', 'Whoever has the six words', 'and the picture or the file', true), radio('person', 'One person', 'with their key: a contact, or the picture of their key', false)))
     who.addEventListener('change', async e => {
         forOne = e.target.value === 'person'; forWhom.hidden = !forOne; draw()
-        if (forOne && !contact.options.length) await fillContacts()
+        if (forOne) await (looked ??= fillContacts())
         feed()
     })
     async function fillContacts() {
         contact.replaceChildren(h('option', { value: '' }, 'Choose a contact'))
         const kept = (await indexedDB.databases?.().catch(() => []))?.some(d => d.name === 'send.sgit.ai.keys')          // a browser with no contacts gets no place made for them here: the tools keep nothing
-        const all = kept ? await (await import('../app/keystore.js')).contacts.list().catch(() => []) : []
-        for (const c of all.sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint }, c.name))
-        if (!all.length) personSays.textContent = 'You have no contacts in this browser. Give the picture of their key.'
+        const all = kept ? await import('../app/keystore.js').then(m => m.contacts.list()).catch(() => null) : []          // null: we could not look, which is not the same as none
+        for (const c of (all ?? []).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint }, c.name))
+        contact.hidden = contactLabel.hidden = !all?.length          // nothing to choose from is not shown (issue 476)
+        if (!all?.length) { keyLabel.textContent = 'Choose their key picture'; if (!person) personSays.textContent = all ? 'You have no contacts in this browser. Give the picture of their key.' : 'We could not look at your contacts. Give the picture of their key.' }
     }
     // ---------- on to the box that sends: a small text file, encrypted on the way (../app/photo-in.js). Nothing is sent before the person presses there ----------
     const onSays = h('p', { class: 't-says', id: 'tool-on-says', role: 'status' }), go = h('button', { type: 'button', class: 'btn', id: 'tool-continue' }, 'Continue to Send'); go.addEventListener('click', () => goOn(route))
     async function goOn(way) {
         if (!text) return
         if (way === 'google' && !(await import('../app/google.js').catch(() => null))?.canSend()) { onSays.textContent = 'Google Drive does not work here. Take another way.'; return }
-        if (forOne && !person) { onSays.textContent = 'Choose first who it is for.'; return contact.focus() }
+        if (forOne) await (looked ??= fillContacts())
+        if (forOne && !person) { const at = contact.hidden ? keyFile : contact; personSays.textContent = contact.hidden ? 'Choose first who it is for: give the picture of their key.' : 'Choose first who it is for: a contact, or the picture of their key.'; at.focus({ preventScroll: true }); return forWhom.scrollIntoView({ block: 'nearest' }) }
         const file = new File([text], name.replace(/^send-|\.png$/g, '') + '.txt', { type: 'text/plain' })
         try {
             const to = forOne && await keys.publicKeyText(person.to)

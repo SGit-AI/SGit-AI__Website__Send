@@ -127,6 +127,7 @@ jobs:
           - { file: photo, part: pages }
           - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
           - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
+          - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard
           - { file: twin, part: all }              # the trial copy of the site, tools/twin.py (Issues__Send #311)
           - { file: photo, part: open }      # who opens a photo that says where it was taken sees one quiet line (Issues__Send #450)
           - { file: photo, part: heic }      # the place comes off a HEIC photo in place; made-up files from pillow-heif (Issues__Send #450, security round 80)

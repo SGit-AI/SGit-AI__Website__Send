@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.2.2 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/say-it-aloud/> · send.sgit.ai v0.2.3 · generated from the same data as the page, so the two cannot drift.*
 
 # A token you can say aloud
 

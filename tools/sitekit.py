@@ -426,7 +426,8 @@ class Site:
         author = f'<a href="{html.escape(m["author_url"])}">{html.escape(m["author"])}</a>' if m.get('author_url') else html.escape(m.get('author', ''))
         tags = ' '.join(f'<span class="tag">{html.escape(t)}</span>' for t in (m.get('tags') or []))
         summary = f'<p class="summary"><em><strong>Summary:</strong> {inline(m["summary"])}</em></p>' if m.get('summary') else ''
-        return (f'<p class="byline">By {author} · {html.escape(m.get("date", ""))} · published with {html.escape(self.cfg["name"])} {html.escape(m.get("version", self.version["version"]))}'
+        title = '' if page['body'].lstrip().startswith('# ') else f'<h1>{html.escape(page["title"])}</h1>'          # an article whose text starts without its title
+        return (f'{title}<p class="byline">By {author} · {html.escape(m.get("date", ""))} · published with {html.escape(self.cfg["name"])} {html.escape(m.get("version", self.version["version"]))}'
                 f' · <span class="status">{html.escape(m.get("status", "draft"))}</span></p><p class="tags">{tags}</p>{summary}')
 
     def nav_html(self, page):
@@ -563,6 +564,7 @@ class Site:
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
         counts = ('This site counts page views and four steps, without cookies, with a random number for this browser and without knowing who you are: <a href="/about/privacy/">what it counts, and the switch</a> · <span data-sg-obs-panel></span>' if self.counted(page) else
                   'This page counts that it was opened, and nothing that you type, choose or make on it: <a href="/about/privacy/">what this site counts, and the switch</a>.')
+        wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         page_html = f'''<!doctype html>
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
@@ -587,7 +589,7 @@ class Site:
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
-{counting}
+{counting}{wide}
 {page['meta'].get('head', '')}
 {self.MODULES if '<script type="module"' in body_html else ''}</head>
 <body data-page="{html.escape(page['url'])}">
