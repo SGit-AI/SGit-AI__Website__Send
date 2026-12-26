@@ -977,6 +977,16 @@ describe('given: a picture from another window, and what one sees then (issue 40
         await page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); assert.equal(await count(), was); assert.deepEqual(asked, []); assert.deepEqual(b.sent.filter(s => !/jsQR|blob:/.test(s)), [])
         await letGo(b, html(`<script>window.bad = 1</script><b id="stranger">x</b><img src="${home}evil/a.png" onerror="window.bad = 1"><img onload="window.bad = 1" src="${good}">`)); await shows(page, TEXT); assert.equal(await page.evaluate(() => window.bad ?? null), null); assert.equal(await page.locator('#stranger').count(), 0); assert.deepEqual(asked, [])
     })
+    test('the two examples of the site itself, dragged from another window of it: the address alone is enough, and an address of another place is still not asked', async () => {
+        const at = new URL(base).origin
+        for (const [name, words] of [['saturn', 'maple river candle orbit velvet stone'], ['monarch', 'maple river candle orbit velvet stone']]) {
+            const b = await reader(), { page } = b; await letGo(b, { items: [...html(`<meta charset='utf-8'><img class="h-hand__a" src="${at}/assets/home/${name}.webp" alt="" width="720">`).items, item('text/uri-list', `${at}/assets/home/${name}.webp`)] })
+            await on(page, 'ask'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read'); assert.match(await page.textContent('#read-text'), /\S/, name)
+        }
+        const b = await reader(), asked = []; b.page.on('request', r => { if (/evil|other/.test(r.url())) asked.push(r.url()) })
+        for (const src of ['https://evil.example/assets/home/saturn.webp', `${at}/other/saturn.webp`, `${at}/assets/../other/saturn.webp`, `${at}/assets/home/saturn.webp?other`]) { await b.page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); await letGo(b, html(`<img src="${src}">`)); await b.page.waitForSelector('#open-error p') }
+        assert.deepEqual(asked, [])
+    })
     test('HTML of some megabytes that is made to be slow is answered at once, and a picture after it is still found', async () => {
         const v = await visitor(); await v.page.goto(base); const times = await v.page.evaluate(async () => { const { given } = await import('/assets/secret/given.mjs'), out = {}, n = 4e6, png = '<img alt="x" src="data:image/png;base64,AAAA">'
             for (const [name, x] of Object.entries({ 'many img': '<img '.repeat(n / 5), 'img and no end': '<img' + ' a'.repeat(n / 2), 'many src': '<img ' + ' src='.repeat(n / 5), 'src and spaces': '<img ' + ('src' + ' '.repeat(50)).repeat(n / 53), 'spaces': '<img' + ' '.repeat(n), 'data and no end': ('<img src="data:image/png;base64,' + 'A'.repeat(2000) + '!').repeat(n / 2033), 'one long data': '<img src="data:image/png;base64,' + 'A'.repeat(n) + '!' })) { const d = new DataTransfer(); d.setData('text/html', x + png); const t = performance.now(), got = given(d); out[name] = [Math.round(performance.now() - t), got.images.length] }

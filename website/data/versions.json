@@ -5,7 +5,7 @@
       "date": "2026-12-26",
       "kind": "fix",
       "title": "The home page promises what every way of sending can keep",
-      "notes": "The part \"You stay in charge\" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Tools stands in the bar at the top now, and no longer under Send (issues 496, 82 and 304)."
+      "notes": "The part \"You stay in charge\" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Tools stands in the bar at the top now, and no longer under Send. The two example pictures of the home page open now when they are dragged from another window: before, only their address came along, and the page said that there was no picture (issues 496, 82, 304 and 406)."
     },
     {
       "version": "v0.2.13",
