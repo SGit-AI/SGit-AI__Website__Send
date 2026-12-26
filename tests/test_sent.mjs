@@ -108,3 +108,56 @@ describe('what this browser sent', () => {
         assert.equal(await page.locator('#sent img').count(), 0); assert.match(await page.innerText('#sent'), /<img src=x/); clean(v); await v.context.close()
     })
 })
+
+describe('find, which ones, and stop several (#487)', () => {
+    const mixed = () => [
+        { label: 'garden plan.pdf', value: `id1/${A}`, transferId: 'id1', created: '2026-12-01T10:00:00.000Z' },
+        { label: 'Garden photos.zip (for the key sha256:aabbccddeeff0011)', value: `id2/s.${A}`, transferId: 'id2', created: '2026-12-02T10:00:00.000Z' },
+        { label: 'invoice.pdf', value: `id3/${A}`, transferId: 'id3', ends: Date.now() - 86400e3, created: '2026-12-03T10:00:00.000Z' },
+        { label: 'café menu.txt', value: `id4/${A}`, transferId: 'id4', revoked: '2026-12-05T10:00:00.000Z', created: '2026-12-04T10:00:00.000Z' }]
+    test('search by name or person, with no accents needed; the groups show their counts; Escape clears; all with the keyboard', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v; await have(page, mixed())
+        const names = () => page.locator('#sent li h3').allInnerTexts()
+        assert.equal(await page.locator('#find').isVisible(), true)
+        assert.deepEqual(await page.locator('[data-show]').allInnerTexts(), ['All (4)', 'Still works (2)', 'Ended (1)', 'Stopped (1)'])
+        await page.focus('#find-text'); await page.keyboard.type('garden')
+        await says(page, '#how-many', /2 files match/); assert.deepEqual(await names(), ['Garden photos.zip', 'garden plan.pdf'])
+        await page.keyboard.type(' aabbcc'); await says(page, '#how-many', /One file matches/); assert.deepEqual(await names(), ['Garden photos.zip'])
+        assert.match(await item(page, 'Garden photos.zip').innerText(), /For sha256:aabbccddeeff0011\./)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'find-text', 'the keyboard stays in the box while the list changes')
+        await page.keyboard.press('Escape'); assert.equal(await page.inputValue('#find-text'), ''); await says(page, '#how-many', /^4 files/)
+        await page.keyboard.type('cafe'); await says(page, '#how-many', /One file matches/); assert.deepEqual(await names(), ['café menu.txt']); await page.keyboard.press('Escape')
+        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.dataset.show), 'all')
+        await page.keyboard.press('Tab'); await page.keyboard.press('Tab'); await page.keyboard.press('Enter')
+        await says(page, '#how-many', /One file matches/); assert.deepEqual(await names(), ['invoice.pdf'])
+        assert.equal(await page.getAttribute('[data-show=ended]', 'aria-pressed'), 'true'); assert.equal(await page.getAttribute('[data-show=all]', 'aria-pressed'), 'false')
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.show), 'ended', 'the keyboard stays on the button')
+        await page.keyboard.press('Tab'); await page.keyboard.press('Space'); await says(page, '#how-many', /One file matches/); assert.deepEqual(await names(), ['café menu.txt'])
+        await page.focus('#find-text'); await page.keyboard.type('nothing like it'); await says(page, '#how-many', /No file matches/)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'no scrolling sideways at 320'); assert.deepEqual(toServer(v), []); await look(page, 'sent-find-320'); clean(v); await v.context.close()
+    })
+    test('choose several and stop them all with one question; no stops nothing; the one not chosen still works', async () => {
+        const v = await visitor({ token: true }), { page } = v
+        for (const n of ['one.txt', 'two.txt', 'three.txt']) await sendOne(page, n, `made-up ${n}`)
+        await go(page, '/sent/'); await says(page, '#how-many', /3 files/)
+        await item(page, 'one.txt').locator('[data-pick]').check(); await says(page, '#chosen', /One file chosen/)
+        await item(page, 'three.txt').locator('[data-pick]').focus(); await page.keyboard.press('Space'); await says(page, '#chosen', /2 files chosen/)
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.pick !== undefined), true, 'the keyboard stays on the box that was ticked')
+        assert.equal(await page.innerText('#stop-chosen'), 'Stop all 2 for everybody')
+        v.accept = false; await page.click('#stop-chosen'); assert.match(v.asked, /Stop these 2 files for everybody\?[\s\S]*cannot undo/); assert.equal((await kept(page)).filter(e => e.revoked).length, 0)
+        v.accept = true; await page.click('#stop-chosen'); await says(page, '#progress', /Stopped for everybody: 2 files\. The server deleted them\./)
+        assert.equal(await page.locator('#chosen').count(), 0); assert.deepEqual((await kept(page)).filter(e => e.revoked).map(e => e.label).sort(), ['one.txt', 'three.txt'])
+        await page.click('[data-show=stopped]'); await says(page, '#how-many', /2 files match/)
+        await page.click('[data-show=all]'); await page.click('#ask-all'); await says(page, '#progress', /^1 works\./); assert.match(await item(page, 'two.txt').innerText(), /It works until/); clean(v); await v.context.close()
+    })
+    test('300 files: the list is there in under one second at 320 pixels, and a search over all of them is quick', async () => {
+        const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+        await v.context.addInitScript(() => { new MutationObserver((_, o) => { if (document.querySelector('#how-many')) { window.drawnAt = performance.now(); o.disconnect() } }).observe(document, { childList: true, subtree: true }) })
+        await have(page, Array.from({ length: 300 }, (_, i) => ({ label: `made-up report ${i}.pdf`, value: `id${i}/${A}`, transferId: `id${i}`, created: new Date(Date.UTC(2026, 10, 1) + i * 3600e3).toISOString() })))
+        await says(page, '#how-many', /300 files/); const at = await page.evaluate(() => window.drawnAt); assert.ok(at < 1000, `the list is there after ${Math.round(at)} ms`)
+        assert.equal(await page.locator('#sent li').count(), 20)
+        const took = await page.evaluate(() => { const i = document.querySelector('#find-text'), t = performance.now(); i.value = 'report 29'; i.dispatchEvent(new Event('input')); return performance.now() - t })
+        assert.ok(took < 200, `a search took ${Math.round(took)} ms`); await says(page, '#how-many', /13 files match/)
+        assert.equal(await page.locator('#sent li').count(), 13); clean(v); await v.context.close()
+    })
+})
