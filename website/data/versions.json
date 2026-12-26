@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.15",
+      "version": "v0.2.16",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Copied from a web page: the page says what to do",
+      "notes": "Whoever copies a picture from a web page or a post often copies its address, and not the picture. Send said nothing then, or spoke of a chat. It says now what happened and what works: a screenshot of the picture, or Copy image on a computer. And when a screenshot has several cards in it, it says to tap one of them first (issue 525)."
+    },
+    {
+      "version": "v0.2.15", "released": true,
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Whoever gets a picture sees at once what to do with it",

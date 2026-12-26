@@ -20,7 +20,7 @@ import { keepCard, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
 import { mountPicker } from './drawn/pick.mjs'
 import { whatIs } from './carry.mjs'
 import { takeNote, leaveNote, small, FROM, AGAIN } from './pass-on.mjs'
-import { given, filesIn, fromData, mayHold, easy } from './given.mjs'
+import { given, filesIn, fromData, mayHold, easy, onlyAddress, ADDRESS_SAYS } from './given.mjs'
 
 const WORD_COUNT = 6
 const AWAY = 10 * 60000                                 // so long Back brings back what a sender made, after they left these steps
@@ -296,8 +296,8 @@ const PROBLEMS = {
     EFILE: ['This picture opens a file, and not a secret to read.', 'Go to the page Open on this site, and choose the picture there.'],
     EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
-    ETWO: ['There are two different secrets in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
-    EMORE: ['There may be more than one code in this picture.', 'Choose the one picture that was sent to you, not a screenshot with more in it. If you are not sure which one that is, ask the sender.'],
+    ETWO: ['There are two different secrets in this picture.', 'Tap one of the pictures first, so that you see it alone, and take the screenshot then. If you are not sure which one is for you, ask the sender.'],
+    EMORE: ['There may be more than one code in this picture.', 'Tap one of the pictures first, so that you see it alone, and take the screenshot then. If you are not sure which one is for you, ask the sender.'],
     ELOAD: ['A part of this page did not arrive, so we could not look for every kind of code in this picture.', 'Load the page again, and choose the picture once more.'],
     ESLOW: ['It took too long to look for a secret in this picture.', 'Take a screenshot of only the card that says "send.sgit.ai", and choose the screenshot.'],
     EBROKEN: ['This picture is not complete.', 'Save it from the chat again. If that does not help, ask the sender to send it again.'],
@@ -305,7 +305,8 @@ const PROBLEMS = {
     ENOTPICTURE: ['This file is not a picture.', 'Choose the picture that you got. It says "send.sgit.ai".'],
     ELARGE: ['This picture is too large for our page.', 'Take a screenshot of it, and choose the screenshot.'],
     EMANY: ['That was more than one picture.', 'We open one at a time. Choose the first one, and then come back for the next.'],
-    EEMPTY: ['There was no picture in that.', 'Copy the picture itself, or save it and choose it here.'],
+    EEMPTY: ['There was no picture in that.', 'Take a screenshot of the picture, or save it, and choose that here.'],
+    EADDRESS: ADDRESS_SAYS.split(/(?=Take)/),
     EDENIED: ['Your browser did not let us paste.', 'Save the picture, and choose it here.'],
 }
 function problem(code) {
@@ -349,21 +350,21 @@ async function take(files, beside) {
     say('open-status', 'This is an access key for sending files. It opens in Settings, because this page can talk to nobody. Going there'); location.href = '/settings/'
 }
 /** What a drop or a paste had in it, see given.mjs. */
-async function takeGiven(got) { const files = await filesIn(got); if (files.length || got.sealed || !got.text) take(files, got.sealed); else takeText(got.text) }
+async function takeGiven(got) { const files = await filesIn(got); if (!files.length && got.address) problem('EADDRESS'); else if (files.length || got.sealed || !got.text) take(files, got.sealed); else takeText(got.text) }
 /** Text that was pasted or dropped outside a box: an old link or block of text, or nothing of ours. */
 function takeText(text) {
     if (busySending()) return
     if (/(^|[\s#])s\.[\w-]{20}/.test(text)) receive(text); else problem('EEMPTY')
 }
 async function pasteButton() {
-    let files = [], text = ''
+    let files = [], text = '', html = ''
     try {
         for (const item of await navigator.clipboard.read()) {
             const type = item.types.find(t => t.startsWith('image/'))
-            if (type) files.push(await item.getType(type)); else if (item.types.includes('text/plain')) text += await (await item.getType('text/plain')).text()
+            if (type) files.push(await item.getType(type)); else for (const t of ['text/plain', 'text/html', 'text/uri-list']) if (item.types.includes(t)) { const x = await (await item.getType(t)).text(); if (t === 'text/html') html += x; else if (t === 'text/plain' || !text) text += x }
         }
     } catch { return problem('EDENIED') }
-    if (files.length || !text) take(files); else takeText(text)
+    if (!files.length && onlyAddress(html, text)) problem('EADDRESS'); else if (files.length || !text) take(files); else takeText(text)
 }
 
 function drawPaste(damaged, again) {

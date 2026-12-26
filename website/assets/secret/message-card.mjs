@@ -12,7 +12,7 @@ import { drawCard, drawing } from './drawn/engine.mjs'
 import { DRAWINGS } from './drawn/index.mjs'
 
 /** Which page of ours opens it. The words and the QR code say the same. */
-const PLACE = 'open'          // the page for whatever somebody got. Pictures from before v0.2.15 say /secret/, which goes on working
+const PLACE = 'open'
 
 /** All that the card says, in the order in which it is read. alarm: it is not only for one person. mono: the note is a fingerprint. */
 export function cardWords({ opens = 'person', print = '', name = '', title, until }) {

@@ -14,7 +14,7 @@ import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
 import { count as tally } from '../obs/count.js'
 import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
-import { given as inside, filesIn, fromData, mayHold } from '../secret/given.mjs'
+import { given as inside, filesIn, fromData, mayHold, ADDRESS_SAYS } from '../secret/given.mjs'
 
 const early = $('#early'), form = $('#manual-form')      // what was pressed before this code was here: open-first.js marked it
 const send = await loadApi().catch(e => { early.remove(); status($('#progress'), ''); throw e })
@@ -90,15 +90,15 @@ document.addEventListener('dragover', e => { if (mayHold(e.dataTransfer, field(e
 for (const over of ['dragleave', 'drop']) document.addEventListener(over, () => document.body.classList.remove('o-dropping'))
 document.addEventListener('drop', e => { if (mayHold(e.dataTransfer, field(e)) && !(e.dataTransfer.files.length && e.target.closest('input[type=file]'))) { e.preventDefault(); takeGiven(inside(e.dataTransfer)) } })
 /** See ../secret/given.mjs. */
-async function takeGiven(got) { const files = await filesIn(got), sealed = got.sealed || lockedText(got.text); if (files.length) picture(files); else if (sealed) give(sealed); else { status(el.prog, 'There was no picture in that. Save the picture, and choose the saved one.', 'error') } }
+async function takeGiven(got) { const files = await filesIn(got), sealed = got.sealed || lockedText(got.text); if (files.length) picture(files); else if (sealed) give(sealed); else if (got.text.trim().startsWith(`${location.origin}/open/#`)) { el.manual.value = got.text.trim(); form.requestSubmit() } else status(el.prog, got.address ? ADDRESS_SAYS : 'There was no picture in that. Save the picture or take a screenshot of it, and choose that.', 'error') }
 document.addEventListener('paste', e => {
     const got = inside(e.clipboardData)
-    if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && lockedText(got.text)) { e.preventDefault(); takeGiven(got) }
+    if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && (got.text || got.address)) { e.preventDefault(); takeGiven(got) }
 })
 
 // issue 448
 const pastePicture = $('#paste-picture')
-if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat? Copy it there, or save it.' }
+if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat or a post? A screenshot of it works too.' }
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
 if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection

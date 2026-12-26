@@ -12,7 +12,7 @@ import { drawCard, drawing } from './drawn/engine.mjs'
 import { DRAWINGS } from './drawn/index.mjs'
 
 /** Which page of ours opens it. The words and the QR code say the same. */
-const place = (opens = 'person') => opens === 'person' ? 'open' : 'secret'
+const PLACE = 'open'
 
 /** All that the card says, in the order in which it is read. alarm: it is not only for one person. mono: the note is a fingerprint. */
 export function cardWords({ opens = 'person', print = '', name = '', title, until }) {
@@ -21,7 +21,7 @@ export function cardWords({ opens = 'person', print = '', name = '', title, unti
         title: title ?? (person ? 'An encrypted message' : words ? 'A secret with a passphrase' : 'A secret for you'),
         who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.',
         alarm: !!name || opens === 'open',
-        how: `Open this picture at send.sgit.ai/${place(opens)}/`,
+        how: `Open this picture at send.sgit.ai/${PLACE}/`,
         note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,
         until: `${until.replace(/\.$/, '')}. Beta.`,
     }
@@ -31,7 +31,7 @@ export function cardAlt(what) {
     const { title, who, how, note, until } = cardWords(what), { alt, says } = DRAWINGS[what.artwork?.drawing ?? 0]
     return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
 }
-const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && place(what.opens) })
+const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && PLACE })
 export const drawMessage = (canvas, what) => drawCard(canvas, all(what))
 /** The same work in small pieces, see drawn/softly.mjs. */
 export const messageDrawing = (canvas, what) => drawing(canvas, all(what))

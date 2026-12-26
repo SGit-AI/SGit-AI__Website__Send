@@ -47,9 +47,19 @@ describe('Paste picture', () => {
             assert.ok(await page.isVisible(to === '/' ? '#choose' : '#choose-picture')); assert.ok(!v.sent.slice(sent).some(x => !x.startsWith('GET ')), 'nothing was sent'); assert.deepEqual(v.faults, []); await v.context.close()
         })
     }
+    test('a browser that copied only the address of a picture is told so: with the button, with a paste, and with a drop, on every page that opens pictures; and no other site is asked (#525)', async () => {
+        const WHERE = 'https://media.example/card.jpg', HTML = `<meta charset="utf-8"><img src="${WHERE}">`, want = /the address of the picture, and not the picture itself\W[\s\S]*Take a screenshot of it/
+        for (const [to, button, says] of [...PLACES, ['/secret/', '#paste-button', '#open-error']]) {
+            const v = await M.visitor(P), { page } = v, told = async how => { await page.waitForFunction(([s, w]) => new RegExp(w).test(document.querySelector(s)?.textContent ?? ''), [says, want.source], { timeout: M.WAIT }).catch(() => assert.fail(`${to} ${how}: ${says} says nothing`)) }
+            for (const items of [{ 'text/html': b64(HTML) }, { 'text/html': b64(HTML), 'text/plain': b64(WHERE) }, { 'text/plain': b64(WHERE) }]) { await at(page, to); await copy(page, items); await page.click(button); await told(`button ${Object.keys(items)}`) }
+            const give = (kind, data) => page.evaluate(([kind, data]) => { const d = new DataTransfer(); for (const [t, x] of Object.entries(data)) d.setData(t, x); const paste = kind === 'paste', E = paste ? ClipboardEvent : DragEvent, more = { [paste ? 'clipboardData' : 'dataTransfer']: d, bubbles: true, cancelable: true }, el = document.querySelector('h1'); for (const k of paste ? ['paste'] : ['dragenter', 'dragover', 'drop']) el.dispatchEvent(new E(k, more)) }, [kind, data])
+            await at(page, to); await give('paste', { 'text/html': HTML }); await told('paste'); await at(page, to); await page.evaluate(() => document.querySelector('h1').dispatchEvent(new DragEvent('dragenter', { dataTransfer: new DataTransfer(), bubbles: true }))); await page.waitForTimeout(500); await give('drop', { 'text/html': HTML }); await told('drop')
+            assert.ok(!v.sent.some(x => x.includes('media.example'))); assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
     test('where a page cannot read what was copied there is no such button, and the old sentence stays', async () => {
         const v = await M.visitor(P), { page } = v; await v.context.addInitScript(() => { delete Clipboard.prototype.read })
-        await at(page, '/'); assert.ok(await page.isHidden('#paste-got')); assert.equal(await page.innerText('#got-how'), 'Choose it here'); await at(page, '/open/'); assert.ok(await page.isHidden('#paste-picture')); assert.match(await page.innerText('.o-drop'), /Save it there first/); await v.context.close()
+        await at(page, '/'); assert.ok(await page.isHidden('#paste-got')); assert.equal(await page.innerText('#got-how'), 'Choose it here'); await at(page, '/open/'); assert.ok(await page.isHidden('#paste-picture')); assert.match(await page.innerText('.o-drop'), /A screenshot of it works too/); await v.context.close()
     })
     test('a file that is saved is not yet given: the title says so, the buttons are on the first screen of a phone, and the one who gets it presses "Save the file"', async () => {
         const v = await M.visitor({ ...P, viewport: { width: 375, height: 667 }, token: true }), { page } = v; await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: M.WAIT }); await page.setInputFiles('#file', { name: 'plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') })

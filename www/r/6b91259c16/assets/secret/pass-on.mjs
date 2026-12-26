@@ -1,8 +1,6 @@
-/* pass-on.mjs: /open/ gives a secret that needs no key of a person to /secret/, because that page can talk to nobody (issue 315).
- * The encrypted bytes go as a note in the session storage of this tab, and never in an address. /secret/ reads the note once and removes it at
- * once. The other way round: an old link for one person, pasted on /secret/, goes to /open/ as 'person' (issue 299). And 'again' has no secret in it: a page that only
- * looks found one of our pictures, and /secret/ asks for it once more. A locked access key goes to /settings/ in the same way, from /secret/ (issue 343). The sealed key of a file goes to /open/ as 'file', from every page that
- * found one in a picture (issue 418), and /keys/ gives /open/ the address and the key of a file that this browser sent itself as 'own', so that neither is in an address. A secret with no lock can be read from its bytes, so /open/ also removes a note that was left behind when /secret/ did not load. A key card, or its answer, goes from /open/ to the home page as 'card' or 'answer' (issue 410). */
+/* pass-on.mjs: one page of ours gives another what it found, as a note in the session storage of this tab, never in an address. Read once, removed at once, and only for a minute.
+ * picture, text, link: a secret, for /secret/, which can talk to nobody (#315). person: for /open/ (#299). again: no secret in it, ask once more. access key: for /settings/ (#343).
+ * file, own: the key of a file, for /open/ (#418). card, answer: a key card, for the home page (#410). */
 const NOTE = 'send.sgit.ai.pass-on'
 export const FROM = ['picture', 'text', 'link'], AGAIN = 'again'
 

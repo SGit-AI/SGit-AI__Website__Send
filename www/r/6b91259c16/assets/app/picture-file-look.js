@@ -53,7 +53,7 @@ export async function show({ send, got, card }) {
 /** What a file looks like when it is open, ../viewers.css. /open/ has it from the start. */
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/6a6b7acd9e/assets/viewers.css', '/r/6a6b7acd9e/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const looks = () => styles ??= Promise.all(['/r/6b91259c16/assets/viewers.css', '/r/6b91259c16/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
 /** For the box that sends (send.js): a picture that was given is a file picture? Then it opens there, by the rules of /open/, and true
  *  comes back. box: for a line under the box. open(): the box is about opening now. hold() and back(): it is about nothing else than the line, and about sending again. place: where the card goes. */
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {

@@ -1,6 +1,5 @@
-/* given.mjs: what somebody dropped or pasted on a page that opens pictures (issue 406): a file; a picture in the HTML that came with it; or the encrypted text of drag.mjs.
- * The HTML is from a stranger, and never becomes a page or an element. One strict pattern takes an address out of it: of a picture that is whole in it, of this browser for our
- * site, or of our site under /assets/. No other server is asked. It stops at the next < and after 4,096 letters, so that no HTML makes it slow. */
+/* given.mjs: what somebody dropped or pasted on a page that opens pictures (#406). The HTML is from a stranger, and never becomes a page or an element: one strict pattern takes an
+ * address out of it, of a picture that is whole in it or is ours. No other server is asked, and it stops at the next < and after 4,096 letters. */
 export const easy = t => new Set(t.toLowerCase().split(' ')).size < 5 && !(t.length >= 16 && new Set(t).size >= 10)
 export const OWN = 'application/x-send-encrypted'
 const ADDRESS = /<img\b[^<>]{0,4096}?\ssrc\s{0,9}=\s{0,9}["']?(data:image\/(?:png|jpeg|webp|gif);base64,[A-Za-z0-9+/]+=*|(?:blob:|https:\/\/|http:\/\/1)[\w:/.-]+)(?=["'\s>])/gi
@@ -13,8 +12,12 @@ export const mayHold = (data, field) => { const has = k => [...data?.types ?? []
 export function given(data) {
     const files = [...data?.files ?? []], full = files.filter(f => f.size), html = data?.getData('text/html') ?? '', own = data?.getData(OWN) ?? ''
     const images = html.length > MOST ? [] : [...html.matchAll(ADDRESS)].map(m => m[1]).filter(a => !/^http/i.test(a) || ofOurs(a)), sealed = /^s\.[\w-]{20,}$/.test(own) ? own : ''
-    return { files: full.length || !(images.length || sealed) ? files : [], images, sealed, text: data?.getData('text/plain') ?? '' }
+    const text = data?.getData('text/plain') ?? '', address = !full.length && !images.length && !sealed && onlyAddress(html, text || (data?.getData('text/uri-list') ?? ''))
+    return { files: full.length || !(images.length || sealed) ? files : [], images, sealed, text, address }
 }
+/** Only the address of a picture elsewhere, as many browsers copy it (#525). */
+export const onlyAddress = (html, text) => /<img\b/i.test(html) && !/\bs\.[\w-]{20}/.test(text) || /^https?:\/\/\S+$/i.test(text.trim()) && !text.includes(location.origin)
+export const ADDRESS_SAYS = 'That was the address of the picture, and not the picture itself. Take a screenshot of it, or save it, and choose that here.'
 /** The files in it, also those that were an address. */
 export async function filesIn({ files, images }) {
     if (files.length || !images.length) return files

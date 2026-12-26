@@ -78,7 +78,7 @@ let inside = null; const inField = e => !!e.target.closest?.('input:not([type=fi
 for (const ev of ['dragenter', 'paste']) addEventListener(ev, () => { import('../secret/given.mjs').then(m => { inside = m }, () => {}) }, { capture: true, passive: true, once: true })
 let ownDrag = false; const ownCard = e => !!e.target.closest?.('#live-card, #file-card'); document.addEventListener('dragstart', e => { if (ownCard(e)) ownDrag = !e.defaultPrevented }); document.addEventListener('dragend', e => { if (ownCard(e)) ownDrag = false })          // the picture of this page is for another one
 document.addEventListener('dragover', e => { if (!ownDrag && holds(e)) { e.preventDefault(); mark(true) } })
-async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) got.images.some(inside.ofOurs) ? take([file]) : given([file], at); else if (got.sealed) passOn(got.sealed) }
+async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) got.images.some(inside.ofOurs) ? take([file]) : given([file], at); else if (got.sealed) passOn(got.sealed); else say(inside.ADDRESS_SAYS, [another]) }
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })
 /** A file dropped or pasted anywhere on the page goes into the box that sends, on its first tab. Only the "Choose a picture" below looks at a picture that was sent to you. */
 function toBox(files) {
@@ -91,7 +91,7 @@ const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) 
 document.addEventListener('drop', e => {
     mark(false); if (ownDrag) return e.preventDefault()
     const files = [...e.dataTransfer?.files ?? []], got = inside?.given(e.dataTransfer)
-    if (!files.some(f => f.size) && got && (got.images.length || got.sealed)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
+    if (!files.some(f => f.size) && got && (got.images.length || got.sealed || got.address)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
     if (boxReady && e.target.closest?.('#send-form .drop')) return              // the box takes it itself
     const entries = entriesIn(e.dataTransfer)
     if (sendInput && entries.some(x => x?.isDirectory)) { e.preventDefault(); load().then(m => m?.given(files, entries)); return document.getElementById('start').scrollIntoView({ block: 'nearest' }) }          // what is in a folder is not in `files`
@@ -100,7 +100,9 @@ document.addEventListener('drop', e => {
 document.addEventListener('paste', e => {
     const got = [...(e.clipboardData ? e.clipboardData.files : [])]
     if (got.length && !e.defaultPrevented) { e.preventDefault(); given(got) }      // the box may have taken it already
-    const text = e.clipboardData?.getData('text/plain') || '', start = document.getElementById('start-text')
+    const text = e.clipboardData?.getData('text/plain') || '', html = e.clipboardData?.getData('text/html') || ''
+    if (!got.length && !e.defaultPrevented && /<img\b/i.test(html) && /^(https?:\/\/\S+)?$/.test(text.trim()) && !e.target.closest?.('input, textarea')) { e.preventDefault(); e.stopImmediatePropagation(); return void import('../secret/given.mjs').then(m => { inside = m; const g = m.given({ files: [], types: [], getData: t => t === 'text/html' ? html : '' }); return g.images.length ? takeInside(g) : say(m.ADDRESS_SAYS, [another]) }) }
+    const start = document.getElementById('start-text')
     if (!got.length && !e.defaultPrevented && text.trim() && start && !e.target.closest?.('input, textarea') && !sendBox) { e.preventDefault(); start.value = text }      // send.js reads it when it starts
 })
 

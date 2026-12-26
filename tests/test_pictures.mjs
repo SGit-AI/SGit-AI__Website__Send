@@ -243,7 +243,7 @@ describe('/open/ gives what needs no key to /secret/', { concurrency: 2, skip: s
         for (const [kind, type, x, at] of [['drop', 'text/html', html, 'footer'], ['paste', 'text/html', html, 'footer'], ['paste', 'text/html', html, '#manual'], ['drop', 'application/x-send-encrypted', text, 'footer'], ['drop', 'application/x-send-encrypted', text, '#manual']]) {
             await toOpen(page); const lit = await send(kind, type, x, at); if (kind === 'drop') assert.match(lit, /Drop the picture here/); await read(page); assert.equal(await page.isVisible('#given'), type === 'text/html'); assert.equal(await page.locator('#stranger, body.o-dropping').count(), 0)
         }
-        await toOpen(page); await send('drop', 'text/html', `<img src="${origin}/evil.png">`, 'footer'); await says(page, '#progress', /There was no picture in that/); assert.ok(!v.sent.some(x => x.includes('evil.png'))); await quiet(v, 'tulip-ladder', text)
+        await toOpen(page); await send('drop', 'text/html', `<img src="${origin}/evil.png">`, 'footer'); await says(page, '#progress', /the address of the picture, and not the picture itself/); assert.ok(!v.sent.some(x => x.includes('evil.png'))); await quiet(v, 'tulip-ladder', text)
     })
     test('one for a person stays on /open/, and so do one that ended and one that is damaged: no note is ever made', async () => {
         const v = await owner(), { page } = v; await watch(v); await openText(page, await sealed('person')); await read(page); await openText(page, await sealed('open', { endsAt: new Date(1e12), now: 1e12 - 1 })); await says(page, '#progress', /This secret ended on 2001/); await openText(page, (await sealed('open')).slice(0, -5)); await says(page, '#progress', /damaged or incomplete/)
