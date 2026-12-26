@@ -15,11 +15,11 @@ import { DRAWINGS } from './drawn/index.mjs'
 const PLACE = 'open'
 
 /** All that the card says, in the order in which it is read. alarm: it is not only for one person. mono: the note is a fingerprint. */
-export function cardWords({ opens = 'person', print = '', name = '', title, until }) {
+export function cardWords({ opens = 'person', print = '', name = '', title, who: said, until }) {
     const person = opens === 'person', words = opens === 'passphrase'
     return {
         title: title ?? (person ? 'An encrypted message' : words ? 'A secret with a passphrase' : 'A secret for you'),
-        who: name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.',
+        who: said ?? (name ? `For ${name}, a test agent. Everybody can open it.` : person ? 'For one person. Only their key opens it.' : words ? 'It asks for the words. The sender has them.' : 'Whoever has this can read it.'),
         alarm: !!name || opens === 'open',
         how: `Open this picture at send.sgit.ai/${PLACE}/`,
         note: person ? `Encrypted for the key ${print}` : 'Not sure who sent you this? Call them first.', mono: person,

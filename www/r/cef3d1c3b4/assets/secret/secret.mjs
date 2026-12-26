@@ -359,6 +359,7 @@ async function openNow(options) {
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
     if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
     if (error) return refuse(error, noun)
+    if (got.template === 'feedback' && got.text.startsWith('feedback.') && leaveNote(got.text, 'feedback')) { location.href = '/feedback/'; return }          // the picture that sets feedback up: /feedback/ asks first (Issues__Send #228)
     go('read', options); held.text = got.text; drawSecret(got, false, noun)
 }
 function drawAsk() {

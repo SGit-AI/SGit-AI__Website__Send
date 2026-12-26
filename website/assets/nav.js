@@ -59,3 +59,4 @@ if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userA
     document.documentElement.dataset.inside = 'yes'
     import('/assets/app/inside.js')
 }
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)

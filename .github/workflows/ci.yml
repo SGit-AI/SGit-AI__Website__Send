@@ -149,6 +149,8 @@ jobs:
           - { file: versions, part: all }          # one version of the code for each page: its own folder, and a page from v0.2.13 after the release
           - { file: sealed, part: all }            # the sealed key of an account, in Node (Issues__Send #507, must 5)
           - { file: sealed_page, part: all }       # the sealed key on /keys/ in an account
+          - { file: feedback, part: all }          # one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)
+          - { file: feedback_page, part: all }     # feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)
           - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard
           - { file: rest, part: all }              # the page "Use the REST API": its commands and programs, run as they stand there (Issues__Send #289)
           - { file: media, part: all }             # /admin/media/: see, approve and download what was made for Send (Issues__Send #501)

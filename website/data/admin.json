@@ -30,7 +30,17 @@
           "title": "The numbers",
           "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/",
           "note": "Is Send working? Seven numbers."
-        }, {"title": "Asked somebody to try Send", "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.crm/asked/", "note": "What to write next, and when: five steps and three messages."}
+        },
+        {
+          "title": "Asked somebody to try Send",
+          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.crm/asked/",
+          "note": "What to write next, and when: five steps and three messages."
+        },
+        {
+          "title": "Tell us",
+          "href": "/feedback/",
+          "note": "Feedback from any page, encrypted and signed by your device, once it is set up with the set-up picture from the conductor of the cell (#228)."
+        }
       ]
     },
     {

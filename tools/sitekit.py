@@ -502,7 +502,8 @@ class Site:
              'drive-sign-out': 'https://oauth2.googleapis.com',   # ends a sign-in with Google
              'drive-photo':   'https://lh3.googleusercontent.com',  # the photo of whoever is signed in, fetched and drawn, never an <img> (Issues__Send #385)
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
-             'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'}   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
+             'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
+             'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6'}   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
 
     def closed(self, page):

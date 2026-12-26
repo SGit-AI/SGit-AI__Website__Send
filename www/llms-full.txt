@@ -42,6 +42,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 7, Psst](/designs/7/index.md): Got a password to pass on? Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat. One of the designs for the home page of send.sgit.ai.
 - [Design 8, The jumper](/designs/8/index.md): The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 - [Design 9, Departures](/designs/9/index.md): A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
+- [Tell us](/feedback/index.md): A message to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 - [People who hand over logins](/for/handing-over-logins/index.md): Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
@@ -1000,6 +1001,8 @@ What to look at, and what waits for you.
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
 
 - [**Asked somebody to try Send** What to write next, and when: five steps and three messages.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.crm/asked/)
+
+- [**Tell us** Feedback from any page, encrypted and signed by your device, once it is set up with the set-up picture from the conductor of the cell (#228).](/feedback/)
 
 ## The work
 
@@ -3858,6 +3861,25 @@ Pick something small, and send it to a friend.
 [Send a file](/send/)[I am an agent](/use/agents/)
 
 A design for issue 347, by account B. Not the page of today.
+
+
+==============================================================================
+
+# Tell us
+
+> A message to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
+
+*Source: <https://send.sgit.ai/feedback/> · send.sgit.ai v0.2.16 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Tell us
+
+What you write here is encrypted in this browser for the one who reads it, and signed by this device. The server keeps it and cannot read it.
+
+This page needs JavaScript, because it encrypts in your browser.
+
+Looking in this browser…
 
 
 ==============================================================================

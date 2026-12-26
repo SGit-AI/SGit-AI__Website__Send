@@ -1,0 +1,118 @@
+#!/usr/bin/env node
+/* feedback.mjs: the tool of the one who reads the feedback lane (Issues__Send #228). It never prints a token, a key or an answer of the
+ * server as it came: the list and the stats repeat the inbox, which is the append token. Every file is read by its path.
+ *
+ *   node tools/feedback.mjs empty --endpoint https://dev.send.sgraph.ai --vault <id> --token-file <f> --read-key-file <f>
+ *        --key-file <private PEM> --bundle <public bundle.json> --signers <signers.json> --seen <seen.json> --out <folder> [--mark]
+ *     lists what is waiting, fetches it, opens it, checks the signature against the pinned signers, and writes
+ *       <out>/<id>.json          a message that is signed by a pinned signer, seen for the first time
+ *       <out>/apart/<file>.json  everything else, with the reason: no signature that fits, a signer never pinned (with the card it brought),
+ *                                a time that cannot be right, damaged. Never acted on.
+ *     A message whose id is in seen.json counts once. With --mark the files are moved to processed (nothing is deleted); without it the lane
+ *     stays as it was, so a first run can be looked at.
+ *   node tools/feedback.mjs picture --endpoint https://dev.send.sgraph.ai --vault <id> --token-file <f> --bundle <your public bundle.json> --out <f.png>
+ *     the picture that sets feedback up on one device: our own secret picture of the open kind, the lane and your public bundle inside.
+ *     Whoever has it can write to the lane and read nothing; it says so on itself. Made with the site's own code (www/), in headless Chromium.
+ *   node tools/feedback.mjs pin --card <apart/<file>.json> --signers <signers.json>
+ *     reads the key that a device's first message brought (kept apart by "empty", as it is not pinned yet), shows its fingerprint, which the
+ *     page /feedback/ shows on that device, and adds it to signers.json. Compare the two before you pin.
+ *
+ * SEND_API=<checkout of the API> gives the pinned release, as for the tests. */
+import { readFile, writeFile, mkdir } from 'node:fs/promises'
+import path from 'node:path'
+const ROOT = path.resolve(import.meta.dirname, '..'), pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+const E = await import(path.join(ROOT, 'website/assets/feedback/envelope.mjs'))
+const sendApi = async () => import(path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release, 'send/send-api.js'))
+const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, P256 = { name: 'ECDSA', namedCurve: 'P-256' }
+const args = Object.fromEntries(process.argv.slice(3).reduce((a, x, i, all) => x.startsWith('--') ? [...a, [x.slice(2), all[i + 1]?.startsWith('--') || all[i + 1] === undefined ? true : all[i + 1]]] : a, []))
+const need = k => { if (!args[k] || args[k] === true) { console.error(`--${k} is missing`); process.exit(2) } return args[k] }
+const text = async k => (await readFile(need(k), 'utf8')).trim()
+const json = async (f, or) => { try { return JSON.parse(await readFile(f, 'utf8')) } catch (e) { if (e.code === 'ENOENT') return or; throw e } }
+const der = (pem, label) => Buffer.from(pem.replace(new RegExp(`-----(BEGIN|END) ${label}-----|\\s`, 'g'), ''), 'base64')
+
+/** One call of the lane. Gives the answer as JSON, which is never printed. */
+export async function call(endpoint, what, vault, readKey, body, f = fetch) {
+    const r = await f(`${endpoint}/api/vault/append/${what}/${vault}`, { method: 'POST', headers: { 'content-type': 'application/json', 'x-sgraph-vault-enum-key': readKey }, body: JSON.stringify(body) })
+    if (!r.ok) throw new Error(`${what}: the lane answered ${r.status}${r.status === 404 || r.status === 401 ? ' (a wrong read key or token?)' : ''}`)
+    return r.json()
+}
+
+/** Everything waiting, opened and sorted. fetchImpl: for the tests. Gives { good, apart, again, ids } (ids: the files read). */
+export async function empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, seen, fetchImpl = fetch, now = Date.now() }) {
+    const ids = []; let after = null
+    for (let page = 0; page < 100; page++) {
+        const r = await call(endpoint, 'list', vault, readKey, { inbox: token, limit: 100, folder: 'pending', ...(after ? { after_file_id: after } : {}) }, fetchImpl)
+        for (const e of r.entries ?? []) ids.push(e.file_id)
+        if (!r.truncated || !r.entries?.length) break
+        after = r.entries.at(-1).file_id
+    }
+    const good = [], apart = [], again = []; let todo = [...ids]
+    for (let round = 0; round < 4 && todo.length; round++) {
+        const next = []
+        for (let i = 0; i < todo.length; i += 100) {
+            const r = await call(endpoint, 'fetch', vault, readKey, { inbox: token, file_ids: todo.slice(i, i + 100) }, fetchImpl)
+            next.push(...(r.deferred ?? []))
+            for (const e of r.entries ?? []) {
+                try {
+                    const got = await E.open({ send, payload: e.content, privateKey, me, signers, now })
+                    if (seen.has(got.record.id)) again.push(e.file_id); else { seen.add(got.record.id); good.push({ file: e.file_id, ...got, card: undefined }) }
+                } catch (x) { apart.push({ file: e.file_id, why: x.code ?? 'damaged', signer: x.signer, card: x.card ? Buffer.from(x.card).toString('base64') : undefined }) }
+            }
+        }
+        todo = next
+    }
+    return { good, apart, again, ids, deferred: todo }
+}
+
+/** The picture, drawn by the site's own modules in a page of www/ served on this machine. */
+export async function drawSetup(text, www = path.join(ROOT, 'www')) {
+    const { createRequire } = await import('node:module'), http = await import('node:http'), { existsSync } = await import('node:fs')
+    const { chromium } = createRequire(ROOT + '/')('playwright'), TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.webp': 'image/webp', '.png': 'image/png' }
+    const server = http.createServer(async (q, r) => { let p = decodeURIComponent(new URL(q.url, 'http://x').pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(www, p); if (!f.startsWith(www) || !existsSync(f)) { r.writeHead(404); return r.end() } r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'application/octet-stream' }); r.end(await readFile(f)) })
+    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const browser = await chromium.launch()
+    try {
+        const page = await browser.newPage(); await page.goto(`http://127.0.0.1:${server.address().port}/secret/share/`)
+        const b64 = await page.evaluate(async t => {
+            const [api, { drawMessage }, { toPng }] = await Promise.all([import('/assets/secret/api.mjs'), import('/assets/secret/message-card.mjs'), import('/assets/secret/drawn/png.mjs')])
+            const bytes = await api.seal({ text: t, template: 'feedback', opens: 'open', endsAt: null }), c = document.createElement('canvas')
+            await drawMessage(c, { bytes, opens: 'open', title: 'Setup for one person', who: 'Whoever has it can write to us, and read nothing.', until: 'It has no end date', artwork: { drawing: 0, mood: 0 } })
+            const png = new Uint8Array(await (await toPng(c)).arrayBuffer()); let s = ''; for (const x of png) s += String.fromCharCode(x); return btoa(s)
+        }, text)
+        return Buffer.from(b64, 'base64')
+    } finally { await browser.close(); server.close() }
+}
+
+async function main() {
+    const what = process.argv[2]
+    if (what === 'empty') {
+        const send = await sendApi(), endpoint = need('endpoint'), vault = need('vault'), token = await text('token-file'), readKey = await text('read-key-file')
+        if (!/^(https:\/\/|http:\/\/127\.0\.0\.1:\d+$)/.test(endpoint) || !/^[a-z0-9]{8,32}$/.test(vault)) { console.error('--endpoint is https://..., --vault is the id of the vault'); process.exit(2) }
+        const bundle = JSON.parse(await text('bundle')), me = await crypto.subtle.importKey('spki', der(bundle.encrypt, 'PUBLIC KEY'), RSA, true, ['encrypt'])
+        const privateKey = await crypto.subtle.importKey('pkcs8', der(await text('key-file'), 'PRIVATE KEY'), RSA, false, ['decrypt'])
+        const pinned = await json(need('signers'), {}), signers = new Map()
+        for (const [fp, pem] of Object.entries(pinned)) signers.set(fp, await crypto.subtle.importKey('spki', der(pem, 'PUBLIC KEY'), P256, true, ['verify']))
+        const seenFile = need('seen'), seen = new Set(await json(seenFile, [])), out = need('out')
+        const r = await empty({ send, endpoint, vault, token, readKey, privateKey, me, signers, seen })
+        await mkdir(path.join(out, 'apart'), { recursive: true })
+        for (const g of r.good) await writeFile(path.join(out, `${g.record.id}.json`), JSON.stringify({ file: g.file, signer: g.signer, record: g.record }, null, 1) + '\n')
+        for (const a of r.apart) await writeFile(path.join(out, 'apart', `${a.file.replace(/[^A-Za-z0-9_.-]/g, '_')}.json`), JSON.stringify(a, null, 1) + '\n')
+        await writeFile(seenFile, JSON.stringify([...seen]) + '\n')
+        if (args.mark) { const done = [...r.good.map(g => g.file), ...r.apart.map(a => a.file), ...r.again]; for (let i = 0; i < done.length; i += 100) await call(endpoint, 'mark-processed', vault, readKey, { inbox: token, file_ids: done.slice(i, i + 100) }) }
+        console.log(`${r.ids.length} waiting: ${r.good.length} new and signed, ${r.again.length} seen before, ${r.apart.length} kept apart, ${r.deferred.length} not given yet${args.mark ? '; moved to processed' : '; nothing moved (add --mark)'}`)
+        for (const a of r.apart) console.log(`  apart: ${a.file}: ${a.why}${a.signer ? ' ' + a.signer : ''}${a.card ? ' (brought a card: pin it after comparing)' : ''}`)
+    } else if (what === 'picture') {
+        const U = await import(path.join(ROOT, 'website/assets/feedback/setup.mjs')), bundle = JSON.parse(await text('bundle')), out = need('out')
+        const setup = U.text({ endpoint: need('endpoint'), vault: need('vault'), token: await text('token-file'), bundle }); await U.read(setup)          // checked as the page will check it
+        await writeFile(out, await drawSetup(setup))
+        console.log(`written ${out}: the setup picture for "${bundle.label}", key ${bundle.fingerprint}. Give it to one person: whoever has it can write to the lane, and read nothing.`)
+    } else if (what === 'pin') {
+        const j = JSON.parse(await readFile(need('card'), 'utf8')), spki = Buffer.from(j.card ?? '', 'base64')
+        const key = await crypto.subtle.importKey('spki', spki, P256, true, ['verify']).catch(() => { console.error('this file brings no key of a device'); process.exit(1) })
+        const fp = await E.signerOf(key), file = need('signers'), all = await json(file, {})
+        if (j.signer && j.signer !== fp) { console.error(`the message was signed by ${j.signer}, and the key it brought is ${fp}: not pinned`); process.exit(1) }
+        all[fp] = `-----BEGIN PUBLIC KEY-----\n${spki.toString('base64').match(/.{1,64}/g).join('\n')}\n-----END PUBLIC KEY-----\n`
+        await writeFile(file, JSON.stringify(all, null, 1) + '\n')
+        console.log(`pinned ${fp}: compare it with the one that /feedback/ shows on that device`)
+    } else { console.error('node tools/feedback.mjs empty ... | pin ... (see the top of this file)'); process.exit(2) }
+}
+if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e.message); process.exit(1) })
