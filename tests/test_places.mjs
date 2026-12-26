@@ -19,10 +19,12 @@ after(M.end)
 
 const enc = s => new TextEncoder().encode(s), dec = b => new TextDecoder().decode(b)
 const big = () => { const b = new Uint8Array(5 * 1024 * 1024); for (let i = 0; i < b.length; i += 65536) crypto.getRandomValues(b.subarray(i, i + 65536)); return b }
+const SEALED = enc(JSON.stringify({ format: 'send.sgit.ai/keyring', v: 1, id: 'made-up', gen: 1, rev: 1, ways: [], body: { iv: 'bWFkZS11cA', ct: 'bWFkZS11cCBjaXBoZXJ0ZXh0' } }))
 const code = async (f, want) => { await assert.rejects(f, e => { assert.equal(e.code, want, e.message); return true }) }
 
 /** The same checks for every place. */
-async function same(place, label) {
+async function same(raw, label) {
+    const place = { ...raw, write: (n, b, o = {}) => raw.write(n, b, { plain: true, ...o }) }          // the suite's bytes are made up and plain on purpose
     const c = place.can(); assert.deepEqual(Object.keys(c).sort(), ['everyDevice', 'kind', 'notices', 'share', 'versions', 'writable'], label)
     assert.deepEqual(await place.list(), [], `${label}: empty at first`); assert.equal(await place.read('keyring.json'), null)
     const a = await place.write('keyring.json', enc('{"made":"up"}'), { ifVersion: null })
@@ -69,15 +71,21 @@ describe('places: one way to talk to three places (#508)', () => {
         await v.context.close()
     })
     test('Google Drive: the hidden folder of the app and the files that the person sees, each with the checks; one never shows the other', async () => {
-        const d = await pretendDrive(), opts = { token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3' }
+        const d = await pretendDrive(), opts = { token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3', pretend: true }
         try {
             const app = P.drivePlace({ ...opts, space: 'app' }), files = P.drivePlace({ ...opts, space: 'files' })
             assert.deepEqual(app.can(), { kind: 'drive-app', everyDevice: true, share: false, versions: true, notices: 'check-first', writable: true })
             await same(app, 'drive app'); await same(files, 'drive files')
             assert.ok(d.log.some(l => l.includes('spaces=appDataFolder')), 'the hidden folder is asked for by name')
-            await app.write('only-hidden', enc('x')); assert.equal((await files.list()).some(f => f.name === 'only-hidden'), false)
+            await code(() => app.write('plain', enc('{"made":"up"}')), 'EPLAIN'); await app.write('sealed', SEALED); assert.ok(P.isSealed(SEALED))
+            assert.equal(P.isSealed(enc(JSON.stringify({ format: 'send.sgit.ai/keyring', body: { iv: '', ct: '' } }))), false, 'an empty body is not sealed')
+            assert.throws(() => P.drivePlace({ token: async () => 'x', api: d.base + '/drive/v3' }), TypeError, 'the token goes to Google only, unless the test says pretend')
+            d.files.set('made-up-twin-0001-0123456789abcdef', { id: 'made-up-twin-0001-0123456789abcdef', name: 'twins', space: 'appDataFolder', bytes: Buffer.from('a'), version: 1 })
+            d.files.set('made-up-twin-0002-0123456789abcdef', { id: 'made-up-twin-0002-0123456789abcdef', name: 'twins', space: 'appDataFolder', bytes: Buffer.from('b'), version: 3 })
+            await code(() => app.read('twins'), 'ETWO'); await code(() => app.write('twins', SEALED), 'ETWO'); assert.equal((await app.list('twins')).length, 2, 'the list shows both')
+            await app.write('only-hidden', enc('x'), { plain: true }); assert.equal((await files.list()).some(f => f.name === 'only-hidden'), false)
             await code(() => P.drivePlace({ ...opts, token: async () => '' }).list(), 'ESIGNIN'); await code(() => P.drivePlace({ ...opts, token: async () => 'wrong' }).list(), 'ESIGNIN')
-            for (let i = 0; i < 12; i++) await files.write(`many/${String(i).padStart(2, '0')}${'m'.repeat(20)}`, enc(String(i)))
+            for (let i = 0; i < 12; i++) await files.write(`many/${String(i).padStart(2, '0')}${'m'.repeat(20)}`, enc(String(i)), { plain: true })
             const one = P.drivePlace({ ...opts, space: 'files', fetch: (u, i) => fetch(String(u).replace('pageSize=1000', 'pageSize=5'), i) })
             assert.equal((await one.list('many/')).length, 12, 'every page of the list')
         } finally { await d.close() }
@@ -86,24 +94,30 @@ describe('places: one way to talk to three places (#508)', () => {
         const send = M.send; await send.vault.ready(); const sg = send.vault.client({ endpoint: M.api.base, accessToken: M.api.token })
         const { vault, vaultKey, readKey } = await send.vault.createVault(sg, { name: 'made-up places' })
         const place = P.vaultPlace({ send, vault }); assert.equal(place.can().writable, true); assert.equal(place.can().notices, 'refuses')
+        await code(() => place.write('keyring.json', enc('plain')), 'EPLAIN')
+        assert.throws(() => P.vaultPlace({ send, vault: { writable: true } }), e => e.code === 'EAPI', 'a vault library that cannot say its version fails loudly')
+        const offline = P.vaultPlace({ send: { vault: { ...send.vault, listFolder: async () => { throw Object.assign(new Error('offline'), { code: 'EOFFLINE' }) } } }, vault })
+        await code(() => offline.read('keyring.json'), 'EOFFLINE')          // not null: a failed read is not "not there"
         await same(place, 'vault')
         const other = P.vaultPlace({ send, vault: await send.vault.openVault(sg, vaultKey) }); assert.equal(dec((await other.read('keyring.json')).bytes), 'second', 'another device reads what was published')
         const reader = P.vaultPlace({ send, vault: await send.vault.openReadOnly(sg, readKey) }); assert.equal(reader.can().writable, false)
-        assert.equal(dec((await reader.read('keyring.json')).bytes), 'second'); await code(() => reader.write('keyring.json', enc('no')), 'EREADONLY')
+        assert.equal(dec((await reader.read('keyring.json')).bytes), 'second'); await code(() => reader.write('keyring.json', enc('no'), { plain: true }), 'EREADONLY')
     })
     test('several at once: a write goes to each, the list says where, a read takes the first that has it', async () => {
         const d = await pretendDrive()
         try {
-            const drive = P.drivePlace({ token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3' })
+            const drive = P.drivePlace({ token: async () => d.token, api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3', pretend: true })
             await M.send.vault.ready(); const sg = M.send.vault.client({ endpoint: M.api.base, accessToken: M.api.token }), { vault } = await M.send.vault.createVault(sg, { name: 'made-up many' })
             const both = P.many([drive, P.vaultPlace({ send: M.send, vault })])
-            const w = await both.write('keyring.json', enc('in both')); assert.equal(w.kept, true); assert.deepEqual(w.done.map(x => [x.at, x.ok, !!x.version]), [[0, true, true], [1, true, true]])
-            const off = P.many([drive, P.drivePlace({ token: async () => '', api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3' })])
-            const half = await off.write('people', enc('x')); assert.equal(half.kept, false, 'one of two is not "kept"'); assert.deepEqual(half.done.map(x => [x.at, x.ok, x.error ?? '']), [[0, true, ''], [1, false, 'ESIGNIN']])
+            await assert.rejects(() => both.write('keyring.json', SEALED), TypeError, 'never blind by leaving the versions out')
+            const w = await both.write('keyring.json', enc('in both'), { ifVersions: [null, null], plain: true }); assert.equal(w.kept, true); assert.deepEqual(w.done.map(x => [x.at, x.ok, !!x.version]), [[0, true, true], [1, true, true]])
+            const off = P.many([drive, P.drivePlace({ token: async () => '', api: d.base + '/drive/v3', upload: d.base + '/upload/drive/v3', pretend: true })])
+            const half = await off.write('people', SEALED, { ifVersions: '*' }); assert.equal(half.kept, false, 'one of two is not "kept"'); assert.deepEqual(half.done.map(x => [x.at, x.ok, x.error ?? '']), [[0, true, ''], [1, false, 'ESIGNIN']])
             await drive.remove('people')
             assert.match(P.newId(), /^[A-Za-z0-9_-]{22}$/); assert.notEqual(P.newId(), P.newId())
-            await drive.write('only-drive', enc('d'))
-            assert.deepEqual((await both.list()).map(f => [f.name, f.where]), [['keyring.json', [0, 1]], ['only-drive', [0]]])
+            await drive.write('only-drive', SEALED)
+            const listed = await both.list(); assert.deepEqual(listed.map(f => [f.name, f.where]), [['keyring.json', [0, 1]], ['only-drive', [0]]]); assert.equal(listed[1].versions[1], null)
+            await code(async () => { const r = await both.write('keyring.json', SEALED, { ifVersions: [null, null] }); if (!r.kept) throw Object.assign(new Error('x'), { code: r.done[0].error }) }, 'ECHANGED')
             const r = await both.read('keyring.json'); assert.equal(r.from, 0); assert.equal(dec(r.bytes), 'in both')
             await drive.remove('keyring.json'); assert.equal((await both.read('keyring.json')).from, 1, 'from the vault when Drive has it no more')
             assert.equal(both.can().everyDevice, true)
