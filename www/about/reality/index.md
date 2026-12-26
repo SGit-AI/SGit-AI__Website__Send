@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.19 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -124,6 +124,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
+| A secret in two pictures, the encrypted data and its key, for two different ways. Neither opens anything alone, both have the same mark, and Open asks for the one that is missing | trial | v0.2.20 | `assets/secret/pair.mjs`, `tests/test_pair.mjs`, `tests/test_secret.mjs` (Issues__Send #522) |
 | Send one secret, up to 240 bytes, as a picture where the drawing is the encrypted secret, or as a plain colour code or a QR code; a passphrase of six random words, on at the start; an end date that our page respects | trial | v0.1.6 | `/secret/`, `assets/secret/`, `tests/test_secret.mjs` |
 | Open such a picture: dropped, pasted or chosen; nothing is sent and nothing is stored by the page | trial | v0.1.6 | `assets/secret/secret.mjs`, `tests/test_secret.mjs` |
 | With `/secret/` open and the internet off, it still makes, saves and opens a picture | trial | v0.1.13 | `tests/test_secret.mjs`, in Chromium only; no other page promises this |
@@ -266,4 +267,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 77 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 78 trial.

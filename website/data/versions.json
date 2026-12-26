@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.20",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "A secret in two pictures: the data, and its key",
+      "notes": "Send a secret has a new button, \"Send it in two halves\". It makes two pictures: one has the encrypted data, the other has its key, and each says so in colours of its own. You send them two different ways, for example one in a chat and one in a mail. Neither opens anything alone. Open takes them in any order, and asks for the one that is missing. No passphrase is needed (issue 522)."
+    },
+    {
       "version": "v0.2.19",
       "date": "2026-12-26",
       "kind": "feature",
