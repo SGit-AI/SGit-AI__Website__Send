@@ -17,6 +17,8 @@ export async function pretend(o = {}, { origin, cleanup }) {
         const no = (status, reason) => answer(status, { error: { code: status, message: reason, errors: [{ reason }] } })
         if (q.method === 'OPTIONS') { r.writeHead(200, { ...cors, 'access-control-allow-methods': 'DELETE,GET,PATCH,POST,PUT', 'access-control-allow-headers': q.headers['access-control-request-headers'] || '' }); return r.end() }
         const upload = u.searchParams.get('upload_id'), session = u.pathname === '/upload/files' && q.method === 'PUT' && g.sessions.get(upload)
+        /** o.stumble: { start, share, open }: how often Google answers 503 there before it works. o.late503: the share arrives all the same. o.off: an organisation that lets no app in. */
+        const stumbles = what => o.stumble?.[what] > 0 && !!o.stumble[what]--
         try {
             for await (const c of q) {
                 chunks.push(c); got += c.length
@@ -51,17 +53,20 @@ export async function pretend(o = {}, { origin, cleanup }) {
         if (q.method === 'GET' && u.searchParams.get('alt') === 'media') {                                                       // the public address: a key, and no sign-in
             assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer && !q.headers.cookie)
             if (o.public) return no(...o.public)
+            if (stumbles('open')) return no(503, 'backendError')
             return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, f.data, { 'content-type': 'application/octet-stream' }) : no(404, 'notFound')     // also from the bin, as Google does
         }
         if (q.method === 'GET' && u.searchParams.get('fields') === 'size') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length) }) : no(404, 'notFound') }          // is it still there? (#418)
         if (!g.tokens.has(bearer)) return no(401, 'authError')
         if (q.method === 'DELETE' && !sub) { if (o.noDelete) return no(403, 'insufficientFilePermissions'); if (!g.files.delete(id)) return no(404, 'notFound'); g.deleted++; r.writeHead(204, cors); return r.end() }          // Cancel: for good (#418)
         if (u.pathname === '/upload/files' && q.method === 'POST') {
+            if (o.off) return no(403, 'domainPolicy')
+            if (stumbles('start')) return no(503, 'backendError')
             if (o.full) return no(403, 'storageQuotaExceeded')
             const sid = randomBytes(8).toString('hex'); g.sessions.set(sid, { name: JSON.parse(body).name, size: o.size, data: Buffer.alloc(o.size ?? 0), kept: 0 }); return answer(200, {}, { location: `${g.base}/upload/files?uploadType=resumable&upload_id=${sid}` })
         }
         if (!f) return no(404, 'notFound')
-        if (sub && q.method === 'POST') { if (o.noSharing) return no(403, 'publishOutNotPermitted'); const p = JSON.parse(body); assert.deepEqual(p, { type: 'anyone', role: 'reader', allowFileDiscovery: false }); f.permissions.push({ id: 'anyoneWithLink', type: 'anyone' }); return answer(200, { id: 'anyoneWithLink' }) }
+        if (sub && q.method === 'POST') { const late = stumbles('share'); if (late && !o.late503) return no(503, 'backendError'); if (o.noSharing) return no(403, 'publishOutNotPermitted'); const p = JSON.parse(body); assert.deepEqual(p, { type: 'anyone', role: 'reader', allowFileDiscovery: false }); f.permissions.push({ id: 'anyoneWithLink', type: 'anyone' }); if (late) return no(503, 'backendError'); return answer(200, { id: 'anyoneWithLink' }) }
         if (sub && q.method === 'GET') return answer(200, { permissions: f.permissions })
         if (sub && q.method === 'DELETE') { f.permissions = f.permissions.filter(p => p.id !== sub.split('/')[2]); r.writeHead(204, cors); return r.end() }
         if (q.method === 'PATCH') { if (o.noBin) return no(403, 'insufficientFilePermissions'); assert.deepEqual(JSON.parse(body), { trashed: true }); f.trashed = true; return answer(200, { id }) }

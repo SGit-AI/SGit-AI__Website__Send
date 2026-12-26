@@ -71,7 +71,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         view.bytes(0, locked.payload.length)
         const { fileId, name } = await google.put(locked.payload, { signal, onProgress: view.bytes })
         view.step('complete')
-        try { await google.share(fileId) } catch (e) {
+        try { await google.share(fileId, () => view.bytes(1, 1, 'google')) } catch (e) {
             if (signal.aborted) await google.undo(fileId, name)
             const { binned } = await google.remove(fileId).catch(() => ({}))
             throw new Error(`${e.message} ${binned ? 'We put the encrypted file in the bin of your Drive.' : `The encrypted file is still in your Drive, as "${name}". Nobody else has a link to it.`}`)

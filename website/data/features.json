@@ -684,6 +684,12 @@
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415)"
         },
         {
+          "feature": "\"Send or save it\", under a password or a passphrase: a picture, a file, the own Google Drive, and our server with an access key stand side by side, one at a time, with \"Change\"",
+          "status": "trial",
+          "since": "v0.2.2",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/tools/common.mjs`, `tests/test_tools.mjs` (Issues__Send #474)"
+        },
+        {
           "id": "tool-hand-on-file-person",
           "feature": "A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice)",
           "status": "trial",

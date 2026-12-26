@@ -2,7 +2,7 @@
 
 > What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
 
-*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.1 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/> · send.sgit.ai v0.2.2 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,6 +26,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 - [The file is too large](#too-large)
 - [The text is too long for a picture](#too-long)
 - [It says something about the place where a photo was taken](#photo)
+- [Google says no, or not now](#google)
 - [I lost the picture or the link](#lost-link)
 - [I sent it to the wrong person](#wrong-person)
 
@@ -222,6 +223,30 @@ Phones write into a photo where and when it was taken, and with what. Before you
 **What to do:** do you mind that somebody learns the place? Then do not send that file as it is. Make a screenshot of the photo, and choose that one: a screenshot does not know where the photo was taken. [See and remove what a photo says](/tools/photo-data/) shows what is in a photo.
 
 **You opened a photo, and see** "This photo says where it was taken. Think before you pass it on." The sender left it in. "Save it without this" gives you a copy that does not say it.
+
+### Google says no, or not now {#google}
+
+This is about a file in somebody's own Google Drive.
+
+**You send, and see** one of these:
+
+- "Google has a problem. Trying again." We ask twice more, by ourselves. You need not do anything.
+- "Google has a problem at this moment (503)." It did not work the third time either. Wait a few minutes, and send it again. The number can be another one.
+- "Your organisation does not let Send use its Google Drive. A personal account may work." Whoever looks after your work or school account decides that. Press "Drive connected", then "Use another account".
+- "Google did not let this file be shared by link. With a work or school account, the organisation can switch this off. A personal account may work."
+- "Your Google Drive is full, so the file was not saved. Make some room there, then send it again."
+- "Your sign-in with Google has ended. Sign in again." It lasts an hour.
+
+**You send or open, and see** "Google is getting too many requests at this moment. Wait a few minutes, then try again." That is all there is to do.
+
+**You open a file, and see** one of these:
+
+- "This file is not there, or it is not shared any more. The sender may have taken it back. Ask them to send it again."
+- "Too many people fetched this file, so Google has stopped giving it out for now. Try again tomorrow, or ask the sender to send it another way."
+- "Google has marked this file as harmful and does not give it out. Ask the sender about it."
+- "Google did not accept this site. That is our mistake, not yours, and the file is still there." Please tell us.
+
+**Does it not help?** On [Send](/send/) you can choose "In a picture". That needs no Google, for a file of up to 20 MB.
 
 ### I lost the picture or the link {#lost-link}
 

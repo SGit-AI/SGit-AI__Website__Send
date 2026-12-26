@@ -103,26 +103,17 @@ export async function signOut() {
 
 const OFFLINE = 'Google could not be reached. Check your connection and try again.'
 
-async function refusal(r) {
-    let e = {}
-    try { e = (await r.json()).error || {} } catch (x) { /* not JSON */ }
-    const reason = String((e.errors && e.errors[0] && e.errors[0].reason) || '')
-    if (r.status === 401) { token = null; return new GoogleError('signed-out', 'Your sign-in with Google has ended. Sign in again.') }
-    if (reason === 'storageQuotaExceeded') return new GoogleError('full', 'Your Google Drive is full, so the file was not saved. Make some room there, then send it again.')
-    if (reason === 'downloadQuotaExceeded') return new GoogleError('busy', 'Too many people fetched this file, so Google has stopped giving it out for now. Try again tomorrow, or ask the sender to send it another way.')
-    if (r.status === 429 || /RateLimitExceeded$|^dailyLimit|^quotaExceeded$/i.test(reason)) return new GoogleError('busy', 'Google is getting too many requests at this moment. Wait a few minutes, then try again.')
-    if (reason === 'cannotDownloadAbusiveFile') return new GoogleError('marked', 'Google has marked this file as harmful and does not give it out. Ask the sender about it.')
-    if (r.status === 400 && /API key/i.test(e.message || '') || /^(keyInvalid|accessNotConfigured|ipRefererBlocked)$/.test(reason)) return new GoogleError('our-key', 'Google did not accept this site. That is our mistake, not yours, and the file is still there.')
-    if (r.status === 404 || r.status === 410) return new GoogleError('gone', 'This file is not there, or it is not shared any more. The sender may have taken it back. Ask them to send it again.')
-    return new GoogleError('refused', `Google refused this (${r.status}${/^[A-Za-z]{1,60}$/.test(reason) ? ', ' + reason : ''}).`)
-}
+/** What to say of a bad answer, and trying again after a 5xx: google-help.js, loaded only then (issue 473). */
+const help = () => import('./google-help.js').catch(() => fail('offline', OFFLINE))
+async function refusal(r) { if (r.status === 401) token = null; return new GoogleError(...await (await help()).refusal(r)) }
+const twice = async (ask, how) => { const r = await ask(); return how && r.status > 499 ? (await help()).again(r, ask, how) : r }
 
-async function call(url, { headers = {}, ...init } = {}) {
+async function call(url, { headers = {}, again, ...init } = {}) {
     const t = live()
     if (!t) fail('signed-out', 'Your sign-in with Google has ended. Sign in again.')
     let r
-    try { r = await fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }) }
-    catch (e) { fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
+    try { r = await twice(() => fetch(url, { ...init, credentials: 'omit', headers: { ...headers, Authorization: 'Bearer ' + t } }), again) }
+    catch (e) { if (e.why) throw e; fail(e.name === 'AbortError' ? 'stopped' : 'offline', e.name === 'AbortError' ? STOPPED : OFFLINE) }
     if (!r.ok) throw await refusal(r)
     return r
 }
@@ -158,7 +149,7 @@ export async function put(bytes, { onProgress = () => {}, signal } = {}) {
     const total = bytes.length
     if (total > MAX_BYTES + ROOM) fail('large', 'This way takes files of up to 100 MB for now.')
     const name = driveName(), { wire } = await import('./wire.js')          // not with the page: opening needs none of it
-    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream' }), signal })
+    const start = await call(`${GOOGLE.upload}/files?uploadType=resumable&fields=id,sha256Checksum`, { ...asJson('POST', { name, mimeType: 'application/octet-stream' }), signal, again: { signal, wait: () => onProgress(0, total, 'google') } })          // a start that arrived twice makes no file: only its bytes do
     const session = start.headers.get('Location') || ''       // it works with no token, so it is treated like one
     if (!session.startsWith(new URL(GOOGLE.upload).origin + '/')) fail('refused', 'Google did not say where to send the file. Try again.')
     let at = 0, asking = false, failures = 0, last = false          // last: the end of the file was on its way at least once, so the file can be there
@@ -221,8 +212,9 @@ const pause = (ms, signal) => new Promise(ok => {
 })
 
 /** Anyone who has the link may fetch the locked file. It cannot be found by searching. */
-export async function share(fileId) {
-    try { await call(`${file(fileId)}/permissions?fields=id`, asJson('POST', { type: 'anyone', role: 'reader', allowFileDiscovery: false })) }
+export async function share(fileId, wait) {
+    const all = `${file(fileId)}/permissions?fields=`, done = async () => { const r = await call(all + 'permissions(id,type)').catch(() => null); return r && ((await r.json()).permissions || []).some(p => p.type === 'anyone') && new Response('{}') }
+    try { await call(all + 'id', { ...asJson('POST', { type: 'anyone', role: 'reader', allowFileDiscovery: false }), again: { wait, done } }) }
     catch (e) {
         if (e.why !== 'refused') throw e
         fail('not-shared', 'Google did not let this file be shared by link. With a work or school account, the organisation can switch this off. A personal account may work.')
@@ -248,10 +240,10 @@ export async function about(fileId) {
     return { size: Number((await r.json()).size) || 0 }
 }
 /** The locked bytes of a shared file. Only this site's public key goes with the request, never a token or a cookie. */
-export async function get(fileId, { onProgress = () => {} } = {}) {
+export async function get(fileId, { onProgress = () => {}, wait } = {}) {
     if (!configured()) fail('off', 'This link leads to a file in somebody\'s Google Drive. Send cannot open those yet.')
     let r
-    try { r = await fetch(`${file(fileId)}?alt=media&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }) } catch (e) { fail('offline', OFFLINE) }
+    try { r = await twice(() => fetch(`${file(fileId)}?alt=media&key=${encodeURIComponent(GOOGLE.apiKey)}`, { credentials: 'omit', cache: 'no-store' }), { wait }) } catch (e) { fail('offline', OFFLINE) }
     if (!r.ok) throw await refusal(r)
     if (/^text\/html/.test(r.headers.get('Content-Type') || '')) fail('marked', 'Google sent a warning page in place of the file. Ask the sender to send it another way.')
     const parts = [], reader = r.body.getReader()

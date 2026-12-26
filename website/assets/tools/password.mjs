@@ -1,10 +1,10 @@
 /* password.mjs: /tools/password/. One password is there when the page opens. */
-import { $, copy, say, leaving, stepper, asPicture } from './common.mjs'
+import { $, copy, say, leaving, stepper, handOn } from './common.mjs'
 import { alphabets, password, passwords, strength } from './chance.mjs'
 
 const boxes = [...document.querySelectorAll('input[name=kind]')], chosen = () => boxes.filter(b => b.checked).map(b => b.value)
 const length = stepper($('length'), make)
-const picture = asPicture($('as-picture'), $('hand-on'), () => $('made').textContent, 'send-password.png')          // "As a picture" (#415)
+const picture = handOn($('routes'), $('hand-on'), () => $('made').textContent, 'send-password.png')          // "Send or save it" (#415, #474)
 
 function make() {
     const sets = alphabets(chosen(), $('alike').checked), s = strength(passwords(length(), sets), 'password', 'Make it longer.')
