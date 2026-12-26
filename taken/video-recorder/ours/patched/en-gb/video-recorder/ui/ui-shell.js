@@ -26,6 +26,7 @@ import '/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.js';
 
 let _recCount = 0;
 const WIDE = matchMedia('(min-width: 1100px)'), NARROW_SIZES = [0.68, 0.32];          // our change (#478): side by side only where the controls get room
+function _foldControls(layout, fold) { const s = layout._findNodeById(layout._tree, 's-controls'); if (s && layout._collapsedStacks.has('s-controls') !== fold) layout._toggleCollapse(s) }          // our change (#480): on a phone the result takes the room
 
 /**
  * @param {import('../api/recorder-state.js').RecordingState}  state
@@ -66,6 +67,7 @@ export async function init(state, config, api, emit) {
     await layoutReady;
     WIDE.addEventListener('change', () => {          // our change (#478): after a rotation, side by side or stacked again, with the same panels
         const t = layout._tree; if (!t || t.children?.length !== 2) return
+        if (WIDE.matches) layout._collapsedStacks.delete('s-controls');          // our change (#480): side by side, both are shown
         t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()
     });
 
@@ -117,7 +119,9 @@ export async function init(state, config, api, emit) {
                     vizMode:     config.vizMode     || 'smooth-eq',
                     audioSource: config.audioSource || 'mic',
                     onRegenerate,
+                    back: () => { _foldControls(layout, false); layout.focusPanel('t-controls'); controlsEl?.querySelector('#btn-record')?.focus() },          // our change (#480)
                 });
+                if (!WIDE.matches) _foldControls(layout, true);          // our change (#480): on a phone, after Stop the recording takes the room
             }
         }
     });

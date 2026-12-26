@@ -7,8 +7,8 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
 | File | In place of | What is different |
 |---|---|---|
 | `page.html` and `index.html` | their `index.html` and manifest loader | The policy of the recorder's own site: `default-src 'none'`, `connect-src 'none'`, `style-src 'self'`, `worker-src 'self'`, `media-src blob:`, Trusted Types with only the policy `recorder`. No header from another site. It says where the tool comes from, and warns what a shared screen shows. |
-| `recorder-api.js` | `en-gb/video-recorder/api/recorder-api.js` | (2) No upload, no token, no hand-offs. (6) No control API on `window`: SgToolApi is not loaded. (5) `pagehide` stops every track and recorder; `visibilitychange` does not, since recording another tab is the point. It does not run inside a frame. It imports the two components that their manifest loader loaded. |
-| `ui-recording-tab.js` | `en-gb/video-recorder/ui/ui-recording-tab.js` | (2) Data is written with elements and `textContent`: the name, the length, the size. Their upload, token field, link, clipboard and hand-offs are gone. (7) Save is one download with a clean name of ours (`cleanName`); no folder is asked for. |
+| `recorder-api.js` | `en-gb/video-recorder/api/recorder-api.js` | (2) No upload, no token, no hand-offs. (6) No control API on `window`: SgToolApi is not loaded. (5) `pagehide` stops every track and recorder; `visibilitychange` does not, since recording another tab is the point. Who leaves while it records, or with a recording not saved, is asked first (`beforeunload`). It does not run inside a frame. It imports the two components that their manifest loader loaded. |
+| `ui-recording-tab.js` | `en-gb/video-recorder/ui/ui-recording-tab.js` | (2) Data is written with elements and `textContent`: the name, the length, the size. Their upload, token field, link, clipboard and hand-offs are gone. (7) Save is one download with a clean name of ours (`cleanName`); no folder is asked for. It keeps the set of recordings that are not saved, for `beforeunload`. #480: "← Back to Recording" on a phone. |
 | `sg-component.js` | `components/base/v1/v1.0/v1.0.0/sg-component.js` | (3) The template and the styles of a component come from `known.js`, never fetched. (4) Styles are a constructed sheet of the shadow root. An error is written with `textContent`. |
 | `markup.js` | (new) | The policy `recorder`. It lets through only the exact strings of `known.js`, and one script address, the ticker's worker. Inline styles in that markup are set through `el.style` from constants, because their scripts show and hide those elements so. |
 | `ticker-worker.js` | the worker that `sg-capture.js` made from a string | (1) A file of this site. |
@@ -24,7 +24,7 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
 | `core/sg-layout/v0.1.0/sg-layout.js` | (4) A constructed sheet in place of a `<style>`; `replaceChildren()` in place of `innerHTML = ''`. |
 | `en-gb/video-recorder/ui/ui-controls.js` | The constant markup goes through `fragment()` (the policy `recorder`). |
 | `en-gb/video-recorder/ui/ui-rec-indicator.js` | The same. |
-| `en-gb/video-recorder/ui/ui-shell.js` | (3) No developer panels, no footer, no fetch of the manifest, no skills panel; the placeholder goes through `fragment()`. #478: below 1100 px the two panels are stacked (controls 68%, preview 32%), and after a rotation they switch with the same panels. |
+| `en-gb/video-recorder/ui/ui-shell.js` | (3) No developer panels, no footer, no fetch of the manifest, no skills panel; the placeholder goes through `fragment()`. #478: below 1100 px the two panels are stacked (controls 68%, preview 32%), and after a rotation they switch with the same panels. #480: there, after Stop the controls fold so that the recording takes the room, and its tab gets a way back that unfolds them and goes to Start. |
 
 ## Proved by `../../test_taken.mjs` (PART=recorder), in Chromium with its made-up camera
 - What `make.py` makes is what is here. The import map points only at this site, and the policy has no `unsafe-inline` or `unsafe-eval`.
@@ -42,6 +42,11 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
   - At 320, 390, 820 and 1280 px, and turned, the whole of Start is in its panel and a tap at its middle reaches it, with no sideways scroll and no cut label.
   - While recording on a phone, Pause, Stop and the time are in view, and Stop is reached by keyboard.
   - The preview can be made large and given back its place.
+- #480:
+  - After Stop at 320 x 568 and 390 x 844, and turned, Save is whole and in view before any scroll, the player has room, and a tap at Save's middle saves the film.
+  - Save is reached by keyboard; Back to Recording goes to Start; a second clip leaves the first in its tab.
+  - At 820 and 1280 px nothing is lost.
+- Leaving with a recording that is not saved asks first, and once it is saved does not; `pagehide` still stops every track.
 
 ## Not yet
 - "Send it": until the recorder has its own address, it only saves.

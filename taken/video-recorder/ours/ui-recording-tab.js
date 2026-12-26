@@ -17,16 +17,21 @@ export function cleanName(name) {
     return clean || 'recording'
 }
 
+/** The recordings on this page that are not saved yet: recorder-api.js asks before the page is left while one of them is still on the page. */
+export const unsaved = new Set()
+
 function save(blob, filename) {
     const a = h('a', { download: filename }); a.href = URL.createObjectURL(blob); a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000)
 }
 
 export function initRecordingTab(container, primaryBlob, blobs, durationMs, sizeBytes, name, opts = {}) {
-    const { vizWasHidden = false, vizMode = 'smooth-eq', onRegenerate = null, audioSource = 'mic' } = opts, safe = cleanName(name)
+    const { vizWasHidden = false, vizMode = 'smooth-eq', onRegenerate = null, audioSource = 'mic', back = null } = opts, safe = cleanName(name)
     const player = h('sg-video-player', { id: 'rec-player', label: String(name) }), buttons = h('div', { class: 'rec-dl-btns', id: 'dl-btns' })
-    const sections = [h('div', { class: 'rec-tab__section' }, h('div', { class: 'rec-tab__section-title', text: 'Save' }), buttons,
-        h('p', { class: 'vr-note', text: 'The recording is only in this browser until you save it. Sending it comes when the recorder has its own address.' }))]
+    const toRecording = back && h('button', { type: 'button', class: 'rec-btn rec-btn--dl vr-back vr-narrow-only', id: 'vr-back', text: '← Back to Recording' })          // #480: on a phone, the named way back; this recording stays in its tab
+    if (toRecording) toRecording.addEventListener('click', () => back())
+    const sections = [h('div', { class: 'rec-tab__section' }, h('div', { class: 'rec-tab__section-title', text: 'Save' }), buttons, toRecording,
+        h('p', { class: 'vr-note vr-wide-only', text: 'The recording is only in this browser until you save it. Sending it comes when the recorder has its own address.' }))]
     let regen = null
     if (vizWasHidden) {
         const mode = h('select', { id: 'regen-mode', class: 'vr-select' }, ...VIZ_MODES.map(([v, l]) => { const o = h('option', { value: v, text: l }); if (v === vizMode) o.selected = true; return o }))
@@ -40,11 +45,12 @@ export function initRecordingTab(container, primaryBlob, blobs, durationMs, size
     container.replaceChildren(h('div', { class: 'rec-tab' },
         h('div', { class: 'rec-tab__header' }, h('span', { class: 'rec-tab__name', text: String(name) }), h('span', { class: 'rec-tab__meta', text: `${formatMs(durationMs)} · ${formatBytes(sizeBytes)}` })),
         h('div', { class: 'rec-tab__player' }, player), h('div', { class: 'rec-tab__actions' }, ...sections)))
+    if (primaryBlob) unsaved.add(container)
     if (primaryBlob) player.whenReady().then(() => player.setBlob(primaryBlob)).catch(() => {})
 
     const add = (blob, label, file, primary, first = false) => {
         const b = h('button', { type: 'button', class: `rec-btn rec-btn--dl${primary ? ' rec-btn--dl-primary' : ''}`, text: `${label}  ${formatBytes(blob.size)}` })
-        b.addEventListener('click', () => save(blob, file)); if (first) buttons.prepend(b); else buttons.append(b)
+        b.addEventListener('click', () => { save(blob, file); unsaved.delete(container) }); if (first) buttons.prepend(b); else buttons.append(b)
     }
     const ext = blob => blob.type.includes('mp4') ? 'mp4' : 'webm'
     for (const [key, label, primary] of [['combined', '⬇ Combined', true], ['screen', '⬇ Screen', false], ['camera', '⬇ Camera', false], ['audio', audioSource === 'screen' ? '⬇ Audio (tab)' : '⬇ Audio (mic)', false]]) {

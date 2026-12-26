@@ -161,6 +161,44 @@ describe('the Video Recorder with our files, on this machine under the policy of
             await page.locator('sg-layout').locator('.sgl-collapse-btn').first().click(); await page.waitForTimeout(300); const big = await tall(); assert.ok(big > was * 2, `${was} -> ${big}`)
             await page.locator('sg-layout').locator('.sgl-collapse-btn', { hasText: '+' }).click(); await page.waitForTimeout(300); assert.equal(await tall(), was); await context.close()
         })
+        // #480 (cg-1.send.design): after Stop at 320 x 568 only 11 px of Save could be seen, and turned sideways neither Save nor the player
+        const result = page => page.evaluate(() => {
+            const tab = [...document.querySelectorAll('.rec-tab')].at(-1), b = tab.querySelector('#dl-btns button'), r = b.getBoundingClientRect(), p = b.closest('[data-panel-id]').getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+            return { save: r.top >= Math.max(0, p.top) - 1 && r.bottom <= Math.min(innerHeight, p.bottom) + 1 && r.height >= (innerWidth < 1100 ? 40 : 24), tap: hit === b || b.contains(hit), player: tab.querySelector('.rec-tab__player').getBoundingClientRect().height >= 48 }
+        })
+        const record = async page => { await page.click('#btn-record'); await page.waitForTimeout(1200); await page.click('#btn-pause'); await page.waitForTimeout(300); await page.click('#btn-pause'); await page.waitForTimeout(600); await page.click('#btn-stop') }
+        test('#480: after Stop on a phone, and turned, Save is whole and in view before any scroll, the player has room, a tap saves; Save by keyboard; back to Recording keeps the first clip', async () => {
+            for (const [w, h] of [[320, 568], [390, 844]]) {
+                const { context, page } = await visit(); await page.setViewportSize({ width: w, height: h }); await record(page); await page.waitForSelector('#dl-btns button'); await page.waitForTimeout(400)
+                assert.deepEqual(await result(page), { save: true, tap: true, player: true }, `${w} x ${h}`)
+                await page.setViewportSize({ width: h, height: w }); await page.waitForTimeout(300); assert.deepEqual(await result(page), { save: true, tap: true, player: true }, `${h} x ${w}`)
+                const box = await page.locator('#dl-btns button').last().boundingBox(), [d] = await Promise.all([page.waitForEvent('download'), page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)])
+                assert.ok((await readFile(await d.path())).length > 10_000, 'a tap at the middle of Save saves the film')
+                await page.setViewportSize({ width: w, height: h }); await page.waitForTimeout(300)
+                await page.focus('#vr-back'); await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.closest('#dl-btns') !== null), true, 'Save by keyboard')
+                await page.click('#vr-back'); await page.waitForTimeout(300); assert.equal(await page.evaluate(() => document.activeElement?.id), 'btn-record', 'back to Recording, at Start')
+                await page.click('#btn-record'); await page.waitForTimeout(1000); await page.click('#btn-stop'); await page.waitForFunction(() => document.querySelectorAll('.rec-tab').length === 2, null, { timeout: 15000 })
+                assert.equal(await page.evaluate(() => document.querySelectorAll('.rec-tab')[0].querySelectorAll('#dl-btns button').length), 1, 'the first clip is still there'); assert.deepEqual(await result(page), { save: true, tap: true, player: true })
+                await context.close()
+            }
+        })
+        test('#480: at 820 and 1280 px nothing is lost; side by side the controls stay and there is no way back to show', async () => {
+            for (const [w, h] of [[820, 1180], [1280, 800]]) {
+                const { context, page } = await visit(); await page.setViewportSize({ width: w, height: h }); await record(page); await page.waitForSelector('#dl-btns button'); await page.waitForTimeout(400)
+                assert.deepEqual(await result(page), { save: true, tap: true, player: true }, `${w} x ${h}`)
+                if (w >= 1100) assert.deepEqual(await page.evaluate(() => [document.getElementById('btn-record').checkVisibility(), document.getElementById('vr-back').checkVisibility()]), [true, false])
+                await context.close()
+            }
+        })
+        test('who leaves with a recording that is not saved is asked first; once it is saved, not; pagehide still stops every track', async () => {
+            for (const saved of [false, true]) {
+                const { context, page, live } = await visit(); let asked = 0; page.on('dialog', d => { asked++; d.dismiss() })
+                await record(page); await page.waitForSelector('#dl-btns button'); if (saved) await Promise.all([page.waitForEvent('download'), page.locator('#dl-btns button').first().click()])
+                await page.close({ runBeforeUnload: true }); await new Promise(r => setTimeout(r, 600))
+                assert.equal(asked, saved ? 0 : 1, saved ? 'saved: not asked' : 'not saved: asked'); assert.equal(page.isClosed(), saved); await context.close()
+            }
+            const { context, page, live } = await visit(); await page.click('#btn-record'); await page.waitForTimeout(1200); await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide'))); await page.waitForTimeout(400); assert.equal(await live(), 0); await context.close()
+        })
         test('stop', async () => { await browser.close(); server.close() })
     })
 })
