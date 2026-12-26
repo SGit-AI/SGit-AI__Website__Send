@@ -2,7 +2,7 @@
 
 > Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.
 
-*Source: <https://send.sgit.ai/admin/media/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/media/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,11 +12,11 @@ See it, say yes, and download it. Nothing is posted before Dinis says yes.
 
 This page is public and has no login, so a button here decides nothing: it copies one line for you to paste. The large files come from a public vault, and your browser opens them. Everything is made up.
 
-- [Waiting for you **9**](#waiting)
+- [Waiting for you **8**](#waiting)
 
 - [The brand **2**](#brand)
 
-- [Approved **0**](#approved)
+- [Approved **1**](#approved)
 
 - [Posted **0**](#posted)
 
@@ -204,23 +204,6 @@ Copy the text
 
 Version 25 December. Made by account B (Claude), with the kit of account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. [Issue 187](https://github.com/SovereignWebsite/Issues__Send/issues/187)
 
-### The logo in motion
-
-Logo, seven moments. For: the page that sends a file and films.
-
-May it move like this while a file is sent?
-
-The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.
-
-[See it move](https://sovereignwebsite.github.io/Issues__Send/issues/send-348/work/cg-1/fold-motion/)
-
-Yes, like this Change this
-
-Download
-The seven moments 89 KB
-
-Version 3. Made by account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. [Issue 348](https://github.com/SovereignWebsite/Issues__Send/issues/348)
-
 ## The brand
 
 The logo, the colours and the drawings. All of it is in use, and you may use it.
@@ -278,7 +261,20 @@ To draw a new carousel in the same look: [the kit of issue 187](https://github.c
 
 You said yes. It may be used.
 
-Nothing yet, but for the brand above. What you say yes to comes here.
+### The logo in motion
+
+Logo, seven moments. For: the page that sends a file and films.
+
+May it move like this while a file is sent?
+
+You chose this one, Swoosh, on 26 December. The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.
+
+[See it move](https://sovereignwebsite.github.io/Issues__Send/issues/send-348/work/cg-1/fold-motion/)
+
+Download
+The seven moments 89 KB
+
+Version 3. Made by account G (ChatGPT), with the help of AI. Licence: CC BY 4.0. [Issue 348](https://github.com/SovereignWebsite/Issues__Send/issues/348)
 
 ## Posted
 

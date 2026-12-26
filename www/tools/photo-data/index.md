@@ -2,7 +2,7 @@
 
 > A free tool that shows the hidden data of a photo, the place where it was taken, the time and the phone, and removes it, in your browser. JPEG, PNG and WebP, one photo or several. Nothing is uploaded, no map is loaded, no ads.
 
-*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/photo-data/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -35,5 +35,3 @@ Your browser reads the parts of the file that hold this data. Nothing of the pho
 **HEIC as a JPEG.** Send can make a JPEG of a HEIC photo in a browser that can draw one. It is switched off until it has been tried on a real iPhone. On an iPhone, you can help: [try HEIC to JPEG on this device](/tools/heic-test/).
 
 Such data can be changed by anybody, so it proves nothing about a photo. Nothing that you choose is sent, and nothing is kept: when you close this page, it is gone. [How to check that](/tools/#check)
-
-[All tools](/tools/)[Make a password](/tools/password/)[Make a passphrase](/tools/passphrase/)[Make a key pair](/tools/key-pair/)[Read a key](/tools/read-a-key/)[Make a UUID](/tools/uuid/)

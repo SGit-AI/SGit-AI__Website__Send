@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,10 +13,6 @@ Your browser encrypts it, and you hand it over as a picture. A file opens with i
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 Start here
-Sign in
-Sign in with Google [I have an access key](/settings/)
-Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
-
 Drive connected
 
 Start again
@@ -142,7 +138,7 @@ Your browser encrypts the file, then saves it in your Google Drive. Google holds
 
 For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
-Encrypted in your browser, before it leaves your device.
+Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 **Did you get a picture?** [Open it](/open/): drop it there, paste it or choose it. The drawing in it is the encrypted secret, and you can choose another one beside it. For a short password there is also [Share a secret](/secret/share/).
 

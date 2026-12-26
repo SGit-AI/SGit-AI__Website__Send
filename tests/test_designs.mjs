@@ -12,7 +12,9 @@ import { start, end, visitor, go, look, origin, ROOT, WAIT } from './browser.mjs
 const { key: KEY, tabs: [{ designs }] } = JSON.parse(await readFile(path.join(ROOT, 'website/data/designs.json'), 'utf8')), names = designs.map(d => `${d.n}. ${d.name}`)
 const kept = page => page.evaluate(k => localStorage.getItem(k), KEY)
 const dialog = page => page.locator('#designs-popup dialog'), press = (page, name) => dialog(page).getByRole('button', { name, exact: true }).click()
-const all = async page => { await page.locator('[data-designs]').first().click(); await dialog(page).locator('li').first().waitFor() }
+/** The way there: in the menu Theme, on a design in its own bar. */
+const ask = async page => { const a = page.locator(':is(.ni-designs, .d-bar a[data-designs])').first(); if (!await a.isVisible()) { const small = page.locator('.nav-toggle'), theme = page.locator('.ni-theme .nl'); if (await small.isVisible()) { if (!await theme.isVisible()) await small.click(); if (!await a.isVisible()) await theme.click() } else await theme.hover() } await a.click(); await page.mouse.move(5, 700) }
+const all = async page => { await ask(page); await dialog(page).locator('li').first().waitFor() }
 const large = (page, n) => dialog(page).locator('li button').nth(n - 1).click(), title = page => dialog(page).locator('h3').innerText()
 /** The live page in the pop-up, when it is there. */
 const inside = async page => { const h = await page.locator('#designs-popup iframe').elementHandle({ timeout: WAIT }), f = await h.contentFrame(); await f.waitForLoadState('load'); return f }
@@ -30,10 +32,10 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
         const own = v.sent.length; await all(page); await page.waitForFunction(() => { const i = [...document.querySelector('#designs-popup').shadowRoot.querySelectorAll('li img')]; return i.length && i.every(x => x.naturalWidth === 800) })
         assert.deepEqual(await dialog(page).locator('li b').allInnerTexts(), names); assert.deepEqual(await dialog(page).locator('li span').allInnerTexts(), designs.map(d => d.line)); assert.deepEqual(await dialog(page).locator('li small').allInnerTexts(), Array(designs.filter(d => d.new).length).fill('New, a proposal, by Claude')); assert.deepEqual(await dialog(page).locator('li button:has(i:visible) b').allInnerTexts(), [names[0]])
         assert.ok(await dialog(page).evaluate(d => [...d.querySelectorAll('li')].every(l => l.getBoundingClientRect().bottom < d.getBoundingClientRect().bottom)), 'all of them without scrolling'); assert.equal(page.url(), origin + '/')
-        assert.ok(v.sent.slice(own).every(s => s.startsWith(`GET ${origin}/assets/designs/`)), 'only the files of the designs: ' + v.sent.slice(own).filter(s => !s.includes('/assets/designs/')).map(s => s.split(' ')[1]).join(', ')); quiet(v)
+        assert.ok(v.sent.slice(own).every(s => /^\/(r\/[0-9a-f]{10}\/)?assets\/designs\//.test(s.replace(`GET ${origin}`, ''))), 'only the files of the designs: ' + v.sent.slice(own).filter(s => !s.includes('/assets/designs/')).map(s => s.split(' ')[1]).join(', ')); quiet(v)
     })
     test('it is on every page that has Theme, on /designs/ and on each design, and not on a page that stores nothing', async () => {
-        const { page } = await visitor(); for (const p of ['/send/', '/keys/', '/learn/', '/designs/', '/designs/3/', '/admin/', '/use-cases/for-one-person/']) { await go(page, p); await page.locator(':is(.ni-designs a, .d-bar a[data-designs])').click(); await dialog(page).waitFor(); await page.keyboard.press('Escape'); assert.equal(await dialog(page).isVisible(), false, p) }
+        const { page } = await visitor(); for (const p of ['/send/', '/keys/', '/learn/', '/designs/', '/designs/3/', '/admin/', '/use-cases/for-one-person/']) { await go(page, p); await ask(page); await dialog(page).waitFor(); await page.keyboard.press('Escape'); assert.equal(await dialog(page).isVisible(), false, p) }
         for (const p of ['/secret/', '/tools/']) { await go(page, p); assert.equal(await page.locator('[data-designs], .ni-theme').count(), 0, p) }
     })
     test('one large is the live page itself; arrows and buttons go to the next, from inside the page too, and Back of the browser is not filled', async () => {
@@ -81,10 +83,10 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
         await page.evaluate(k => { localStorage.removeItem(k); Storage.prototype.setItem = () => { throw Error('full') } }, KEY); await all(page); await large(page, 2); await press(page, 'Use this one'); assert.match(await dialog(page).getByRole('status').innerText(), /did not let us keep your choice/); assert.ok(await dialog(page).getByRole('button', { name: 'Use this one', exact: true }).isVisible())
     })
     test('by keyboard alone: it opens, the focus stays in it, and comes back to the button; on a phone to the menu', async () => {
-        const { page } = await visitor(); await go(page, '/'); const key = k => page.keyboard.press(k); await page.focus('.ni-designs a'); assert.equal(await page.getAttribute('.ni-designs a', 'role'), 'button'); await key('Space'); await dialog(page).waitFor(); assert.match(await focus(page), /^1\. Dusk/)
+        const { page } = await visitor(); await go(page, '/'); const key = k => page.keyboard.press(k); await page.focus('.ni-theme .nl'); await page.focus('.ni-designs'); assert.equal(await page.getAttribute('.ni-designs', 'role'), 'button'); await key('Space'); await dialog(page).waitFor(); assert.match(await focus(page), /^1\. Dusk/)
         for (let i = 0; i < designs.length + 4; i++) { await key('Tab'); assert.ok(await page.evaluate(() => [document.body, document.querySelector('#designs-popup')].includes(document.activeElement)), 'nothing below it has the focus') }
-        await key('Escape'); await comesTo(page, 'Designs'); await key('Enter'); await dialog(page).waitFor(); await key('Tab'); await key('Enter'); assert.equal(await title(page), names[1]); await key('Escape'); await comesTo(page, 'Designs')
-        await page.setViewportSize({ width: 390, height: 844 }); await go(page, '/'); await page.click('.nav-toggle'); await page.click('.ni-designs a'); await dialog(page).waitFor(); await key('Escape'); await comesTo(page, 'Menu')
+        await key('Escape'); await comesTo(page, 'Theme\u25BE'); await page.locator('.ni-theme .nl').hover(); await page.focus('.ni-designs'); await key('Enter'); await dialog(page).waitFor(); await key('Tab'); await key('Enter'); assert.equal(await title(page), names[1]); await key('Escape'); await comesTo(page, 'All designs')
+        await page.setViewportSize({ width: 390, height: 844 }); await go(page, '/'); await page.click('.nav-toggle'); if (!await page.locator('.ni-designs').isVisible()) await page.click('.ni-theme .nl'); await page.click('.ni-designs'); await dialog(page).waitFor(); await key('Escape'); await comesTo(page, 'Menu')
     })
     test('/designs/: a press on a card shows that one large, a new tab still gets its page, and without JavaScript it is a page of links', async () => {
         const { page } = await visitor(); await go(page, '/designs/'); await page.locator('.designs a').nth(3).click(); await dialog(page).waitFor(); assert.equal(await title(page), names[3]); assert.equal(await dialog(page).getByText('Its own page').getAttribute('href'), '/designs/4/')

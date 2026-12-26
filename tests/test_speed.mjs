@@ -80,9 +80,9 @@ test('the budget (tools/budget.json) counts what a browser really asks for', asy
 })
 test('the gate finds a module that is not named, one too much, a wrong hash, and a page over its budget', async () => {
     const dir = await mkdtemp(path.join(tmpdir(), 'speed-')); try {
-        await cp(WWW, dir, { recursive: true }); const f = path.join(dir, 'open/index.html'), whole = await readFile(f, 'utf8'), line = '<link rel="modulepreload" href="/assets/app/ui.js">\n'
+        await cp(WWW, dir, { recursive: true }); const f = path.join(dir, 'open/index.html'), whole = await readFile(f, 'utf8'), line = whole.match(/<link rel="modulepreload" href="[^"]*\/assets\/app\/ui\.js">\n/)[0]
         const gate = async text => { await writeFile(f, text); const r = spawnSync('python3', ['-c', 'import sys, pathlib; sys.path.insert(0, sys.argv[1]); import check; check.WWW = pathlib.Path(sys.argv[2]); g = check.Gate(); g.speed(); print("|".join(g.failures))', path.join(ROOT, 'tools'), dir], { encoding: 'utf8' }); assert.equal(r.status, 0, r.stderr); return r.stdout.trim().split('\n').at(-1) }
-        assert.match(await gate(whole), /^ +\/|^$/); assert.match(await gate(whole.replace(line, '')), /open\/index\.html: needs \/assets\/app\/ui\.js/); assert.match(await gate(whole.replace(line, line + line.replace('ui.js', 'send.js'))), /names \/assets\/app\/send\.js, and it does not need that/)
+        assert.match(await gate(whole), /^ +\/|^$/); assert.match(await gate(whole.replace(line, '')), /open\/index\.html: needs [\w/]*\/assets\/app\/ui\.js/); assert.match(await gate(whole.replace(line, line + line.replace('ui.js', 'send.js'))), /names [\w/]*\/assets\/app\/send\.js, and it does not need that/)
         assert.match(await gate(whole.replace(/(modulepreload[^>]*integrity="sha256-)..../, '$1AAAA')), /with the hash of the pinned release/)
         assert.match(await gate(whole.replace('</main>', Array.from({ length: 9 }, (_, i) => `<img src="/assets/designs/${i + 1}.webp">`).join('') + '</main>')), /requests before it works.*KB before it works/)
     } finally { await rm(dir, { recursive: true }) }

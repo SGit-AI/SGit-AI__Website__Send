@@ -14,19 +14,16 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
     const box = $('#google-options'), button = $('#google-sign-in'), out = $('#google-sign-out'), says = $('#google-says'), to = $('#google-me')
     if (google.canSend()) { $('#google-coming').remove(); $('#try-google').classList.remove('hidden') } else if (document.documentElement.dataset.inside) $('#google-coming').textContent = 'not inside another app'
 
-    /** "Sign in" at the top of the box: Google first, and an access key. Signed in: "Drive connected", with its menu, drive-menu.js. All of it only while Google is switched on. */
-    const top = $('#sign-in'), as = $('#signed-as'); let menu = null
+    /** Signed in: "Drive connected" at the top of the box, with its menu, drive-menu.js, only while Google is switched on. "Sign in" is in the bar of every page. */
+    const as = $('#signed-as'), back = () => $('nav.site .sign').focus(); let menu = null
     function drawTop() {
         const on = google.isSignedIn(), can = google.canSend()
-        top.classList.toggle('hidden', on); as.classList.toggle('hidden', !can || !on); $('#sign-in-google').classList.toggle('hidden', !can)      // "Sign in" is there from the start; Google in it only while it is switched on
+        if (!can || !on) as.classList.add('hidden')
         if (!on) { as.open = false; to.classList.add('hidden'); return }
-        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); top.querySelector('summary').focus() }, said: (t, k) => { redraw(); draw(t, k); top.querySelector('summary').focus() } })); menu.then(show => show()).catch(() => { menu = null })
+        menu ??= import('./drive-menu.js').then(m => m.driveMenu({ google, as, to, other, leave: async () => { await leave(); back() }, said: (t, k) => { redraw(); draw(t, k); back() } })); menu.then(show => { as.classList.toggle('hidden', !can || !google.isSignedIn()); show() }).catch(() => { menu = null })          // seen once its look is here, send-file.css
     }
-    $('#sign-in-google').addEventListener('click', () => { top.open = false; signIn().catch(() => {}) })
-    for (const m of [top, as]) {          // as every menu: a press beside it, or Escape, closes it
-        document.addEventListener('click', e => { if (m.open && !m.contains(e.target)) m.open = false })
-        document.addEventListener('keydown', e => { if (e.key === 'Escape' && m.open) { m.open = false; m.querySelector('summary').focus() } })
-    }
+    document.addEventListener('click', e => { if (as.open && !as.contains(e.target)) as.open = false })          // as every menu: a press beside it, or Escape, closes it
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && as.open) { as.open = false; as.querySelector('summary').focus() } })
     function draw(text, kind = '') {
         const on = google.isSignedIn()
         drawTop()

@@ -16,7 +16,7 @@ import { below, KINDS, ALIKE, alphabets, password, passwords, bits, howLong, str
 import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
 import { parts } from './stop.mjs'
 
-const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand')
+const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data', 'cards'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand', 'cards')
 const { WORDS } = await import(path.join(path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API')), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, 'send/send-words.js'))
 let folder
 before(async () => { await start(); folder = await mkdtemp(path.join(tmpdir(), 'send-tools-')) })
@@ -205,6 +205,19 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
     })
 })
 
+describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
+    const ready = page => page.waitForFunction(() => document.querySelector('#says').textContent === 'Your card is ready.' && !document.querySelector('#save').disabled, null, { timeout: WAIT })
+    test('each occasion gives a card with its own words and drawing; what a person wrote stays; and the picture opens on /secret/ as a message, with the way to send one back', async () => {
+        const v = await tool('cards'), { page } = v; await ready(page); await offline(v); const drawings = new Set()
+        for (const [i, title] of ['Happy New Year!', 'Happy Birthday!', 'Congratulations!', 'Thank you!', 'Good luck!'].entries()) { await page.check(`input[name=event][value="${i}"]`); assert.equal(await page.inputValue('#title'), title); assert.ok((await page.inputValue('#line')).startsWith(title)); drawings.add(await page.locator('input[name=drawing]:checked').inputValue()) }
+        assert.equal(drawings.size, 5); await page.fill('#text', 'A slice of cake \u{1F382} for you, Maren.'); await page.check('input[name=event][value="1"]'); assert.equal(await page.inputValue('#text'), 'A slice of cake \u{1F382} for you, Maren.')
+        await page.waitForTimeout(500); await ready(page); const file = await saved(page, () => page.click('#save')); assert.equal(file.name, 'a-card-for-you.png'); await quiet(v, 'A slice of cake')
+        await page.fill('#text', 'x'.repeat(1401)); await page.waitForFunction(() => /too long/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#save')); await page.fill('#text', ''); await page.waitForFunction(() => /Write a message/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#copy')); await v.context.close()
+        const b = await visitor(); await go(b.page, '/secret/'); await b.page.setInputFiles('#file', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
+        assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#steps a', 'href'), '/tools/cards/'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
+    })
+})
+
 describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
     const V4 = /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, V7 = /^[0-9a-f]{8}-[0-9a-f]{4}-7[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
     test('the format of RFC 9562, every form, and 100,000 of each with no double; version 7 sorts in the order of making, also in one millisecond and with a clock that goes back', () => {
@@ -226,7 +239,7 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
     })
 })
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
         const o = await visitor(); await go(o.page, '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', { name: 'p.png', mimeType: 'image/png', buffer: picture.body })
         await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); const got = await o.page.textContent('#read-text'); await o.context.close(); return got
@@ -338,11 +351,11 @@ describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
     })
     test('the menu and the foot lead there, and the row of the menu stays one row at 1160 px in a wide font', async () => {
         const { page } = await visitor({ viewport: { width: 1160, height: 800 } }); for (const p of ['/', '/tools/', '/tools/password/']) { await go(page, p); await page.evaluate(() => { document.body.style.fontFamily = '"DejaVu Sans"' }); assert.ok(await page.isHidden('.nav-toggle'), p); assert.ok((await page.locator('.sg-header').boundingBox()).height <= 66, p); assert.equal(await page.locator('nav.site a[href="/tools/"]').count(), 1) }
-        assert.match(await page.locator('nav.site .nl.here').innerText(), /^Send/); assert.equal(await page.locator('footer a[href="/tools/"]').count(), 1)
+        assert.match(await page.locator('nav.site .nl.here').innerText(), /^Tools/); assert.equal(await page.getAttribute('.t-nav .t-all', 'href'), '/tools/'); assert.equal(await page.locator('.t-nav [aria-current]').innerText(), 'Password'); assert.equal(await page.locator('footer a[href="/tools/"]').count(), 1)
     })
     test('with the keyboard alone: another password, a kind less, one longer, and copy', async () => {
         const { page } = await tool('password'), press = async (...keys) => { for (const k of keys) await page.keyboard.press(k) }, at = () => page.evaluate(() => { const a = document.activeElement, s = getComputedStyle(a); return [a.id || a.value || a.getAttribute('aria-label'), s.outlineStyle !== 'none'] })
-        await page.focus('#main'); await press('Tab'); assert.deepEqual(await at(), ['copy', true]); await press('Enter'); await says(page, '#says', /^Copied/); await press('Tab'); assert.deepEqual(await at(), ['another', true]); const old = await text(page, 'made'); await press('Enter'); assert.notEqual(await text(page, 'made'), old)
+        await page.locator('.t-nav div a').last().focus(); await press('Tab'); assert.deepEqual(await at(), ['copy', true]); await press('Enter'); await says(page, '#says', /^Copied/); await press('Tab'); assert.deepEqual(await at(), ['another', true]); const old = await text(page, 'made'); await press('Enter'); assert.notEqual(await text(page, 'made'), old)
         await press('Tab', 'Tab', 'Tab'); assert.deepEqual(await at(), ['One longer', true]); await press('Enter'); assert.equal((await text(page, 'made')).length, 21); await press('Tab'); assert.deepEqual(await at(), ['small', true]); await press('Space'); assert.doesNotMatch(await text(page, 'made'), /[a-z]/)
     })
 })

@@ -1,14 +1,8 @@
-/* templates.mjs: the templates, as data. To add one, add an entry here. No other file changes.
- *
- * The name (id) is sealed inside the secret. The title is on the picture, so everyone who sees the picture reads it:
- * a template that names a service has to say so in its hint. Everything the recipient reads around the
- * secret comes from this file, never from inside the secret. id: 1 to 32 small letters, digits or hyphens. '' is plain.
- *
- *   name     on the button           field    the label of the box       hint   one sentence for the sender, or ''
- *   title    the large words on the picture
- *   opened   the label above the secret, for the recipient
- *   steps    for the recipient, or []: a list of parts. A part is text, or { href, text } for a link on our page
- */
+/* templates.mjs: the templates, as data. The id is sealed inside the secret: '' is plain, or 1 to 32 small letters, digits or hyphens. The title is on the picture, for everyone who sees it:
+ * a template that names a service says so in its hint. What the recipient reads around the secret comes from here, never from inside it.
+ *   name on the button, field the label of the box, hint for the sender, opened the label above the secret, steps for the recipient: parts, each a text or { href, text } */
+/** A card from /tools/cards/ (issue 525). It is a greeting, and not one of the choices for a secret. */
+export const CARD = { id: 'card', title: 'A message for you', opened: 'A message for you', steps: [[{ href: '/tools/cards/', text: 'Make a card, and send one back' }]], keep: '' }
 export const TEMPLATES = [
     { id: '', name: 'Plain', field: 'Your secret', hint: '', title: 'A secret for you', opened: 'Plain secret', steps: [] },
     {

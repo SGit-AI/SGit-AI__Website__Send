@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.13 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -13,10 +13,6 @@ You get a picture that you can send in any chat. It opens what you sent.
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
 Start here
-Sign in
-Sign in with Google [I have an access key](/settings/)
-Send has no accounts. Google keeps your file in your own Drive; an access key is for our server.
-
 Drive connected
 
 Start again
@@ -142,7 +138,7 @@ Your browser encrypts the file, then saves it in your Google Drive. Google holds
 
 For one file of up to 100 MB. Anyone with its address can fetch the encrypted file, and only the key opens it. It stays there until you remove it: this way has no end date and no limit on downloads.
 
-Encrypted in your browser, before it leaves your device.
+Encrypted in your browser, before it leaves your device. [Open source](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 **Did somebody send you something?**
 A picture from Send? Choose it here, or drop it on this page.
@@ -151,25 +147,55 @@ A picture from Send? Choose it here, or drop it on this page.
 
 The words, on a call:**maple river candle orbit velvet stone**
 
-## Three steps, and it is on its way
+-
 
-- ### 1Choose the file
+## Send an encrypted file as a picture
 
-Drop it on the page, or pick it from your phone. Nothing leaves yet.
+A simulation, with a made-up file.
 
-- ### 2Your browser encrypts it
+### **1**Choose your file
 
-The file and its name are scrambled on your own device. Only then does it go to our server.
+send.sgit.ai
 
-- ### 3Hand over the key
+**Send a file**
 
-Send the picture in any chat. That is what opens it.
+**Cat.jpg**17.0 KB
+
+**How it goes**
+In a picture
+
+Make the picture
+
+Drop Cat.jpg into Send. Choose **In a picture**, then **Make the picture**.
+
+- ### **2**Share it in a chat
+
+SGit Send**A file for you**
+
+**a-file-for-you.png**Document · PNG
+
+Choose **Save the picture**. Attach the PNG to the chat as a **document**. Sent as a photo, it can change.
+
+- ### **3**Open the picture
+
+send.sgit.ai/open/
+
+**Here it is**
+
+**Cat.jpg** · 17.0 KBSave the file
+
+At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+
+**Who can open it?** Whoever has the picture can open it.
 
 ## A password, inside a picture
 
 Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
-[Put a password in a picture](/secret/share/)
+[Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
+
+A birthday, the new year, a thank-you: your friend opens the picture, and reads what you wrote.
+
 These are six of the seven drawings that you can choose from, and each comes in three sets of colours. These cards hold nothing. The two at the top of this page are real: save one, and [open it](/secret/) with the words beside it.
 
 -
@@ -196,33 +222,33 @@ These are six of the seven drawings that you can choose from, and each comes in 
 
 **A secret for you**Open it at send.sgit.ai
 
-## You stay in charge of what you sent
+## An easy way for people and agents to swap files and secrets, encrypted
 
 All of this is on the site today.
 
-- ### Hand it over your way
+- ### In any chat
 
-One picture that opens the file. Or a link in one chat, and a picture with the key in another.
+You get one picture. Send it where you talk already, and it opens what you sent.
 
-- ### It ends when you say
+- ### Nothing to join
 
-After 1, 7 or 30 days, or never. After one opening, or five.
+No account and nothing to install, for you or for them. A browser is enough.
 
-- ### Take it back
+- ### For one person only
 
-Changed your mind? Stop a file from the device that sent it. A copy that somebody saved stays with them.
+Swap keys once, and from then on only that person can open what you send. [See how](/use-cases/for-one-person/)
 
-- ### A folder that remembers
+- ### For your agents too
 
-Keep files in a vault. Add to it later, and see its history. Give others a key that reads, and cannot change anything.
+An agent opens the same picture, or uses a few lines of code. [For agents](/use/agents/)
 
-- ### Nobody needs to join
+- ### We cannot read it
 
-No account, for you or for them. To open a file, a browser is enough.
+It is encrypted on your device before it leaves. We never get the key.
 
-- ### Your own server, if you like
+- ### Stop it later, sometimes
 
-The code is open. Run the server yourself, and point this site at it.
+A file on our server or in your own Google Drive: yes. What is whole inside a picture stays with whoever has it.
 
 ## We cannot read it. Here is what that looks like
 
@@ -281,7 +307,7 @@ For everybody. The picture or a link is enough.
 
 ### Send a file
 **Free**
-Up to 20 MB inside a picture, with no account. Up to 100 MB in your own Google Drive. Only to send through our server do you need [an access key](/use/pricing/#get-a-key).
+Up to 20 MB inside a picture, with no account. Up to 100 MB in your own Google Drive. To send through our server you need [an access key, £5](/use/pricing/#get-a-key).
 [Send a file](/send/)
 
 ### Your own server

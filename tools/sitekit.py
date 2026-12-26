@@ -26,6 +26,7 @@ import media
 import modules
 import people
 import rsakey
+import versions
 PAGES = ROOT / 'website' / 'pages'
 WWW   = ROOT / 'www'
 
@@ -295,7 +296,7 @@ class Site:
     def expand(self, body):
         if '<!-- articles -->' in body: body = body.replace('<!-- articles -->', self.articles_index_md())
         if '<!-- debriefs -->' in body: body = body.replace('<!-- debriefs -->', self.articles_index_md('/admin/debriefs/'))
-        if '<!-- versions -->' in body: body = body.replace('<!-- versions -->', self.versions_md())
+        body = re.sub(r'<!-- versions (\d+\.\d+) -->', lambda m: self.versions_md(m[1]), body)
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
         if '<!-- rest -->' in body: body = body.replace('<!-- rest -->', self.rest_md()[0]).replace('<!-- rest fields -->', self.rest_md()[1])
@@ -383,11 +384,30 @@ class Site:
         page['twin_md'] = f"# {page['title']}\n\n> {page['description']}\n\n---\n\n{html_to_md(re.sub(r'<details class=.raw.>.*?</details>|<button.*?</button>', '', body, flags=re.S))}"
         return body.replace('<!-- prompt raw -->', html.escape(raw))
 
-    def versions_md(self):
-        data = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))
-        rows = ['| Version | Date | Kind | What changed, and why |', '|---|---|---|---|']
-        for v in data['versions']:
-            rows.append(f"| **{v['version']}** | {v['date']} | {v.get('kind', '')} | **{v['title']}.** {v['notes']} |")
+    def versions_md(self, line):
+        """The versions of one line, as 0.2, from website/data/versions.json. One that went live has a tag of its own ("released"; the newest gets its tag from the deploy), and the one
+        before it to compare with. One that never went live by itself says in which it came."""
+        data, repo = json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['versions'], self.cfg['source']
+        live = [i for i, v in enumerate(data) if i == 0 or v.get('released')]
+        words = {k: a for k, a in json.loads((self.root / 'website' / 'data' / 'versions.json').read_text(encoding='utf-8'))['links'].items() if k != 'about'}
+        pages = {p['url'] for p in self.pages}
+        for k, a in words.items():
+            if a not in pages and a != '/storyboards/': raise SystemExit(f'versions.json: "{k}" leads to {a}, and there is no such page')
+        def linked(text):
+            """The notes with their links: issue numbers, the addresses of our pages, and the words of "links", each once. The longest words first, and never inside another link."""
+            made = []
+            def keep(label, to): made.append(f'[{label}]({to})'); return f'\x00{len(made) - 1}\x00'
+            text = re.sub(r'\b[Ii]ssues? \d+(?:(?:, | and |, and )\d+)*', lambda m: re.sub(r'\d+', lambda n: keep(n[0], f'https://sovereignwebsite.github.io/Issues__Send/issues/send-{n[0]}/'), m[0]), text)
+            text = re.sub(r'`?(?<![\w.])(/(?:[a-z0-9-]+/)+)`?(?![\w.])', lambda m: keep(m[1], m[1]) if m[1] in pages else m[0], text)
+            for k in sorted(words, key=len, reverse=True): text = re.sub(rf'(?<![\w-]){re.escape(k)}(?![\w-])', lambda m: keep(k, words[k]), text, count=1)
+            return re.sub(r'\x00(\d+)\x00', lambda m: made[int(m[1])], text)
+        rows = ['| Version | Date | What changed, and why | The code |', '|---|---|---|---|']
+        for i, v in enumerate(data):
+            if not v['version'].startswith(f'v{line}.'): continue
+            name, came = v['version'], next(data[k]['version'] for k in reversed(live) if k <= i)
+            before = next((data[k]['version'] for k in live if k > i), None)
+            code = (f"[{name}]({repo}/tree/{name})" + (f", [what changed]({repo}/compare/{before}...{name})" if before else '')) if i in live else f"with [{came}]({repo}/tree/{came})"
+            rows.append(f"| **{name}** | {v['date']} | **{v['title']}.** {linked(v['notes'])} | {code} |")
         return '\n'.join(rows)
 
     def reality_md(self):
@@ -458,8 +478,8 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
+                 '<a class="sl ni-designs" href="/designs/" data-designs>All designs</a>'
                  f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div></div>')
-        theme = '<div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div>' + theme
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
         return ''.join(items) + theme
 
@@ -525,11 +545,12 @@ class Site:
         release = f"{pin['host']}/{pin['release']}/"
         scripts, extra = ["'self'"], ''
         if strict or server or page['meta'].get('api') == 'yes': scripts.append(release)
+        hashes = {}
         if server or page['meta'].get('api') == 'yes':            # the browser checks every module of the API against its hash, static or dynamic
             hashes = {release + f: 'sha256-' + base64.b64encode(bytes.fromhex(e['sha256'])).decode() for f, e in read('api-manifest.json')['entries'].items() if f.endswith(('.js', '.mjs')) and not f.startswith('tests/')}
-            table = json.dumps({'integrity': hashes}, separators=(',', ':'))
-            scripts.append("'sha256-" + base64.b64encode(hashlib.sha256(table.encode()).digest()).decode() + "'")
-            extra = f'<script type="importmap">{table}</script>\n'
+        table = self.import_map(hashes)
+        scripts.append("'sha256-" + base64.b64encode(hashlib.sha256(table.encode()).digest()).decode() + "'")
+        extra = f'<script type="importmap">{table}</script>\n'
         if server:
             default = re.search(r"id: 'prod',.*?endpoint: '([^']+)'", (self.root / 'website/assets/app/api.js').read_text(encoding='utf-8')).group(1)
             keyring = ' data-keyring' if 'keyring' in hosts else ''
@@ -540,6 +561,10 @@ class Site:
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
+
+    def import_map(self, hashes=None):
+        """An import of /assets/ from this page, import() included, finds this build's copy (tools/versions.py); with the hashes of the API."""
+        return json.dumps({'imports': {'/assets/': f'/r/{self.rid}/assets/'}, **({'integrity': hashes} if hashes else {})}, separators=(',', ':'))
 
     def chrome(self, page, body_html, headings):
         c, v = self.cfg, self.version
@@ -568,6 +593,9 @@ class Site:
         first = page['meta']['first'] + '\n' if page['meta'].get('first') else ''   # a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
         look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
+        if page['url'].startswith('/tools/') and page['url'] != '/tools/':       # the tools have a menu of their own: back to all of them, and from one to the next
+            each = ''.join(f'<a href="{s["href"]}"{" aria-current=" + chr(34) + "page" + chr(34) if s["href"] == page["url"] else ""}>{html.escape(s["title"])}</a>' for s in self.cfg['tools'])
+            body_html = f'<nav class="t-nav" aria-label="Tools"><a class="t-all" href="/tools/">All tools</a><div>{each}</div></nav>\n{body_html}'
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
@@ -581,7 +609,7 @@ class Site:
 <html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
-{policy}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
+{policy or f'<script type="importmap">{self.import_map()}</script>' + chr(10)}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>{html.escape(title)}</title>
 <meta name="description" content="{html.escape(desc)}">
 {robots}<link rel="canonical" href="{html.escape(c['host'] + page['url'])}">
@@ -625,6 +653,8 @@ class Site:
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
+<a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
+<a class="nl sign" href="/login/">Sign in</a>
 </div>
 </nav>
 </header>
@@ -704,20 +734,26 @@ class Site:
             extra = []
         self.pages += extra
         self.pages.sort(key=lambda p: p['url'])
+        old = versions.save_old(WWW)                                # the release before and the frozen code, from the committed www/
         if out.exists(): shutil.rmtree(out)
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
-        static = self.root / 'website' / 'static'
-        if static.exists(): shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
-        full = []
-        for page in self.pages:
-            body, headings = self.render_body(page)
-            (out / page['out']).parent.mkdir(parents=True, exist_ok=True)
-            (out / page['out']).write_text(self.chrome(page, body, headings), encoding='utf-8')
+        rendered = []
+        for page in self.pages:                                    # first every body, for the files that pages make (people-to-add.js), which are code too
+            body, headings = self.render_body(page); rendered.append((page, body, headings))
             for rel, data in page.get('files', {}).items():
                 (out / rel).parent.mkdir(parents=True, exist_ok=True)
                 (out / rel).write_text(data, encoding='utf-8')
+        self.rid = rid = versions.place(out, old)                   # one version of the code for each page (tools/versions.py)
+        static = self.root / 'website' / 'static'
+        if static.exists():
+            shutil.copytree(static, out, dirs_exist_ok=True, ignore=shutil.ignore_patterns('__pycache__'))
+            for f in static.rglob('*.html'): (out / f.relative_to(static)).write_text(versions.rewrite(f.read_text(encoding='utf-8'), rid), encoding='utf-8')
+        full = []
+        for page, body, headings in rendered:
+            (out / page['out']).parent.mkdir(parents=True, exist_ok=True)
+            (out / page['out']).write_text(versions.rewrite(self.chrome(page, body, headings), rid), encoding='utf-8')
             twin = self.twin_text(page, body)
             (out / page['twin']).write_text(twin, encoding='utf-8')
             full.append(twin)
@@ -725,7 +761,7 @@ class Site:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
-            if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(self.count_frame(page), encoding='utf-8')
+            if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
         (out / 'llms.txt').write_text(self.llms_txt(), encoding='utf-8')
         (out / 'llms-full.txt').write_text(self.llms_txt() + '\n\n' + ('\n\n' + '=' * 78 + '\n\n').join(full), encoding='utf-8')

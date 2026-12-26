@@ -2,6 +2,7 @@
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
 import { $, $$, h, askFirst, button, copy, fileDrop } from './ui.js'
 import { recipientFrom } from './lock.js'
+import { easy } from '../secret/given.mjs'
 import { inPicture, isPicture, unread } from './picture.js'
 import { allContacts, asRecipient, named, keepContact, changedKey, keepBoth, lookAlikes, alikeWarning, testAgent, testWarning, NOT_COMPARED } from './people.js'
 
@@ -57,7 +58,6 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     const stop = field => { field.focus(); throw Object.assign(new Error('see the field'), { shown: true }) }
 
     // ---------- the passphrase ----------
-    const easy = text => new Set(text.toLowerCase().split(' ')).size < 5 && !(text.length >= 16 && new Set(text).size >= 10)
     function look(show) { words.type = show ? 'text' : 'password'; shown.textContent = show ? 'Hide' : 'Show' }
     function make() { made = send.friendly.randomWords(6).join(' '); words.value = made; look(true); say(words, note, ''); onEdit() }
     $('#phrase-make').addEventListener('click', make)

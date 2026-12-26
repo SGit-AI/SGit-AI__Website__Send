@@ -454,7 +454,7 @@
   {
    "id": "348-motion",
    "kind": "logo",
-   "state": "waiting",
+   "state": "approved",
    "version": "3",
    "date": "2026-12-25",
    "title": "The logo in motion",
@@ -471,7 +471,7 @@
    "yes": "Yes, like this",
    "preview": "logo-motion.webp",
    "alt": "Seven moments: the bird, folding, turning into dots, the dots crossing in an S, coming together, unfolding, the bird.",
-   "about": "The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.",
+   "about": "You chose this one, Swoosh, on 26 December. The bird folds, turns into dots that travel, and comes together again. It stands still for people who asked for less motion.",
    "open": {
     "title": "See it move",
     "href": "https://sovereignwebsite.github.io/Issues__Send/issues/send-348/work/cg-1/fold-motion/"

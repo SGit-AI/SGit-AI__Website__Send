@@ -41,7 +41,7 @@ describe('the trial copy of Send', () => {
         for (const [f, t] of await texts(M.WWW, /\.(html|m?js|css)$/)) assert.ok(!/\/twin\/|twin-bar/.test(t), f)
         const pages = (await texts(folder, /\.html$/)).filter(([f]) => f !== 'twin/index.html'); assert.ok(pages.length > 80)
         for (const [f, t] of pages) { assert.ok(t.includes(`content="connect-src 'none'"`) && t.includes('class="twin-bar"') && t.includes('/twin/first.js'), f); assert.ok(!/<script src="\/assets\/obs\//.test(t), f + ' counts'); assert.ok(t.indexOf("connect-src 'none'") < t.indexOf('<script'), f + ': the policy comes first') }
-        const code = await texts(path.join(folder, 'assets'), /\.m?js$/); for (const [f, t] of code) assert.equal(t, await readFile(path.join(M.WWW, 'assets', f), 'utf8'), f + ' is the same, byte for byte')
+        for (const dir of ['assets', 'r']) { const code = await texts(path.join(folder, dir), /\.m?js$/); assert.ok(code.length > 20, dir); for (const [f, t] of code) assert.equal(t, await readFile(path.join(M.WWW, dir, f), 'utf8'), f + ' is the same, byte for byte') }
     })
     test('a file through Google Drive: the question in place of the window, "no" and "closed" as always, and it opens in another tab, byte for byte', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await chosen(page); assert.match(await page.innerText('.twin-bar'), /trial copy[\s\S]*Nothing leaves this browser/)

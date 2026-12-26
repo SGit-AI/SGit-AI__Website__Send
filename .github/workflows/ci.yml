@@ -110,11 +110,17 @@ jobs:
     runs-on: ubuntu-24.04
     timeout-minutes: 15
     strategy:
-      fail-fast: false
+      fail-fast: true          # the first failure stops the rest: Dinis, 26 Dec 2026 (Issues__Send #534).
       matrix:
         file: [secret]
-        part: [reading, refusing, pictures, live, given, drawings, pages, back, screens-light, screens-dark, send]
-        include:
+        part: [drawings, pages, screens-light, screens-dark, send]
+        include:          # an entry whose file and part stand in the two lists above is joined to that job, not added: so the parts that run on two pages stand only here
+          - { file: secret, part: reading }
+          - { file: secret, part: refusing }
+          - { file: secret, part: pictures }
+          - { file: secret, part: live }
+          - { file: secret, part: given }
+          - { file: secret, part: back }
           - { file: home, part: home }
           - { file: home, part: look }
           - { file: home, part: size }
@@ -132,6 +138,7 @@ jobs:
           - { file: places, part: all }            # one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)
           - { file: login, part: all }             # /login/, the first screen of Your Send (Issues__Send #507)
           - { file: accounts, part: all }          # which account a page is in, and its end (Issues__Send #507, step 2)
+          - { file: versions, part: all }          # one version of the code for each page: its own folder, and a page from v0.2.13 after the release
           - { file: sealed, part: all }            # the sealed key of an account, in Node (Issues__Send #507, must 5)
           - { file: sealed_page, part: all }       # the sealed key on /keys/ in an account
           - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard

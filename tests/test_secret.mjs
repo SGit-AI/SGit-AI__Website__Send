@@ -22,10 +22,11 @@ import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { stop, parts } from './stop.mjs'
+import { CODE, patientDrawings } from './code.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
+const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(CODE, 'secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
@@ -66,6 +67,7 @@ async function visitor(options = {}) {
         if (!q.url().startsWith(API) || q.method() !== 'GET' || !file.startsWith(RELEASE) || !existsSync(file)) return route.fulfill({ status: 404 })
         return route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) })
     })
+    await patientDrawings(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
     v.page = await context.newPage()
     v.page.on('filechooser', () => {})                     // from the start, so that a slow browser is ready when a test waits for one
@@ -216,7 +218,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         assert.equal(await a.page.textContent('#say-words'), words)
         for (const v of [a, b]) {
             assert.ok(v.sent.length > 5); await clean(v, text, 'tulip-ladder-42', words, png.toString('base64').slice(200, 240), '\x89PNG', 's.E')
-            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
+            for (const s of v.sent) assert.match(s, /^(GET\n\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*\n|http:\/\/127\.0\.0\.1:\d+\/(secret|use-cases|(r\/[0-9a-f]{10}\/)?assets)\/[\w./-]*$|https:\/\/api\.send\.sgit\.ai\/v[\d.]+\/(send|vendor)\/[\w./-]*$)/, 'only plain requests for our own files and the pinned release')
         }
     })
     test('"turn off your internet": with the page open and no network, it makes, saves and opens a picture, of both kinds, on the same page and on another', async () => {
@@ -316,7 +318,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'strip.mjs'))).digest('hex'); assert.ok((await readFile(path.join(ASSETS, 'kinds/strip.mjs'), 'utf8')).includes(sum))
     })
     test('the copy of jsQR is the one that its README names', async () => {
-        const dir = path.join(ASSETS, 'vendor/jsqr/1.4.0'), sum = createHash('sha256').update(await readFile(path.join(dir, 'jsQR.js'))).digest('hex')
+        const dir = path.join(WWW, 'assets/secret/vendor/jsqr/1.4.0'), sum = createHash('sha256').update(await readFile(path.join(ASSETS, 'vendor/jsqr/1.4.0/jsQR.js'))).digest('hex')
         assert.ok((await readFile(path.join(dir, 'README.md'), 'utf8')).includes(sum)); assert.match(await readFile(path.join(dir, 'LICENSE'), 'utf8'), /Apache License/)
     })
     test('a secret that is not finished is not lost by a drop', async () => {
@@ -641,10 +643,14 @@ describe('the page: what it says, refuses and forgets, and old links', { concurr
         await page.goto('about:blank'); await page.goto(base); await on(page, 'open'); await tab('choose'); const [ch] = await Promise.all([page.waitForEvent('filechooser'), page.keyboard.press('Enter')]); await ch.setFiles({ name: 'x.png', mimeType: 'image/png', buffer: png }); await on(page, 'ask'); assert.equal(await id(), 'phrase'); assert.notEqual(await page.evaluate(() => getComputedStyle(document.activeElement).outlineStyle), 'none'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read')
         assert.equal(await page.textContent('#read-text'), 'kept-by-keys'); await tab('hide'); await page.keyboard.press('Enter'); assert.equal(await page.textContent('#read-text'), 'Hidden')
     })
-    test('empty and weak answers get a clear message', async () => {
+    test('empty and weak answers get a clear message, and the same rule for own words as on /send/', async () => {
         const { page } = await visitor(); await sender(page); for (const b of ['#copy-picture', '#save-picture']) { await page.click(b); assert.match(await page.innerText('#secret-error'), /Type a secret first/); assert.ok(await page.isVisible('#make')) }
         await page.click('#made-up'); assert.match(await page.inputValue('#secret'), /^[a-z]+-[a-z]+-\d\d$/); assert.ok(await page.isHidden('#secret-error'))
+        const ours = await page.inputValue('#words')
         await page.fill('#words', '1234'); assert.match(await page.innerText('#words-note'), /too easy to guess/)
+        await live(page, 'easy'); await page.click('#save-picture'); assert.match(await page.innerText('#words-error'), /too easy to guess/); assert.ok(await page.isVisible('#make'), 'no picture with words that are too easy')
+        await page.fill('#words', 'tulip tulip tulip tulip'); await live(page, 'easy')
+        await page.fill('#words', ours); await live(page); assert.ok(await page.isHidden('#words-error'), 'ours always pass')
         await page.fill('#words', ' '); await live(page, 'words'); await page.click('#save-picture'); assert.match(await page.innerText('#words-error'), /switch it off/); assert.ok(await page.isVisible('#make'))
     })
     test('a third template needs only new data', async () => {
@@ -972,6 +978,16 @@ describe('given: a picture from another window, and what one sees then (issue 40
         }
         await page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); assert.equal(await count(), was); assert.deepEqual(asked, []); assert.deepEqual(b.sent.filter(s => !/jsQR|blob:/.test(s)), [])
         await letGo(b, html(`<script>window.bad = 1</script><b id="stranger">x</b><img src="${home}evil/a.png" onerror="window.bad = 1"><img onload="window.bad = 1" src="${good}">`)); await shows(page, TEXT); assert.equal(await page.evaluate(() => window.bad ?? null), null); assert.equal(await page.locator('#stranger').count(), 0); assert.deepEqual(asked, [])
+    })
+    test('the two examples of the site itself, dragged from another window of it: the address alone is enough, and an address of another place is still not asked', async () => {
+        const at = new URL(base).origin
+        for (const [name, words] of [['saturn', 'maple river candle orbit velvet stone'], ['monarch', 'maple river candle orbit velvet stone']]) {
+            const b = await reader(), { page } = b; await letGo(b, { items: [...html(`<meta charset='utf-8'><img class="h-hand__a" src="${at}/assets/home/${name}.webp" alt="" width="720">`).items, item('text/uri-list', `${at}/assets/home/${name}.webp`)] })
+            await on(page, 'ask'); await page.keyboard.type(words); await page.keyboard.press('Enter'); await on(page, 'read'); assert.match(await page.textContent('#read-text'), /\S/, name)
+        }
+        const b = await reader(), asked = []; b.page.on('request', r => { if (/evil|other/.test(r.url())) asked.push(r.url()) })
+        for (const src of ['https://evil.example/assets/home/saturn.webp', `${at}/other/saturn.webp`, `${at}/assets/../other/saturn.webp`, `${at}/assets/home/saturn.webp?other`]) { await b.page.evaluate(() => { document.getElementById('open-error').replaceChildren() }); await letGo(b, html(`<img src="${src}">`)); await b.page.waitForSelector('#open-error p') }
+        assert.deepEqual(asked, [])
     })
     test('HTML of some megabytes that is made to be slow is answered at once, and a picture after it is still found', async () => {
         const v = await visitor(); await v.page.goto(base); const times = await v.page.evaluate(async () => { const { given } = await import('/assets/secret/given.mjs'), out = {}, n = 4e6, png = '<img alt="x" src="data:image/png;base64,AAAA">'

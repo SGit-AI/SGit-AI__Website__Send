@@ -219,7 +219,7 @@ describe('the tool: /tools/photo-data/ shows what a photo says and removes it, a
         await b.goto(origin + '/'); await b.waitForFunction(async () => !(await indexedDB.databases()).some(d => d.name === 'send.sgit.ai.photo-in'), null, { timeout: WAIT, polling: 200 })
         await v.context.close()
     })
-    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
+    const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes
     const open = async (options = {}) => { const v = await visitor({ acceptDownloads: true, ...options }); await v.page.goto(origin + '/tools/photo-data/'); await v.page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await v.page.waitForLoadState('networkidle'); return v }
     const give = async (page, ...names) => page.setInputFiles('#photos', await Promise.all(names.map(async ([name, file, mimeType = 'image/jpeg']) => ({ name, mimeType, buffer: Buffer.from(await photo(file)) }))))
     test('one photo: the place as numbers and how near, no map loaded, the time, the phone, its own numbers, everything; one press saves a clean copy that Pillow finds clean, with every dot the same', async () => {
@@ -588,7 +588,7 @@ describe('HEIC as a JPEG where the browser can show it (#461): the decode is rep
         await tried('heic-simple.heic', 'none', /Drawn by this browser\s+no/, /clean it in place, because this browser cannot show a HEIC/)
         await page.click('#copy'); await page.waitForFunction(() => /Copied/.test(document.querySelector('#copied').textContent), null, { timeout: WAIT })
         const copied = await page.evaluate(() => navigator.clipboard.readText()); assert.match(copied, /^The photo: HEIC, /); assert.doesNotMatch(copied, /IMG_0001|Madeupton|MadeUp|0\.5/, 'no name, no place')
-        assert.deepEqual(v.sent.slice(before).filter(r => !/^GET (http:\/\/127\.0\.0\.1:\d+\/(assets\/[\w./-]+|tools\/heic-test\/|favicon[\w.]*)|blob:\S+) /.test(r)), [], 'only our own page and its code; nothing of the photo goes out')
+        assert.deepEqual(v.sent.slice(before).filter(r => !/^GET (http:\/\/127\.0\.0\.1:\d+\/((?:r\/[0-9a-f]{10}\/)?assets\/[\w./-]+|tools\/heic-test\/|favicon[\w.]*)|blob:\S+) /.test(r)), [], 'only our own page and its code; nothing of the photo goes out')
         await axe(page, 'heic-test'); assert.deepEqual(v.faults.filter(f => !/Content Security Policy/.test(f)), []); await v.context.close()
     })
     test('a zip of several files: each HEIC in it goes as a JPEG, renamed, and the line counts them; a.jpg beside a.heic gets a number', async () => {

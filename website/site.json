@@ -26,6 +26,15 @@
     "[The pinned release's README](https://api.send.sgit.ai/v0.1.3/README.md)",
     "[The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md"
   ],
+  "tools": [
+    { "title": "Card", "href": "/tools/cards/" },
+    { "title": "Password", "href": "/tools/password/" },
+    { "title": "Passphrase", "href": "/tools/passphrase/" },
+    { "title": "Key pair", "href": "/tools/key-pair/" },
+    { "title": "Read a key", "href": "/tools/read-a-key/" },
+    { "title": "UUID", "href": "/tools/uuid/" },
+    { "title": "Photo", "href": "/tools/photo-data/" }
+  ],
   "nav": [
     {
       "title": "Send",
@@ -52,17 +61,13 @@
           "href": "/vaults/"
         },
         {
-          "title": "Tools: passwords and keys",
-          "href": "/tools/"
-        },
-        {
           "title": "Settings",
           "href": "/settings/"
         }
       ]
     },
     {
-      "title": "Keys and contacts",
+      "title": "Keys",
       "href": "/keys/",
       "items": [
         {
@@ -82,6 +87,10 @@
           "href": "/test-agents/"
         }
       ]
+    },
+    {
+      "title": "Tools",
+      "href": "/tools/"
     },
     {
       "title": "How it works",
