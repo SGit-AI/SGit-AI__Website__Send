@@ -6,7 +6,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/r/689f57e703/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/r/e538a8e4c4/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -57,5 +57,5 @@
 // another app: inside.js (#430)
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
-    import('/r/689f57e703/assets/app/inside.js')
+    import('/r/e538a8e4c4/assets/app/inside.js')
 }

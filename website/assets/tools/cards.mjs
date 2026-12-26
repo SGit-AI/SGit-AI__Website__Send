@@ -5,6 +5,7 @@ import { keepCard } from '../secret/live.mjs'
 import { DRAWINGS } from '../secret/drawn/index.mjs'
 import { KINDS } from '../secret/kinds/index.mjs'
 import { CARD } from '../secret/templates.mjs'
+import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
 
 /** To add an occasion, add a line: its name, the large words, the drawing, its colours, and a message to begin with. */
 export const EVENTS = [
@@ -15,10 +16,12 @@ export const EVENTS = [
     ['Good luck', 'Good luck!', 'alpine', 0, 'You are ready for this. I am thinking of you.'],
     ['My own words', CARD.title, 'saturn', 0, ''],
 ]
+const PATIENCE = 4000          // some browsers on a phone never answer when a page asks them to copy a picture
+const canCopy = !!(window.ClipboardItem && navigator.clipboard?.write)
 const MOST = 1400, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
 const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example: 'Write a message, and the card is made.', long: 'This message is too long for a card. Make it shorter.', error: 'The card could not be made. Load the page again.' }
 const chosen = name => Number(document.querySelector(`input[name=${name}]:checked`).value)
-let file = null, given = { text: '', line: '' }
+let file = null, made = null, given = { text: '', line: '' }
 
 function choices(box, name, rows, on = 0) {
     $(box).lastElementChild.replaceChildren(...rows.map(([value, text], i) => {
@@ -27,9 +30,10 @@ function choices(box, name, rows, on = 0) {
     }))
 }
 const live = keepCard({ image: $('card'), limit: MOST, name: NAME, changed(state, card) {
-    file = state === 'ready' ? card.file : null
-    for (const id of ['copy', 'save', 'share']) $(id).disabled = !file
+    made = state === 'ready' ? card : null; file = made?.file ?? null
+    for (const id of ['copy', 'save', 'share', 'try']) $(id).disabled = !file
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
+    $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('copy').classList.toggle('secondary', !$('share').hidden)
     say($('says'), SAYS[state] ?? '')
 } })
@@ -52,8 +56,25 @@ $('drawings').addEventListener('change', () => { moods(); make(true) })
 $('moods').addEventListener('change', () => make(true))
 for (const id of ['title', 'text']) $(id).addEventListener('input', () => make(false))
 $('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), NAME, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
-$('copy').addEventListener('click', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]); say($('says'), 'Copied. Paste it in the chat.') } catch { say($('says'), 'This browser does not copy pictures. Save it, and send it from there.') } })
-$('share').addEventListener('click', async () => { try { await navigator.share({ files: [file], text: $('line').value }) } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } })
+$('copy').hidden = !canCopy; if (!canCopy) $('save').classList.remove('secondary')
+$('copy').addEventListener('click', async () => {
+    const button = $('copy'), label = 'Copy the picture', word = (text, then) => { button.textContent = text; if (then) setTimeout(() => { button.textContent = label }, 2500) }; let timer
+    word('Copying'); say($('says'), 'Copying the picture')
+    try {
+        await Promise.race([navigator.clipboard.write([new ClipboardItem({ 'image/png': file })]), new Promise((_, no) => { timer = setTimeout(no, PATIENCE) })])
+        word('Copied', true); say($('says'), 'Copied. Paste it in the chat.')
+    } catch { word('Not copied', true); say($('says'), $('share').hidden ? 'Your browser did not copy it. Save it, and send it from there.' : 'Your browser did not copy it. Press "Share the card": you can send or copy it there.') } finally { clearTimeout(timer) }
+})
+const share = async () => { try { await navigator.share({ files: [file], text: $('line').value }) } catch (e) { if (e.name !== 'AbortError') say($('says'), 'It was not shared. Save it, and send it from there.') } }
+$('share').addEventListener('click', share)
+$('card').addEventListener('click', () => { if (file && !$('share').hidden) share() })          // on a phone a press on the picture does what the button does
+/** The card as the friend reads it, in a new tab: the encrypted message goes there as a note of the tab, as from /open/, and never in an address. */
+$('try').addEventListener('click', () => {
+    const pic = document.createElement('canvas'), img = $('card'); pic.width = 720; pic.height = 900; pic.getContext('2d').drawImage(img, 0, 0, 720, 900)
+    if (!leaveNote(made.block, 'picture', small(pic))) return say($('says'), 'Your browser keeps no notes for us. Save the card, and open it at send.sgit.ai/open/.')
+    if (window.open('/secret/', '_blank')) takeNote()          // the new tab has a copy of its own, and this one keeps nothing
+    else location.href = '/secret/'
+})
 $('copy-line').addEventListener('click', () => copy($('line').value, $('says'), $('line'), 'The line is copied.'))
-leaving(() => { live.clear(); file = null; $('text').value = '' }, begin)
+leaving(() => { live.clear(); file = made = null; $('text').value = '' }, begin)
 begin()

@@ -14,7 +14,7 @@ import { parts } from './stop.mjs'
 
 const { skip } = parts('ways', 'cards', 'pass', 'looks'), crumb = agents.find(a => a.id === 'crumb'), { secret, keys } = send
 const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', WORDS = 'maple otter lemon ridge cobalt wind', DAY = 864e5, on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
-const ALL = ['open', 'passphrase', 'person'], where = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
+const ALL = ['open', 'passphrase', 'person'], where = () => 'https://send.sgit.ai/open/'
 let me                                                   // a person with a key of their own: { publicText, pem, print, publicKey }
 
 before(async () => {

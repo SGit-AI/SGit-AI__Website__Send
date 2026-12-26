@@ -207,14 +207,27 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
 
 describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
     const ready = page => page.waitForFunction(() => document.querySelector('#says').textContent === 'Your card is ready.' && !document.querySelector('#save').disabled, null, { timeout: WAIT })
-    test('each occasion gives a card with its own words and drawing; what a person wrote stays; and the picture opens on /secret/ as a message, with the way to send one back', async () => {
+    test('each occasion gives a card with its own words and drawing; what a person wrote stays; and the picture opens on /open/ as a message, with the way to send one back', async () => {
         const v = await tool('cards'), { page } = v; await ready(page); await offline(v); const drawings = new Set()
         for (const [i, title] of ['Happy New Year!', 'Happy Birthday!', 'Congratulations!', 'Thank you!', 'Good luck!'].entries()) { await page.check(`input[name=event][value="${i}"]`); assert.equal(await page.inputValue('#title'), title); assert.ok((await page.inputValue('#line')).startsWith(title)); drawings.add(await page.locator('input[name=drawing]:checked').inputValue()) }
         assert.equal(drawings.size, 5); await page.fill('#text', 'A slice of cake \u{1F382} for you, Maren.'); await page.check('input[name=event][value="1"]'); assert.equal(await page.inputValue('#text'), 'A slice of cake \u{1F382} for you, Maren.')
         await page.waitForTimeout(500); await ready(page); const file = await saved(page, () => page.click('#save')); assert.equal(file.name, 'a-card-for-you.png'); await quiet(v, 'A slice of cake')
         await page.fill('#text', 'x'.repeat(1401)); await page.waitForFunction(() => /too long/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#save')); await page.fill('#text', ''); await page.waitForFunction(() => /Write a message/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#copy')); await v.context.close()
-        const b = await visitor(); await go(b.page, '/secret/'); await b.page.setInputFiles('#file', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
+        const b = await visitor(); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
         assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#steps a', 'href'), '/tools/cards/'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
+    })
+    test('Try it opens the card in a new tab as the friend reads it, and this tab keeps the card and no note', async () => {
+        const v = await tool('cards'), { page, context } = v; await ready(page); await page.fill('#text', 'A made-up message for Maren.'); await page.waitForTimeout(500); await ready(page)
+        const [friend] = await Promise.all([context.waitForEvent('page'), page.click('#try')]); await friend.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(friend, 'read-text'), 'A made-up message for Maren.')
+        assert.ok(!friend.url().includes('#') && !friend.url().includes('?')); for (const p of [page, friend]) assert.equal(await p.evaluate(() => sessionStorage.length), 0); assert.equal(await page.inputValue('#text'), 'A made-up message for Maren.'); assert.ok(await page.isEnabled('#save')); await v.context.close()
+    })
+    test('Copy says what it does: when it works, when the browser refuses, and when it never answers; and a browser that cannot copy a picture shows no such button', async () => {
+        for (const [how, want, label] of [['async () => {}', /^Copied\. Paste it/, 'Copied'], ['async () => { throw Error() }', /did not copy it\. Save it/, 'Not copied'], ['() => new Promise(() => {})', /did not copy it\. Save it/, 'Not copied']]) {
+            const v = await tool('cards'), { page } = v; await ready(page); await page.evaluate(how => { navigator.clipboard.write = { 'async () => {}': async () => {}, 'async () => { throw Error() }': async () => { throw Error() }, '() => new Promise(() => {})': () => new Promise(() => {}) }[how] }, how)
+            await page.click('#copy'); if (/Promise/.test(how)) await page.waitForFunction(() => document.querySelector('#copy').textContent === 'Copying')
+            await page.waitForFunction(l => document.querySelector('#copy').textContent === l, label, { timeout: WAIT }); await page.waitForTimeout(60); assert.match(await text(page, 'says'), want); await page.waitForFunction(() => document.querySelector('#copy').textContent === 'Copy the picture', null, { timeout: WAIT }); await v.context.close()
+        }
+        const v = await visitor(); await v.context.addInitScript(() => { delete window.ClipboardItem }); await go(v.page, '/tools/cards/'); await ready(v.page); assert.ok(await v.page.isHidden('#copy')); assert.ok(await v.page.isVisible('#save')); await v.context.close()
     })
 })
 

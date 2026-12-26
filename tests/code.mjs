@@ -8,3 +8,5 @@ export async function patientDrawings(context) {
     const engine = readFileSync(path.join(CODE, 'secret/drawn/engine.mjs'), 'utf8'); if (!engine.includes('milliseconds: 4000')) throw new Error('engine.mjs has another limit now: change code.mjs')
     await context.route('**/assets/secret/drawn/engine.mjs', r => r.fulfill({ contentType: 'text/javascript', body: engine.replace('milliseconds: 4000', 'milliseconds: 600000') }))
 }
+/** An empty page of the site, at /404.html, where a test imports modules by hand: with the map of the addresses, so that it gets the code of this build and not the frozen one. */
+export const emptyPage = context => context.route('**/404.html', r => r.fulfill({ contentType: 'text/html', body: `<!doctype html><html lang="en-GB"><title>An empty page</title><script type="importmap">${JSON.stringify({ imports: { '/assets/': `/${path.relative(WWW, CODE)}/` } })}</script>` }))

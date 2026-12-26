@@ -9,3 +9,8 @@
 .c-card .t-says { text-align: center; }
 .c-pic { margin: 0 auto; max-width: 420px; position: relative; width: 100%; }
 .c-pic img { aspect-ratio: 4 / 5; display: block; height: auto; width: 100%; }
+/* A long press on a phone marks words: not those of the choices, when it was meant for the picture. */
+.c-chips label, .c-pic, .c-card .t-says { -webkit-user-select: none; user-select: none; }
+.c-pic img.c-press { cursor: pointer; }
+.c-try { border-top: 1px solid var(--sg-border); padding-top: var(--sg-sp-4); }
+.c-try .t-label { margin: 0 0 var(--sg-sp-2); }

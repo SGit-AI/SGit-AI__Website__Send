@@ -32,6 +32,12 @@ A line to send with it
 
 Copy the line
 
+Try it before you send it
+
+Open it as your friend will
+
+It opens in a new tab. Your card stays here.
+
 ## How your friend reads it
 
 They save the picture from the chat, and drop it on [send.sgit.ai/open/](/open/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
