@@ -261,19 +261,46 @@ A picture from Send? Choose it here, or drop it on this page.
 
 The words, on a call:**maple river candle orbit velvet stone**
 
-## Three steps, and it is on its way
+-
 
-- ### 1Choose the file
+## Send an encrypted file as a picture
 
-Drop it on the page, or pick it from your phone. Nothing leaves yet.
+A simulation, with a made-up file.
 
-- ### 2Your browser encrypts it
+### **1**Choose your file
 
-The file and its name are scrambled on your own device. Only then does it go to our server.
+send.sgit.ai
 
-- ### 3Hand over the key
+**Send a file**
 
-Send the picture in any chat. That is what opens it.
+**Cat.jpg**17.0 KB
+
+**How it goes**
+In a picture
+
+Make the picture
+
+Drop Cat.jpg into Send. Choose **In a picture**, then **Make the picture**.
+
+- ### **2**Share it in a chat
+
+SGit Send**A file for you**
+
+**a-file-for-you.png**Document · PNG
+
+Choose **Save the picture**. Attach the PNG to the chat as a **document**. Sent as a photo, it can change.
+
+- ### **3**Open the picture
+
+send.sgit.ai/open/
+
+**Here it is**
+
+**Cat.jpg** · 17.0 KBSave the file
+
+At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+
+**Who can open it?** Whoever has the picture can open it.
 
 ## A password, inside a picture
 
