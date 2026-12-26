@@ -10,7 +10,7 @@ export function give(half) {
     if (!mine.part && !mine.key) for (const [m, h] of halves) if (h[half.kind === 'part' ? 'key' : 'part']) throw Object.assign(new PairError('other'), { waiting: m })
     mine[half.kind] = half; halves.set(half.mark, mine)
     if (mine.part && mine.key) { halves.delete(half.mark); return { joined: rejoin(mine.part, mine.key) } }
-    return { waiting: `${half.kind === 'part' ? SAY.half : SAY.key} (pair ${half.mark})` }
+    return { waiting: `${half.kind === 'part' ? SAY.half : SAY.key} (pair ${half.mark})`, next: half.kind === 'part' ? 'key' : 'data' }
 }
 /** Forgets every half: Start again, or a page that leaves. */
 export const forget = () => halves.clear()

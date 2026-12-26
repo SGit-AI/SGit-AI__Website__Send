@@ -50,14 +50,15 @@ async function picture(sealed, what, goOn, name, words, at) {
     } finally { canvas.width = canvas.height = 0 }          // a phone has little room for large canvases, and gives it back late
 }
 export async function makePair(what, goOn = () => true) {
-    const [{ mark, template: paired, split }, { halfDrawing, halfAlt }] = await Promise.all([import('./pair.mjs'), import('./pair-card.mjs')])          // only when somebody asks for two halves
+    const [{ mark, template: paired, split }, { halfDrawing, halfAlt, keyMood }] = await Promise.all([import('./pair.mjs'), import('./pair-card.mjs')])          // only when somebody asks for two halves
     const m = mark(), at = Date.now(), kind = KINDS.find(k => k.shape === 'drawn')
     const sealed = await seal({ text: what.text, template: paired(what.template.id, m), opens: 'open', endsAt: what.days ? new Date(at + what.days * DAY) : null })
     if (!goOn()) return null
     const halves = split(sealed, m), until = untilLine(inspect(sealed).endsAt), out = { mark: m }
     for (const half of ['part', 'key']) {
         const as = { id: half, name: `send-${half === 'part' ? 'data' : 'key'}-${m}.png`, until, mark: () => halves[half], drawing: (canvas, all) => halfDrawing(canvas, { ...all, kind: half, mark: m }), alt: all => halfAlt({ ...all, kind: half, mark: m }) }
-        out[half] = await picture(sealed, { ...what, words: null, person: undefined, kind, as }, goOn, as.name, undefined, at)
+        const artwork = half === 'key' ? { ...what.artwork, mood: keyMood(what.artwork) } : what.artwork          // the key in the other colours of the same drawing
+        out[half] = await picture(sealed, { ...what, artwork, words: null, person: undefined, kind, as }, goOn, as.name, undefined, at)
         if (!out[half]) return null
     }
     return out

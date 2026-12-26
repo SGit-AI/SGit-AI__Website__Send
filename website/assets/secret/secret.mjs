@@ -389,7 +389,7 @@ async function take(files, beside, { half = false } = {}) {
     if (kind === 'part' || kind === 'key') {          // a half of a pair: it waits for the other, in this page's memory (#522)
         const [P, hold] = await Promise.all([import('./pair.mjs'), import('./pair-hold.mjs')]); let r
         try { r = hold.give(P.which(bytes)) } catch (e) { return say('open-status', e.message) }
-        if (r.waiting) { say('open-status', r.waiting); return true }
+        if (r.waiting) { say('open-status', `${r.waiting} Choose the picture with the ${r.next} now, or paste or drop it here.`); return true }
         pairMark = r.joined.mark; if (!r.joined.inner) return receive(r.joined.sealed)
         kind = r.joined.inner === 'file.' ? 'file' : 'access-key'; sealed = r.joined.sealed
     }
@@ -462,7 +462,7 @@ async function openNow(options) {
     if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
     if (error) return refuse(error, noun)
     if (got.template === 'feedback' && got.text.startsWith('feedback.') && leaveNote(got.text, 'feedback')) { location.href = '/feedback/'; return }          // the picture that sets feedback up: /feedback/ asks first (Issues__Send #228)
-    go('read', options); held.text = got.text; drawSecret(got, false, noun)
+    go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun)          // a pair: it says both pictures
 }
 function drawAsk() {
     const { noun, opens, endsAt } = held, locked = opens === 'passphrase'
@@ -502,8 +502,9 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         li.append(...parts.map(p => { if (typeof p === 'string') return p; const a = document.createElement('a'); Object.assign(a, { href: p.href, textContent: p.text, target: '_blank', rel: 'noopener noreferrer' }); return a }))
         return li
     }))
-    show($('read-steps'), t.steps.length > 0); say('read-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
-    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
+    show($('read-steps'), t.steps.length > 0); const pair = noun === 'pair'
+    say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
+    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
 

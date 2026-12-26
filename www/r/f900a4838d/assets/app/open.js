@@ -129,7 +129,11 @@ async function picture(files) {
 async function pairHere(bytes, file, want) {
     const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')]); let r
     try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
-    if (r.waiting) return status(el.prog, r.waiting)
+    if (r.waiting) {          // the next thing to do is the other picture: one large button for it, and paste and drop still work (the conductor, 26 Dec)
+        status(el.prog, r.waiting)
+        const next = h('button', { type: 'button', class: 'btn', id: 'pair-next' }, `Choose the picture with the ${r.next}`); next.addEventListener('click', () => document.getElementById('open-picture').click())
+        el.box.replaceChildren(h('p', {}, next)); return
+    }
     const { sealed, inner, mark } = r.joined
     if (!inner) {
         if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')

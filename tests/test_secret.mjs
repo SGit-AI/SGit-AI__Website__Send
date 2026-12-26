@@ -375,15 +375,22 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         const halves = {}
         for (const half of ['part', 'key']) { const [d] = await Promise.all([a.page.waitForEvent('download'), a.page.click(`#save-${half}`)]); assert.equal(d.suggestedFilename(), `send-${half === 'part' ? 'data' : 'key'}-${mark}.png`); halves[half] = await readFile(await d.path()) }
         assert.match(await a.page.textContent('#pair-status'), /another way than the data/)
+        const alt = { part: await a.page.getAttribute('#pair-part', 'alt'), key: await a.page.getAttribute('#pair-key', 'alt') }
+        for (const half of ['part', 'key']) assert.match(alt[half], /Open both pictures at send\.sgit\.ai\/open\//, half)
+        assert.match(alt.key, / is the key\./); assert.doesNotMatch(alt.key, / is the message\./)
+        const ground = await a.page.evaluate(() => ['part', 'key'].map(h => { const i = document.getElementById(`pair-${h}`), c = document.createElement('canvas'); c.width = 40; c.height = 50; const x = c.getContext('2d'); x.drawImage(i, 0, 0, 40, 50); const [r, g, b] = x.getImageData(20, 2, 1, 1).data; return r + g + b }))
+        assert.ok(Math.abs(ground[0] - ground[1]) > 200, 'the data and the key in other colours: ' + ground)          // one has a dark ground, the other a light one
         for (const [first, second] of [['key', 'part'], ['part', 'key']]) {
             const b = (await visitor()).page; await b.goto(base); await on(b, 'open')
             await choose(b, halves[first]); await b.waitForFunction(m => document.getElementById('open-status').textContent.includes(`pair ${m}`), mark, { timeout: WAIT })
             assert.ok(!(await b.textContent('body')).includes(text), 'one half opened something')
+            assert.match(await b.textContent('#open-status'), new RegExp(`Choose the picture with the ${first === 'key' ? 'data' : 'key'} now`))
             await choose(b, halves[second]); await on(b, OPEN_STEP); await b.waitForFunction(t => document.getElementById('read-text').textContent === t, text, { timeout: WAIT })
+            assert.equal(await b.textContent('#read-open'), 'Anyone else who has both pictures can read it too.'); assert.match(await b.textContent('#read-until'), /these two pictures[\s\S]*has both\./)
         }
         const c = (await visitor()).page, onSecret = c.waitForURL('**/secret/', { timeout: WAIT })          // on /open/ a secret to read is never opened: it goes to /secret/ with its mark (security round 174)
         await c.goto(new URL('/open/', base).href); await c.setInputFiles('#open-picture', { name: 'data.png', mimeType: 'image/png', buffer: halves.part })
-        await c.waitForFunction(m => document.getElementById('progress')?.textContent.includes(`pair ${m}`), mark, { timeout: WAIT })
+        await c.waitForFunction(m => document.getElementById('progress')?.textContent.includes(`pair ${m}`), mark, { timeout: WAIT }); assert.equal(await c.textContent('#pair-next'), 'Choose the picture with the key')
         await c.setInputFiles('#open-picture', { name: 'key.png', mimeType: 'image/png', buffer: halves.key }); await onSecret
         await on(c, OPEN_STEP); await c.waitForFunction(t => document.getElementById('read-text').textContent === t, text, { timeout: WAIT })
         await a.page.click('#pair-done'); await on(a.page, 'done'); assert.match(await a.page.textContent('#done-kept'), new RegExp(`pair ${mark}`))

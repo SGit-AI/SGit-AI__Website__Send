@@ -102,7 +102,8 @@ export function* drawing(canvas, { bytes, words, drawing = 0, mood = 0, address 
     line(words.title, L, 222, WIDE, 104, ink, 700, SERIF); line(words.who, L, 294, WIDE, 48, words.alarm ? alarm : soft, words.alarm ? 700 : 400)
     const { y, size: s } = KEY
     KEY.x.forEach((x, i) => { ctx.fillStyle = ink; ctx.beginPath(); ctx.roundRect(x - s / 2 - 4, y - s / 2 - 4, s + 8, s + 8, 14); ctx.fill(); ctx.fillStyle = colours[i]; ctx.beginPath(); ctx.roundRect(x - s / 2, y - s / 2, s, s, 10); ctx.fill(); line(['00', '01', '10', '11'][i], x + s / 2 + 14, y + 13, 80, 38, ink, 700, MONO) })
-    if (address) { drawAddress(ctx, address); narrow(d.says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else d.says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
+    const says = words.says ?? d.says          // a card may say it in its own words: the key of a pair (#522)
+    if (address) { drawAddress(ctx, address); narrow(says.join(' '), 3).forEach((text, i) => line(text, 790, y - 26 + 35 * i, BOX.x - 814, 29, ink)) } else says.forEach((text, i) => line(text, 790, y - 14 + 44 * i, 710, 34, ink))
     line(words.how, L, 1856, LOW, 54, strong, 700); line(words.note, L, 1912, LOW, 34, soft, 400, words.mono ? MONO : SANS); line(words.until, L, 1960, LOW, 34, ink)
     yield; yield* flatten(ctx, canvas)
     return { size, marks }
