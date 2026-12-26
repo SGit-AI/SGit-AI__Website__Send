@@ -74,7 +74,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .ni-has:not(.shut):hover > .sub, nav.site .ni-has:not(.shut):focus-within > .sub { display: flex; }
     nav.site .ni-has:not(.shut):hover .caret { transform: rotate(180deg); }
     nav.site .row { max-width: 72.5rem; padding: 0 20px; }            /* as wide on every page as on the wide ones */
-    nav.site .nl { font-size: 0.85rem; gap: 4px; } .nav-items { gap: 10px; }   /* ten entries on one row, with wide letters too */
+    nav.site .nl { font-size: 0.875rem; gap: 4px; } .nav-items { gap: 10px; }   /* ten entries on one row, with wide letters too */
 }
 @container (max-width: 72.49rem) {
     .nav-toggle { background: none; border: 1px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text-heading); cursor: pointer; display: inline-block; font: inherit; font-weight: 600; margin-left: auto; min-height: 44px; padding: 0 14px; }

@@ -1,0 +1,26 @@
+/* bar.css: the slim bar over each design of the home page, the same on all of them. A design styles everything below it. */
+.d { --d-ink: #0a1f33; --d-mark: #5cd6c4; --d-paper: #fff; }
+.d-skip { background: var(--d-paper); color: var(--d-ink); left: 8px; padding: 10px 14px; position: absolute; top: -80px; z-index: 100; }
+.d-skip:focus { top: 8px; }
+.d-bar { align-items: center; background: var(--d-ink); color: var(--d-paper); display: flex; font: 500 14px/1.3 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; gap: 2px; justify-content: center; min-height: 48px; padding: 0 8px; position: relative; z-index: 60; }
+.d-bar b { font-weight: 500; margin-right: 10px; }
+.d-bar a { align-items: center; border-radius: 8px; color: var(--d-paper); display: inline-flex; justify-content: center; min-height: 44px; min-width: 40px; padding: 0 10px; text-decoration: none; white-space: pre; }
+.d-bar a:hover { text-decoration: underline; }
+.d-bar a:focus-visible { outline: 3px solid var(--d-mark); outline-offset: -3px; }
+.d-bar a[aria-current] { background: var(--d-mark); color: var(--d-ink); font-weight: 700; }
+/* Names on a wide screen, numbers on a smaller one, and on a phone only the one before, this one and the next: that has room for as many as there will be. */
+@media (max-width: 1199.9px) { .d-bar a span { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } }
+@media (max-width: 479.9px) { .d-bar b { height: 1px; overflow: hidden; position: absolute; width: 1px; clip-path: inset(50%); } .d-bar a[data-design]:not([aria-current], [aria-current] + a, :has(+ [aria-current])) { display: none; } }
+.d-bar .ver { font-size: 12px; }
+.d-legal { background: var(--d-ink); color: var(--d-paper); font: 400 14px/1.6 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; padding: 18px 20px; position: relative; }
+.d-legal p { margin: 0 auto; max-width: 74rem; }
+.d-legal a { color: var(--d-mark); text-decoration: underline; }
+.d-legal a:focus-visible { outline-color: var(--d-mark); }
+/* the logo, in the one colour that the design gives its name */
+.d .sg-logo { display: inline-grid; line-height: 1; vertical-align: middle; white-space: nowrap; }
+.d .sg-logo svg { display: block; }
+.d .sg-logo__site { font: 500 12px/1 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; letter-spacing: normal; margin-top: 3px; }
+.d .sg-logo svg + .sg-logo__site { margin-left: 31px; }
+@media (max-width: 479.9px) { :is(.d7, .d9, .d10) .sg-logo svg { height: 18px; width: 104px; } :is(.d7, .d9, .d10) .sg-logo svg + .sg-logo__site { margin-left: 24px; } .d10 .sg-logo svg { height: 16px; width: 92px; } .d10 .sg-logo svg + .sg-logo__site { margin-left: 21px; } }      /* their rows have no more room on a phone */
+/* in the pop-up of the designs, only the design itself (designs.js) */
+.d-shown .d-bar { display: none; }

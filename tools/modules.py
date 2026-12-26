@@ -33,8 +33,9 @@ def needed(page, read):
         seen.append(at)
         if at.startswith(base): todo += [base + f for f in api[at[len(base):]]]; continue
         for to in imports(read(at)): todo.append(to if to.startswith(base) else to.lstrip('/') if to.startswith('/') else posixpath.normpath(posixpath.join(posixpath.dirname(at), to)))
-        if at in STARTERS: todo.append(STARTERS[at](page))
-        if at == API: todo.append(json.loads((HERE / 'api.json').read_text(encoding='utf-8'))['entry'])
+        pre, key = re.match(r'(r/[0-9a-f]{10}/)?(.*)', at).groups()          # a page of this build loads r/<id>/assets/ (tools/versions.py)
+        if key in STARTERS: todo.append((pre or '') + STARTERS[key](page))
+        if key == API: todo.append(json.loads((HERE / 'api.json').read_text(encoding='utf-8'))['entry'])
     return [a if a.startswith(base) else '/' + a for a in seen]
 
 def links(page, read):

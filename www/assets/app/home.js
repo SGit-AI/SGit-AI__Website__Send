@@ -78,7 +78,7 @@ let inside = null; const inField = e => !!e.target.closest?.('input:not([type=fi
 for (const ev of ['dragenter', 'paste']) addEventListener(ev, () => { import('../secret/given.mjs').then(m => { inside = m }, () => {}) }, { capture: true, passive: true, once: true })
 let ownDrag = false; const ownCard = e => !!e.target.closest?.('#live-card, #file-card'); document.addEventListener('dragstart', e => { if (ownCard(e)) ownDrag = !e.defaultPrevented }); document.addEventListener('dragend', e => { if (ownCard(e)) ownDrag = false })          // the picture of this page is for another one
 document.addEventListener('dragover', e => { if (!ownDrag && holds(e)) { e.preventDefault(); mark(true) } })
-async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) got.images.some(inside.ofOurs) ? take([file]) : given([file], at); else if (got.sealed) passOn(got.sealed) }
+async function takeInside(got, at) { const [file] = await inside.filesIn({ ...got, files: [] }); if (file) given([file], at); else if (got.sealed) passOn(got.sealed) }
 document.addEventListener('dragleave', e => { if (!e.relatedTarget) mark(false) })
 /** A file dropped or pasted anywhere on the page goes into the box that sends, on its first tab. Only the "Choose a picture" below looks at a picture that was sent to you. */
 function toBox(files) {
