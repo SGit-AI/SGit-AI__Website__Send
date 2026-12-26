@@ -80,4 +80,22 @@ describe('an account kept in Google Drive, shared by two devices', () => {
         try { await assert.rejects(() => D.save({ storage: a, place: place(), secret: words(), device: A }), e => e.code === 'ESIGNIN') } finally { d.expired = false }
         assert.equal(a.getItem(S.FILE), fileBefore); assert.equal(a.getItem(D.SAVED), savedBefore)
     })
+    test('a copy from Drive goes only into an empty account: one with its own key or its own list is left as it is (round 155)', async () => {
+        const c = new Store(); addSent(c, entry('c1', 'only-here.txt'))
+        await assert.rejects(() => D.restore({ storage: c, place: place(), secret: words() }), e => e.code === 'ENOTEMPTY'); assert.deepEqual(labels(c), ['only-here.txt']); assert.equal(c.getItem(S.FILE), null)
+        const fileBefore = a.getItem(S.FILE), ringBefore = a.getItem(D.RING)
+        await assert.rejects(() => D.restore({ storage: a, place: place(), secret: words() }), e => e.code === 'ENOTEMPTY'); assert.equal(a.getItem(S.FILE), fileBefore); assert.equal(a.getItem(D.RING), ringBefore)
+    })
+    test('what is removed on one device leaves the other at its next save, and an unchanged entry there does not bring it back (round 155)', async () => {
+        const own = await pretendDrive(), there = () => P.drivePlace({ token: async () => own.token, api: own.base + '/drive/v3', upload: own.base + '/upload/drive/v3', space: 'app', pretend: true })
+        try {
+            const x = new Store(), w = K.makeWords(LIST); await S.make({ send, storage: x, way: { kind: 'words', words: w }, iterations: FAST }); const mine = () => ({ kind: 'words', words: w })
+            addSent(x, entry('r1', 'stopped-later.txt')); addSent(x, entry('r2', 'stays.txt')); await D.save({ storage: x, place: there(), secret: mine(), device: A })
+            const y = new Store(); await D.restore({ storage: y, place: there(), secret: mine() }); assert.deepEqual(labels(y), ['stays.txt', 'stopped-later.txt'])
+            const r = JSON.parse(y.getItem(D.RING)); r.entries = r.entries.filter(e => e.id !== 'r1'); y.setItem(D.RING, JSON.stringify(r)); await D.save({ storage: y, place: there(), secret: mine(), device: B })
+            addSent(x, entry('r3', 'new-on-x.txt')); await D.save({ storage: x, place: there(), secret: mine(), device: A }); assert.deepEqual(labels(x), ['new-on-x.txt', 'stays.txt'], 'removed on y, so it leaves x')
+            await D.save({ storage: y, place: there(), secret: mine(), device: B }); assert.deepEqual(labels(y), ['new-on-x.txt', 'stays.txt'], 'what x sent comes to y')
+            const z = new Store(); await D.restore({ storage: z, place: there(), secret: mine() }); assert.deepEqual(labels(z), ['new-on-x.txt', 'stays.txt'], 'and the copy in Drive agrees')
+        } finally { own.close() }
+    })
 })
