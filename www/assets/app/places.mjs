@@ -5,13 +5,16 @@
  * Every place has the same five calls:
  *   list(prefix = '')                 -> [{ name, size, changed, version }], by name
  *   read(name)                        -> { bytes, version } | null
- *   write(name, bytes, { ifVersion }) -> { version }       ifVersion: the version read before; null for "must not exist yet"
+ *   write(name, bytes, { ifVersion, plain }) -> { version }   ifVersion: the version read before; null for "must not exist yet"; '*' or none: blind
  *   remove(name, { ifVersion })       -> { removed }
  *   can()                             -> { kind, everyDevice, share, versions, notices, writable }
  * notices: 'refuses' (a write over a newer version is refused), 'check-first' (the version is read just before the write,
  * so a short window is left), or 'no'. A refused write throws an Error with code 'ECHANGED'; a write where writing is
  * not possible, code 'EREADONLY'. A vault's version is that of the whole vault: a write elsewhere in it also makes an older
  * ifVersion stale, which is safe (it refuses) but coarse.
+ * Places that leave this browser (Drive, a vault) take only bytes in the sealed format of the keyring (#486), whose body is
+ * encrypted; anything else is refused with code 'EPLAIN', unless the page says { plain: true } for what is public on purpose
+ * (security round 133, Low 1).
  *
  *   browserPlace({ name })                                         IndexedDB in this browser
  *   drivePlace({ token, api, upload, space, fetch })               space 'app': the hidden folder of the app; 'files': files that the person sees
@@ -29,7 +32,14 @@ const NAME = /^[a-z][a-z0-9-]{0,31}(\.json)?$|^[a-z][a-z0-9-]{0,31}\/[A-Za-z0-9_
 const checkName = n => { if (typeof n !== 'string' || !NAME.test(n)) throw new TypeError(`not a name for a place: a word, or a word and newId(): ${String(n).slice(0, 40)}`); return n }
 /** A random id for a name: 16 bytes, 22 letters. */
 export const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
-const sameVersion = (want, have) => want === undefined || (want === null ? have == null : String(want) === String(have))
+const sameVersion = (want, have) => want === undefined || want === '*' || (want === null ? have == null : String(want) === String(have))
+/** The keyring's file (keyring.mjs FORMAT): JSON with its body encrypted. Checked by shape only: the module holds no key. */
+export const KEYRING_FORMAT = 'send.sgit.ai/keyring'
+export function isSealed(bytes) {
+    if (!(bytes instanceof Uint8Array) || bytes.length > 64 * 1024 * 1024) return false
+    try { const f = JSON.parse(new TextDecoder('utf-8', { fatal: true }).decode(bytes)); return f?.format === KEYRING_FORMAT && typeof f.body?.iv === 'string' && typeof f.body?.ct === 'string' && f.body.ct.length > 0 && f.body.iv.length > 0 } catch { return false }
+}
+const leaving = (bytes, plain) => { bytesOf(bytes); if (plain !== true && !isSealed(bytes)) throw Object.assign(new Error('Only what the keyring sealed leaves this browser.'), { code: 'EPLAIN' }) }
 
 /** This browser: IndexedDB, because localStorage holds only about 5 MB. Each name has a version that counts up; other tabs hear of a change. */
 export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.indexedDB } = {}) {
@@ -97,10 +107,14 @@ export function browserPlace({ name = 'send.sgit.ai.places', idb = globalThis.in
 /** Google Drive. token(): the access token of the sign-in, from the page; it is never kept here. space 'app' is the hidden folder of the
  * app (scope drive.appdata): the person does not see it in Drive, and only Send can read it. 'files' are files that Send made and the
  * person sees (scope drive.file). Drive cannot refuse a write over a newer version, so the version is read just before. */
-export function drivePlace({ token, api = 'https://www.googleapis.com/drive/v3', upload = 'https://www.googleapis.com/upload/drive/v3', space = 'app', fetch = globalThis.fetch.bind(globalThis) } = {}) {
+const GOOGLE_API = 'https://www.googleapis.com'
+export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOOGLE_API + '/upload/drive/v3', space = 'app', fetch = globalThis.fetch.bind(globalThis), pretend = false } = {}) {
     if (!['app', 'files'].includes(space)) throw new TypeError("space is 'app' or 'files'")
+    const allowed = pretend ? [new URL(api).origin, new URL(upload).origin] : [GOOGLE_API]          // the token goes to Google's API only; pretend: the tests' own Drive on this machine
+    for (const u of [api, upload]) if (!allowed.includes(new URL(u).origin)) throw new TypeError(`the token goes only to ${GOOGLE_API}`)
     const where = space === 'app' ? 'appDataFolder' : 'drive', parent = space === 'app' ? ['appDataFolder'] : undefined
     const call = async (url, init = {}) => {
+        if (!allowed.includes(new URL(url).origin)) throw new TypeError(`the token goes only to ${GOOGLE_API}`)
         const t = await token(); if (!t) throw Object.assign(new Error('Sign in with Google first.'), { code: 'ESIGNIN' })
         const r = await fetch(url, { ...init, credentials: 'omit', headers: { ...init.headers, Authorization: 'Bearer ' + t } })
         if (!r.ok && r.status !== 404) throw Object.assign(new Error(`Google answered ${r.status}.`), { code: r.status === 401 ? 'ESIGNIN' : 'EGOOGLE', status: r.status })
@@ -108,10 +122,12 @@ export function drivePlace({ token, api = 'https://www.googleapis.com/drive/v3',
     }
     const q = s => encodeURIComponent(s), quote = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
     const FIELDS = 'id,name,size,modifiedTime,version'
+    /** Two files with one name can come from another program or from two devices at once: then nothing is chosen in silence (round 133, Info 4). */
     const find = async n => {
         const r = await call(`${api}/files?spaces=${where}&q=${q(`name = ${quote(n)} and trashed = false`)}&fields=${q(`files(${FIELDS})`)}&pageSize=10`)
         const files = (await r.json()).files ?? []
-        return files.sort((a, b) => String(a.id).localeCompare(String(b.id)))[0] ?? null          // two with one name cannot be made by this module; the same one is chosen every time
+        if (files.length > 1) throw Object.assign(new Error(`There are ${files.length} files named ${n}.`), { code: 'ETWO', versions: files.map(f => String(f.version ?? '')) })
+        return files[0] ?? null
     }
     const shape = f => ({ name: f.name, size: Number(f.size ?? 0), changed: f.modifiedTime ?? '', version: String(f.version ?? '') })
     return {
@@ -129,14 +145,14 @@ export function drivePlace({ token, api = 'https://www.googleapis.com/drive/v3',
             const r = await call(`${api}/files/${q(f.id)}?alt=media`); if (r.status === 404) return null
             return { bytes: new Uint8Array(await r.arrayBuffer()), version: String(f.version ?? '') }
         },
-        async write(n, bytes, { ifVersion } = {}) {
-            checkName(n); bytesOf(bytes)
+        async write(n, bytes, { ifVersion, plain } = {}) {
+            checkName(n); leaving(bytes, plain)
             const f = await find(n)
             if (!sameVersion(ifVersion, f ? String(f.version ?? '') : null)) throw changed(n)
             let r
             if (f) r = await call(`${upload}/files/${q(f.id)}?uploadType=media&fields=${q(FIELDS)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes })
             else {
-                const meta = JSON.stringify({ name: n, mimeType: 'application/octet-stream', ...(parent ? { parents: parent } : {}) }), b = `places-${Math.random().toString(36).slice(2)}`
+                const meta = JSON.stringify({ name: n, mimeType: 'application/octet-stream', ...(parent ? { parents: parent } : {}) }), b = `places-${crypto.randomUUID()}`
                 const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/octet-stream\r\n\r\n`, bytes, `\r\n--${b}--`])
                 r = await call(`${upload}/files?uploadType=multipart&fields=${q(FIELDS)}`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body })
             }
@@ -155,21 +171,27 @@ export function drivePlace({ token, api = 'https://www.googleapis.com/drive/v3',
  * Each write is published at once; the vault's compare-and-swap refuses a publish over a newer one, and merges when it can. */
 export function vaultPlace({ send, vault, folder = '/places' }) {
     const V = send.vault, path = n => { const parts = checkName(n).split('/'); return { dir: [folder, ...parts.slice(0, -1)].join('/'), file: parts.at(-1) } }
-    const head = () => String(vault._refManager?.lastRawRef?.(vault._refFileId) ?? '')
+    // The version is the head of the vault. The wrapper has no call for it, so this reads a private part of the vault library
+    // (_refManager, _refFileId; round 133, Info 5): a new version of the Send API that changes it fails here loudly, never silently.
+    if (typeof vault._refManager?.lastRawRef !== 'function') throw Object.assign(new Error('This version of the vault library cannot say its version.'), { code: 'EAPI' })
+    const head = () => String(vault._refManager.lastRawRef(vault._refFileId) ?? '')
     const files = async () => await V.listAll(vault, folder).catch(() => [])          // a vault with no such folder yet has nothing
     const rel = p => String(p).replace(/^\/+/, '').slice(folder.replace(/^\/+/, '').length).replace(/^\/+/, '')
     const place = {
         async list(prefix = '') {
             return (await files()).map(f => ({ name: rel(f.path), size: Number(f.size ?? 0), changed: '', version: head() })).filter(f => f.name.startsWith(prefix)).sort((a, b) => a.name.localeCompare(b.name))
         },
+        /** null only when it is not there; every other fault is thrown, so that a write with ifVersion null never follows a failed read (round 133, Low 2). */
         async read(n) {
             const { dir, file } = path(n)
-            try { const b = await V.readFile(vault, dir, file); return b ? { bytes: new Uint8Array(b), version: head() } : null } catch { return null }
+            if (!(await V.listFolder(vault, dir)).some(e => e.name === file && e.type !== 'folder')) return null
+            const b = await V.readFile(vault, dir, file); if (!b) throw Object.assign(new Error(`${n} is listed and cannot be read.`), { code: 'EVAULT' })
+            return { bytes: new Uint8Array(b), version: head() }
         },
-        async write(n, bytes, { ifVersion } = {}) {
+        async write(n, bytes, { ifVersion, plain } = {}) {
             if (!vault.writable) throw readOnly()
-            const { dir, file } = path(n); bytesOf(bytes)
-            if (ifVersion !== undefined) { await vault.getBehindCount?.(); const now = await place.read(n); if (!sameVersion(ifVersion, now ? head() : null)) throw changed(n) }
+            const { dir, file } = path(n); leaving(bytes, plain)
+            if (ifVersion !== undefined && ifVersion !== '*') { await vault.getBehindCount?.(); const now = await place.read(n); if (!sameVersion(ifVersion, now ? head() : null)) throw changed(n) }
             await V.writeFile(vault, dir, file, bytes)
             try { await V.publish(vault) } catch (e) { if (e.code === 'ECONFLICT') throw changed(n); throw e }
             return { version: head() }
@@ -187,14 +209,21 @@ export function vaultPlace({ send, vault, folder = '/places' }) {
     return place
 }
 
-/** Several places at once. A write goes to every place that can write; list says where each name is; read takes the first that has it. */
+/** Several places at once. A write goes to every place that can write; list says where each name is, with its version there; read
+ * takes the first that has it. A write or a removal names the version that it read in each place, as an array in the order of the
+ * places (null: must not be there), or says '*' for a blind one: never blind by leaving it out (round 133, Low 3). */
 export function many(places) {
     if (!places.length) throw new TypeError('many places, so at least one')
-    const each = async f => {
-        const done = []
+    const versions = ifVersions => {
+        if (ifVersions === '*') return places.map(() => '*')
+        if (!Array.isArray(ifVersions) || ifVersions.length !== places.length) throw new TypeError("name the version read in each place, or '*' for a blind write")
+        return ifVersions
+    }
+    const each = async (ifVersions, f) => {
+        const want = versions(ifVersions), done = []
         for (const [i, p] of places.entries()) {
             if (!p.can().writable) { done.push({ at: i, ok: false, error: 'EREADONLY' }); continue }
-            try { done.push({ at: i, ok: true, ...(await f(p)) }) } catch (e) { done.push({ at: i, ok: false, error: e.code ?? e.message }) }
+            try { done.push({ at: i, ok: true, ...(await f(p, want[i])) }) } catch (e) { done.push({ at: i, ok: false, error: e.code ?? e.message }) }
         }
         return { kept: done.every(d => d.ok), done }
     }
@@ -202,14 +231,14 @@ export function many(places) {
         places,
         async list(prefix = '') {
             const seen = new Map()
-            for (const [i, p] of places.entries()) for (const f of await p.list(prefix).catch(() => [])) { const e = seen.get(f.name) ?? { ...f, where: [] }; e.where.push(i); seen.set(f.name, e) }
+            for (const [i, p] of places.entries()) for (const f of await p.list(prefix).catch(() => [])) { const e = seen.get(f.name) ?? { ...f, where: [], versions: places.map(() => null) }; e.where.push(i); e.versions[i] = f.version; seen.set(f.name, e) }
             return [...seen.values()].sort((a, b) => a.name.localeCompare(b.name))
         },
         async read(n) { for (const [i, p] of places.entries()) { const got = await p.read(n).catch(() => null); if (got) return { ...got, from: i } } return null },
         /** done: one entry for each place, { at, ok, version } or { at, ok: false, error }, places that only read included. kept: true only
          * when every place took it, so that a page never says "kept" when only one of two did. */
-        async write(n, bytes) { return each(p => p.write(n, bytes)) },
-        async remove(n) { return each(p => p.remove(n)) },
+        async write(n, bytes, { ifVersions, plain } = {}) { return each(ifVersions, (p, v) => p.write(n, bytes, { ifVersion: v, plain })) },
+        async remove(n, { ifVersions } = {}) { return each(ifVersions, (p, v) => p.remove(n, { ifVersion: v })) },
         can: () => ({ kind: 'many', everyDevice: places.some(p => p.can().everyDevice), share: places.some(p => p.can().share), versions: places.some(p => p.can().versions), notices: 'no', writable: places.some(p => p.can().writable) }),
     }
 }
