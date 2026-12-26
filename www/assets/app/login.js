@@ -4,10 +4,9 @@
  *
  * Nothing leaves the browser on this page. The list of what was sent is read from this browser's keyring as it is. Send keeps no list
  * of accounts. */
-import './account-end.js'          // first: an account of this browser whose day is over ends before anything is read (#507)
 import { h, button, status, saveAs } from './ui.js'
 import { browserPlace } from './places.mjs'
-import { make, load, keep, endedBefore } from './account.mjs'
+import { make, load, keep } from './account.mjs'
 import { rows } from './sent-list.mjs'
 
 document.head.append(h('link', { rel: 'stylesheet', href: '/assets/login.css' }))
@@ -15,24 +14,19 @@ const box = document.getElementById('login'), prog = document.getElementById('pr
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
 const time = iso => new Date(iso).toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' })
-const ENDS = { tab: 'When I close this tab', day: 'After one day', never: 'When I remove it' }
 
 /** The files that this browser sent, as /sent/ shows them. Read straight from the keyring of this browser: no API, no server. */
 function sent() {
     try { return rows((JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')) ?? { entries: [] }).entries.filter(e => e.kind === 'send-transfer')) } catch { return [] }
 }
 
-const ENDS_NOW = { day: ENDS.day, never: ENDS.never }          // "When I close this tab" waits until closing it really takes everything away (step 2)
-
 function ways(said = '') {
-    const choice = h('fieldset', {}, h('legend', {}, 'It ends'), Object.entries(ENDS_NOW).map(([value, words]) =>
-        h('label', {}, h('input', { type: 'radio', name: 'ends', value, checked: value === 'day' }), words)))
     box.replaceChildren(
         said && h('p', { class: 'sg-warn', id: 'ended' }, said) || '',
         h('div', { class: 'login-ways' },
             h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, 'Just this browser'),
                 h('p', {}, 'Nothing to sign in to. One press, and this browser keeps your account. It is not on your other devices.'),
-                h('p', { class: 'muted' }, 'Good for a try, or for one task.'), choice,
+                h('p', { class: 'muted' }, 'It stays until you remove it. Good for a try.'),
                 button('Start in this browser', start, '', { id: 'start' })),
             h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, 'With your Google account'),
                 h('p', {}, 'Your Send is kept, encrypted, in a hidden folder of your own Google Drive. Google keeps it, and cannot read it. It is on every device where you sign in.'),
@@ -42,25 +36,10 @@ function ways(said = '') {
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of accounts. Nobody at Send can see that you have one, or bring it back.'))
 }
 
-const many = (n, one, more) => n === 1 ? one : `${n} ${more}`
-/** What this browser keeps of Send already, in words: '' when nothing. */
-async function before() {
-    const files = sent().length, { contacts, keys } = await people()
-    return [files && many(files, 'one file that you sent', 'files that you sent'), contacts && many(contacts, 'one contact', 'contacts'), keys && (keys === 1 ? 'your key' : `${keys} keys of yours`)].filter(Boolean).join(', ')
-}
-
-async function start() {
-    const ends = box.querySelector('input[name=ends]:checked')?.value ?? 'day', there = await before()
-    if (!there) return begin(ends)
-    box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
-        h('p', {}, `This browser keeps things of Send already: ${there}.`),
-        h('p', {}, 'An account here takes them in: they become part of it, and they go when it ends.'),
-        h('p', { class: 'row-actions' }, button('Bring them in, and start', () => begin(ends), '', { id: 'bring-in' }), button('Not now', () => ways(), 'secondary', { id: 'not-now' }))))
-    box.querySelector('#bring').focus()
-}
+async function start() { return begin('never') }
 
 async function begin(ends) {
-    const b = box.querySelector('#start, #bring-in'); if (b) b.disabled = true
+    const b = box.querySelector('#start'); if (b) b.disabled = true
     try { await keep(make({ ends }), { place }); await area({ fresh: true }) } catch (e) { if (b) b.disabled = false; status(prog, e.message, 'error') }
 }
 
@@ -109,9 +88,10 @@ async function area({ fresh = false, said = '' } = {}) {
 function ending() {
     box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'end', tabindex: '-1' }, 'End your account'),
         h('p', {}, 'Everything that Send keeps in this browser goes: the list of what you sent and the keys to open those files, your contacts, and your key.'),
+        h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you. Your key cannot be brought back at all: whoever sent you something for it can no longer open it here.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
-        h('p', { class: 'muted', id: 'take-says' }, 'Take it with you saves one file: what you sent and its keys, and your contacts. Keep it to yourself: it opens what you sent. Your own key cannot be taken out of this browser: it goes with the account.')))
+        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Anybody who gets it can open what you sent, and stop it. It holds what you sent and its keys, and your contacts. Keep it to yourself. Your own key cannot be taken out of this browser: it goes.')))
     box.querySelector('#end').focus()
 }
 
@@ -130,11 +110,7 @@ async function endNow() {
     status(prog, rest.length ? `Ended, but this browser still keeps: ${rest.join(', ')}. Close the other tabs of Send, and try once more on Keys.` : 'Ended. Send keeps nothing in this browser now.', rest.length ? 'error' : 'ok')
 }
 
-const gone = endedBefore()
-/** A visit makes no store: the place is only opened when it is there already, or when the browser cannot say (Firefox before 126). */
-const there = sessionStorage.getItem('send.sgit.ai.account.tab') || await (indexedDB.databases?.().then(l => l.some(d => d.name === 'send.sgit.ai.places'), () => true) ?? true)
-const { account, ended } = there ? await load({ place }).catch(e => { status(prog, e.message, 'error'); return {} }) : {}
-if (ended) await (await import('./device.js')).removeAll()
-const when = gone ?? ended?.until
+const there = await (indexedDB.databases?.().then(l => l.some(d => d.name === 'send.sgit.ai.places'), () => true) ?? true)          // a visit makes no store
+const { account } = there ? await load({ place }).catch(e => { status(prog, e.message, 'error'); return {} }) : {}
 if (account) await area()
-else ways(when ? `Your account of this browser ended on ${day(when)}, as you chose. Everything of it is gone from this browser.` : '')
+else ways()

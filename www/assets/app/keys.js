@@ -1,6 +1,5 @@
 /* keys.js: the person's own key (mykey.js), and the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
  * never mistaken for a read key. Export moves it to a password manager; nothing here is uploaded anywhere. */
-import './account-end.js'          // first: an account of this browser whose day is over ends before anything is read (#507)
 import { loadApi } from './api.js'
 import { $, h, saveAs, button, copyButton, status, failed } from './ui.js'
 import { myKey } from './mykey.js'

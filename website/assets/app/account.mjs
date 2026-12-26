@@ -6,15 +6,16 @@
  *   keep(account, { place, tab }) and end({ place, tab })
  * 'tab': kept in this tab only (sessionStorage), and gone when the tab closes. 'day': gone on the first visit after a day. 'never':
  * until the person removes it, or the browser is cleared.
- * The account holds everything that this address keeps (send.sgit.ai keeps nothing but Send): its end removes all of it. The end of a
- * day is also written in localStorage (UNTIL_KEY), so that nav.js, on every page, can end it before the page's own code runs. */
+ * For now the page offers one account only, 'never', and removing it removes everything that this address keeps. 'tab' and 'day' come
+ * with the account's own storage (step 2 of #507), and then apply only to what was made in it. The id is not a credential: it is
+ * never sent anywhere as proof (security round 139). */
 import { newId } from './places.mjs'
 
-export const NAME = 'account.json', TAB_KEY = 'send.sgit.ai.account.tab', UNTIL_KEY = 'send.sgit.ai.account.until', ENDED_KEY = 'send.sgit.ai.account.ended', DAY = 86400e3
+export const NAME = 'account.json', TAB_KEY = 'send.sgit.ai.account.tab', DAY = 86400e3
 export const ENDS = ['tab', 'day', 'never']
 const bytes = a => new TextEncoder().encode(JSON.stringify(a))
 
-export function make({ ends = 'day', now = Date.now() } = {}) {
+export function make({ ends = 'never', now = Date.now() } = {}) {
     if (!ENDS.includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     return { v: 1, id: newId(), made: new Date(now).toISOString(), ends, until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
 }
@@ -33,10 +34,6 @@ export async function load({ place, tab = globalThis.sessionStorage, now = Date.
 export async function keep(account, { place, tab = globalThis.sessionStorage }) {
     if (account.ends === 'tab') { tab.setItem(TAB_KEY, JSON.stringify(account)); await place.remove(NAME, { ifVersion: '*' }); return }
     tab?.removeItem(TAB_KEY); await place.write(NAME, bytes(account), { ifVersion: '*' })
-    if (account.ends === 'day') globalThis.localStorage?.setItem(UNTIL_KEY, account.until); else globalThis.localStorage?.removeItem(UNTIL_KEY)
 }
-
-/** The account that nav.js ended, once: then it is forgotten. */
-export function endedBefore(storage = globalThis.localStorage) { const at = storage?.getItem(ENDED_KEY); if (at) storage.removeItem(ENDED_KEY); return at && !Number.isNaN(Date.parse(at)) ? at : null }
 
 export async function end({ place, tab = globalThis.sessionStorage }) { tab?.removeItem(TAB_KEY); await place.remove(NAME, { ifVersion: '*' }) }
