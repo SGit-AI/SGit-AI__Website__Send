@@ -1,11 +1,11 @@
 /* media.js: /admin/media/ (Issues__Send #501). The page stands without it. This gets the large files out of the public vault, once each, plays and saves them, and copies lines. It decides nothing and sends nothing. */
-import { loadApi, settings, DEFAULT_ENDPOINT } from './api.js'
 import { $, $$, h, saveAs } from './ui.js'
 
 const box = $('#media'), TYPES = { mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain' }
 const typeOf = f => TYPES[f.split('.').at(-1)] ?? 'application/octet-stream', got = new Map()
 let vault = null
 const open = () => vault ??= (async () => {
+    const { loadApi, settings, DEFAULT_ENDPOINT } = await import('./api.js')          // only after a press: the page needs nothing of the API before
     const send = await loadApi(), { endpoint } = settings(send); await send.vault.ready()
     try { return { read: send.vault.readFile, v: await send.vault.openReadOnly(send.vault.client({ endpoint }), box.dataset.key) } } catch (e) { throw endpoint === DEFAULT_ENDPOINT ? e : new Error(`these files are on ${new URL(DEFAULT_ENDPOINT).host}, and Settings has another server`) }
 })().catch(e => { vault = null; throw e })
