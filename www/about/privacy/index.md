@@ -14,7 +14,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
-The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other company. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
+The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
 ## A random number for this browser
 
@@ -38,11 +38,13 @@ The notes also say when one of these four steps happened, and nothing about what
 
 ## What is not in the notes
 
-No name, email, account or internet address. A second random number links the two notes of one page visit, and it is gone when you leave the page. No place, beyond the two letters of a country. No file names, links, keys, tokens or anything you typed.
+No name, email, account or internet address. A second random number, new each time a page is opened, links the notes of that visit to the page. Your browser does not keep it, but it stays with the notes in our vault. No place, beyond the two letters of a country. No file names, links, keys, tokens or anything you typed.
 
 ## Where the notes go
 
-Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
+Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
+
+**How long we keep it:** each note for up to 400 days, and the daily totals for as long as the site runs. The notes hold no name, but notes with the same random number belong to the same browser.
 
 ## See it, or switch it off
 

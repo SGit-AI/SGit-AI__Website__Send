@@ -3,9 +3,9 @@
     {
       "version": "v0.2.11",
       "date": "2026-12-26",
-      "kind": "docs",
-      "title": "What Dinis says about running agents on GitHub issues",
-      "notes": "The debrief about GitHub issues has his answer: easy to open, as easy to close, and no idea is lost (issues 312 and 515)."
+      "kind": "fix",
+      "title": "The page about counting says how long we keep the notes",
+      "notes": "The page about what this site counts now says that the number of a page visit stays with the notes in our vault, and that we keep each note for up to 400 days (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515)."
     },
     {
       "version": "v0.2.10",
