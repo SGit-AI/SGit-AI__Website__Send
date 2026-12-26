@@ -1,0 +1,41 @@
+# Three ways to have the pinned Chromium on a machine, timed (Issues__Send #534, step 1). On its own branch only: it is never joined.
+name: measure-setup
+on:
+  push:
+    branches: [send-534-measure]
+permissions:
+  contents: read
+jobs:
+  as-today:
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { n: [1, 2, 3] } }
+    steps:
+      - run: |
+          s=$(date +%s%N); npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2; a=$(date +%s%N); npx playwright install-deps chromium; b=$(date +%s%N); npx playwright install chromium; c=$(date +%s%N)
+          echo "npm $(( (a-s)/1000000 )) ms, system packages $(( (b-a)/1000000 )) ms, browser $(( (c-b)/1000000 )) ms, all $(( (c-s)/1000000 )) ms" | tee -a "$GITHUB_STEP_SUMMARY"
+  cache-fill:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830   # v4.3.0
+        with: { path: ~/.cache/ms-playwright, key: playwright-1.56.1-chromium-ubuntu-24.04 }
+      - run: npm install --no-save playwright@1.56.1 && npx playwright install chromium
+  cache:
+    needs: cache-fill
+    runs-on: ubuntu-24.04
+    strategy: { matrix: { n: [1, 2, 3] } }
+    steps:
+      - run: echo "S=$(date +%s%N)" >> "$GITHUB_ENV"
+      - uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830   # v4.3.0
+        with: { path: ~/.cache/ms-playwright, key: playwright-1.56.1-chromium-ubuntu-24.04, fail-on-cache-miss: true }
+      - run: |
+          a=$(date +%s%N); npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2; npx playwright install --with-deps chromium; c=$(date +%s%N)
+          echo "cache $(( (a-S)/1000000 )) ms, all $(( (c-S)/1000000 )) ms" | tee -a "$GITHUB_STEP_SUMMARY"
+  image:
+    # The time to fetch the image is the step "Initialize containers" of the job.
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    strategy: { matrix: { n: [1, 2, 3] } }
+    steps:
+      - run: |
+          s=$(date +%s%N); npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2; c=$(date +%s%N)
+          fc-list | wc -l; echo "npm $(( (c-s)/1000000 )) ms" | tee -a "$GITHUB_STEP_SUMMARY"
