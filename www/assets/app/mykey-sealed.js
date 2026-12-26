@@ -8,6 +8,7 @@ import { h, copy, errorText, status } from './ui.js'
 import * as S from './sealed-key.mjs'
 import { makeWords } from '../secret/keyring.mjs'
 import { canPasskey, register, prfFor } from './passkey.mjs'
+import { sealedForm } from './sealed-form.js'
 
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
@@ -57,21 +58,7 @@ export async function sealedKey({ send, box, account, counted = () => {} }) {
     }
 
     function unlockForm() {
-        const words = h('input', { type: 'text', id: 'unlock-words', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none' })
-        const code = h('input', { type: 'text', id: 'unlock-code', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' })
-        const go = async (secret, field) => {
-            try { const keys = await S.unlock({ storage, secret: secret() }); open = keys[0]; field.value = ''; draw('Opened and checked, in this page only.'); focus() }
-            catch (e) { field.value = ''; failed(e.code === 'EPUBLIC' ? e : new Error(e.code === 'mistyped' ? 'That recovery code is not complete. Check it, and type it again.' : 'That did not open your key. Check the words, and their order.')) }
-        }
-        const enter = (input, run) => input.addEventListener('keydown', e => { if (e.key === 'Enter') run() })
-        const byWords = () => go(() => ({ kind: 'words', words: words.value }), words), byCode = () => go(() => ({ kind: 'recovery', code: code.value }), code)
-        enter(words, byWords); enter(code, byCode)
-        const { ids } = S.passkeys(storage), byPasskey = ids.length && canPasskey() && button('', 'Open with your passkey', async () => {
-            try { const keys = await S.unlock({ storage, secret: { kind: 'passkey', ...await prfFor(S.passkeys(storage)) } }); open = keys[0]; draw('Opened with your passkey and checked, in this page only.'); focus() } catch (e) { failed(e) }
-        }, { id: 'open-passkey' })
-        return h('div', { id: 'unlock-key' }, byPasskey ? [h('p', { class: 'muted' }, 'This page, Keys on send.sgit.ai, asks your passkey to open your key.'), row(byPasskey)] : '',
-            h('label', { for: 'unlock-words' }, 'Your eight words'), words, row(button('', 'Open my key', byWords, { id: 'open-key' })),
-            h('details', {}, h('summary', {}, 'Use the recovery code instead'), h('label', { for: 'unlock-code' }, 'Your recovery code'), code, row(button('secondary', 'Open with the code', byCode, { id: 'open-code' }))))
+        return sealedForm({ storage, page: 'Keys', failed, opened: (keys, how) => { open = keys[0]; draw(how === 'passkey' ? 'Opened with your passkey and checked, in this page only.' : 'Opened and checked, in this page only.'); focus() } })
     }
 
     function start() {

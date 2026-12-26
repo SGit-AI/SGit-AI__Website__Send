@@ -10,6 +10,7 @@
  * as: the fingerprint of the test agent whose public private key opened it, for a demo (as-agent.js), and nothing in every other case. */
 import { h, errorText, helpLink } from './ui.js'
 import { myKeys } from './keystore.js'
+import { accountNow } from './api.js'
 import { testAgent } from './people.js'
 
 const DAMAGED = 'The key in this link is damaged or incomplete, so nothing was opened. Copy the whole link again, or ask the sender for it.'
@@ -72,6 +73,8 @@ function withPassphrase({ send, box, noun, open }) {
 async function withKey({ send, box, sealed, noun, open, to }) {
     const entry = await myKeys.get(to)
     if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
+    const acct = accountNow(), inAcct = acct?.keys && await (await import('./open-sealed.js')).openSealed({ storage: acct.storage, box, noun, to, open })          // #507: the sealed key of an account
+    if (inAcct) return inAcct
     const agent = testAgent(to), { asAgent, bothSides, onlyLocked, lockedFile } = agent ? await import('./as-agent.js') : {}          // only for a test agent, so it comes when it is needed
     return new Promise((ok, no) => {
         const place = h('div', { class: 'restore' })          // a test agent has no backup to bring back

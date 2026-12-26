@@ -57,6 +57,18 @@ describe('the sealed key on /keys/, in an account', () => {
         for (const p of seen) for (const form of [p, url(p), hex(p)]) assert.ok(!s.text.includes(form), 'the prf output is not stored'); assert.ok(!s.text.includes(words)); assert.equal(s.keys, 0)
         clean(v); await v.context.close()
     })
+    test('a secret encrypted for the sealed key opens on /open/ inside the account, after the words in that page; the clear copy is checked first', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/keys/'); await page.click('#make-key')
+        const words = (await page.locator('#words li').allInnerTexts()).join(' '); await page.check('#wrote-words'); await page.click('#seal-key'); await page.click('#wrote-code')
+        const theirs = await page.evaluate(() => JSON.parse(localStorage.getItem(Object.keys(localStorage).find(k => k.endsWith('/send.sgit.ai.mykeys-public'))))[0].publicText)
+        const w = await visitor(), sender = w.page; await M.toSend(sender); await M.asSecret(sender); await sender.fill('#secret-text', 'a made-up secret for the sealed key')
+        await M.choice(sender, 'input[name=who][value=person]'); await sender.fill('#their-key', theirs); await sender.waitForSelector('#their-print', { timeout: M.WAIT })
+        const locked = await M.lockedText(sender); await w.context.close()
+        await M.openText(page, locked); await says(page, '#open-sealed', /encrypted for your key, which is sealed in your account/)
+        await page.fill('#unlock-words', 'acorn '.repeat(8).trim()); await page.click('#open-key'); await says(page, '#sealed-says', /did not open your key/)
+        await page.fill('#unlock-words', words); await page.click('#open-key'); await says(page, 'main', /a made-up secret for the sealed key/)
+        assert.equal((await stored(page)).keys, 0); clean(v); await v.context.close()
+    })
     test('an account of one tab: the key in this page only, and gone after a reload', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.click('#make-key'); await says(page, '#sealed-key h3', /in this page only/)
         assert.equal((await stored(page)).keys, 0); await page.reload(); await says(page, '#sealed-key', /lives in this page only/); assert.equal(await page.locator('#copy-key').count(), 0); clean(v); await v.context.close()
