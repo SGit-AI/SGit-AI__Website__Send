@@ -5,6 +5,7 @@
  * Nothing leaves the browser when the page opens. "Check if they still work" asks our server about each file by its address, never with its
  * key, and that counts as no download. Google is not asked. No key is shown here: /keys/ does that. "Forget it here" and "Stop it for
  * everybody" are two buttons with two questions, because the first one stops nothing. */
+import './account-end.js'          // first: an account of this browser whose day is over ends before anything is read (#507)
 import { loadApi, settings } from './api.js'
 import { $, h, button, status, failed, bytesLabel } from './ui.js'
 import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'

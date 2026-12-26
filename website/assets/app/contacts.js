@@ -1,6 +1,7 @@
 /* contacts.js: /contacts/. The public keys of the people and agents that this person sends to. people.js has the rules,
  * keystore.js the place. This page can make no request at all: its policy allows none. A private key that somebody gives here
  * by mistake is taken out of the page at once, and not kept. */
+import './account-end.js'          // first: an account of this browser whose day is over ends before anything is read (#507)
 import { loadApi } from './api.js'
 import { $, h, saveAs, button, row, status, errorText, fileDrop } from './ui.js'
 import { recipientFrom } from './lock.js'
