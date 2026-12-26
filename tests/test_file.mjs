@@ -29,7 +29,7 @@ const card = page => page.waitForSelector('#file-card[data-state=ready]', { time
 /** A page with one file chosen, through Google and signed in, or through Send. */
 async function chosen(v, file, { by = 'google' } = {}) {
     const { page } = v; await toSend(page)
-    if (by === 'google') { await page.click('#sign-in > summary'); const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#sign-in-google')]); await p.click('#yes'); await page.waitForSelector('#signed-as:not(.hidden)') }
+    if (by === 'google') { const [p] = await Promise.all([page.waitForEvent('popup'), page.dispatchEvent('#google-sign-in', 'click')]); await p.click('#yes'); await page.waitForSelector('#signed-as:not(.hidden)') }
     await page.setInputFiles('#file', file); await page.waitForSelector('#go:enabled'); if (by === 'google') assert.ok(await page.isChecked('input[name=via][value=google]'))
 }
 async function sent(v, file, options) { await chosen(v, file, options); await v.page.click('#go'); await card(v.page) }
@@ -52,7 +52,7 @@ if (part('look')) {
         const g = await google({ slow: 700 }), v = await person(g, PHONE), { page } = v; await chosen(v, photo)
         await page.waitForSelector('#send-form #look img', { timeout: WAIT }); assert.equal(await page.getAttribute('#look img', 'alt'), 'The picture harbour-at-dusk.jpg'); assert.ok(await page.$eval('#look img', i => i.naturalWidth > 300)); assert.match(await page.innerText('#picked'), /harbour-at-dusk\.jpg/)
         await page.click('#go'); await page.waitForSelector('#send-form[data-sending]'); assert.ok(await page.isVisible('#look img')); assert.match(await page.innerText('#look'), /harbour-at-dusk\.jpg/); assert.equal(await page.innerText('#stage-title'), 'Sending')
-        for (const at of ['#go', '#more', '#via-box', '#picked', '#start-again', '#sign-in', '#signed-as', '#goes', '#google-what']) assert.ok(await page.isHidden(at), at + ' is out of the way')
+        for (const at of ['#go', '#more', '#via-box', '#picked', '#start-again', '#signed-as', '#goes', '#google-what']) assert.ok(await page.isHidden(at), at + ' is out of the way')
         assert.deepEqual(await page.$$eval('#send-form button, #send-form a, #send-form input', all => all.filter(x => x.checkVisibility()).map(x => x.id)), ['send-cancel'], 'one button, and it is Cancel')
         await card(page); assert.ok(await page.isVisible('#result #look img')); const says = await alt(page); assert.match(says, /A file for you, \d+ KB\. Whoever has this picture can open the file\. .* Open this picture at send\.sgit\.ai\. Encrypted, in the Google Drive of the sender\. It works until the sender takes it back\. Beta\./); assert.ok(!/harbour/.test(says))
         await page.click('#again'); assert.equal(await page.locator('#look').count(), 0, 'and it goes with the next one'); assert.deepEqual(v.faults, [])

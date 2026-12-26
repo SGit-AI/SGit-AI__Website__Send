@@ -458,8 +458,8 @@ class Site:
         theme = ('<div class="ni ni-has ni-theme"><button class="nl" type="button">Theme<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Theme">'
                  '<button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Night</b><small>Dark, teal</small></button>'
                  '<button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Day</b><small>Light, teal</small></button>'
+                 '<a class="sl ni-designs" href="/designs/" data-designs>All designs</a>'
                  f'<small class="sub-note">Your choice is kept in this browser only, as <code>{html.escape(self.cfg["theme_key"])}</code>.</small></div></div>')
-        theme = '<div class="ni ni-designs"><a class="nl" href="/designs/" data-designs>Designs</a></div>' + theme
         if page['meta'].get('strict') == 'yes': theme = ''      # a strict page stores nothing, so it follows the theme and does not offer it, nor the designs
         return ''.join(items) + theme
 
@@ -625,6 +625,7 @@ class Site:
 <a class="sg-badge ver" href="/versions/" data-version="{html.escape(v["version"])}" title="released {html.escape(v["date"])}">{html.escape(v["version"])} <b>{html.escape(c['stage'])}</b></a>
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
+<a class="nl sign" href="/login/">Sign in</a>
 </div>
 </nav>
 </header>

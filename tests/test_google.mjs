@@ -59,9 +59,9 @@ async function ready(v, file) {
     const { page } = v; await page.goto(origin + '/send/'); await page.waitForSelector('input[name=where][value=google]:enabled', { state: 'attached' }); await more(page); await choice(page, 'input[name=where][value=google]')
     if (file) { await page.setInputFiles('#file', file); await page.waitForSelector('#send-form[data-stage="file"]') }      // the button waits for the sign-in (#385)
 }
-async function popup(v, press = '#sign-in-google') { if (press === '#sign-in-google') await v.page.click('#sign-in > summary')      // "Sign in" in the bar of the box (#385)
-    const [p] = await Promise.all([v.page.waitForEvent('popup'), v.page.click(press)]); await p.waitForSelector('#yes'); return p }
-async function signIn(v) { const p = await popup(v, '#sign-in-google'); await p.click('#yes'); await v.page.waitForSelector('#signed-as:not(.hidden)') }      // "Sign in" in the bar of the box (#385)
+async function popup(v, press = '#google-sign-in') {          // a person signs in with "Sign in with Google and send"; the tests sign in alone through the same code, on the button that the box keeps out of sight
+    const [p] = await Promise.all([v.page.waitForEvent('popup'), press === '#google-sign-in' ? v.page.dispatchEvent(press, 'click') : v.page.click(press)]); await p.waitForSelector('#yes'); return p }
+async function signIn(v) { const p = await popup(v); await p.click('#yes'); await v.page.waitForSelector('#signed-as:not(.hidden)') }      // "Sign in" in the bar of the box (#385)
 const says = (page, at, words) => page.waitForFunction(([at, w]) => new RegExp(w).test(document.querySelector(at)?.textContent), [at, words.source], { timeout: 15000 })
 /** A link without its key asks for the picture. The key as text is behind one line (#418). */
 const asText = async page => { await page.click('#key-as-text > summary'); await page.waitForSelector('#key') }
@@ -105,7 +105,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         assert.equal(await page.innerText('#go'), 'Sign in with Google and send'); assert.ok(await page.isHidden('#google-sign-in'), 'one main button')
         const [p] = await Promise.all([page.waitForEvent('popup'), page.click('#go')]); await p.waitForSelector('#yes'); await p.click('#yes')      // one press, then it encrypts and sends by itself
         const link = await oldLink(page); assert.match(link, /#g\.[\w-]+/); const steps = await page.evaluate(() => window.__steps); assert.deepEqual(steps, [['file.sent', 'under-1mb']], 'a file through Google Drive counts as the other ways'); assert.ok(!/maren|google|tulips/i.test(JSON.stringify(steps))); await look(page, `${at}-3-link`)
-        await page.click('#again'); await says(page, '#signed-name', /Maren Tulipfield/); assert.equal(await page.innerText('#signed-as > summary'), 'Drive connected'); assert.ok(await page.isHidden('#sign-in')); await page.click('#signed-as > summary'); assert.equal(await page.innerText('#signed-mail'), 'maren@example.com'); await look(page, `${at}-4-menu`); await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#signed-out'))
+        await page.click('#again'); await says(page, '#signed-name', /Maren Tulipfield/); assert.equal(await page.innerText('#signed-as > summary'), 'Drive connected'); await page.click('#signed-as > summary'); assert.equal(await page.innerText('#signed-mail'), 'maren@example.com'); await look(page, `${at}-4-menu`); await page.keyboard.press('Escape'); assert.ok(await page.isHidden('#signed-out'))
         assert.ok(!(await kept(a)).includes('maren'), 'the name stays in the memory of the page'); await look(page, `${at}-4-signed-in`)
         const b = await visitor(g); await b.page.goto(link); await b.page.waitForSelector('#get'); const d = await openAndSave(b.page); assert.ok((await readFile(await d.path())).equals(file.buffer), 'byte for byte')
         assert.deepEqual(a.faults, []); assert.deepEqual(b.faults, [])
@@ -170,7 +170,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await page.evaluate(() => { for (const e of document.querySelectorAll('.stage-bar *')) e.style.letterSpacing = '1.2px' }); const wide = await page.locator('#signed-as .sign-menu').boundingBox(); assert.ok(wide.x >= 0 && wide.x + wide.width <= width, `also with wider letters, where the bar takes two lines: ${JSON.stringify(wide)}`); await page.evaluate(() => { for (const e of document.querySelectorAll('.stage-bar *')) e.style.letterSpacing = '' }); await page.mouse.click(5, height - 5); assert.ok(await item('signed-out').isHidden(), 'a press beside it closes it')
         await page.click('#go'); await page.waitForSelector('#result:not(.hidden)'); assert.ok(g.log.some(r => r.method === 'POST' && r.url.startsWith('/upload') && r.headers.authorization === 'Bearer ' + g.token), 'it went with the new sign-in')
         assert.ok(!/maren|tulip-collector|a-very-long/i.test((await kept(v)) + v.sent.map(s => s.split(' ')[1]).join()), 'the account is kept nowhere, and in no address')
-        await page.click('#again'); await open(); await item('signed-out').click(); await page.waitForSelector('#sign-in:not(.hidden)'); assert.deepEqual(g.revoked, [], 'disconnect does not revoke'); assert.equal(await page.evaluate(() => document.activeElement.parentElement.id), 'sign-in'); assert.ok(await page.isHidden('#google-me')); assert.deepEqual(v.faults, [])
+        await page.click('#again'); await open(); await item('signed-out').click(); await page.waitForSelector('#signed-as.hidden', { state: 'attached' }); assert.deepEqual(g.revoked, [], 'disconnect does not revoke'); assert.ok(await page.evaluate(() => document.activeElement.matches('nav.site .sign')), 'back to "Sign in"'); assert.ok(await page.isHidden('#google-me')); assert.deepEqual(v.faults, [])
     })
     test('Remove Send from my Google account: a button of its own, a warning first; no keeps it; yes revokes once and says that it ends on every device (#511)', async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v
@@ -179,7 +179,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         let asked = ''; page.once('dialog', d => { asked = d.message(); d.dismiss() }); await page.click('#signed-as #remove-send'); await page.waitForTimeout(200)
         assert.match(asked, /every device where you use it, at once\. Your files in Drive stay/); assert.deepEqual(g.revoked, []); assert.ok(await page.isVisible('#signed-as'))
         const t = g.token; await page.click('#signed-as > summary'); page.once('dialog', d => d.accept()); await page.click('#signed-as #remove-send'); await says(page, '#google-says', /Send is removed from your Google account, on every device/)
-        assert.deepEqual(g.revoked, [t]); await page.waitForSelector('#sign-in:not(.hidden)'); assert.deepEqual(v.faults, [])
+        assert.deepEqual(g.revoked, [t]); await page.waitForSelector('#signed-as.hidden', { state: 'attached' }); assert.deepEqual(v.faults, [])
     })
     test('Google does not say who it is: the menu says so, no line names an account, and sending works (#448)', async () => {
         const file = fileOf(900), g = await pretendGoogle({ size: lockedSize(file), noAbout: true }), v = await visitor(g), { page } = v; await ready(v, file); await signIn(v); await page.click('#signed-as > summary'); await says(page, '#signed-mail', /did not say which account/)
@@ -195,21 +195,21 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await b.page.goto(link); await b.page.waitForSelector('#unlock-phrase'); await b.page.fill('#unlock-phrase', words); const d = await openAndSave(b.page, () => b.page.click('#unlock button')); assert.equal(d.suggestedFilename(), 'passphrase.txt'); assert.equal(String(await readFile(await d.path())), made); assert.deepEqual([...a.faults, ...b.faults], [])
     })
     test('sign-in that goes wrong: denied, an answer nobody asked for, more access than asked, less than asked, a window that is blocked', async () => {
-        const g = await pretendGoogle({ size: 1 }), v = await visitor(g), { page } = v; await ready(v)
-        const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isVisible('#sign-in')); assert.ok(!(await kept(v)).includes(g.token)) }
-        let p = await popup(v); await p.click('#no'); await out(/You did not agree/)
-        g.o.state = 'f'.repeat(32); p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
-        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 200 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])      // up to 10 s: a slow machine took more than 2
-        v.slow = 1500; v.back.length = 0; p = await popup(v); let done = false; const closed = p.waitForEvent('close').then(() => { done = v.back.length }); await p.click('#yes'); await closed; assert.equal(done, 1, 'the window closes after Google has the permission back, and not before'); assert.deepEqual(v.back, [g.token]); v.slow = 0
-        v.deaf = true; p = await popup(v); await p.click('#yes'); await says(p, '#google-status', /Google did not confirm that it ended[\s\S]*myaccount\.google\.com\/permissions/); assert.ok(!p.isClosed(), 'it stays, and says what to do'); await p.close(); v.deaf = false
-        g.o.scope = ''; p = await popup(v); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
-        await page.evaluate(() => { window.open = () => null }); await page.click('#sign-in > summary'); await page.click('#sign-in-google'); await out(/blocked the Google window/)
+        const file = fileOf(1), g = await pretendGoogle({ size: lockedSize(file) }), v = await visitor(g), { page } = v; await ready(v, file)          // the way a person signs in: "Sign in with Google and send"
+        const out = async words => { await says(page, '#google-says', words); assert.ok(await page.isHidden('#signed-as')); assert.ok(!(await kept(v)).includes(g.token)) }
+        let p = await popup(v, '#go'); await p.click('#no'); await out(/You did not agree/)
+        g.o.state = 'f'.repeat(32); p = await popup(v, '#go'); await p.click('#yes'); await says(p, '#google-status', /No page of Send is waiting/); assert.equal(p.url(), origin + '/google/', 'the answer is out of the address'); await out(/Waiting for the Google window/); await p.close(); await out(/looks closed/); delete g.o.state
+        g.o.scope = SCOPE + ' https://www.googleapis.com/auth/drive'; p = await popup(v, '#go'); await p.click('#yes'); await out(/more access than we asked for/); for (let i = 0; i < 200 && !v.back.length; i++) await page.waitForTimeout(50); assert.deepEqual(v.back, [g.token])      // up to 10 s: a slow machine took more than 2
+        v.slow = 1500; v.back.length = 0; p = await popup(v, '#go'); let done = false; const closed = p.waitForEvent('close').then(() => { done = v.back.length }); await p.click('#yes'); await closed; assert.equal(done, 1, 'the window closes after Google has the permission back, and not before'); assert.deepEqual(v.back, [g.token]); v.slow = 0
+        v.deaf = true; p = await popup(v, '#go'); await p.click('#yes'); await says(p, '#google-status', /Google did not confirm that it ended[\s\S]*myaccount\.google\.com\/permissions/); assert.ok(!p.isClosed(), 'it stays, and says what to do'); await p.close(); v.deaf = false
+        g.o.scope = ''; p = await popup(v, '#go'); await p.click('#yes'); await out(/did not give the permission/); delete g.o.scope
+        await page.evaluate(() => { window.open = () => null }); await page.dispatchEvent('#google-sign-in', 'click'); await out(/blocked the Google window/)
         assert.ok(!g.log.some(r => r.headers.authorization), 'no token was ever used'); assert.deepEqual(v.faults, [])
     })
     test('a closed window: the page says so, a new try works, and with no answer it gives up', async () => {
         const g = await pretendGoogle({ size: 1 }), v = await visitor(g), { page } = v; await page.clock.install(); await ready(v)
         await (await popup(v)).close(); await says(page, '#google-says', /looks closed. If you closed it, sign in again/); await page.clock.fastForward('10:01'); await says(page, '#google-says', /did not answer in time/)
-        await (await popup(v)).close(); await says(page, '#google-says', /looks closed/); await signIn(v); await page.clock.fastForward('59:50'); await page.check('input[value=vault]'); await page.check('input[name=where][value=google]'); await page.waitForSelector('#sign-in:not(.hidden)', { timeout: 5000 }); assert.deepEqual(v.faults, [])
+        await (await popup(v)).close(); await says(page, '#google-says', /looks closed/); await signIn(v); await page.clock.fastForward('59:50'); await page.check('input[value=vault]'); await page.check('input[name=where][value=google]'); await page.waitForSelector('#signed-as.hidden', { state: 'attached', timeout: 5000 }); assert.deepEqual(v.faults, [])
     })
     test('a full Drive, a damaged upload, sharing that is not allowed, and a send that is stopped: a clear message, and the file stays chosen', async () => {
         const file = fileOf(5_000_000), g = await pretendGoogle({ size: lockedSize(file), full: true }), v = await visitor(g), { page } = v; await ready(v, file); await signIn(v)

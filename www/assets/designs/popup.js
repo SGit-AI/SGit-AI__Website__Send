@@ -143,6 +143,6 @@ dialog.addEventListener('cancel', e => { if (bare) { e.preventDefault(); alone(f
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })    // beside it
 dialog.addEventListener('close', () => {
     alone(false); overview(false)
-    if (!opener.getClientRects().length) document.querySelector('.nav-toggle')?.focus()      // it was in the menu of a phone, which is closed now
+    if (!opener.getClientRects().length) [...document.querySelectorAll('.ni-theme .nl, .nav-toggle')].find(x => x.getClientRects().length)?.focus()      // it was in the menu Theme, or in the menu of a phone, and that is closed now
     else opener.focus()
 })

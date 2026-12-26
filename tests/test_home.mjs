@@ -120,8 +120,8 @@ describe('home: what you give to the home page, and where it sends you', { concu
             const o = await visitor(); await o.page.goto(origin + '/secret/'); await o.page.waitForSelector('#open:not([hidden])', { timeout: WAIT }); await o.page.setInputFiles('#file', await file.path().then(async f => ({ name: 'x.png', mimeType: 'image/png', buffer: await readFile(f) }))); await o.page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); await o.page.fill('#phrase', words); await o.page.click('#ask-button'); await o.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await o.page.textContent('#read-text'), 'made-up'); await v.context.close(); await o.context.close()
         }
     })
-    test('"Sign in" stands beside "Start here" from the start, on a phone too; a note that nobody took goes at the next load when it is stale (#385)', async () => {
-        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('#sign-in > summary')); assert.equal(await page.innerText('#stage-title'), 'Start here')
+    test('"Sign in" stands in the bar, on a phone too, and leads to /login/; a note that nobody took goes at the next load when it is stale (#385)', async () => {
+        const { page } = await visitor({ viewport: { width: 390, height: 844 } }); await page.goto(origin + '/'); assert.ok(await page.isVisible('nav.site .sign')); assert.equal(await page.getAttribute('nav.site .sign', 'href'), '/login/'); assert.equal(await page.locator('#send-form .stage-bar details:not(.hidden)').count(), 0, 'no menu over the box'); assert.equal(await page.innerText('#stage-title'), 'Start here')
         const key = 'send.sgit.ai.pass-on', put = n => page.evaluate(([k, n]) => sessionStorage.setItem(k, n), [key, n]), left = () => page.evaluate(k => sessionStorage.getItem(k), key)
         for (const n of [JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() - 120000 }), JSON.stringify({ sealed: 's.x', noun: 'text' }), 'not json']) { await put(n); await page.reload(); assert.equal(await left(), null, n) }
         await put(JSON.stringify({ sealed: 's.x', noun: 'text', at: Date.now() })); await page.reload(); assert.notEqual(await left(), null, 'a fresh one stays for the page it is for')
@@ -144,9 +144,8 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const { page, context } = await visitor(phone); let go; const wait = new Promise(ok => { go = ok }); await context.route('**/assets/app/send.js*', async r => { await wait; await r.continue() })
         await page.goto(origin + '/'); await page.click('#start-text'); const end = await letters(page, ['h', 'he', 'hel'], 'hello'); go(); await ready(page); await end(); await is(page, 'hello'); await context.close()
     })
-    test('an encrypted text of ours pasted into the secret opens; "Sign in" closes like a menu (#385)', async () => {
+    test('an encrypted text of ours pasted into the secret opens (#385)', async () => {
         const v = await open(), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
-        const menu = () => page.evaluate(() => document.querySelector('#sign-in').open); for (const close of [() => page.keyboard.press('Escape'), () => page.click('h1')]) { await page.click('#sign-in > summary'); assert.ok(await menu()); await close(); assert.ok(!await menu()) }
         await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
@@ -327,7 +326,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
     for (const width of [1160, 1280]) test(`on a computer, ${width} px: Escape closes a sub-menu and stays at its title, and no sub-menu lies over what has the focus (issue 273)`, async () => {
         const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('.ni-theme .nl'); await page.goto(origin + '/')
         await page.locator('.nl', { hasText: 'Send' }).focus(); await press('Tab'); let f = await focus(page); assert.ok(f.subs === 1 && f.seen, JSON.stringify(f)); await press('Escape'); f = await focus(page); assert.ok(f.subs === 0 && f.what.startsWith('Send') && f.seen, JSON.stringify(f))
-        await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys and contacts') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
+        await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
         // the mouse rests on a title while the keyboard goes on
         await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
         await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
@@ -392,6 +391,6 @@ describe('designs: the home pages that do the same', { concurrency: 3, skip: ski
     test('the page that compares them, and the way there from the menu', async () => {
         const { page } = await visitor({ viewport: { width: 1280, height: 844 } }); await page.goto(origin + '/designs/'); assert.deepEqual(await page.$$eval('.designs a', a => a.map(x => x.getAttribute('href'))), ['/', ...[2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => `/designs/${n}/`)]); assert.equal(await page.getByText('New, a proposal, by Claude').count(), 5)
         await page.waitForFunction(() => [...document.querySelectorAll('.designs img')].every(i => i.complete && i.naturalWidth === 800)); await check(page, 'designs-1280'); await page.setViewportSize({ width: 320, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs a', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
+        await page.setViewportSize({ width: 1280, height: 844 }); await page.goto(origin + '/'); assert.equal(await page.getAttribute('.ni-designs', 'href'), '/designs/', 'the way there without JavaScript; with it, a pop-up: test_designs.mjs')
     })
 })
