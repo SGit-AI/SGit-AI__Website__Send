@@ -98,7 +98,8 @@ PASSKEY_FILE, PASSKEY_PAGES = 'passkey.mjs', ('mykey-sealed.js', 'unlock.js', 's
 def passkey_calls(root):
     """Only assets/app/passkey.mjs calls navigator.credentials, and only the code that opens a person's key imports it (#507, security's plan C,
     point 4): no other page, and never the recorder, can raise a passkey prompt."""
-    call, imp = re.compile(r"\bnavigator\s*\.\s*credentials\b|\bcredentials\s*\.\s*(get|create)\s*\("), re.compile(r"['\"]\./passkey\.mjs['\"]")
+    call = re.compile(r"\bnavigator\s*\.\s*credentials\b|\bcredentials\s*\.\s*(get|create)\s*\(|\[\s*['\"`]credentials['\"`]\s*\]|['\"`]credentials['\"`]\s*in\b")          # also navigator['credentials'] (round 148)
+    imp = re.compile(r"['\"`][^'\"`]*passkey\.mjs['\"`]")          # any path that ends in passkey.mjs
     for f in sorted((root / "website").rglob("*")):
         if f.suffix not in (".js", ".mjs", ".html"): continue
         for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
@@ -114,7 +115,7 @@ BAD = {"control_names": ("www/index.html", "<button><svg></svg></button>"), "no_
        "same_words_same_place": ("www/index.html", '<a href="/a/">Share a secret</a><a href="/a/#b">Share a secret</a>'),
        "named_colours": ("website/assets/a.css", "p{color:#fff}"), "no_mocks": ("tests/t.mjs", "jest.mock('x')"),
        "no_pretend": ("website/assets/app/a.mjs", "drivePlace({ token, pretend })"),
-       "passkey_calls": ("website/assets/app/a.js", "await navigator.credentials.get({ publicKey })")}
+       "passkey_calls": ("website/assets/app/a.js", "await navigator['credentials'].get({ publicKey }); import('/assets/app/passkey.mjs')")}
 
 def self_test():
     wrong = 0
