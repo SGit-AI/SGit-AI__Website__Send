@@ -168,6 +168,7 @@ jobs:
           - { file: modes, part: live }
           - { file: taken, part: hashes }      # a tool of somebody else's, copied at a fixed commit, is the same as at its source (Issues__Send #416)
           - { file: taken, part: source }      # and made again from a fresh clone at that commit, byte for byte
+          - { file: taken, part: recorder }      # our files for the Video Recorder, in Chromium with its made-up camera, under the policy of its own site (security round 118)
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }

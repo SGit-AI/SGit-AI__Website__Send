@@ -58,3 +58,10 @@ The copy at a905a5ca has **37 places** in its 41 files (`.innerHTML =` and `+=`;
 - 3 are data, written again by files of ours: rows 2, 34 and 37.
 - What is left for the `recorder` policy is 4 constants: rows 1, 31, 32 and 33. That is 3 component templates, the empty string, the 4 variants of the controls and the indicator, each by its exact hash.
 - Our stand-in for `ui-shell.js` takes rows 35 to 37.
+
+## As built (round 118)
+- Rows 3 to 30 are not in the copy.
+- Rows 2, 34 and 37 are written by files of ours with `textContent`. Row 37 is cut from the patched `ui-shell.js`.
+- Rows 1, 32, 33 and 36 go through the policy `recorder`, by exact string (`ours/known.js`, 9 strings). Row 1's templates are no longer fetched.
+- Row 31 is `replaceChildren()`; row 35 is cut.
+- No place of the copy that the page loads sets `innerHTML` with anything but a known string.

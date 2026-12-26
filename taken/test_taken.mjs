@@ -1,8 +1,9 @@
 /* taken/test_taken.mjs: a tool of somebody else's, copied at a fixed commit, is the same as at its source (Issues__Send #416, "Done when": the files are the
  * same as at their source, and a test says so). taken/<tool>/copy/ is made by tools/take-over.py; its SOURCE.json holds the commit and the hash of
  * every file. Our changes are never in copy/: they are files of our own. It needs nothing outside taken/, so that the folder can move as it is.
- *   node --test taken/test_taken.mjs        PART=hashes (no network) or source (clones the source at its commit, and makes the copy again) */
-import { describe, test } from 'node:test'
+ *   node --test taken/test_taken.mjs        PART=hashes (no network), source (clones the source at its commit, and makes the copy again), or
+ *                                           recorder (our files in video-recorder/ours/, in Chromium with its made-up camera, under the policy of the page) */
+import { describe, test, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir, mkdtemp, rm } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
@@ -51,5 +52,80 @@ describe('made again from the source at its commit, the copy is the same, byte f
             const said = execFileSync('python3', [path.join(TAKEN, 'take-over.py'), 'check', dir, path.join(TAKEN, tool, 'tool.json')]).toString()
             assert.match(said, /the copy is the same as the source, byte for byte/)
         } finally { await rm(dir, { recursive: true, force: true }) }
+    })
+})
+
+describe('the Video Recorder with our files, on this machine under the policy of its own site (security round 118)', { skip: skip('recorder') }, () => {
+    const OURS = path.join(TAKEN, 'video-recorder', 'ours'), FORBIDDEN = /fetch\(|XMLHttpRequest|WebSocket|sendBeacon|localStorage|sessionStorage|sgraph-send-token|send\.sgraph\.ai|clipboard|showDirectoryPicker|window\.__tool|\beval\(|new Function|https?:\/\/(?!\.\.\.)/
+    let chromium, server, base
+    const served = async () => {
+        const replaced = new Set(Object.keys(JSON.parse(await readFile(path.join(OURS, 'patches.json'), 'utf8')).files)), out = []
+        for (const f of await filesIn(path.join(TAKEN, 'video-recorder', 'copy', 'files'))) if (!replaced.has(f)) out.push(path.join(TAKEN, 'video-recorder', 'copy', 'files', f))
+        for (const f of await filesIn(OURS)) if (/\.(js|css|html)$/.test(f) && f !== 'serve.mjs') out.push(path.join(OURS, f))
+        return out
+    }
+    test('make.py makes our files again, the same; the import map points only at this site', async () => {
+        assert.match(execFileSync('python3', [path.join(OURS, 'make.py'), 'check']).toString(), /as make.py makes them/)
+        const html = await readFile(path.join(OURS, 'index.html'), 'utf8'), map = JSON.parse(/<script type="importmap">(.*?)<\/script>/.exec(html)[1])
+        for (const [k, v] of Object.entries(map.imports)) assert.match(v, /^\/(copy\/files|ours)\//, `${k} -> ${v}`)
+        assert.match(html, /default-src 'none'/); assert.match(html, /connect-src 'none'/); assert.match(html, /trusted-types recorder(;|")/); assert.doesNotMatch(html, /unsafe-inline|unsafe-eval/)
+    })
+    test('nothing that is served holds their upload, a token, a fetch, storage, the clipboard, a folder picker, eval or another site', async () => {
+        for (const f of await served()) { const text = await readFile(f, 'utf8'); const m = FORBIDDEN.exec(text.replace(/\/\*[^]*?\*\/|^\s*\/\/.*$/gm, '')); assert.equal(m, null, `${path.relative(TAKEN, f)}: ${m?.[0]}`) }
+    })
+    describe('in Chromium, with its made-up camera and microphone', () => {
+        let browser
+        test('start', async () => {
+            chromium = (await import('playwright').catch(() => import(path.join(execFileSync('npm', ['root', '-g']).toString().trim(), 'playwright/index.mjs')))).chromium
+            server = await (await import(path.join(OURS, 'serve.mjs'))).serve(0); base = `http://localhost:${server.address().port}`
+            browser = await chromium.launch({ args: ['--use-fake-device-for-media-stream', '--use-fake-ui-for-media-stream'] })
+        })
+        const visit = async () => {
+            const context = await browser.newContext({ permissions: ['camera', 'microphone'], acceptDownloads: true, viewport: { width: 1280, height: 800 } }), page = await context.newPage(), seen = { requests: [], faults: [] }
+            await context.addInitScript(() => {
+                window.__v = []; window.__tracks = []; document.addEventListener('securitypolicyviolation', e => window.__v.push(`${e.violatedDirective} ${e.blockedURI}`))
+                const gum = navigator.mediaDevices.getUserMedia.bind(navigator.mediaDevices); navigator.mediaDevices.getUserMedia = async c => { const s = await gum(c); window.__tracks.push(...s.getTracks()); return s }
+            })
+            page.on('request', r => seen.requests.push(r.url())); page.on('pageerror', e => seen.faults.push(e.message))
+            await page.goto(base + '/'); await page.waitForSelector('text=● Start Recording', { timeout: 15000 })
+            return { context, page, seen, live: () => page.evaluate(() => window.__tracks.filter(t => t.readyState === 'live').length) }
+        }
+        test('a recording: a name with markup stays words, Save gives a clean name, no track is left, no request leaves, the policy is never broken', async () => {
+            const { context, page, seen, live } = await visit(), t0 = Date.now()
+            await page.fill('input[placeholder="e.g. Team Meeting"]', '<img src=x onerror="window.ran=1"> Trip "1"')
+            await page.click('text=● Start Recording'); await page.waitForTimeout(3000); assert.ok(await live() > 0, 'the camera records')
+            await page.click('text=■ Stop'); await page.waitForSelector('#dl-btns button', { timeout: 15000 }); assert.equal(await live(), 0, 'every track stopped')
+            assert.deepEqual(await page.locator('.rec-tab__name').allInnerTexts(), ['<img src=x onerror="window.ran=1"> Trip "1"']); assert.equal(await page.evaluate(() => window.ran), undefined)
+            const [d] = await Promise.all([page.waitForEvent('download'), page.locator('#dl-btns button').first().click()])
+            assert.match(d.suggestedFilename(), /^img-srcx-onerrorwindowran1-trip-1-combined\.(webm|mp4)$/); assert.ok((await readFile(await d.path())).length > 10_000, 'a file with a film in it')
+            assert.equal(await page.evaluate(() => typeof window.__tool), 'undefined', 'no control API on window')
+            assert.deepEqual(await page.evaluate(() => window.__v), []); assert.deepEqual(seen.faults, [])
+            assert.deepEqual(seen.requests.filter(u => !u.startsWith(base + '/') && !u.startsWith('blob:')), [], 'no request leaves this site')
+            assert.ok(Date.now() - t0 < 30_000); await context.close()
+        })
+        test('pagehide in the middle of a recording stops every track and recorder', async () => {
+            const { context, page, live } = await visit()
+            await page.click('text=● Start Recording'); await page.waitForTimeout(1500); assert.ok(await live() > 0)
+            await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide', { persisted: false }))); await page.waitForTimeout(500)
+            assert.equal(await live(), 0); await context.close()
+        })
+        test('the ticker runs in a worker file of this site, and a worker made from a string is refused by the policy', async () => {
+            const { context, page } = await visit()
+            const ticks = await page.evaluate(async () => {
+                const made = []; const W = window.Worker; window.Worker = class extends W { constructor(u, o) { super(u, o); made.push(String(u)) } }          // which worker is made, if any
+                const m = await import('/core/sg-capture/v0/v0.1/v0.1.1/sg-capture.js'); let n = 0; const stop = m.startBackgroundSafeTicker(30, () => n++); await new Promise(r => setTimeout(r, 600)); stop(); window.Worker = W; return { n, made }
+            })
+            assert.ok(ticks.n >= 8, `${ticks.n} ticks in 0.6 s`); assert.deepEqual(ticks.made, [`${base}/ours/ticker-worker.js`], 'the worker file of this site, not their fallback timer')
+            const refused = await page.evaluate(() => { try { new Worker(URL.createObjectURL(new Blob(['postMessage(1)'], { type: 'text/javascript' }))); return false } catch { return true } })
+            assert.ok(refused, 'a worker made from a string is refused'); assert.ok((await page.evaluate(() => window.__v)).some(v => /trusted-types|worker-src/.test(v))); await context.close()
+        })
+        test('inside a frame of another page it does not run', async () => {
+            const context = await browser.newContext(), page = await context.newPage()
+            const { createServer } = await import('node:http'), framer = createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<iframe src="${base}/" width="800" height="400"></iframe>`) })          // another site on this machine (a public one may not frame localhost)
+            await new Promise(ok => framer.listen(0, '127.0.0.1', ok)); after(() => framer.close())
+            await page.goto(`http://127.0.0.1:${framer.address().port}/`); const frame = page.frameLocator('iframe'); await frame.locator('text=does not work inside another page').waitFor({ timeout: 15000 })
+            assert.equal(await frame.locator('text=● Start Recording').count(), 0); await context.close()
+        })
+        test('stop', async () => { await browser.close(); server.close() })
     })
 })

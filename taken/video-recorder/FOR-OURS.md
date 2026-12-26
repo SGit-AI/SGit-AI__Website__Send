@@ -1,5 +1,7 @@
 # What our files in ours/ must do, found while taking the copy over (Issues__Send #416)
 
+Done in `ours/` (security round 118): all three points below. See `ours/CHANGES.md`. The inline styles stay inline, set through `el.style` from constants, because their scripts show and hide those elements so (`display = ''` must show them again); a class could not do that.
+
 Our changes are files of our own, never changes in `copy/`. The plan of the recorder's own site starts from these points:
 
 1. **Inline styles:** 23 places in the markup of the copy have `style="..."`, and two shadow roots have a `<style>` (see `AUDIT-markup.md`). A `style-src` without `'unsafe-inline'` drops all of them.

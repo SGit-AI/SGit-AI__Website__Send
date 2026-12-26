@@ -1,0 +1,14 @@
+/* recorder.css: ours (Issues__Send #416). The styles that their page held in a <style> of its own, and those of our recording tab, which their
+ * markup held as inline styles: the policy of the page allows only stylesheets of this site. */
+html, body { margin: 0; padding: 0; height: 100%; background: #0a0a18; color: #e2e8f0; font-family: system-ui, sans-serif; overflow: hidden; }
+body { display: flex; flex-direction: column; }
+.vr-head { flex: 0 0 auto; padding: 6px 14px; border-bottom: 1px solid #1e293b; background: #0d0d1a; }
+.vr-from, .vr-warn { margin: 2px 0; font-size: 12px; line-height: 1.4; color: #94a3b8; }
+.vr-warn { color: #fbbf24; }
+#layout-wrap { flex: 1; min-height: 0; }
+.vr-note { font-size: 11px; color: var(--rec-muted, #94a3b8); margin: 0 0 8px; line-height: 1.5; }
+.vr-good { color: #34d399; }
+.vr-bad { color: #ef4444; }
+.vr-warn-title { color: #fbbf24; }
+.vr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.vr-select { min-width: 120px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--rec-border, #334155); border-radius: 6px; color: var(--rec-text, #e2e8f0); font-size: 12px; padding: 6px 8px; cursor: pointer; }

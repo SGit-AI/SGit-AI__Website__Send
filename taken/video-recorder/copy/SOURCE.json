@@ -6,8 +6,8 @@
  "licence": "LICENSE",
  "licence_sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4",
  "entries": [
-  "en-gb/video-recorder/api/recorder-api.js",
-  "en-gb/video-recorder/manifest.json",
+  "core/sg-recorder/v0/v0.1/v0.1.0/recorder-pipeline.js",
+  "en-gb/video-recorder/ui/ui-shell.js",
   "en-gb/video-recorder/styles/recorder.css",
   "en-gb/video-recorder/styles/controls.css",
   "en-gb/video-recorder/styles/preview.css",
@@ -20,19 +20,17 @@
   ".css"
  ],
  "left_out": [
+  "components/base/v1/v1.0/v1.0.0/sg-component.js",
   "components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js",
   "components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js",
   "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js",
   "en-gb/video-publisher/handoff/sg-publish-handoff.js",
+  "en-gb/video-recorder/api/recorder-api.js",
   "en-gb/video-recorder/api/save-sg-send.js",
+  "en-gb/video-recorder/ui/ui-recording-tab.js",
   "en-gb/youtube-editor/handoff/sg-youtube-handoff.js"
  ],
  "files": {
-  "components/base/v1/v1.0/v1.0.0/sg-component.js": {
-   "from": "sgraph_ai_tools__static/components/base/v1/v1.0/v1.0.0/sg-component.js",
-   "sha256": "22e01b3b058915ffc3dbb357ae9dbc4c79cf97627acc0f54db31f52f74506d14",
-   "bytes": 9219
-  },
   "components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz-draw.js": {
    "from": "sgraph_ai_tools__static/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz-draw.js",
    "sha256": "af3022f5a3c064966671c4bf19f183088ffea29b2fa184f7c60bac658776b95e",
@@ -133,55 +131,15 @@
    "sha256": "6238dda8c4b177085d0c43cee75691eff6885ffa08318f6b0468ed80794e435b",
    "bytes": 4876
   },
-  "core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api-events.js": {
-   "from": "sgraph_ai_tools__static/core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api-events.js",
-   "sha256": "c8f045d3d32d8b05c766b9ad4b2369cfd4c93b237c23c34c60e68b5651956190",
-   "bytes": 1772
-  },
-  "core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api-registry.js": {
-   "from": "sgraph_ai_tools__static/core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api-registry.js",
-   "sha256": "3248cdbc86ab1e41c331f6e6f62f8a92da313e103ad71035128783f3a6d81de3",
-   "bytes": 3021
-  },
-  "core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api.js": {
-   "from": "sgraph_ai_tools__static/core/sg-tool-api/v0/v0.1/v0.1.0/sg-tool-api.js",
-   "sha256": "436856f8c4dde7e589c3df899323939a613c7455418b0743e6c8b7c470d771ff",
-   "bytes": 10729
-  },
   "core/sg-video-recorder/v0/v0.1/v0.1.2/sg-video-recorder.js": {
    "from": "sgraph_ai_tools__static/core/sg-video-recorder/v0/v0.1/v0.1.2/sg-video-recorder.js",
    "sha256": "273c1f52e35e73d765103e39a2fa33313706c772d956ad97bfaf7419974c8ecb",
    "bytes": 1755
   },
-  "en-gb/video-recorder/api/recorder-api.js": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/api/recorder-api.js",
-   "sha256": "487e32bb7fe307788001ac9523352d5dde4d059be081264cb32369269f2c9aca",
-   "bytes": 10145
-  },
   "en-gb/video-recorder/api/recorder-events.js": {
    "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/api/recorder-events.js",
    "sha256": "02ec499827bb7e30654d4d5382df966afb355ace0dc9272c5c6acc5b4de29b7c",
    "bytes": 253
-  },
-  "en-gb/video-recorder/api/recorder-pipeline.js": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/api/recorder-pipeline.js",
-   "sha256": "20a8a528133e6d47aaf0196b2613874256c25539dfb3951015316cbce75ae893",
-   "bytes": 257
-  },
-  "en-gb/video-recorder/api/recorder-state.js": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/api/recorder-state.js",
-   "sha256": "2b6b4d2899b90cdc614d2d3c99a8d92d0891db311b821068be7e4f4012b482e8",
-   "bytes": 251
-  },
-  "en-gb/video-recorder/api/save-folder.js": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.48/en-gb/video-recorder/api/save-folder.js",
-   "sha256": "e2b6f3a7c91b55b7a735b9e8db47a9124c91a1f5f8d51c5bd2e8cf5c667357c8",
-   "bytes": 5317
-  },
-  "en-gb/video-recorder/manifest.json": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/manifest.json",
-   "sha256": "99eb703481118ccbf0997d82291d9b8c70e569e9d8cf329bd729ca4528c7a5c8",
-   "bytes": 5518
   },
   "en-gb/video-recorder/styles/controls.css": {
    "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.63/en-gb/video-recorder/styles/controls.css",
@@ -207,11 +165,6 @@
    "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.63/en-gb/video-recorder/ui/ui-rec-indicator.js",
    "sha256": "077f19625925ede4317b87e8b1c1edeec8cc85a27099939d4ba596f28c363275",
    "bytes": 3117
-  },
-  "en-gb/video-recorder/ui/ui-recording-tab.js": {
-   "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.64/en-gb/video-recorder/ui/ui-recording-tab.js",
-   "sha256": "5439ee061dfa7ee5124396558aaa41d63cc9cbb19b7c75749592df3a088878d6",
-   "bytes": 16263
   },
   "en-gb/video-recorder/ui/ui-shell.js": {
    "from": "sgraph_ai_tools__static/tools/v0/v0.1/v0.1.61/en-gb/video-recorder/ui/ui-shell.js",

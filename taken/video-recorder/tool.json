@@ -1,5 +1,5 @@
 {
- "note": "What tools/take-over.py takes of the Video Recorder (Issues__Send #416, step 1). The copy is in copy/, made by: python3 taken/take-over.py make <clone> taken/video-recorder/tool.json",
+ "note": "What taken/take-over.py takes of the Video Recorder (Issues__Send #416, step 1): what our files in ours/ use of theirs, and what they import. left_out: files that a file of ours replaces whole, and the developer panels. The copy is in copy/, made by: python3 taken/take-over.py make <clone> taken/video-recorder/tool.json",
  "repository": "https://github.com/the-cyber-boardroom/SGraph-AI__Tools",
  "commit": "a905a5cae8498d3f104234353b229c4c5c0af6e5",
  "licence": "LICENSE",
@@ -7,8 +7,8 @@
  "versions": "tools/v0/v0.1",
  "version": "v0.1.64",
  "entries": [
-  "en-gb/video-recorder/api/recorder-api.js",
-  "en-gb/video-recorder/manifest.json",
+  "core/sg-recorder/v0/v0.1/v0.1.0/recorder-pipeline.js",
+  "en-gb/video-recorder/ui/ui-shell.js",
   "en-gb/video-recorder/styles/recorder.css",
   "en-gb/video-recorder/styles/controls.css",
   "en-gb/video-recorder/styles/preview.css",
@@ -16,13 +16,19 @@
   "components/sg-recording-size/v0/v0.1/v0.1.0/sg-recording-size.js",
   "components/sg-video-player/v0/v0.1/v0.1.0/sg-video-player.js"
  ],
- "companions": [".html", ".css"],
+ "companions": [
+  ".html",
+  ".css"
+ ],
  "left_out": [
-  "en-gb/video-recorder/api/save-sg-send.js",
-  "en-gb/video-publisher/handoff/sg-publish-handoff.js",
-  "en-gb/youtube-editor/handoff/sg-youtube-handoff.js",
+  "components/base/v1/v1.0/v1.0.0/sg-component.js",
   "components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js",
   "components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js",
-  "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js"
+  "components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js",
+  "en-gb/video-publisher/handoff/sg-publish-handoff.js",
+  "en-gb/video-recorder/api/recorder-api.js",
+  "en-gb/video-recorder/api/save-sg-send.js",
+  "en-gb/video-recorder/ui/ui-recording-tab.js",
+  "en-gb/youtube-editor/handoff/sg-youtube-handoff.js"
  ]
 }

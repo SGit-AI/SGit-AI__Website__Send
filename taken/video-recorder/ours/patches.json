@@ -1,0 +1,75 @@
+{
+ "note": "Our changes to files of theirs, each a replacement of text that occurs exactly once. make.py applies them to ../copy/files/ and writes patched/; the test makes them again and compares.",
+ "files": {
+  "core/sg-capture/v0/v0.1/v0.1.1/sg-capture.js": [
+   [
+    "\n// ─── Support detection ─",
+    "\nimport { tickerUrl } from 'recorder/markup.js';          // our change (#416, round 118)\n\n// ─── Support detection ─"
+   ],
+   [
+    "        const src  = 'onmessage=e=>{setInterval(()=>postMessage(0),e.data);};';\n        const url  = URL.createObjectURL(new Blob([src], { type: 'text/javascript' }));\n        const worker = new Worker(url);\n        URL.revokeObjectURL(url);\n",
+    "        const worker = new Worker(tickerUrl());          // our change (#416, round 118): a worker file of this site, not one made from a string\n"
+   ]
+  ],
+  "core/sg-layout/v0.1.0/sg-layout.js": [
+   [
+    "        const style = document.createElement('style');\n        style.textContent = SHADOW_STYLES;\n        this.shadowRoot.appendChild(style);\n",
+    "        const sheet = new CSSStyleSheet(); sheet.replaceSync(SHADOW_STYLES); this.shadowRoot.adoptedStyleSheets = [sheet];          // our change (#416, round 118): a constructed sheet, not a <style>\n"
+   ],
+   [
+    "        this._rootEl.innerHTML = '';\n",
+    "        this._rootEl.replaceChildren();          // our change (#416, round 118)\n"
+   ]
+  ],
+  "en-gb/video-recorder/ui/ui-controls.js": [
+   [
+    "import { initRecIndicator } from './ui-rec-indicator.js';\n",
+    "import { initRecIndicator } from './ui-rec-indicator.js';\nimport { fragment } from 'recorder/markup.js';          // our change (#416, round 118)\n"
+   ],
+   [
+    "    container.innerHTML = `",
+    "    container.replaceChildren(fragment(`"
+   ],
+   [
+    "        </section>\n    `;\n",
+    "        </section>\n    `));          // our change (#416, round 118): only known markup, through the policy recorder\n"
+   ]
+  ],
+  "en-gb/video-recorder/ui/ui-rec-indicator.js": [
+   [
+    "import { SGA_RECORDER } from '../api/recorder-events.js';\n",
+    "import { SGA_RECORDER } from '../api/recorder-events.js';\nimport { fragment } from 'recorder/markup.js';          // our change (#416, round 118)\n"
+   ],
+   [
+    "    el.innerHTML     =\n        '<span class=\"rec-indicator__dot\"></span>' +\n        '<span class=\"rec-indicator__label\"></span>';\n",
+    "    el.replaceChildren(fragment('<span class=\"rec-indicator__dot\"></span>' + '<span class=\"rec-indicator__label\"></span>'));          // our change (#416, round 118)\n"
+   ]
+  ],
+  "en-gb/video-recorder/ui/ui-shell.js": [
+   [
+    "import '/components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js';\nimport '/components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js';\nimport '/components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js';\n",
+    "import { fragment } from 'recorder/markup.js';          // our change (#416, round 118): no developer panels\n"
+   ],
+   [
+    "cut",
+    "    // ── Dev panel (collapsible, 280px when open)",
+    "}\n\n// ── Preview tab setup",
+    "    // our change (#416, round 118): no developer panel, no footer, no manifest fetched\n"
+   ],
+   [
+    "    placeholder.innerHTML = `",
+    "    placeholder.replaceChildren(fragment(`"
+   ],
+   [
+    "\n    `;\n    el.appendChild(placeholder);\n",
+    "\n    `));          // our change (#416, round 118)\n    el.appendChild(placeholder);\n"
+   ],
+   [
+    "cut",
+    "function _buildSkillsPanel() {",
+    null,
+    "// our change (#416, round 118): no skills panel\n"
+   ]
+  ]
+ }
+}
