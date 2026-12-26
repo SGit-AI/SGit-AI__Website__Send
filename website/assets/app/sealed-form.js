@@ -13,8 +13,11 @@ export function sealedForm({ storage, page, opened, failed }) {
     const words = h('input', { type: 'text', id: 'unlock-words', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none' })
     const code = h('input', { type: 'text', id: 'unlock-code', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' })
     const go = async (secret, field, how) => {
-        try { const keys = await S.unlock({ storage, secret: await secret() }); if (field) field.value = ''; await opened(keys, how) }
-        catch (e) { if (field) field.value = ''; failed(e.code === 'EPUBLIC' || e.code === 'ECANCEL' || e.code === 'ENOPRF' ? e : new Error(e.code === 'mistyped' ? 'That recovery code is not complete. Check it, and type it again.' : 'That did not open your key. Check the words, and their order.')) }
+        let keys
+        try { keys = await S.unlock({ storage, secret: await secret() }) }
+        catch (e) { if (field) field.value = ''; return failed(e.code === 'EPUBLIC' || e.code === 'ECANCEL' || e.code === 'ENOPRF' ? e : new Error(e.code === 'mistyped' ? 'That recovery code is not complete. Check it, and type it again.' : 'That did not open your key. Check the words, and their order.')) }
+        if (field) field.value = ''
+        try { await opened(keys, how) } catch (e) { failed(e) }          // after a good unlock, a fault is said as it is, never as wrong words (security round 150)
     }
     const enter = (input, run) => input.addEventListener('keydown', e => { if (e.key === 'Enter') run() })
     const byWords = () => go(() => ({ kind: 'words', words: words.value }), words, 'words'), byCode = () => go(() => ({ kind: 'recovery', code: code.value }), code, 'code')
