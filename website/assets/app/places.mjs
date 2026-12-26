@@ -123,15 +123,28 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
         return r
     }
     const q = s => encodeURIComponent(s), quote = s => `'${s.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}'`
-    const FIELDS = 'id,name,size,modifiedTime,version'
-    /** Two files with one name can come from another program or from two devices at once: then nothing is chosen in silence (round 133, Info 4). */
-    const find = async n => {
+    const FIELDS = 'id,name,size,modifiedTime,version,headRevisionId'
+    /** The version of a Drive file is its head revision (account B, #511): version counts up for any change, the revision names the bytes. */
+    const ver = f => String(f.headRevisionId ?? f.version ?? '')
+    const ids = new Map()          // name -> id, kept after the first search, so that the same file is used every time
+    /** Every file of one name, by id: two can come from two devices at once, or another program (round 133, Info 4). */
+    const twins = async n => {
         const r = await call(`${api}/files?spaces=${where}&q=${q(`name = ${quote(n)} and trashed = false`)}&fields=${q(`files(${FIELDS})`)}&pageSize=10`)
-        const files = (await r.json()).files ?? []
-        if (files.length > 1) throw Object.assign(new Error(`There are ${files.length} files named ${n}.`), { code: 'ETWO', versions: files.map(f => String(f.version ?? '')) })
+        return ((await r.json()).files ?? []).sort((x, y) => String(x.id).localeCompare(String(y.id)))
+    }
+    const find = async n => {
+        if (ids.has(n)) {
+            const r = await call(`${api}/files/${q(ids.get(n))}?fields=${q(FIELDS + ',trashed')}`), f = r.status === 404 ? null : await r.json()
+            if (f && !f.trashed) return f
+            ids.delete(n)
+        }
+        const files = await twins(n)
+        if (files.length > 1) throw Object.assign(new Error(`There are ${files.length} files named ${n}.`), { code: 'ETWO', files: files.map(f => ({ id: f.id, version: ver(f) })), versions: files.map(ver) })
+        if (files[0]) ids.set(n, files[0].id)
         return files[0] ?? null
     }
-    const shape = f => ({ name: f.name, size: Number(f.size ?? 0), changed: f.modifiedTime ?? '', version: String(f.version ?? '') })
+    const shape = f => ({ name: f.name, size: Number(f.size ?? 0), changed: f.modifiedTime ?? '', version: ver(f) })
+    const bytesOfId = async id => { const r = await call(`${api}/files/${q(id)}?alt=media`); return r.status === 404 ? null : new Uint8Array(await r.arrayBuffer()) }
     return {
         async list(prefix = '') {
             const out = []; let page = ''
@@ -144,13 +157,13 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
         },
         async read(n) {
             const f = await find(checkName(n)); if (!f) return null
-            const r = await call(`${api}/files/${q(f.id)}?alt=media`); if (r.status === 404) return null
-            return { bytes: new Uint8Array(await r.arrayBuffer()), version: String(f.version ?? '') }
+            const bytes = await bytesOfId(f.id); return bytes && { bytes, version: ver(f) }
         },
+        /** raced: true when the revision before ours is not the one that was read, so another device wrote in between: read theirs and merge. */
         async write(n, bytes, { ifVersion, plain } = {}) {
             need(ifVersion); checkName(n); leaving(bytes, plain)
             const f = await find(n)
-            if (!sameVersion(ifVersion, f ? String(f.version ?? '') : null)) throw changed(n)
+            if (!sameVersion(ifVersion, f ? ver(f) : null)) throw changed(n)
             let r
             if (f) r = await call(`${upload}/files/${q(f.id)}?uploadType=media&fields=${q(FIELDS)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/octet-stream' }, body: bytes })
             else {
@@ -158,13 +171,20 @@ export function drivePlace({ token, api = GOOGLE_API + '/drive/v3', upload = GOO
                 const body = new Blob([`--${b}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${meta}\r\n--${b}\r\nContent-Type: application/octet-stream\r\n\r\n`, bytes, `\r\n--${b}--`])
                 r = await call(`${upload}/files?uploadType=multipart&fields=${q(FIELDS)}`, { method: 'POST', headers: { 'Content-Type': `multipart/related; boundary=${b}` }, body })
             }
-            return { version: String((await r.json()).version ?? '') }
+            const out = await r.json(), version = ver(out); ids.set(n, out.id)
+            if (!f || ifVersion === null || ifVersion === '*') return { version, raced: false }
+            const revs = (await (await call(`${api}/files/${q(out.id)}/revisions?fields=${q('revisions(id)')}&pageSize=1000`)).json()).revisions ?? [], at = revs.findIndex(x => x.id === version)
+            return { version, raced: at < 1 || revs[at - 1].id !== String(ifVersion) }
         },
         async remove(n, { ifVersion } = {}) {
             need(ifVersion); const f = await find(checkName(n)); if (!f) return { removed: false }
-            if (!sameVersion(ifVersion, String(f.version ?? ''))) throw changed(n)
-            const r = await call(`${api}/files/${q(f.id)}`, { method: 'DELETE' }); return { removed: r.status !== 404 }
+            if (!sameVersion(ifVersion, ver(f))) throw changed(n)
+            const r = await call(`${api}/files/${q(f.id)}`, { method: 'DELETE' }); ids.delete(n); return { removed: r.status !== 404 }
         },
+        /** For joining two files of one name: each of them, and the removal of one by its id once the merge is written and read back. */
+        async twins(n) { const all = await twins(checkName(n)); return Promise.all(all.map(async f => ({ id: f.id, version: ver(f), bytes: await bytesOfId(f.id) }))) },
+        async removeId(id) { const r = await call(`${api}/files/${q(id)}`, { method: 'DELETE' }); for (const [k, v] of ids) if (v === id) ids.delete(k); return { removed: r.status !== 404 } },
+        async keep(n, id) { ids.set(checkName(n), id) },
         can: () => ({ kind: space === 'app' ? 'drive-app' : 'drive-files', everyDevice: true, share: space === 'files', versions: true, notices: 'check-first', writable: true }),
     }
 }
