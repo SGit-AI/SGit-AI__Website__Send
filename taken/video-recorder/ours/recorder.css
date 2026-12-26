@@ -51,3 +51,10 @@ body { display: flex; flex-direction: column; }
     .rec-tab__actions .rec-tab__section-title { flex: 1 1 100%; margin: 0; }
     .rec-tab__actions .rec-dl-btns, .rec-tab__actions .vr-back { flex: 1 1 0; margin-top: 0; }
 }
+
+/* #483: the question before a clip that is not saved is discarded */
+.vr-dialog { margin: auto; max-width: min(26rem, calc(100vw - 2rem)); padding: 16px; border: 1px solid #334155; border-radius: 10px; background: #0d0d1a; color: #e2e8f0; }
+.vr-dialog::backdrop { background: rgba(0, 0, 0, 0.6); }
+.vr-dialog h2 { margin: 0 0 8px; font-size: 16px; overflow-wrap: anywhere; }
+.vr-dialog p { margin: 0 0 14px; font-size: 13px; color: #94a3b8; line-height: 1.4; }
+.vr-dialog .rec-btn { flex: 1 1 8rem; min-height: 44px; }

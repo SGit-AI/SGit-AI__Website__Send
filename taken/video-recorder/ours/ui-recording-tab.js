@@ -20,6 +20,19 @@ export function cleanName(name) {
 /** The recordings on this page that are not saved yet: recorder-api.js asks before the page is left while one of them is still on the page. */
 export const unsaved = new Set()
 
+/** #483: before a clip that is not saved is closed. Keep clip comes first and has the focus; Escape keeps it too. Gives true to discard. */
+export function askDiscard(name) {
+    return new Promise(done => {
+        const keep = h('button', { type: 'button', class: 'rec-btn rec-btn--dl-primary', id: 'vr-keep', text: 'Keep clip' }), drop = h('button', { type: 'button', class: 'rec-btn rec-btn--dl', id: 'vr-discard', text: 'Discard clip' })
+        const d = h('dialog', { class: 'vr-dialog', id: 'vr-discard-dialog', 'aria-labelledby': 'vr-discard-title' }, h('h2', { id: 'vr-discard-title', text: `Discard ‘${name}’?` }),
+            h('p', { text: 'It is not saved, and a clip that is discarded cannot be brought back.' }), h('div', { class: 'vr-row' }, keep, drop))
+        let over = false
+        const end = discard => { if (over) return; over = true; d.close(); d.remove(); done(discard) }
+        keep.addEventListener('click', () => end(false)); drop.addEventListener('click', () => end(true)); d.addEventListener('cancel', e => { e.preventDefault(); end(false) })
+        document.body.append(d); d.showModal(); keep.focus()
+    })
+}
+
 function save(blob, filename) {
     const a = h('a', { download: filename }); a.href = URL.createObjectURL(blob); a.click()
     setTimeout(() => URL.revokeObjectURL(a.href), 10_000)

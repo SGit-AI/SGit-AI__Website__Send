@@ -22,6 +22,7 @@ import { initRecordingTab } from './ui-recording-tab.js';
 // Side-effect imports — register custom elements before use
 import '/core/sg-layout/v0.1.0/sg-layout.js';
 import { fragment } from 'recorder/markup.js';          // our change (#416, round 118): no developer panels
+import { unsaved, askDiscard } from 'recorder/ui-recording-tab.js';          // our change (#483)
 import '/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.js';
 
 let _recCount = 0;
@@ -70,6 +71,12 @@ export async function init(state, config, api, emit) {
         if (WIDE.matches) layout._collapsedStacks.delete('s-controls');          // our change (#480): side by side, both are shown
         t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()
     });
+    const closeTab = layout._closeTab.bind(layout);          // our change (#483): a clip that is not saved is not thrown away without asking; after the last clip, Recording opens at Start
+    layout._closeTab = async (stack, tab) => {
+        if (tab.el && unsaved.has(tab.el) && !await askDiscard(tab.title || 'this clip')) return;
+        unsaved.delete(tab.el); closeTab(stack, tab);
+        if (!layout._findNodeById(layout._tree, 's-preview')?.tabs?.some(t => t.id !== 't-preview')) { _foldControls(layout, false); layout.focusPanel('t-controls'); controlsEl?.querySelector('#btn-record')?.focus() }
+    };
 
     const controlsEl = layout.getPanelElement('t-controls');
     const previewEl  = layout.getPanelElement('t-preview');

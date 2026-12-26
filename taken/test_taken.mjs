@@ -199,6 +199,39 @@ describe('the Video Recorder with our files, on this machine under the policy of
             }
             const { context, page, live } = await visit(); await page.click('#btn-record'); await page.waitForTimeout(1200); await page.evaluate(() => window.dispatchEvent(new PageTransitionEvent('pagehide'))); await page.waitForTimeout(400); assert.equal(await live(), 0); await context.close()
         })
+        // #483 (cg-1.send.design): the small x beside a clip that was not saved removed it without asking, and after the last clip on a phone the controls stayed folded
+        const named = async (page, name, save = false) => {
+            await page.fill('#rec-name', name); await page.click('#btn-record'); await page.waitForTimeout(1000); await page.click('#btn-stop')
+            await page.waitForFunction(n => [...document.querySelectorAll('.rec-tab__name')].some(e => e.textContent === n), name, { timeout: 15000 })
+            if (save) await Promise.all([page.waitForEvent('download'), page.locator('.rec-tab').last().locator('#dl-btns button').first().click()])
+        }
+        const closeX = (page, name) => page.locator('sg-layout').locator('.sgl-tab', { hasText: name }).locator('.sgl-tab-close').click()
+        const atStart = page => page.evaluate(() => { const b = document.getElementById('btn-record'), r = b.getBoundingClientRect(), p = b.closest('[data-panel-id]').getBoundingClientRect(); return document.activeElement === b && p.height > 80 && r.height > 0 && r.top >= p.top - 1 && r.bottom <= p.bottom + 1 })
+        test('#483: x on a clip that is not saved asks; Keep clip (first, focused) and Escape keep it; Discard by keyboard removes it, and Recording opens at Start: phone, turned, tablet, desktop', async () => {
+            for (const [w, h] of [[320, 568], [568, 320], [390, 844], [820, 1180], [1280, 800]]) {
+                const { context, page } = await visit(); await page.setViewportSize({ width: w, height: h }); await named(page, 'Sunrise')
+                await closeX(page, 'Sunrise'); await page.waitForSelector('#vr-discard-dialog[open]')
+                assert.equal(await page.textContent('#vr-discard-title'), 'Discard ‘Sunrise’?'); assert.equal(await page.evaluate(() => document.activeElement.id), 'vr-keep', 'Keep clip has the focus')
+                await page.keyboard.press('Escape'); await page.waitForSelector('#vr-discard-dialog', { state: 'detached' }); assert.equal(await page.locator('.rec-tab #dl-btns button').count(), 1, `${w}: Escape keeps it, with Save`)
+                await closeX(page, 'Sunrise'); await page.click('#vr-keep'); assert.equal(await page.locator('.rec-tab').count(), 1, 'Keep clip keeps it')
+                if (w === 320) { let asked = 0; page.on('dialog', d => { asked++; d.dismiss() }); await page.close({ runBeforeUnload: true }); await new Promise(r => setTimeout(r, 500)); assert.equal(asked, 1, 'still asked before leaving'); await context.close(); continue }
+                await closeX(page, 'Sunrise'); await page.waitForSelector('#vr-discard-dialog[open]'); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'vr-discard'); await page.keyboard.press('Enter')
+                await page.waitForFunction(() => !document.querySelector('.rec-tab')); await page.waitForTimeout(300); assert.ok(await atStart(page), `${w} x ${h}: Recording open, Start has the focus`)
+                await context.close()
+            }
+        })
+        test('#483: with a saved clip and one that is not, Discard removes only the named one; the other still plays and saves, and closes without a question; then Recording opens at Start', async () => {
+            for (const [w, h] of [[320, 568], [390, 844]]) {
+                const { context, page } = await visit(); await page.setViewportSize({ width: w, height: h }); await named(page, 'Sunrise', true); await page.click('#vr-back'); await named(page, 'Sunset')
+                await closeX(page, 'Sunset'); await page.waitForSelector('#vr-discard-dialog[open]'); assert.equal(await page.textContent('#vr-discard-title'), 'Discard ‘Sunset’?')
+                const box = await page.locator('#vr-discard').boundingBox(); await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+                await page.waitForFunction(() => document.querySelectorAll('.rec-tab').length === 1); assert.deepEqual(await page.locator('.rec-tab__name').allInnerTexts(), ['Sunrise'])
+                assert.ok(await page.evaluate(() => document.querySelector('.rec-tab sg-video-player').shadowRoot.querySelector('video').src.startsWith('blob:')), 'Sunrise still plays')
+                const [d] = await Promise.all([page.waitForEvent('download'), page.locator('.rec-tab #dl-btns button').first().click()]); assert.match(d.suggestedFilename(), /^sunrise-/); assert.ok((await readFile(await d.path())).length > 10_000)
+                await closeX(page, 'Sunrise'); await page.waitForFunction(() => !document.querySelector('.rec-tab')); assert.equal(await page.locator('#vr-discard-dialog').count(), 0, 'a saved clip closes at once')
+                await page.waitForTimeout(300); assert.ok(await atStart(page)); await context.close()
+            }
+        })
         test('stop', async () => { await browser.close(); server.close() })
     })
 })

@@ -48,7 +48,7 @@
   "en-gb/video-recorder/ui/ui-shell.js": [
    [
     "import '/components/tool-api/sg-tool-api-explorer/v0/v0.1/v0.1.0/sg-tool-api-explorer.js';\nimport '/components/tool-api/sg-tool-api-console/v0/v0.1/v0.1.0/sg-tool-api-console.js';\nimport '/components/tool-api/sg-tool-api-manifest/v0/v0.1/v0.1.0/sg-tool-api-manifest.js';\n",
-    "import { fragment } from 'recorder/markup.js';          // our change (#416, round 118): no developer panels\n"
+    "import { fragment } from 'recorder/markup.js';          // our change (#416, round 118): no developer panels\nimport { unsaved, askDiscard } from 'recorder/ui-recording-tab.js';          // our change (#483)\n"
    ],
    [
     "cut",
@@ -76,7 +76,7 @@
    ],
    [
     "    await layoutReady;\n",
-    "    await layoutReady;\n    WIDE.addEventListener('change', () => {          // our change (#478): after a rotation, side by side or stacked again, with the same panels\n        const t = layout._tree; if (!t || t.children?.length !== 2) return\n        if (WIDE.matches) layout._collapsedStacks.delete('s-controls');          // our change (#480): side by side, both are shown\n        t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()\n    });\n"
+    "    await layoutReady;\n    WIDE.addEventListener('change', () => {          // our change (#478): after a rotation, side by side or stacked again, with the same panels\n        const t = layout._tree; if (!t || t.children?.length !== 2) return\n        if (WIDE.matches) layout._collapsedStacks.delete('s-controls');          // our change (#480): side by side, both are shown\n        t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()\n    });\n    const closeTab = layout._closeTab.bind(layout);          // our change (#483): a clip that is not saved is not thrown away without asking; after the last clip, Recording opens at Start\n    layout._closeTab = async (stack, tab) => {\n        if (tab.el && unsaved.has(tab.el) && !await askDiscard(tab.title || 'this clip')) return;\n        unsaved.delete(tab.el); closeTab(stack, tab);\n        if (!layout._findNodeById(layout._tree, 's-preview')?.tabs?.some(t => t.id !== 't-preview')) { _foldControls(layout, false); layout.focusPanel('t-controls'); controlsEl?.querySelector('#btn-record')?.focus() }\n    };\n"
    ],
    [
     "let _recCount = 0;\n",
