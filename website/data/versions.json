@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.6",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "Room around a drawing, and tests that say when they did not run",
+      "notes": "The button \"See it as text\" beside an SVG drawing has room around it, as it has beside a table (issue 467). A test that cannot run now fails and says why, and a wrong name for a part of a test stops with the list of the right ones. The two tests that check our signatures with the program sgit run at GitHub (issue 289)."
+    },
+    {
       "version": "v0.2.5",
       "date": "2026-12-26",
       "kind": "fix",

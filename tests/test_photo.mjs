@@ -12,8 +12,9 @@ import { strip, look, kindOf } from '../website/assets/secret/photo-data.mjs'
 import { details } from '../website/assets/secret/photo-read.mjs'
 import { edit } from '../website/assets/secret/photo-edit.mjs'
 import { heic, technicalOnly, AUX_KEEP } from '../website/assets/secret/photo-heic.mjs'
+import { parts } from './stop.mjs'
 
-const skip = part => !!process.env.PART && process.env.PART !== part
+const { skip } = parts('module', 'pages', 'tool', 'open', 'heic')
 const folder = await mkdtemp(path.join(tmpdir(), 'send-450-'))
 execFileSync('python3', [path.join(ROOT, 'tests/photos/make.py'), folder])
 const photo = async name => new Uint8Array(await readFile(path.join(folder, name)))

@@ -6,3 +6,11 @@ export const stop = why => {
     console.log(`SKIP: ${why}${meant ? '' : '. Nothing was tested, so this is a failure. Is that meant? Set MAY_SKIP=yes'}`)
     process.exit(meant ? 0 : 1)
 }
+/** The parts of a suite. PART=<name> runs one, and a name that is not in the list ends here, because it would run nothing and look well. In the suite:
+ *  const { skip } = parts('make', 'take')  and then  describe('…', { skip: skip('make') }, …), or run('make') where that reads better. */
+export function parts(...known) {
+    const want = process.env.PART
+    if (want && !known.includes(want)) stop(`there is no part "${want}" in this suite, only ${known.join(', ')}`)
+    const run = part => { if (!known.includes(part)) throw new Error(`"${part}" is not in the list of parts of this suite`); return !want || want === part }
+    return { run, skip: part => !run(part) }
+}

@@ -21,7 +21,7 @@ import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { stop } from './stop.mjs'
+import { stop, parts } from './stop.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
@@ -181,7 +181,7 @@ before(async () => {
 })
 after(async () => { await browser?.close(); server?.close() })
 
-const skip = part => !!process.env.PART && process.env.PART !== part
+const { skip } = parts('reading', 'refusing', 'pictures', 'live', 'given', 'drawings', 'pages', 'back', 'screens-light', 'screens-dark', 'send')
 const KINDS = AWAY ? { drawing: {} } : { drawing: {}, 'plain colour code': { strip: true }, 'QR code': { qr: true } }
 const TEXTS = { short: {}, longest: { text: 'y'.repeat(LIMIT), gmail: true }, 'longest, no passphrase': { text: 'é🙂'.repeat(40), gmail: true, off: true } }
 const jpeg = (q, more) => ({ type: 'image/jpeg', q, ...more }), chat = { width: 1170, height: 2532, x: 200, y: 700, w: 800, also: 'chat', ground: '#efe7dd' }, desk = { width: 1920, height: 1080, x: 700, y: 60, w: 760, also: 'chat', ground: '#101418' }

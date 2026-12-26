@@ -7,8 +7,9 @@ import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
 import { crc32, deflateRawSync } from 'node:zlib'
 import { start, end, visitor, says, send, api, origin, go, look, saved, WAIT } from './browser.mjs'
+import { parts } from './stop.mjs'
 
-const PART = process.env.PART, part = name => !PART || PART === name
+const { run: part } = parts('media', 'back', 'zip', 'bomb', 'gallery', 'writer', 'markdown', 'table', 'svg', 'looks')
 before(start); after(end)
 
 /** A file on the server, as a link. */
@@ -546,6 +547,7 @@ if (part('svg')) {
         await open(page, Buffer.from(text), 'drawing.svg'); await page.waitForSelector('#file-svg canvas', { timeout: WAIT }); assert.match(await page.innerText('#got'), /SVG drawing/); assert.match(await page.innerText('#file-svg-frame'), /A drawing that the sender made, not Send\. Links in it do not work here\./)
         assert.equal(await page.locator('#file-svg-frame svg, #file-svg-frame img, #file-svg-frame a, object, embed, iframe').count(), 0, 'never a document, an img or a link: only a canvas')
         assert.deepEqual(await page.evaluate(() => [window.svgs.length, window.svgs.every(u => window.freed.has(u))]), [1, true], 'one address of the SVG, and it is let go')
+        await page.waitForFunction(() => { const r = s => document.querySelector(s).getBoundingClientRect(), b = r('#svg-as-text'); return b.top - r('#file-svg-frame .md-from').bottom >= 8 && r('#file-svg').top - b.bottom >= 8 }, null, { timeout: 5000 })          // room above and below the button (#467)
         await page.click('#svg-as-text'); assert.ok(await page.isVisible('#file-text')); assert.equal((await saved(page, () => page.click('#save-file'))).body.toString(), text)
         assert.deepEqual(v.sent.filter(r => !/^\w+ (http:\/\/127\.0\.0\.1:\d+\/|https:\/\/api\.send\.sgit\.ai\/|blob:|data:)/.test(r) && !r.includes(api.base)).map(r => r.slice(0, 80)), [], 'only our own page, code and server'); assert.ok(!v.sent.some(r => /example\.org/.test(r)), 'nothing of the drawing leaves the page')
         await look(page, 'svg-drawing')

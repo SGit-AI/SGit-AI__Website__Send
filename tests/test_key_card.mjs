@@ -146,11 +146,13 @@ describe('the signing key: its backup, and sgit', () => {
         assert.equal(await card.fingerprintOfSpki(spki), v.signing_fingerprint); assert.equal(await card.fingerprintOfSpki(fromPem(v.encrypt)), v.fingerprint)
     })
     test('sgit itself verifies a signature made here, with the card\'s keys in its bundle', { skip: !sgit && 'sgit is not installed' }, async () => {
-        const home = await mkdtemp(path.join(os.tmpdir(), 'sgit-')), env = { ...process.env, HOME: home }
+        const home = await mkdtemp(path.join(os.tmpdir(), 'sgit-'))
+        // sgit gets a home of its own, and its code may be in the real one: pip puts it there when it is not root, as at GitHub
+        const env = { ...process.env, HOME: home, PYTHONUSERBASE: process.env.PYTHONUSERBASE || path.join(os.homedir(), '.local') }
         try {
             const bundle = path.join(home, 'bundle.json'), file = path.join(home, 'message.txt'), message = 'A made-up message, signed by the site for sgit.'
             await writeFile(bundle, JSON.stringify({ v: 1, encrypt: pem('PUBLIC KEY', ben.read.encSpki), sign: pem('PUBLIC KEY', ben.read.signSpki), label: 'ben-made-up' }))
-            execFileSync('sgit', ['pki', 'import', bundle], { env, stdio: 'ignore' })
+            execFileSync('sgit', ['pki', 'import', bundle], { env, stdio: 'pipe' })          // what it says stands in the error
             await writeFile(file, message); const sig = await card.signBytes(ben.signing.privateKey, new TextEncoder().encode(message))
             await writeFile(file + '.sig', JSON.stringify({ signature: Buffer.from(sig).toString('base64'), fingerprint: ben.read.signingFingerprint }))
             const report = JSON.parse(execFileSync('sgit', ['pki', 'verify', '--json', file, file + '.sig'], { env }).toString())

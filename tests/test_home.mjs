@@ -13,7 +13,7 @@ import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { countSteps } from './browser.mjs'
-import { stop } from './stop.mjs'
+import { stop, parts } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
@@ -24,7 +24,7 @@ if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run pyth
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
 const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
-const skip = part => !!process.env.PART && process.env.PART !== part
+const { skip } = parts('home', 'look', 'size')
 let server, origin, browser, patient, ours
 
 async function visitor(options = {}) {

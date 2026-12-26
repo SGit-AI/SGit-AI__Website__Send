@@ -2,7 +2,7 @@
 
 > One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.5 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.6 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,6 +12,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
+| **v0.2.6** | 2026-12-26 | fix | **Room around a drawing, and tests that say when they did not run.** The button "See it as text" beside an SVG drawing has room around it, as it has beside a table (issue 467). A test that cannot run now fails and says why, and a wrong name for a part of a test stops with the list of the right ones. The two tests that check our signatures with the program sgit run at GitHub (issue 289). |
 | **v0.2.5** | 2026-12-26 | fix | **The programs for scripts ask for your access key, and never show it.** The two programs of the page "Use the REST API" ask for the access key and for a passphrase without showing them, so neither stays in the history of a shell. The file with the key of what you sent is always a new one that only you can read. The program in JavaScript gets the released code of Send itself, and checks every file of it before it runs (issue 289). |
 | **v0.2.4** | 2026-12-26 | feature | **A page for scripts: use the REST API.** Send an encrypted file from a script with curl, Python or JavaScript. The page says how to get an access key, has two programs to save, lists each address with its errors, and gives the limits. The script makes a picture that opens on our page, and no link. For agents there is the interface as one file, openapi.json. A test sends a file with each example and opens it in a browser (issue 289). |
 | **v0.2.3** | 2026-12-26 | fix | **Every page at 320 pixels, and one person with no contacts yet.** The storyboards show all their buttons on a small phone, the articles have their title on the page, and a wide table or a piece of code can be reached and moved with the keyboard; a test looks at every page (issue 291). In the password tools, somebody with no contacts yet is led to the picture of the other person's key, and not to an empty list (issue 476). |
