@@ -1,0 +1,69 @@
+/* 7.css: design 7, Psst. Huge words made of marks, drawn by 7.js, that get quieter down the page. .flip is the part with the colours the other way round.
+ * It is loaded by this page only, so its names are short.
+ * Letters: a subset of Carlito, made for this page and with a name of its own, as its licence asks. Copyright (c) 2010-2013 by tyPoland Lukasz Dziedzic, SIL Open Font License 1.1: fonts/LICENCES.txt. */
+@font-face{font-family:SendSans;src:url(/assets/designs/fonts/send-sans.woff2) format("woff2")}
+@font-face{font-family:SendSans;font-weight:700;src:url(/assets/designs/fonts/send-sans-bold.woff2) format("woff2")}
+:root{color-scheme:light;--go-over:#D81E48;--on-over:#fff;--card:#11152F;--paper:#FFBFD0;--ink:#4A0A24;--m1:#D81E48;--m2:#FF7E8E;--m3:#FFF4EA;--base:#4A0A24;--solid:#4A0A24;--on:#FFF4EA;--flip:#4A0A24;--flipink:#FFD3DE;--flipbase:#24030F}
+:root[data-theme="night"]{color-scheme:dark;--paper:#3B0A1E;--ink:#FFD3DE;--base:#6E1435;--solid:#FFBFD0;--on:#3B0A1E;--flip:#FFBFD0;--flipink:#4A0A24;--flipbase:#4A0A24}
+*{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 1.25rem/1.42 SendSans,Carlito,Calibri,"Avenir Next",Avenir,"Segoe UI",sans-serif}
+.in{width:min(1200px,100% - 2.5rem);margin:0 auto}
+h1,h2,h3,p,ul,ol,dl,dd{margin:0;padding:0}ul,ol{list-style:none}
+h1,h2,.say{font-weight:700;font-size:clamp(1.9rem,3.5vw,2.9rem);line-height:1.04;letter-spacing:-.02em;text-wrap:balance}
+h3,dt{font-weight:700;font-size:1.25rem;line-height:1.25}
+a{color:inherit;text-underline-offset:.16em;text-decoration-thickness:2px}:where(header,main,footer) a:hover{background:var(--solid);color:var(--on);text-decoration-color:transparent}
+:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
+.flip :focus-visible{outline-color:var(--flipink)}
+main:focus{outline:0}
+.got{margin-top:.9rem}
+.word{display:block;width:100%;height:auto;margin-left:-.3%;touch-action:pan-y}
+.go{display:inline-flex;align-items:center;min-height:56px;padding:.5rem 1.4rem .55rem;background:var(--solid);color:var(--on);font-weight:700;font-size:1.35rem;text-decoration:none;border-radius:4px}
+.go:hover{background:var(--go-over);color:var(--on-over)}
+.go--2{background:none;color:inherit;box-shadow:inset 0 0 0 3px currentColor}
+.row{display:flex;flex-wrap:wrap;gap:.7rem}
+header .in{display:flex;align-items:center;gap:1.7rem;padding:1rem 0 .6rem}
+header b{margin-right:auto;font-size:1.35rem}header a{text-decoration:none;padding:.6rem 0;font-size:1.125rem}
+#hero .in{display:grid;grid-template-columns:5fr 7fr;gap:1.6rem 3rem;padding-bottom:7.5rem}
+#hero .w{grid-column:1/-1}#hero .r{display:flex;flex-direction:column;gap:1.1rem;font-size:1.35rem}
+.small{font-size:1.125rem}
+section+section .in{padding-top:7.5rem}
+#pictures .in,#charge .in{padding-bottom:0}
+#steps ol{display:grid;grid-template-columns:7fr 5fr 4fr;align-items:end;gap:2.5rem;margin-top:3rem}
+#steps li>div{min-height:9.5rem}#steps canvas{margin-bottom:1.1rem;width:auto;max-width:100%}
+#steps .c1{height:21rem}#steps .c2{height:14.5rem}#steps .c3{height:9rem}
+#pictures .g{display:grid;grid-template-columns:7fr 5fr;gap:1rem 3rem;align-items:end}
+#pictures .t{display:grid;gap:1rem}
+.pair{display:grid;grid-template-columns:1fr 1fr;margin-top:3rem}
+.pair figure{margin:0}.pair canvas{width:100%;display:block;aspect-ratio:8/5;background:var(--card)}.pair figcaption{padding:.5rem max(1.25rem,calc(50vw - 600px)) 0;font-size:1.125rem}.pair figure+figure figcaption{padding-left:1.25rem}
+#charge .g{display:grid;grid-template-columns:6fr 6fr;gap:1rem 3rem;align-items:end}
+#charge ul{display:grid;grid-template-columns:repeat(3,1fr);gap:2rem 3rem;margin-top:2.6rem}
+.flip{background:var(--flip);color:var(--flipink);margin-top:7.5rem;--solid:var(--flipink);--on:var(--flip);--base:var(--flipbase)}
+.flip .in{padding-top:5rem!important;padding-bottom:5.5rem}
+.flip .g{display:grid;grid-template-columns:1fr 1fr;gap:2.5rem 4rem;margin-top:2.6rem}
+.flip .g>div{display:flex;flex-direction:column}
+.letter{font-size:2rem;font-weight:700;line-height:1.22;margin-top:.7rem;letter-spacing:-.01em}
+.flip .facts{display:grid;grid-template-columns:repeat(4,1fr);gap:2rem;margin-top:3.2rem;font-size:1.125rem}.facts li+li,.facts p+p{margin-top:.45rem}
+.half .in{display:grid;grid-template-columns:4fr 8fr;gap:1.5rem 4rem;align-items:start}
+#who h2,#prices h2{margin-bottom:.4rem}
+#who ul{display:grid;grid-template-columns:1fr 1fr;gap:2.2rem 3rem;margin-top:1.6rem}#who li a{display:inline-block;padding:.3rem 0;margin-right:1rem}
+#prices .in{grid-template-columns:3fr 9fr}
+#prices li{display:grid;grid-template-columns:1fr auto;gap:.1rem 2rem;padding:1.3rem 0;align-items:baseline}#prices ul{margin-top:1rem}
+#prices li .say{grid-column:1/-1;font-weight:400}#prices li .say b{font-weight:700}
+#prices li>a{padding:.5rem 0}
+#help .in{grid-template-columns:2.4fr 9.6fr}
+#help dl{columns:2;column-gap:3rem;margin-top:1.6rem}#help dl div{break-inside:avoid;padding-bottom:1.7rem}
+#end .in{display:flex;flex-wrap:wrap;align-items:center;gap:1.4rem 3rem;padding-bottom:8rem}#end canvas{width:8rem}#end .t{flex:1 1 20rem}
+footer .in{display:flex;flex-wrap:wrap;gap:.2rem 1.7rem;align-items:baseline;padding:1rem 0 2rem;font-size:1.125rem}footer p{margin-right:auto}footer a{padding:.55rem 0}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+@media (max-width:800px){
+header .wide{display:none}body{font-size:1.1875rem}
+#hero .in,#pictures .g,#charge .g,.half .in,#prices .in,#help .in,.flip .g{grid-template-columns:minmax(0,1fr)!important}
+#hero .in{gap:1rem;padding-bottom:4rem}#hero .r{font-size:1.1875rem;gap:.9rem}#hero .word{width:min(100%,37vh)}
+section+section .in{padding-top:4.5rem}
+#steps ol{grid-template-columns:minmax(0,1fr);gap:2.4rem;margin-top:1.8rem}#steps li>div{min-height:0}
+#steps .c1{height:17rem}#steps .c2{height:11.5rem}#steps .c3{height:7rem}
+#charge ul,#who ul,.flip .facts{grid-template-columns:minmax(0,1fr);gap:1.5rem}
+#prices li{grid-template-columns:minmax(0,1fr)}#help dl{columns:1}
+.pair{margin-top:2rem}.pair canvas{aspect-ratio:1}.flip{margin-top:4.5rem}.flip .in{padding-top:3.5rem!important;padding-bottom:4rem}.letter{font-size:1.65rem}
+#prices .word{width:78%}#who .word{width:88%}#help .word{width:56%}
+}

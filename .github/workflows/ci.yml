@@ -189,6 +189,7 @@ jobs:
           - { file: tools, part: look }
           - { file: tools, part: uuid }
           - { file: tools, part: hand }      # what a tool made goes on to Send, and the tools reach no server (Issues__Send #415)
+          - { file: tools, part: cards }      # /tools/cards/ (Issues__Send #525)
           - { file: drawn, part: chat }
           - { file: drawn, part: old }
           - { file: drawn, part: strangers }

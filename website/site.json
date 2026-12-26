@@ -237,6 +237,15 @@
     "height": 630,
     "alt": "Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly."
   },
+  "previews": [
+    {
+      "pages": ["/secret/", "/open/"],
+      "image": "/assets/preview-open.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "There is a message for you inside the picture. Open it here. An evening in the hills: a picture of a rocket whose cloud is an encrypted message, and in front of it the same message, opened."
+    }
+  ],
   "foot": [
     {
       "title": "Use it",

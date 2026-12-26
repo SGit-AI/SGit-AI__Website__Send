@@ -1,0 +1,10 @@
+/* lost.css: /404.html. The evening of the home page, and the swift over it. The colours are those of the hills, parts/hills.html. */
+.lost { display: grid; min-height: 100vh; min-height: 100svh; overflow: hidden; position: relative; }
+.lost main { align-content: center; display: grid; gap: 18px; justify-items: center; margin: 0 auto; max-width: 46rem; padding: 24px 20px 26vh; position: relative; text-align: center; width: 100%; z-index: 1; }
+.lost h1 { color: var(--sg-on-stage); font-size: clamp(2rem, 1.5rem + 2.6vw, 3.4rem); letter-spacing: -.03em; line-height: 1.1; margin: 0; }
+.lost p { color: var(--sg-on-stage); font-size: 1.15rem; margin: 0; }
+.lost #swift { background: none; border: 0; border-radius: 24px; cursor: pointer; display: block; max-width: 640px; padding: 0; width: 100%; }
+.lost canvas { aspect-ratio: 480 / 196; display: block; width: 100%; }
+.lost .h-btns { justify-content: center; }
+.lost small { color: var(--sg-stage); font-size: 1rem; }
+.lost small a { color: inherit; }

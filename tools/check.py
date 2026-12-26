@@ -309,11 +309,16 @@ class Gate:
 
     def previews(self):
         print('== the preview of a link, and code shown as text')
-        c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8')); p = c['preview']
-        want = {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:title': '', 'og:description': '',
-                'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
+        def wanted(url):
+            p = next((q for q in c.get('previews', []) if url in q['pages']), c['preview'])
+            return {'og:image': c['host'] + p['image'], 'og:image:alt': p['alt'], 'og:image:width': str(p['width']), 'og:image:height': str(p['height']), 'og:title': '', 'og:description': '',
+                    'twitter:card': 'summary_large_image', 'twitter:title': '', 'twitter:description': '', 'twitter:image': c['host'] + p['image'], 'twitter:image:alt': p['alt']}
+        for q in c.get('previews', []):
+            for url in q['pages']:
+                if not (WWW / url.strip('/') / 'index.html').is_file(): self.fail(f'site.json: a preview for {url}, and there is no such page')
         for page in WWW.rglob('*.html'):
-            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW)
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); want = wanted('/' + rel.as_posix().removesuffix('index.html'))
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
             for name, value in want.items():
                 if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')

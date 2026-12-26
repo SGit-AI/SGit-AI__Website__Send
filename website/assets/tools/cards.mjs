@@ -38,7 +38,7 @@ const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].m
 
 /** What came from an occasion is replaced by the next one. What the person wrote never is. */
 function occasion() {
-    const [, title, drawing, mood, text] = EVENTS[chosen('event')], line = `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and drop it here: https://send.sgit.ai/secret/`
+    const [, title, drawing, mood, text] = EVENTS[chosen('event')], line = `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/secret/`
     $('title').value = title
     if ($('text').value === given.text) $('text').value = text
     if ($('line').value === given.line) $('line').value = line
