@@ -6,8 +6,10 @@
     "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the home page": "/"
   },
   "versions": [
+    {"version": "v0.2.17", "date": "2026-12-26", "kind": "fix", "title": "The same tests, on fewer machines", "notes": "Nothing on the pages is different. Our tests run on ten machines and no longer on a hundred, begin when the quick checks are good, and stop at the first failure. Not one test is gone: a list says which there are, and a run fails when one is missing (issue 534)."},
     {
       "version": "v0.2.15",
+      "released": true,
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Whoever gets a picture sees at once what to do with it",

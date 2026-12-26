@@ -4,7 +4,7 @@
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
+import { existsSync, readdirSync, statSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
@@ -27,14 +27,19 @@ const strip = await readFile(path.join(CODE, 'secret/strip.mjs'), 'utf8'); asser
 const patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
 
 export let api, origin, browser
+/** When www/ was built. On one's own machine an old www/, or one that is built again while the tests run, makes failures that are none (Issues__Send #535). A checkout at GitHub is one moment. */
+const built = () => statSync(path.join(WWW, 'version.json')).mtimeMs
+const newest = d => readdirSync(d, { withFileTypes: true, recursive: true }).reduce((n, f) => f.isFile() && !/__pycache__/.test(f.parentPath) ? Math.max(n, statSync(path.join(f.parentPath, f.name)).mtimeMs) : n, 0)
+let from = 0
 let server
 export async function start() {
+    from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
     server = http.createServer(async (q, r) => { const p = await local(WWW, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
 }
-export async function end() { await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close() }
+export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page. */
 export async function visitor({ token = false, accept = true, ...options } = {}) {
@@ -56,8 +61,29 @@ export async function visitor({ token = false, accept = true, ...options } = {})
         localStorage.setItem('send.sgit.ai.endpoint', base)
         if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
     }, [api.base, token && api.token])
-    v.page = await context.newPage()
+    v.page = honest(await context.newPage(), v)
     return v
+}
+/** A wait that fails says where the page was, what it said to the person, and what went wrong in it. And when a part of its code did not load, it waits SOON more and not a minute: what is
+ * awaited will hardly come. A test of just that has its words on the page long before (Issues__Send #535). */
+const SOON = 10000, BROKEN = /does not provide an export|Failed to fetch dynamically imported module|error loading dynamically imported module|is not defined|Unexpected token/
+function honest(page, v) {
+    const told = async (e, here) => {
+        if (e.told) return e
+        const lines = page.isClosed() ? [] : await Promise.race([page.evaluate(() => [...document.querySelectorAll('[role=status], [role=alert], .error')].filter(x => x.checkVisibility()).map(x => x.innerText.trim()).filter(Boolean).slice(0, 4)), new Promise(ok => setTimeout(ok, 1000, []))]).catch(() => [])
+        const say = `\n  the page: ${page.url()}${lines.length ? `\n  it says: ${lines.join(' | ').slice(0, 400)}` : ''}${v.faults.length ? `\n  went wrong in it: ${v.faults.slice(0, 5).join(' | ').slice(0, 900)}` : ''}`
+        e.told = true; e.message += say; e.stack = `${e.name}: ${e.message}\n${here.split('\n').filter(l => /^\s+at /.test(l) && !/browser\.mjs/.test(l)).join('\n')}`; return e
+    }
+    for (const how of ['waitForSelector', 'waitForFunction', 'waitForURL', 'click', 'fill', 'check', 'setInputFiles']) {
+        const was = page[how].bind(page)
+        page[how] = async (...a) => {
+            let clock, off; const here = new Error().stack
+            const broken = new Promise((_, no) => { const look = () => { const f = v.faults.find(f => BROKEN.test(f)); if (f) { clearInterval(off); clock = setTimeout(() => no(new Error(`${how}(${String(a[0]).slice(0, 120)}): given up, because a part of the code of the page did not run`)), SOON) } }; off = setInterval(look, 250) })
+            const wait = was(...a); wait.catch(() => {})
+            try { return await Promise.race([wait, broken]) } catch (e) { throw await told(e, here) } finally { clearInterval(off); clearTimeout(clock) }
+        }
+    }
+    return page
 }
 /** Waits until the words of an element are as they should be, and gives them. */
 export async function says(page, at, want) {
@@ -82,7 +108,7 @@ export async function look(page, name) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
     if (!axe) return
-    const r = await page.evaluate(`${axe}; axe.run()`)
+    const run = `axe.run({ resultTypes: ['violations'] })`, r = await page.evaluate('typeof axe').then(is => page.evaluate(is === 'undefined' ? `${axe}; ${run}` : run))          // the same rules. Only what is wrong is written out (#535)
     assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
 }
 /** Goes to a page as a new visit, also when only the part after # differs. */
