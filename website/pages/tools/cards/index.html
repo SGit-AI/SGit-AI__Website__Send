@@ -1,0 +1,40 @@
+---
+title: Card creator: a card with your message inside
+description: Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
+look: product
+strict: yes
+pictures: own
+api: yes
+head: <link rel="stylesheet" href="/assets/tools/tools.css"><link rel="stylesheet" href="/assets/tools/cards.css">
+---
+<div class="h-wrap t t--wide">
+<div class="t-top"><h1>Make a card with a message inside</h1>
+<p class="h-lead">The drawing on the card is your message, encrypted. Your friend drops the picture here, and reads it.</p></div>
+<noscript><p class="t-msg">This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.</p></noscript>
+<div data-tool="cards" class="c-two" hidden>
+<div class="t-card">
+<fieldset id="events"><legend>What is it for?</legend><div class="c-chips"></div></fieldset>
+<div><label class="t-label" for="title">The large words on the card</label>
+<input class="c-text" id="title" type="text" maxlength="36" autocomplete="off" aria-describedby="title-note">
+<p class="t-note" id="title-note">Everybody who sees the picture can read these words.</p></div>
+<div><label class="t-label" for="text">Your message, inside the drawing</label>
+<textarea class="c-text" id="text" rows="5" autocomplete="off" aria-describedby="text-note"></textarea>
+<p class="t-note" id="text-note">Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, <a href="/secret/share/">share a secret</a>.</p></div>
+<fieldset id="drawings"><legend>The drawing</legend><div class="c-chips"></div></fieldset>
+<fieldset id="moods"><legend>The colours</legend><div class="c-chips"></div></fieldset>
+</div>
+<div class="t-card c-card">
+<div class="live c-pic"><img id="card" alt="" width="1600" height="2000"></div>
+<p class="t-says" id="says" role="status"></p>
+<div class="h-btns"><button type="button" class="btn" id="share" hidden>Share the card</button><button type="button" class="btn" id="copy">Copy the picture</button><button type="button" class="btn secondary" id="save">Save the picture</button></div>
+<div><label class="t-label" for="line">A line to send with it</label>
+<textarea class="c-text" id="line" rows="3" autocomplete="off"></textarea></div>
+<div class="h-btns"><button type="button" class="btn secondary" id="copy-line">Copy the line</button></div>
+</div>
+</div>
+<section class="t-how"><h2>How your friend reads it</h2>
+<p>They save the picture from the chat, and drop it on <a href="/secret/">send.sgit.ai/secret/</a>, or choose it there on a phone. It needs no account. Then they can make a card, and send one back.</p>
+<p>The card is made in your browser. Your message is not sent to us, and this page keeps nothing. The chat that carries the picture can open it too, as anybody who has it can.</p></section>
+<nav class="t-more" aria-label="More tools"><a href="/tools/">All tools</a><a href="/secret/share/">Share a secret as a picture</a></nav>
+</div>
+<script type="module" src="/assets/tools/start.mjs"></script>

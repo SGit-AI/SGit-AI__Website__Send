@@ -13,7 +13,7 @@
  * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
  */
 import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
-import { TEMPLATES } from './templates.mjs'
+import { TEMPLATES, CARD } from './templates.mjs'
 import { KINDS, readPicture, getSoon } from './kinds/index.mjs'
 import { loadPicture } from './picture.mjs'
 import { keepCard, problem as why, size, LIMIT, PAGE, NAMES } from './live.mjs'
@@ -440,7 +440,7 @@ async function openIt(event) {
     drawSecret(got, true, noun)
 }
 function drawSecret({ template: id, endsAt }, locked, noun) {
-    const t = TEMPLATES.find(x => x.id === id) ?? TEMPLATES[0]
+    const t = [CARD, ...TEMPLATES].find(x => x.id === id) ?? TEMPLATES[0]
     say('read-label', t.opened); reveal(true)
     $('steps').replaceChildren(...t.steps.map(parts => {
         const li = document.createElement('li')
@@ -448,7 +448,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
         return li
     }))
     show($('read-steps'), t.steps.length > 0); say('read-open', locked ? '' : `Anyone else who has this ${noun} can read it too.`)
-    say('read-until', `Save it where you keep passwords. Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
+    say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens this ${noun}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : 'has it'}.`)
 }
 function reveal(on) { say('read-status', ''); say('read-text', on ? held.text : 'Hidden'); say('hide', on ? 'Hide' : 'Show') ; held.shown = on }
 

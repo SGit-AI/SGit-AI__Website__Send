@@ -79,6 +79,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Where the keys live](/storyboards/where-the-keys-live/index.md): The thing that was missing before: a keyring on the device, what it is, what it is not, and the one rule about which key may travel. 8 panels.
 - [Test agents](/test-agents/index.md): Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.
 - [Free tools: make a password, a passphrase or a key pair](/tools/index.md): A password generator, a passphrase generator, a tool that makes a public and a private key, and one that reads a key and its fingerprint. Free, in your browser, with no ads, no tracking and no account.
+- [Card creator: a card with your message inside](/tools/cards/index.md): Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
 - [Try HEIC to JPEG on this device](/tools/heic-test/index.md): A page to measure, on a real phone, whether this browser can draw a HEIC photo and make a JPEG of it. Nothing of the photo leaves the page.
 - [Make a key pair: a public key and a private key](/tools/key-pair/index.md): Create a public key and a private key in your browser, RSA with 4096 bits or ECDSA P-256, as PEM files with their fingerprint. Free. Nothing that you type or make is sent or kept, no ads, no account.
 - [Make a passphrase: random words that you can remember](/tools/passphrase/index.md): A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
@@ -261,19 +262,46 @@ A picture from Send? Choose it here, or drop it on this page.
 
 The words, on a call:**maple river candle orbit velvet stone**
 
-## Three steps, and it is on its way
+-
 
-- ### 1Choose the file
+## Send an encrypted file as a picture
 
-Drop it on the page, or pick it from your phone. Nothing leaves yet.
+A simulation, with a made-up file.
 
-- ### 2Your browser encrypts it
+### **1**Choose your file
 
-The file and its name are scrambled on your own device. Only then does it go to our server.
+send.sgit.ai
 
-- ### 3Hand over the key
+**Send a file**
 
-Send the picture in any chat. That is what opens it.
+**Cat.jpg**17.0 KB
+
+**How it goes**
+In a picture
+
+Make the picture
+
+Drop Cat.jpg into Send. Choose **In a picture**, then **Make the picture**.
+
+- ### **2**Share it in a chat
+
+SGit Send**A file for you**
+
+**a-file-for-you.png**Document · PNG
+
+Choose **Save the picture**. Attach the PNG to the chat as a **document**. Sent as a photo, it can change.
+
+- ### **3**Open the picture
+
+send.sgit.ai/open/
+
+**Here it is**
+
+**Cat.jpg** · 17.0 KBSave the file
+
+At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+
+**Who can open it?** Whoever has the picture can open it.
 
 ## A password, inside a picture
 
@@ -817,6 +845,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | From Make a password and Make a passphrase on to the box that sends, as a small text file: through the own Google Drive, or through our server with an access key. Six words or the person come along, and nothing is sent before the press | trial | v0.1.74 | `assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415) |
 | "Send or save it", under a password or a passphrase: a picture, a file, the own Google Drive, and our server with an access key stand side by side, one at a time, with "Change" | trial | v0.2.2 | `assets/tools/hand-on.mjs`, `assets/tools/common.mjs`, `tests/test_tools.mjs` (Issues__Send #474) |
 | A password or a passphrase from the tools as a file, encrypted with the six words, which `/open/` takes; as plain text only when the person asks, and it says so. Or for one person: a contact, or the picture of their key, signed when they swapped keys (Issues__Send #415, second slice) | trial | v0.1.58 | `assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs` |
+| The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back | trial | v0.2.14 | `/tools/cards/`, `assets/tools/cards.mjs`, `tests/test_tools.mjs`, in Chromium only; no real chat was tried |
 | Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret | trial | v0.1.56 | `/tools/uuid/`, `assets/tools/ids.mjs`, `tests/test_tools.mjs` |
 | See and remove what a photo says (Issues__Send #451, the first slice): the place as numbers and to within how many metres, with no map loaded and no address looked up, the time, the phone, names and numbers of its own, and everything as a table; for JPEG, PNG and WebP, and for HEIC and movies whether a place is in them. One press saves a clean copy, by the same module that Send uses, and several go as one zip. "Change" comes next | trial | v0.1.61 | `/tools/photo-data/`, `assets/secret/photo-read.mjs`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
 | In the photo tool (Issues__Send #451, second slice): one kind at a time (the place, the time, the phone, names, numbers), and changes (the time, a title, the author, the rights, a place that one types), written as a new Exif with every dot, which way is up and the colours kept, and a sentence that such data proves nothing; "Send it" takes the copy to the box that sends, by the note of the tab and one IndexedDB place that the home page deletes as it takes the photo | trial | v0.1.62 | `assets/secret/photo-edit.mjs`, `assets/app/photo-in.js`, `assets/tools/photo-data.mjs`, `tests/test_photo.mjs` |
@@ -899,7 +928,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 74 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 75 trial.
 
 
 ==============================================================================
@@ -6639,6 +6668,8 @@ What do you want to do?
 
 - [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
+- [**Make a card** For a birthday, the new year or a thank-you, with your message inside the drawing](/tools/cards/)
+
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
@@ -6650,6 +6681,51 @@ You do not have to believe that. Check it:
 - **Look at the source.** At the top of each of these pages stands a rule for your browser, `Content-Security-Policy`. It begins with `default-src 'none'`. The page may load its own code, its style and its pictures from our two addresses, and one small frame of ours that counts the visit, which cannot read the page. Your browser refuses every other connection.
 
 One note says that the page was opened and left. It holds which page, and nothing that you type or make. GitHub hosts this site and its code, and sees your internet address, as every host does.
+
+
+==============================================================================
+
+# Card creator: a card with your message inside
+
+> Make a card for a birthday, the new year, a thank-you or any other occasion. The drawing on it is your message, encrypted. Your friend drops the picture on send.sgit.ai and reads it. Free, no account.
+
+*Source: <https://send.sgit.ai/tools/cards/> · send.sgit.ai v0.2.14 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Make a card with a message inside
+
+The drawing on the card is your message, encrypted. Your friend drops the picture here, and reads it.
+
+This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
+
+What is it for?
+
+The large words on the card
+
+Everybody who sees the picture can read these words.
+
+Your message, inside the drawing
+
+Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
+
+The drawing
+
+The colours
+
+Share the cardCopy the pictureSave the picture
+
+A line to send with it
+
+Copy the line
+
+## How your friend reads it
+
+They save the picture from the chat, and drop it on [send.sgit.ai/secret/](/secret/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
+
+The card is made in your browser. Your message is not sent to us, and this page keeps nothing. The chat that carries the picture can open it too, as anybody who has it can.
+
+[All tools](/tools/)[Share a secret as a picture](/secret/share/)
 
 
 ==============================================================================
@@ -8024,7 +8100,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.2.14** | 2026-12-26 | fix | **The home page promises what every way of sending can keep.** The part "You stay in charge" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Tools stands in the bar at the top now, and no longer under Send. The two example pictures of the home page open now when they are dragged from another window: before, only their address came along, and the page said that there was no picture (issues 496, 82, 304 and 406). |
+| **v0.2.14** | 2026-12-26 | feature | **Make a card with a message inside, for any occasion.** Under Tools: a card for a birthday, the new year, a thank-you or your own words. The drawing on it is your message, encrypted, and your friend opens it on Send with no account. The three steps on the home page are drawn from the real pages. The part "You stay in charge" said that you can take back what you sent, and that it ends when you say. That is true for a file on our server, and not for one that is whole inside a picture. It says now what Send is: an easy way for people and agents to swap files and secrets, encrypted. And Prices leads to the Starter Pack, £5, for an access key. Tools stands in the bar at the top now, and no longer under Send. The two example pictures of the home page open now when they are dragged from another window: before, only their address came along, and the page said that there was no picture. In the menu of Drive, the button opens the list of what you sent, and no longer a search that can be empty (issues 511, 525, 498, 496, 82, 304 and 406). |
 | **v0.2.13** | 2026-12-26 | feature | **A first account: one press, in this browser only.** A page of its own, /login/, starts an account that lives in this browser and has its own place for what it keeps. Its key is encrypted: eight words, a recovery code or a passkey of the device open it. Without an account nothing changes. It is a first trial, reached from Admin only; the account with Google comes next (issues 507, 486 and 508). |
 | **v0.2.12** | 2026-12-26 | fix | **Signing out of Google ends it here, and not on your other devices.** Disconnect only forgets the sign-in in this page. Before, it took back the permission of Send on every device. To do that, there is a button of its own now: "Remove Send from my Google account", with a warning. And the page "What you sent" shows no search when nothing was sent yet (issues 511 and 487). |
 | **v0.2.11** | 2026-12-26 | fix | **The page about counting says how long we keep the notes.** The page about what this site counts says that the number of a page visit stays with the notes in our vault, that we take each note out of our records after 400 days, and that the history of the vault still holds it (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |

@@ -16,7 +16,7 @@ import { below, KINDS, ALIKE, alphabets, password, passwords, bits, howLong, str
 import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
 import { parts } from './stop.mjs'
 
-const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand')
+const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data', 'cards'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand', 'cards')
 const { WORDS } = await import(path.join(path.resolve(process.env.SEND_API ?? path.join(ROOT, '..', 'SGit-AI__Website__Send__API')), 'releases', JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, 'send/send-words.js'))
 let folder
 before(async () => { await start(); folder = await mkdtemp(path.join(tmpdir(), 'send-tools-')) })
@@ -202,6 +202,19 @@ describe('keys: a key pair, and reading a key', { skip: skip('keys') }, () => {
         const f = await forms(), { page } = await tool('read-a-key'), bytes = Buffer.from(f.der), wrap = d => `-----BEGIN PUBLIC KEY-----\n${Buffer.from(d).toString('base64')}\n-----END PUBLIC KEY-----`; const offCurve = Buffer.from(derOf(run('openssl', ['pkey', '-pubout'], run('openssl', ['genpkey', '-algorithm', 'EC', '-pkeyopt', 'ec_paramgen_curve:P-256'])))); offCurve[offCurve.length - 1] ^= 1
         for (const [given, want] of [[f.pub.slice(0, 500), /damaged or incomplete/], [wrap(bytes.subarray(0, 300)), /damaged/], [wrap(Buffer.concat([bytes, Buffer.from([0])])), /damaged/], [wrap(offCurve), /damaged/], [f.short.slice(0, -3) + 'AAA', /damaged/], [f.pub + f.pub, /more than one key/], ['a letter to my aunt', /no key in this/], [f.print, /This is a fingerprint/], [f.long, /This is a fingerprint/], ['-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----', /certificate/], ['-----BEGIN PGP PUBLIC KEY BLOCK-----', /PGP/], [send.secret.toText(await send.secret.seal({ text: 'x', passphrase: 'y', endsAt: null })), /something that Send encrypted/], ['{"kty":', /damaged/], ['{"a":1}', /no key/]]) { await page.fill('#one-text', given); await says(page, '#one-says', want); assert.equal(await page.locator('#one-says dl').count(), 0) }
         await page.setInputFiles('#one-file', { name: 'big.txt', mimeType: 'text/plain', buffer: Buffer.alloc(200000, 65) }); await says(page, '#one-says', /too large/)
+    })
+})
+
+describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
+    const ready = page => page.waitForFunction(() => document.querySelector('#says').textContent === 'Your card is ready.' && !document.querySelector('#save').disabled, null, { timeout: WAIT })
+    test('each occasion gives a card with its own words and drawing; what a person wrote stays; and the picture opens on /secret/ as a message, with the way to send one back', async () => {
+        const v = await tool('cards'), { page } = v; await ready(page); await offline(v); const drawings = new Set()
+        for (const [i, title] of ['Happy New Year!', 'Happy Birthday!', 'Congratulations!', 'Thank you!', 'Good luck!'].entries()) { await page.check(`input[name=event][value="${i}"]`); assert.equal(await page.inputValue('#title'), title); assert.ok((await page.inputValue('#line')).startsWith(title)); drawings.add(await page.locator('input[name=drawing]:checked').inputValue()) }
+        assert.equal(drawings.size, 5); await page.fill('#text', 'A slice of cake \u{1F382} for you, Maren.'); await page.check('input[name=event][value="1"]'); assert.equal(await page.inputValue('#text'), 'A slice of cake \u{1F382} for you, Maren.')
+        await page.waitForTimeout(500); await ready(page); const file = await saved(page, () => page.click('#save')); assert.equal(file.name, 'a-card-for-you.png'); await quiet(v, 'A slice of cake')
+        await page.fill('#text', 'x'.repeat(1401)); await page.waitForFunction(() => /too long/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#save')); await page.fill('#text', ''); await page.waitForFunction(() => /Write a message/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#copy')); await v.context.close()
+        const b = await visitor(); await go(b.page, '/secret/'); await b.page.setInputFiles('#file', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
+        assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#steps a', 'href'), '/tools/cards/'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
     })
 })
 

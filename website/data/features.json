@@ -705,6 +705,13 @@
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/open.js`, `tests/test_tools.mjs`"
         },
         {
+          "id": "tool-cards",
+          "feature": "The card creator (Issues__Send #525): a picture for the new year, a birthday, congratulations, a thank-you, good luck or one's own words, in the seven drawings. Its drawing is the message, up to 1,400 bytes, encrypted, with the key in the same picture, and the page says so. `/secret/` opens it as a message and not as a password, with the way to send one back",
+          "status": "trial",
+          "since": "v0.2.14",
+          "evidence": "`/tools/cards/`, `assets/tools/cards.mjs`, `tests/test_tools.mjs`, in Chromium only; no real chat was tried"
+        },
+        {
           "id": "tool-uuid",
           "feature": "Make a UUID: one or up to 1,000, version 4 (random) or version 7 (sorted by time, counting up within one millisecond), with or without dashes, in capitals, in braces as Windows writes a GUID; it says that a UUID is a name and not a secret",
           "status": "trial",

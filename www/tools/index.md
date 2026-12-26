@@ -22,6 +22,8 @@ What do you want to do?
 
 - [**See and remove what a photo says** The place, the time and the phone, taken off](/tools/photo-data/)
 
+- [**Make a card** For a birthday, the new year or a thank-you, with your message inside the drawing](/tools/cards/)
+
 - [**Share a secret as a picture** Send a password to somebody, sealed in a picture](/secret/share/)
 
 ## Made in your browser. Nothing that you type or make is sent, nothing is kept, no ads.
