@@ -129,6 +129,7 @@ jobs:
           - { file: photo, part: pages }
           - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
           - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
+          - { file: me, part: all }                # /me/, the drawing of Your Send (Issues__Send #488, #489)
           - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard
           - { file: rest, part: all }              # the page "Use the REST API": its commands and programs, run as they stand there (Issues__Send #289)
           - { file: media, part: all }             # /admin/media/: see, approve and download what was made for Send (Issues__Send #501)

@@ -56,6 +56,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Who found what](/learn/security/found/index.md): The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
+- [Your Send, a drawing](/me/index.md): A drawing in code of the page that opens Your Send. What a person sees when it is closed, when it is open, on a new device, and after a lost phone. Made-up content, no real passkey, nothing kept.
 - [Open an encrypted file, link or picture](/open/index.md): Open a picture with a secret or with the key of a file in it, encrypted text, a link to a file, or a vault's read key. It is opened in your browser, and what is after the # of a link stays there. Opening needs no account and no token.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open a picture you got](/secret/index.md): Open a picture with a secret in it, or send one. It is encrypted and opened in your browser, and the address of the page carries nothing.
@@ -1012,6 +1013,8 @@ Mock-ups to look at. They are not live pages, and some show ideas only.
 - [**Who found what** The weaknesses that are repaired, and who found them.](/learn/security/found/)
 
 - [**The storyboards** Send, told in drawings.](/storyboards/)
+
+- [**Your Send, a drawing** The page that opens Your Send, drawn in code with made-up content (issues 488 and 489).](/me/)
 
 - [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
@@ -5024,6 +5027,23 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 ```
 
 [sgit.ai](https://sgit.ai) is the documentation for the CLI and the vault format.
+
+
+==============================================================================
+
+# Your Send, a drawing
+
+> A drawing in code of the page that opens Your Send. What a person sees when it is closed, when it is open, on a new device, and after a lost phone. Made-up content, no real passkey, nothing kept.
+
+*Source: <https://send.sgit.ai/me/> · send.sgit.ai v0.2.8 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Your Send
+
+**This is a drawing, not the page itself.** Everything on it is made up. No passkey is asked for, nothing is sent, and nothing is kept. It shows the order of the steps and the words, so that we can agree on them. The look comes later.
+
+This drawing needs JavaScript.
 
 
 ==============================================================================

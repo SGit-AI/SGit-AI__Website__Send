@@ -72,6 +72,8 @@ Mock-ups to look at. They are not live pages, and some show ideas only.
 
 - [**The storyboards** Send, told in drawings.](/storyboards/)
 
+- [**Your Send, a drawing** The page that opens Your Send, drawn in code with made-up content (issues 488 and 489).](/me/)
+
 - [**The code** The repository of this site.](https://github.com/SGit-AI/SGit-AI__Website__Send)
 
 ## The cell

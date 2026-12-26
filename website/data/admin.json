@@ -148,6 +148,11 @@
           "note": "Send, told in drawings."
         },
         {
+          "title": "Your Send, a drawing",
+          "href": "/me/",
+          "note": "The page that opens Your Send, drawn in code with made-up content (issues 488 and 489)."
+        },
+        {
           "title": "The code",
           "href": "https://github.com/SGit-AI/SGit-AI__Website__Send",
           "note": "The repository of this site."

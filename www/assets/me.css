@@ -1,0 +1,12 @@
+/* me.css: /me/, the drawing of Your Send (Issues__Send #488, #489). Only enough to read it: the look waits for #491. */
+.me-moments { display: flex; flex-wrap: wrap; gap: var(--sg-sp-2); margin: var(--sg-sp-4) 0; }
+.me-moments button, .me-page button { min-height: 44px; }
+.me-moments button[aria-pressed="true"] { border-color: var(--sg-accent); box-shadow: inset 0 0 0 1px var(--sg-accent); color: var(--sg-accent); font-weight: 600; }
+.me-page { outline: none; }
+.me-page section { margin: var(--sg-sp-4) 0; padding-top: var(--sg-sp-3); border-top: 1px solid var(--sg-border); }
+.me-page .me-step { font-size: var(--sg-fs-small); color: var(--sg-text-muted); margin: 0; }
+.me-page label { display: block; font-weight: 600; margin: var(--sg-sp-3) 0 var(--sg-sp-1); }
+.me-page input[type=text] { width: 100%; max-width: 32rem; box-sizing: border-box; min-height: 44px; padding: var(--sg-sp-2) var(--sg-sp-3); font: inherit; color: var(--sg-text); background: var(--sg-bg); border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); }
+.me-page ul.me-list { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--sg-sp-2); }
+.me-page ul.me-list li { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: var(--sg-sp-2); padding: var(--sg-sp-2) 0; border-bottom: 1px solid var(--sg-border); overflow-wrap: anywhere; }
+.me-page .me-said { padding: var(--sg-sp-2) var(--sg-sp-3); background: var(--sg-bg-surface); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); }
