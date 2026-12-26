@@ -98,8 +98,9 @@ async function area({ fresh = false, said = '' } = {}) {
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people()
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
-        account.ends === 'tab' ? h('p', {}, 'Only in this tab. Another tab does not see it.')
-            : [h('p', { id: 'kept' }, lasting.persisted ? 'This browser has promised to keep it, unless you clear it yourself.' : 'This browser may clear it by itself when it runs short of space.'),
+        account.ends === 'tab' ? h('p', {}, 'Only in this tab. Another tab does not see it, but a copy of this tab, when the browser duplicates it, takes a copy of it.')
+            : [account.ends === 'day' && h('p', { id: 'day-end' }, 'After the day it is removed at your next visit to Send, before anything is shown. Until then it stays on this device, unseen.') || '',
+                h('p', { id: 'kept' }, lasting.persisted ? 'This browser has promised to keep it, unless you clear it yourself.' : 'This browser may clear it by itself when it runs short of space.'),
                 !lasting.persisted && button('Ask this browser to keep it', async ev => { ev.target.disabled = true; const yes = await place.persist(); await area({ said: yes ? 'This browser said yes: it keeps your account until you clear it.' : 'This browser said no, or did not answer. It decides by itself, often by how much this site is used.' }); box.querySelector('#stays').open = true }, 'secondary', { id: 'persist' }) || '',
                 h('p', {}, 'When you clear this browser’s history and site data, your account goes, and so does the list of what you sent.'),
                 h('p', { id: 'safari' }, 'In Safari: if you use Safari for seven days without pressing anything on this site, Safari removes what it keeps here. Added to the Home Screen, it counts its own days.')])
@@ -152,7 +153,8 @@ async function endNow() {
     status(prog, 'Ended. What was in your account is gone from this browser. What it kept before your account, if you left it out, is still here.', 'ok')
 }
 
-if (localStorage.getItem(MOVING) && current()?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))
+let here = null; try { here = current() } catch { status(prog, 'Your account cannot be read just now, so this page stops. Load it again.', 'error'); throw new Error('no account') }
+if (localStorage.getItem(MOVING) && here?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))
 const gone = endedBefore()
 if (current()) await area()
 else ways(gone ? `Your account of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

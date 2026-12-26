@@ -65,6 +65,15 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(), one = new Store(); A.start('tab', { local, session: one, now: T0 }); const b = A.start('never', { local, session: one, now: T0 })
         assert.equal(local.getItem(A.HERE), b.id); assert.throws(() => A.start('never', { local, session: new Store(), now: T0 }), e => e.code === 'EHAVE')
     })
+    test('with a pointer, a fault is thrown and never read as "no account": a sweep that cannot write, a list that cannot be read (security round 142)', () => {
+        const local = new Store(BEFORE), session = new Store(), a = A.start('day', { local, session, now: T0 })
+        const full = new Store(Object.fromEntries(local.m)); full.setItem = (k, v) => { if (k === A.ACCOUNTS) throw Object.assign(new Error('full'), { name: 'QuotaExceededError' }); Store.prototype.setItem.call(full, k, v) }
+        assert.throws(() => A.current({ local: full, session, now: T0 + A.DAY, idb: idb() }), /full/, 'the day is over and the mark cannot be written: thrown, so the page stops')
+        const lost = new Store(Object.fromEntries(local.m)); lost.removeItem(A.ACCOUNTS)
+        assert.throws(() => A.current({ local: lost, session, now: T0, idb: idb() }), e => e.code === 'EACCOUNTS')
+        assert.equal(A.current({ local: new Store(BEFORE), session: new Store(), now: T0, idb: idb() }), null, 'no pointer: no account, as before')
+        assert.equal(A.current({ local, session, now: T0, idb: idb() }).id, a.id)
+    })
     test('a browser that keeps nothing: no account, no fault', () => {
         const broken = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') }, length: 0, key: () => null }
         assert.equal(A.current({ local: broken, session: broken, now: T0, idb: idb() }), null); assert.throws(() => A.start('x', { local: new Store(), session: new Store() }), TypeError)

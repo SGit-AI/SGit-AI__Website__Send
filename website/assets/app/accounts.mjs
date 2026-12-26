@@ -62,14 +62,18 @@ export function bringIn(id, { local = globalThis.localStorage } = {}) {
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(x => x.id === id ? (({ bringing, ...rest }) => rest)(x) : x)))
 }
 
+/** null only when there is no pointer to an account. With one, any fault is thrown, so that api.js stops the page rather than use the common
+ * storage, where the account's things would land outside it and outlive its end (security round 142). */
 export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
-    try {
-        sweep({ local, now, idb })
-        const tab = read(session, TAB, null)
-        if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
-        const id = local.getItem(HERE), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
-        return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
-    } catch { return null }          // a browser that keeps nothing has no account
+    let pointed = false
+    try { pointed = !!(session.getItem(TAB) || local.getItem(HERE)) } catch { return null }          // a browser that keeps nothing has no account
+    if (!pointed) { try { sweep({ local, now, idb }) } catch { /* nothing of an account here to protect */ } return null }
+    sweep({ local, now, idb })
+    const tab = read(session, TAB, null)
+    if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
+    const id = local.getItem(HERE), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
+    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of accounts cannot be read.'), { code: 'EACCOUNTS' })
+    return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
 
 export function start(ends = 'never', { local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
@@ -89,5 +93,5 @@ export function end(id, { local = globalThis.localStorage, session = globalThis.
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
-const mine = typeof location === 'object' ? current()?.id : null
+const mine = typeof location === 'object' ? (() => { try { return current()?.id } catch { return null } })() : null
 if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) location.replace('/login/') }          // this tab's account ended in another tab: nothing of it stays in this page's memory
