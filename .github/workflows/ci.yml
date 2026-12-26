@@ -170,6 +170,8 @@ jobs:
           - { file: paste, part: all }      # "Paste picture" where people open one (Issues__Send #448)
           - { file: modes, part: data }
           - { file: modes, part: live }
+          - { file: keyring, part: core }      # one encrypted file for each person: format, locks, removal, merge, damage, known answers (Issues__Send #486)
+          - { file: keyring, part: passkey }      # and a passkey by its prf, in Chromium's virtual authenticator, with and without prf
           - { file: tools, part: make }
           - { file: tools, part: keys }
           - { file: tools, part: look }

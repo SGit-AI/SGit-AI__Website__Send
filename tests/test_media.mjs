@@ -5,6 +5,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, api, send, visitor, go, look, says, saved } from './browser.mjs'
@@ -21,8 +22,12 @@ before(async () => {
     await send.vault.publish(made.vault)
 })
 after(end)
-/** The page, with the vault of this test. */
-async function open(options) { const v = await visitor(options); await go(v.page, '/admin/media/'); await v.page.waitForSelector('#kinds:not([hidden])'); await v.page.evaluate(k => { document.querySelector('#media').dataset.key = k }, key); return v }
+/** The page, with the vault of this test, and the sums of its made-up files. */
+const sums = Object.fromEntries(Object.keys(files).map(f => [f, createHash('sha256').update(body(f)).digest('hex')]))
+async function open({ wrong = [], ...options } = {}) {
+    const v = await visitor(options), own = { ...sums, ...Object.fromEntries(wrong.map(f => [f, '0'.repeat(64)])) }; await go(v.page, '/admin/media/'); await v.page.waitForSelector('#kinds:not([hidden])')
+    await v.page.evaluate(([k, s]) => Object.assign(document.querySelector('#media').dataset, { key: k, sums: s }), [key, JSON.stringify(own)]); return v
+}
 
 test('what waits for Dinis comes first, every piece is on the page once, and nothing is asked of a server before a press', async () => {
     const v = await open(), { page } = v
@@ -55,10 +60,16 @@ test('only one kind, and all of them again; and a file that does not come says s
     await v.context.route(`${api.base}/**`, r => r.abort()); const b = page.locator('#m-372-mine').getByRole('button', { name: 'Play, wide' }); await b.click(); await says(page, '#m-372-mine .m-says', /It did not come/)
     await v.context.unroute(`${api.base}/**`); await b.click(); await page.locator('#m-372-mine video').waitFor({ timeout: WAIT }); await v.context.close()
 })
+test('a file in the vault that is not the one on our list is not shown and not saved', async () => {
+    const v = await open({ wrong: ['372-how-send-works/words/tall.mp4'] }), film = v.page.locator('#m-372-words'); let saves = 0; v.page.on('download', () => saves++)
+    await film.getByRole('button', { name: 'Play, tall' }).click(); await says(v.page, '#m-372-words .m-says', /not the one on our list/); assert.equal(await film.locator('video').count(), 0)
+    await film.getByText('Download', { exact: true }).click(); await film.getByRole('button', { name: /^Tall/ }).click(); await says(v.page, '#m-372-words .m-says', /not the one on our list/); assert.equal(saves, 0)
+    await film.getByRole('button', { name: 'Play, wide' }).click(); await film.locator('video').waitFor({ timeout: WAIT }); await v.context.close()
+})
 test('the check of the list stops what is not complete', () => {
     const wrong = change => execFileSync('python3', ['-c', `import sys, json; sys.path.insert(0, 'tools'); import media\nd, f = media.load(); i = next(x for x in d['items'] if x['id'] == '188')\n${change}\nprint('\\n'.join(media.problems(d, f)))`], { cwd: ROOT }).toString().trim()
     assert.equal(wrong('pass'), '')
-    for (const [change, want] of [["i['get'][0]['file'] = 'nowhere.pdf'", /nowhere\.pdf is not in the vault/], ["del i['licence']", /no licence/], ["i['text'] = 'Look at this.'", /made with AI, and the text for the post does not say so/], ["del i['ai']", /ai is true or false/], ["i['preview'] = 'none.webp'", /no small picture/], ["del i['alt']", /no words for people who cannot see/], ["i['state'] = 'posted'", /does not say where/], ["i['state'] = 'old'", /does not say why/], ["i['state'] = 'approved'; i['out'] = 'x'", /out of date/], ["i['id'] = '189'", /there twice/]]) assert.match(wrong(change), want, change)
+    for (const [change, want] of [["i['get'][0]['file'] = 'nowhere.pdf'", /nowhere\.pdf is not in the vault/], ["del i['licence']", /no licence/], ["i['text'] = 'Look at this.'", /made with AI, and the text for the post does not say so/], ["del i['ai']", /ai is true or false/], ["i['issue'] = '1\"><b>'", /the issue is a number/], ["i['used'] = [{'href': 'javascript:1', 'title': 'x'}]", /a link begins with/], ["i['used'] = [{'href': '//example.org', 'title': 'x'}]", /a link begins with/], ["i['preview'] = 'none.webp'", /no small picture/], ["del i['alt']", /no words for people who cannot see/], ["i['state'] = 'posted'", /does not say where/], ["i['state'] = 'old'", /does not say why/], ["i['state'] = 'approved'; i['out'] = 'x'", /out of date/], ["i['id'] = '189'", /there twice/]]) assert.match(wrong(change), want, change)
 })
 for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) for (const colorScheme of ['light', 'dark']) test(`it looks right: ${name}, ${colorScheme}`, async () => {
     const v = await open({ viewport, colorScheme }); await v.page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode() } }); await look(v.page, `media-${name}-${colorScheme}`)

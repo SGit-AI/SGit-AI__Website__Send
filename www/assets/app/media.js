@@ -9,8 +9,14 @@ const open = () => vault ??= (async () => {
     const send = await loadApi(), { endpoint } = settings(send); await send.vault.ready()
     try { return { read: send.vault.readFile, v: await send.vault.openReadOnly(send.vault.client({ endpoint }), box.dataset.key) } } catch (e) { throw endpoint === DEFAULT_ENDPOINT ? e : new Error(`these files are on ${new URL(DEFAULT_ENDPOINT).host}, and Settings has another server`) }
 })().catch(e => { vault = null; throw e })
+/** Only the file that our list has: whoever can write to the vault cannot change what this page shows or hands out (security, round 127). */
+async function right(f, bytes) {
+    const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('')
+    if (sum !== JSON.parse(box.dataset.sums)[f]) throw new Error('the file in the vault is not the one on our list, so it is not shown')
+    return bytes
+}
 /** The bytes of a file, from memory the second time: somebody who saw a film downloads it at once. */
-const file = f => { if (!got.has(f)) got.set(f, open().then(({ read, v }) => read(v, '/' + f.slice(0, f.lastIndexOf('/')), f.slice(f.lastIndexOf('/') + 1))).then(b => new Blob([b], { type: typeOf(f) })).catch(e => { got.delete(f); throw e })); return got.get(f) }
+const file = f => { if (!got.has(f)) got.set(f, open().then(({ read, v }) => read(v, '/' + f.slice(0, f.lastIndexOf('/')), f.slice(f.lastIndexOf('/') + 1))).then(b => right(f, b)).then(b => new Blob([b], { type: typeOf(f) })).catch(e => { got.delete(f); throw e })); return got.get(f) }
 
 const says = el => el.closest('.m-one').querySelector('.m-says')
 /** Runs what a button does, with a line that says so. */

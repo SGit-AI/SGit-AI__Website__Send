@@ -29,6 +29,9 @@ def problems(data, files, root=ROOT):
             if not i.get(k): say(f'no {k}')
         if i.get('id') in seen or not re.fullmatch(r'[a-z0-9-]+', str(i.get('id'))): say('the id is there twice, or it is not small letters, digits and hyphens')
         seen.add(i.get('id'))
+        if not re.fullmatch(r'\d{1,5}', str(i.get('issue'))): say('the issue is a number')
+        for u in ([i['open']] if i.get('open') else []) + i.get('used', []):
+            if not re.match(r'https://|/(?!/)', str(u.get('href'))): say('a link begins with https:// or with one /')
         if i.get('state') not in STATES: say(f"the state is one of {', '.join(STATES)}")
         if i.get('kind') not in KINDS: say(f"the kind is one of {', '.join(KINDS)}")
         if not re.fullmatch(r'20\d\d-\d\d-\d\d', str(i.get('date'))): say('the date is like 2026-12-26')
@@ -76,7 +79,7 @@ def page(data, files):
         if i.get('get') and i['state'] != 'old': out.append(f'<details{" open" if i.get("brand") else ""}><summary>Download</summary><p class="m-row">{" ".join(map(get, i["get"]))}</p></details>')
         if i.get('text') and i['state'] != 'old': out.append(f'<details><summary>Text for the post</summary><p id="t-{i["id"]}">{e(i["text"])}</p><p class="m-row"><button type="button" class="m-get" data-copy="t-{i["id"]}">Copy the text</button></p></details>')
         if i.get('used'): out.append('<p class="m-meta">Used on: ' + ', '.join(f'<a href="{e(u["href"])}">{e(u["title"])}</a>' + (f', {e(u["date"])}' if u.get('date') else '') for u in i['used']) + '.</p>')
-        out.append(f'<p class="m-meta">Version {e(i["version"])}. Made by {e(i["by"])}{", with the help of AI" if i["ai"] else ""}. Licence: {e(i["licence"])}. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/{i["issue"]}">Issue {i["issue"]}</a></p></div></article>')
+        out.append(f'<p class="m-meta">Version {e(i["version"])}. Made by {e(i["by"])}{", with the help of AI" if i["ai"] else ""}. Licence: {e(i["licence"])}. <a href="https://github.com/SovereignWebsite/Issues__Send/issues/{e(str(i["issue"]))}">Issue {e(str(i["issue"]))}</a></p></div></article>')
         return '\n'.join(out)
     parts, jump = [], []
     def section(key, title, note, body, count):
@@ -95,7 +98,7 @@ def page(data, files):
     pick = lambda xs: '\n'.join(xs[keys.index(k)] for k in order)
     return f'''<nav class="m-jump" aria-label="The parts of this page"><ul>{pick(jump)}</ul></nav>
 <div class="m-kinds" id="kinds" role="group" aria-label="Show only" hidden><button type="button" aria-pressed="true" data-only="">All</button> {" ".join(f'<button type="button" aria-pressed="false" data-only="{k}">{KINDS[k]}</button>' for k in kinds)}</div>
-<div id="media" data-key="{e(data["vault"]["key"])}">
+<div id="media" data-key="{e(data["vault"]["key"])}" data-sums="{e(json.dumps({f: files[f]["sha256"] for i in items for f in files_of(i)}, separators=(",", ":")))}">
 {pick(parts)}
 </div>'''
 

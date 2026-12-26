@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.9",
+      "date": "2026-12-26",
+      "kind": "fix",
+      "title": "The media centre shows only the files of our list, and the first part of Your Send",
+      "notes": "Each film, picture and download of the media centre is compared with our list before you see it, so nobody can exchange it in the vault (issue 501). The first part of Your Send is in the code: one encrypted file for each person, opened by a passkey, by eight words or by a recovery code. No page uses it yet (issue 486)."
+    },
+    {
       "version": "v0.2.8",
       "date": "2026-12-26",
       "kind": "fix",
