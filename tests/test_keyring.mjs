@@ -1,6 +1,11 @@
 /* test_keyring.mjs: one encrypted file for each person (Issues__Send #486, website/assets/secret/keyring.mjs), against the joined plan that security
  * read (review/issue-486-plan.md on send-486-plan). Made-up people, words and devices only.
- *   node --test tests/test_keyring.mjs        PART=core (in Node, no browser) or passkey (Chromium's virtual authenticator, with and without prf) */
+ *   node --test tests/test_keyring.mjs        PART=core (in Node, no browser) or passkey (Chromium's virtual authenticator, with and without prf)
+ * Security's 13 points, where a module can show them: 1 the readable part checked ("the readable part is checked"); 2 the AAD ("a lock or a body from
+ * another file", "the AAD binds the rounds"); 3 the passkey options ("security 3"); 4 the data key ("cannot be taken out"); 5 eight words ("made with");
+ * 6 a new key at removal ("removing a way"); 7 lock ("security 7"; per tab is the page's); 8 names inside ("no name in the readable part"); 9 one page:
+ * the page's, none yet; 10 and 13 the clock ("two devices", "an hlc more than a day ahead", "tombstones"); 11 symmetric locks ("a way is added only with
+ * an existing way present", "a lock ... from another file"); 12 a lost device leaves the list ("removing a way"; Google and a new file id are the page's). */
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
@@ -175,6 +180,17 @@ describe('the keyring in Node: made, opened, changed and merged as the plan says
         const newer = await K.removeWay(laptop, 'pk-cred-laptop', [{ kind: 'words', words }, { kind: 'recovery', code: (await make()).recovery.bytes }], { now: T0 + 8, device: LAPTOP }).catch(e => e)
         assert.equal(newer.code, 'wrong', 'a recovery code of another file does not open this one')
     })
+    test('security 3: the passkey options require userVerification and a discoverable key, ask for prf, and name the prf input; RP_ID is one constant', async () => {
+        const { session } = await make(), m = K.makeOptions({ userId: new Uint8Array(32).fill(3), name: 'made-up' })
+        assert.equal(K.RP_ID, 'send.sgit.ai'); assert.equal(m.rp.id, K.RP_ID); assert.deepEqual(m.authenticatorSelection, { residentKey: 'required', userVerification: 'required' }); assert.deepEqual(m.extensions, { prf: {} })
+        assert.throws(() => K.makeOptions({ userId: new Uint8Array(4), name: 'x' }))
+        const g = await K.getOptions({ prfSalt: session.file.prfSalt, credentialIds: ['Y3JlZA'] }); assert.equal(g.userVerification, 'required'); assert.equal(g.rpId, K.RP_ID)
+        const wanted = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...new TextEncoder().encode('send.sgit.ai/keyring/v1/prf'), ...K.unb64u(session.file.prfSalt)])))
+        assert.deepEqual([...g.extensions.prf.eval.first], [...wanted], 'prf.eval.first = SHA-256(label | prfSalt)'); assert.deepEqual([...g.allowCredentials[0].id], [...new TextEncoder().encode('cred')])
+    })
+    test('security 7: locking drops the data key, the body and the file of a session', async () => {
+        const { session } = await make(); K.lockSession(session); assert.deepEqual([session.dataKey, session.body, session.file], [null, null, null])
+    })
     test('known answers: with fixed randomness, the same file, byte for byte, for every derivation and AAD', async () => {
         let n = 0; const was = K.use.random; K.use.random = len => Uint8Array.from({ length: len }, () => (n++ * 37 + 11) & 255)
         try {
@@ -202,10 +218,9 @@ describe('a passkey in Chromium, by its prf: kept only where it proves itself', 
                 const r = await page.evaluate(async ({ LIST, FAST }) => {
                     const K = await import('/keyring.mjs'), words = K.makeWords(LIST), rec = K.makeRecovery(), device = { id: 'device-made-up', name: 'Made up' }
                     const session = await K.create({ ways: [{ kind: 'words', words }, { kind: 'recovery', code: rec.bytes }], device, iterations: FAST })
-                    const c = await navigator.credentials.create({ publicKey: { rp: { id: 'localhost', name: 'Send' }, user: { id: crypto.getRandomValues(new Uint8Array(32)), name: 'made-up', displayName: 'Made Up' }, challenge: crypto.getRandomValues(new Uint8Array(32)),
-                        pubKeyCredParams: [{ type: 'public-key', alg: -7 }], authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, extensions: { prf: {} } } })
+                    const c = await navigator.credentials.create({ publicKey: K.makeOptions({ rpId: 'localhost', userId: crypto.getRandomValues(new Uint8Array(32)), name: 'made-up' }) })
                     const enabled = c.getClientExtensionResults().prf?.enabled === true, credentialId = K.b64u(c.rawId), caps = await PublicKeyCredential.getClientCapabilities?.()
-                    const touch = async () => { const a = await navigator.credentials.get({ publicKey: { rpId: 'localhost', challenge: crypto.getRandomValues(new Uint8Array(32)), allowCredentials: [{ type: 'public-key', id: c.rawId }], userVerification: 'required', extensions: { prf: { eval: { first: await K.prfInput(session.file.prfSalt) } } } } }); return a.getClientExtensionResults().prf?.results?.first ?? null }
+                    const touch = async () => { const a = await navigator.credentials.get({ publicKey: await K.getOptions({ rpId: 'localhost', prfSalt: session.file.prfSalt, credentialIds: [credentialId] }) }); return a.getClientExtensionResults().prf?.results?.first ?? null }
                     if (!enabled) return { enabled, said: caps?.['extension:prf'] ?? null, firstUnlock: await touch() }
                     const prf = new Uint8Array(await touch()), file = await K.addWay(session, { kind: 'words', words }, { kind: 'passkey', credentialId, prf, name: 'This passkey' }, { device })
                     const again = new Uint8Array(await touch()), opened = await K.open(file, { kind: 'passkey', credentialId, prf: again })

@@ -86,6 +86,18 @@ export async function prfInput(prfSalt) {
     return new Uint8Array(await subtle().digest('SHA-256', new Uint8Array([...enc.encode(`${FORMAT}/v1/prf`), ...salt])))
 }
 
+/** What the page gives navigator.credentials.create for a new passkey: userVerification and a discoverable key required, and prf asked for. The page
+ *  keeps the passkey only if prf.enabled comes back true and a first unlock gives the bytes (getClientCapabilities is not enough). */
+export function makeOptions({ rpId = RP_ID, rpName = 'Send', userId, name, displayName = name, challenge = use.random(32) }) {
+    if (!(userId instanceof Uint8Array) || userId.length < 16) throw fault('user', 'a random user id of at least 16 bytes is needed')
+    return { rp: { id: rpId, name: rpName }, user: { id: userId, name, displayName }, challenge, pubKeyCredParams: [{ type: 'public-key', alg: -7 }, { type: 'public-key', alg: -257 }],
+        authenticatorSelection: { residentKey: 'required', userVerification: 'required' }, extensions: { prf: {} } }
+}
+/** What the page gives navigator.credentials.get to open a file: userVerification required, and prf.eval.first = prfInput(prfSalt). */
+export async function getOptions({ rpId = RP_ID, prfSalt, credentialIds = [], challenge = use.random(32) }) {
+    return { rpId, challenge, userVerification: 'required', allowCredentials: credentialIds.map(id => ({ type: 'public-key', id: unb64u(id) })), extensions: { prf: { eval: { first: await prfInput(prfSalt) } } } }
+}
+
 // ------------------------------------------------------------------ locks
 
 const lockAad = (file, way) => enc.encode(JSON.stringify([FORMAT, V, file.id, file.gen, way.id, way.kind, way.credentialId ?? '', way.salt ?? '', way.iterations ?? 0]))
