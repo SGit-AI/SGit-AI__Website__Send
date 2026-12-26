@@ -620,7 +620,7 @@ No name, email, account or internet address. A second random number, new each ti
 
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
-**How long we keep it:** each note for up to 400 days, and the daily totals for as long as the site runs. The notes hold no name, but notes with the same random number belong to the same browser.
+**How long we keep it:** we take each note out of our records after 400 days, and keep the daily totals for as long as the site runs. The vault keeps a history, so older versions of it still hold those notes. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
 
 ## See it, or switch it off
 
@@ -8001,7 +8001,7 @@ Every change that lands on `dev` is a version, in `tools/version.json`, tagged b
 
 | Version | Date | Kind | What changed, and why |
 |---|---|---|---|
-| **v0.2.11** | 2026-12-26 | fix | **The page about counting says how long we keep the notes.** The page about what this site counts now says that the number of a page visit stays with the notes in our vault, and that we keep each note for up to 400 days (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |
+| **v0.2.11** | 2026-12-26 | fix | **The page about counting says how long we keep the notes.** The page about what this site counts says that the number of a page visit stays with the notes in our vault, that we take each note out of our records after 400 days, and that the history of the vault still holds it (it said before that this number is gone when you leave). The debrief about GitHub issues has the answer of Dinis: easy to open, as easy to close, and no idea is lost (issues 312 and 515). |
 | **v0.2.10** | 2026-12-26 | docs | **A debrief: six days of running AI agents on GitHub issues.** What works, what does not, the mistakes of the agent that looks after the list, and what it would do on the next project. Under Admin, Debriefs (issue 312). |
 | **v0.2.9** | 2026-12-26 | fix | **The media centre shows only the files of our list, and the first part of Your Send.** Each film, picture and download of the media centre is compared with our list before you see it, so nobody can exchange it in the vault (issue 501). The first part of Your Send is in the code: one encrypted file for each person, opened by a passkey, by eight words or by a recovery code. No page uses it yet (issue 486). |
 | **v0.2.8** | 2026-12-26 | fix | **Find a file that you sent, and stop several at once.** The page "What you sent" finds a file by its name, or by the person it was for. It shows all files, those that may still work, the ended ones or the stopped ones. You can choose several and stop them for everybody with one question. The list is still only in your browser (issue 487). |
