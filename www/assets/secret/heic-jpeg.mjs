@@ -6,8 +6,9 @@
  *     decode    use.decode by default, which is the browser's decoder (an <img>, which turns the picture the right way up); a test gives its own: blob -> { width, height, source,
  *               done } or null, where source is anything that drawImage takes
  *     lost      what does not come along, as words for the person: always 'quality'; 'hdr' and 'depth' when the photo holds them
- *   await shownSize(blob)  ->  { width, height, aux: ['hdr', 'depth', 'alpha', ...] } or null: what the photo says about itself, read leniently, only to
- *               check the drawing: the size of its primary picture (ispe), cut (clap) and turned (irot)
+ *   await shownSize(blob)  ->  { width, height, aux: ['hdr', 'depth', 'alpha', ...], pixels } or null: what the photo says about itself, read leniently, only to
+ *               check the drawing: the size of its primary picture (ispe), cut (clap) and turned (irot); pixels is how many dots a decoder makes, read from
+ *               the SPS in hvcC (what an HEVC decoder really uses), which must agree with ispe, for the picture and for every tile of a grid
  *
  * What only a real iPhone or iPad can show (our tests have no Safari, so these are open until tried there; issue 461, "Done when"):
  *   - whether Safari decodes a HEIC in an <img> in every case that a phone writes (grid of tiles, HDR gain map, depth, 10 bits)
@@ -82,10 +83,56 @@ export async function shownSize(blob) {
             const tiles = refsFrom(m, iref, primary, 'dimg'), says = k => { const p = (of.get(k) ?? []).find(p => p.type === 'ispe'); return p && [u32(m, p.start + 4), u32(m, p.start + 8)] }
             if (!tiles.length || tiles.length !== rows * cols || tiles.length > TILES || outW !== rawW || outH !== rawH) return null
             const tile = says(tiles[0]); if (!tile || !tiles.every(k => says(k)?.every((x, i) => x === tile[i]))) return null          // every tile is as large as the first one, as the format wants it
-            pixels = Math.max(outW * outH, tiles.length * tile[0] * tile[1])
-        } else if (type !== 'hvc1' && type !== 'av01') return null
+            const coded = codedSize(m, of, tiles, says); if (!coded) return null
+            pixels = Math.max(outW * outH, tiles.length * coded)
+        } else if (type === 'hvc1') { const coded = codedSize(m, of, [primary], () => [rawW, rawH]); if (!coded) return null; pixels = Math.max(pixels, coded) }
+        else if (type !== 'av01') return null          // an AV1 picture: av1C need not hold its sequence header, so ispe alone (open: issue 467)
         return { width, height, aux, turn, mirror, pixels }
     } catch { return null }
+}
+
+/** The dots of one coded picture, the same for every item given, read from the SPS in its hvcC: its size (or the size after the SPS's own cut, its
+ *  conformance window) must be what the item's ispe says, else null. An HEVC decoder makes a picture as large as the SPS says, whatever ispe says. */
+function codedSize(m, of, items, says) {
+    let dots = 0; const seen = new Map()
+    for (const k of items) {
+        const hvcC = (of.get(k) ?? []).find(p => p.type === 'hvcC'), want = says(k); if (!hvcC || !want) return null
+        if (!seen.has(hvcC.start)) seen.set(hvcC.start, spsOf(m, hvcC))
+        const all = seen.get(hvcC.start); if (!all) return null
+        for (const s of all) {          // every SPS, not only the first (round 113): a decoder may take any of them
+            if (!(s[2] === want[0] && s[3] === want[1] || s[0] === want[0] && s[1] === want[1])) return null
+            if (dots && dots !== s[0] * s[1]) return null; dots = s[0] * s[1]
+        }
+    }
+    return dots
+}
+/** [[width, height, shown width, shown height], ...] from every SPS in an hvcC (ISO/IEC 14496-15 8.3.3; H.265 7.3.2.2), or null when there is none
+ *  or any one of them cannot be read. */
+function spsOf(m, hvcC) {
+    let p = hvcC.start + 22; if (p >= hvcC.end) return null; const arrays = m[p++], found = []
+    for (let a = 0; a < arrays && p + 3 <= hvcC.end; a++) {
+        const type = m[p] & 63, count = m[p + 1] << 8 | m[p + 2]; p += 3
+        for (let i = 0; i < count; i++) {
+            if (p + 2 > hvcC.end) return null; const length = m[p] << 8 | m[p + 1]; p += 2; if (p + length > hvcC.end) return null
+            if (type === 33) { const s = spsRead(m.subarray(p, p + Math.min(length, 1024))); if (!s || found.length >= 32) return null; found.push(s) }
+            p += length
+        }
+    }
+    return found.length ? found : null
+}
+function spsRead(nal) {
+    if (nal.length < 3 || (nal[0] >> 1 & 63) !== 33) return null
+    const d = []; for (let i = 2, zeros = 0; i < nal.length; i++) { const b = nal[i]; if (zeros >= 2 && b === 3) { zeros = 0; continue } d.push(b); zeros = b ? 0 : zeros + 1 }          // without the bytes that keep a start code out
+    let bit = 0; const skip = n => { bit += n; if (bit > d.length * 8) throw new Error('short') }
+    const u = n => { let v = 0; for (let k = 0; k < n; k++) { skip(1); v = v * 2 + (d[bit - 1 >> 3] >> (7 - (bit - 1 & 7)) & 1) } return v }
+    const ue = () => { let z = 0; while (!u(1)) if (++z > 31) throw new Error('long'); return 2 ** z - 1 + u(z) }
+    skip(4); const subs = u(3); skip(1 + 96)          // vps id, sub layers, nesting; profile, tier and level of the whole
+    const has = Array.from({ length: subs }, () => [u(1), u(1)]); if (subs) skip(2 * (8 - subs))
+    for (const [profile, level] of has) skip((profile ? 88 : 0) + (level ? 8 : 0))
+    ue(); const chroma = ue(); if (chroma > 3) return null; if (chroma === 3) skip(1)
+    const w = ue(), h = ue(); let sw = w, sh = h
+    if (u(1)) { const x = chroma === 1 || chroma === 2 ? 2 : 1, y = chroma === 1 ? 2 : 1, l = ue(), r = ue(), t = ue(), b = ue(); sw = w - x * (l + r); sh = h - y * (t + b) }
+    return w > 0 && h > 0 && sw > 0 && sh > 0 ? [w, h, sw, sh] : null
 }
 
 const EXTENTS = 65_536, TILES = 4096          // the most tiles of a grid that we let a decoder put together

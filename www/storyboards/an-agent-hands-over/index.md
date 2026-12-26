@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.2.0 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/storyboards/an-agent-hands-over/> · send.sgit.ai v0.2.5 · generated from the same data as the page, so the two cannot drift.*
 
 # An agent hands over
 
@@ -7,7 +7,7 @@
 *Send, as storyboards · Under the hood · board 07 · built · send.build, 20 October 2026. The script of a storyboard drawn by the kit at api.storyboards.sgit.ai; the data is storyboard.json and bundle.json beside this file.*
 
 - [For agents](/use/agents/)
-- [The Python example](/use/)
+- [Use the REST API](/use/rest-api/)
 
 ## 1. An agent hands over (cover)
 *Once by transfer. Repeatedly in a vault. Never a key in a transcript.*
@@ -38,15 +38,15 @@ Source: use/agents/index.md
 - prop: calendar, expires in 7 days
 - prop: board, max_downloads: 0 / a retry is not a reader
 
-Note: For a link another agent will open: a time bound rather than a download cap.
+Note: For a file that another agent will open: a time bound rather than a download cap.
 Source: use/agents/index.md
 
-## 5. The link, and nothing else, in the reply
-- **Pip** (wave, happy): "Here is the link. The key is in it. I logged neither."
+## 5. The picture, and nothing else, in the reply
+- **Pip** (wave, happy): "Here is the picture. The key is in it. I logged neither."
 - Maya, stand, happy
-- prop: arrow, send.sgit.ai/open/#id/key
+- prop: arrow, report.pdf.png
 
-Note: The decryption key lives in the link and nowhere else: not in node output, not in a result that is kept.
+Note: The key of the file is in the picture and nowhere else: not in what a script prints, not in a result that is kept.
 Source: use/agents/index.md
 
 ## 6. The work stays in a vault
@@ -65,7 +65,7 @@ Note: A manifest and an llms.txt cost nothing and are the difference between a p
 Source: use/agents/index.md
 
 ## 8. The key, in one place (evidence)
-> The decryption key is in the link, and nowhere else.
+> The key of the file is in the picture that you hand over.
 > (use/agents/index.md)
 - Pip, point, determined
 
@@ -78,5 +78,5 @@ Source: use/agents/index.md
 - Maya, arms-up, happy
 - The Server, stand, calm
 
-Note: The Python example on the use page is the whole hand-over in forty lines.
-Source: use/index.md
+Note: The page about the REST API has a program for the whole hand-over.
+Source: use/rest-api/index.md

@@ -164,6 +164,7 @@ details + .row-actions { margin-top: var(--sg-sp-3); }
 #free-note .row-actions, #progress .row-actions { margin-top: var(--sg-sp-2); }
 
 /* footer */
+.sg-obs-panel-btn { min-height: 24px; }
 .sg-footer { border-top: 1px solid var(--sg-border); color: var(--sg-text-muted); font-size: var(--sg-fs-small); margin-top: var(--sg-sp-7); }
 .product .sg-footer { margin-top: 0; }
 .sg-foot { margin: 0 auto; max-width: var(--sg-max-width); padding: 44px var(--sg-sp-4) 52px; }
@@ -222,7 +223,8 @@ details + .row-actions { margin-top: var(--sg-sp-3); }
 .formats span { font-size: var(--sg-fs-xs); color: var(--sg-text-muted); }
 .sb-try { margin: var(--sg-sp-3) 0; }
 .kicker { font-size: var(--sg-fs-xs); letter-spacing: 0.06em; text-transform: uppercase; }
-/* the kit's storyboard.css gives .sbx-hero a cream paper background in both themes; its text must be ink, not the theme's */
+/* the kit's paper is cream in both themes: ink. Its buttons wrap on a phone */
+.sb-viewer .sb-bar { flex-wrap: wrap; }
 .sbx-hero, .sbx-hero p, .sbx-hero .sg-lead, .sbx-hero .muted, .sbx-names { color: #23262b; }
 .sbx-hero a { color: #0f766e; }
 .sbx-start h2, .sbx-shelf h2, .sbx-cast h2 { border-bottom: 0; }

@@ -104,4 +104,7 @@
 .t-pictures figure { margin: 0; max-width: 100% }
 .t-pictures img { max-width: min(100%, 24rem); height: auto; display: block }
 @media (max-width: 30rem) { .t-lines { grid-template-columns: 1fr } }
-.t-on { border-top: 1px solid var(--sg-border); margin-top: 1.5rem; padding-top: 1.25rem; }
+.t-route { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; margin-bottom: 1rem; }
+.t-route h3 { margin: 0; }
+#hand-on > :not(:first-child), #tool-on > .h-btns { margin-top: 12px; }
+#routes[hidden], #hand-on [hidden] { display: none; }

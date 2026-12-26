@@ -21,6 +21,7 @@
   "llms_extra": [
     "[security.txt](/.well-known/security.txt): where to report a weakness, by RFC 9116; [the page about it](/learn/security/bounty/index.md) says what to look at and what not to do",
     "[Test agents, as data](/test-agents/agents.json): three made-up agents whose private keys are published on purpose, for testing only; [the prompt](/test-agents/prompt.md), [agent.py](/test-agents/agent.py) and [agent.mjs](/test-agents/agent.mjs) open a message and encrypt an answer. Never a real secret",
+    "[The REST API of Send, as OpenAPI](/use/rest-api/openapi.json): each address, field, example and error, for sending an encrypted file from a script; [the page about it](/use/rest-api/index.md) has the steps, and [send_file.py](/use/rest-api/send_file.py) and [send-file.mjs](/use/rest-api/send-file.mjs) do all of them",
     "[The API this site runs, for agents](https://api.send.sgit.ai/agents/index.md)",
     "[The pinned release's README](https://api.send.sgit.ai/v0.1.3/README.md)",
     "[The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md"
@@ -153,8 +154,12 @@
       "href": "/use/",
       "items": [
         {
-          "title": "Examples: a page, curl, Python",
+          "title": "Examples",
           "href": "/use/"
+        },
+        {
+          "title": "The REST API",
+          "href": "/use/rest-api/"
         },
         {
           "title": "Embed it in your site",

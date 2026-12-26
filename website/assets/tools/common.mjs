@@ -35,14 +35,20 @@ export function stepper(input, changed) {
     return () => now
 }
 
-/** "As a picture" (#415): the press loads hand-on.mjs, which shows the live picture with what was made. made(): what is made now.
+/** "Send or save it" (#415, #474): the ways stand side by side, and a press on one loads hand-on.mjs, which shows that one. made(): what is made now.
  *  Gives changed(), to call after each new result, and clear(), for when the page is left. */
-export function asPicture(button, place, made, name) {
+export function handOn(routes, place, made, name) {
     let part = null
-    button.addEventListener('click', async () => {
-        button.disabled = true
-        try { part ??= (await import('./hand-on.mjs')).asPicture(place, { name }); part.set(made()); button.hidden = true; place.querySelector('#tool-card-says')?.focus?.() }
-        catch { button.disabled = false; place.textContent = 'The picture could not be made in this browser. Copy the text instead.' }
+    const at = route => routes.querySelector('#as-' + route), all = [...routes.querySelectorAll('button')]
+    at('google').hidden = !!document.documentElement.dataset.inside          // Google refuses its sign-in inside another app
+    try { const here = localStorage.getItem('send.sgit.ai.endpoint'); at('transfer').hidden = !JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token' && (!here || x.endpoint === here)) } catch { /* no access key in this browser */ }
+    for (const b of all) b.addEventListener('click', async () => {
+        for (const x of all) x.disabled = true
+        try {
+            part ??= (await import('./hand-on.mjs')).handOn(place, { name, back: route => { place.hidden = true; routes.hidden = false; at(route).focus() } })
+            part.set(made()); routes.hidden = true; place.hidden = false; part.show(b.id.slice(3))
+        } catch { place.hidden = false; place.replaceChildren(Object.assign(document.createElement('p'), { className: 't-msg', textContent: 'This did not load. Load the page again.' })) }
+        for (const x of all) x.disabled = false
     })
     return { changed: () => part?.set(made()), clear: () => part?.clear() }
 }

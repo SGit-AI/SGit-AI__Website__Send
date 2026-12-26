@@ -150,7 +150,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await page.fill('#custom', api.base); await page.click('#server-part [type=submit]'); await says(page, '#progress', /^Saved/); assert.ok(await page.evaluate(() => { const r = document.querySelector('#progress').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight }), 'the answer is on the screen')
     })
     test('the page: a place for each problem, a list of them at the top, and the ways to it', async () => {
-        const { page } = await visitor(), ids = ['full-link', 'picture', 'paste', 'passphrase', 'ended', 'key', 'other-key', 'access-key', ...FREE ? ['no-free'] : [], 'too-large', 'too-long', 'photo', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
+        const { page } = await visitor(), ids = ['full-link', 'picture', 'paste', 'passphrase', 'ended', 'key', 'other-key', 'access-key', ...FREE ? ['no-free'] : [], 'too-large', 'too-long', 'photo', 'google', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
         assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.map(i => '#' + i))
         for (const p of ['/open/', '/learn/']) { await go(page, p); assert.equal(await page.locator('main a[href="/learn/problems/"]').count(), 1, p) }
         assert.equal(await page.locator('footer').getByRole('link', { name: 'When something goes wrong' }).getAttribute('href'), '/learn/problems/')

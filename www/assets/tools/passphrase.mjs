@@ -1,11 +1,11 @@
 /* passphrase.mjs: /tools/passphrase/. Random words from the list of the Send API, and their strength from the real length of that list. */
-import { $, copy, say, leaving, stepper, asPicture } from './common.mjs'
+import { $, copy, say, leaving, stepper, handOn } from './common.mjs'
 import { strength } from './chance.mjs'
 import { randomWords, WORD_COUNT } from './api.mjs'
 
 let made = [], picture = null
 const words = stepper($('count'), make)
-picture = asPicture($('as-picture'), $('hand-on'), () => $('made').textContent, 'send-passphrase.png')          // "As a picture" (#415)
+picture = handOn($('routes'), $('hand-on'), () => $('made').textContent, 'send-passphrase.png')          // "Send or save it" (#415, #474)
 
 const between = () => ({ space: ' ', hyphen: '-', stop: '.', none: '' })[document.querySelector('input[name=between]:checked').value]
 function draw() { $('made').textContent = made.join(between()); say($('says'), ''); picture?.changed() }

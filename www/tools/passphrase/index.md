@@ -2,7 +2,7 @@
 
 > A free passphrase generator that runs in your browser. Six random words, or as many as you like, that are easy to say, type and remember, and how strong they are. Nothing that you type or make is sent or kept, no ads.
 
-*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.2.0 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/tools/passphrase/> · send.sgit.ai v0.2.5 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -29,11 +29,11 @@ A full stop
 
 Nothing
 
-## Is it for somebody else?
+## Send or save it
 
-Do not put it in a chat as it is. Make it a picture: it is encrypted in this browser, and six words open it. Nothing is sent.
+Do not put it in a chat as it is. Each of these encrypts it in this browser first, and nothing is sent before you say so.
 
-As a picture
+Make a picture Save a file Use Google Drive Through our server
 
 ## How it is made
 

@@ -35,6 +35,13 @@
           "evidence": "`assets/secret/photo-data.mjs`, `assets/app/send-look.js`, `assets/app/several.js`, `tests/test_photo.mjs`"
         },
         {
+          "id": "svg-drawing",
+          "feature": "An SVG that somebody sent is shown as a drawing on /open/ (Issues__Send #467, step 7, security rounds 107 and 108): read by our own small XML reader (no DOMParser), refused before drawing with a parse error, DOCTYPE or ENTITY, a processing instruction, over 1 MB, 10,000 elements, 64 levels or 256 attributes on an element, an element not on the allow-list (svg, g, defs, title, desc, path, rect, circle, ellipse, line, polyline, polygon, text, tspan, linearGradient, radialGradient, stop, clipPath, symbol, use, style), on... attributes, a filter, CSS with a backslash, an @ rule or image-set, any address that is not #id, a reference to itself, a use that holds a use, or uses that draw over 10,000 elements; the checked tree written out again and drawn once by one img that is never on the page, its blob: address let go at once, only a canvas shown, at most 2048 on the longer side and 1:50, and smaller when it has many shapes; a line that the sender made it and links do not work; in the gallery only on a press. Refused: it stays text",
+          "status": "trial",
+          "since": "v0.2.1",
+          "evidence": "`assets/app/svg.js`, `assets/app/viewers.js`, `tests/test_viewers.mjs` (part svg)"
+        },
+        {
           "id": "heic-shown",
           "feature": "A HEIC that somebody sent is shown on /open/ where the browser's own decoder draws it (Issues__Send #467, step 5): known by its first bytes, the photo in an img from blob: (or a PNG of what the decoder drew), within the limit of dots of every picture, with photo-said under it; where it cannot, one honest sentence and Save; a gallery card gets its small picture only where the browser draws one. Not tried in Safari: tested with a decoder put in its place. Late viewers are one table, viewers.js, that costs the first load of /open/ nothing",
           "status": "trial",
@@ -306,6 +313,14 @@
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes"
+        },
+        {
+          "feature": "Sending from a script, since v0.2.4: /use/rest-api/ has a program in Python, one in JavaScript and the calls for curl; each encrypts first, and makes a picture (a QR code with no web address) that opens on /open/; openapi.json is the interface as a file, written by hand, for the eight addresses of Send",
+          "status": "trial",
+          "since": "v0.2.4",
+          "evidence": "`pages/use/rest-api/`, `static/use/rest-api/`, `tests/test_rest.mjs` (Issues__Send #289)",
+          "short": "Send a file from a script, with curl, Python or JavaScript",
+          "at": "/use/rest-api/"
         }
       ]
     },
@@ -675,6 +690,12 @@
           "status": "trial",
           "since": "v0.1.74",
           "evidence": "`assets/tools/hand-on.mjs`, `assets/app/photo-in.js`, `tests/test_tools.mjs`, `tests/test_google.mjs` (Issues__Send #415)"
+        },
+        {
+          "feature": "\"Send or save it\", under a password or a passphrase: a picture, a file, the own Google Drive, and our server with an access key stand side by side, one at a time, with \"Change\"",
+          "status": "trial",
+          "since": "v0.2.2",
+          "evidence": "`assets/tools/hand-on.mjs`, `assets/tools/common.mjs`, `tests/test_tools.mjs` (Issues__Send #474)"
         },
         {
           "id": "tool-hand-on-file-person",

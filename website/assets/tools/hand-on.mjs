@@ -1,9 +1,9 @@
 /* hand-on.mjs: "Send or keep it", the part under the result of a tool (Issues__Send #415, the first slice). It is loaded at the first press, so the page of a tool
  * stays as small as it was, and it is the same for every tool. The second slice adds "Save as a file" and "For one person" to the picture.
  *
- *   asPicture(place, { name })   the live picture of Send (../secret/live.mjs) with what was just made in it, encrypted and opened by six words that stand beside it.
- *                                Copy, drag or save it; it opens on /open/. Gives { set(text), clear() }: set() after every new result, clear() when the page is left.
- *                                Below it, the third slice: on to the box that sends, for the own Google Drive, or our server when this browser has an access key.
+ *   handOn(place, { name, back })   one way at a time, show('picture' | 'file' | 'google' | 'transfer'), and "Change" (#474). For the picture: the live picture of Send (../secret/live.mjs) with what was just made in it, encrypted and opened by six words that stand beside it.
+ *                                Copy, drag or save it; it opens on /open/. Gives { set(text), show(way), clear() }: set() after every new result, clear() when the page is left.
+ *                                The last two go on to the box that sends, for the own Google Drive, or our server when this browser has an access key.
  *   toKeys(sealed)               the backup of a key pair, encrypted with its words, goes on to /keys/, which asks for the words
  *   toSend(der)                  a public key that was read goes on to /send/, with its owner chosen
  *
@@ -20,7 +20,11 @@ const WORDS = 6, DAYS = 7, KIND = { id: 'drawn', shape: 'drawn' }, ART = { drawi
 const SAYS = { making: 'Making it', ready: 'Ready. This picture opens it, with the words.', long: 'Too long for a picture', error: 'There is no picture' }
 const canCopy = () => !!(navigator.clipboard?.write && window.ClipboardItem)
 
-export function asPicture(place, { name = 'send-secret.png' } = {}) {
+/** What stands on top of each way. */
+const TITLES = { picture: 'A picture', file: 'A file', google: 'Through your Google Drive', transfer: 'Through our server' }
+
+export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}) {
+    let route = 'picture'
     const image = h('img', { id: 'tool-card', alt: 'The picture with what you made, encrypted', width: '1200', height: '1500' }), says = h('p', { class: 'live-says', id: 'tool-card-says' })
     const did = h('p', { class: 't-says', id: 'tool-card-did', role: 'status' }), fresh = () => randomWords(WORDS).join(' ')
     let words = fresh(), taken = false, told = true, took = new Set()          // words that went out with one picture never open another one
@@ -37,7 +41,7 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
     save.addEventListener('click', async () => { try { const c = await card(); saveAs(c.file, c.file.name, 'image/png'); gone('picture'); did.textContent = 'Picture saved. Send it in any chat.' } catch { did.textContent = 'There is no picture yet.' } })
 
     // ---------- save as a file: the same encrypted text as the picture, which /open/ takes; plain only when the person says so ----------
-    const file = h('button', { type: 'button', class: 'btn secondary', id: 'save-tool-file' }, 'Save as a file'), plain = h('button', { type: 'button', class: 'btn secondary', id: 'save-tool-plain' }, 'Save it, not encrypted')
+    const file = h('button', { type: 'button', class: 'btn', id: 'save-tool-file' }, 'Save the file'), plain = h('button', { type: 'button', class: 'btn secondary', id: 'save-tool-plain' }, 'Save it, not encrypted')
     const txt = name.replace(/\.png$/, '.txt'), save8 = (lines, as) => saveAs(new TextEncoder().encode(lines.join('\n')), as, 'text/plain')
     file.addEventListener('click', async () => {
         try {
@@ -51,28 +55,31 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
 
     // ---------- who opens it: the six words, or one person ----------
     const radio = (value, label, small, on) => h('label', {}, h('input', { type: 'radio', name: 'tool-who', value, checked: on, autocomplete: 'off' }), h('span', {}, h('b', {}, label), ' ', h('small', {}, small)))
-    const contact = h('select', { id: 'tool-contact', 'aria-describedby': 'tool-person-says' }), keyFile = h('input', { type: 'file', id: 'tool-key-picture', accept: 'image/png,image/jpeg,image/webp' })
+    const contact = h('select', { id: 'tool-contact', 'aria-describedby': 'tool-person-says' }), keyFile = h('input', { type: 'file', id: 'tool-key-picture', accept: 'image/png,image/jpeg,image/webp', 'aria-describedby': 'tool-person-says' })
     const personSays = h('p', { class: 't-says', id: 'tool-person-says', role: 'status' }), wordsLine = h('p', { id: 'tool-words', translate: 'no' }, 'The words that open it: ', line, '. Say them on a call, not in the same chat.')
-    const forWhom = h('div', { id: 'tool-person', hidden: true }, h('label', { class: 't-label', for: 'tool-contact' }, 'Who is it for?'), contact,
-        h('label', { class: 't-label', for: 'tool-key-picture' }, 'Or the picture of their key'), keyFile, personSays)
+    const contactLabel = h('label', { class: 't-label', for: 'tool-contact' }, 'Who is it for?'), keyLabel = h('label', { class: 't-label', for: 'tool-key-picture' }, 'Or the picture of their key')
+    const forWhom = h('div', { id: 'tool-person', hidden: true }, contactLabel, contact, keyLabel, keyFile, personSays); let looked = null          // the look for contacts, once
     const who = h('fieldset', { id: 'tool-who' }, h('legend', {}, 'Who opens it?'), h('div', { class: 't-pick' }, radio('words', 'Whoever has the six words', 'and the picture or the file', true), radio('person', 'One person', 'with their key: a contact, or the picture of their key', false)))
     who.addEventListener('change', async e => {
-        forOne = e.target.value === 'person'; forWhom.hidden = !forOne; wordsLine.hidden = forOne; said.hidden = forOne || told
-        if (forOne && !contact.options.length) await fillContacts()
+        forOne = e.target.value === 'person'; forWhom.hidden = !forOne; draw()
+        if (forOne) await (looked ??= fillContacts())
         feed()
     })
     async function fillContacts() {
         contact.replaceChildren(h('option', { value: '' }, 'Choose a contact'))
         const kept = (await indexedDB.databases?.().catch(() => []))?.some(d => d.name === 'send.sgit.ai.keys')          // a browser with no contacts gets no place made for them here: the tools keep nothing
-        const all = kept ? await (await import('../app/keystore.js')).contacts.list().catch(() => []) : []
-        for (const c of all.sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint }, c.name))
-        if (!all.length) personSays.textContent = 'You have no contacts in this browser. Give the picture of their key.'
+        const all = kept ? await import('../app/keystore.js').then(m => m.contacts.list()).catch(() => null) : []          // null: we could not look, which is not the same as none
+        for (const c of (all ?? []).sort((a, b) => a.name.localeCompare(b.name, 'en-GB'))) contact.append(h('option', { value: c.fingerprint }, c.name))
+        contact.hidden = contactLabel.hidden = !all?.length          // nothing to choose from is not shown (issue 476)
+        if (!all?.length) { keyLabel.textContent = 'Choose their key picture'; if (!person) personSays.textContent = all ? 'You have no contacts in this browser. Give the picture of their key.' : 'We could not look at your contacts. Give the picture of their key.' }
     }
     // ---------- on to the box that sends: a small text file, encrypted on the way (../app/photo-in.js). Nothing is sent before the person presses there ----------
-    const on = h('div', { class: 't-on', hidden: true }), onSays = h('p', { class: 't-says', id: 'tool-on-says', role: 'status' })
+    const onSays = h('p', { class: 't-says', id: 'tool-on-says', role: 'status' }), go = h('button', { type: 'button', class: 'btn', id: 'tool-continue' }, 'Continue to Send'); go.addEventListener('click', () => goOn(route))
     async function goOn(way) {
         if (!text) return
-        if (forOne && !person) { onSays.textContent = 'Choose first who it is for.'; return contact.focus() }
+        if (way === 'google' && !(await import('../app/google.js').catch(() => null))?.canSend()) { onSays.textContent = 'Google Drive does not work here. Take another way.'; return }
+        if (forOne) await (looked ??= fillContacts())
+        if (forOne && !person) { const at = contact.hidden ? keyFile : contact; personSays.textContent = contact.hidden ? 'Choose first who it is for: give the picture of their key.' : 'Choose first who it is for: a contact, or the picture of their key.'; at.focus({ preventScroll: true }); return forWhom.scrollIntoView({ block: 'nearest' }) }
         const file = new File([text], name.replace(/^send-|\.png$/g, '') + '.txt', { type: 'text/plain' })
         try {
             const to = forOne && await keys.publicKeyText(person.to)
@@ -80,12 +87,6 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
             if (to) (await import('../for.js')).goTo(to, '/'); else location.href = '/'
         } catch { onSays.textContent = 'Your browser did not let us take it there. Save it as a file, and choose that file on Send.' }
     }
-    import('../app/google.js').then(g => {
-        const way = (value, words) => { const b = h('button', { type: 'button', class: 'btn secondary', id: `tool-on-${value}` }, words); b.addEventListener('click', () => goOn(value)); return b }
-        const key = (() => { try { const at = localStorage.getItem('send.sgit.ai.endpoint'); return JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.some(x => x.kind === 'send-access-token' && (!at || x.endpoint === at)) } catch { return false } })()
-        const ways = [g.canSend() && way('google', 'Through my Google Drive'), key && way('transfer', 'Through our server')].filter(Boolean); if (!ways.length) return
-        on.replaceChildren(h('h3', {}, 'Or send it as a file that you can take back'), h('p', {}, 'It goes on to the home page of Send. You see it there, and nothing is sent before you press. Six new words open it, or the person that you chose.'), h('div', { class: 'h-btns' }, ...ways), onSays); on.hidden = false
-    }).catch(() => {})          // without it the picture and the file are still here
     let round = 0
     /** Who it is for: nothing is made for them until it is known whether it is signed, so that nothing goes out unsigned by mistake. */
     async function choose(get) {
@@ -104,12 +105,21 @@ export function asPicture(place, { name = 'send-secret.png' } = {}) {
 
     function feed() { if (text) live.set(forOne ? { text, words: null, person, sign, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART } : { text, words, days: DAYS, template: { id: '' }, kind: KIND, artwork: ART }, { soon: true }) }
 
-    place.replaceChildren(who, forWhom, h('div', { class: 'live', id: 'tool-live' }, image, says), wordsLine,
-        h('div', { class: 'h-btns' }, copy || '', save, file, said), did,
-        h('details', { class: 't-plain' }, h('summary', {}, 'Save it as plain text instead'), h('p', {}, 'Not encrypted: whoever finds the file can read it. Only for a place that is safe already, such as your password manager.'), h('p', {}, plain)),
-        h('p', { class: 'muted' }, `Whoever has the picture or the file opens it at send.sgit.ai, for ${DAYS} days: with the words, or with their key when it is for one person. It was encrypted in this browser, and nothing was sent.`), on)
+    // ---------- one way at a time (issue 474). "Change" goes back to all of them, and what was made and chosen stays ----------
+    const title = h('h3', { id: 'tool-route', tabindex: '-1' }), change = h('button', { type: 'button', class: 'btn secondary', id: 'tool-change' }, 'Change'); change.addEventListener('click', () => back(route))
+    const picture = h('div', { class: 'live', id: 'tool-live' }, image, says), taking = h('div', { class: 'h-btns' }, copy || '', save, file, said)
+    const flat = h('details', { class: 't-plain' }, h('summary', {}, 'Save it as plain text instead'), h('p', {}, 'Not encrypted: whoever finds the file can read it. Only for a place that is safe already, such as your password manager.'), h('p', {}, plain))
+    const note = h('p', { class: 'muted' }), on = h('div', { id: 'tool-on' }, h('p', {}, 'It goes on to the home page of Send, as a small file. You see it there, and nothing is sent before you press. You can take it back later. Six new words open it, or the person that you chose.'), h('div', { class: 'h-btns' }, go), onSays)
+    function draw() {
+        const here = route === 'picture' || route === 'file'; title.textContent = TITLES[route]; who.querySelector('small').textContent = here ? `and the ${route}` : 'and the picture that you get there'
+        picture.hidden = save.hidden = route !== 'picture'; if (copy) copy.hidden = save.hidden; file.hidden = flat.hidden = route !== 'file'
+        taking.hidden = did.hidden = note.hidden = !here; on.hidden = here; wordsLine.hidden = !here || forOne; said.hidden = !here || forOne || told; onSays.textContent = ''
+        note.textContent = `Whoever has the ${route} opens it at send.sgit.ai, for ${DAYS} days: with the words, or with their key when it is for one person. It was encrypted in this browser, and nothing was sent.`
+    }
+    place.replaceChildren(h('div', { class: 't-route' }, title, change), who, forWhom, picture, wordsLine, taking, did, flat, note, on)
     return {
-        set: next => { text = next; did.textContent = taken ? `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: ${words}` : /^The (picture|file) /.test(did.textContent) ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },
+        set: next => { if (next === text) return; text = next; did.textContent = taken ? `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: ${words}` : /^The (picture|file) /.test(did.textContent) ? did.textContent : ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },
+        show: to => { route = to; draw(); title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' }) },
         clear: () => { text = ''; live.clear() },
     }
 }

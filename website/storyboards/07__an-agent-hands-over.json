@@ -11,8 +11,8 @@
    "/use/agents/"
   ],
   [
-   "The Python example",
-   "/use/"
+   "Use the REST API",
+   "/use/rest-api/"
   ]
  ],
  "rule": "Every line a character says is the storyboard's, not a quote, and is marked not_a_quote; evidence panels quote this site's pages word for word, which the build checks.",
@@ -138,20 +138,20 @@
      ]
     }
    ],
-   "note": "For a link another agent will open: a time bound rather than a download cap.",
+   "note": "For a file that another agent will open: a time bound rather than a download cap.",
    "source": "use/agents/index.md"
   },
   {
    "kind": "scene",
    "setting": "none",
-   "caption": "The link, and nothing else, in the reply",
+   "caption": "The picture, and nothing else, in the reply",
    "cast": [
     {
      "who": "pip",
      "pose": "wave",
      "mood": "happy",
      "x": 0.18,
-     "says": "Here is the link. The key is in it. I logged neither.",
+     "says": "Here is the picture. The key is in it. I logged neither.",
      "max": 18
     },
     {
@@ -168,10 +168,10 @@
      "x": 0.4,
      "y": 560,
      "to": 0.76,
-     "label": "send.sgit.ai/open/#id/key"
+     "label": "report.pdf.png"
     }
    ],
-   "note": "The decryption key lives in the link and nowhere else: not in node output, not in a result that is kept.",
+   "note": "The key of the file is in the picture and nowhere else: not in what a script prints, not in a result that is kept.",
    "source": "use/agents/index.md",
    "not_a_quote": true
   },
@@ -243,7 +243,7 @@
    "setting": "none",
    "caption": "The key, in one place",
    "evidence": {
-    "quote": "The decryption key is in the link, and nowhere else.",
+    "quote": "The key of the file is in the picture that you hand over.",
     "source": "use/agents/index.md"
    },
    "cast": [
@@ -282,8 +282,8 @@
      "flip": true
     }
    ],
-   "note": "The Python example on the use page is the whole hand-over in forty lines.",
-   "source": "use/index.md"
+   "note": "The page about the REST API has a program for the whole hand-over.",
+   "source": "use/rest-api/index.md"
   }
  ]
 }
