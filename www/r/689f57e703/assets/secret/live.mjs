@@ -35,7 +35,7 @@ import { untilLine } from './carry.mjs'
 import { dragOut } from './drag.mjs'
 
 export const LIMIT = 240                                // bytes of UTF-8 on /secret/share/. The size to which every kind of picture was measured. A drawing holds 1,500, see carry.mjs
-export const PAGE = 'https://send.sgit.ai/secret/'  // the address on the card and in the message. Always the real one, also in a test
+export const PAGE = 'https://send.sgit.ai/open/'  // one door for whatever somebody got (Dinis, 26 Dec 2026); /secret/ stands on older pictures, and stays. the address on the card and in the message. Always the real one, also in a test
 export const PAUSE = 350, OLD = 10 * 60000              // milliseconds: without a key, before it is made. And how old a picture may be when it is taken
 export const NAMES = { drawn: 'a drawing', strip: 'plain colour code', qr: 'QR code' }
 const DAY = 86400000

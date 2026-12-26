@@ -34,6 +34,6 @@ Copy the line
 
 ## How your friend reads it
 
-They save the picture from the chat, and drop it on [send.sgit.ai/secret/](/secret/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
+They save the picture from the chat, and drop it on [send.sgit.ai/open/](/open/), or choose it there on a phone. It needs no account. Then they can make a card, and send one back.
 
 The card is made in your browser. Your message is not sent to us, and this page keeps nothing. The chat that carries the picture can open it too, as anybody who has it can.

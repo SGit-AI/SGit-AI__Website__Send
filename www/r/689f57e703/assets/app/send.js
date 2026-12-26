@@ -43,7 +43,7 @@ let usedFree = false       // did this sending go with the free access key of th
 const freeLine = el.free?.textContent, vaultWhy = $('#vault-why').textContent      // #free-note is there only when the site has a free key
 /** The page that opens it: for the picture, the message and the screen. The strict page opens what needs no key. A person's key is kept by the
  *  other pages of this site, so that one opens there. Always the real address, also in a test, and never with anything after it. */
-const PAGE = opens => `https://send.sgit.ai/${opens === 'person' ? 'open' : 'secret'}/`
+const PAGE = 'https://send.sgit.ai/open/'
 const newBadges = quietLine(el.result)
 const number = n => n.toLocaleString('en-GB')
 const what = () => $('input[name=what]:checked').value
@@ -459,7 +459,7 @@ async function makeSecret(how, gone) {
     const kept = await gone?.card?.catch?.(() => null), went = await gone?.done          // no card: this browser changes pictures, or our code did not come. Then it goes as text
     if (kept && went?.error?.name === 'AbortError') { status(el.prog, 'Nothing was shared.'); return false }
     if (kept?.words) how = { ...how, passphrase: kept.words }
-    const sealed = kept?.block ?? await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE(opens)
+    const sealed = kept?.block ?? await lockSecret(send, el.secret.value, how, endsAt), print = how.to?.fingerprint, name = (print && testAgent(print)) || '', page = PAGE
     const card = { which: 'drawMessage', bytes: send.secret.fromText(sealed), opens, print, name, until: untilLine(endsAt), filename: 'send-secret.png', image: true }
     const made = await (kept ? asImage(kept.file, kept.alt).then(canvas => ({ canvas, file: kept.file, bytes: kept.bytes })) : makePicture(card)).catch(e => ({ wrong: e })); made.block = sealed
     el.secret.value = ''; count(); live?.clear(); liveBox.classList.add('hidden')

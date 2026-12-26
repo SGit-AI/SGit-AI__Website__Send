@@ -1,4 +1,4 @@
-/* cards.mjs: /tools/cards/, the card creator (Issues__Send #525). A picture for any occasion, and its drawing is a message that opens on /secret/. The key is inside the picture.
+/* cards.mjs: /tools/cards/, the card creator (Issues__Send #525). A picture for any occasion, and its drawing is a message that opens on /open/. The key is inside the picture.
  * From a first version by cl-1.send.crm@dinis, and an idea of Dinis Cruz. Made in the browser; nothing is sent or kept. */
 import { $, say, saveAs, leaving, copy } from './common.mjs'
 import { keepCard } from '../secret/live.mjs'
@@ -38,7 +38,7 @@ const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].m
 
 /** What came from an occasion is replaced by the next one. What the person wrote never is. */
 function occasion() {
-    const [, title, drawing, mood, text] = EVENTS[chosen('event')], line = `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/secret/`
+    const [, title, drawing, mood, text] = EVENTS[chosen('event')], line = `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/open/`
     $('title').value = title
     if ($('text').value === given.text) $('text').value = text
     if ($('line').value === given.line) $('line').value = line

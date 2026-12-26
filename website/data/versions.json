@@ -11,7 +11,7 @@
       "date": "2026-12-26",
       "kind": "fix",
       "title": "Whoever gets a picture sees at once what to do with it",
-      "notes": "A link to our page in a chat now shows a picture for the person who got something: there is a message inside, and this is where it opens. Before, it spoke to the person who sends, and showed a picture with a passphrase. The words of a card say open it here, because nobody can drop a picture on a phone (issues 525 and 522)."
+      "notes": "A link to our page in a chat now shows a picture for the person who got something: there is a message inside, and this is where it opens. Before, it spoke to the person who sends, and showed a picture with a passphrase. Pictures and cards say now that they open at send.sgit.ai/open/, the page for whatever somebody got; the address on older pictures goes on working. The words of a card say open it here, because nobody can drop a picture on a phone (issues 525 and 522)."
     },
     {
       "version": "v0.2.14", "released": true,

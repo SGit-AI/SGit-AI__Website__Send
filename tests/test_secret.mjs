@@ -41,7 +41,7 @@ const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind
 /** The shape of a secret for one person, with invented bytes: whole, and nobody has a key for it. */
 const FOR_ONE = (() => { const b = Uint8Array.from({ length: 580 }, (_, i) => i * 37 + 11 & 255); b.set([0x13, 0, 0, 0, 0]); b.set(checksum(b.subarray(0, -2)), 578); return toText(b) })()
 const WHERE = process.env.WHERE || '/secret/', AWAY = WHERE !== '/secret/'
-const PAGE = 'https://send.sgit.ai/secret/'               // what the card and the message say
+const PAGE = 'https://send.sgit.ai/open/'               // what the card and the message say
 let server, base, home, browser, patient
 
 /** Everything a person's browser sent, and everything it tried to keep. */
@@ -364,7 +364,7 @@ describe('pictures: making, sending and opening', { concurrency: 6, skip: skip('
         for (const gmail of [false, true]) {
             const { png, words } = await makePicture(page, { gmail, qr: true }), said = (await page.evaluate(() => window.said)).join(' ').split('Example').at(-1)          // after the last example comes the picture itself
             const code = await page.evaluate(async b64 => { const p = await (await import('/assets/secret/picture.mjs')).loadPicture(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), i = p.pixels(1600); return self.jsQR(i.data, i.width, i.height).data }, png.toString('base64'))
-            assert.match(code, /^s\.[\w-]+$/); assert.match(said, /Not sure who sent you this\? Call them first\. 1\. Save this picture\. 2\. Open  send\.sgit\.ai\/secret\/ 3\. Choose it there\. 4\. Type the words\..* Our page opens it until \d+ \w+ \d{4}/); assert.doesNotMatch(said, /trial|beta/i); assert.equal(/Gmail/.test(said), gmail); assert.ok(!said.includes('tulip') && !said.includes(words.split(' ').slice(0, 3).join(' ')))
+            assert.match(code, /^s\.[\w-]+$/); assert.match(said, /Not sure who sent you this\? Call them first\. 1\. Save this picture\. 2\. Open  send\.sgit\.ai\/open\/ 3\. Choose it there\. 4\. Type the words\..* Our page opens it until \d+ \w+ \d{4}/); assert.doesNotMatch(said, /trial|beta/i); assert.equal(/Gmail/.test(said), gmail); assert.ok(!said.includes('tulip') && !said.includes(words.split(' ').slice(0, 3).join(' ')))
         }
     })
 })
@@ -388,7 +388,7 @@ describe('drawings: to choose from', { concurrency: 2, skip: skip('drawings') },
         const { page } = await visitor(); await page.addInitScript(() => { const f = CanvasRenderingContext2D.prototype.fillText; window.said = []; CanvasRenderingContext2D.prototype.fillText = function (t, ...a) { window.said.push(t); return f.call(this, t, ...a) } })
         for (const [more, want] of [[{ gmail: true }, [/A Gmail password for you/, /It asks for the words\. The sender has them/]], [{ off: true }, [/A secret for you/, /Whoever has this can read it/]]]) {
             const { words } = await makePicture(page, more), said = (await page.evaluate(() => window.said)).join(' '), alt = await page.getAttribute('#card', 'alt')
-            for (const text of [said, alt]) { for (const w of [...want, /Open this picture at send\.sgit\.ai\/secret\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
+            for (const text of [said, alt]) { for (const w of [...want, /Open this picture at send\.sgit\.ai\/open\//, /Not sure who sent you this\? Call them first/, /Our page opens it until \d+ \w+ \d{4}\. Beta\./, /The ring is the message\. Start behind the planet, go clockwise, inside to outside/]) assert.match(text, w); assert.ok(!text.includes('tulip') && !(words && text.includes(words.split(' ').slice(0, 3).join(' ')))) }
         }
     })
 })

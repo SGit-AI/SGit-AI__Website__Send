@@ -3,7 +3,7 @@
  *
  *   node tools/preview.mjs
  *
- * It takes the evening scene out of website/pages/index.html and the pictures out of tools/preview/ (made by Send, with made-up messages, by cl-2.send.conductor for the page Examples, Issues__Send #493), with the logo of website/logo.svg, so the picture and the home page look the same.
+ * It takes the evening scene out of website/pages/index.html and the pictures out of tools/preview/ (made by tools/home-pictures.mjs), with the logo of website/logo.svg, so the picture and the home page look the same.
  * Run it again when that drawing or these words change. The build checks the size, and refuses a page without the tags. */
 import { readFile } from 'node:fs/promises'
 import { execSync } from 'node:child_process'

@@ -26,7 +26,7 @@
     ],
     "other_title": "What the other person sees",
     "other_lead": "They get your picture and this message. The page writes it for you.",
-    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/secret/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
     "does": [
      ["They save the picture", "The full picture, and not the small one in the chat."],
      ["They open our page", "In any browser, on a phone or a computer. They need no account and no app."],
