@@ -296,7 +296,16 @@ class Site:
         if '<!-- versions -->' in body: body = body.replace('<!-- versions -->', self.versions_md())
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
+        if '<!-- rest -->' in body: body = body.replace('<!-- rest -->', self.rest_md()[0]).replace('<!-- rest fields -->', self.rest_md()[1])
         return body
+
+    def rest_md(self):
+        """The addresses of the REST API and the fields of create, as two tables, from the file that programs read: openapi.json (Issues__Send #289)."""
+        api = json.loads((self.root / 'website' / 'static' / 'use' / 'rest-api' / 'openapi.json').read_text(encoding='utf-8'))
+        rows = [f"| {method.upper()} **{path.removeprefix('/api/transfers/').replace('{transfer_id}', '{id}')}** | {what['summary']} | {'yes' if what.get('security') else 'no'} | {', '.join(c for c in what['responses'] if c != '200') or 'none'} |"
+                for path, ways in api['paths'].items() for method, what in ways.items()]
+        fields = [f"| **{name}** | {f['description']} |" for name, f in api['components']['schemas']['Create']['properties'].items()]
+        return ('| Address | What it does | Access key | Errors |\n|---|---|---|---|\n' + '\n'.join(rows), '| Field | What it is |\n|---|---|\n' + '\n'.join(fields))
 
     def admin_html(self):
         """The cards of /admin/, from website/data/admin.json. A link to our own site starts with a slash."""

@@ -1,0 +1,542 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Send: the REST API",
+    "version": "2026-12-26",
+    "summary": "Store one encrypted file, get it again, take it back.",
+    "description": "The server stores bytes and never encrypts them. Whoever calls it encrypts first: https://send.sgit.ai/use/rest-api/ has the steps and two programs. The key of a file never goes to the server. This file is written by hand by send.sgit.ai, for the addresses of Send only. The server has more addresses, for vaults: https://sgit.ai/api/vault-objects.html",
+    "license": {
+      "name": "CC BY 4.0",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  },
+  "externalDocs": {
+    "url": "https://send.sgit.ai/use/rest-api/"
+  },
+  "servers": [
+    {
+      "url": "https://send.sgraph.ai",
+      "description": "The hosted service"
+    },
+    {
+      "url": "https://dev.send.sgraph.ai",
+      "description": "Development: for trying things"
+    }
+  ],
+  "paths": {
+    "/api/transfers/create": {
+      "post": {
+        "operationId": "create",
+        "summary": "Start a transfer, and get its id",
+        "description": "Nothing is stored yet. Do not send the name of the file: it goes inside the encrypted bytes.",
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Create"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The id of the new transfer.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No access key in the header, or one that the server does not know, or one with no uses left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "You chose a transfer_id that somebody has already.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/upload/{transfer_id}": {
+      "post": {
+        "operationId": "upload",
+        "summary": "Send the encrypted bytes",
+        "description": "The body is the bytes themselves: 12 bytes IV, the encrypted file, 16 bytes tag. Keep it under 4 MB.",
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "They are stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204",
+                  "status": "uploaded"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No access key in the header, or one that the server does not know, or one with no uses left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Too large for one request.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/complete/{transfer_id}": {
+      "post": {
+        "operationId": "complete",
+        "summary": "Say that it is all there",
+        "description": "Nobody can get the file before this. It has no body.",
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "It can be opened now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204",
+                  "status": "ready"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No access key in the header, or one that the server does not know, or one with no uses left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/info/{transfer_id}": {
+      "get": {
+        "operationId": "info",
+        "summary": "Is it still there, and how often was it opened?",
+        "description": "It counts as no download, and needs no access key.",
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "What the server knows.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204",
+                  "status": "ready",
+                  "file_size_bytes": 48213,
+                  "max_downloads": 0,
+                  "download_count": 1,
+                  "expires_at": 1798848000000
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/download/{transfer_id}": {
+      "get": {
+        "operationId": "download",
+        "summary": "Get the encrypted bytes",
+        "description": "It needs no access key, because the bytes are of no use without the key of the file. Each call counts as one download.",
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bytes, as they were sent.",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "It ended: its end date is over, or it was opened as often as it may be.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/download-base64/{transfer_id}": {
+      "get": {
+        "operationId": "downloadBase64",
+        "summary": "The same bytes, as text in JSON",
+        "description": "For a client that can only read JSON. Each call counts as one download.",
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The bytes, in base64.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "410": {
+            "description": "It ended: its end date is over, or it was opened as often as it may be.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/transfers/delete/{transfer_id}": {
+      "delete": {
+        "operationId": "delete",
+        "summary": "Take it back",
+        "description": "Only for a transfer that got a delete_auth_hash when it was created.",
+        "security": [
+          {
+            "accessKey": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "transfer_id",
+            "in": "path",
+            "required": true,
+            "description": "What create gave you.",
+            "schema": {
+              "type": "string"
+            },
+            "example": "3f9c1a7be204"
+          },
+          {
+            "name": "x-sgraph-transfer-delete-auth",
+            "in": "header",
+            "required": true,
+            "description": "The delete secret itself, whose SHA-256 you gave to create.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "It is gone.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "transfer_id": "3f9c1a7be204",
+                  "deleted": true
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No access key in the header, or one that the server does not know, or one with no uses left.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The delete secret is wrong, or this transfer was made without one.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "There is no transfer with this id. It never existed, or it was taken back.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/info/health": {
+      "get": {
+        "operationId": "health",
+        "summary": "Does the server answer?",
+        "description": "It needs no access key.",
+        "responses": {
+          "200": {
+            "description": "It does.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                },
+                "example": {
+                  "status": "ok"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "accessKey": {
+        "type": "apiKey",
+        "in": "header",
+        "name": "x-sgraph-access-token",
+        "description": "Your access key. Never put it in an address: addresses end up in logs. How to get one: https://send.sgit.ai/use/pricing/#get-a-key"
+      }
+    },
+    "schemas": {
+      "Create": {
+        "type": "object",
+        "properties": {
+          "file_size_bytes": {
+            "type": "integer",
+            "description": "The size of the file before it was encrypted."
+          },
+          "content_type_hint": {
+            "type": "string",
+            "description": "Everybody can read it. Send application/octet-stream, and say nothing about the file."
+          },
+          "expires_at": {
+            "type": "integer",
+            "default": 0,
+            "description": "When it ends, in milliseconds since 1970, UTC. 0 is never."
+          },
+          "max_downloads": {
+            "type": "integer",
+            "default": 0,
+            "description": "How often it can be downloaded. 0 is no limit. A retry counts too."
+          },
+          "delete_auth_hash": {
+            "type": "string",
+            "description": "SHA-256, as 64 small hex digits, of a delete secret that you make. Without it you cannot take the file back."
+          },
+          "transfer_id": {
+            "type": "string",
+            "description": "An id of your own, 8 to 32 letters and digits. Leave it out, and the server makes one."
+          }
+        },
+        "example": {
+          "file_size_bytes": 48213,
+          "content_type_hint": "application/octet-stream",
+          "expires_at": 1798848000000,
+          "max_downloads": 0
+        }
+      },
+      "Problem": {
+        "type": "object",
+        "properties": {
+          "detail": {
+            "description": "What is wrong, in words. For a field that does not fit (422) it is a list."
+          }
+        },
+        "example": {
+          "detail": "Transfer not found"
+        }
+      }
+    }
+  }
+}

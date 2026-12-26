@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.3 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.4 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -32,6 +32,7 @@ It works and it has tests, and it is new. Please try it with something made up f
 - See who sent it, from somebody with whom you swapped keys
 - [Send a file of up to 100 MB through your own Google Drive](/send/)
 - [Let an AI agent send or open a password as a picture](/use/agents/picture/)
+- [Send a file from a script, with curl, Python or JavaScript](/use/rest-api/)
 - [See a picture, a movie, a sound, a text, a table or a zip that you got, on the page](/open/)
 - [Swap keys with somebody in three messages](/send/)
 - [Try all of it on a test agent](/test-agents/)
@@ -101,6 +102,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A function in the API that makes and opens such a picture without a page | proposed |  | Issues__Send #267; today a script drives `/secret/` |
 | A page for each of four jobs, with the product on it: send a password as a picture, send a secret that only one person can open, ask somebody for a secret with a link that opens the right form, and pass a secret between two agents. No access key, and none of the four can make a request | trial | v0.1.22 | `/use-cases/`, `website/parts/`, `tools/use-cases/`, `tests/test_cases.mjs` |
 | The steps for two agents to share a made-up secret with a key of the receiver, with a script and a browser profile that stays, and without leaving it in a log | trial | v0.1.22 | `/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes |
+| Sending from a script, since v0.2.4: /use/rest-api/ has a program in Python, one in JavaScript and the calls for curl; each encrypts first, and makes a picture (a QR code with no web address) that opens on /open/; openapi.json is the interface as a file, written by hand, for the eight addresses of Send | trial | v0.2.4 | `pages/use/rest-api/`, `static/use/rest-api/`, `tests/test_rest.mjs` (Issues__Send #289) |
 
 ### Opening
 
@@ -259,4 +261,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 40 shipped, 72 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 40 shipped, 73 trial.

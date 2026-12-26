@@ -14,6 +14,7 @@ describe('every page on the smallest screen', () => {
         await v.context.route(u => !['127.0.0.1', 'api.send.sgit.ai'].includes(u.hostname) && u.protocol === 'https:', r => r.abort())          // the drawings of the storyboards come from another site: not here
         for (const u of urls) {
             const board = u.startsWith('/storyboards/'); v.faults.length = 0; await go(page, u); await page.waitForLoadState('load')
+            await page.waitForFunction(() => [...document.querySelectorAll('h1')].some(x => x.checkVisibility()), null, { timeout: 5000 }).catch(() => {})          // an app page (/secret/share/) shows its title from its code, a moment after load: wait for it, not for load
             const got = await page.evaluate(() => ({ titles: [...document.querySelectorAll('h1')].filter(x => x.checkVisibility()).length, wide: document.documentElement.scrollWidth - innerWidth, stuck: [...document.querySelectorAll('main table, main pre')].filter(x => x.checkVisibility() && x.scrollWidth > x.clientWidth + 1 && x.tabIndex < 0).length, small: (b => b && b.getBoundingClientRect().height < 24)(document.querySelector('.sg-obs-panel-btn')) }))
             if (got.titles !== 1) wrong.push(`${u}: ${got.titles} titles`); if (got.wide > 0) wrong.push(`${u}: ${got.wide} px too wide`); if (got.stuck) wrong.push(`${u}: ${got.stuck} that the keyboard cannot reach`); if (got.small) wrong.push(`${u}: a button under 24 px`); if (!board && v.faults.length) wrong.push(`${u}: ${v.faults[0]}`)
         }

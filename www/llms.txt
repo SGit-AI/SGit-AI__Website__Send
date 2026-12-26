@@ -2,7 +2,7 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.2.3 (2026-12-26). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.2.4 (2026-12-26). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is api.send.sgit.ai v0.1.3, pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
@@ -88,16 +88,18 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 - [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
-- [Examples, a page, curl, Python](/use/index.md): The same transfer made three ways: from a page with the pinned API, from a shell with curl and openssl, and from Python for an agent; plus the server in memory for trying it on a laptop.
+- [Examples, a page and a server of your own](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 - [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
 - [Embed it in your site](/use/embed/index.md): Put a send box, an open page, or a QR hand-over on your own site by pinning the same release this site runs; what to pin, what to check, what stays on your origin.
 - [Send as an icon on your phone](/use/phone/index.md): Put Send on the first screen of an iPhone or an Android phone in three taps, with no app store. What it does, and what is different from the browser.
 - [Prices](/use/pricing/index.md): Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
+- [Use the REST API](/use/rest-api/index.md): Send an encrypted file from a script, with curl, Python or JavaScript: how to get an access key, the three calls that send a file, how to take it back, the limits and the errors.
 - [Vaults](/vaults/index.md): The vaults this browser holds keys for. Create one, add files as commits, see the history, and share it read-only with a link and a QR code; clone it anywhere with sgit.
 - [Version history](/versions/index.md): One line per version, newest first, saying what changed and why. Every change that lands on dev is a version; the deploy tags it.
 - [security.txt](/.well-known/security.txt): where to report a weakness, by RFC 9116; [the page about it](/learn/security/bounty/index.md) says what to look at and what not to do
 - [Test agents, as data](/test-agents/agents.json): three made-up agents whose private keys are published on purpose, for testing only; [the prompt](/test-agents/prompt.md), [agent.py](/test-agents/agent.py) and [agent.mjs](/test-agents/agent.mjs) open a message and encrypt an answer. Never a real secret
+- [The REST API of Send, as OpenAPI](/use/rest-api/openapi.json): each address, field, example and error, for sending an encrypted file from a script; [the page about it](/use/rest-api/index.md) has the steps, and [send_file.py](/use/rest-api/send_file.py) and [send-file.mjs](/use/rest-api/send-file.mjs) do all of them
 - [The API this site runs, for agents](https://api.send.sgit.ai/agents/index.md)
 - [The pinned release's README](https://api.send.sgit.ai/v0.1.3/README.md)
 - [The storyboards, as data](/storyboards/series.json): eight boards drawn by api.storyboards.sgit.ai; each has storyboard.json, bundle.json and its script as index.md

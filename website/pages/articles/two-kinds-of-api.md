@@ -40,7 +40,7 @@ The question he put was whether to name them by language, a JS API and a Python 
 | How many | one contract, many releases | one contract, many deployments |
 | Named by | a versioned path under one host | a hostname per deployment |
 
-Language names break on the first example. The server the 44 tests run against is `tests/server.mjs`, JavaScript, in one file. The Python example on [the use page](/use/#python) is a client of the contracts the JavaScript release publishes. "JS API" and "Python API" would each be wrong somewhere today, and wrong everywhere the day the server is rewritten or a second client language appears. The thing that does not change when an implementation changes is the contract, so the names follow the contract and the deployment, and nothing else.
+Language names break on the first example. The server the 44 tests run against is `tests/server.mjs`, JavaScript, in one file. The Python example on [the use page](/use/rest-api/#python) is a client of the contracts the JavaScript release publishes. "JS API" and "Python API" would each be wrong somewhere today, and wrong everywhere the day the server is rewritten or a second client language appears. The thing that does not change when an implementation changes is the contract, so the names follow the contract and the deployment, and nothing else.
 
 ## The rule {#rule}
 

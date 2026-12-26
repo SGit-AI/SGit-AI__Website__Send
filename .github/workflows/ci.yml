@@ -128,6 +128,7 @@ jobs:
           - { file: photo, part: tool }      # /tools/photo-data/: see and remove what a photo says (Issues__Send #451)
           - { file: sent, part: all }              # /sent/, what this browser sent (Issues__Send #448)
           - { file: pages, part: all }             # every page at 320 px: one title, no sideways slide, wide tables with the keyboard
+          - { file: rest, part: all }              # the page "Use the REST API": its commands and programs, run as they stand there (Issues__Send #289)
           - { file: twin, part: all }              # the trial copy of the site, tools/twin.py (Issues__Send #311)
           - { file: photo, part: open }      # who opens a photo that says where it was taken sees one quiet line (Issues__Send #450)
           - { file: photo, part: heic }      # the place comes off a HEIC photo in place; made-up files from pillow-heif (Issues__Send #450, security round 80)
@@ -220,6 +221,7 @@ jobs:
           npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
           npx playwright install --with-deps chromium
           if [ "$PART" = agents ] || [ "${{ matrix.file }}" = photo ]; then python3 -m pip install --quiet --break-system-packages cryptography pillow pillow-heif==1.9.0; fi
+          if [ "${{ matrix.file }}" = rest ]; then python3 -m pip install --quiet --break-system-packages cryptography segno==1.6.6; fi
           node --test tests/test_${{ matrix.file }}.mjs | tee /tmp/part.log
           if grep -qE '^(# )?SKIP' /tmp/part.log; then echo "::error::the test skipped: $(grep -m1 -E 'SKIP' /tmp/part.log)"; exit 1; fi
           if ! grep -qE '^(#|ℹ) pass [1-9]' /tmp/part.log; then echo "::error::no test ran for the part $PART"; exit 1; fi

@@ -2,7 +2,7 @@
 
 > How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 
-*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.3 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.4 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,11 +14,11 @@ You are reading the page for agents of send.sgit.ai. Every page here has a markd
 
 ## Handing a result over, once
 
-A transfer is the right shape when a job finishes and the result goes to someone once: a report, a bundle, a dated export. [The Python example](/use/#python) is the whole thing in forty lines; the formats are [the contracts](https://api.send.sgit.ai/docs/contracts/). Three rules, from [sgit.ai's transfer page](https://sgit.ai/api/transfers.html):
+A transfer is the right shape when a job finishes and the result goes to someone once: a report, a bundle, a dated export. [Use the REST API](/use/rest-api/) has a program for it in Python and in JavaScript, and [openapi.json](/use/rest-api/openapi.json) is the interface as a file; the formats are [the contracts](https://api.send.sgit.ai/docs/contracts/). Three rules, from [sgit.ai's transfer page](https://sgit.ai/api/transfers.html):
 
 - **The access key is a header, from an environment variable or a secret store.** Never in a URL, a log line, or a transcript.
-- **The decryption key is in the link, and nowhere else.** Do not persist it in node output or a tool result that is kept.
-- **Prefer a time bound to a download cap** for a link another agent will open: `max_downloads: 0` with a short `expires_at`, because a retry is not a reader.
+- **The key of the file is in the picture that you hand over.** Never print it, and keep it out of every tool result that is kept. With a passphrase, send the words another way.
+- **Prefer a time bound to a download cap** for a file that another agent will open: `max_downloads: 0` with a short `expires_at`, because a retry is not a reader.
 
 Bundle for a reader who is an agent: a `manifest.json` saying what each file is and an `llms.txt` cost nothing and are the difference between a payload that can be used and one that has to be opened by a person first.
 

@@ -313,6 +313,14 @@
           "status": "trial",
           "since": "v0.1.22",
           "evidence": "`/use-cases/between-agents/`; `tests/test_cases.mjs` follows them, in Chromium only, and fails when a name on those pages changes"
+        },
+        {
+          "feature": "Sending from a script, since v0.2.4: /use/rest-api/ has a program in Python, one in JavaScript and the calls for curl; each encrypts first, and makes a picture (a QR code with no web address) that opens on /open/; openapi.json is the interface as a file, written by hand, for the eight addresses of Send",
+          "status": "trial",
+          "since": "v0.2.4",
+          "evidence": "`pages/use/rest-api/`, `static/use/rest-api/`, `tests/test_rest.mjs` (Issues__Send #289)",
+          "short": "Send a file from a script, with curl, Python or JavaScript",
+          "at": "/use/rest-api/"
         }
       ]
     },

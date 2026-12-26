@@ -1,6 +1,13 @@
 {
   "versions": [
     {
+      "version": "v0.2.4",
+      "date": "2026-12-26",
+      "kind": "feature",
+      "title": "A page for scripts: use the REST API",
+      "notes": "Send an encrypted file from a script with curl, Python or JavaScript. The page says how to get an access key, has two programs to save, lists each address with its errors, and gives the limits. The script makes a picture that opens on our page, and no link. For agents there is the interface as one file, openapi.json. A test sends a file with each example and opens it in a browser (issue 289)."
+    },
+    {
       "version": "v0.2.3",
       "date": "2026-12-26",
       "kind": "fix",

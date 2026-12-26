@@ -2,7 +2,7 @@
 
 > After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called "the API". One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site's client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service's HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.
 
-*Source: <https://send.sgit.ai/articles/two-kinds-of-api.html> · send.sgit.ai v0.2.3 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/articles/two-kinds-of-api.html> · send.sgit.ai v0.2.4 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -41,7 +41,7 @@ The question he put was whether to name them by language, a JS API and a Python 
 | How many | one contract, many releases | one contract, many deployments |
 | Named by | a versioned path under one host | a hostname per deployment |
 
-Language names break on the first example. The server the 44 tests run against is `tests/server.mjs`, JavaScript, in one file. The Python example on [the use page](/use/#python) is a client of the contracts the JavaScript release publishes. "JS API" and "Python API" would each be wrong somewhere today, and wrong everywhere the day the server is rewritten or a second client language appears. The thing that does not change when an implementation changes is the contract, so the names follow the contract and the deployment, and nothing else.
+Language names break on the first example. The server the 44 tests run against is `tests/server.mjs`, JavaScript, in one file. The Python example on [the use page](/use/rest-api/#python) is a client of the contracts the JavaScript release publishes. "JS API" and "Python API" would each be wrong somewhere today, and wrong everywhere the day the server is rewritten or a second client language appears. The thing that does not change when an implementation changes is the contract, so the names follow the contract and the deployment, and nothing else.
 
 ## The rule {#rule}
 
