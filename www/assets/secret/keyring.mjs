@@ -174,18 +174,20 @@ async function openBody(file, dataKey) {
 
 /** A new hlc: this device's time (in thousandths of a millisecond) or one past the highest seen, whichever is later. */
 export const tick = (now, seen = 0) => Math.max(Math.floor(now) * 1000, seen + 1)
-const highest = body => Math.max(0, ...Object.values(body.items ?? {}).flat().map(i => i.hlc ?? 0), ...(body.devices ?? []).map(d => d.lastSeen ?? 0))
+const capOf = now => (Math.floor(now) + YEAR) * 1000          // an hlc beyond a year from now is damage, wherever it is found (security round 125)
+const highest = (body, now = Date.now()) => Math.max(0, ...[...Object.values(body.items ?? {}).flat().map(i => i.hlc ?? 0), ...(body.devices ?? []).map(d => d.lastSeen ?? 0)].filter(t => t <= capOf(now)))
 function stamp(session, now, device) {
-    const t = tick(now, Math.max(highest(session.body), session.clock ?? 0)); session.clock = t
+    const t = tick(now, Math.max(highest(session.body, now), Math.min(session.clock ?? 0, capOf(now)))); session.clock = t
     if (device) { const d = session.body.devices.find(x => x.id === device.id); if (d) { d.lastSeen = t; if (device.name) d.name = device.name } else session.body.devices.push({ id: device.id, name: device.name ?? '', lastSeen: t }) }
     return t
 }
 
 // ------------------------------------------------------------------ making and opening
 
-/** A new keyring. ways: [{ kind, name, ...secret }] with the recovery code and at least one more. */
+/** A new keyring. ways: [{ kind, name, ...secret }] with the recovery code and at least one more. The page passes as words only what makeWords() made,
+ *  never words a person typed as new: the module cannot tell them apart (security round 125, info 2). */
 export async function create({ ways, device, items = {}, now = Date.now(), iterations = ITERATIONS }) {
-    if (!Array.isArray(ways) || ways.length < 2 || !ways.some(w => w.kind === 'recovery') || ways.filter(w => w.kind === 'recovery').length > 1) throw fault('ways', 'A keyring needs the recovery code and at least one more way in.')
+    if (!Array.isArray(ways) || ways.length < 2 || !ways.some(w => w.kind === 'recovery') || ways.filter(w => w.kind === 'recovery').length > 1 || ways.filter(w => w.kind === 'words').length > 1) throw fault('ways', 'A keyring needs the recovery code and at least one more way in, with at most one set of words.')
     if (!device?.id) throw fault('device')
     const dataKeyBytes = use.random(32)
     try {
@@ -201,15 +203,15 @@ export async function create({ ways, device, items = {}, now = Date.now(), itera
 }
 
 /** Opens a keyring with one way. The outer part is checked against its copy inside; a version not known is refused. */
-export async function open(file, secret, { memory = null } = {}) {
+export async function open(file, secret, { memory = null, now = Date.now() } = {}) {
     checkShape(file)
     if (memory && memory.id === file.id && (file.gen < memory.gen || file.gen === memory.gen && file.rev < memory.rev)) throw fault('older', 'This keyring is older than one this device has already seen. It may have been put back by someone else.')
     const way = findWay(file, secret)
     if (!way) throw fault(secret.kind === 'passkey' ? 'needs-other-way' : 'wrong-way', secret.kind === 'passkey' ? 'This device needs your words or your recovery code once.' : 'This keyring has no such way in.')
     const bytes = await unlockBytes(file, way, secret)
     try {
-        const dataKey = await dataKeyOf(bytes), body = await openBody(file, dataKey)
-        return { file, dataKey, body, clock: highest(body) }
+        const dataKey = await dataKeyOf(bytes), { body, warnings } = mergeBodies(await openBody(file, dataKey), { items: {} }, { now })          // the same cap and rules as a merge
+        return { file, dataKey, body, clock: highest(body, now), warnings }
     } finally { wipe(bytes) }
 }
 
@@ -235,10 +237,12 @@ export function remove(session, kind, id, { now = Date.now(), device } = {}) { r
 
 // ------------------------------------------------------------------ ways in
 
-/** Adds a way. An existing way is asked for at that moment, so someone at an unlocked screen cannot add their own way quietly. */
+/** Adds a way. An existing way is asked for at that moment, so someone at an unlocked screen cannot add their own way quietly. New words are only
+ *  ever what makeWords() made (security round 125, info 2). */
 export async function addWay(session, secret, spec, { now = Date.now(), device, iterations = ITERATIONS } = {}) {
     const file = session.file, way = findWay(file, secret); if (!way) throw fault('wrong-way')
     if (spec.kind === 'recovery' && file.ways.some(w => w.kind === 'recovery')) throw fault('ways', 'There is a recovery code already.')
+    if (spec.kind === 'words' && file.ways.some(w => w.kind === 'words')) throw fault('ways', 'There are words already: one set of words for each keyring.')          // findWay tries the first of a kind (security round 125, info 1)
     const entry = wayEntry(spec, iterations)
     if (spec.kind === 'passkey' && (session.body.removedWays.includes(entry.id))) throw fault('removed', 'This passkey was removed. Make a new one.')
     if (file.ways.some(w => w.id === entry.id)) throw fault('ways', 'This way is there already.')
@@ -309,8 +313,9 @@ export function mergeBodies(a, b, { now = Date.now() } = {}) {
     const byId = (x, y, pick) => { const m = new Map(); for (const v of [...x, ...y]) { const was = m.get(v.id); m.set(v.id, was ? pick(was, v) : v) } return [...m.values()].sort((p, q) => p.id < q.id ? -1 : p.id > q.id ? 1 : 0) }
     const later = (p, q) => (q.hlc ?? 0) > (p.hlc ?? 0) || (q.hlc ?? 0) === (p.hlc ?? 0) && String(q.by ?? '') > String(p.by ?? '') ? q : p
     const sane = list => list.filter(i => { if ((i.hlc ?? 0) > limitRefuse) { warnings.push('refused'); return false } if ((i.hlc ?? 0) > limitWarn) warnings.push('clock'); return true })
+    const saneDevices = list => list.map(d => { if ((d.lastSeen ?? 0) > limitRefuse) { warnings.push('refused'); return { ...d, lastSeen: 0 } } if ((d.lastSeen ?? 0) > limitWarn) warnings.push('clock'); return d })
     const first = (p, q) => canonical(p) >= canonical(q) ? p : q          // a choice that does not depend on which side came first
-    const devices = byId(a.devices ?? [], b.devices ?? [], (p, q) => (p.lastSeen ?? 0) !== (q.lastSeen ?? 0) ? ((p.lastSeen ?? 0) > (q.lastSeen ?? 0) ? p : q) : first(p, q))
+    const devices = byId(saneDevices(a.devices ?? []), saneDevices(b.devices ?? []), (p, q) => (p.lastSeen ?? 0) !== (q.lastSeen ?? 0) ? ((p.lastSeen ?? 0) > (q.lastSeen ?? 0) ? p : q) : first(p, q))
     const items = {}
     for (const kind of [...new Set([...Object.keys(a.items ?? {}), ...Object.keys(b.items ?? {})])].sort()) {
         const joined = byId(sane(a.items?.[kind] ?? []), sane(b.items?.[kind] ?? []), later)
@@ -335,7 +340,7 @@ export async function mergeFiles(session, remote, { now = Date.now(), device } =
     const ways = [...session.file.ways]; for (const w of remote.ways) if (!ways.some(x => x.id === w.id) && !body.removedWays.includes(w.id)) ways.push(w)
     session.body = body
     session.file = { ...outerOf(session.file), rev: Math.max(session.file.rev, remote.rev), ways: ways.filter(w => !body.removedWays.includes(w.id)), body: { iv: '', ct: '' } }
-    session.clock = Math.max(session.clock ?? 0, highest(body))
+    session.clock = Math.max(Math.min(session.clock ?? 0, capOf(now)), highest(body, now))
     const file = await save(session, { now, device })
     return { file, warnings }
 }

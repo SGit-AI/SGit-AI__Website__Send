@@ -162,6 +162,20 @@ describe('the keyring in Node: made, opened, changed and merged as the plan says
         const year = K.mergeBodies(body, ahead(2 * K.YEAR, 'c8'), { now: T0 }); assert.deepEqual(year.warnings, ['refused']); assert.equal(year.body.items.contacts.some(c => c.id === 'c8'), false)
         const huge = K.mergeBodies(body, { ...body, items: { contacts: [{ id: 'c7', hlc: 2 ** 53, by: 'x' }] } }, { now: T0 }); assert.equal(huge.body.items.contacts.some(c => c.id === 'c7'), false)
     })
+    test('security round 125: a file that already holds an hlc far in the future (2^52) opens with a warning, the item is left out, and the next write is near now', async () => {
+        const { session, words } = await make(), s = await K.open(session.file, { kind: 'words', words }, { now: T0 })
+        s.body.items.contacts.push({ id: 'far', name: 'from a broken clock', hlc: 2 ** 52, by: 'device-x' }); s.body.devices.push({ id: 'device-x', name: 'x', lastSeen: 2 ** 52 })
+        const file = await K.save(s, { now: T0 + 1, device: PHONE })
+        const again = await K.open(file, { kind: 'words', words }, { now: T0 + 2 }); assert.ok(again.warnings.includes('refused'))
+        assert.equal(again.body.items.contacts.some(c => c.id === 'far'), false); assert.ok(again.clock < (T0 + K.DAY) * 1000, 'the clock of this session is not pushed up')
+        const next = K.put(again, 'contacts', { id: 'c3', name: 'new' }, { now: T0 + 3, device: PHONE }); assert.ok(next.hlc < (T0 + K.DAY) * 1000, `next write near now: ${next.hlc}`)
+        assert.equal(K.mergeBodies(again.body, again.body, { now: T0 + 4 }).warnings.includes('refused'), false, 'nothing far left to refuse')
+    })
+    test('one set of words for each keyring (security round 125, info 1)', async () => {
+        const { session, words } = await make()
+        await code(() => K.addWay(session, { kind: 'words', words }, { kind: 'words', words: K.makeWords(LIST) }), 'ways')
+        await code(() => K.create({ ways: [{ kind: 'words', words }, { kind: 'words', words: K.makeWords(LIST) }, { kind: 'recovery', code: K.makeRecovery().bytes }], device: PHONE, iterations: FAST }), 'ways')
+    })
     test('tombstones stay while a device has not been seen since, and go once every device has; a removed device does not hold them for ever', async () => {
         const { session, words } = await make(), s = await K.open(session.file, { kind: 'words', words })
         K.put(s, 'contacts', { id: 'old' }, { now: T0 + 1, device: LAPTOP }); K.remove(s, 'contacts', 'old', { now: T0 + 2, device: PHONE })
