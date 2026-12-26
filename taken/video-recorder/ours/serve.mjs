@@ -8,7 +8,7 @@ import path from 'node:path'
 const HERE = import.meta.dirname, ROOT = path.dirname(HERE)
 const TYPES = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.json': 'application/json' }
 const SERVED = [['/copy/files/', path.join(ROOT, 'copy', 'files')], ['/ours/', HERE]]
-const OURS = /\.(js|css|html)$/          // of ours: the files that the page loads, never the tests, the notes or make.py
+const OURS = /^(?!.*[\\/]page\.html$).*\.(js|css|html)$/          // of ours: the files that the page loads, never the tests, the notes, make.py or page.html (what make.py fills in)
 const REPLACED = new Set(Object.keys(JSON.parse(readFileSync(path.join(HERE, 'patches.json'), 'utf8')).files).map(p => path.join(ROOT, 'copy', 'files', p)))          // a file of theirs that a patched one stands in for is not served
 
 export function serve(port = 0) {

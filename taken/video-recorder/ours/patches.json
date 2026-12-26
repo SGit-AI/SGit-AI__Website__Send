@@ -69,6 +69,18 @@
     "function _buildSkillsPanel() {",
     null,
     "// our change (#416, round 118): no skills panel\n"
+   ],
+   [
+    "        type: 'row', id: 'root', sizes: [0.33, 0.67],\n",
+    "        type: WIDE.matches ? 'row' : 'column', id: 'root', sizes: WIDE.matches ? [0.33, 0.67] : NARROW_SIZES,          // our change (#478): stacked on a narrow screen\n"
+   ],
+   [
+    "    await layoutReady;\n",
+    "    await layoutReady;\n    WIDE.addEventListener('change', () => {          // our change (#478): after a rotation, side by side or stacked again, with the same panels\n        const t = layout._tree; if (!t || t.children?.length !== 2) return\n        t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()\n    });\n"
+   ],
+   [
+    "let _recCount = 0;\n",
+    "let _recCount = 0;\nconst WIDE = matchMedia('(min-width: 1100px)'), NARROW_SIZES = [0.68, 0.32];          // our change (#478): side by side only where the controls get room\n"
    ]
   ]
  }

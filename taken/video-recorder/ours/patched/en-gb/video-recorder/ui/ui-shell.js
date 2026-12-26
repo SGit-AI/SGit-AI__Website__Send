@@ -25,6 +25,7 @@ import { fragment } from 'recorder/markup.js';          // our change (#416, rou
 import '/components/sg-audio-viz/v0/v0.1/v0.1.0/sg-audio-viz.js';
 
 let _recCount = 0;
+const WIDE = matchMedia('(min-width: 1100px)'), NARROW_SIZES = [0.68, 0.32];          // our change (#478): side by side only where the controls get room
 
 /**
  * @param {import('../api/recorder-state.js').RecordingState}  state
@@ -49,7 +50,7 @@ export async function init(state, config, api, emit) {
 
     const layoutReady = new Promise(r => layout.events.on(SGL_EVENTS.LAYOUT_READY, r));
     layout.setLayout({
-        type: 'row', id: 'root', sizes: [0.33, 0.67],
+        type: WIDE.matches ? 'row' : 'column', id: 'root', sizes: WIDE.matches ? [0.33, 0.67] : NARROW_SIZES,          // our change (#478): stacked on a narrow screen
         children: [
             {
                 type: 'stack', id: 's-controls', activeTab: 0,
@@ -63,6 +64,10 @@ export async function init(state, config, api, emit) {
     });
 
     await layoutReady;
+    WIDE.addEventListener('change', () => {          // our change (#478): after a rotation, side by side or stacked again, with the same panels
+        const t = layout._tree; if (!t || t.children?.length !== 2) return
+        t.type = WIDE.matches ? 'row' : 'column'; t.sizes = WIDE.matches ? [0.33, 0.67] : NARROW_SIZES; layout._renderTree(); layout._mountAllTabs()
+    });
 
     const controlsEl = layout.getPanelElement('t-controls');
     const previewEl  = layout.getPanelElement('t-preview');

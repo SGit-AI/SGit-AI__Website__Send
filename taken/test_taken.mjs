@@ -126,6 +126,41 @@ describe('the Video Recorder with our files, on this machine under the policy of
             await page.goto(`http://127.0.0.1:${framer.address().port}/`); const frame = page.frameLocator('iframe'); await frame.locator('text=does not work inside another page').waitFor({ timeout: 15000 })
             assert.equal(await frame.locator('text=● Start Recording').count(), 0); await context.close()
         })
+        test('every file of theirs that we patch, replace or leave out is not served (404), nor are our notes and make.py', async () => {
+            const spec = JSON.parse(await readFile(path.join(TAKEN, 'video-recorder', 'tool.json'), 'utf8')), patched = Object.keys(JSON.parse(await readFile(path.join(OURS, 'patches.json'), 'utf8')).files)
+            const gone = [...patched, ...spec.left_out].map(p => `/copy/files/${p}`).concat(['/ours/make.py', '/ours/patches.json', '/ours/CHANGES.md', '/ours/page.html', '/copy/SOURCE.json', '/copy/LICENSE', '/tool.json'])
+            assert.ok(patched.length >= 5 && spec.left_out.length >= 6)
+            for (const p of gone) assert.equal((await fetch(base + p)).status, 404, p)
+            for (const p of patched) assert.equal((await fetch(`${base}/ours/patched/${p}`)).status, 200, `our patched ${p} is served`)
+        })
+        // #478 (cg-1.send.design): on a phone, Start was not visible at all (320 px) or 7 px of it (390 px), and at 820 px four modes had cut names
+        const start = page => page.evaluate(() => {
+            const b = document.getElementById('btn-record'); b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(), p = b.closest('[data-panel-id]').getBoundingClientRect(), hit = document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2)
+            const cut = [...document.querySelectorAll('.mode-col__name, .mode-col__opt, .mode-col__toggle, .ctrl-btn')].filter(e => e.checkVisibility() && (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1)).map(e => e.textContent.trim())
+            return { whole: r.left >= Math.max(0, p.left - 1) && r.right <= Math.min(innerWidth, p.right + 1) && r.top >= Math.max(0, p.top - 1) && r.bottom <= Math.min(innerHeight, p.bottom + 1), tap: hit === b || b.contains(hit), sideways: document.documentElement.scrollWidth > innerWidth, cut }
+        })
+        test('#478: at 320, 390, 820 and 1280 px, and turned, the whole of Start is seen in its panel, a tap at its middle reaches it, nothing slides sideways, no label is cut', async () => {
+            for (const [w, h, turn] of [[320, 568, true], [390, 844, true], [820, 1180, true], [1280, 800, false]]) {
+                const context = await browser.newContext({ viewport: { width: w, height: h } }), page = await context.newPage(); await page.goto(base + '/'); await page.waitForSelector('#btn-record')
+                const sizes = turn ? [[w, h], [h, w], [w, h]] : [[w, h]]
+                for (const [x, y] of sizes) { await page.setViewportSize({ width: x, height: y }); await page.waitForTimeout(300); assert.deepEqual(await start(page), { whole: true, tap: true, sideways: false, cut: [] }, `${x} x ${y}`) }
+                await context.close()
+            }
+        })
+        test('#478: while it records on a phone, Pause, Stop and the time are in view in the panel, and Stop is reached by keyboard', async () => {
+            for (const [w, h] of [[320, 568], [390, 844], [820, 1180]]) {
+                const { context, page } = await visit(); await page.setViewportSize({ width: w, height: h }); await page.click('#btn-record'); await page.waitForTimeout(2000)
+                for (const id of ['btn-pause', 'btn-stop', 'rec-timer']) assert.ok(await page.evaluate(id => { const e = document.getElementById(id), b = e.getBoundingClientRect(), p = e.closest('[data-panel-id]').getBoundingClientRect(); return b.width > 0 && b.top >= Math.max(0, p.top) && b.bottom <= Math.min(innerHeight, p.bottom) }, id), `${id} at ${w} x ${h}`)
+                await page.focus('#rec-name').catch(() => {}); let on = false; for (let i = 0; i < 30 && !on; i++) { await page.keyboard.press('Tab'); on = await page.evaluate(() => document.activeElement?.id === 'btn-stop') }
+                assert.ok(on, `Stop by keyboard at ${w}`); await page.keyboard.press('Enter'); await page.waitForSelector('#dl-btns button', { timeout: 15000 }); await context.close()
+            }
+        })
+        test('#478: on a phone the preview can be made large and given back its place', async () => {
+            const context = await browser.newContext({ viewport: { width: 390, height: 844 } }), page = await context.newPage(); await page.goto(base + '/'); await page.waitForSelector('#btn-record')
+            const tall = () => page.evaluate(() => Math.round(document.querySelector('[data-panel-id="t-preview"]').getBoundingClientRect().height)), was = await tall()
+            await page.locator('sg-layout').locator('.sgl-collapse-btn').first().click(); await page.waitForTimeout(300); const big = await tall(); assert.ok(big > was * 2, `${was} -> ${big}`)
+            await page.locator('sg-layout').locator('.sgl-collapse-btn', { hasText: '+' }).click(); await page.waitForTimeout(300); assert.equal(await tall(), was); await context.close()
+        })
         test('stop', async () => { await browser.close(); server.close() })
     })
 })

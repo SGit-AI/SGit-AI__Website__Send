@@ -12,3 +12,22 @@ body { display: flex; flex-direction: column; }
 .vr-warn-title { color: #fbbf24; }
 .vr-row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
 .vr-select { min-width: 120px; background: rgba(0, 0, 0, 0.4); border: 1px solid var(--rec-border, #334155); border-radius: 6px; color: var(--rec-text, #e2e8f0); font-size: 12px; padding: 6px 8px; cursor: pointer; }
+
+/* #478 (cg-1.send.design): on a narrow screen the two panels are stacked (patched ui-shell.js), and the controls make room: the mode groups wrap,
+ * Start has a row of its own, and no label is cut. Where both fit side by side (1100 px and wider), their layout stays as it was. */
+@media (max-width: 1099px) {
+    .mode-builder { flex-wrap: wrap; }
+    .mode-col { flex: 1 1 8rem; min-width: 8rem; }
+    .mode-col--cam { flex: 1 1 100%; }
+    .mode-col__name, .mode-col__opt { white-space: normal; overflow: visible; text-overflow: clip; }
+    .ctrl-row--actions { flex-wrap: wrap; }
+    .ctrl-row--actions .ctrl-btn--record { flex: 1 1 100%; order: -1; }
+    .ctrl-row--actions .ctrl-btn--record:disabled { flex: 1 1 auto; order: 1; }          /* while it records, Pause and Stop take its place */
+    .ctrl-btn { min-height: 44px; }
+    .ctrl-panel:has(.rec-indicator:is([data-state="preparing"], [data-state="live"], [data-state="paused"])) #row-mode { display: none; }          /* while it records the mode cannot change: Stop and the time move up */
+}
+@media (max-width: 600px) {
+    .vr-head { padding: 4px 10px; }
+    .vr-from, .vr-warn { font-size: 11px; line-height: 1.3; }
+    .ctrl-panel { gap: 10px; padding: 10px 10px 16px; }
+}

@@ -12,9 +12,9 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
 | `sg-component.js` | `components/base/v1/v1.0/v1.0.0/sg-component.js` | (3) The template and the styles of a component come from `known.js`, never fetched. (4) Styles are a constructed sheet of the shadow root. An error is written with `textContent`. |
 | `markup.js` | (new) | The policy `recorder`. It lets through only the exact strings of `known.js`, and one script address, the ticker's worker. Inline styles in that markup are set through `el.style` from constants, because their scripts show and hide those elements so. |
 | `ticker-worker.js` | the worker that `sg-capture.js` made from a string | (1) A file of this site. |
-| `recorder.css` | the `<style>` of their page, and the inline styles of the recording tab | (4) |
+| `recorder.css` | the `<style>` of their page, and the inline styles of the recording tab | (4). #478 below 1100 px: the mode groups wrap, Start has a row of its own and steps aside while it records, buttons are at least 44 px high, no label is cut, and the mode choices hide while it records so that Stop and the time move up. |
 | `known.js` | (made by `make.py`) | The 9 known strings (3 component templates, the 4 variants of the controls, the indicator, the placeholder), the inline styles, and the component templates and styles. |
-| `serve.mjs` | (new) | The recorder on this machine, as its own site would serve it. The originals of patched files are not served. |
+| `serve.mjs` | (new) | The recorder on this machine, as its own site would serve it. The originals of patched files, `page.html`, the notes and `make.py` are not served. |
 
 ## Patches to files of theirs (`patches.json`, made into `patched/`)
 
@@ -24,7 +24,7 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
 | `core/sg-layout/v0.1.0/sg-layout.js` | (4) A constructed sheet in place of a `<style>`; `replaceChildren()` in place of `innerHTML = ''`. |
 | `en-gb/video-recorder/ui/ui-controls.js` | The constant markup goes through `fragment()` (the policy `recorder`). |
 | `en-gb/video-recorder/ui/ui-rec-indicator.js` | The same. |
-| `en-gb/video-recorder/ui/ui-shell.js` | (3) No developer panels, no footer, no fetch of the manifest, no skills panel; the placeholder goes through `fragment()`. |
+| `en-gb/video-recorder/ui/ui-shell.js` | (3) No developer panels, no footer, no fetch of the manifest, no skills panel; the placeholder goes through `fragment()`. #478: below 1100 px the two panels are stacked (controls 68%, preview 32%), and after a rotation they switch with the same panels. |
 
 ## Proved by `../../test_taken.mjs` (PART=recorder), in Chromium with its made-up camera
 - What `make.py` makes is what is here. The import map points only at this site, and the policy has no `unsafe-inline` or `unsafe-eval`.
@@ -37,7 +37,12 @@ Their files in `../copy/files/` are never changed. Ours stand in for some of the
 - `pagehide` in the middle of a recording stops every track.
 - The ticker runs in our worker file, not their fallback timer, and a worker made from a string is refused.
 - Inside a frame of another site, the recorder does not run.
+- Every file of theirs that we patch, replace or leave out gives 404, and so do our notes and `make.py`.
+- #478:
+  - At 320, 390, 820 and 1280 px, and turned, the whole of Start is in its panel and a tap at its middle reaches it, with no sideways scroll and no cut label.
+  - While recording on a phone, Pause, Stop and the time are in view, and Stop is reached by keyboard.
+  - The preview can be made large and given back its place.
 
 ## Not yet
 - "Send it": until the recorder has its own address, it only saves.
-- The modes that share a screen cannot be tried in a headless browser here. They want a try in a real browser, as does an iPhone.
+- The modes that share a screen cannot be tried in a headless browser here. They want a try in a real browser, as does an iPhone, which #478 also asks for before release.
