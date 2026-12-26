@@ -6,7 +6,7 @@
  *   node --test tests/test_file_picture.mjs
  *
  * The encryption is the pinned release of the SG/Send API (SEND_API=<checkout>, as in test_lock.mjs). The browser part needs
- * Playwright and Chromium. It prints SKIP when the release or Playwright is missing. CI treats a skip as a failure. */
+ * Playwright and Chromium. When the release or Playwright is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -16,11 +16,11 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { waves, photo, LOOKS, CARDS, DESIGNS } from '../website/assets/secret/file-picture-art.mjs'
 import { makePicture, makePixels, sizeFor, cardHeight, toPng, readPicture, openPicture, pixelsOf, PictureError, SAY, LIMITS } from '../website/assets/secret/file-picture.mjs'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 const send = await import(path.join(RELEASE, 'send/send-api.js'))
 const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))

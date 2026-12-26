@@ -104,6 +104,11 @@ class Gate:
                 r = subprocess.run([sys.executable, '-m', 'py_compile', str(f)], capture_output=True, text=True)
                 if r.returncode: self.fail(f'py_compile {f.relative_to(ROOT)}: {r.stderr.strip()[:200]}')
 
+    def skips(self):
+        """A test that cannot run fails, and only tests/stop.mjs may say that a skip is meant (Issues__Send #289)."""
+        for f in sorted((ROOT / 'tests').glob('*.mjs')):
+            if f.name != 'stop.mjs' and re.search(r'process\.exit\(\s*(0\s*)?\)|[\'"`]SKIP', f.read_text(encoding='utf-8')): self.fail(f'tests/{f.name}: ends well when it did not run. Use stop() from tests/stop.mjs')
+
     def links(self):
         print('== links, twins, llms.txt, origins')
         pages = sorted(p for p in WWW.rglob('*.html'))
@@ -423,7 +428,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
+        self.syntax(); self.skips(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

@@ -8,7 +8,7 @@
  * WHERE=/use-cases/send-a-password/ runs the parts reading, refusing and pictures on that page, which has the same product on it (issue 303). It starts with
  * the form, so each visit first presses the button that leads to the first screen of /secret/; and it has decided for a drawing.
  * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
- * It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure.
+ * When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs.
  *
  * No test here measures time, because a busy machine is slower. The reader of the strip stops after 2 seconds, so the
  * tests give it more, see `patient`. How much work a large picture is, is counted in pixels. */
@@ -21,13 +21,13 @@ import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
+import { stop } from './stop.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(WWW, 'assets/secret')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'secret/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const { seal, fromText, toText, checksum } = await import(path.join(RELEASE, 'send/send-secret.js'))

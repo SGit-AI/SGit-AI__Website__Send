@@ -4,7 +4,7 @@
  *
  *   node --test tests/test_problems.mjs
  *
- * See browser.mjs for what it needs. It prints SKIP when something is missing, and CI treats a skip as a failure. */
+ * See browser.mjs for what it needs. When something is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'

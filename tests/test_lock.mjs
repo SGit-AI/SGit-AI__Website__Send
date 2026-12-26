@@ -6,7 +6,7 @@
  * Serves www/ on a local port, and the SG/Send API in memory. Requests for https://api.send.sgit.ai/<release>/ are answered from
  * the pinned release in SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs. A key of 4096 bits is slow to
  * make, so one is made in the browser and one here. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps
- * pictures. It prints SKIP when the release, Playwright, Chromium or www/ is missing. CI treats a skip as a failure. */
+ * pictures. When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import http from 'node:http'
@@ -16,6 +16,7 @@ import { execSync, spawnSync } from 'node:child_process'
 import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
+import { stop } from './stop.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 /** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
@@ -30,7 +31,6 @@ async function asFile(page) { if (await page.locator('#start-again').isVisible()
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
 if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'send/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 const send = await import(path.join(RELEASE, 'send/send-api.js')), { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))

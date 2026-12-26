@@ -13,6 +13,7 @@ import http from 'http'
 import path from 'path'
 import { createRequire } from 'module'
 import { execSync } from 'child_process'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const WWW = path.join(ROOT, 'www')
@@ -24,8 +25,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/ja
 let failed = 0
 const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if (!ok) failed++ }
 
-if (!fs.existsSync(path.join(KIT, 'storyboard.js'))) { console.log(`SKIP: the pinned kit ${pin.release} is not at ${KIT}; set STORYBOARDS_API=<a checkout of ${pin.host}>`); process.exit(0) }
-if (!fs.existsSync(path.join(WWW, 'storyboards/index.html'))) { console.log('SKIP: www/ is not built; run python3 tools/build.py'); process.exit(0) }
+if (!fs.existsSync(path.join(KIT, 'storyboard.js'))) stop(`the pinned kit ${pin.release} is not at ${KIT}; set STORYBOARDS_API=<a checkout of ${pin.host}>`)
+if (!fs.existsSync(path.join(WWW, 'storyboards/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 
 // --- Node: the kit's own validator over every storyboard ----------------------------------------------------------
 const require = createRequire(import.meta.url)
@@ -46,7 +47,7 @@ check(pinManifest.release === pin.release && (pinManifest.files || []).every(f =
 async function playwright() {
     try { return await import('playwright') } catch (e) {
         try { const g = execSync('npm root -g').toString().trim(); return await import(path.join(g, 'playwright', 'index.mjs')) }
-        catch (e2) { console.log('SKIP: playwright is not installed'); process.exit(0) }
+        catch (e2) { stop('playwright is not installed') }
     }
 }
 const site = http.createServer((req, res) => {
@@ -60,7 +61,7 @@ const origin = `http://127.0.0.1:${site.address().port}`
 const pw = await playwright()
 let browser
 try { browser = await pw.chromium.launch() } catch (e) {
-    try { browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) } catch (e2) { console.log('SKIP: chromium is not available'); process.exit(0) }
+    try { browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) } catch (e2) { stop('chromium is not available') }
 }
 const ctx = await browser.newContext()
 await ctx.route(`${pin.host}/**`, route => {

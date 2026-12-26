@@ -8,11 +8,12 @@ import { existsSync } from 'node:fs'
 import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
+import { stop } from './stop.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-export const stop = why => { console.log('SKIP: ' + why); process.exit(0) }
+export { stop }
 if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'contacts/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 export const send = await import(path.join(RELEASE, 'send/send-api.js'))

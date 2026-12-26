@@ -7,7 +7,7 @@
  *
  *   node --test tests/test_key_card.mjs
  *
- * The encryption is the pinned release of the SG/Send API (SEND_API=<checkout>, as in test_lock.mjs). It prints SKIP when that is missing. */
+ * The encryption is the pinned release of the SG/Send API (SEND_API=<checkout>, as in test_lock.mjs). When that is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, writeFile, mkdtemp, rm } from 'node:fs/promises'
@@ -16,11 +16,12 @@ import { execFileSync } from 'node:child_process'
 import os from 'node:os'
 import path from 'node:path'
 import * as card from '../website/assets/secret/key-card.mjs'
+import { stop } from './stop.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) { console.log(`SKIP: the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`); process.exit(0) }
+if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 const send = await import(path.join(RELEASE, 'send/send-api.js'))
 const refused = (promise, code) => assert.rejects(promise, e => { assert.ok(e instanceof card.CardError, String(e)); assert.equal(e.code, code, e.message); assert.equal(e.message, card.SAY[code] ?? e.message); return true })
 const pem = (name, der) => `-----BEGIN ${name}-----\n${Buffer.from(der).toString('base64').replace(/.{1,64}/g, '$&\n')}-----END ${name}-----\n`

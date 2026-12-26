@@ -4,8 +4,8 @@
  *
  *   node --test tests/test_agents.mjs
  *
- * See browser.mjs for what it needs, and Python with cryptography and pillow. It prints SKIP when something is missing, and CI
- * treats a skip as a failure. */
+ * See browser.mjs for what it needs, and Python with cryptography and pillow. When something is missing it says SKIP
+ * and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFile, execFileSync } from 'node:child_process'
