@@ -24,6 +24,8 @@ What to look at, and what waits for you.
 
 - [**The numbers** Is Send working? Seven numbers.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/)
 
+- [**Asked somebody to try Send** What to write next, and when: five steps and three messages.](https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send.crm/asked/)
+
 ## The work
 
 - [**Give somebody an access key** Paste the key, and get a picture for a chat. They drop it on Send, and can send files.](/keys/access-card/)
