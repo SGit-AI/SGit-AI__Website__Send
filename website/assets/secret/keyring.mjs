@@ -22,7 +22,7 @@
  *   removeWay(session, wayId, present, { now, device, newRecovery })    -> file      a new data key (gen + 1), locked again for the ways present
  *   changeKey(session, present, { now, device, newRecovery })           -> file      the same, with no way removed
  *   lockAgain(session, opener, passkey, { now, device })                -> file      a dropped passkey of another device, after the words or the code once
- *   mergeFiles(session, remote, { now })                -> { file, warnings } | { needsUnlock: true }
+ *   mergeFiles(session, remote, { now })                -> { file, warnings, newWays } | { needsUnlock: true }      newWays: ways that came from the other device
  *   makeWords(list), makeRecovery(), readRecovery(text), prfInput(prfSalt), tick(now, seen)
  */
 export const FORMAT = 'send.sgit.ai/keyring', V = 1
@@ -158,13 +158,14 @@ function checkShape(file) {
 }
 async function sealBody(file, body, dataKey) {
     const iv = use.random(12), text = enc.encode(JSON.stringify({ ...body, outer: outerOf(file) }))
-    const ct = await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: bodyAad(file) }, dataKey, text)
-    return { ...file, body: { iv: b64u(iv), ct: b64u(ct) } }
+    try { const ct = await subtle().encrypt({ name: 'AES-GCM', iv, additionalData: bodyAad(file) }, dataKey, text); return { ...file, body: { iv: b64u(iv), ct: b64u(ct) } } }
+    finally { wipe(text) }          // the plain body, overwritten once it is encrypted
 }
 async function openBody(file, dataKey) {
-    let body
-    try { body = JSON.parse(dec.decode(await subtle().decrypt({ name: 'AES-GCM', iv: unb64u(file.body.iv), additionalData: bodyAad(file) }, dataKey, unb64u(file.body.ct)))) }
+    let body, plain = null
+    try { plain = new Uint8Array(await subtle().decrypt({ name: 'AES-GCM', iv: unb64u(file.body.iv), additionalData: bodyAad(file) }, dataKey, unb64u(file.body.ct))); body = JSON.parse(dec.decode(plain)) }
     catch { throw fault('damaged', 'This keyring is damaged.') }
+    finally { wipe(plain) }          // the decrypted bytes, overwritten once read
     if (canonical(body.outer) !== canonical(outerOf(file))) throw fault('changed', 'The readable part of this keyring was changed by someone without a way in. Nothing in it was used.')
     const { outer, ...rest } = body
     return rest
@@ -333,8 +334,10 @@ export async function mergeFiles(session, remote, { now = Date.now(), device } =
     if (remote.id !== session.file.id) throw fault('other-file', 'This is another keyring.')
     if (remote.gen > session.file.gen) return { needsUnlock: true }
     if (remote.gen < session.file.gen) return { file: session.file, warnings: ['older'] }
-    const theirs = await openBody(remote, session.dataKey)
+    const theirs = await openBody(remote, session.dataKey), mine = new Set(session.file.ways.map(w => w.id))
     const { body, warnings } = mergeBodies(session.body, theirs, { now })
+    const newWays = remote.ways.filter(w => !mine.has(w.id) && !body.removedWays.includes(w.id)).map(w => { const m = body.ways.find(x => x.id === w.id); return { id: w.id, kind: w.kind, name: m?.name ?? '', by: body.devices.find(d => d.id === m?.by)?.name ?? m?.by ?? '' } })          // for "A new way in was added"
+    if (newWays.length) warnings.push('new-way')
     const away = body.devices.filter(d => d.id !== device?.id && d.lastSeen && d.lastSeen < (now - AWAY) * 1000 && !session.body.devices.some(x => x.id === d.id && x.lastSeen === d.lastSeen))
     if (away.length) warnings.push('away')
     const ways = [...session.file.ways]; for (const w of remote.ways) if (!ways.some(x => x.id === w.id) && !body.removedWays.includes(w.id)) ways.push(w)
@@ -342,7 +345,7 @@ export async function mergeFiles(session, remote, { now = Date.now(), device } =
     session.file = { ...outerOf(session.file), rev: Math.max(session.file.rev, remote.rev), ways: ways.filter(w => !body.removedWays.includes(w.id)), body: { iv: '', ct: '' } }
     session.clock = Math.max(Math.min(session.clock ?? 0, capOf(now)), highest(body, now))
     const file = await save(session, { now, device })
-    return { file, warnings }
+    return { file, warnings, newWays }
 }
 
 /** What a device remembers of a keyring, so that it can refuse an older one later. */

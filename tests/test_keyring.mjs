@@ -188,7 +188,9 @@ describe('the keyring in Node: made, opened, changed and merged as the plan says
         const phone = await K.open(session.file, { kind: 'words', words }), laptop = await K.open(session.file, { kind: 'words', words })
         const fromLaptop = await K.addWay(laptop, { kind: 'words', words }, { kind: 'passkey', credentialId: 'cred-laptop', prf: fakePrf(2), name: 'Laptop passkey' }, { now: T0 + 5, device: LAPTOP })
         K.put(phone, 'kept', { id: 'k1', text: 'made-up secret' }, { now: T0 + 6, device: PHONE })
-        const { file, warnings } = await K.mergeFiles(phone, fromLaptop, { now: T0 + 7, device: PHONE }); assert.deepEqual(warnings, [])
+        const { file, warnings, newWays } = await K.mergeFiles(phone, fromLaptop, { now: T0 + 7, device: PHONE }); assert.deepEqual(warnings, ['new-way'])
+        assert.deepEqual(newWays, [{ id: 'pk-cred-laptop', kind: 'passkey', name: 'Laptop passkey', by: 'Made-up laptop' }], 'the page can say: a new way in was added, on the laptop')
+        assert.deepEqual((await K.mergeFiles(phone, file, { now: T0 + 8, device: PHONE })).newWays, [], 'only once')
         assert.ok(file.ways.some(w => w.id === 'pk-cred-laptop')); assert.ok(file.rev > fromLaptop.rev)
         const check = await K.open(file, { kind: 'passkey', credentialId: 'cred-laptop', prf: fakePrf(2) }); assert.equal(check.body.items.kept[0].text, 'made-up secret')
         const newer = await K.removeWay(laptop, 'pk-cred-laptop', [{ kind: 'words', words }, { kind: 'recovery', code: (await make()).recovery.bytes }], { now: T0 + 8, device: LAPTOP }).catch(e => e)
@@ -201,6 +203,13 @@ describe('the keyring in Node: made, opened, changed and merged as the plan says
         const g = await K.getOptions({ prfSalt: session.file.prfSalt, credentialIds: ['Y3JlZA'] }); assert.equal(g.userVerification, 'required'); assert.equal(g.rpId, K.RP_ID)
         const wanted = new Uint8Array(await crypto.subtle.digest('SHA-256', new Uint8Array([...new TextEncoder().encode('send.sgit.ai/keyring/v1/prf'), ...K.unb64u(session.file.prfSalt)])))
         assert.deepEqual([...g.extensions.prf.eval.first], [...wanted], 'prf.eval.first = SHA-256(label | prfSalt)'); assert.deepEqual([...g.allowCredentials[0].id], [...new TextEncoder().encode('cred')])
+    })
+    test('the plain body is overwritten after it is encrypted and after it is read', async () => {
+        const { session, words } = await make(), was = crypto.subtle.encrypt.bind(crypto.subtle), wasDec = crypto.subtle.decrypt.bind(crypto.subtle), seen = []
+        crypto.subtle.encrypt = async (alg, key, data) => { const out = await was(alg, key, data); seen.push(data); return out }
+        crypto.subtle.decrypt = async (alg, key, data) => { const out = await wasDec(alg, key, data); seen.push(new Uint8Array(out)); return out }
+        try { await K.save(session, { now: T0 + 1, device: PHONE }); await K.open(session.file, { kind: 'words', words }) } finally { crypto.subtle.encrypt = was; crypto.subtle.decrypt = wasDec }
+        const bodies = seen.filter(b => b.length > 100); assert.ok(bodies.length >= 1); for (const b of seen) assert.ok(new Uint8Array(b.buffer ?? b).every(x => x === 0), 'every plaintext and key buffer is zeros afterwards')
     })
     test('security 7: locking drops the data key, the body and the file of a session', async () => {
         const { session } = await make(); K.lockSession(session); assert.deepEqual([session.dataKey, session.body, session.file], [null, null, null])
