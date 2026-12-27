@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<script type="importmap">{"imports":{"/assets/":"/r/0b501963e0/assets/"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cofres e chaves, send.sgit.ai</title>
+<meta name="description" content="O que é um cofre, o único segredo e as chaves que se tiram dele, quais se podem partilhar e quais nunca, onde deve viver cada tipo de chave, e o que fazer quando uma se perde.">
+<link rel="canonical" href="https://send.sgit.ai/pt/learn/vaults-and-keys/">
+<link rel="alternate" type="text/markdown" href="/learn/vaults-and-keys/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Cofres e chaves, send.sgit.ai">
+<meta property="og:description" content="O que é um cofre, o único segredo e as chaves que se tiram dele, quais se podem partilhar e quais nunca, onde deve viver cada tipo de chave, e o que fazer quando uma se perde.">
+<meta property="og:url" content="https://send.sgit.ai/pt/learn/vaults-and-keys/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Cofres e chaves, send.sgit.ai">
+<meta name="twitter:description" content="O que é um cofre, o único segredo e as chaves que se tiram dele, quais se podem partilhar e quais nunca, onde deve viver cada tipo de chave, e o que fazer quando uma se perde.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
+<script src="/r/0b501963e0/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/0b501963e0/assets/theme.js"></script>
+<link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/vaults-and-keys/">
+<link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/vaults-and-keys/">
+<script src="/r/0b501963e0/assets/lang.js"></script>
+
+<link rel="stylesheet" href="/r/0b501963e0/assets/themes.css">
+<link rel="stylesheet" href="/r/0b501963e0/assets/site.css">
+<script src="/r/0b501963e0/assets/nav.js" defer></script>
+<script src="/r/0b501963e0/assets/obs/config.js" defer></script>
+<script src="/r/0b501963e0/assets/obs/sg-obs.js" defer></script>
+
+<script src="/r/0b501963e0/assets/wide.js" defer></script>
+
+<script type="module" src="/r/0b501963e0/assets/lang/pt/learn-vaults-and-keys.mjs"></script>
+<link rel="modulepreload" href="/r/0b501963e0/assets/lang/pt/learn-vaults-and-keys.mjs">
+<link rel="modulepreload" href="/r/0b501963e0/assets/lang/say.mjs">
+</head>
+<body data-page="/learn/vaults-and-keys/">
+<a class="sg-skip" href="#main">Saltar para a página</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<div class="sg-logo"><a class="brand" href="/pt/" aria-label="SGit Send, início"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__site">send.sgit.ai</span></div>
+<a class="sg-badge ver" href="/versions/" data-version="v0.2.33" title="publicado em 2026-12-27">v0.2.33 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/pt/send/">Enviar<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/send/">Enviar um ficheiro ou um segredo</a><a class="sl" href="/open/?lang=pt">Abre o que recebeste</a><a class="sl" href="/secret/share/?lang=pt">Um segredo numa imagem</a><a class="sl" href="/pt/vaults/">Cofres</a><a class="sl" href="/pt/settings/">Definições</a></div></div><div class="ni"><a class="nl" href="/use-cases/">Para que serve</a></div><div class="ni"><a class="nl" href="/pt/examples/">Exemplos</a></div><div class="ni ni-has"><a class="nl" href="/pt/keys/">Chaves<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/keys/">A tua chave, e o porta-chaves</a><a class="sl" href="/pt/sent/">O que enviaste</a><a class="sl" href="/pt/contacts/">Os teus contactos</a><a class="sl" href="/test-agents/">Agentes de teste, para experimentar</a></div></div><div class="ni"><a class="nl" href="/tools/">Ferramentas</a></div><div class="ni ni-has"><a class="nl here" href="/pt/learn/">Como funciona<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/learn/start/">Os teus primeiros cinco minutos</a><a class="sl" href="/pt/learn/">Como funciona</a><a class="sl" href="/pt/learn/letters/">As letras são a mensagem</a><a class="sl" href="/learn/security/">Segurança</a><a class="sl" href="/pt/#help">As primeiras perguntas</a><a class="sl here" href="/pt/learn/vaults-and-keys/">Cofres e chaves</a><a class="sl" href="/pt/learn/qr-codes/">Códigos QR e códigos fáceis de dizer</a><a class="sl" href="/learn/from-sgraph/">De send.sgraph.ai até aqui</a><a class="sl" href="/storyboards/">As histórias em desenhos</a><a class="sl" href="/storyboards/send-a-file/">Começa aqui: envia um ficheiro e guarda a chave.</a><a class="sl" href="/storyboards/all/">Todos os desenhos numa página</a><a class="sl" href="/storyboards/model-sheet/">As personagens</a><a class="sl" href="/for/">Para quem é</a><a class="sl" href="/for/handing-over-logins/">Freelancers, pequenas agências web e quem trata da informática de toda a gente</a><a class="sl" href="/for/ai-agents/">Tens um ou vários agentes, e eles fazem ficheiros de que alguém precisa</a></div></div><div class="ni"><a class="nl" href="/use/pricing/">Preços</a></div><div class="ni ni-has"><a class="nl" href="/use/">Programar<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/use/">Exemplos de código</a><a class="sl" href="/use/rest-api/">A API REST</a><a class="sl" href="/use/embed/">Pôr no teu site</a><a class="sl" href="/use/agents/">Para agentes</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">Sobre<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">Sobre este site</a><a class="sl" href="/articles/">Artigos</a><a class="sl" href="/about/brief/">O projeto, por inteiro</a><a class="sl" href="/about/corrections/">Correções ao projeto</a><a class="sl" href="/about/reality/">O que já existe</a><a class="sl" href="/versions/">Histórico de versões</a><a class="sl" href="/about/team/">A equipa</a><a class="sl" href="/policy/">As regras dos nossos agentes</a><a class="sl" href="/about/needs/">O que precisa de uma pessoa</a><a class="sl" href="/about/participant/">Quem participa</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Tema<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Tema"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Noite</b><small>Escuro, verde-azulado</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Dia</b><small>Claro, verde-azulado</small></button><a class="sl ni-designs" href="/designs/" data-designs>Todos os desenhos</a><small class="sub-note">A tua escolha fica só neste navegador, como <code>sgit.send.ui.theme</code>.</small></div></div></div>
+<a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Código aberto: dá-nos uma estrela no GitHub"><span>Estrela</span></a>
+<a class="nl sign" href="/login/">Entrar</a>
+</div>
+</nav>
+</header>
+<nav class="sg-crumbs" aria-label="Caminho"><a href="/pt/">Início</a> / <a href="/pt/learn/">Como funciona: o teu ficheiro é encriptado no teu navegador</a> / Cofres e chaves</nav>
+<div class="sg-page with-toc">
+<main id="main" tabindex="-1">
+<h1 id="vaults-and-keys">Cofres e chaves</h1>
+<p><em>Em histórias em desenhos: <a href="/storyboards/a-folder-that-remembers/">Uma pasta que se lembra</a> e <a href="/storyboards/where-the-keys-live/">Onde vivem as chaves</a>.</em></p>
+<h2 id="what-a-vault-is">O que é um cofre</h2>
+<p>Um cofre é uma pasta de ficheiros, encriptada no teu navegador, com versões como no git: cada mudança é um commit, a história fica guardada, dois aparelhos podem trabalhar nele e juntar o que fizeram, e num portátil podes fazer um <code>sgit clone</code> dele. O send.sgraph.ai já enviava ficheiros; o que não tinha, e o que travava as pessoas, era um sítio para guardar as chaves dos cofres e uma maneira de pôr ficheiros em cofres a partir da página. Este site tem as duas coisas.</p>
+<h2 id="one-secret-and-the-keys-derived-from-it">Um só segredo, e as chaves que se tiram dele</h2>
+<table><thead><tr><th>Chave</th><th>O que leva</th><th>Parece</th><th>Pode ser partilhada</th></tr></thead><tbody><tr><td><strong>A chave do cofre</strong></td><td>ler e escrever</td><td><code>sgit_private_vault_&lt;passphrase&gt;:&lt;vault id&gt;</code></td><td><strong>nunca</strong>: nem num link, nem numa página, nem num chat, nem num repositório</td></tr><tr><td><strong>A chave de leitura</strong></td><td>só ler: quem a tiver consegue ler tudo o que está no cofre, e também todas as versões</td><td><code>sgit_public_read_&lt;64 hex&gt;:&lt;vault id&gt;</code></td><td>sim, com pessoas que podem ler tudo: é isto que leva um link para partilhar</td></tr><tr><td><strong>A chave de escrita</strong></td><td>o que o servidor verifica antes de aceitar uma mudança</td><td>nunca é mostrada; tira-se das palavras secretas, é enviada num cabeçalho, e guardada como hash</td><td>não</td></tr></tbody></table>
+<p>A chave de leitura tira-se da chave do cofre num só sentido, por isso uma chave de leitura nunca pode voltar a dar acesso para escrever. O número do cofre, depois dos dois pontos, é o endereço, e é público. <a href="https://sgit.ai/docs/credentials.html">A página do sgit.ai sobre credenciais</a> tem os prefixos, e porque é que a palavra que está neles importa.</p>
+<h2 id="where-each-kind-of-key-should-live">Onde deve viver cada tipo de chave</h2>
+<table><thead><tr><th>Chave</th><th>Hoje, neste site</th><th>O melhor sítio</th></tr></thead><tbody><tr><td>Chaves de cofres</td><td><a href="/pt/keys/">Chaves</a>, em texto simples, por aparelho; exporta para as mudar de sítio</td><td>um gestor de palavras-passe; <a href="https://secrets.sgit.ai">secrets.sgit.ai</a>, o porta-chaves que abre com uma chave-passe, quando sair; um cofre de registo onde só se pode acrescentar, como <a href="https://sgit.ai/docs/key-management.html">a página do sgit.ai sobre a gestão de chaves</a> descreve</td></tr><tr><td>Chaves de leitura</td><td>Chaves, e nos links que dás</td><td>qualquer sítio onde todos possam ler o cofre inteiro</td></tr><tr><td>Chaves de envios</td><td>Chaves, com o segredo para apagar</td><td>o mesmo; acabam com o envio</td></tr><tr><td>Chaves de acesso</td><td>Chaves, por servidor</td><td>um gestor de palavras-passe</td></tr></tbody></table>
+<h2 id="your-own-key-to-receive">A tua própria chave, para receber</h2>
+<p>As outras chaves desta página abrem um cofre ou um ficheiro. <a href="/pt/keys/#yours">A tua própria chave</a> é diferente: outras pessoas encriptam coisas para ela, e só tu as abres. O teu navegador guarda-a à parte do porta-chaves, numa forma que nenhuma página consegue copiar para fora, por isso não vai na exportação. A única cópia é a de segurança, que guardas no momento em que fazes a chave. <a href="/pt/learn/#who">Quem o consegue abrir</a> explica como se usa.</p>
+<p>As chaves públicas das outras pessoas são os <a href="/pt/contacts/">teus contactos</a>. Também ficam neste navegador, e não são secretas. O que importa é que cada uma seja a certa, por isso compara uma vez o texto mais comprido com a pessoa. Para experimentares o caminho todo sem nada verdadeiro, há três <a href="/test-agents/">agentes de teste</a>, com chaves privadas que publicamos de propósito.</p>
+<h2 id="when-a-key-is-lost">Quando uma chave se perde</h2>
+<p>Não há maneira de a repor. Num cofre cuja chave se perdeu já não se pode escrever; se ainda houver uma chave de leitura, pode continuar a ser lido e clonado, e o que lá está copiado para um cofre novo. Um envio cuja chave se perdeu está perdido. A tua própria chave só volta da cópia de segurança e com as palavras que a abrem. É este o preço de o servidor nunca ter uma chave, e é por isso que existe o porta-chaves: uma chave que está escrita nalgum lado é uma chave que não se perdeu.</p>
+<h2 id="when-a-key-leaks">Quando uma chave vai parar às mãos erradas</h2>
+<p>Se for uma chave de leitura, o que está no cofre fica tão público como o sítio onde ela foi parar; pará-la não volta atrás no tempo, porque quem já foi buscar os objetos fica com eles. Se for a chave do cofre, é preciso trocar: faz um cofre novo, copia os ficheiros, partilha a nova chave de leitura, e deixa de usar o antigo. <a href="/pt/keys/">Chaves</a> pode parar um envio, o que o apaga do servidor, se foi enviado deste aparelho.</p>
+<h2 id="sgit-on-a-laptop">O sgit, num portátil</h2>
+<pre><code>pip install sgit-ai
+sgit clone sgit_public_read_…:vaultid        # read-only, every file and every commit
+sgit clone sgit_private_vault_…:vaultid      # read and write
+sgit commit &quot;added the report&quot; &amp;&amp; sgit push  # then open it here again: the browser and the CLI are two clones of one vault</code></pre>
+<p><a href="https://sgit.ai">sgit.ai</a> é a documentação da linha de comandos e do formato dos cofres.</p>
+</main>
+<nav class="sg-toc" aria-label="Nesta página"><p>Nesta página</p><ul><li><a href="#what-a-vault-is">O que é um cofre</a></li><li><a href="#one-secret-and-the-keys-derived-from-it">Um só segredo, e as chaves que se tiram dele</a></li><li><a href="#where-each-kind-of-key-should-live">Onde deve viver cada tipo de chave</a></li><li><a href="#your-own-key-to-receive">A tua própria chave, para receber</a></li><li><a href="#when-a-key-is-lost">Quando uma chave se perde</a></li><li><a href="#when-a-key-leaks">Quando uma chave vai parar às mãos erradas</a></li><li><a href="#sgit-on-a-laptop">O sgit, num portátil</a></li></ul></nav>
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Usar</h2><ul><li><a href="/pt/send/">Enviar um ficheiro ou um segredo</a></li><li><a href="/use-cases/">Para que serve</a></li><li><a href="/pt/examples/">Exemplos para abrir</a></li><li><a href="/secret/share/?lang=pt">Um segredo numa imagem</a></li><li><a href="/open/?lang=pt">Abre o que recebeste</a></li><li><a href="/use/phone/">Um ícone no teu telemóvel</a></li><li><a href="/pt/vaults/">Cofres</a></li><li><a href="/pt/keys/">Chaves</a></li><li><a href="/pt/contacts/">Contactos</a></li><li><a href="/test-agents/">Agentes de teste</a></li><li><a href="/tools/">Ferramentas</a></li></ul></div>
+<div><h2>Perceber</h2><ul><li><a href="/pt/learn/start/">Os teus primeiros cinco minutos</a></li><li><a href="/pt/learn/">Como funciona</a></li><li><a href="/learn/security/">O que o servidor vê</a></li><li><a href="/pt/learn/problems/">Quando alguma coisa corre mal</a></li><li><a href="/learn/security/bounty/">Encontraste uma falha?</a></li><li><a href="/about/reality/">O que funciona hoje</a></li><li><a href="/use/pricing/">Preços</a></li><li><a href="/storyboards/">Em desenhos</a></li></ul></div>
+<div><h2>Programar com o Send</h2><ul><li><a href="/use/">Exemplos de código</a></li><li><a href="/use/embed/">No teu próprio site</a></li><li><a href="/use/agents/">Para agentes</a></li><li><a href="/pt/#msp">Para empresas de informática</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">O código</a></li></ul></div>
+<div><h2>Sobre</h2><ul><li><a href="/about/">Este site</a></li><li><a href="/articles/">Artigos</a></li><li><a href="/versions/">Versões</a></li><li><a href="/about/participant/">Quem publica isto</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p class="counts">Este site conta as páginas vistas e seis passos, sem cookies, com um número ao acaso para este navegador e sem saber quem és: <a href="/about/privacy/">o que conta, e como desligar</a> · <span data-sg-obs-panel></span></p>
+<p>Nada de ilegal, por favor. Tudo no repositório é público. Nas nossas páginas, o que encripta e desencripta é a versão v0.1.3 da API do Send, de <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, servida daqui, igual byte a byte, e confirmada pelo teu navegador com <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">a lista das suas partes</a>; as páginas são de send.sgit.ai. Conteúdo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, código Apache-2.0. Agentes de IA constroem este site, <a href="/policy/">com regras escritas</a>. Com o apoio de <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p><a href="/learn/vaults-and-keys/?lang=en" lang="en" hreflang="en" data-other>English</a> · <a href="/learn/vaults-and-keys/index.md">Esta página em markdown</a> · <a href="/llms.txt">llms.txt</a> · Parte da rede sgit.ai: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (o código que encripta e desencripta) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (o serviço de onde este nasceu) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">a rede toda</a></p>
+</div></footer>
+</body>
+</html>
