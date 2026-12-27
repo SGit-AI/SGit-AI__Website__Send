@@ -15,6 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 MOST = 12 * 1024                                                # of one file, in bytes: a translator never reads more than that for one sentence
 OTHER = {'settings', 'card', 'terms'}                           # files of a language that are not lists of sentences
 
+DAYS, MONTHS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(), 'January February March April May June July August September October November December'.split()
 def read(f): return json.loads(f.read_text(encoding='utf-8'))
 def show(data): return json.dumps(data, ensure_ascii=False, indent=1) + '\n'
 def folder(root): return root / 'website' / 'lang'
@@ -47,6 +48,9 @@ def problems(root=ROOT):
     """A sentence for everything that is wrong with the files."""
     out, places = [], lambda s: len(re.findall(r'\{[\d!]?\}', s))
     for c in languages(root):
+        s = read(folder(root) / c / 'settings.json')
+        if list(s['days']) != DAYS or list(s['months']) != MONTHS: out.append(f'{c}/settings.json: days and months are the seven days and the twelve months in English, in their order')          # say.mjs makes a pattern of them
+        out += [f'{c}/{f}.json: "{en[:60]}" stands nowhere on the site any more: python3 tools/lang.py unused {c} --remove' for f, gone in (unused(c, root) if (root / 'www').exists() else {}).items() for en in gone]
         have, seen, used = files(c, root), {}, set()
         for url, names in pages(root).items():
             used |= set(of(names, have)); out += [f'pages.json, {url}: {n} is no file of {c}' for n in names if not of([n], have)]
@@ -59,6 +63,7 @@ def problems(root=ROOT):
                 if en in seen: out.append(f'{c}: "{en[:60]}" is in {seen[en]}.json and in {f}.json')
                 seen[en] = f
                 if places(to) != places(en): out.append(f'{c}/{f}.json: "{en[:60]}" does not have the same places for what changes')
+                if len(re.findall(r'\{\}', en)) > 3: out.append(f'{c}/{f}.json: "{en[:60]}" has more than three places: a long text could keep the browser busy with it')
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 
@@ -133,9 +138,13 @@ plain = lambda s: tidy(re.sub(r'\\n', ' ', re.sub(r'\\u\{?([0-9a-fA-F]{4,6})\}?'
 def form(en): return re.compile(re.escape(en).replace(r'\{\}', '(.+?)') + '$')
 
 def pattern(words):
-    """Is this text in the list? As say.mjs does it: whole, or a sentence with {} in it."""
-    whole, forms = set(words), [form(w) for w in words if '{}' in w]
-    return lambda t: t in whole or any(f.match(t) for f in forms)
+    """Is this text in the list? As say.mjs does it: whole, or a sentence with {} in it. What stands in a {} is a name, a number, or a sentence of the list too: '{}, {}' alone says nothing about two sentences."""
+    whole, forms = set(words), sorted((w for w in words if '{}' in w), key=len, reverse=True); forms = [form(w) for w in forms]
+    def listed(t, deep=0):
+        if t in whole: return True
+        m = next((m for f in forms if (m := f.match(t))), None)
+        return bool(m) and all(len(x.split()) < 4 or deep < 2 and listed(x, deep + 1) for x in m.groups())
+    return listed
 
 def names(root=ROOT): return set(read(folder(root) / 'pages.json')['same'])
 def same(t, known): return t in known or not re.search(r'[A-Za-z]{2}', t) or bool(re.fullmatch(r'(https?://)?[\w.-]+\.(ai|com|org)(/\S*)?', t))
@@ -155,7 +164,7 @@ def missing(code, root=ROOT, code_too=False):
     return out
 
 #   sentences that open.js and secret.mjs make of many small pieces, so that no file has them as they are
-MADE = re.compile(r'^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^\d [A-Z]|^\{\}, (QR|plain)')
+MADE = re.compile(r'^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
 
 def unused(code, root=ROOT):
     """The sentences that stand nowhere in the site any more: they are gone, or their English has changed."""
@@ -164,7 +173,8 @@ def unused(code, root=ROOT):
     def put(x):          # "This ${what} is encrypted": most of its runs of three words are there. The names of kinds of files are made of two words
         w = x.split(' '); runs = [' '.join(w[i:i + 3]) for i in range(len(w) - 2)]
         return bool(re.fullmatch(r'\w+ (picture|movie|sound|table)', x)) or bool(runs) and sum(r in all_ for r in runs) / len(runs) > .6
-    gone = lambda en: not MADE.search(en) and any(x not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
+    code_ = [form(s) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 3]          # `This ${noun} is encrypted`
+    gone = lambda en: not MADE.search(en) and not any(f.match(en) for f in code_) and any(x not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
     return {f: g for f, w in files(code, root).items() if (g := [en for en in w if gone(en)])}
 
 def add(code, new, root=ROOT):

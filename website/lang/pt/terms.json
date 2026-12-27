@@ -7,6 +7,8 @@
   "key": "chave",
   "access key": "chave de acesso",
   "read key": "chave de leitura",
+  "passkey": "chave-passe",
+  "fingerprint of a key": "impressão digital",
   "passphrase": "palavras secretas",
   "password": "palavra-passe",
   "secret": "segredo",

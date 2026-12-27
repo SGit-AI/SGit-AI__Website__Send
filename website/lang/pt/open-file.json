@@ -27,6 +27,7 @@
  "It is encrypted, in the sender's own Google Drive. It opens in your browser.": "Está encriptado, no Google Drive de quem enviou. Abre no teu navegador.",
  "It is encrypted.": "Está encriptado.",
  "It is in this picture, encrypted. It opens in your browser.": "Está nesta imagem, encriptado. Abre no teu navegador.",
+ "It is open: {}, {}, {}.": "Está aberto: {!}, {}, {}.",
  "It is open: {}.": "Está aberto: {}.",
  "It needs the key": "Precisa da chave",
  "It opens on our page for secrets, which can talk to nobody. Going there…": "Abre na nossa página de segredos, que não fala com ninguém. A ir para lá…",

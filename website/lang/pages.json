@@ -1,9 +1,9 @@
 {
  "about": "Which files of a language each page needs. A page gets its own words and no others. A * at the end stands for every file that begins like that. A file that no page names stops the build. \"same\" has the names that no language changes.",
  "pages": {
-  "/open/": ["every-page", "shared*", "open-*"],
-  "/secret/": ["every-page", "shared*", "secret-*"],
-  "/secret/share/": ["every-page", "shared*", "secret-*"]
+  "/open/": ["every-*", "shared*", "open-*"],
+  "/secret/": ["every-*", "shared*", "secret-*"],
+  "/secret/share/": ["every-*", "shared*", "secret-*"]
  },
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }

@@ -10,8 +10,8 @@ async function show(n) {
     try { const img = h('img', { src: URL.createObjectURL(await file(box.dataset.file)), alt: box.dataset.alt, width: 1080, height: 1350 }); await img.decode(); box.replaceChildren(img); if (n === now) says.textContent = '' }
     catch (e) { delete box.dataset.on; box.textContent = ''; if (n === now) says.textContent = `The picture did not come: ${e.message}. Its words are here. Press Next and Back to try again.` }
 }
-/** The picture that one sees, and the two beside it. */
-const near = () => [now, now + 1, now - 1].forEach(show)
+/** The picture that one sees, the next two, for somebody quick, and the one before. */
+const near = () => [now, now + 1, now + 2, now - 1].forEach(show)
 function here(n) {
     now = n; const t = `${n + 1} of ${all.length}`; if ($('#at').textContent !== t) $('#at').textContent = t
     $('#back').ariaDisabled = String(n === 0); $('#next').ariaDisabled = String(n === all.length - 1)
