@@ -94,7 +94,7 @@ function one(r) {
     if (alive && google(e)) why.push(['To stop it for everybody, ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(e.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'open it in your Google Drive'), '. Stop sharing it there, or delete it.'])
     else if (alive && !stop) why.push(!e.deleteSecret ? 'You cannot stop it from here.' : [`To stop it for everybody, you need an access key for ${host(e)}. Put it in `, h('a', { href: '/settings/' }, 'Settings'), '. ', e.ends ? 'Or wait: it ends by itself.' : ''])
     if (r.people.length) why.unshift(`For ${r.people[0]}.`)
-    return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', {}, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
+    return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', { translate: 'no' }, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
         h('p', {}, says), why.map(w => h('p', { class: 'muted' }, w)),
         h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
 }

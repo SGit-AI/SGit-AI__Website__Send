@@ -277,7 +277,7 @@ This is about a file in somebody's own Google Drive.
 
 **A file on our server: you can stop it.**
 
-1. Open [What you sent](/sent/) in the browser that you used.
+1. Go to [What you sent](/sent/) in the browser that you used.
 2. Do you want to know if somebody opened it? Press "Check if they still work". It says "Nobody opened it yet", or how often it was opened.
 3. Press "Stop it for everybody". The server deletes the encrypted file. Whoever opens the picture or the link after that sees "The server does not have this file. The link has a mistake in it, or somebody stopped it. ENOTFOUND".
 

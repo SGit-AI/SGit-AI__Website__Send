@@ -116,7 +116,7 @@ def write_pages(out, rewrite, preload, root=ROOT):
         for url in whole(root):
             english = f'<a href="{url}?lang=en" lang="en" hreflang="en" data-other>English</a>'
             text = (out / url.strip('/') / 'index.html').read_text(encoding='utf-8'); text = re.sub(rf'<a href="/{c}{re.escape(url)}\?lang={c}"[^>]*data-other>[^<]*</a>', lambda m: '\0', text)
-            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t, encoding='utf-8'); made.append(f'/{c}{url}')
+            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t.replace('</head>', preload(t) + '</head>', 1), encoding='utf-8'); made.append(f'/{c}{url}')
     return made
 
 def questions(root=ROOT):
@@ -141,8 +141,12 @@ def problems(root=ROOT):
         for url, names in pages(root).items():
             used |= set(of(names, have)); out += [f'pages.json, {url}: {n} is no file of {c}' for n in names if not of([n], have)]
         out += [f'{c}/{f}.json: no page in pages.json names it' for f in have if f not in used]
+        for url, names in pages(root).items() if (root / 'www').exists() else ():          # a sentence that the list has, and that this page does not load, stays in English on it
+            mine = {en for f in of(names, have) for en in have[f]}
+            out += [f'pages.json, {url}: "{t[:60]}" is in {f}.json, and this page does not load that file. Put the sentence in one that it loads: every-words.json is for all pages' for t in dict.fromkeys(said(url, root)) if t not in mine for f in have if have[f].get(t, t) != t]
         for f in (folder(root) / c).glob('*.json'):
             if f.stat().st_size > MOST: out.append(f'{c}/{f.name} has {f.stat().st_size:,} bytes, and {MOST:,} is the most: cut it in two by what the sentences are about, and name both in website/lang/pages.json')
+        every = {en: to for words in have.values() for en, to in words.items()}
         for f, words in have.items():
             if list(words) != sorted(words): out.append(f'{c}/{f}.json is not sorted: python3 tools/lang.py add {c}, with nothing after it')
             for en, to in words.items():
@@ -152,6 +156,10 @@ def problems(root=ROOT):
                 if len(re.findall(r'\{\}', en)) > 3: out.append(f'{c}/{f}.json: "{en[:60]}" has more than three places: a long text could keep the browser busy with it')
                 if new := set(HOST.findall(to)) - set(HOST.findall(en)): out.append(f'{c}/{f}.json: "{en[:60]}" names an address that its English does not have: {", ".join(sorted(new))}')          # somebody sends it on to a friend
                 if any(q.match(en) for q in asks) and to.count('{!}') < len(re.findall(r'(?<!sent on )\{\}', en)): out.append(f'{c}/{f}.json: "{en[:60]}" is a question before something is deleted: what is named in it is {{!}}, so that it stays as it is')
+                for q in re.findall('["\u201c]([^"\u201d]+)["\u201d]', en):          # a page that says what another page shows: both in the same words
+                    shows, code = every.get(q), re.search(r' (E[A-Z]+)$', q)
+                    if not shows and code: shows = every.get(q[:code.start()])
+                    if shows and re.sub(r'\{[\d!]?\}', '', shows).strip(' .') not in to: out.append(f'{c}/{f}.json: "{en[:60]}" says what a page shows, "{q[:60]}", and there it is "{shows[:80]}"')
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 
@@ -229,6 +237,7 @@ def literals(text):
 plain = lambda s: tidy(re.sub(r'\\n', ' ', re.sub(r'\\u\{?([0-9a-fA-F]{4,6})\}?', lambda m: chr(int(m[1], 16)), s)).replace("\\'", "'").replace('\\"', '"').replace('\\`', '`'))
 def form(en): return re.compile(re.escape(en).replace(r'\{\}', '(.+?)') + '$')
 
+HALF = re.compile(r'(?<![\w-])(the|this|you|your|is|are|it|and|with|not|we|that|of|to|does)(?![\w-])')          # with one of these it is no name: 'The picture {}' is for 'The picture Saturn', and not for 'The picture is the key.'
 def pattern(words):
     """Is this text in the list? As say.mjs does it: whole, or a sentence with {} in it. What stands in a {} is a name, a number, or a sentence of the list too: '{}, {}' alone says nothing about two sentences."""
     whole, forms = set(words), sorted((w for w in words if '{}' in w), key=len, reverse=True); forms = [form(w) for w in forms]
@@ -236,7 +245,7 @@ def pattern(words):
         if t in whole: return True
         m = next((m for f in forms if (m := f.match(t))), None)
         few = 2 if bool(m) and len(re.findall(r'[A-Za-z]{2,}', re.sub(r'\(\.\+\?\)', ' ', m.re.pattern))) < 2 else 4          # '{} of {}' says little
-        return bool(m) and all(len(x.split()) < few or same(x.rstrip('.'), ()) or deep < 2 and listed(x, deep + 1) for x in m.groups())
+        return bool(m) and all(len(x.split()) < few and not HALF.search(x) or same(x.rstrip('.'), ()) or deep < 2 and listed(x, deep + 1) for x in m.groups())
     return listed
 
 def names(root=ROOT): return set(read(folder(root) / 'pages.json')['same'])

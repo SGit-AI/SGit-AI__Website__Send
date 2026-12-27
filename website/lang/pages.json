@@ -11,8 +11,11 @@
   "/open/": ["every-*", "shared*", "open-*"],
   "/secret/": ["every-*", "shared*", "secret-*"],
   "/secret/share/": ["every-*", "shared*", "secret-*"],
+  "/learn/start/": ["every-*", "learn-start"],
+  "/learn/problems/": ["every-*", "problems-*"],
+  "/learn/problems/letter/": ["every-*", "learn-letter"],
   "/examples/": ["every-*", "examples"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/examples/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/examples/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }

@@ -30,7 +30,7 @@
   {"file": "examples", "part": "all", "seconds": 101, "about": "/examples/: files in pictures, to open here and to download (Issues__Send #493)"},
   {"file": "lang_keys", "part": "all", "seconds": 105, "about": "/pt/send/, /pt/keys/, /pt/contacts/, /pt/sent/, /pt/settings/ and /pt/vaults/, with no English word, nor in a question of the browser (Issues__Send #581)"},
   {"file": "lang_home", "part": "all", "seconds": 95, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/pt/, the home page in Portuguese: a secret, a file, a photo, a key and a swap, with no English word (Issues__Send #581)"},
-  {"file": "lang", "part": "all", "seconds": 199, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554)"},
+  {"file": "lang", "part": "all", "seconds": 199, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554); and every page with an address of its own, also without JavaScript (#581)"},
   {"file": "places", "part": "all", "seconds": 48, "about": "one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)"},
   {"file": "login", "part": "all", "seconds": 9, "about": "/login/, the first screen of Your Send (Issues__Send #507)"},
   {"file": "accounts", "part": "all", "seconds": 1, "about": "which account a page is in, and its end (Issues__Send #507, step 2)"},
