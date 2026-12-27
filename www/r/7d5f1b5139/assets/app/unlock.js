@@ -83,6 +83,10 @@ async function withKey({ send, box, sealed, noun, open, to }) {
     })
 }
 
+async function signingOnly(send, blocks, passphrase) {
+    for (const b of blocks) try { if ((await send.secret.open(send.secret.fromText(b), { passphrase })).template === 'signing-key') return true } catch { /* the next one */ }
+    return false
+}
 export function restoreForm({ send, box, wanted = null, done, given = null }) {          // given: a backup that came from /tools/key-pair/ with the page (pass-on.mjs), so no file is asked for
     const file = h('input', { id: 'backup-file', type: 'file', accept: '.txt,text/plain' })
     const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
@@ -99,6 +103,7 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
             if (!blocks.length) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
             let back = null, fault = null
             for (const sealed of blocks) { try { back = await send.keys.restoreKey(sealed, { passphrase: phrase.value }); break } catch (e) { fault ??= e; if (e.code === 'EOPEN') break } }          // wrong words open no block: say so at once
+            if (!back && fault?.code === 'ECONTENT' && await signingOnly(send, blocks, phrase.value)) throw Object.assign(new Error('signing only'), { code: 'ESIGNING' })          // the words were right, and the file holds only the signing half of a card
             if (!back) throw fault
             if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }
             const entry = { fingerprint: back.fingerprint, privateKey: back.privateKey, publicText: await send.keys.publicKeyText(back.publicKey), created: new Date().toISOString(), backup: true }
@@ -106,7 +111,7 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
             phrase.value = ''; tell(out, '')
             await done(entry)
         } catch (e) {
-            tell(out, e.code === 'EOPEN' ? 'It did not open. Check each word, and the order.' : e.code === 'EDAMAGED' ? 'This backup file is damaged or incomplete.'
+            tell(out, e.code === 'EOPEN' ? 'It did not open. Check each word, and the order.' : e.code === 'ESIGNING' ? 'This is the backup of the signing half of a card, saved when an older key got its card. It cannot bring a key back by itself: choose the older backup file of that key, with its own words.' : e.code === 'EDAMAGED' ? 'This backup file is damaged or incomplete.'
                 : ['ECONTENT', 'EPERSON', 'EPASSPHRASE'].includes(e.code) ? 'This file is not a backup of a key.' : errorText(e), 'error')
         } finally { button.disabled = false }
     }

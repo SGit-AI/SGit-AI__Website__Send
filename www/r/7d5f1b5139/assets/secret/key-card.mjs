@@ -127,8 +127,8 @@ export async function readRecord({ bytes, from, me, content, purpose: wanted }) 
     if (!await subtle().verify(SIGN, from.signKey, bytes.subarray(bytes.length - 64), join(encode(DOMAIN.record), body))) refuse('record')
     const purpose = Object.keys(PURPOSES).find(p => PURPOSES[p] === body[1]); if (!purpose || purpose !== wanted) refuse('record')
     if (!same(body.subarray(6, 22), from.id)) refuse('record')
+    if (!same(body.subarray(38, 70), await sha256(content))) refuse('content')          // what came with it first: a signed record for another card with other content is changed, not merely for somebody else (security round 219)
     if (!same(body.subarray(22, 38), me.id)) refuse('notForMe')
-    if (!same(body.subarray(38, 70), await sha256(content))) refuse('content')
     let at = 102; const take = () => { const n = body[at++]; if (n === undefined || at + n > body.length) refuse('record'); const part = body.subarray(at, at + n); at += n; return part }
     let name, kind; try { const d = new TextDecoder('utf-8', { fatal: true }); name = d.decode(take()); kind = d.decode(take()) } catch (e) { if (e instanceof CardError) throw e; refuse('record') }
     if (at !== body.length) refuse('record')
