@@ -28,7 +28,10 @@
   "to drop": "largar",
   "to paste": "colar",
   "to save": "guardar",
-  "sender": "quem te enviou"
+  "sender": "quem te enviou",
+  "letter": "carta",
+  "stamp": "selo",
+  "envelope": "envelope"
  },
  "rules": [
   "A sentence is written as a person would say it, and not word for word.",
