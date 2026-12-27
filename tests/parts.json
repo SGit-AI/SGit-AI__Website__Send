@@ -79,7 +79,7 @@
   {"file": "keyring", "part": "core", "seconds": 1, "about": "one encrypted file for each person: format, locks, removal, merge, damage, known answers (Issues__Send #486)"},
   {"file": "keyring", "part": "passkey", "seconds": 2, "about": "and a passkey by its prf, in Chromium's virtual authenticator, with and without prf"},
   {"file": "tools", "part": "make", "seconds": 36},
-  {"file": "tools", "part": "keys", "seconds": 17},
+  {"file": "tools", "part": "keys", "seconds": 17, "pip": ["sgit-ai==0.27.0"]},
   {"file": "tools", "part": "look", "seconds": 17},
   {"file": "tools", "part": "uuid", "seconds": 3},
   {"file": "tools", "part": "hand", "seconds": 35, "about": "what a tool made goes on to Send, and the tools reach no server (Issues__Send #415)"},
