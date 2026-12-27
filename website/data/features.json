@@ -529,6 +529,14 @@
           "at": "/open/"
         },
         {
+          "id": "letters-agents",
+          "feature": "Letters for agents, by code alone: the program `letters.mjs` makes a key, writes, opens and deletes letters, and shows the number to compare before an agent says that it compared it. No browser, no packages, no network; it runs on the code of this site",
+          "status": "trial",
+          "since": "v0.2.28",
+          "evidence": "`static/test-agents/letters.mjs`, `static/test-agents/paper.mjs`, `tests/test_letters_program.mjs`; its letters open on the page and the page's open in it (`tests/test_letter_page.mjs`); tried by cl-1.send.crm with two real letters",
+          "at": "/test-agents/"
+        },
+        {
           "id": "swap-keys",
           "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. It asks what people should call you first, with a made-up name to take, and a card that you are given is a contact at once, not compared yet. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
           "status": "trial",

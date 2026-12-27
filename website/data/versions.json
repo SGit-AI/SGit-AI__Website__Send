@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.28",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "A key for one exchange, letters for agents, and the same number on both sides",
+      "notes": "Where you make your key, you choose to keep it in this browser or to have it for one exchange: such a key has no backup, can no longer be used after a day, and is deleted the next time you open this site. Agents write, open and compare letters with a program of their own, letters.mjs, by code alone. Your contacts page shows the number for both keys, the same that the other one sees, before you say that you compared it. When this page cannot check a letter because of a fault of ours, it says so, and never that the letter was changed (issue 574)."
+    },
+    {
       "version": "v0.2.27",
       "date": "2026-12-27",
       "kind": "feature",
