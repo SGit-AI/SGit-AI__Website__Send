@@ -1,4 +1,4 @@
-/* browser.mjs: what test_contacts.mjs and test_agents.mjs share. www/ on a local port, the pinned release of the API from
+/* browser.mjs: what the tests that open a browser share. www/ on a local port, the pinned release of the API from
  * SEND_API=<checkout> (or ../SGit-AI__Website__Send__API), the SG/Send API in memory, and Chromium. Every name, secret and key is
  * made up. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures. */
 import assert from 'node:assert/strict'
@@ -107,9 +107,19 @@ export async function openAndSave(page, press = () => page.click('#get', { timeo
 export async function look(page, name) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+    await noFault(page, name)
+}
+/** The accessibility check finds nothing. rules: only these groups of rules, as ['wcag2a', 'wcag2aa']; without it all of them.
+ *  For text with a decoration behind it (::before, ::after) axe cannot tell the contrast, and says nothing: on /secret/share/ that was a quarter of the text. So where that happens it looks
+ *  a second time, with the decorations off. */
+export async function noFault(page, name, rules) {
     if (!axe) return
-    const run = `axe.run({ resultTypes: ['violations'] })`, r = await page.evaluate('typeof axe').then(is => page.evaluate(is === 'undefined' ? `${axe}; ${run}` : run))          // the same rules. Only what is wrong is written out (#535)
-    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+    const ask = options => page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`), found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
+    if (await page.evaluate('typeof axe') === 'undefined') await page.evaluate(axe)          // loaded once for each page (#535)
+    const r = await ask(rules && { runOnly: rules }); assert.deepEqual(found(r), [])
+    if (!r.incomplete.some(x => x.id === 'color-contrast' && x.nodes.some(n => n.any[0]?.data?.messageKey === 'pseudoContent'))) return
+    await page.evaluate(() => { const s = window.__plain = new CSSStyleSheet(); s.replaceSync('*::before, *::after { content: none !important }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s] })
+    try { assert.deepEqual(found(await ask({ runOnly: { type: 'rule', values: ['color-contrast'] } })), [], 'with the decorations off') } finally { await page.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== window.__plain); delete window.__plain }) }
 }
 /** Goes to a page as a new visit, also when only the part after # differs. */
 export const go = async (page, to) => { await page.goto('about:blank'); await page.goto(to.startsWith('http') ? to : origin + to) }
