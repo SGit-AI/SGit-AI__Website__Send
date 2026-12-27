@@ -23,7 +23,7 @@ async function before_(page) {
 const contactsIn = (page, name) => page.evaluate(name => new Promise(ok => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(null); r.onsuccess = () => { if (!r.result.objectStoreNames.contains('contacts')) { r.result.close(); return ok([]) } const q = r.result.transaction('contacts').objectStore('contacts').getAll(); q.onsuccess = () => { r.result.close(); ok(q.result.map(c => c.name)) } } }), name)
 
 describe('Your Send: accounts of just this browser', () => {
-    test('an empty browser: two ways in; three ends to choose; one press; the account is kept under its own names; nothing is sent', async () => {
+    test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Just this browser/)
         assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Just this browser', 'With your Google account']); assert.equal(await page.locator('#google').isDisabled(), true)
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
@@ -32,7 +32,9 @@ describe('Your Send: accounts of just this browser', () => {
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
         assert.equal(await page.locator('#now a.btn').first().getAttribute('href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['What you can do now', 'Files', 'Secrets', 'People', 'Keys', 'On your other devices', 'End it'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
-        await page.reload(); await says(page, '#mine', /Your Send/); await page.click('#stays summary'); assert.match(await page.innerText('#safari'), /seven days/)
+        assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
+        assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
+        await page.reload(); await says(page, '#mine', new RegExp(a.name)); await page.click('#stays summary'); assert.match(await page.innerText('#safari'), /seven days/)
         assert.deepEqual(v.sent.filter(s => !s.split(' ')[1].startsWith(M.origin)), [], 'nothing went anywhere'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await look(page, 'login-area-390-scrolled'); clean(v); await v.context.close()
     })
     test('done when: in an account a file is sent, it is in the area and in What you sent, and kept under the account\'s names only', async () => {

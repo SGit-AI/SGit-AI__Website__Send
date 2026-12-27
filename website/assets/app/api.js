@@ -13,7 +13,7 @@ export const ENDPOINTS = [
 export const DEFAULT_ENDPOINT = ENDPOINTS[0].endpoint
 
 let api = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
-const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || localStorage['send.sgit.ai.acct.here'] } catch {} }
+const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || sessionStorage['send.sgit.ai.acct.chosen'] || (!sessionStorage['send.sgit.ai.acct.out'] && localStorage['send.sgit.ai.acct.here']) } catch {} }          // the identity of this tab (#605), as accounts.mjs current()
 export const ringOf = send => new send.Keyring(accountNow() ? { storage: account.storage } : {})
 export const accountNow = () => { if (account === undefined && pointed()) throw Error('first loadApi()'); return account }
 export async function loadApi() {

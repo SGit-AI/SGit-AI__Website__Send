@@ -18,7 +18,14 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 /** saved: called when a key is in this browser and its backup was saved, or was used to bring it back.
  *  job: for a page about one job (issue 303), { page, message }: the page where the other person gives the picture, and the words that go with it.
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
-export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null }) {          // given: the backup of a key from /tools/key-pair/ (issue 415)
+/** What an identity's key loses, said where a key is made (security, #605). */
+export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
+/** A key made at once and kept as one that cannot be taken out: for an identity, with no words and no backup (#605). */
+export async function firstKey(send) {
+    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))
+    return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
+}
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -92,11 +99,11 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             try {
                 const pair = await send.keys.makeKeyPair()
                 making = { pair, print: await send.keys.fingerprint(pair.publicKey), words: send.friendly.randomWords(8).join(' ') }
-                backup()
+                if (identity) await keep(); else backup()
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
         box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
-            row(go), progress, restore('I have a backup of my key'))
+            row(go), identity ? h('p', { class: 'muted', id: 'key-loss' }, LOSS) : '', progress, restore('I have a backup of my key'))
     }
 
     /** The only moment when a backup can be made. The key is kept only after the backup is saved, so there is no key without one, and a tab that is closed here leaves nothing half done. */
@@ -126,7 +133,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     async function keep() {
         const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey))   // cannot be taken out from here on
-        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: true })
+        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: !identity })
         making = null
         await draw()
         saved()
