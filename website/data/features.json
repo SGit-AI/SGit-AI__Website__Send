@@ -985,7 +985,7 @@
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
         },
         {
-          "feature": "An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you. Not for an identity of one tab",
+          "feature": "An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you",
           "status": "trial",
           "since": "v0.2.34",
           "evidence": "`website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605)"
