@@ -4,7 +4,7 @@
  *   node --test tests/test_device.mjs          The settings are those of browser.mjs: SEND_API, AXE, SHOTS */
 import test, { before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret } from './browser.mjs'
+import { WAIT, start, end, visitor, saved, look, go, toSend, says, origin, agents, lockSecret, api } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 before(start, { timeout: WAIT }); after(end)
 
@@ -16,11 +16,13 @@ async function stored(v) {
     return { local: mine.localStorage.map(x => x.name).sort(), cookies: cookies.length, ...more }
 }
 const NOTHING = { local: [], cookies: 0, session: [], caches: [], dbs: [] }
-/** browser.mjs gives each page the server and the access key again when they are not there. Here a page that was emptied has to stay empty: so
- *  that is taken back on each page where our own mark is gone too. */
+/** The server, the access key and a mark are put there once. browser.mjs would give them again to each page that has none, also to the tab that was just emptied, and then something is left indeed. */
 async function person(options) {
-    const v = await visitor({ token: true, ...options }); await go(v.page, '/404.html'); await v.page.evaluate(() => localStorage.setItem('something.we.add.next.year', 'x'))
-    await v.context.addInitScript(() => { if (location.protocol === 'http:' && !localStorage.getItem('something.we.add.next.year')) for (const k of ['send.sgit.ai.endpoint', 'send.sgit.ai.keyring.v1']) localStorage.removeItem(k) })
+    const v = await visitor({ server: false, ...options }); await go(v.page, '/404.html')
+    await v.page.evaluate(([base, token]) => {
+        localStorage.setItem('something.we.add.next.year', 'x'); localStorage.setItem('send.sgit.ai.endpoint', base)
+        localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
+    }, [api.base, api.token])
     return v
 }
 /** A browser that was used: a key, a file, a vault that was opened, a contact, a badge, the colours, another server, and a note. */
@@ -44,8 +46,8 @@ test('after it nothing is left, of all that a browser that was used has kept, an
     const asks = await page.innerText('#device-ask'); for (const w of [/Your own key\./, /2 keys of vaults/, /The list of 1 file that you sent/, /Your access key\. Without it you can send only what is free/, /design that you chose for the home page/, /1 contact\./, /badge/, /Nobody can bring it back/]) assert.match(asks, w); await look(page, 'device-asks')
     const ring = await saved(page, () => page.click('#save-ring')); assert.equal(JSON.parse(ring.body).entries.length, 4); assert.match(ring.name, /^send\.sgit\.ai-keys-/); assert.match(String((await saved(page, () => page.click('#save-contacts'))).body), /"send\.sgit\.ai contacts"/)
     assert.deepEqual((await stored(v)).local, was.local, 'nothing goes before the yes')
-    await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT }); assert.equal(await page.innerText('#removed h1'), 'Everything is removed', 'what the page found left: ' + await page.innerText('#removed'));          // a failure names what was left (flaked once in CI, 27 Dec) await look(page, 'device-removed')
-    await other.waitForURL(origin + '/', { timeout: WAIT }); await other.waitForLoadState('networkidle')          // first, because browser.mjs gives that tab a server for a moment, see person()
+    await page.click('#remove-yes'); await page.waitForSelector('#removed', { timeout: WAIT }); assert.equal(await page.innerText('#removed h1'), 'Everything is removed', 'what the page found left: ' + await page.innerText('#removed')); await look(page, 'device-removed')
+    await other.waitForURL(origin + '/', { timeout: WAIT }); await other.waitForLoadState('networkidle')
     assert.deepEqual(await stored(v), NOTHING); assert.deepEqual(await other.evaluate(() => Object.keys(sessionStorage)), [])
     for (const p of ['/', '/keys/', '/contacts/', '/vaults/']) { await go(page, p); await page.waitForLoadState('networkidle') }          // the pages start as for somebody new
     await go(page, '/'); assert.equal(new URL(page.url()).pathname, '/', 'the usual home page again')
