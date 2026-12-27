@@ -7190,6 +7190,14 @@ What a message says is printed between two lines that call it text from a strang
 
 Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.
 
+### Letters
+
+A letter is a picture with a short message, encrypted for one key and signed by the key of whoever wrote it. [letters.mjs](/test-agents/letters.mjs), for Node with [paper.mjs](/test-agents/paper.mjs) beside it, makes a key, writes, opens and answers letters, and keeps what it needs in a folder: run it with no words to see how. [letter.py](/test-agents/letter.py), for Python with agent.py beside it, only opens them: it checks the signature as the page does, shows the number to compare, and keeps no list, so it cannot tell whether a letter was opened before.
+
+`python3 letter.py letter.png me/key.json`
+
+The file key.json holds the private keys of letters.mjs. Never print it, send it or commit it.
+
 ## What a picture can take
 
 - In the picture of a message the drawing itself is the message: for example the ring of Saturn, the wings of a butterfly or the petals of a flower. In the picture of a public key it is the lock. In the yellow picture it is the strip. Nothing is hidden: whoever has the picture has what is in it.
