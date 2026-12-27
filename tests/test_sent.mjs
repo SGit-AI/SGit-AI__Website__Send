@@ -163,6 +163,56 @@ describe('find, which ones, and stop several (#487)', () => {
         { label: 'Garden photos.zip (for the key sha256:aabbccddeeff0011)', value: `id2/s.${A}`, transferId: 'id2', created: '2026-12-02T10:00:00.000Z' },
         { label: 'invoice.pdf', value: `id3/${A}`, transferId: 'id3', ends: Date.now() - 86400e3, created: '2026-12-03T10:00:00.000Z' },
         { label: 'café menu.txt', value: `id4/${A}`, transferId: 'id4', revoked: '2026-12-05T10:00:00.000Z', created: '2026-12-04T10:00:00.000Z' }]
+    test('Portuguese search keeps literal names and stable copy numbers across filters (#487, #598)', async () => {
+        const { pt } = await import('./lang.mjs')
+        for (const width of [320, 390, 1280]) {
+            const v = await visitor({ viewport: { width, height: 640 }, timezoneId: 'UTC', locale: 'pt-PT' }), { page } = v
+            try {
+                const entry = (label, id, seconds) => ({ label, value: `${id}/${A}`, transferId: id, created: `2026-12-01T10:00:${seconds}.000Z` })
+                await have(page, [entry('Open', 'id1', 10), entry('Maré.txt', 'id2', 20),
+                    { ...entry('Maré.txt', 'id3', 30), ends: Date.now() - 86400e3 }])
+                await go(page, '/pt/sent/')
+                await page.waitForFunction(() => document.documentElement.lang === 'pt-PT')
+                const names = () => page.locator('#sent li h3').allInnerTexts()
+                const find = page.locator('#find-text')
+                const check = async (id, name, detail = '') => {
+                    const button = page.locator(`[data-forget="t${id}"]`)
+                    if (detail) {
+                        const line = page.locator('#sent li', { has: button }).locator('.sent-line')
+                        assert.ok((await line.innerText()).includes(detail), detail)
+                    }
+                    const label = await button.getAttribute('aria-label')
+                    assert.ok(label.includes(pt('Forget it here')) && label.includes(name) && label.includes(detail), label)
+                    v.accept = false
+                    v.asked = ''
+                    await button.press('Enter')
+                    assert.ok(v.asked.includes('"' + name + '"') && v.asked.includes(detail), v.asked)
+                }
+                await find.fill('Open')
+                assert.deepEqual(await names(), ['Open'])
+                await check(0, 'Open')
+                await page.click('[data-show=works]')
+                assert.deepEqual(await names(), ['Open'])
+                await check(0, 'Open')
+                await find.press('Escape')
+                assert.deepEqual(await names(), ['Maré.txt', 'Open'])
+                await find.fill('mare')
+                const number = n => pt('{}, number {} of {}', '10:00', n, 2)
+                for (const [group, id] of [['works', 1], ['ended', 2]]) {
+                    await page.click(`[data-show=${group}]`)
+                    assert.deepEqual(await names(), ['Maré.txt'])
+                    await check(id, 'Maré.txt', number(id))
+                }
+                await page.click('[data-show=all]')
+                assert.deepEqual(await names(), ['Maré.txt', 'Maré.txt'])
+                for (const id of [1, 2]) await check(id, 'Maré.txt', number(id))
+                assert.equal((await kept(page)).length, 3)
+                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+                assert.deepEqual(toServer(v), [])
+                clean(v)
+            } finally { await v.context.close() }
+        }
+    })
     test('search by name or person, with no accents needed; the groups show their counts; Escape clears; all with the keyboard', async () => {
         const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v; await have(page, mixed())
         const names = () => page.locator('#sent li h3').allInnerTexts()
