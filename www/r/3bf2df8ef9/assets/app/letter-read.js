@@ -4,13 +4,15 @@ import { myKeys, contacts } from './keystore.js'
 import { styled } from './send-look.js'
 import { keepAs, about, replaceBox, hexOf, b64, fromB64 } from './swap.js'
 
+const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check' }
+const help = part => h('p', {}, h('a', { href: `/learn/problems/letter/#${part}`, class: 'help', id: 'letter-help' }, 'What you can do'))
 function stamp(drawPattern, card) {
     const c = h('canvas', { class: 'letter-stamp', id: 'letter-stamp', width: '96', height: '96', role: 'img', 'aria-label': `The pattern of the key of ${card.name}` }); drawPattern(c.getContext('2d'), card.id, 0, 0, 96)
     return h('div', { class: 'letter-stamp-box' }, c, h('p', { class: 'muted' }, 'The stamp helps you recognise a key. It is not a proof: only the number you compare together is.'))
 }
 function done(k) {
     const go = h('button', { type: 'button', class: 'btn secondary', id: 'letter-end-key' }, 'I am done: delete this key for one exchange')
-    go.addEventListener('click', async () => { go.disabled = true; await myKeys.remove(k.fingerprint).catch(() => {}); go.replaceWith(h('p', { id: 'letter-key-gone' }, 'The key is deleted. This letter cannot be opened again.')) })
+    go.addEventListener('click', async () => { go.disabled = true; await myKeys.remove(k.fingerprint).catch(() => {}); go.replaceWith(h('p', { id: 'letter-key-gone' }, 'The key is deleted. This letter cannot be opened again. ', h('a', { href: '/learn/problems/letter/#gone', class: 'help' }, 'What you can do'))) })
     return h('p', { class: 'row-actions' }, go)
 }
 function writeBack(send, contact) {
@@ -23,13 +25,13 @@ export async function letterGiven({ send, bytes, place }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
-    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'))
-    let got = null, me = null, opened = null, wrong = L.SAY.forOther
+    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'), help('browser'))
+    let got = null, me = null, opened = null, wrong = L.SAY.forOther, code = 'forOther'
     for (const k of keys) {
         try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); opened = k; break }
-        catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; break }
+        catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; code = e.name === 'LetterError' ? e.code : 'damaged'; break }
     }
-    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong))
+    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong), help(HELP[code] ?? 'picture'))
     const { text, card, cardBytes, record } = got, was = (await contacts.list().catch(() => [])).find(c => c.fingerprint === card.fingerprint)
     const sameCard = !!was?.card && await kc.readCard(fromB64(was.card)).then(r => hexOf(r.id) === hexOf(card.id), () => false)
     const again = sameCard && (was.seen ?? []).includes(record.hash), late = sameCard && !again && record.time < (was.last ?? 0)
