@@ -20,7 +20,7 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
 /** What an identity's key loses, said where a key is made (security, #605). */
 /** What an identity's key can do, and its risk that is not said elsewhere on the page: security's words (#605, PRINCIPLES.md 7 and 9). The same two in login.js. */
-export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
 /** A key made at once for an identity, with no words and no backup: it can be taken out as a file, so that the identity can move (#605). */
 export async function firstKey(send) {
