@@ -25,7 +25,7 @@ const subtle = () => globalThis.crypto.subtle
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
 const unb64u = text => Uint8Array.from(atob(text.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0))
 const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
-const LABEL = 'PRIVATE' + ' KEY', pem = der => `-----BEGIN ${LABEL}-----\n${btoa(String.fromCharCode(...der)).match(/.{1,64}/g).join('\n')}\n-----END ${LABEL}-----\n`          // the form importPrivateKey reads; built here, never kept
+const pem = der => `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der)).match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`          // the form importPrivateKey reads; built here, never kept (tools/check.py EXCEPTIONS names this line)
 
 const SAYS = {
     EJSON: 'This is not a file of an identity: it cannot be read as one.',
