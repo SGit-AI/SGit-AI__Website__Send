@@ -62,7 +62,10 @@ describe('the key on /keys/, in an identity (605)', () => {
         await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint) })
         const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { mine } = await import('/assets/app/swap.js'), k = await mine(send, 'Made Up', true), t = async key => { try { await crypto.subtle.exportKey('pkcs8', key); return 'out' } catch { return 'kept in' } }; const r = [await t(k.privateKey), await t(k.signingKey)]; await (await import('/assets/app/keystore.js')).myKeys.remove(k.fingerprint); return r })
         assert.deepEqual(once, ['kept in', 'kept in'], 'a key for one exchange never leaves')
-        assert.deepEqual(await where(), ['out', 'out'], 'an identity can leave as one file'); clean(v); await v.context.close()
+        assert.deepEqual(await where(), ['out', 'out'], 'an identity can leave as one file')
+        const names = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), A = await import('/assets/app/accounts.mjs'), { mine } = await import('/assets/app/swap.js'), a = A.current(), before = (await mine(send, 'Asked Name')).name; A.rename(a.id, 'Renamed Made-Up'); return [a.name, before] })
+        await page.reload(); names.push(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name))
+        assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename'); clean(v); await v.context.close()
     })
     test('an identity of one tab: its key is made in this page only, and gone after a reload', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.click('#make-key'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })

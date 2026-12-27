@@ -17,10 +17,11 @@ async function identity(page) {
     if (await page.isVisible('#sign-out')) { await Promise.all([page.waitForEvent('load'), page.click('#sign-out')]); await page.waitForSelector('#new-identity, #start', { timeout: WAIT }) }
     await page.locator('#new-identity, #start').first().click(); await page.waitForSelector('#sign-out', { timeout: WAIT }); return page.innerText('#mine')
 }
-/** Its card, for the other one to have. The page still asks once for a name, and proposes another one than that of the identity (told on Issues__Send #605): the test gives its own name, and needs no change when that step goes. */
+/** Its card, for the other one to have. In an identity the page asks nothing: the card says the name of the identity (#605, principles 2 and 4). */
 async function card(page) {
     const name = await bar(page); await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT })
-    if (await page.isVisible('#swap-first-name')) { await page.fill('#swap-first-name', name); await page.click('#swap-make') }
+    assert.equal(await page.locator('#swap-first-name, #swap-make').count(), 0, 'no question and no Make my key in an identity'); await page.waitForSelector('#swap-id-name', { timeout: WAIT })
+    assert.match(await page.innerText('#swap-id-name'), new RegExp(`Your card says ${name}, the name of this identity`)); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
     await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return M.picture((await M.saved(page, () => page.click('#save-card'))).body, 'card.png')
 }
 const give = async (page, picture) => { await home(page); await page.setInputFiles('#file', picture) }

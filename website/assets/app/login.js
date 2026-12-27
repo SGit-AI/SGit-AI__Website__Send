@@ -32,8 +32,8 @@ function ways(said = '') {
         h('div', { class: 'login-ways' },
             h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, 'Just this browser'),
                 h('p', {}, 'Nothing to sign in to. One press, and this browser keeps your identity. It is not on your other devices.'),
-                choice, h('p', { id: 'leaves-says' }, LEAVES, ' ', CODE), h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the identity goes. What this browser kept before stays as it is.'),
-                button('Start in this browser', start, '', { id: 'start' })),
+                choice, h('p', { id: 'leaves-says' }, LEAVES), h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the identity goes. What this browser kept before stays as it is.'),
+                button('Start in this browser', start, '', { id: 'start' }), wrong()),
             h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, 'With your Google account'),
                 h('p', {}, 'An identity kept in your own Google Drive, on every device where you sign in.'),
                 h('p', { class: 'muted' }, 'Good for every day.'),
@@ -51,6 +51,9 @@ async function before() {
 }
 /** Security's words where an identity is made and on Keys (#605): the same as LEAVES and CODE in mykey.js, which this page does not load. */
 const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+/** The risks, where an identity is made (PRINCIPLES.md 9, security's table): the first four and the copied key, short, behind one summary. */
+const RISKS = [CODE, 'Whoever uses this browser can use your identity. Signing out keeps it here: delete it, if others use this browser.', 'Kept in your Google Drive, when that comes, Google can read it.', 'Clearing this browser loses it, for good.', 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new identity.']
+const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {}, RISKS.map(r => h('li', {}, r))))
 /** The stores of keystore.js, read here without it (it belongs to the pages that load the API), and never made by a look. */
 const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
 const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
@@ -141,7 +144,7 @@ async function area({ fresh = false, said = '' } = {}) {
 /** The name of the identity, changed in place (#605). */
 function nameField(account) {
     const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this identity' })
-    const save = button('Save the name', () => { try { rename(account.id, field.value); area({ said: 'The name is changed.' }) } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })
+    const save = button('Save the name', () => { try { rename(account.id, field.value); area({ said: 'The name is changed. New cards say the new name; contacts keep the name that they gave you.' }) } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })
     return h('span', { class: 'identity-name' }, field, save)
 }
 
