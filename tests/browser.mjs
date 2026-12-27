@@ -12,7 +12,8 @@ import { stop } from './stop.mjs'
 import { CODE, patientDrawings, emptyPage, apart } from './code.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
-const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+/** tools/api.json: the release of the API, and its host. */
+export const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 export { stop }
 if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
