@@ -8,6 +8,9 @@ import { mkdtemp, truncate, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 
+/** "Swap keys with somebody" asks for a name first, the first time (#574 A1): the made-up name, or this one. */
+const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: M.WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
+
 const ANDROID = 'Mozilla/5.0 (Linux; Android 15; Pixel 8 Build/AP3A.240905.015.A2; wv) AppleWebKit/537.36 (KHTML, like Gecko) Version/4.0 Chrome/145.0.0.0 Mobile Safari/537.36', IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_5 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148'
 const phone = userAgent => ({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, userAgent })
 const refuses = () => { delete Navigator.prototype.share; delete Navigator.prototype.canShare; window.open = () => null; const c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { if (this.hasAttribute('download')) (window.__lost ||= []).push(this.download); else c.call(this) } }
@@ -38,7 +41,7 @@ describe('inside another app', { concurrency: 2 }, () => {
         const v = await inside(), { page } = v; await home(page); await page.setInputFiles('#file', { name: 'plan.pdf', mimeType: 'application/pdf', buffer: Buffer.alloc(3000, 7) }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: M.WAIT })
         assert.ok(await page.isChecked('input[name=via][value=picture]')); assert.ok(await page.isHidden('#via-google')); assert.equal(await page.textContent('#google-coming'), 'not inside another app')
         await page.click('#go'); await page.waitForSelector('#inside-save img, #save-picture-file, #result-main button', { timeout: M.WAIT }); if (!await page.locator('#inside-save').count()) await page.getByRole('button', { name: /^Save/ }).first().click(); await page.waitForSelector('#inside-as-file', { timeout: M.WAIT }); assert.match(await page.innerText('#inside-as-file'), /as a document or a file, not as a photo/); await M.look(page, 'inside-file')
-        await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-inside', { timeout: M.WAIT }); assert.match(await page.innerText('#swap-inside'), /^This key stays inside this app\./)
+        await home(page); await page.click('#swap-keys'); await named(page); await page.waitForSelector('#swap-inside', { timeout: M.WAIT }); assert.match(await page.innerText('#swap-inside'), /^This key stays inside this app\./)
         await page.click('#swap-save-backup'); await page.waitForSelector('#inside-save', { timeout: M.WAIT }); assert.match(await page.innerText('#inside-save'), /Look for send-key-backup-[0-9a-f]{16}\.txt on your phone before you close this page/); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('every page of the tool says it, the strict ones too, at 320 px, and the address goes with one press', async () => {

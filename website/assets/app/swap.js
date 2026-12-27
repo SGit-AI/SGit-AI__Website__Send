@@ -27,7 +27,7 @@ let fresh = null
 addEventListener('pagehide', () => { fresh = null })
 
 /** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
-export async function mine(send) {
+export async function mine(send, name) {
     const [k] = await myKeys.list()
     if (k?.signingKey && k.card) return k
     const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, false, ['sign'])
@@ -38,7 +38,7 @@ export async function mine(send) {
         entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: await send.keys.publicKeyText(kept.publicKey), created: new Date().toISOString(), backup: false }
         fresh = { fingerprint: kept.fingerprint, enc: pair.privateKey, sign: signing.privateKey }
     }
-    entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = entry.name || madeUpName()
+    entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = entry.name || name || madeUpName()
     entry.card = b64(await cardOf(send, entry, entry.name))
     await myKeys.put(entry)
     return entry
@@ -83,9 +83,28 @@ async function compareBox({ read, me = null, keep, done = () => {} }) {
 /** Inside another app (issue 430) the key is in that app only, and the answer has to come back there. */
 const stays = () => document.documentElement.dataset.inside ? h('p', { class: 'sg-warn', id: 'swap-inside' }, h('strong', {}, 'This key stays inside this app.'), ' Your own browser does not have it, and the answer opens only here. Better: open this page in your browser, and swap there.') : ''
 
-/** 1. Your key as a picture. box: where it goes. */
+/** Before a first key: what people should call you, with a made-up name as the offer (#574 A1). Gives the name, after one press. An e-mail address is
+ *  said plainly to stand on every picture of the key. */
+const MAIL_NOTE = 'An e-mail address stands on every picture of your key, for everybody who sees it.'
+function askName(box) {
+    return new Promise(done => {
+        const field = nameField('swap-first-name', madeUpName()), says = h('p', { class: 'progress', role: 'status', id: 'swap-name-says' }), note = h('p', { class: 'muted', id: 'swap-mail-note' }); note.hidden = true
+        field.addEventListener('input', () => { note.textContent = field.value.includes('@') ? MAIL_NOTE : ''; note.hidden = !field.value.includes('@') })
+        const go = button('Make my key', () => {
+            const wanted = field.value.trim()
+            if (!wanted) { status(says, 'Type a name, or keep the made-up one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
+            if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) { status(says, 'This name is too long for the card. Take a shorter one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
+            go.disabled = true; done(wanted)
+        }, '', { id: 'swap-make' })
+        screen(box, { step: 1, role: 'asker', title: 'What should people call you?', intro: 'It stands on the picture of your key. A made-up name is fine.' }, h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, note), row(go), says)
+    })
+}
+
+/** 1. Your key as a picture. box: where it goes. The first time, the name comes first. */
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
+    const [had] = await myKeys.list().catch(() => [])
+    if (!had?.card) await mine(send, await askName(box))
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
@@ -146,6 +165,17 @@ async function about(read) {
         known && !sameCard && h('div', { class: 'sg-danger', id: 'swap-other-card' }, h('p', {}, h('strong', {}, known.card ? `This card has another signing key than the one that you have for ${known.name}.` : `You have ${known.name} from before, with no key that signs. This card brings one.`), ' Compare the number with them before you use it.'))].filter(Boolean)
     return { title, other, warn: warns.length ? h('div', {}, ...warns) : null, have: sameCard && known }
 }
+/** "Kept in your contacts, not compared yet", and a button to change what I call them. What they call themselves stays on the card and in the title. */
+function keptBox(c, read) {
+    const line = h('p', { id: 'swap-kept-now' }, h('strong', {}, `Kept in your contacts as ${c.name}, not compared yet.`)), says = h('p', { class: 'progress', role: 'status' })
+    const field = h('input', { id: 'swap-call-them', type: 'text', value: c.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
+    const save = button('Save', async () => {
+        const wanted = field.value.trim(); if (!wanted) return status(says, 'Type a name for them.', 'error')
+        try { const now = await contacts.get(c.fingerprint); await contacts.put({ ...now, name: wanted }); c = { ...now, name: wanted }; line.firstChild.textContent = `Kept in your contacts as ${wanted}, not compared yet.`; status(says, `They call themselves ${read.name}. You call them ${wanted}.`); edit.open = false } catch (e) { status(says, e.message, 'error') }
+    }, 'secondary', { id: 'swap-call-save' })
+    const edit = h('details', { id: 'swap-call' }, h('summary', {}, 'Change what I call them'), h('label', { for: field.id }, 'I call them'), field, row(save))
+    return h('div', { class: 'swap-kept-box' }, line, edit, says)
+}
 /** The line about the backup, after the first swap: one sentence and the button. */
 function backupLine(send) {
     const place = h('div', { id: 'swap-backup' }), says = h('p', { class: 'progress', role: 'status' })
@@ -174,6 +204,8 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn, have } = await about(read)
     let kept = null, expect = {}
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
+    const first = have ? null : await keepAs(send, read, bytes, {}, !!other).catch(() => null); if (first?.contact) kept = first.contact          // a contact at once, not compared yet (#574 A1). A card under a known name with another key never takes the place of one
+    const keptLine = kept ? keptBox(kept, read) : first?.conflict ? replaceBox(first.conflict, bytes, {}, c => { kept = c }) : ''
     const mineNow = (await myKeys.list().catch(() => []))[0]?.name, myName = nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; myName.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
@@ -188,7 +220,18 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+}
+
+/** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
+export async function cardHere({ send, box }) {
+    await styled()
+    const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }); box.replaceChildren(says); status(says, 'Making your card, in this browser…')
+    try {
+        const k = await mine(send), read = await kc.readCard(fromB64(k.card))
+        const made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true }); status(says, '')
+        box.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, h('p', { id: 'swap-card-name' }, `It says ${k.name}. To change the name, or to swap keys, press Swap keys with somebody on `, h('a', { href: '/send/' }, 'the page that sends'), '.'), backupLine(send)))
+    } catch (e) { status(says, e.message, 'error') }
 }
 
 /** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no

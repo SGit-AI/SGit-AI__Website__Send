@@ -62,6 +62,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             h('p', {}, message ? 'It is this picture. It can only encrypt, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only encrypt, so it is not secret.'),
             showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
             message && [h('h3', {}, '2. Send this message with it'), message, row(copyAll)],
+            !message && cardPlace(),
             h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
             row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k),
@@ -69,6 +70,12 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             k.card && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.'),
             h('p', { class: 'muted' }, job.message ? `Open the answer in this browser: your key is here. ${AGAIN}` : LOSE),
             remove(k))
+    }
+
+    /** The card of the swap, here too (#574 A1): the same key, with the name and a key that signs. It is made at a press, by swap.js. */
+    function cardPlace() {
+        const place = h('div', { id: 'swap-card-place' }), go = button('secondary', 'Show my card for swapping keys', () => { go.disabled = true; import('./swap.js').then(m => m.cardHere({ send, box: place })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }) }, { id: 'show-card' })
+        return h('div', { class: 'swap-card-box' }, h('h3', {}, 'Your card for swapping keys'), h('p', {}, 'The same key, with your name on it and a key that signs, so that what you send later can be checked as yours.'), row(go), place)
     }
 
     const remove = k => row(button('danger', 'Delete this key', async () => {

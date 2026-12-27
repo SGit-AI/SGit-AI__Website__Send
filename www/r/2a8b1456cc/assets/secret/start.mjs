@@ -2,4 +2,4 @@
 import('./secret.mjs').catch(() => { document.getElementById('broken').hidden = false })
 let lang = /[?&]lang=(\w+)/.exec(location.search)?.[1]
 try { lang ??= localStorage['send.sgit.ai.lang'] } catch { }
-if (/^pt/.test(lang || navigator.language) && document.querySelector('[data-lang]')) import('/r/bf471ec5ce/assets/lang/pt.mjs').catch(() => {})
+if (/^pt/.test(lang || navigator.language) && document.querySelector('[data-lang]')) import('/r/2a8b1456cc/assets/lang/pt.mjs').catch(() => {})

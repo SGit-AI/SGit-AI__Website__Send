@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.25 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -150,7 +150,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41 |
-| Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody has to type a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so | trial | v0.1.50 | `assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet |
+| Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. It asks what people should call you first, with a made-up name to take, and a card that you are given is a contact at once, not compared yet. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so | trial | v0.1.50 | `assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; the name first, a contact at once and the card on `/keys/` since v0.2.25; no two real people have tried it yet |
 | The picture of a file that you sent, made again on `/keys/`: for whoever has the picture. For six words or one person it cannot be made again, and the page says why | trial | v0.1.52 | `assets/app/keys-picture.js`, `assets/app/keys.js` |
 | What you sent, at /sent/: the files that this browser sent, with the day, the place and if each one still works. Share the picture again, forget the file here, or stop it for everybody. No key is shown, and the list goes nowhere | trial | v0.1.64 | `assets/app/sent.js`, `/sent/`, `tests/test_sent.mjs` (Issues__Send #448) |
 | "Drive connected", after a sign-in with Google: which account the files go to, before one sends, a way to the files in Drive, another account, and Disconnect. It loads after the sign-in, and the account is kept nowhere | trial | v0.1.68 | `assets/app/drive-menu.js`, `assets/app/send-google.js`, `tests/test_google.mjs` (Issues__Send #448) |

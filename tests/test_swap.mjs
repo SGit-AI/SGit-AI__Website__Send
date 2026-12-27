@@ -17,6 +17,9 @@ import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
 
+/** "Swap keys with somebody" asks for a name first, the first time (#574 A1): the made-up name, or this one. */
+const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
+
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
@@ -71,17 +74,32 @@ describe('two browsers side by side: three messages, two drags', () => {
     test('nothing of it loads before it is used', () => { assert.deepEqual(ana.sent.filter(u => /swap|key-card|signed\.js/.test(u)), []) })
     test('1. Ana: her key as a picture at once, with a made-up name that she changes as she types', async () => {
         took = Date.now(); const { page } = ana
-        await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
-        assert.match(await page.inputValue('#swap-name'), /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'a made-up name of two words, nobody typed one')
+        await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name', { timeout: WAIT })          // the name first, the first time (#574 A1)
+        assert.equal(await page.innerText('#swap-title'), 'What should people call you?'); assert.match(await page.inputValue('#swap-first-name'), /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'a made-up name of two words is the offer')
+        assert.ok(await page.isHidden('#swap-mail-note'))
+        await page.fill('#swap-first-name', 'ana@example.com'); assert.match(await page.innerText('#swap-mail-note'), /stands on every picture of your key/)
+        await page.fill('#swap-first-name', ''); await page.click('#swap-make'); assert.match(await page.innerText('#swap-name-says'), /Type a name/)
+        const offered = 'Quiet Heron'; await page.fill('#swap-first-name', offered); await page.click('#swap-make'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        assert.equal(await page.inputValue('#swap-name'), offered, 'the name that was chosen first is on the card')
         assert.equal(await page.innerText('#stage-title'), 'Swap keys'); assert.equal(await page.innerText('.swap-steps .now'), '1 Your key'); assert.equal(await page.innerText('h1'), 'Swap keys with somebody', 'the title of the home page says it too')
         await page.fill('#swap-name', 'Ana Made-Up'); await page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT })
         await shot(page, '1280-1-card'); await checkAxe(page, 'the card')
         card = await saved(page, '#save-card')
     })
+    test('/keys/ gives the card of the swap too: the same key, the name on it (#574 A1)', async () => {
+        const { page } = ana; await page.goto(origin + '/keys/'); await page.click('#show-card'); await page.waitForSelector('#swap-card-place #swap-picture img', { timeout: WAIT })
+        assert.match(await page.getAttribute('#swap-card-place #swap-picture img', 'alt'), /Ana Made-Up/); assert.match(await page.innerText('#swap-card-name'), /^It says Ana Made-Up\./)
+        await home(page)
+    })
     test('2. Ben: her card dropped on his home page, "calls themselves", the text to compare, and one button', async () => {
         const { page } = ben
         await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-answer', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.equal(await page.locator('#swap-same').count(), 0, 'no button before both cards are known')
+        assert.equal(await page.innerText('#swap-kept-now'), 'Kept in your contacts as Ana Made-Up, not compared yet.', 'a contact at once, with no press (#574 A1)')
+        await page.click('#swap-call summary'); await page.fill('#swap-call-them', 'Ana from work'); await page.click('#swap-call-save'); await page.waitForSelector('text=You call them Ana from work', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet', 'what she calls herself stays')
+        assert.ok((await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).some(c => c.name === 'Ana from work'), 'kept under the name that he gave')
+        await page.click('#swap-call summary'); await page.fill('#swap-call-them', 'Ana Made-Up'); await page.click('#swap-call-save'); await page.waitForSelector('text=You call them Ana Made-Up', { timeout: WAIT })
         await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.innerText('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer'); assert.match(await page.innerText('.h-lead'), /^Answer with your key/)
         await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT })          // they read the text to each other on a call
@@ -260,7 +278,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await ana.page.evaluate(() => { const r = document.querySelector('input[name=who][value=open]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })) }); await ana.page.waitForSelector('#to-notice', { state: 'hidden', timeout: WAIT })          // the line goes with the person
     })
     test('the backup is offered with the card already, and stays when the name changes; a name that is too long says so; a key card given to another page is named', async () => {
-        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await home(page); await page.click('#swap-keys'); await named(page); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
         assert.equal(await page.innerText('h1'), 'Swap keys with somebody'); const at = await page.locator('#swap-picture ~ .swap-side .row-actions .btn').first().boundingBox(); assert.ok(at.y + at.height <= 844, `the first button is on the first screen: ${at.y + at.height}`)
         await page.fill('#swap-name', 'ж'.repeat(40)); await page.waitForFunction(() => /too long/.test(document.querySelector('#swap-says')?.textContent), null, { timeout: WAIT })
         await page.click('#swap-save-backup'); await page.waitForSelector('#swap-backup .words', { timeout: WAIT }); const words = await page.innerText('#swap-backup .words')
@@ -283,7 +301,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('an answer given to a third browser is refused with its sentence', async () => {
-        const carl = await visitor(); await home(carl.page); await carl.page.click('#swap-keys'); await carl.page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        const carl = await visitor(); await home(carl.page); await carl.page.click('#swap-keys'); await named(carl.page); await carl.page.waitForSelector('#swap-picture img', { timeout: WAIT })
         await home(carl.page); await give(carl.page, 'my-answer.png', answer)
         await carl.page.waitForSelector('#swap-wrong', { timeout: WAIT }); assert.match(await carl.page.innerText('#swap-wrong'), /made for another key/); await carl.context.close()
     })
@@ -291,7 +309,7 @@ describe('two browsers side by side: three messages, two drags', () => {
 
 describe('at the size of a phone', () => {
     for (const [label, options] of [['390', { viewport: { width: 390, height: 844 } }], ['320 dark', { viewport: { width: 320, height: 800 }, colorScheme: 'dark' }]]) test(`${label}: the card fits`, async () => {
-        const v = await visitor(options); await home(v.page); await v.page.click('#swap-keys'); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        const v = await visitor(options); await home(v.page); await v.page.click('#swap-keys'); await named(v.page); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
         assert.ok(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'nothing is wider than the screen')
         await shot(v.page, `${label.replace(' ', '-')}-card`); await checkAxe(v.page, label); assert.deepEqual(v.faults, []); await v.context.close()
     })
@@ -299,7 +317,7 @@ describe('at the size of a phone', () => {
 
 describe('small things from agent to agent, round 1 (#542)', () => {
     let ana, ben, card, own
-    before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await home(ana.page); await ana.page.click('#swap-keys'); await ana.page.waitForSelector('#swap-picture img', { timeout: WAIT }); await ana.page.fill('#swap-name', 'Ana Made-Up'); await ana.page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT }); card = await saved(ana.page, '#save-card') })
+    before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await home(ana.page); await ana.page.click('#swap-keys'); await named(ana.page); await ana.page.waitForSelector('#swap-picture img', { timeout: WAIT }); await ana.page.fill('#swap-name', 'Ana Made-Up'); await ana.page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT }); card = await saved(ana.page, '#save-card') })
     after(async () => { await ana?.context.close(); await ben?.context.close() })
     test('the name on an answer is chosen before the picture is made, on the home page and on /open/, and one that is too long is said', async () => {
         for (const at of ['/', '/open/']) {

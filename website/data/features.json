@@ -521,10 +521,10 @@
         },
         {
           "id": "swap-keys",
-          "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. Nobody has to type a name. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
+          "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. It asks what people should call you first, with a made-up name to take, and a card that you are given is a contact at once, not compared yet. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
           "status": "trial",
           "since": "v0.1.50",
-          "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; no two real people have tried it yet",
+          "evidence": "`assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; the name first, a contact at once and the card on `/keys/` since v0.2.25; no two real people have tried it yet",
           "short": "Swap keys with somebody in three messages",
           "at": "/send/"
         },

@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.25",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "Swap keys: your name first, and their card is a contact at once",
+      "notes": "Swap keys with somebody asks what people should call you first, with a made-up name to take or change. A key card that you are given is kept in your contacts at once, not compared yet, and you can change what you call them. Your key page gives the card for swapping keys too. A press on Swap keys with somebody in the first seconds of the home page is no longer lost (issues 573 and 574)."
+    },
+    {
       "version": "v0.2.24",
       "date": "2026-12-27",
       "kind": "fix",

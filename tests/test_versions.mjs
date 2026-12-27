@@ -111,6 +111,13 @@ describe('never silence: the first script of a page (boot.js)', () => {
         await dropOn(page, 'h1'); assert.match(await page.innerText('#boot-say'), /Got it/); await page.clock.fastForward(10_500)
         await page.waitForSelector('#boot-say.bad', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /slow to load/); assert.equal(await page.getByRole('button', { name: 'Load it again' }).count(), 1)
     })
+    test('the home page: a press on "Swap keys with somebody" before its code is there is kept, and the swap starts when the code comes (#573)', async () => {
+        const v = await visitor(), { page } = v; let release; const waits = new Promise(ok => { release = ok })
+        await v.context.route('**/assets/app/send.js', async r => { await waits; await r.continue() })
+        await page.goto(M.origin + '/', { waitUntil: 'commit' }); await page.waitForSelector('#swap-keys', { state: 'visible', timeout: WAIT })
+        await page.click('#swap-keys'); await page.waitForSelector('#boot-say', { timeout: WAIT }); assert.match(await page.innerText('#boot-say'), /Got it/)
+        release(); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT }); assert.equal(await page.locator('#boot-say').count(), 0, 'the words go when the code comes'); assert.deepEqual(v.faults, [])
+    })
     test('/send/: slow is not broken: after 10 seconds it says the page is slow, a file dropped then is kept, and when the code comes the words go and the file is there', async () => {
         const v = await visitor(), { page } = v; let release; const waits = new Promise(ok => { release = ok }); await page.clock.install()
         await v.context.route('**/assets/app/send.js', async r => { await waits; await r.continue() })
