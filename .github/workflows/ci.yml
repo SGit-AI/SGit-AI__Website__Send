@@ -79,9 +79,15 @@ jobs:
   app:
     needs: gate          # nothing starts a browser before the quick checks are green
     runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: 22
@@ -95,6 +101,7 @@ jobs:
           echo "ref=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
+          persist-credentials: false
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.ref }}
           path: .api
@@ -113,24 +120,22 @@ jobs:
           echo "ref=$(python3 -c 'import json;print(json.load(open("tests/storyboards-api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
+          persist-credentials: false
           repository: ${{ steps.sbpin.outputs.repo }}
           ref: ${{ steps.sbpin.outputs.ref }}
           path: .storyboards-api
       - name: The app, end to end, in Chromium
-        env:
-          SEND_API: ${{ github.workspace }}/.api
         run: |
           set -euo pipefail
+          export SEND_API="$GITHUB_WORKSPACE/.api"          # not github.workspace: in a container that is the path outside
           npm install --no-save --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
           code=0; node tests/test_app.mjs | tee /tmp/app.log || code=$?
           if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
           if [ "$code" != 0 ]; then exit "$code"; fi
       - name: The storyboards, validated by the kit and drawn in Chromium
-        env:
-          STORYBOARDS_API: ${{ github.workspace }}/.storyboards-api
         run: |
           set -euo pipefail
+          export STORYBOARDS_API="$GITHUB_WORKSPACE/.storyboards-api"
           code=0; node tests/test_storyboards.mjs | tee /tmp/sb.log || code=$?
           if grep -q '^SKIP' /tmp/sb.log; then echo "::error::the storyboards test skipped: $(grep -m1 '^SKIP' /tmp/sb.log)"; exit 1; fi
           if [ "$code" != 0 ]; then exit "$code"; fi
@@ -140,6 +145,13 @@ jobs:
     needs: gate
     name: parts, machine ${{ matrix.machine }}
     runs-on: ubuntu-24.04
+    # Microsoft's image of the same Playwright, with Chromium and the fonts in it, by its digest. The packages of Ubuntu are not fetched any more: their server held up v0.2.15 and v0.2.24 (Issues__Send #534).
+    # The digest is the one that mcr.microsoft.com gives for the tag v1.56.1-noble, asked on 27 December 2026: curl -sI -H 'Accept: application/vnd.oci.image.index.v1+json, application/vnd.docker.distribution.manifest.list.v2+json' https://mcr.microsoft.com/v2/playwright/manifests/v1.56.1-noble
+    # Another version of Playwright: change it here, in the job app, and in the two lines that install it, together. When they differ, the browser is not found, and the tests stop.
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    defaults:
+      run:
+        shell: bash
     timeout-minutes: 20
     strategy:
       fail-fast: ${{ !inputs.go_on }}          # the first failure stops the rest: Dinis, 26 Dec 2026 (Issues__Send #534). "go_on" shows all of them
@@ -147,6 +159,8 @@ jobs:
         machine: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10]          # another number of machines is one change, here
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          persist-credentials: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: 22
@@ -157,22 +171,22 @@ jobs:
           echo "ref=$(python3 -c 'import json;print(json.load(open("tests/api.json"))["ref"])')" >> "$GITHUB_OUTPUT"
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
         with:
+          persist-credentials: false
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.ref }}
           path: .api
-      - name: Playwright, Chromium and the fonts          # a step of its own: on 26 Dec 2026 a slow server of Ubuntu's packages took eight minutes, and it looked like a test that hangs
-        run: |
-          set -euo pipefail
-          npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
-          npx playwright install --with-deps chromium
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0          the Python in the image cannot make the environments of run.mjs
+        with:
+          python-version: '3.12'
+      - name: Playwright and axe-core
+        run: npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
       - name: The tests, in Chromium, with the accessibility check
         env:
-          SEND_API: ${{ github.workspace }}/.api
-          AXE: ${{ github.workspace }}/node_modules/axe-core
           GROUP: ${{ matrix.machine }}/${{ strategy.job-total }}
-          TOOLS: ${{ runner.temp }}/tools
           GO_ON: ${{ inputs.go_on && '--go-on' || '' }}
         run: |
           set -euo pipefail
+          export SEND_API="$GITHUB_WORKSPACE/.api" AXE="$GITHUB_WORKSPACE/node_modules/axe-core" TOOLS="$RUNNER_TEMP/tools"          # not github.workspace: in a container that is the path outside
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"          # the files belong to the user of the machine outside, and some tests ask git
           node tests/run.mjs --group "$GROUP" --install "$TOOLS"          # each part gets what its own line names, apart from the others
           node tests/run.mjs --group "$GROUP" $GO_ON
