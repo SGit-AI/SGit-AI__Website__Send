@@ -2,7 +2,7 @@
  * letter is given, on /open/ and in the box at the top of the home page and /send/. The writer becomes a contact as a card that is given does (swap.js),
  * and never takes the place of another one. What it may say is in the format (cl-1.send.crm@dinis, format.md): "Written for your key", "Only your key opens
  * it", "Signed with the key inside it"; never "From Ana" before the two have compared, never "An answer to your key". The text is only ever put on the
- * page as text, and no address in it becomes a link. */
+ * page as text, and no address in it becomes a link. No link to /learn/letters/: that page is about the cards of 555 (until the help page of #576). */
 import { h, status } from './ui.js'
 import { myKeys, contacts } from './keystore.js'
 import { styled } from './send-look.js'
@@ -19,20 +19,19 @@ function writeBack(send, contact) {
     go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
     return h('div', {}, h('p', { class: 'row-actions' }, go), place)
 }
-const LEARN = () => h('p', { class: 'muted' }, h('a', { href: '/learn/letters/' }, 'What a letter is, and what it proves'))
 /** bytes: the letter, after its mark. place: where the page shows it. Gives nothing; what it found stands in place. */
 export async function letterGiven({ send, bytes, place }) {
     await styled()
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
-    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'), LEARN())
+    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'))
     let got = null, me = null, wrong = L.SAY.forOther
     for (const k of keys) {
         try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); break }
         catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; break }
     }
-    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong), LEARN())
+    if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong))
     const { text, card, cardBytes, record } = got, was = (await contacts.list().catch(() => [])).find(c => c.fingerprint === card.fingerprint)
     const sameCard = !!was?.card && await kc.readCard(fromB64(was.card)).then(r => hexOf(r.id) === hexOf(card.id), () => false)
     const again = sameCard && (was.seen ?? []).includes(record.hash), late = sameCard && !again && record.time < (was.last ?? 0)
@@ -45,13 +44,12 @@ export async function letterGiven({ send, bytes, place }) {
         r.contact ? (was ? `You know this key: ${r.contact.name}.` : `${r.contact.name} is in your contacts now, not compared yet.`) : ''].filter(Boolean)
     place.replaceChildren(
         h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : `A letter from somebody who calls themselves ${card.name}`),
-        warn || '', again ? h('p', { class: 'sg-danger', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
+        warn || '', again ? h('p', { class: 'muted', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map(t => h('li', {}, t))),
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
         r.contact ? writeBack(send, r.contact) : '',
-        compared ? '' : h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
-        LEARN())
+        compared ? '' : h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'))
     place.querySelector('#letter-title').focus()
 }

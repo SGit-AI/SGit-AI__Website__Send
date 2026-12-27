@@ -192,7 +192,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep) : '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
 }
 
 export async function cardHere({ send, box }) {
@@ -241,7 +241,14 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
         go.disabled = true
         try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; writeTo(sendTo, c) })); return } kept = r.contact; writeTo(sendTo, kept) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), letterOffer(send, name, keep), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }
 
+function letterOffer(send, name, keep) {
+    const place = h('div', { class: 'letter-place' }), go = button(`Write a letter to ${name}`, async () => {
+        go.disabled = true
+        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
+    }, 'secondary', { id: 'swap-letter' })
+    return h('div', { class: 'swap-letter-box' }, row(go), place)
+}
 export { keepAs, about, replaceBox, hexOf, b64, fromB64 }

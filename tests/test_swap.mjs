@@ -96,6 +96,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await give(page, 'my-key-card.png', card); await page.waitForSelector('#swap-answer', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.equal(await page.locator('#swap-same').count(), 0, 'no button before both cards are known')
         assert.equal(await page.innerText('#swap-kept-now'), 'Kept in your contacts as Ana Made-Up, not compared yet.', 'a contact at once, with no press (#574 A1)')
+        assert.equal(await page.innerText('#swap-letter'), 'Write a letter to Ana Made-Up', 'step 3 at once, where one is')
         await page.click('#swap-call summary'); await page.fill('#swap-call-them', 'Ana from work'); await page.click('#swap-call-save'); await page.waitForSelector('text=You call them Ana from work', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet', 'what she calls herself stays')
         assert.ok((await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).some(c => c.name === 'Ana from work'), 'kept under the name that he gave')
@@ -113,6 +114,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         const { page } = ana
         await home(page); await give(page, 'my-answer.png', answer); await page.waitForSelector('#swap-keep', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), `Calls themselves ${benName}, not compared yet`)
+        assert.equal(await page.innerText('#swap-letter'), `Write a letter to ${benName}`, 'step 3 beside the press that keeps him')
         assert.equal(await page.innerText('.swap-compare'), benPair, 'both screens show the same text to compare')
         await shot(page, '1280-4-their-answer'); await page.click('#swap-keep')
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
