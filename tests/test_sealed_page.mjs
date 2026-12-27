@@ -65,7 +65,9 @@ describe('the key on /keys/, in an identity (605)', () => {
         assert.deepEqual(await where(), ['out', 'out'], 'an identity can leave as one file')
         const names = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), A = await import('/assets/app/accounts.mjs'), { mine } = await import('/assets/app/swap.js'), a = A.current(), before = (await mine(send, 'Asked Name')).name; A.rename(a.id, 'Renamed Made-Up'); return [a.name, before] })
         await page.reload(); names.push(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name))
-        assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename'); clean(v); await v.context.close()
+        assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename')
+        await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); all.forEach(a => { a.name = '\u0436'.repeat(40) + '\u202e' }); localStorage.setItem('send.sgit.ai.accts', JSON.stringify(all)) })          // named before the rule
+        await page.reload(); assert.equal(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name), '\u0436'.repeat(32), 'a name from before the rule still gets a card'); clean(v); await v.context.close()
     })
     test('two that ask for the API at once: neither gets it before the identity is known', async () => {
         const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/404.html')
