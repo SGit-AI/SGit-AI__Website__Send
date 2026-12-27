@@ -27,11 +27,11 @@ async function drawn(page, letter) {
 
 before(M.start); after(M.end)
 describe('a letter, opened where a key is', () => {
-    let ben, picture, ana
+    let ben, picture, ana, firstAsk
     before(async () => {
         ben = await M.visitor(); const card = await keyOf(ben.page, 'Ben Made-Up'), to = await kc.readCard(card)
-        const p = await send.keys.makeKeyPair(), s = await kc.makeSigningKey(), mine = await kc.makeCard({ encryptKey: p.publicKey, signing: s, name: 'Ana Made-Up' }); ana = { card: mine }
-        const { bytes } = await L.writeLetter({ send, kc, mine: { card: mine, signingKey: s.privateKey }, to, text: TEXT }); assert.equal(bytes.length, 2469)
+        const p = await send.keys.makeKeyPair(), s = await kc.makeSigningKey(), mine = await kc.makeCard({ encryptKey: p.publicKey, signing: s, name: 'Ana Made-Up' }); ana = { card: mine, read: await kc.readCard(mine), p, s }
+        const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: mine, signingKey: s.privateKey }, to, text: TEXT }); assert.equal(bytes.length, 2469); firstAsk = ask
         picture = await drawn(ben.page, bytes)
     })
     after(async () => { await ben?.context.close() })
@@ -47,6 +47,20 @@ describe('a letter, opened where a key is', () => {
     test('the same letter again: said so, and in the box at the top of the home page', async () => {
         const { page } = ben; await home(page); await page.setInputFiles('#file', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
         assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-again'), 'You opened this same letter before.')
+    })
+    test('Write back: Ben answers under the letter, the picture carries the number of hers, and her key opens it', async () => {
+        const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-back', { timeout: WAIT })
+        await page.click('#letter-back'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.match(await page.textContent('#letter-signed'), /can show others that your key signed it/)
+        assert.ok(await page.isHidden('#letter-names-note')); await page.check('#letter-names'); assert.match(await page.textContent('#letter-names-note'), /^Your name and your stamp are shown on the picture\. Anyone who sees two of your letters can tell they come from the same key\.$/)
+        await page.fill('#letter-write', 'Made-up answer: Friday works.'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+        const { body } = await M.saved(page, () => page.click('#letter-save'))
+        const bytes = await page.evaluate(async b64 => { const [{ loadPicture }, { readPicture }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/index.mjs')]); const p = await loadPicture(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])); try { return [...await readPicture(p)] } finally { p.close() } }, body.toString('base64'))
+        const got = await L.readLetter({ send, kc, bytes: L.fromStrip(Uint8Array.from(bytes)), me: ana.read, privateKey: ana.p.privateKey })
+        assert.equal(got.text, 'Made-up answer: Friday works.'); assert.equal(got.card.name, 'Ben Made-Up'); assert.deepEqual(got.record.echo, firstAsk, 'it gives back the number of her letter')
+    })
+    test('from the contacts: a contact with a card has "Write a letter"', async () => {
+        const { page } = ben; await M.go(page, '/contacts/'); await page.waitForSelector('button[aria-label="Write a letter to Ana Made-Up"]', { timeout: WAIT }); await page.click('button[aria-label="Write a letter to Ana Made-Up"]')
+        await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.textContent('#letter-write-box h3'), 'A letter to Ana Made-Up')
     })
     test('another browser, with a key of its own: for another key, nothing opened; with no key: said so', async () => {
         const mal = await M.visitor(); await keyOf(mal.page, 'Mal Made-Up'); await M.go(mal.page, '/open/'); await mal.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))

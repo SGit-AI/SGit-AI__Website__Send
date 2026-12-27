@@ -157,3 +157,5 @@
 .letter-ticks { margin: var(--sg-sp-2) 0; padding-left: 1.2em; }
 .letter-stamp-box { align-items: center; display: flex; gap: 12px; margin: var(--sg-sp-2) 0; }
 .letter-stamp { border-radius: 6px; flex: none; height: 64px; width: 64px; }
+.letter-picture canvas { display: block; height: auto; max-width: min(100%, 420px); }
+.letter-write-box textarea { box-sizing: border-box; width: 100%; }

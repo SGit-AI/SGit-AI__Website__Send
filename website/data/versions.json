@@ -9,9 +9,9 @@
     {
       "version": "v0.2.27",
       "date": "2026-12-27",
-      "kind": "fix",
-      "title": "A letter opens where your key is, and a movie shows its first image",
-      "notes": "A letter for your key opens on Open and in the box of the home page: its text, what it proves, and the writer in your contacts, not compared yet. A letter for another key is refused, and a letter given to the page for secrets says where it opens. The first image of a movie that you choose is drawn once the browser has painted it, and never as a black picture: a browser that is busy gave one now and then (repaired by cl-1.send.dev-ops). Before a letter is read, every signature is checked for what it is meant to be (issue 574)."
+      "kind": "feature",
+      "title": "Letters: a message, your key and your signature in one picture",
+      "notes": "Write a letter to somebody whose card you have, from your contacts or under a letter that you got: one picture with your message, your key and your signature, that only their key opens. A letter for your key opens on Open and in the box of the home page: its text, what it proves, and the writer in your contacts, not compared yet. A letter for another key is refused, and a letter given to the page for secrets says where it opens. The first image of a movie that you choose is drawn once the browser has painted it, and never as a black picture: a browser that is busy gave one now and then (repaired by cl-1.send.dev-ops). Before a letter is read, every signature is checked for what it is meant to be (issue 574)."
     },
     {
       "version": "v0.2.26",

@@ -8,6 +8,11 @@ function stamp(drawPattern, card) {
     const c = h('canvas', { class: 'letter-stamp', id: 'letter-stamp', width: '96', height: '96', role: 'img', 'aria-label': `The pattern of the key of ${card.name}` }); drawPattern(c.getContext('2d'), card.id, 0, 0, 96)
     return h('div', { class: 'letter-stamp-box' }, c, h('p', { class: 'muted' }, 'The stamp helps you recognise a key. It is not a proof: only the number you compare together is.'))
 }
+function writeBack(send, contact) {
+    const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn', id: 'letter-back' }, `Write back to ${contact.name}`)
+    go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
+    return h('div', {}, h('p', { class: 'row-actions' }, go), place)
+}
 const LEARN = () => h('p', { class: 'muted' }, h('a', { href: '/learn/letters/' }, 'What a letter is, and what it proves'))
 export async function letterGiven({ send, bytes, place }) {
     await styled()
@@ -38,6 +43,7 @@ export async function letterGiven({ send, bytes, place }) {
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map(t => h('li', {}, t))),
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
+        r.contact ? writeBack(send, r.contact) : '',
         compared ? '' : h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
         LEARN())
     place.querySelector('#letter-title').focus()

@@ -520,6 +520,15 @@
           "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41"
         },
         {
+          "id": "letters",
+          "feature": "A letter: one picture with a message, your public key and your signature, for one person whose card you have. It opens only with their key, on Open or in the box of the home page, and shows nothing unless all of it checks: then the text, what it proves (written for your key, signed with the key inside it, an answer to your last letter when the number came back), and the writer in your contacts, not compared yet. Write back under it, or from your contacts. Every letter has the same size; the names and the stamp of your key stand on the picture only when you switch them on",
+          "status": "trial",
+          "since": "v0.2.27",
+          "evidence": "`assets/secret/letter.mjs`, `assets/app/letter-read.js`, `assets/app/letter-write.js`, `tests/test_letter.mjs` (the 19 checks of the format), `tests/test_letter_page.mjs`; the format by cl-1.send.crm, read by cl-1.security.semgrep; no two real people have tried it on this site yet",
+          "short": "A letter: a message, your key and your signature in one picture",
+          "at": "/open/"
+        },
+        {
           "id": "swap-keys",
           "feature": "Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. It asks what people should call you first, with a made-up name to take, and a card that you are given is a contact at once, not compared yet. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so",
           "status": "trial",

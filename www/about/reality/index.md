@@ -34,6 +34,7 @@ It works and it has tests, and it is new. Please try it with something made up f
 - [Let an AI agent send or open a password as a picture](/use/agents/picture/)
 - [Send a file from a script, with curl, Python or JavaScript](/use/rest-api/)
 - [See a picture, a movie, a sound, a text, a table or a zip that you got, on the page](/open/)
+- [A letter: a message, your key and your signature in one picture](/open/)
 - [Swap keys with somebody in three messages](/send/)
 - [Try all of it on a test agent](/test-agents/)
 - [We count visits, and not who you are. You can switch it off](/about/privacy/)
@@ -150,6 +151,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. The private half is kept in a form that no page can copy out | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41 |
+| A letter: one picture with a message, your public key and your signature, for one person whose card you have. It opens only with their key, on Open or in the box of the home page, and shows nothing unless all of it checks: then the text, what it proves (written for your key, signed with the key inside it, an answer to your last letter when the number came back), and the writer in your contacts, not compared yet. Write back under it, or from your contacts. Every letter has the same size; the names and the stamp of your key stand on the picture only when you switch them on | trial | v0.2.27 | `assets/secret/letter.mjs`, `assets/app/letter-read.js`, `assets/app/letter-write.js`, `tests/test_letter.mjs` (the 19 checks of the format), `tests/test_letter_page.mjs`; the format by cl-1.send.crm, read by cl-1.security.semgrep; no two real people have tried it on this site yet |
 | Swap keys with somebody in three messages: your key as a picture, their answer, and then what you send is encrypted for them. It asks what people should call you first, with a made-up name to take, and a card that you are given is a contact at once, not compared yet. Both see one number to compare, the same on every page. The key works at once, and a backup can be saved only until the tab is closed: the page says so | trial | v0.1.50 | `assets/app/swap.js`, `assets/secret/key-card.mjs`, `tests/test_swap.mjs`, two browsers side by side; one number on every page since v0.1.51; the name first, a contact at once and the card on `/keys/` since v0.2.25; no two real people have tried it yet |
 | The picture of a file that you sent, made again on `/keys/`: for whoever has the picture. For six words or one person it cannot be made again, and the page says why | trial | v0.1.52 | `assets/app/keys-picture.js`, `assets/app/keys.js` |
 | What you sent, at /sent/: the files that this browser sent, with the day, the place and if each one still works. Share the picture again, forget the file here, or stop it for everybody. No key is shown, and the list goes nowhere | trial | v0.1.64 | `assets/app/sent.js`, `/sent/`, `tests/test_sent.mjs` (Issues__Send #448) |
@@ -270,4 +272,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 44 shipped, 78 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 44 shipped, 79 trial.
