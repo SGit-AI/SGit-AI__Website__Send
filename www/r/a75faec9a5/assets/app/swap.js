@@ -174,7 +174,7 @@ function backupLine(send) {
                 h('p', {}, 'Whoever has the file and the words can open what is sent to you, and sign in your name.')))
         } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, 'secondary', { id: 'swap-save-backup' })
-    place.append(h('p', {}, fresh.enc ? 'Now is the only moment to save a backup: once this tab closes, this key can never be saved again. Without one, clearing this browser loses everything encrypted for it, and your signature with it. ' : 'Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it. ', go), h('p', { class: 'muted', id: 'swap-backup-card' }, 'This backup brings back your key and your card, so letters written for your card open again after a restore.'), says)          // until a backup brings back the whole card (#574)
+    place.append(h('p', {}, fresh.enc ? 'Now is the only moment to save a backup: once this tab closes, this key can never be saved again. Without one, clearing this browser loses everything encrypted for it, and your signature with it. ' : 'Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it. ', go), h('p', { class: 'muted', id: 'swap-backup-card' }, fresh.enc ? 'This backup brings back your key and your card, so letters written for your card open again after a restore.' : 'This file holds only the part that signs. Keep your older backup and its words too: that one brings your key back.'), says)
     return place
 }
 
