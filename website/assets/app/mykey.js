@@ -1,10 +1,10 @@
 /* mykey.js: "Your key" on /keys/, and on the page for asking somebody for a secret (ask.js). Make a key in this browser, save a backup of it once, and give people the picture with the open lock: their half of it.
  *
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
- * is the same key in a form that no page can take out again. The backup is locked with a passphrase before it is saved as a
+ * is the same key in a form that no page can take out again, outside an identity; in one, it can leave as a file (#605). The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
 import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
-import { myKeys } from './keystore.js'
+import { myKeys, leaves } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
@@ -19,10 +19,12 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
  *  job: for a page about one job (issue 303), { page, message }: the page where the other person gives the picture, and the words that go with it.
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
 /** What an identity's key loses, said where a key is made (security, #605). */
+/** What an identity's key can do, and its risk that is not said elsewhere on the page: security's words (#605, PRINCIPLES.md 7 and 9). The same two in login.js. */
+export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
-/** A key made at once and kept as one that cannot be taken out: for an identity, with no words and no backup (#605). */
+/** A key made at once for an identity, with no words and no backup: it can be taken out as a file, so that the identity can move (#605). */
 export async function firstKey(send) {
-    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))
+    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
@@ -103,7 +105,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
         box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
-            row(go), identity ? h('p', { class: 'muted', id: 'key-loss' }, LOSS) : '', progress, restore('I have a backup of my key'))
+            row(go), identity ? [h('p', { id: 'key-leaves' }, LEAVES, ' ', CODE), h('p', { class: 'muted', id: 'key-loss' }, LOSS)] : '', progress, restore('I have a backup of my key'))
     }
 
     /** A backup, offered once after the key is made, as something small that one can leave (#605): it can be made only now, from this tab. */
@@ -127,7 +129,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     }
 
     async function keep(offer = false) {
-        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey))   // cannot be taken out from here on
+        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey), { extractable: leaves() })   // outside an identity it cannot be taken out from here on
         await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
         if (!offer) making = null
         await draw()

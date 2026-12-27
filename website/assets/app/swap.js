@@ -8,7 +8,7 @@
  * The key is made at once, with no backup first; the backup is offered after the first swap, in this tab, while the page still holds the
  * key in a form that can be written down (as /keys/ does today). Nothing here sends anything anywhere. */
 import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
-import { myKeys, contacts } from './keystore.js'
+import { myKeys, contacts, leaves } from './keystore.js'
 import { makePicture, handOut } from './paper.js'
 import { keepContact } from './people.js'
 import { recipientFrom } from './lock.js'
@@ -30,11 +30,12 @@ addEventListener('pagehide', () => { fresh = null })
 export async function mine(send, name, once = false) {
     const [k] = await myKeys.list()
     if (k?.signingKey && k.card) return k
-    const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, false, ['sign'])
+    const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
+    const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, out, ['sign'])
     let entry
     if (k) { entry = { ...k, signingBackup: false }; fresh = { fingerprint: k.fingerprint, sign: signing.privateKey } }
     else {
-        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))          // what is kept cannot be taken out
+        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: out })          // outside an identity, what is kept cannot be taken out
         entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: await send.keys.publicKeyText(kept.publicKey), created: new Date().toISOString(), backup: false }
         fresh = { fingerprint: kept.fingerprint, enc: pair.privateKey, sign: signing.privateKey }
     }

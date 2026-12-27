@@ -1,9 +1,9 @@
 /* app/mykey-legacy.js, with its comments: website/assets/app/mykey-legacy.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { h, sure } from './ui.js'
-import { myKeys } from './keystore.js'
+import { myKeys, leaves } from './keystore.js'
 import * as S from './sealed-key.mjs'
 import { sealedForm } from './sealed-form.js'
-import { firstKey, LOSS } from './mykey.js'
+import { firstKey, LOSS, LEAVES, CODE } from './mykey.js'
 
 export function legacyKey({ send, box, account, done }) {
     const storage = account.storage, [shown] = S.publicParts(storage), says = h('p', { class: 'progress', role: 'status', id: 'legacy-says' })
@@ -16,6 +16,6 @@ export function legacyKey({ send, box, account, done }) {
     box.replaceChildren(h('div', { class: 'card my-key', id: 'legacy-key' }, h('h3', {}, 'Your key, sealed with words from before'),
         shown ? h('p', { class: 'mono' }, shown.fingerprint) : '',
         h('p', {}, 'Keys are no longer sealed with words. If you still have the words, open it once here, and it is kept the new way. If not, remove it and make a new one.'),
-        h('details', { id: 'legacy-words' }, h('summary', {}, 'I still have the words'), sealedForm({ storage, page: 'Keys', failed, opened: async () => done(), run: ({ secret }) => S.move({ send, storage, secret, put: e => myKeys.put(e) }) })),
-        h('p', { class: 'row-actions' }, remove), h('p', { class: 'muted' }, LOSS), says))
+        h('details', { id: 'legacy-words' }, h('summary', {}, 'I still have the words'), sealedForm({ storage, page: 'Keys', failed, opened: async () => done(), run: ({ secret }) => S.move({ send, storage, secret, put: e => myKeys.put(e), extractable: leaves() }) })),
+        h('p', { class: 'row-actions' }, remove), h('p', {}, LEAVES, ' ', CODE), h('p', { class: 'muted' }, LOSS), says))
 }

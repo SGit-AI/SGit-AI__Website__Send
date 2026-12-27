@@ -3,7 +3,7 @@
  * answers when the key is open. asked: the person has just pressed "Open", so the page can go on by itself. It throws, with a message for the person, when nothing can help. When the person
  * leaves, it never answers. as: the fingerprint of the test agent whose key opened it (as-agent.js), else nothing. */
 import { h, errorText, helpLink } from './ui.js'
-import { contacts, myKeys } from './keystore.js'
+import { contacts, myKeys, leaves } from './keystore.js'
 import { accountNow } from './api.js'
 import { testAgent } from './people.js'
 
@@ -94,7 +94,7 @@ async function signingOnly(send, blocks, passphrase) {
     return false
 }
 /** The signing half of a card from a block of the same file (key-card.mjs backupSigningKey), or null (#574 step 2, security's advice 0d3668f). Web Crypto gives no
- *  public half from a private one: the bytes are imported once as extractable, only x and y are taken, then they are imported again as not extractable and
+ *  public half from a private one: the bytes are imported once as extractable, only x and y are taken, then they are imported again, not extractable outside an identity (#605), and
  *  overwritten. Nothing of it is logged or stored but the two keys. */
 async function signingFrom(send, blocks, passphrase) {
     const P = { name: 'ECDSA', namedCurve: 'P-256' }
@@ -104,7 +104,7 @@ async function signingFrom(send, blocks, passphrase) {
         const bytes = send.crypto.base64urlToBytes(opened.text.slice(5))
         try {
             const { x, y } = await crypto.subtle.exportKey('jwk', await crypto.subtle.importKey('pkcs8', bytes, P, true, ['sign']))
-            return { publicKey: await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, ext: true }, P, true, ['verify']), privateKey: await crypto.subtle.importKey('pkcs8', bytes, P, false, ['sign']) }
+            return { publicKey: await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, ext: true }, P, true, ['verify']), privateKey: await crypto.subtle.importKey('pkcs8', bytes, P, leaves(), ['sign']) }
         } catch { return null } finally { bytes.fill(0) }
     }
     return null
@@ -129,7 +129,7 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
             const blocks = given ? [given] : [...new Set([...text.split('\n').map(line => send.link.findSecret(line)), send.link.findSecret(text)].filter(Boolean))]          // a backup made in a swap holds two blocks, the key that encrypts first; findSecret alone takes the last (#574)
             if (!blocks.length) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
             let back = null, fault = null
-            for (const sealed of blocks) { try { back = await send.keys.restoreKey(sealed, { passphrase: phrase.value }); break } catch (e) { fault ??= e; if (e.code === 'EOPEN') break } }          // wrong words open no block: say so at once
+            for (const sealed of blocks) { try { back = await send.keys.restoreKey(sealed, { passphrase: phrase.value, extractable: leaves() }); break } catch (e) { fault ??= e; if (e.code === 'EOPEN') break } }          // wrong words open no block: say so at once
             if (!back && fault?.code === 'ECONTENT' && await signingOnly(send, blocks, phrase.value)) throw Object.assign(new Error('signing only'), { code: 'ESIGNING' })          // the words were right, and the file holds only the signing half of a card
             if (!back) throw fault
             if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }

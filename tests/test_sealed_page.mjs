@@ -1,5 +1,5 @@
 /* test_sealed_page.mjs: "Your key" on /keys/ inside an identity (Issues__Send #605, before that #507). No words any more: the key is made at once and
- * kept as one that cannot be taken out; an old key sealed with words is opened once with them and kept the new way, refused when its clear copy was
+ * kept as one that can leave as a file (#605, PRINCIPLES.md 7), and the page says so; an old key sealed with words is opened once with them and kept the new way, refused when its clear copy was
  * changed, or removed and replaced with no words; a tab identity keeps its key in the page only; two tabs keep two identities, and one tab's sign
  * out leaves the other's. Every word is made up or made by the page.
  *
@@ -26,11 +26,12 @@ const sealOld = (page, words) => page.evaluate(async words => {
 const hasSealed = page => page.evaluate(async () => { const S = await import('/assets/app/sealed-key.mjs'), a = (await import('/assets/app/accounts.mjs')).current(); return [S.hasFile(a.storage), S.publicParts(a.storage).length] })
 const WORDS = 'acorn bridge candle dolphin ember falcon garden harbor'
 
+const out = (page, print) => page.evaluate(async print => { const { myKeys } = await import('/assets/app/keystore.js'), k = await myKeys.get(print); try { await crypto.subtle.exportKey('pkcs8', k.privateKey); return 'out' } catch { return 'kept in' } }, print)
 describe('the key on /keys/, in an identity (605)', () => {
-    test('Start in this browser makes the key at once: no words, no code, no passkey; kept as a key that cannot be taken out', async () => {
+    test('Start in this browser makes the key at once: no words, no code, no passkey; a key that can leave as a file, and the page says so (PRINCIPLES.md 7, 9)', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await inAccount(page); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
         assert.doesNotMatch(await page.innerText('main'), /eight words|recovery code|passkey/i); const s = await stored(page); assert.ok(s.keys >= 1, 'a CryptoKey at rest'); assert.ok(!s.text.includes('PRIVATE KEY'))
-        assert.equal(await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); const [k] = await myKeys.list(); try { await crypto.subtle.exportKey('pkcs8', k.privateKey); return 'out' } catch { return 'kept in' } }), 'kept in')
+        assert.equal(await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); const [k] = await myKeys.list(); try { await crypto.subtle.exportKey('pkcs8', k.privateKey); return 'out' } catch { return 'kept in' } }), 'out')
         await look(page, 'identity-key-390'); clean(v); await v.context.close()
     })
     test('an old key sealed with words: wrong words open nothing; the right words open it once, and it is kept the new way, the sealed file gone', async () => {
@@ -38,7 +39,8 @@ describe('the key on /keys/, in an identity (605)', () => {
         await page.reload(); await says(page, '#legacy-key', /sealed with words from before/); await page.click('#legacy-words summary')
         await page.fill('#unlock-words', 'acorn '.repeat(8).trim()); await page.click('#open-key'); await says(page, '#legacy-says', /did not open your key/); assert.deepEqual(await hasSealed(page), [true, 1])
         await page.fill('#unlock-words', WORDS); await page.click('#open-key'); await page.waitForSelector(`#my-key [data-key="${print}"]`, { timeout: M.WAIT }); assert.deepEqual(await hasSealed(page), [false, 0])
-        await page.reload(); await page.waitForSelector(`#my-key [data-key="${print}"]`, { timeout: M.WAIT }); assert.equal(await page.locator('#legacy-key').count(), 0); clean(v); await v.context.close()
+        await page.reload(); await page.waitForSelector(`#my-key [data-key="${print}"]`, { timeout: M.WAIT }); assert.equal(await page.locator('#legacy-key').count(), 0)
+        assert.equal(await out(page, print), 'out', 'moved into an identity, it can leave as a file'); clean(v); await v.context.close()
     })
     test('a clear copy changed by something else is refused at the move: nothing is kept, the sealed file stays', async () => {
         const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); const print = await sealOld(page, WORDS)
@@ -51,6 +53,16 @@ describe('the key on /keys/, in an identity (605)', () => {
         await page.reload(); await page.waitForSelector('#legacy-remove', { timeout: M.WAIT }); assert.match(await page.innerText('#legacy-key'), /Clearing this browser, or closing a private window, loses this key/)
         await page.click('#legacy-remove'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.match(v.asked, /Everything encrypted for this key can never be opened again\. Contacts need your new card\./)
         assert.deepEqual(await hasSealed(page), [false, 0]); assert.equal(await page.locator(`[data-key="${print}"]`).count(), 0); clean(v); await v.context.close()
+    })
+    test('a swap inside an identity: both keys of the card can leave; a key for one exchange cannot; outside an identity nothing can (605)', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/keys/')
+        const where = () => page.evaluate(async once => { const send = await (await import('/assets/app/api.js')).loadApi(), { mine } = await import('/assets/app/swap.js'), k = await mine(send, 'Made Up', once), t = async key => { try { await crypto.subtle.exportKey('pkcs8', key); return 'out' } catch { return 'kept in' } }; return [await t(k.privateKey), await t(k.signingKey)] }, false)
+        assert.deepEqual(await where(), ['kept in', 'kept in'], 'outside an identity, as before')
+        await inAccount(page); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint) })
+        const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { mine } = await import('/assets/app/swap.js'), k = await mine(send, 'Made Up', true), t = async key => { try { await crypto.subtle.exportKey('pkcs8', key); return 'out' } catch { return 'kept in' } }; const r = [await t(k.privateKey), await t(k.signingKey)]; await (await import('/assets/app/keystore.js')).myKeys.remove(k.fingerprint); return r })
+        assert.deepEqual(once, ['kept in', 'kept in'], 'a key for one exchange never leaves')
+        assert.deepEqual(await where(), ['out', 'out'], 'an identity can leave as one file'); clean(v); await v.context.close()
     })
     test('an identity of one tab: its key is made in this page only, and gone after a reload', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.click('#make-key'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })

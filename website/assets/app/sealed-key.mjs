@@ -44,7 +44,7 @@ export async function make({ send, storage, way, device = { id: 'this-browser', 
     } finally { pkcs8.fill(0); recovery.bytes.fill(0); K.lockSession(session) }
 }
 
-export async function unlock({ storage, secret, now = Date.now() }) {
+export async function unlock({ storage, secret, now = Date.now(), extractable = false }) {
     let file; try { file = JSON.parse(storage.getItem(FILE)) } catch { file = null }
     if (!file) throw fault('ENOKEY', 'This account has no key yet.')
     let session
@@ -55,7 +55,7 @@ export async function unlock({ storage, secret, now = Date.now() }) {
         if (!same) { seen.clear(); throw fault('EPUBLIC', 'The key shown in this browser is not the one in your sealed keyring. It was changed by something else: do not share it. Your keyring is unharmed.') }          // before any key is imported (security, #605)
         for (const k of keys) {
             const bytes = K.unb64u(k.private)
-            try { out.push({ fingerprint: k.id, publicText: k.publicText, privateKey: await subtle().importKey('pkcs8', bytes, RSA, false, ['decrypt']) }) } finally { bytes.fill(0) }
+            try { out.push({ fingerprint: k.id, publicText: k.publicText, privateKey: await subtle().importKey('pkcs8', bytes, RSA, extractable, ['decrypt']) }) } finally { bytes.fill(0) }
         }
         for (const k of out) seen.add(k.fingerprint)
         return out
@@ -79,10 +79,10 @@ export async function makeOnlyHere(send) {
     return { fingerprint, publicText: await send.keys.publicKeyText(pair.publicKey), privateKey: pair.privateKey }
 }
 
-/** #605: a key sealed with words, opened once and kept the new way: as a key that cannot be taken out, in this identity's own database. The public copy is
+/** #605: a key sealed with words, opened once and kept the new way, in this identity's own database (where it can be taken out as a file, #605). The public copy is
  *  checked before any import (unlock), the new key must open what is encrypted to the public copy, and only after it is stored is the sealed file removed. */
-export async function move({ send, storage, secret, put }) {
-    const keys = await unlock({ storage, secret })
+export async function move({ send, storage, secret, put, extractable = false }) {          // extractable: in an identity (#605, security's way (a))
+    const keys = await unlock({ storage, secret, extractable })
     for (const k of keys) {
         const { publicKey } = await send.keys.readPublicKey(k.publicText), probe = globalThis.crypto.getRandomValues(new Uint8Array(32))
         const back = new Uint8Array(await subtle().decrypt(RSA, k.privateKey, await subtle().encrypt(RSA, publicKey, probe)))

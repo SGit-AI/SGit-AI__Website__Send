@@ -4,6 +4,7 @@ const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }    
 
 let ended = false
 export const keepNoMore = () => { ended = true }
+export const leaves = () => !!acct()
 
 const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(request.result); request.onerror = () => no(request.error) })
 
@@ -45,7 +46,7 @@ export const myKeys = {
         await mine.remove(k.fingerprint).catch(() => {}); return null
     },
     async put(entry) {
-        if (entry.privateKey?.extractable !== false || entry.signingKey && entry.signingKey.extractable !== false) throw new TypeError('a private key that can be taken out is not kept')
+        if (!acct() && (entry.privateKey?.extractable !== false || entry.signingKey && entry.signingKey.extractable !== false)) throw new TypeError('a private key that can be taken out is not kept')
         await mine.put(entry)
         stay()
         return entry

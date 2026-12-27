@@ -1,6 +1,6 @@
 /* app/mykey.js, with its comments: website/assets/app/mykey.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
-import { myKeys } from './keystore.js'
+import { myKeys, leaves } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
@@ -11,9 +11,10 @@ const AGAIN = 'If this browser ever loses the key, the backup brings it back. We
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
+export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
 export async function firstKey(send) {
-    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))
+    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
 export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
@@ -92,7 +93,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
         box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
-            row(go), identity ? h('p', { class: 'muted', id: 'key-loss' }, LOSS) : '', progress, restore('I have a backup of my key'))
+            row(go), identity ? [h('p', { id: 'key-leaves' }, LEAVES, ' ', CODE), h('p', { class: 'muted', id: 'key-loss' }, LOSS)] : '', progress, restore('I have a backup of my key'))
     }
 
     function offerBackup(fingerprint) {
@@ -115,7 +116,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     }
 
     async function keep(offer = false) {
-        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey))   // cannot be taken out from here on
+        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey), { extractable: leaves() })   // outside an identity it cannot be taken out from here on
         await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
         if (!offer) making = null
         await draw()
