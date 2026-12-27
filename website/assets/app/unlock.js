@@ -1,15 +1,9 @@
-/* unlock.js: opening what lock.js locked. Any page that has the key part of a link can call unlockKeyPart, wherever the
- * file itself lives.
- *
- *   await unlockKeyPart({ send, box, keyPart })  ->  { keyString, asked }
- *
- * For the bare 43 characters it answers at once. For a locked key it shows in `box`, an empty element, what it needs, asks for
- * the passphrase or looks for the private key on this device, and answers when the key is open. A wrong passphrase is asked
- * for again, in the box. asked is true when the person has just pressed "Open", so the page can go on by itself. It throws,
- * with a message for the person, when nothing can help: damaged, or not a key. When the person leaves, it never answers.
- * as: the fingerprint of the test agent whose public private key opened it, for a demo (as-agent.js), and nothing in every other case. */
+/* unlock.js: opening what lock.js locked.   await unlockKeyPart({ send, box, keyPart })  ->  { keyString, asked }
+ * For the bare 43 characters it answers at once. For a locked key it shows in `box`, an empty element, what it needs, asks for the passphrase or looks for the private key on this device, and
+ * answers when the key is open. asked: the person has just pressed "Open", so the page can go on by itself. It throws, with a message for the person, when nothing can help. When the person
+ * leaves, it never answers. as: the fingerprint of the test agent whose key opened it (as-agent.js), else nothing. */
 import { h, errorText, helpLink } from './ui.js'
-import { myKeys } from './keystore.js'
+import { contacts, myKeys } from './keystore.js'
 import { accountNow } from './api.js'
 import { testAgent } from './people.js'
 
@@ -75,12 +69,13 @@ async function withKey({ send, box, sealed, noun, open, to }) {
     if (entry) return { got: await open({ privateKey: entry.privateKey }), asked: false }
     const acct = accountNow(), inAcct = acct?.keys && await (await import('./open-sealed.js')).openSealed({ storage: acct.storage, box, noun, to, open })          // #507: the sealed key of an account
     if (inAcct) return inAcct
-    const agent = testAgent(to), { asAgent, bothSides, onlyLocked, lockedFile } = agent ? await import('./as-agent.js') : {}          // only for a test agent, so it comes when it is needed
+    const theirs = await contacts.get(to).catch(() => null), agent = testAgent(to), { asAgent, bothSides, onlyLocked, lockedFile } = agent ? await import('./as-agent.js') : {}          // only for a test agent, so it comes when it is needed
     return new Promise((ok, no) => {
         const place = h('div', { class: 'restore' })          // a test agent has no backup to bring back
         box.replaceChildren(
             h('div', { class: 'sg-warn', id: 'no-key' },
                 h('p', {}, h('strong', {}, `This ${noun} is encrypted for one person, and their key is not in this browser.`)),
+                theirs && h('p', { id: 'for-contact' }, `It is for ${theirs.name}, who is in your contacts. Did you make it yourself? Then only they can open it.`),
                 h('p', {}, 'It needs the key ', h('span', { class: 'mono' }, to), '.', agent && ` That is the key of ${agent}, a test agent.`),
                 !agent && [h('ul', {}, h('li', {}, 'Is it yours, and did you make it in another browser or on another device? Open it there.'),
                     h('li', {}, 'Do you have a backup of it? Bring the key back here, below.'),

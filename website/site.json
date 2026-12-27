@@ -45,10 +45,6 @@
           "href": "/send/"
         },
         {
-          "title": "Use cases, one page for each job",
-          "href": "/use-cases/"
-        },
-        {
           "title": "Open what you got",
           "href": "/open/"
         },
@@ -65,6 +61,14 @@
           "href": "/settings/"
         }
       ]
+    },
+    {
+      "title": "Use cases",
+      "href": "/use-cases/"
+    },
+    {
+      "title": "Examples",
+      "href": "/examples/"
     },
     {
       "title": "Keys",
@@ -103,6 +107,10 @@
         {
           "title": "How it works",
           "href": "/learn/"
+        },
+        {
+          "title": "Security",
+          "href": "/learn/security/"
         },
         {
           "title": "Questions people ask first",
@@ -151,19 +159,15 @@
       ]
     },
     {
-      "title": "Security",
-      "href": "/learn/security/"
-    },
-    {
       "title": "Prices",
       "href": "/use/pricing/"
     },
     {
-      "title": "Build with it",
+      "title": "Build",
       "href": "/use/",
       "items": [
         {
-          "title": "Examples",
+          "title": "Examples of code",
           "href": "/use/"
         },
         {
@@ -259,6 +263,10 @@
           "href": "/use-cases/"
         },
         {
+          "title": "Examples to open",
+          "href": "/examples/"
+        },
+        {
           "title": "A secret as a picture",
           "href": "/secret/share/"
         },
@@ -333,7 +341,7 @@
       "title": "Build with it",
       "items": [
         {
-          "title": "Examples",
+          "title": "Examples of code",
           "href": "/use/"
         },
         {

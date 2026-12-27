@@ -27,6 +27,8 @@
   {"file": "photo", "part": "pages", "seconds": 28, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"]},
   {"file": "photo", "part": "tool", "seconds": 12, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/tools/photo-data/: see and remove what a photo says (Issues__Send #451)"},
   {"file": "sent", "part": "all", "seconds": 11, "about": "/sent/, what this browser sent (Issues__Send #448)"},
+  {"file": "examples", "part": "all", "seconds": 30, "about": "/examples/: files in pictures, to open here and to download (Issues__Send #493)"},
+  {"file": "lang", "part": "all", "seconds": 45, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554)"},
   {"file": "places", "part": "all", "seconds": 35, "about": "one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)"},
   {"file": "login", "part": "all", "seconds": 3, "about": "/login/, the first screen of Your Send (Issues__Send #507)"},
   {"file": "accounts", "part": "all", "seconds": 1, "about": "which account a page is in, and its end (Issues__Send #507, step 2)"},

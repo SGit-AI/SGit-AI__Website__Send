@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -241,6 +241,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | A first account, since v0.2.13: /login/ starts one that lives in this browser only, with its own place for what it keeps, until the tab closes, for a day, or until it is removed; its key is encrypted and opens with eight words, a recovery code or a passkey of the device; reached from Admin only. Not there yet: the account with Google, and swapping keys inside an account | trial | v0.2.13 | `website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486) |
+| Portuguese, since v0.2.23: /open/, /secret/ and /secret/share/ are in Portuguese of Portugal for a browser in Portuguese, with a link on the page to change it; what a sender wrote and the names of files are not translated; everybody else loads nothing of it; the card creator makes cards with Portuguese words on the picture; /secret/ stores no choice, and the picture of a secret, the message to go with it and the suggested words are still in English | shipped | v0.2.23 | `website/assets/lang.js`, `website/assets/lang/say.mjs`, `website/assets/lang/pt.mjs`, `website/assets/tools/card-pt.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554) |
+| Examples to open, since v0.2.22: /examples/ has nine files, one for each kind that /open/ shows, and seven messages, one in each drawing, all encrypted inside pictures that Send made; each one is pressed, dragged or downloaded, and opens; the files come from a public vault, and one that is not on our list is not opened | shipped | v0.2.22 | `website/data/examples.json`, `tools/examples/make.mjs`, `website/assets/app/example.js`, `tests/test_examples.mjs` (Issues__Send #493, #492) |
 | The media centre, since v0.2.7: /admin/media/ has every film, animation, carousel, picture and logo that was made for Send, from one list; what waits for Dinis comes first; the page has no login and decides nothing, so an answer is a line to copy; the large files come from a public vault, and the gate stops a piece with no file, no licence, or no word that AI helped | shipped | v0.2.7 | `website/data/media.json`, `tools/media.py`, `tools/media-files.mjs`, `tests/test_media.mjs` (Issues__Send #501) |
 | A home page that says what Send does, and is the product: the box that sends is at its top | shipped | v0.1.7 | `website/pages/index.html`, `assets/app/home.js`, `tests/test_home.mjs`; the box is there since v0.1.45 |
 | An admin page with the links that we use; public, not in the site map, and search engines are asked not to list it | shipped | v0.1.7 | `/admin/`, `website/data/admin.json` |
@@ -267,4 +269,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 41 shipped, 78 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 43 shipped, 78 trial.

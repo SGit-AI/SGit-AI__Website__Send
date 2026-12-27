@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -190,37 +190,25 @@ At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save t
 
 ## A password, inside a picture
 
-Type a password, and get a picture. Send it in any chat, and say the passphrase another way. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+Type a password, and get a picture. Send it in any chat. The drawing itself holds the encrypted secret: each small mark in the ring, in the wings or in the petals is a piece of it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
 [Put a password in a picture](/secret/share/)[Make a card with a message](/tools/cards/)
 
 A birthday, the new year, a thank-you: your friend opens the picture, and reads what you wrote.
 
-These are six of the seven drawings that you can choose from, and each comes in three sets of colours. These cards hold nothing. The two at the top of this page are real: save one, and [open it](/secret/) with the words beside it.
+These six are real, and what is in them is made up. Press one, or drag it to [Open](/open/). The key is in the picture, so no words are needed. [More examples, also with files](/examples/).
 
--
+- [](/open/?example=saturn)
 
-**A secret for you**Open it at send.sgit.ai
+- [](/open/?example=monarch)
 
--
+- [](/open/?example=blossom)
 
-**A secret for you**Open it at send.sgit.ai
+- [](/open/?example=helix)
 
--
+- [](/open/?example=liftoff)
 
-**A secret for you**Open it at send.sgit.ai
-
--
-
-**A secret for you**Open it at send.sgit.ai
-
--
-
-**A secret for you**Open it at send.sgit.ai
-
--
-
-**A secret for you**Open it at send.sgit.ai
+- [](/open/?example=alpine)
 
 ## An easy way for people and agents to swap files and secrets, encrypted
 

@@ -1,0 +1,32 @@
+/* lang/say.mjs, with its comments: website/assets/lang/say.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+const THEIRS = '#read-text, #secret-text, #words, #phrase, #pasted, #manual, #secret, #message, #block, #say-words, #ended-on, textarea, pre, code, script, style, [translate=no], #file-text, #file-markdown, #file-table table, #got strong, #zip-files strong, #zip-name, .zip-words, .zip-card-name, .zip-card-place, .zip-tile'
+const NAMES = ['aria-label', 'placeholder', 'title', 'alt'], tidy = s => s.replace(/\s+/g, ' ').trim()
+
+export function say(code, words, part = x => x) {
+    const exact = new Map(), patterns = []
+    for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length]); else exact.set(en, to)
+    patterns.sort((a, b) => b[2] - a[2])                   // the longest first: it says the most
+    const done = new Set(exact.values())
+    function turn(text, deep = 0) {
+        const t = tidy(text); if (!t || done.has(t)) return null
+        if (exact.has(t)) return exact.get(t)
+        for (const [form, to] of patterns) { const m = form.exec(t); if (m) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
+        return null
+    }
+    const hidden = el => /^(read|secret)-text$/.test(el.id) && el.textContent === 'Hidden' && ['Show', 'Show the secret', turn('Show'), turn('Show the secret')].includes(document.querySelector('#hide, #reveal')?.textContent)
+    const size = el => /^(zip-card-size|muted)$/.test(el.className) && !!el.closest('.zip-tile')
+    const theirs = el => !!el.closest(THEIRS) && !hidden(el) && !size(el)
+    function put(node) { const now = turn(node.data); if (now === null || !node.parentElement || theirs(node.parentElement)) return; const next = /^\s*/.exec(node.data)[0] + now + /\s*$/.exec(node.data)[0]; if (next !== node.data) node.data = next }
+    function name(el, a) { const v = el.getAttribute(a), now = v && turn(v); if (now && now !== v && !(theirs(el) && (a === 'title' || el.matches('.zip-tile')))) el.setAttribute(a, now) }
+    function walk(n) {
+        if (n.nodeType === 3) return put(n)
+        if (n.nodeType !== 1 || /^(SCRIPT|STYLE)$/.test(n.tagName)) return
+        for (const a of NAMES) if (n.hasAttribute(a)) name(n, a)
+        for (const c of n.childNodes) walk(c)
+    }
+    document.documentElement.lang = code; document.title = turn(document.title) ?? document.title; walk(document.body)
+    new MutationObserver(list => { for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') put(m.target); else name(m.target, m.attributeName) })
+        .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: NAMES })
+    for (const a of document.querySelectorAll('[data-lang]')) { a.textContent = 'English'; a.lang = 'en'; a.href = '?lang=en' }
+    return turn
+}

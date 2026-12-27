@@ -1,4 +1,4 @@
-/* media.js: /admin/media/ (Issues__Send #501). The page stands without it. This gets the large files out of the public vault, once each, plays and saves them, and copies lines. It decides nothing and sends nothing. */
+/* media.js: /admin/media/ (Issues__Send #501) and /examples/ (#493). The page stands without it. This gets the large files out of the public vault, once each, plays and saves them, and copies lines. It decides nothing and sends nothing. */
 import { $, $$, h, saveAs } from './ui.js'
 
 const box = $('#media'), TYPES = { mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain' }
@@ -52,10 +52,13 @@ async function copy(button, text, then) {
 for (const b of $$('[data-say]')) b.addEventListener('click', () => copy(b, b.dataset.say, text => { says(b).textContent = text ? `Copy this line, and paste it in your session with Claude: ${text}` : 'Copied. Now paste it in your session with Claude.' }))
 for (const b of $$('[data-copy]')) b.addEventListener('click', () => copy(b, document.getElementById(b.dataset.copy).textContent, text => { if (text) getSelection().selectAllChildren(document.getElementById(b.dataset.copy)) }))
 
-const kinds = $('#kinds'); kinds.hidden = false
-kinds.addEventListener('click', e => {
+const kinds = $('#kinds'); if (kinds) kinds.hidden = false          // /examples/ has none
+kinds?.addEventListener('click', e => {
     const b = e.target.closest('button'); if (!b) return
     for (const x of $$('button', kinds)) x.ariaPressed = String(x === b)
     for (const one of $$('.m-one')) one.hidden = !!b.dataset.only && one.dataset.kind !== b.dataset.only
-    for (const part of $$('.m-part')) part.hidden = !!b.dataset.only && !part.querySelector('.m-one:not([hidden])')
+    for (const part of $$('.m-part')) {          // and the link to it, with the number of what one sees there (#527)
+        const n = $$('.m-one:not([hidden])', part).length, link = $(`.m-jump [href$="${part.id}"]`)
+        part.hidden = link.parentNode.hidden = !!b.dataset.only && !n; $('b', link).textContent = n
+    }
 })

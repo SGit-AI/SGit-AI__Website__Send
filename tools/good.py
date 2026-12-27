@@ -68,7 +68,7 @@ def same_words_same_place(root):
     for f, p in pages(root):
         seen = {}
         for n in p.items:
-            words = re.sub(r"[^a-z0-9]+", " ", n["text"].lower()).strip()
+            words = re.sub(r"[^a-z0-9]+", " ", (n["a"].get("aria-label") or n["text"]).lower()).strip()          # the name that somebody hears
             if n["tag"] == "a" and n["a"].get("href", "").startswith("/") and " " in words: seen.setdefault(words, set()).add(n["a"]["href"])
         for words, places in sorted(seen.items()):
             if len(places) > 1: yield f"{f}: \"{words}\" leads to {' and '.join(sorted(places))}"

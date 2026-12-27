@@ -1,6 +1,5 @@
-/* open.js: with a link in the address this page is one card about that one thing; without one it takes a picture, a link or a text (issues 387 and 393). open-google.js: a file in the
- * sender's own Google Drive. open-file.js: the card of every file. unlock.js: a locked key. access-take.js: an access key in a picture. A secret that is not for one person goes on to
- * /secret/, which can talk to nobody (issue 315). Nothing is uploaded. */
+/* open.js: with a link in the address this page is one card about that one thing; without one it takes a picture, a link or a text (387, 393). A secret that is not for one person goes on
+ * to /secret/, which can talk to nobody (315). Nothing is uploaded. */
 import { loadApi, settings } from './api.js'
 import { $, h, bytesLabel, saveAs, copy, button, row, status, failed, helpLink, noAnswer } from './ui.js'
 import { goTo } from '../for.js'
@@ -86,8 +85,8 @@ function lockedText(text) {
 function give(sealed) { el.manual.value = ''; history.replaceState(null, '', location.pathname); run(sealed) }
 
 // ---------- a secret as a picture: chosen, dropped anywhere, or pasted. And its text: pasted or dropped anywhere ----------
-const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) picture(files) }
-document.removeEventListener('change', chosenEarly, true); takeEarly = f => picture([...f]); if (waiting.length) { $('#progress').classList.remove('going'); waiting.splice(0).forEach(takeEarly) }
+const fromInput = () => { const files = [...chosen.files]; chosen.value = ''; if (files.length) takeGiven({ files, text: '' }) }
+document.removeEventListener('change', chosenEarly, true); takeEarly = f => takeGiven({ files: [...f], text: '' }); if (waiting.length) { $('#progress').classList.remove('going'); waiting.splice(0).forEach(takeEarly) }
 for (const ev of ['dragenter', 'pointerdown']) addEventListener(ev, () => { import('./picture-file-look.js').catch(() => {}) }, { once: true, passive: true })          // what reads a picture, before it is given
 ;(window.requestIdleCallback ?? setTimeout)(() => import('./picture-file-look.js').catch(() => {}))          // what was dropped or chosen before this was here (../boot.js)
 chosen.addEventListener('change', fromInput)
@@ -102,12 +101,13 @@ document.addEventListener('paste', e => {
     if (got.files.length || (!field(e) || !got.text) && (got.images.length || got.sealed) || !field(e) && (got.text || got.address)) { e.preventDefault(); takeGiven(got) }
 })
 
-// issue 448
+
 const pastePicture = $('#paste-picture')
 if (navigator.clipboard?.read) { pastePicture.hidden = false; $('#paste-how').textContent = 'Is it in a chat or a post? A screenshot of it works too.' }
 pastePicture.addEventListener('click', () => { const mine = ++round; import('./clip.js').then(m => m.paste({ current: () => mine === round, files: picture, sealed: give, link: to => { el.manual.value = to; form.requestSubmit() }, say: text => status(el.prog, text, 'error') })).catch(() => status(el.prog, 'That did not load. Press again.', 'error')) })
 
-if (chosen.files.length) fromInput()                      // chosen before this code was here, on a slow connection
+if (chosen.files.length) fromInput()                      // chosen before this code was here
+else if (/^\?ex/.test(location.search)) { const mine = round; import('./example.js').then(m => m.example({ send, endpoint: cfg.endpoint, line: el.prog, open: f => mine === round && picture(f) })) }
 else if (form.dataset.pressed) { status(el.prog, ''); form.requestSubmit() }
 delete form.dataset.pressed
 

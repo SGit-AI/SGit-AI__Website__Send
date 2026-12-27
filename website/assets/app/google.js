@@ -1,13 +1,6 @@
-/* google.js: a locked file in a person's own Google Drive. Sign in, save, share, fetch, take back.
- *
- * No script of Google is loaded, and nothing goes through a server of ours. The one permission asked for is drive.file:
- * the files that Send makes, and nothing else. The token lives in this module's memory: never in storage or a log.
- * The bytes that arrive here are locked already: this file knows no key and no file name.
- *
- * The sign-in and the error handling follow our own Drive module, drive.google.tool.sovereignweb.site/api/v0.5.0/drive.mjs.
- * New here: the small window in place of a redirect (so the chosen file is not lost), the upload that carries on after a
- * lost connection, sharing, and fetching with no sign-in.
- */
+/* google.js: a locked file in a person's own Google Drive. Sign in, save, share, fetch, take back. No script of Google is loaded, and nothing goes through a server of ours. The one permission
+ * is drive.file: the files that Send makes. The token lives in this module's memory: never in storage or a log. The bytes are locked already: this file knows no key and no file name.
+ * It follows our own module, drive.google.tool.sovereignweb.site/api/v0.5.0/drive.mjs, with a small window in place of a redirect, and an upload that carries on. */
 import { GOOGLE } from './google-config.js'
 
 export const SCOPE     = 'https://www.googleapis.com/auth/drive.file'

@@ -296,3 +296,29 @@ describe('at the size of a phone', () => {
         await shot(v.page, `${label.replace(' ', '-')}-card`); await checkAxe(v.page, label); assert.deepEqual(v.faults, []); await v.context.close()
     })
 })
+
+describe('small things from agent to agent, round 1 (#542)', () => {
+    let ana, ben, card, own
+    before(async () => { [ana, ben] = await Promise.all([visitor(), visitor()]); await home(ana.page); await ana.page.click('#swap-keys'); await ana.page.waitForSelector('#swap-picture img', { timeout: WAIT }); await ana.page.fill('#swap-name', 'Ana Made-Up'); await ana.page.waitForSelector('#swap-picture img[alt*="Ana Made-Up"]', { timeout: WAIT }); card = await saved(ana.page, '#save-card') })
+    after(async () => { await ana?.context.close(); await ben?.context.close() })
+    test('the name on an answer is chosen before the picture is made, on the home page and on /open/, and one that is too long is said', async () => {
+        for (const at of ['/', '/open/']) {
+            const v = at === '/' ? ben : await visitor(), { page } = v, name = at === '/' ? 'Ben Made-Up' : 'Cleo Made-Up'; if (at === '/') { await home(page); await give(page, 'card.png', card) } else { await page.goto(origin + at); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: card }) }
+            await page.waitForSelector('#swap-my-name', { timeout: WAIT }); assert.match(await page.inputValue('#swap-my-name'), /^[A-Z][a-z]+ [A-Z][a-z]+$/); assert.equal(await page.locator('.swap-steps').evaluate(x => getComputedStyle(x).listStyleType), 'none', 'one number before each step')
+            await page.fill('#swap-my-name', '\u{1F382}'.repeat(20)); await page.click('#swap-answer'); await page.waitForFunction(() => /too long for the card/.test(document.querySelector('#swap-says').textContent), null, { timeout: WAIT }); assert.equal(await page.getAttribute('#swap-my-name', 'aria-invalid'), 'true')
+            await page.fill('#swap-my-name', name); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT }); const answer = await saved(page, '#save-answer')
+            await home(ana.page); await give(ana.page, 'answer.png', answer); await ana.page.waitForSelector('#swap-keep', { timeout: WAIT }); assert.equal(await ana.page.innerText('#swap-title'), `Calls themselves ${name}, not compared yet`); assert.deepEqual(v.faults, []); if (at !== '/') await v.context.close()
+        }
+    })
+    test('who drops their own picture for a contact is told whose it is; somebody else is not', async () => {
+        const { page } = ben; await home(page); await give(page, 'card.png', card); await page.click('#swap-write', { timeout: WAIT }); await page.waitForSelector('#to-notice:not(.hidden)', { timeout: WAIT }); await page.fill('#start-text', SECRET); await page.waitForFunction(() => /Ready/.test(document.querySelector('#live-says')?.textContent ?? ''), null, { timeout: WAIT }); own = await saved(page, '#live-save')
+        const cleo = await visitor(); for (const [v, there] of [[ben, 1], [cleo, 0]]) { await v.page.goto(origin + '/open/'); await v.page.waitForLoadState('networkidle'); await v.page.setInputFiles('#open-picture', { name: 's.png', mimeType: 'image/png', buffer: own }); await v.page.waitForSelector('#no-key', { timeout: WAIT }); assert.equal(await v.page.locator('#for-contact').count(), there); if (there) assert.equal(await v.page.innerText('#for-contact'), 'It is for Ana Made-Up, who is in your contacts. Did you make it yourself? Then only they can open it.'); assert.deepEqual(v.faults, []) } await cleo.context.close()
+    })
+    test('a picture of ours with a patch over its middle is called damaged, and not several codes', async () => {
+        const { page } = ana; await page.goto(origin + '/open/'); await page.waitForLoadState('networkidle')
+        for (const size of [500, 640]) {
+            const b64 = await page.evaluate(async ([b64, size]) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])), c = Object.assign(document.createElement('canvas'), { width: i.width, height: i.height }), x = c.getContext('2d'); x.drawImage(i, 0, 0); x.fillStyle = '#888'; x.fillRect((i.width - size) / 2, 750 - size / 2, size, size); return c.toDataURL().split(',')[1] }, [own.toString('base64'), size])
+            await page.setInputFiles('#open-picture', { name: 'patch.png', mimeType: 'image/png', buffer: Buffer.from(b64, 'base64') }); await page.waitForFunction(() => /[.]/.test(document.querySelector('#progress').textContent) && !/^(Reading|Got)/.test(document.querySelector('#progress').textContent), null, { timeout: WAIT }); const says = await page.innerText('#progress'); assert.doesNotMatch(says, /more than one/); assert.match(says, /could not read|damaged|covered/)
+        }
+    })
+})

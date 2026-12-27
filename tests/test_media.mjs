@@ -60,6 +60,17 @@ test('only one kind, and all of them again; and a file that does not come says s
     await v.context.route(`${api.base}/**`, r => r.abort()); const b = page.locator('#m-372-mine').getByRole('button', { name: 'Play, wide' }); await b.click(); await says(page, '#m-372-mine .m-says', /It did not come/)
     await v.context.unroute(`${api.base}/**`); await b.click(); await page.locator('#m-372-mine video').waitFor({ timeout: WAIT }); await v.context.close()
 })
+test('the links to the parts go with what is shown: for every kind the number is right and the place is there, with the keyboard too, and All brings back what was there (#527)', async () => {
+    const v = await open(), { page } = v, state = () => page.evaluate(() => [...document.querySelectorAll('.m-jump li')].map(li => { const a = li.querySelector('a'), part = document.querySelector(a.getAttribute('href')); return { to: part.id, link: li.checkVisibility(), part: part.checkVisibility(), says: Number(a.querySelector('b').textContent), are: [...part.querySelectorAll('.m-one')].filter(x => x.checkVisibility()).length } }))
+    const was = await state(), names = await page.locator('#kinds button').allInnerTexts(); assert.ok(was.every(x => x.link && x.part && x.says === x.are), JSON.stringify(was)); assert.ok(names.length > 2)
+    for (const name of names.slice(1)) {
+        await page.locator('#kinds').getByRole('button', { name, exact: true }).click(); const now = await state()
+        for (const x of now) { assert.equal(x.link, x.part, `${name}: ${x.to}`); assert.equal(x.part, x.are > 0, `${name}: ${x.to}`); if (x.link) assert.equal(x.says, x.are, `${name}: ${x.to}`) }
+        const link = page.locator('.m-jump a:visible').last(), to = await link.getAttribute('href'); await link.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(150); assert.ok(await page.locator(to).evaluate(e => { const r = e.getBoundingClientRect(); return e.checkVisibility() && r.top < innerHeight && r.bottom > 0 }), `${name}: ${to}`)
+    }
+    const chosen = page.locator('#kinds [aria-pressed=true]'); await chosen.hover(); await page.waitForTimeout(300); const colour = () => chosen.evaluate(b => getComputedStyle(b).backgroundColor), under = await colour(); await page.mouse.move(2, 2); await page.waitForTimeout(300); assert.equal(under, await colour(), 'the chosen one is still dark under the mouse, so its light words are readable')
+    await page.locator('#kinds').getByRole('button', { name: names[0], exact: true }).click(); assert.deepEqual(await state(), was); assert.deepEqual(v.faults, []); await v.context.close()
+})
 test('a file in the vault that is not the one on our list is not shown and not saved', async () => {
     const v = await open({ wrong: ['372-how-send-works/words/tall.mp4'] }), film = v.page.locator('#m-372-words'); let saves = 0; v.page.on('download', () => saves++)
     await film.getByRole('button', { name: 'Play, tall' }).click(); await says(v.page, '#m-372-words .m-says', /not the one on our list/); assert.equal(await film.locator('video').count(), 0)

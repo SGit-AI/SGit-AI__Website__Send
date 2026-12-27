@@ -14,6 +14,7 @@ import path from 'node:path'
 import { ROOT, WWW, WAIT, send, origin, browser, start, end, visitor, says, saved, look, go, lockSecret, toSend, picture, openText } from './browser.mjs'
 import { below, KINDS, ALIKE, alphabets, password, passwords, bits, howLong, strength } from '../website/assets/tools/chance.mjs'
 import { v4, v7, shape, make as uuids } from '../website/assets/tools/ids.mjs'
+import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
 import { parts } from './stop.mjs'
 
 const TOOLS = ['password', 'passphrase', 'key-pair', 'read-a-key', 'uuid', 'photo-data', 'cards'], { skip } = parts('make', 'keys', 'look', 'uuid', 'hand', 'cards')
@@ -215,6 +216,18 @@ describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
         await page.fill('#text', 'x'.repeat(1401)); await page.waitForFunction(() => /too long/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#save')); await page.fill('#text', ''); await page.waitForFunction(() => /Write a message/.test(document.querySelector('#says').textContent)); assert.ok(await page.isDisabled('#copy')); await v.context.close()
         const b = await visitor(); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
         assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#steps a', 'href'), '/tools/cards/'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
+    })
+    test('a card in Portuguese: its occasions, the line and every word on the picture; what a person wrote stays; it opens as every other card, in all seven drawings; and a browser in Portuguese begins with it', async () => {
+        const PT = await import('../website/assets/tools/card-pt.mjs'), v = await tool('cards'), { page } = v, pt = 'input[name=language][value="1"]', alt = () => page.getAttribute('#card', 'alt'); await ready(page); assert.equal(await page.inputValue('#title'), 'Happy New Year!'); assert.ok(!v.sent.some(s => /card-pt/.test(s)), 'it loads only when it is chosen')
+        await page.check(pt); await page.waitForFunction(() => document.querySelector('#title').value === 'Feliz Ano Novo!', null, { timeout: WAIT }); await page.waitForTimeout(100); await ready(page); assert.match(await page.inputValue('#line'), /^Feliz Ano Novo! Há uma mensagem dentro desta imagem\. .*https:\/\/send\.sgit\.ai\/open\/$/); for (const w of Object.values(PT.WORDS)) assert.ok((await alt()).includes(w), w)
+        assert.deepEqual(Object.keys(PT.SAYS).sort(), DRAWINGS.map(d => d.id).sort(), 'every drawing has its words'); const theirs = [...(await readFile(path.join(ROOT, 'website/assets/tools/cards.mjs'), 'utf8')).matchAll(/^    \['.+?, '(\w+)', (\d), '/gm)].map(m => [m[1], Number(m[2])]); assert.equal(theirs.length, 6); assert.deepEqual(PT.EVENTS.map(e => e.slice(2, 4)), theirs, 'the same occasions in the same order')
+        await page.fill('#text', 'Um beijinho, São João \u{1F382}'); await page.fill('#title', 'Bom dia, Maren!'); await page.check('input[name=language][value="0"]'); await page.waitForTimeout(200); assert.equal(await page.inputValue('#title'), 'Bom dia, Maren!'); assert.equal(await page.inputValue('#text'), 'Um beijinho, São João \u{1F382}'); await page.check(pt); await page.waitForTimeout(200)
+        for (let i = 0; i < DRAWINGS.length; i++) {
+            await page.check(`input[name=drawing][value="${i}"]`); await page.waitForTimeout(100); await ready(page); assert.ok((await alt()).includes(PT.SAYS[DRAWINGS[i].id].join(' ')) && (await alt()).includes('Bom dia, Maren!')); const file = await saved(page, () => page.click('#save')); assert.equal(file.name, 'um-cartao-para-ti.png'); if (process.env.SHOTS) await writeFile(path.join(process.env.SHOTS, `card-pt-${i}.png`), file.body)
+            const b = await visitor(); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'Um beijinho, São João \u{1F382}'); await b.context.close()
+        }
+        const [friend] = await Promise.all([v.context.waitForEvent('page'), page.click('#try')]); await friend.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(friend, 'read-text'), 'Um beijinho, São João \u{1F382}'); assert.deepEqual(v.faults, []); await v.context.close()
+        const w = await visitor({ locale: 'pt-PT' }); await go(w.page, '/tools/cards/'); await w.page.waitForFunction(() => document.querySelector('#title').value === 'Feliz Ano Novo!', null, { timeout: WAIT }); assert.ok(await w.page.isChecked(pt)); await w.context.close()
     })
     test('Try it opens the card in a new tab as the friend reads it, and this tab keeps the card and no note', async () => {
         const v = await tool('cards'), { page, context } = v; await ready(page); await page.fill('#text', 'A made-up message for Maren.'); await page.waitForTimeout(500); await ready(page)

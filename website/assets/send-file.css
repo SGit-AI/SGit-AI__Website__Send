@@ -74,24 +74,24 @@
 #open-card .send-one { display: none; }
 
 /* swap keys (Issues__Send #410): where one is, the picture with its buttons first, then the name; the distances of the page after a file */
-#open-card .swap-steps { color: var(--sg-text-muted); display: flex; flex-wrap: wrap; font-size: var(--sg-fs-small); gap: 0 var(--sg-sp-4); list-style: none; margin: 0 0 var(--sg-sp-3); padding: 0; }
-#open-card .swap-steps .now { color: var(--sg-text-heading); font-weight: 600; }
-#open-card .swap-intro { margin: 0 0 var(--sg-sp-4); }
-#open-card .swap-two { margin-top: var(--sg-sp-3); }
-#open-card .swap-side { display: flex; flex-direction: column; gap: var(--sg-sp-3); }
-#open-card .swap-side > * { margin: 0; }
-#open-card .swap-name label { display: block; font-weight: 600; margin-bottom: var(--sg-sp-1); }
-#open-card .swap-name input { box-sizing: border-box; width: 100%; }
-#open-card .swap-name .muted { font-size: var(--sg-fs-small); margin: var(--sg-sp-2) 0 0; }
-#open-card .swap-message, #open-card .swap-compare-box { background: var(--sg-tint); border-radius: var(--sg-radius); padding: var(--sg-sp-3); }
-#open-card .swap-message p, #open-card .swap-compare-box p { margin: 0 0 var(--sg-sp-2); }
-#open-card .swap-compare-box { margin-top: var(--sg-sp-4); }
-#open-card .swap-side .swap-compare-box { margin-top: 0; }
-#open-card > .row-actions, #open-card > .sg-danger { margin: var(--sg-sp-3) 0; }
-@media (max-width: 759px) { #open-card .swap-name { order: -1; } #open-card .swap-side > .row-actions .btn { width: 100%; } }
-@media (max-width: 759px) { #open-card .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
-#open-card .swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
-@media (max-width: 759px) { #open-card .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */
+.swap-here .swap-steps { color: var(--sg-text-muted); display: flex; flex-wrap: wrap; font-size: var(--sg-fs-small); gap: 0 var(--sg-sp-4); list-style: none; margin: 0 0 var(--sg-sp-3); padding: 0; }
+.swap-here .swap-steps .now { color: var(--sg-text-heading); font-weight: 600; }
+.swap-here .swap-intro { margin: 0 0 var(--sg-sp-4); }
+.swap-here .swap-two { margin-top: var(--sg-sp-3); }
+.swap-here .swap-side { display: flex; flex-direction: column; gap: var(--sg-sp-3); }
+.swap-here .swap-side > * { margin: 0; }
+.swap-here .swap-name label { display: block; font-weight: 600; margin-bottom: var(--sg-sp-1); }
+.swap-here .swap-name input { box-sizing: border-box; width: 100%; }
+.swap-here .swap-name .muted { font-size: var(--sg-fs-small); margin: var(--sg-sp-2) 0 0; }
+.swap-here .swap-message, .swap-here .swap-compare-box { background: var(--sg-tint); border-radius: var(--sg-radius); padding: var(--sg-sp-3); }
+.swap-here .swap-message p, .swap-here .swap-compare-box p { margin: 0 0 var(--sg-sp-2); }
+.swap-here .swap-compare-box { margin-top: var(--sg-sp-4); }
+.swap-here .swap-side .swap-compare-box { margin-top: 0; }
+.swap-here > .row-actions, .swap-here > .sg-danger { margin: var(--sg-sp-3) 0; }
+@media (max-width: 759px) { .swap-here .swap-name { order: -1; } .swap-here .swap-side > .row-actions .btn { width: 100%; } }
+@media (max-width: 759px) { .swap-here .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
+.swap-here .swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
+@media (max-width: 759px) { .swap-here .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */
 /* on a phone the file is small beside its name until it goes, so that the ways and the main button are on the first screen (issue 426) */
 @media (max-width: 700px) {
     html[data-stage="file"] .h-hero .h-lead { display: none; }
@@ -110,7 +110,7 @@
     #picked [data-short]:not([data-whole]) .name-short { display: inline; }
 }
 @media (max-height: 600px) { #send-form[data-stage="file"] #picture > p.muted:only-child { display: none; } }          /* one of our pictures is known by itself: this line is only for the others */
-@media (max-width: 759px) { #open-card .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
+@media (max-width: 759px) { .swap-here .swap-picture :is(img, canvas) { height: auto; max-width: 7.5rem; } }          /* so that the buttons are seen with it; what is copied or saved keeps its size */
 /* on a phone the buttons stand above the large picture, so that nobody has to look for the next step (issue 448) */
 @media (max-width: 600px) {
     #result .hand-out:has(#file-live) { display: flex; flex-direction: column; gap: 0; }
