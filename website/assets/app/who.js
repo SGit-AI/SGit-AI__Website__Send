@@ -1,6 +1,6 @@
 /* who.js: "Who can open it?" on /send/, and on /keys/access-card/ without the first way. Whoever has the link or the picture, whoever also knows a passphrase, or one person with their key.
  * read() gives what lock.js needs. The passphrase and the pasted key stay in this page: nothing here stores or sends them. */
-import { $, $$, h, askFirst, button, copy, fileDrop } from './ui.js'
+import { $, $$, h, askFirst, button, copy, fileDrop, forFriend } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { easy } from '../secret/given.mjs'
 import { inPicture, isPicture, unread } from './picture.js'
@@ -147,7 +147,7 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
     }
     box.addEventListener('input', () => { waiting = take() })
     const message = $('#ask-text')
-    message.value = ASK(`${location.origin}/keys/`)
+    const ask = () => { message.value = forFriend(ASK(`${location.origin}/keys/`)) }; ask(); document.addEventListener('sg-words', ask)          // the words of another language can come after this
     $('#ask-copy').addEventListener('click', e => copy(message.value, e.currentTarget))
 
     return {

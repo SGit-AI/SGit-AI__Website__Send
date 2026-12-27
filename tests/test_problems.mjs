@@ -133,7 +133,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
         await asSecret(page); await page.fill('#secret-text', 'w'.repeat(1501)); await told(page, '#secret-says', 'This is too long for a picture. Make it shorter, or send it as a file.', 'too-long', false)
     })
     test('a lost link is in Keys and in Vaults; one that is stopped says so; without the access key it cannot be stopped', async () => {
-        const v = await visitor({ token: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); const link = await oldLink(page)
+        const v = await visitor({ token: true, clipboard: true }), { page } = v; await toSend(page); await page.setInputFiles('#file', small); await page.click('#go'); const link = await oldLink(page)
         await go(page, '/keys/'); await told(page, '#keys', 'Transfers sent', 'lost-link', false); const [tab] = await Promise.all([v.context.waitForEvent('page'), page.locator('#keys a', { hasText: 'Open' }).click()]); await tab.click('#how-often', { timeout: WAIT }); assert.equal(tab.url(), link); await told(tab, '#progress', 'Downloads so far', 'wrong-person', false)
         const kept = page.locator('#keys li', { hasText: 'plan.txt' }), clip = () => page.evaluate(() => navigator.clipboard.readText()); await kept.getByRole('button', { name: 'Copy link' }).click(); assert.equal(await clip(), link); assert.equal(await kept.getByRole('button', { name: 'Copy key' }).count(), 0)
         const b = await visitor(), file = await saved(page, () => page.click('#export')); await go(b.page, '/keys/'); await told(b.page, '#kept', 'This browser keeps no keys for you yet.', 'cleared', false); await b.page.setInputFiles('#import', { name: file.name, mimeType: 'application/json', buffer: file.body }); await says(b.page, '#keys', /plan\.txt/)
@@ -158,7 +158,7 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
     })
     test('the page: a place for each problem, a list of them at the top, and the ways to it', async () => {
         const { page } = await visitor(), ids = ['full-link', 'picture', 'paste', 'passphrase', 'ended', 'key', 'other-key', 'access-key', ...FREE ? ['no-free'] : [], 'too-large', 'too-long', 'photo', 'google', 'lost-link', 'wrong-person', 'connection', 'cleared']; await go(page, '/learn/problems/')
-        assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.map(i => '#' + i))
+        assert.deepEqual(await page.locator('main h3').evaluateAll(all => all.map(x => x.id)), ids); assert.deepEqual(await page.locator('main ul').evaluateAll(all => all.slice(0, 3).flatMap(u => [...u.querySelectorAll('a')].map(a => a.getAttribute('href')))), ids.flatMap(i => i === 'picture' ? ['#picture', '/learn/problems/letter/'] : ['#' + i]))          // letters have a page of their own (#576)
         for (const p of ['/open/', '/learn/']) { await go(page, p); assert.equal(await page.locator('main a[href="/learn/problems/"]').count(), 1, p) }
         assert.equal(await page.locator('footer').getByRole('link', { name: 'When something goes wrong' }).getAttribute('href'), '/learn/problems/')
     })
@@ -191,4 +191,29 @@ describe('when something goes wrong', { concurrency: 3 }, () => {
             await go(page, '/open/#aaaaaaaaaaaa/' + 'A'.repeat(43)); await page.click('#get', { timeout: WAIT }); await says(page, '#progress', /ENOTFOUND/); await large(); await shot(`open-gone-${size}`); await go(page, '/open/'); await page.waitForLoadState('networkidle'); await large(); await page.fill('#manual', ''); await page.click('#manual-form [type=submit]'); await shot(`open-${size}`)
         }
     })
+})
+
+test('Letter help separates a damaged picture from a missing key on a phone', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 720 } }), { page } = v
+    try {
+        await go(page, '/learn/problems/')
+        await page.getByRole('link', { name: 'I cannot open a letter', exact: true }).click()
+        await page.waitForURL('**/learn/problems/letter/')
+        for (const [id, words] of [['browser', 'same device'], ['other', 'which one they used'],
+            ['open', 'choose the letter picture'], ['private', 'last private window'],
+            ['picture', 'file or document'], ['check', 'in another way than this chat'], ['gone', 'write a new letter']]) {
+            await page.locator('a[href="#' + id + '"]').first().click()
+            assert.equal(new URL(page.url()).hash, '#' + id)
+            assert.equal(await page.locator('#' + id).count(), 1)
+            assert.ok(await page.locator('#' + id).evaluate((h, word) => {
+                for (let p = h.nextElementSibling; p && p.tagName !== 'H2'; p = p.nextElementSibling) {
+                    if (p.innerText.includes(word)) return true
+                }
+                return false
+            }, words), id)
+        }
+        await look(page, 'letter-help-phone')
+        await page.locator('main a[href="/open/"]').first().click()
+        await page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
+    } finally { await v.context.close() }
 })

@@ -8,7 +8,7 @@
  *   data-decided="what who to"     which of these choices this job has made: site.css hides them
  * One picture is looked at beside that, in this browser: it may hold a secret for this person, see picture.js. */
 import { loadApi, settings, openUrl, canBeKey, keyWorks, freeKey } from './api.js'
-import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs } from './ui.js'
+import { $, $$, h, bytesLabel, copyButton, button, row, status, failed, noAnswer, helpLink, fileDrop, entriesIn, qrOf, askFirst, saveAs, forFriend } from './ui.js'
 import { tooLarge, writeAll } from './size.js'
 import { wire, orStop } from './wire.js'
 import { isPicture, glance, ask, about, passOn } from './picture.js'
@@ -154,6 +154,7 @@ async function lookAt(file, mine, before) {
         const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false
         toStage('open'); ask(el.picture, way.LOST, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
+    if (found.kind === 'letter') { el.input.value = ''; list([]); el.picture.replaceChildren(); toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./letter-read.js').then(m => m.letterGiven({ send, bytes: found.letter, place: openCard })).catch(e => failed(el.prog, e)); return true }          // a letter (#574)
     if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
     if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
         el.input.value = ''; list(before); el.picture.replaceChildren()
@@ -231,7 +232,7 @@ function draw() {
     el.free?.classList.toggle('hidden', drive || pic || !free)
     if (secret && stageNow() === 'start') toStage('secret')      // something chose a secret already, an agent's key for example
     const words = secret && who.opens() === 'passphrase' && $('#phrase').value, wl = $('#words-line')      // the six words stand with the secret, before the button (issue 385)
-    wl.classList.toggle('hidden', !words); if (words) wl.replaceChildren('The words that open it: ', h('b', {}, words), '. Say them on a call, not in the same chat.')
+    wl.classList.toggle('hidden', !words); if (words) wl.replaceChildren('The words that open it: ', h('b', { translate: 'no' }, words), '. Say them on a call, not in the same chat.')
     $('#via-box').classList.toggle('hidden', secret || files.length !== 1)
     for (const v of $$('input[name=via]')) v.checked = v.value === (drive ? 'google' : pic ? 'picture' : transfer.checked ? 'transfer' : '')
     $('#transfer-options').classList.toggle('hidden', !transfer.checked)
@@ -301,6 +302,7 @@ async function forThem(key) {
 }
 
 $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
+if (window.sendEarly?.claim?.('swap')) swapOpen(m => m.showCard({ send, box: openCard }))          // pressed before this code was here: not lost (#573)
 const handed = passed(['card', 'answer', 'to']); if (handed?.noun === 'to') sendTo(handed.sealed); else if (handed) swapOpen(m => m[handed.noun === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: Uint8Array.from(atob(handed.sealed), c => c.charCodeAt(0)), place: openCard, sendTo }))          // a key card, or its answer, that /open/ was given (pass-on.mjs)
 /** A contact with a key card gets a secret signed by this browser's key that signs: signed.js. */
 let signedFor = '', finding = null          // finding: the signer is looked up, and no picture is made until it is known, so that none goes out unsigned by mistake
@@ -475,7 +477,7 @@ async function makeSecret(how, gone) {
     const says = h('p', { class: 'progress', role: 'status', id: 'picture-says' }), heading = h('h2', { tabindex: '-1' }, made.wrong ? 'Your secret is encrypted. Send it as text' : opens === 'passphrase' ? 'Now say these words to them' : opens === 'open' ? 'There are no words to say' : 'Now send it to them')
     if (kept) status(says, went?.ok ? { copy: 'Picture copied. Paste it in the chat.', share: 'Picture shared.', save: 'Picture saved. Send it in any chat.', drag: 'You dragged the picture out of this page.' }[gone.way] : gone.way === 'copy' ? 'Not copied. Press Copy once more, or save the picture.' : gone.way === 'share' ? 'The picture is ready now. Press Share once more.' : 'Not saved. Press Save once more.', went?.ok ? 'ok' : 'error')
     const message = h('textarea', { id: 'message', rows: '5', readonly: true }), text = h('textarea', { id: 'locked-text', class: 'mono', rows: '4', readonly: true, translate: 'no', spellcheck: 'false' })
-    message.value = `I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`; text.value = sealed
+    message.value = forFriend(`I sent you a secret as a ${made.wrong ? 'block of encrypted text. Copy all of it, and paste it here' : 'picture. Save the picture, then open it here'}: ${page}\n${MESSAGE[opens]}`); text.value = sealed
     if (made.canvas) made.canvas.id = 'secret-picture'
     const ways = made.canvas && handOut(made, says, { share: 'share-picture', copy: 'copy-picture', save: 'save-picture' }, out)
     const sides = name && (await import('./as-agent.js')).demoSecret(send, print, sealed, made)              // for a test agent only

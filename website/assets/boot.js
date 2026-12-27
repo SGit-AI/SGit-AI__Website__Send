@@ -33,6 +33,17 @@
         var a = e.target.closest && e.target.closest('a.h-btn[href^="/"]'); if (!a || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return
         a.dataset.was = a.textContent; a.textContent = 'Opening'; a.classList.add('going')
     })
+    var pressed = {}, claimed = {}          // a press on a button marked data-early before its code is here (#573): kept, and the code claims it
+    d.addEventListener('click', function (e) {
+        var b = e.target.closest && e.target.closest('[data-early]'); if (!b || claimed[b.dataset.early] || e.defaultPrevented) return
+        pressed[b.dataset.early] = true; b.classList.add('going'); if (!said || said.dataset.state === 'kept') { say('Got it. One moment…'); said.classList.add('going') }
+    })
     addEventListener('pageshow', function () { [].forEach.call(d.querySelectorAll('a.going'), function (a) { a.textContent = a.dataset.was; a.classList.remove('going') }) })          // back to this page
-    window.sendEarly = { ready: function (fn) { clearTimeout(timer); take = fn; broken = false; if (said) { said.remove(); said = null } kept.splice(0).forEach(fn) } }          // the code came: whatever was said goes
+    window.sendEarly = { ready: function (fn) { clearTimeout(timer); take = fn; broken = false; if (said) { said.remove(); said = null } kept.splice(0).forEach(fn) },          // the code came: whatever was said goes
+        claim: function (name) {          // the code of a button marked data-early is here: was it pressed before? From now on its own listener answers
+            claimed[name] = true; var was = !!pressed[name]; delete pressed[name];
+            [].forEach.call(d.querySelectorAll('[data-early]'), function (b) { if (b.dataset.early === name) b.classList.remove('going') })
+            if (said && said.dataset.state === 'kept' && !kept.length) { said.remove(); said = null }
+            return was
+        } }
 }())

@@ -189,13 +189,25 @@ async function draw() {
     el.people.replaceChildren(...(all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]))
 }
 
+/** For a contact with a key card, the number for both keys together: the same that they see after a swap or a letter (key-card.mjs pairCompare). Or null. */
+const GONE = 'None: the key of yours that they have is no longer in this browser.'
+async function pairNumber(c) {
+    if (!c.card) return null
+    const [kc, { myKeys }] = await Promise.all([import('../secret/key-card.mjs'), import('./keystore.js')]), un = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))
+    const hex = id => [...id].map(x => x.toString(16).padStart(2, '0')).join(''), cards = []
+    for (const k of await myKeys.list()) if (k.card) cards.push(await kc.readCard(un(k.card)))
+    if (c.mineCard && !cards.some(r => hex(r.id) === c.mineCard)) return GONE          // their number is for a key of yours that is gone: no number that cannot match (security round 205)
+    const me = cards.find(r => hex(r.id) === c.mineCard) ?? cards[0]; if (!me) return null          // the key that this contact was swapped with (security round 204)
+    return (await kc.pairCompare(me, await kc.readCard(un(c.card)))).join(' ')
+}
 async function person(c, all) {
     let compare
-    try { compare = (await asRecipient(send, c)).compare } catch (e) {
+    try { compare = await pairNumber(c).catch(() => null) ?? (await asRecipient(send, c)).compare } catch (e) {          // with a card, the number of both keys, as the other one sees it (#574)
         return h('div', { class: 'card person', 'data-contact': c.fingerprint }, h('h3', {}, c.name), h('p', { class: 'sg-danger' }, errorText(e)), row(remove(c)))
     }
     const title = h('h3', {}, c.name), test = testAgent(c.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })
-    const go = button('Send to them', () => sendTo(c.fingerprint), '', { 'aria-label': `Send to ${c.name}` })
+    const go = button('Send to them', () => sendTo(c.fingerprint), '', { 'aria-label': `Send to ${c.name}` }), writing = h('div', { class: 'letter-place' })
+    const letter = c.card && button('Write a letter', () => { letter.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place: writing, contact: c })).catch(e => { letter.disabled = false; status(el.list, errorText(e), 'error') }) }, 'secondary', { 'aria-label': `Write a letter to ${c.name}` })          // a contact with a card can get a letter (#574)
     const rename = button('Rename', () => {
         const name = h('input', { type: 'text', class: 'short', maxlength: '60', autocomplete: 'off', value: c.name, 'aria-label': `The new name for ${c.name}` })
         const save = async (both = false) => { try { await renameContact(c, name.value, both); await draw(); status(el.list, 'The name is changed.', 'ok') } catch (e) { if (e.code === 'ENAME') field(says, 'error', changedKey(e, c.fingerprint), h('p', {}, 'We changed nothing. Choose another name, or keep both as they are.'), keepBoth(name.value, () => save(true))); else field(says, 'error', e.message); name.focus() } }
@@ -208,7 +220,7 @@ async function person(c, all) {
         says, row(go, !c.compared && !test && button('We compared it', async () => {
             if (!confirm(`Did ${c.name} read this to you, or see the same, on a call or in person?\n\n${compare}`)) return
             await markCompared(c); await draw(); status(el.list, 'Noted, with the date of today.', 'ok'); newBadges(earn('contact'))
-        }, 'secondary', { 'aria-label': `We compared the key of ${c.name}` }), rename, remove(c)))
+        }, 'secondary', { 'aria-label': `We compared the key of ${c.name}` }), letter || '', rename, remove(c)), writing)
 }
 const remove = c => button('Remove', async () => {
     if (!confirm(`Remove ${c.name} from your contacts?\n\nWhat you sent them still opens for them. To send something new, you need their key again.`)) return

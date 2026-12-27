@@ -1,0 +1,34 @@
+{
+ "code": "pt-PT",
+ "name": "Português",
+ "english": "Portuguese",
+ "date": {
+  "day": "{}, ",
+  "month": "{1} de {2}",
+  "year": " de {}",
+  "at": " às "
+ },
+ "months": {
+  "January": "janeiro",
+  "February": "fevereiro",
+  "March": "março",
+  "April": "abril",
+  "May": "maio",
+  "June": "junho",
+  "July": "julho",
+  "August": "agosto",
+  "September": "setembro",
+  "October": "outubro",
+  "November": "novembro",
+  "December": "dezembro"
+ },
+ "days": {
+  "Monday": "segunda-feira",
+  "Tuesday": "terça-feira",
+  "Wednesday": "quarta-feira",
+  "Thursday": "quinta-feira",
+  "Friday": "sexta-feira",
+  "Saturday": "sábado",
+  "Sunday": "domingo"
+ }
+}

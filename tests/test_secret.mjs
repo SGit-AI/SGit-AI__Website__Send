@@ -2,54 +2,39 @@
  *
  *   node --test tests/test_secret.mjs
  *
- * Serves www/ on a local port. Requests for https://api.send.sgit.ai/<release>/ are answered from the pinned release in
- * SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs.
+ * The pages are as they are published. See browser.mjs for SEND_API, AXE and SHOTS.
  * PART=reading, refusing, pictures, live, given, drawings, pages, back, screens-light, screens-dark or send runs one part, so that they can run at the same time.
  * WHERE=/use-cases/send-a-password/ runs the parts reading, refusing and pictures on that page, which has the same product on it (issue 303). It starts with
  * the form, so each visit first presses the button that leads to the first screen of /secret/; and it has decided for a drawing.
- * AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps a picture of every screen.
- * When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs.
+ * When something it needs is missing it says SKIP and fails: stop.mjs.
  *
  * No test here measures time, because a busy machine is slower. The reader of the strip stops after 2 seconds, so the
- * tests give it more, see `patient`. How much work a large picture is, is counted in pixels. */
+ * tests give it more, see browser.mjs. How much work a large picture is, is counted in pixels. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import http from 'node:http'
 import { readFile, writeFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import { DRAWINGS } from '../website/assets/secret/drawn/index.mjs'
-import { stop, parts } from './stop.mjs'
-import { CODE, patientDrawings } from './code.mjs'
-/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
-const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
-
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), ASSETS = path.join(CODE, 'secret')
-const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')), API = `${pin.host}/${pin.release}/`
-const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
-if (!existsSync(path.join(WWW, 'secret/index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const { seal, fromText, toText, checksum } = await import(path.join(RELEASE, 'send/send-secret.js'))
-const { WORDS } = await import(path.join(RELEASE, 'send/send-words.js'))
-const { modules } = await import(path.join(RELEASE, 'send/send-qr.js'))
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
-const WAIT = 60000                                       // a limit for a test that hangs, not a measure
+import { parts } from './stop.mjs'
+import { CODE } from './code.mjs'
+import { chromium } from './chromium.mjs'
+import { start as begin, end, visitor as someone, choice, look as lookAt, pin, origin, send, ROOT, WWW, WAIT } from './browser.mjs'
+const ASSETS = path.join(CODE, 'secret')
+const { seal, fromText, toText, checksum } = send.secret, { WORDS } = send.words, { modules } = send.qr
 const DAY = 86400000, LIMIT = 240, PHRASE = 'maple otter lemon ridge cobalt wind'
 /** The shape of a secret for one person, with invented bytes: whole, and nobody has a key for it. */
 const FOR_ONE = (() => { const b = Uint8Array.from({ length: 580 }, (_, i) => i * 37 + 11 & 255); b.set([0x13, 0, 0, 0, 0]); b.set(checksum(b.subarray(0, -2)), 578); return toText(b) })()
 const WHERE = process.env.WHERE || '/secret/', AWAY = WHERE !== '/secret/'
 const PAGE = 'https://send.sgit.ai/open/'               // what the card and the message say
-let server, base, home, browser, patient
+let base, home
 
 /** Everything a person's browser sent, and everything it tried to keep. */
 async function visitor(options = {}) {
-    const { at, from = browser, ...rest } = options
+    const { at, ...rest } = options
     const id = 'v' + Math.random().toString(36).slice(2)
-    const context = await from.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 390, height: 844 }, permissions: ['clipboard-read', 'clipboard-write'], userAgent: `test-${id}`, ...rest })
-    const v = { context, sent: [], hosts: new Set(), faults: [], kept: [] }
+    const { context, page, faults } = await someone({ server: false, accept: null, viewport: { width: 390, height: 844 }, userAgent: `test-${id}`, ...rest })
+    const v = { context, page, faults, sent: [], hosts: new Set(), kept: [] }          // sent: its own, with what our server got
     seen.set(`test-${id}`, v.sent)
     await context.exposeFunction('reportKept', what => { v.kept.push(what) })
     await context.addInitScript(() => {                         // notes a write even when it is removed again
@@ -61,15 +46,6 @@ async function visitor(options = {}) {
         document.addEventListener('securitypolicyviolation', e => console.error('policy: ' + e.violatedDirective))
     })
     context.on('request', r => { v.hosts.add(new URL(r.url()).origin); v.sent.push(r.url().split('#')[0] + (r.postData() ?? '')) })
-    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
-    await context.route(`${pin.host}/**`, async route => {
-        const q = route.request(), file = path.join(RELEASE, new URL(q.url()).pathname.replace(`/${pin.release}/`, ''))
-        if (!q.url().startsWith(API) || q.method() !== 'GET' || !file.startsWith(RELEASE) || !existsSync(file)) return route.fulfill({ status: 404 })
-        return route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) })
-    })
-    await patientDrawings(context)
-    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
-    v.page = await context.newPage()
     v.page.on('filechooser', () => {})                     // from the start, so that a slow browser is ready when a test waits for one
     const goto = v.page.goto.bind(v.page)
     v.page.goto = async (...a) => { const r = await goto(...a); await ready(v.page); if (AWAY && v.page.url() === base && await v.page.isVisible('#make')) await v.page.click('#have-picture'); return r }
@@ -168,20 +144,11 @@ const forge = (link, change) => { const b = fromText(link); change(b); b.set(che
 const body = page => page.evaluate(() => document.body.innerText + [...document.querySelectorAll('input,textarea')].map(x => x.value).join('\n'))
 
 before(async () => {
-    server = http.createServer(async (q, r) => {
-        let data = ''; for await (const c of q) data += c
-        seen.get(q.headers['user-agent'])?.push([q.method, q.url, ...q.rawHeaders, data].join('\n'))
-        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
-    })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok))
-    base = `http://127.0.0.1:${server.address().port}${WHERE}`
+    await begin({ asIs: true, hear: (q, body) => seen.get(q.headers['user-agent'])?.push([q.method, q.url, ...q.rawHeaders, body].join('\n')) })
+    base = origin + WHERE
     home = new URL('/', base).href
-    const strip = await readFile(path.join(ASSETS, 'strip.mjs'), 'utf8')
-    assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
 })
-after(async () => { await browser?.close(); server?.close() })
+after(end)
 
 const { skip } = parts('reading', 'refusing', 'pictures', 'live', 'given', 'drawings', 'pages', 'back', 'screens-light', 'screens-dark', 'send')
 const KINDS = AWAY ? { drawing: {} } : { drawing: {}, 'plain colour code': { strip: true }, 'QR code': { qr: true } }
@@ -1037,15 +1004,8 @@ describe('given: a picture from another window, and what one sees then (issue 40
 for (const colorScheme of ['light', 'dark']) describe(`every screen, ${colorScheme}`, { concurrency: 3, skip: skip('screens-' + colorScheme) }, () => {
     for (const width of [390, 820, 1280])
         test(`every screen, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
-            const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
-            const look = async name => {
-                assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-                if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${colorScheme}-${width}-${name}.png`), fullPage: true })
-                if (!axe) return
-                await page.evaluate(axe)
-                const r = await page.evaluate(() => axe.run())
-                assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-            }
+            const { page } = await visitor({ colorScheme, viewport: { width, height: 844 } })
+            const look = name => lookAt(page, `${colorScheme}-${width}-${name}`)
             const fresh = async to => { await page.goto('about:blank'); await page.goto(to) }
             await page.goto(base); await on(page, 'open'); await look('0-open'); await drop(page, { data: Buffer.from('x'), type: 'text/plain' }); await page.waitForSelector('#open-error p'); await look('0-problem'); await page.click(TO_MAKE); await on(page, 'make'); await look('1-make')
             await page.click('#save-picture'); await page.fill('#words', '1234'); await page.uncheck('#lock'); await look('A-off'); await page.check('#lock'); await more(page); await look('make-errors')
@@ -1183,14 +1143,8 @@ describe('/send/: a file is there at once, and one picture is looked at beside t
         await page.goto(base); await on(page, 'open'); assert.equal(await page.getAttribute('html', 'data-theme'), 'day'); assert.equal(await page.locator('[data-theme-pick]').count(), 0)
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`/send/, ${colorScheme}, ${width} px: no sideways scroll, axe clean`, async () => {
-        const a = await visitor(), { png } = await makePicture(a.page), { page } = await start({ colorScheme, viewport: { width, height: 844 } }), axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
-        const look = async name => {
-            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-            if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `${colorScheme}-${width}-${name}.png`), fullPage: true })
-            if (!axe) return
-            await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
-            assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-        }
+        const a = await visitor(), { png } = await makePicture(a.page), { page } = await start({ colorScheme, viewport: { width, height: 844 } })
+        const look = name => lookAt(page, `${colorScheme}-${width}-${name}`)
         await look('send'); await choose(page, png); await answered(page); await look('send-ours')
     })
 })

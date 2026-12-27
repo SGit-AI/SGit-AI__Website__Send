@@ -1,0 +1,12 @@
+/* examples.css, with its comments: website/assets/examples.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.x-page{display:grid;gap:clamp(36px,6vw,64px);padding-block:clamp(28px,5vw,56px)}.x-page h1,.x-page h2,.x-page h3,.x-page p{margin:0}.x-page h2{border:0;padding:0}
+.x-top{display:grid;gap:14px;max-width:46rem}.x-part{display:grid;gap:14px;min-width:0}.x-part>p{max-width:46rem}
+.x-list{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:22px;grid-template-columns:repeat(auto-fill,minmax(min(100%,20rem),1fr))}.x-list--4{grid-template-columns:repeat(auto-fill,minmax(min(100%,15.5rem),1fr))}
+.m-one{display:grid;grid-template-rows:auto 1fr;min-width:0;border:1px solid var(--sg-border);border-radius:20px;background:var(--sg-bg-surface);overflow:hidden}
+.m-one img{display:block;width:100%;height:auto}.x-art{display:block}.x-art:hover img{filter:brightness(1.06)}
+.x-two{display:grid;grid-template-columns:2fr 3fr;align-items:stretch;border-bottom:1px solid var(--sg-border)}.x-two .x-look{height:100%;object-fit:cover;object-position:0 0}
+.x-words{display:grid;gap:10px;padding:18px;align-content:start;grid-template-rows:auto auto 1fr}.x-words h3{font-size:1.25rem}.x-in{color:var(--sg-text-muted);font-size:.95rem;overflow-wrap:anywhere}
+.x-row{display:flex;flex-wrap:wrap;gap:8px;align-items:stretch;align-self:end}.m-one .x-row>*{flex:1 1 auto;padding-inline:10px}
+.m-get{font:inherit;font-weight:600;min-height:50px;padding:8px 14px;border-radius:12px;border:1px solid var(--sg-control-border);background:transparent;color:var(--sg-text-heading);cursor:pointer;display:inline-flex;gap:6px;align-items:center;justify-content:center;text-decoration:none;box-sizing:border-box}.m-get:hover{background:var(--sg-tint);border-color:var(--sg-accent)}.m-get small{color:var(--sg-text-muted);font-weight:400}[aria-busy=true]{cursor:progress;opacity:.7}
+.m-says{color:var(--sg-text-heading);overflow-wrap:anywhere}.m-says:empty{display:none}
+.x-own{display:grid;gap:14px;padding:clamp(20px,4vw,36px);border-radius:20px;border:1px solid var(--sg-border);background:var(--sg-tint)}

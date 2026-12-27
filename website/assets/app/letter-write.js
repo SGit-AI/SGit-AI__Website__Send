@@ -1,0 +1,47 @@
+/* letter-write.js: write a letter (Issues__Send #574) to somebody whose card I have: under a letter that was opened ("Write back"), and from the contacts.
+ * It loads only at that press. The letter is made here and given as a picture; nothing is sent anywhere. What is printed on the picture proves nothing:
+ * the names and the pattern of my key stand there only when I switch them on, and the page that opens it checks everything again. */
+import { h, button, row, status, saveAs } from './ui.js'
+import { contacts } from './keystore.js'
+import { styled } from './send-look.js'
+import { mine, hexOf, b64, fromB64 } from './swap.js'
+
+const enc = s => new TextEncoder().encode(s)
+/** place: where the box goes. contact: from keystore.js, with a card. */
+export async function writeBox({ send, place, contact }) {
+    await styled()
+    const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')]), letterWords = L.letterWords
+    const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
+    const text = h('textarea', { id: 'letter-write', rows: '5', maxlength: '800' }), left = h('p', { class: 'muted', role: 'status', id: 'letter-left' }), says = h('p', { class: 'progress', role: 'status', id: 'letter-write-says' }), out = h('div', { id: 'letter-made' })
+    const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
+    const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
+    text.addEventListener('input', count)
+    const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
+    shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
+    async function make() {
+        go.disabled = true; status(says, 'Making your letter, in this browser…')
+        try {
+            const k = await mine(send), me = await kc.readCard(fromB64(k.card)), now = await contacts.get(contact.fingerprint) ?? contact, to = await kc.readCard(fromB64(now.card))
+            const echo = now.echo && now.mineCard === hexOf(me.id) ? fromB64(now.echo) : null
+            const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: fromB64(k.card), signingKey: k.signingKey }, to, text: text.value, echo })
+            await contacts.put({ ...now, expect: b64(ask), mineCard: hexOf(me.id) })          // their answer brings this number back
+            const names = shown.checked ? { from: k.name, to: now.name } : {}, [{ drawCard }, { envelope }, { toPng }] = await Promise.all([import('../secret/drawn/engine.mjs'), import('../secret/drawn/stamp.mjs'), import('../secret/drawn/png.mjs')])
+            const canvas = h('canvas', { role: 'img', id: 'letter-picture', 'aria-label': `The picture of your letter${shown.checked ? ` to ${now.name}` : ''}: an envelope with a stamp and a seal. Its small marks are the encrypted letter.` })
+            drawCard(canvas, { bytes: L.toStrip(bytes), drawing: envelope({ key: shown.checked ? me.id : true }), mood: 0, words: letterWords(names) })
+            const blob = await toPng(canvas), file = new File([blob], 'a-letter.png', { type: 'image/png' }), done = h('p', { class: 'progress', role: 'status', id: 'letter-done' })
+            const ways = [navigator.canShare?.({ files: [file] }) && button('Share the picture', async () => { try { await navigator.share({ files: [file] }); status(done, 'Shared.') } catch (e) { if (e.name !== 'AbortError') status(done, 'That did not work here. Save the picture.') } }, '', { id: 'letter-share' }),
+                globalThis.ClipboardItem && navigator.clipboard?.write && button('Copy the picture', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status(done, 'Copied. Paste it in your chat.') } catch { status(done, 'Not copied. Save the picture.') } }, 'secondary', { id: 'letter-copy' }),
+                button('Save the picture', async () => { saveAs(new Uint8Array(await blob.arrayBuffer()), 'a-letter.png', 'image/png'); status(done, 'Saved as a-letter.png.') }, 'secondary', { id: 'letter-save' })].filter(Boolean)
+            status(says, ''); out.replaceChildren(h('h3', {}, 'Your letter is ready'), h('p', {}, 'Send this picture in your chat. It has your message, your public key and your signature. Only their key opens it.'), h('div', { class: 'letter-picture' }, canvas), row(...ways), done)
+        } catch (e) { status(says, e.message, 'error') }
+        go.disabled = false
+    }
+    place.replaceChildren(h('div', { class: 'letter-write-box', id: 'letter-write-box' },
+        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs.`),
+        h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
+        h('p', { class: 'check' }, shown, h('label', { for: 'letter-names' }, ' Show the names and your stamp on the picture')),
+        stampNote,
+        h('p', { class: 'muted', id: 'letter-signed' }, 'Your signature goes with it: whoever gets this letter can show others that your key signed it.'),
+        row(go), says, out))
+    text.focus()
+}

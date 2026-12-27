@@ -9,7 +9,9 @@ import assert from 'node:assert/strict'
 import { readFile, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, start, end, visitor, says, picture, saved, go, toSend, toOpen, give, lockedText, send, agents, choice, asSecret, ready, takePicture } from './browser.mjs'
-import { DRAWINGS, ALL, KEY_DRAWING, ACCESS_DRAWING } from '../website/assets/secret/drawn/index.mjs'
+import { DRAWINGS, ALL as READ, KEY_DRAWING, ACCESS_DRAWING } from '../website/assets/secret/drawn/index.mjs'
+/** The drawings with colours. The two envelopes of a letter (#574) are in the reader's list only by their patches; their drawings load with a letter, and the letter tests try them. */
+const ALL = READ.filter(d => d.moods)
 import { holds, CORNERS, SIZES } from '../website/assets/secret/drawn/engine.mjs'
 import { rowsOf } from '../website/assets/secret/drawn/marks.mjs'
 import { parts } from './stop.mjs'
@@ -26,7 +28,7 @@ async function lab() {
         const words = { title: 'An encrypted message', who: 'For Lamp, a test agent. Everybody can open it.', alarm: true, how: 'Open this picture at send.sgit.ai/open/', note: 'Encrypted for the key sha256:f83654de98b396f7', mono: true, until: 'It has no end date. Beta.' }
         const canvas = (w, h, ground = '#efe7dd') => { const c = Object.assign(document.createElement('canvas'), { width: w, height: h }), x = c.getContext('2d'); x.fillStyle = ground; x.fillRect(0, 0, w, h); x.imageSmoothingQuality = 'high'; return [c, x] }
         window.lab = {
-            E, ALL, drawMessage, toPng, canvas, random: n => Uint8Array.from({ length: n }, () => Math.random() * 256), same: (a, b) => !!a?.length && a.length === b.length && b.every((v, i) => v === a[i]),
+            E, ALL: ALL.filter(d => d.moods), drawMessage, toPng, canvas, random: n => Uint8Array.from({ length: n }, () => Math.random() * 256), same: (a, b) => !!a?.length && a.length === b.length && b.every((v, i) => v === a[i]),
             card(bytes, drawing, mood) { const [c] = canvas(1, 1); E.drawCard(c, { bytes, words, drawing, mood }); return c },
             /** The card in a picture of another size: at x, y, and w wide. */
             put(c, w, h, x, y, wide, turn = 0) { const [d, ctx] = canvas(w, h), high = wide * c.height / c.width; ctx.translate(x + wide / 2, y + high / 2); ctx.rotate(turn * Math.PI / 180); ctx.drawImage(c, -wide / 2, -high / 2, wide, high); return d },
@@ -39,7 +41,7 @@ async function lab() {
 
 describe('every drawing holds the encrypted data, and a chat may squeeze it', { concurrency: 2, skip: skip('chat') }, () => {
     test('the plan of each drawing: room for the longest message, away from the corner marks, inside the picture, words and three sets of colours', () => {
-        assert.deepEqual([DRAWINGS[0].id, KEY_DRAWING.id, ACCESS_DRAWING.id, new Set(ALL.map(d => d.id)).size], ['saturn', 'lock', 'access', ALL.length])
+        assert.deepEqual([DRAWINGS[0].id, KEY_DRAWING.id, ACCESS_DRAWING.id, new Set(READ.map(d => d.id)).size], ['saturn', 'lock', 'access', READ.length])
         for (const d of ALL) {
             assert.ok(holds(d) >= (d === ACCESS_DRAWING ? 1200 : 2100), `${d.id} holds ${holds(d)}`); assert.equal(d.says.length, 2); assert.equal(d.moods.length, d === KEY_DRAWING ? 1 : 3)
             for (const m of d.moods) assert.equal(m.colours.length, 4)

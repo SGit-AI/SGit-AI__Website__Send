@@ -4,7 +4,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { WWW, start, end, visitor, go } from './browser.mjs'
+import { WWW, start, end, visitor, go, noFault } from './browser.mjs'
 before(start); after(end)
 const urls = [...(await readFile(path.join(WWW, 'sitemap.xml'), 'utf8')).matchAll(/<loc>https:\/\/[^/]+([^<]*)/g)].map(m => m[1])
 
@@ -34,5 +34,14 @@ describe('/404.html: the swift (#549)', () => {          // ?here: at the bare a
     for (const width of [320, 390, 1280]) test(`with less motion it is a picture and no button, before and after a change of the setting; else Enter and Space make it fly; ${width} px`, async () => {
         const a = await visitor({ reducedMotion: 'reduce', viewport: { width, height: 800 } }), { page } = a; await go(page, LOST); await page.waitForLoadState('load'); await calm(page); await page.emulateMedia({ reducedMotion: 'no-preference' }); await lively(page); await flies(page, 'Space'); await page.emulateMedia({ reducedMotion: 'reduce' }); await calm(page); assert.deepEqual(a.faults, []); await a.context.close()
         const b = await visitor({ viewport: { width, height: 800 } }); await go(b.page, LOST); await b.page.waitForSelector('#swift button'); await lively(b.page); await flies(b.page, 'Enter'); await b.page.focus('#swift button'); await b.page.emulateMedia({ reducedMotion: 'reduce' }); await calm(b.page); assert.deepEqual(b.faults, []); await b.context.close()
+    })
+})
+describe('our accessibility check', { skip: process.env.AXE ? false : 'AXE says where axe-core is' }, () => {
+    test('it judges the contrast of text with a decoration behind it, which axe leaves open: light grey on white is found, dark text is not, and the page is as it was (#535)', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/404.html')
+        await page.evaluate(() => { document.body.innerHTML = '<main><h1>A title</h1><div id="card"><p id="words">Made-up words on a card.</p></div></main>'; const s = document.createElement('style'); s.textContent = '#card { position: relative; background: #fff; padding: 20px } #card::before { content: ""; position: absolute; inset: 0; background: #fff; z-index: -1 } #words { color: #ddd }'; document.head.append(s) })
+        await assert.rejects(noFault(page, 'light grey'), e => e.actual?.some(x => /color-contrast #words/.test(x)))
+        assert.match(await page.evaluate(() => getComputedStyle(document.querySelector('#card'), '::before').content), /^""$/, 'the decoration is back')
+        await page.evaluate(() => { document.querySelector('#words').style.color = '#222' }); await noFault(page, 'dark'); await v.context.close()
     })
 })

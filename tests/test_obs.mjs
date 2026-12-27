@@ -10,20 +10,19 @@ import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { stop } from './stop.mjs'
+import { launch } from './chromium.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 if (!existsSync(path.join(WWW, 'secret/done/index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const TYPES = { '.html': 'text/html; charset=utf-8', '.htm': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
 const SITE = 'https://send.sgit.ai', NOTES = 'dev.send.sgraph.ai'
 // Everything a note may hold. A field outside this list fails the test: nothing is counted that the privacy page does not name.
 const ALLOWED = new Set(['v', 'type', 'site', 'path', 'pv', 'ref', 'screen', 'ver', 'via', 'agent', 'name', 'value', 'visible_s', 'scroll', 'host', 'vid', 'country'])
 let browser
 
-before(async () => { browser = await chromium.launch().catch(e => stop('Chromium: ' + e.message)) })
+before(async () => { browser = await launch() })
 after(async () => { await browser?.close() })
 
 /** A visitor at send.sgit.ai. `init` runs before any page script. Returns the page and the requests made to the note host. */

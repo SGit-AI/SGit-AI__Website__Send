@@ -47,6 +47,9 @@ const opened = async (page, bytes, name) => { await page.waitForSelector('#save-
 /** What the pictures of the page say about themselves, as somebody hears it. */
 const alt = page => page.getAttribute('#file-card', 'alt')
 
+/** A short movie, made in the browser: green, with a white square that moves. And whether a picture of it is green, at a place where the square never is. */
+const clipOf = async page => Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'), r = new MediaRecorder(c.captureStream(20), { mimeType: 'video/webm;codecs=vp8' }), parts = []; r.ondataavailable = e => parts.push(e.data); let n = 0; const t = setInterval(() => { x.fillStyle = '#17806f'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#fff'; x.fillRect(n++, 40, 40, 40) }, 40); r.start(); await new Promise(ok => setTimeout(ok, 800)); r.stop(); await new Promise(ok => { r.onstop = ok }); clearInterval(t); const b = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ''; for (const c of b) s += String.fromCharCode(c); return btoa(s) }), 'base64')
+const green = c => [...c.getContext('2d').getImageData(300, 160, 1, 1).data].slice(0, 3).some(x => x > 20)
 if (part('look')) {
     test('a photo is seen before it goes, while it goes and after it; and it is never on the picture that is handed over', async () => {
         const g = await google({ slow: 700 }), v = await person(g, PHONE), { page } = v; await chosen(v, photo)
@@ -59,13 +62,26 @@ if (part('look')) {
     })
     test('a text as its first lines, a movie as its first image, a folder as its first pictures; and a sign with the kind for everything else, also for a photo that this browser cannot show', async () => {
         const v = await visitor(), { page } = v; await go(page, '/404.html')
-        const movie = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'), r = new MediaRecorder(c.captureStream(20), { mimeType: 'video/webm;codecs=vp8' }), parts = []; r.ondataavailable = e => parts.push(e.data); let n = 0; const t = setInterval(() => { x.fillStyle = '#17806f'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#fff'; x.fillRect(n++, 40, 40, 40) }, 40); r.start(); await new Promise(ok => setTimeout(ok, 800)); r.stop(); await new Promise(ok => { r.onstop = ok }); clearInterval(t); const b = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ''; for (const c of b) s += String.fromCharCode(c); return btoa(s) }), 'base64')
+        const movie = await clipOf(page)
         await toSend(page); const one = async (name, buffer) => { await page.setInputFiles('#file', { name, mimeType: '', buffer }); await page.waitForFunction(n => document.querySelector('#look strong')?.textContent === n, name, { timeout: WAIT }) }
         await one('notes.txt', Buffer.from('First line, é\n' + '<b>second</b> line\n'.repeat(9000))); assert.match(await page.innerText('.look-text'), /^First line, é\n<b>second<\/b> line/); assert.ok((await page.innerText('.look-text')).length < 800)
         await one('long.txt', Buffer.from('é'.repeat(70000) + 'x')); assert.equal(await page.locator('.look-text').count(), 1, 'a text that is cut in the middle of a letter is still a text')
-        await one('clip.webm', movie); assert.deepEqual(await page.$eval('#look canvas', c => [c.width, c.height, c.getAttribute('aria-label')]), [320, 180, 'The first image of the movie clip.webm']); assert.ok(await page.$eval('#look canvas', c => [...c.getContext('2d').getImageData(300, 160, 1, 1).data].slice(0, 3).some(x => x > 20)), 'and not a black one'); assert.equal(await page.locator('video').count(), 0)
+        await one('clip.webm', movie); assert.deepEqual(await page.$eval('#look canvas', c => [c.width, c.height, c.getAttribute('aria-label')]), [320, 180, 'The first image of the movie clip.webm']); assert.ok(await page.$eval('#look canvas', green), 'and not a black one'); assert.equal(await page.locator('video').count(), 0)
         for (const [name, bytes, kind] of [['IMG_0042.HEIC', latin('\0\0\0\x18ftypheic\0\0\0\0mif1heic'), 'HEIC picture'], ['plan.pdf', latin('%PDF-1.7 made up'), 'PDF document'], ['torn.jpg', latin('\xff\xd8\xff\xe0 not whole'), '.jpg file'], ['data.bin', randomBytes(900), '.bin file'], ['nothing.txt', Buffer.alloc(0), 'Empty file']]) { await one(name, bytes); const sign = await page.innerText('.look-sign'); assert.ok(sign.includes(kind) || name === 'torn.jpg', `${name}: ${sign}`); assert.ok(await page.isVisible('.look-end')) }
         await page.setInputFiles('#file', [photo, { ...photo, name: 'two.jpg' }, { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from('a') }]); await page.waitForSelector('.look-tiles canvas', { timeout: WAIT }); assert.equal(await page.locator('.look-tiles canvas').count(), 2); assert.match(await page.textContent('#look figcaption'), /files\.zip 3 files/); assert.deepEqual(v.faults, []); assert.equal(v.sent.filter(s => /POST|PUT/.test(s)).length, 0, 'nothing is uploaded to look at it')
+    })
+    test('a movie in a browser that paints late: its first image all the same, and when it never paints the sign and no black picture', async () => {
+        for (const late of [true, false]) {
+            const v = await visitor(), { page } = v; await go(page, '/404.html'); const clip = await clipOf(page)
+            await v.context.addInitScript(late => {          // what a busy browser does now and then: "seeked" comes, and there is nothing to draw until the image is painted
+                const ready = new WeakSet(), draw = CanvasRenderingContext2D.prototype.drawImage, ask = HTMLVideoElement.prototype.requestVideoFrameCallback
+                CanvasRenderingContext2D.prototype.drawImage = function (x, ...a) { if (!(x instanceof HTMLVideoElement) || ready.has(x)) return draw.call(this, x, ...a) }
+                HTMLVideoElement.prototype.requestVideoFrameCallback = function (f) { return ask.call(this, (now, about) => { if (late) setTimeout(() => { ready.add(this); f(now, about) }, 200) }) }
+            }, late)
+            await toSend(page); await page.setInputFiles('#file', { name: 'clip.webm', mimeType: 'video/webm', buffer: clip }); await page.waitForSelector(late ? '#look canvas' : '#look .look-sign', { timeout: WAIT })
+            if (late) assert.ok(await page.$eval('#look canvas', green), 'its first image'); else { assert.match(await page.innerText('#look .look-sign'), /movie/); assert.equal(await page.locator('#look canvas').count(), 0) }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
     })
     test('"Paste" and "or a folder" are there before the code is, paler and in their place; a press before that goes on when it is', async () => {
         const v = await visitor(), { page } = v; let free; const held = new Promise(ok => { free = ok }); await v.context.route('**/assets/app/send.js', async r => { await held; return r.continue() }); await go(page, '/')

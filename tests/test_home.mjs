@@ -2,45 +2,29 @@
  *
  *   node --test tests/test_home.mjs
  *
- * Serves www/ and the pinned release of the API, as test_secret.mjs does (SEND_API=<checkout>).
- * PART=home, look or size runs one part. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures.
- * When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
+ * The pages are as they are published, and there is no server for them. See browser.mjs for SEND_API, AXE and SHOTS.
+ * PART=home, look or size runs one part. When something it needs is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import http from 'node:http'
 import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
-import { countSteps } from './browser.mjs'
-import { stop, parts } from './stop.mjs'
-import { CODE, patientDrawings } from './code.mjs'
+import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT } from './browser.mjs'
+import { parts } from './stop.mjs'
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
-const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
-const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
-if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
-const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
 const { skip } = parts('home', 'look', 'size')
-let server, origin, browser, patient, ours
+let ours
 
-async function visitor(options = {}) {
-    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
-    const v = { context, sent: [], faults: [] }
-    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`))
-    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
-    await context.route(`${pin.host}/**`, async route => {
-        const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
-        return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
-    })
-    await patientDrawings(context)
-    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))   // the reader stops after 2 seconds, and a busy machine is slower
-    v.page = await context.newPage()
-    return v
+const visitor = options => someone({ server: false, accept: null, ...options })
+/** What the foot of a page has to say, in its language (#581): the English words, or what website/lang/ has for them. A page of a language that has not all of them is an error. */
+const FOOT = ['Nothing illegal, please.', 'On our pages, what encrypts and decrypts is release {} of the Send API from', ', served from here byte for byte and checked by your browser against', '; the pages themselves are from send.sgit.ai.']
+async function foot(f) {
+    const code = f.split(path.sep)[0], at = path.join(ROOT, 'website/lang', code); if (!existsSync(path.join(at, 'settings.json'))) return { please: FOOT[0], from: /On our pages, what encrypts and decrypts is release v[\d.]+ of the Send API from api\.send\.sgit\.ai, served from here byte for byte and checked by your browser against its manifest; the pages themselves are from send\.sgit\.ai\./ }
+    const words = Object.assign({}, ...await Promise.all((await readdir(at)).filter(x => x.startsWith('every-')).map(x => json(path.join('website/lang', code, x))))), has = s => { const en = Object.keys(words).find(k => k.includes(s)); assert.ok(en, `${code} has no words for: ${s}`); return words[en] }, plain = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const please = has(FOOT[0]).split('.')[0] + '.', [before, after] = has(FOOT[1]).split('{}'); assert.ok(after && before.startsWith(please))
+    return { please, from: new RegExp(plain(before) + 'v[\\d.]+' + plain(after) + ' api\\.send\\.sgit\\.ai' + plain(has(FOOT[2])) + ' [^;]{3,40}' + plain(has(FOOT[3])) ) }
 }
 /** The home page, when its code runs. */
 async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
@@ -62,17 +46,11 @@ async function quiet(v, ...files) {
 }
 
 before(async () => {
-    server = http.createServer(async (q, r) => {
-        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
-    })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    const strip = await readFile(path.join(CODE, 'secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    await start({ asIs: true })
     const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42')
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
+    ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: (await saved(page, () => page.click('#save-picture', { timeout: WAIT }))).body }; await context.close()
 })
-after(async () => { await browser?.close(); server?.close() })
+after(end)
 
 describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
     /** The same picture as HTML, as it comes from another window without a file. type: or as the encrypted text. */
@@ -84,7 +62,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         })
     test('while somebody types a secret the picture is the message: it comes with the first key and not before, on a computer beside the box and on a phone between the field and the button; Copy gives it, the words come, and it counts once (issue 406)', async () => {
         for (const [width, height] of [[1280, 800], [390, 844]]) {
-            const v = await visitor({ viewport: { width, height } }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])
+            const v = await visitor({ viewport: { width, height }, clipboard: true }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])
             await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(500); assert.ok(!asked.some(u => /live\.mjs/.test(u)), 'not before somebody types'); const state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), steps = () => page.evaluate(() => window.__steps ?? [])
             await page.focus('#start-text'); await page.keyboard.type('t'); await page.waitForSelector('#send-form[data-stage=secret]'); await page.keyboard.type('ulip-ladder-42'); await state('ready'); assert.equal(await page.inputValue('#secret-text'), 'tulip-ladder-42'); assert.equal(await page.innerText('#go'), 'Copy the picture'); assert.doesNotMatch(await page.innerText('main'), /made when you press/)
             const at = s => page.locator(s).boundingBox(), [text, art, go] = [await at('#secret-text'), await at('#live-card'), await at('#go')], where = JSON.stringify({ text, art, go }); if (width > 900) assert.ok(art.x > text.x + text.width && art.y + art.height <= height, where); else assert.ok(art.y > text.y + text.height && go.y > art.y + art.height && go.y + go.height <= height, where)
@@ -147,7 +125,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.goto(origin + '/'); await page.click('#start-text'); const end = await letters(page, ['h', 'he', 'hel'], 'hello'); go(); await ready(page); await end(); await is(page, 'hello'); await context.close()
     })
     test('an encrypted text of ours pasted into the secret opens (#385)', async () => {
-        const v = await open(), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+        const v = await open({ clipboard: true }), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
         await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
@@ -212,7 +190,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
         const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
         for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here], p + ': the API too comes from here (one host less)'); assert.deepEqual(await from('/learn/security/'), [here])
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what encrypts and decrypts is release v[\d.]+ of the Send API from api\.send\.sgit\.ai, served from here byte for byte and checked by your browser against its manifest; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, (await foot(f)).from, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
     })
     test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
         const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
@@ -258,7 +236,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = await words(f); assert.ok(t.includes('Nothing illegal, please.'), f + ': the foot'); if (!/^(articles|versions)\//.test(f)) assert.doesNotMatch(t, gone, f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = await words(f); assert.ok(t.includes((await foot(f)).please), f + ': the foot'); if (!/^(articles|versions)\//.test(f)) assert.doesNotMatch(t, gone, f) }
         const security = await words('learn/security/index.md'); assert.match(security, /Our own security agent reads the code/); assert.match(security, /with more than one AI model/)
     })
     test('/about/reality/ shows its status words as words, not as code', async () => {
@@ -266,13 +244,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
 })
 
-const check = async (page, name) => {
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
-    if (!axe) return
-    await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
-    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-}
+const check = look
 describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
@@ -345,6 +317,8 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
         await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
         await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)
         const t = (await visitor({ viewport: { width, height: 800 }, hasTouch: true, isMobile: true })).page; await t.goto(origin + '/'); await t.locator('.nl', { hasText: 'Send' }).tap(); assert.equal((await focus(t)).subs, 1); await t.focus('#got a'); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'after a finger: ' + JSON.stringify(f))
+        // after a finger the browser tells of a mouse at the same place, and now and then only when the focus has moved on
+        const b = await t.locator('.nl', { hasText: 'Send' }).boundingBox(); await t.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await t.waitForTimeout(300); f = await focus(t); assert.ok(f.subs === 0 && f.seen, 'the mouse that comes after a finger: ' + JSON.stringify(f))
     })
     test('the menu of a tablet on its side: the first touch opens a group, the second goes to its page; and with the keyboard', async () => {
         const { page } = await visitor({ viewport: { width: 1180, height: 820 }, hasTouch: true, isMobile: true }); await page.goto(origin + '/'); const group = page.locator('.nl', { hasText: 'Send' }); await group.tap(); assert.ok(await page.isVisible('.sub a[href="/vaults/"]')); assert.equal(page.url(), origin + '/'); await group.tap(); await page.waitForURL('**/send/')

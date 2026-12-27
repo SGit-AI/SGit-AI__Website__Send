@@ -51,7 +51,7 @@ async function take(files) {
     if (sendInput && await import('./picture-file-look.js').then(m => m.mayBe(files[0]), () => false)) { if (mine === latest) { say('', []); toBox(files) } return }          // a file in a picture opens in the box at the top (Issues__Send #280)
     const found = await look(files[0])
     if (mine !== latest) return
-    if (sendInput && ['card', 'answer'].includes(found.kind)) { say('', []); return toBox(files) }          // a key card is answered in the box at the top (#541)
+    if (sendInput && ['card', 'answer', 'letter'].includes(found.kind)) { say('', []); return toBox(files) }          // a key card is answered in the box at the top (#541), and a letter opens there (#574)
     if (found.kind === 'secret' && await passOn(found.bytes, files[0]) || found.kind === 'file' && await passOn(found.sealed, files[0], 'file')) return
     if (found.ours) { const [text, go] = about(found); say(text, [go, another]) }
     else if (await import('./picture-file-look.js').then(m => m.lost(files[0]).then(x => x && m.LOST), () => '').then(text => text && (mine === latest && say(text, [another]), true))) return

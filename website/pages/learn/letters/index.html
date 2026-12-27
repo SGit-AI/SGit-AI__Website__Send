@@ -1,0 +1,23 @@
+---
+title: The letters are the message
+description: How a card carries an encrypted message in the small squares of its letters, in 17 pictures, with a real card to open at the end.
+look: product
+policy: [server, vault-files]
+pictures: blob
+head: <link rel="stylesheet" href="/assets/letters.css">
+---
+<div class="h-wrap l-page">
+<div class="l-top"><h1>The letters are the message</h1>
+<p class="h-lead">The small squares in these letters are an encrypted message.</p>
+<p>No link, and nothing hidden behind the drawing. Go through the pictures to see how it works. At the end there is a real card to open.</p></div>
+<!-- letters -->
+<section class="l-try" id="try"><a class="l-card" href="/open/?example=letters" tabindex="-1"><img src="/assets/letters/open-this-one.webp" width="1200" height="1500" loading="lazy" alt="A card from Send with the words Hello 2027 in large letters made of small coloured squares. Whoever has this can read it"></a>
+<div class="l-words"><h2>Now open this one</h2><p>It is a real card, with a message in its letters. Press it, and your browser reads it.</p>
+<p>Or do what your friends would do: take a screenshot of the whole card, or save it, and give it to <a href="/open/">the page that opens pictures</a>. The picture is not sent to us.</p>
+<p class="l-row"><a class="h-btn" href="/open/?example=letters">Open this card</a> <a class="h-btn h-btn--two" href="/assets/letters/open-this-one.webp" download="open-this-one.webp">Save it</a></p></div></section>
+<section class="l-own"><h2>Who can read a card like this?</h2><p><strong>Whoever has the picture.</strong> The key is in the letters too. That is right for a greeting or an invitation, and wrong for a password.</p>
+<p>For a real secret, encrypt it for one person. Then only their key opens it, even when everybody can see the picture.</p>
+<p class="l-row"><a class="h-btn" href="/secret/share/">Send a secret</a> <a class="h-btn h-btn--two" href="/examples/">More examples to open</a></p></section>
+<details class="l-more"><summary>Where the pictures and the PDF are</summary><p>In a public vault: encrypted files that your browser gets and decrypts, with a read key that is in this page on purpose. The page shows a picture only when it is, byte for byte, the one on our list. The text in the word Alice is the opening of Alice's Adventures in Wonderland, by Lewis Carroll.</p></details>
+</div>
+<script type="module" src="/assets/app/letters.js"></script>

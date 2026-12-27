@@ -11,6 +11,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 - [I only got the home page, or a piece of a link or of encrypted text](#full-link)
 - [The picture does not open](#picture)
+- [I cannot open a letter](/learn/problems/letter/)
 - ["Paste picture" finds nothing](#paste)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)

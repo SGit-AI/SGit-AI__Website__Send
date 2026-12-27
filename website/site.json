@@ -109,6 +109,10 @@
           "href": "/learn/"
         },
         {
+          "title": "The letters are the message",
+          "href": "/learn/letters/"
+        },
+        {
           "title": "Security",
           "href": "/learn/security/"
         },
@@ -242,6 +246,13 @@
     "alt": "Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly."
   },
   "previews": [
+    {
+      "pages": ["/learn/letters/"],
+      "image": "/assets/preview-letters.jpg",
+      "width": 1200,
+      "height": 630,
+      "alt": "The letters are the message. An encrypted message, in a picture you can open. A card with the word Alice in large letters, made of small coloured squares."
+    },
     {
       "pages": ["/secret/", "/open/"],
       "image": "/assets/preview-open.jpg",

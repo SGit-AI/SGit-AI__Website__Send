@@ -1,25 +1,25 @@
-/* browser.mjs: what test_contacts.mjs and test_agents.mjs share. www/ on a local port, the pinned release of the API from
+/* browser.mjs: what the tests that open a browser share. www/ on a local port, the pinned release of the API from
  * SEND_API=<checkout> (or ../SGit-AI__Website__Send__API), the SG/Send API in memory, and Chromium. Every name, secret and key is
  * made up. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures. */
 import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
-import { CODE, patientDrawings, emptyPage } from './code.mjs'
+import { launch } from './chromium.mjs'
+import { CODE, patientDrawings, emptyPage, apart } from './code.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
-const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
+/** tools/api.json: the release of the API, and its host. */
+export const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 export { stop }
 if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!existsSync(path.join(WWW, 'contacts/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 export const send = await import(path.join(RELEASE, 'send/send-api.js'))
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 export const { agents } = JSON.parse(await readFile(path.join(ROOT, 'website/data/agents.json'), 'utf8'))
 // The reader of the strip stops after 2 seconds, and a busy machine is slower than that. Only this number is changed.
@@ -32,23 +32,25 @@ const built = () => statSync(path.join(WWW, 'version.json')).mtimeMs
 const newest = d => readdirSync(d, { withFileTypes: true, recursive: true }).reduce((n, f) => f.isFile() && !/__pycache__/.test(f.parentPath) ? Math.max(n, statSync(path.join(f.parentPath, f.name)).mtimeMs) : n, 0)
 let from = 0
 let server
-export async function start() {
+/** asIs: the pages as they are published, without this machine in their policy: for tests that ask no server. hear(request, body): every request, as our server gets it. */
+export async function start({ asIs = false, hear } = {}) {
     from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
-    server = http.createServer(async (q, r) => { const p = await local(WWW, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
+    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    browser = await launch()
 }
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 
-/** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page. */
-export async function visitor({ token = false, accept = true, ...options } = {}) {
-    const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
+/** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
+ *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. lost: requests get lost on purpose, and what the console says of them is no fault. */
+export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, from = browser, ...options } = {}) {
+    const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
     const v = { context, sent: [], faults: [], said: [], asked: '', accept }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('page', p => {
-        p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error') v.faults.push(m.text()) })
-        p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
+        p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error' && !(lost && /Failed to load resource/.test(m.text()))) v.faults.push(m.text()) })
+        if (accept !== null) p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
     })
     await context.route(`${pin.host}/**`, async route => {
         const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
@@ -56,7 +58,7 @@ export async function visitor({ token = false, accept = true, ...options } = {})
     })
     await patientDrawings(context); await emptyPage(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
-    await context.addInitScript(([base, token]) => {
+    if (server) await context.addInitScript(([base, token]) => {
         if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
         localStorage.setItem('send.sgit.ai.endpoint', base)
         if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
@@ -107,9 +109,19 @@ export async function openAndSave(page, press = () => page.click('#get', { timeo
 export async function look(page, name) {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
     if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
+    await noFault(page, name)
+}
+/** The accessibility check finds nothing. rules: only these groups of rules, as ['wcag2a', 'wcag2aa']; without it all of them.
+ *  For text with a decoration behind it (::before, ::after) axe cannot tell the contrast, and says nothing: on /secret/share/ that was a quarter of the text. So where that happens it looks
+ *  a second time, with the decorations off. */
+export async function noFault(page, name, rules) {
     if (!axe) return
-    const run = `axe.run({ resultTypes: ['violations'] })`, r = await page.evaluate('typeof axe').then(is => page.evaluate(is === 'undefined' ? `${axe}; ${run}` : run))          // the same rules. Only what is wrong is written out (#535)
-    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
+    const ask = options => page.evaluate(`axe.run(${JSON.stringify({ resultTypes: ['violations', 'incomplete'], ...options })})`), found = r => r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`)
+    if (await page.evaluate('typeof axe') === 'undefined') await page.evaluate(axe)          // loaded once for each page (#535)
+    const r = await ask(rules && { runOnly: rules }); assert.deepEqual(found(r), [])
+    if (!r.incomplete.some(x => x.id === 'color-contrast' && x.nodes.some(n => n.any[0]?.data?.messageKey === 'pseudoContent'))) return
+    await page.evaluate(() => { const s = window.__plain = new CSSStyleSheet(); s.replaceSync('*::before, *::after { content: none !important }'); document.adoptedStyleSheets = [...document.adoptedStyleSheets, s] })
+    try { assert.deepEqual(found(await ask({ runOnly: { type: 'rule', values: ['color-contrast'] } })), [], 'with the decorations off') } finally { await page.evaluate(() => { document.adoptedStyleSheets = document.adoptedStyleSheets.filter(s => s !== window.__plain); delete window.__plain }) }
 }
 /** Goes to a page as a new visit, also when only the part after # differs. */
 export const go = async (page, to) => { await page.goto('about:blank'); await page.goto(to.startsWith('http') ? to : origin + to) }

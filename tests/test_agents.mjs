@@ -23,6 +23,22 @@ const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', { keys, secret } = sen
 try { execFileSync('python3', ['-c', 'import cryptography, PIL'], { stdio: 'ignore' }) } catch { stop('python3 with cryptography and pillow is not here') }
 const all = JSON.stringify
 let folder, stranger, seen = 0
+/** Starts a Python program that can open no socket, ask for no name and start no other program. The refusal is Python's own (an audit hook), so it needs no right on the machine. It shows that OUR program needs no network.
+ * It is not a cage for a hostile one: code that is not Python could go around it (security, 27 December 2026). */
+const CUT = `import runpy, sys
+def no(event, args):
+    if event.startswith('socket.') or event in ('subprocess.Popen', 'os.system', 'os.exec', 'os.posix_spawn', 'os.fork', 'os.forkpty', 'ctypes.dlopen'): raise PermissionError('no network: ' + event)
+sys.argv = sys.argv[1:]; sys.path[0] = ''
+sys.addaudithook(no); runpy.run_path(sys.argv[0], run_name='__main__')
+`
+/** Tries to get out in four ways: a socket, a request, a name, and another program. */
+const PROBE = `import json, socket, subprocess, sys, urllib.parse, urllib.request
+to = sys.argv[1]; at = urllib.parse.urlsplit(to)
+def way(f):
+    try: f(); return 'went out'
+    except BaseException as e: return 'refused' if 'no network' in str(e) else repr(e)
+print(json.dumps([way(lambda: socket.create_connection((at.hostname, at.port), 5).close()), way(lambda: urllib.request.build_opener(urllib.request.ProxyHandler({})).open(to, timeout=5).close()), way(lambda: socket.getaddrinfo('localhost', 80)), way(lambda: subprocess.run([sys.executable, '-c', ''], check=True))]))
+`
 /** Runs one of the programs, in the folder where the files of these tests are. Gives what it printed, or the reason why it did not work. */
 const python = (...a) => run('python3', ['-B', PY, ...a], { cwd: folder }).then(r => r.stdout.slice(0, -1), e => e.stderr), node = (...a) => run('node', [JS, ...a], { cwd: folder }).then(r => r.stdout.slice(0, -1), e => e.stderr)
 /** What stands between the two lines around a message, which have the same random word. */
@@ -217,6 +233,8 @@ describe('test agents', { concurrency: 3 }, () => {
         const first = await commit('one'), leaked = await commit(Buffer.from(stranger.pem, 'utf16le')), gone = await commit('three'), last = await commit('four ' + lamp.privateKey)
         assert.match(await look(`${first}..HEAD`), new RegExp(`^notes\\.txt in [0-9a-f]{10}: a private key, ${stranger.print}$`, 'm')); assert.equal(await look(`${leaked}..HEAD`), ''); assert.equal(await look('HEAD..HEAD'), '')
         await commit('five', 'message ' + stranger.short); assert.match(await look(`${last}..HEAD`), /^commit in .*a private key/m, 'also in the message of a commit'); assert.match(await look('nowhere..HEAD'), /Error/, 'a range that is not there is no pass'); assert.ok(gone)
+        const five = git('rev-parse', 'HEAD'); await writeFile(path.join(repo, 'kept.br'), 'bytes that say nothing'); await commit('six'); git('rm', '-q', 'kept.br'); await commit('seven')
+        assert.match(await look(`${five}..HEAD`), /^kept\.br in [0-9a-f]{10}: an archive that we do not look into \(br\)/m, 'the rules that go by the name of a file hold here too')
     })
     test('the gate refuses any private key but these three, as PEM and in our short form, whole or broken', async () => {
         const ours = Object.fromEntries(await Promise.all(agents.map(async a => [`${a.id}.txt`, String(await agentFile(`${a.id}/private-key.txt`))]))), jwk = await crypto.subtle.exportKey('jwk', stranger.privateKey)
@@ -230,7 +248,7 @@ describe('test agents', { concurrency: 3 }, () => {
         const e = await check({ 'x.txt': stranger.short }); assert.match(e, new RegExp(stranger.print)); const half = lamp.privateKey.slice(0, 300) + stranger.short.slice(300); assert.match(await check({ 'x.txt': half }), /cannot read/)
     })
     test('the page: every key as text, as a picture and as raw files that belong together, and the prompt with the whole program in it', async () => {
-        const v = await visitor(), { page } = v, prompt = String(await agentFile('prompt.md')), program = await readFile(PY, 'utf8'); await go(page, '/test-agents/')
+        const v = await visitor({ clipboard: true }), { page } = v, prompt = String(await agentFile('prompt.md')), program = await readFile(PY, 'utf8'); await go(page, '/test-agents/')
         assert.match(await page.innerText('#on-purpose'), /private keys of these three on purpose. Everybody can open/); assert.match(await page.innerText('main'), /No real secrets: everybody has these keys/)
         assert.match(await page.innerText('#empty-chat'), /new, empty chat: no connectors, no accounts, and no files of yours[\s\S]*If it is not empty, the AI will name what it sees, and ask you first\. That is right\./)
         for (const a of agents) {
@@ -244,12 +262,16 @@ describe('test agents', { concurrency: 3 }, () => {
         const got = await saved(page, () => page.click('a[download="crumb-PRIVATE-key-for-testing.png"]')); assert.ok(got.body.equals(await agentFile('crumb/private-key.png')))
         await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('no') } }); await page.click('[data-copy="prompt-raw"]'); await says(page, '#copy-says', /did not let us copy/); assert.ok((await page.evaluate(() => getSelection().toString())).startsWith('You are going to play')); clean(v)
     })
-    test('the round trip: from the picture of a private key and the program alone, with no network, in both directions and both forms', async t => {
+    test('the round trip: from the picture of a private key and the program alone, with no network, in both directions and both forms', async () => {
         const v = await visitor(), { page } = v, room = path.join(folder, 'clean room'); await mkdir(room)
         // The clean room has two files: the program as it stands in the prompt, and the picture as the page saves it.
         const prompt = String(await agentFile('prompt.md')); await writeFile(path.join(room, 'agent.py'), /```python\n([^]*?)\n```/.exec(prompt)[1]); await copyFile(path.join(ROOT, 'www/test-agents/crumb/private-key.png'), path.join(room, 'key.png'))
-        const alone = await run('unshare', ['-rn', 'true']).then(() => ['unshare', '-rn'], () => []); if (!alone.length) t.diagnostic('this machine does not let us take the network away, so the program ran with it')
-        const agent = async (...a) => { const [c, ...more] = [...alone, 'python3', '-B', 'agent.py', ...a]; return (await run(c, more, { cwd: room, env: { PATH: process.env.PATH, HOME: room, PYTHONUSERBASE: process.env.PYTHONUSERBASE || path.join(homedir(), '.local') } })).stdout.slice(0, -1) }
+        // No network: Python itself refuses the program every socket and every other program. unshare takes the network away from the whole process as well, where a machine lets us (GitHub's do not).
+        const alone = await run('unshare', ['-rn', 'true']).then(() => ['unshare', '-rn'], () => []), cut = path.join(folder, 'cut.py'), probe = path.join(folder, 'probe.py'); await writeFile(cut, CUT); await writeFile(probe, PROBE)
+        const env = { PATH: process.env.PATH, HOME: room, PYTHONUSERBASE: process.env.PYTHONUSERBASE || path.join(homedir(), '.local') }, start = async (before, ...a) => { const [c, ...more] = [...before, ...a]; return (await run(c, more, { cwd: room, env })).stdout.slice(0, -1) }
+        assert.deepEqual(JSON.parse(await start([], 'python3', '-B', probe, origin)), ['went out', 'went out', 'went out', 'went out'], 'with the network each of the four ways gets out, so the next line means something')
+        assert.deepEqual(JSON.parse(await start([], 'python3', '-B', cut, probe, origin)), ['refused', 'refused', 'refused', 'refused'], 'the cut holds, on this machine and by itself')
+        const agent = (...a) => start(alone, 'python3', '-B', cut, 'agent.py', ...a)
         assert.equal(await agent('who', 'key.png'), `A private key, ${crumb.fingerprint}.`)
         await go(page, '/test-agents/'); await page.click('text=Send Crumb something made up'); await says(page, '#to-notice', /send something to Crumb, a test agent. Everybody can read it/); await says(page, '#their-key-says', /Everybody can read this. Made-up content only/)
         const link = await lockSecret(page, TEXT); assert.match(await page.innerText('#result'), /Everybody can read this. Made-up content only/); assert.ok(!/Only the owner|Nobody else can/.test(await page.innerText('#result')))

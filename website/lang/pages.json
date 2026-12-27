@@ -1,0 +1,12 @@
+{
+ "about": "Which files of a language each page needs. A page gets its own words and no others. A * at the end stands for every file that begins like that. A file that no page names stops the build. \"whole\": the pages that also have an address of their own in each language, as /pt/examples/, made by the build. \"same\" has the names that no language changes.",
+ "pages": {
+  "/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "send-*", "home-*"],
+  "/open/": ["every-*", "shared*", "open-*"],
+  "/secret/": ["every-*", "shared*", "secret-*"],
+  "/secret/share/": ["every-*", "shared*", "secret-*"],
+  "/examples/": ["every-*", "examples"]
+ },
+ "whole": ["/", "/examples/"],
+ "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
+}

@@ -28,6 +28,7 @@
   {"file": "photo", "part": "tool", "seconds": 15, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/tools/photo-data/: see and remove what a photo says (Issues__Send #451)"},
   {"file": "sent", "part": "all", "seconds": 14, "about": "/sent/, what this browser sent (Issues__Send #448)"},
   {"file": "examples", "part": "all", "seconds": 77, "about": "/examples/: files in pictures, to open here and to download (Issues__Send #493)"},
+  {"file": "lang_home", "part": "all", "seconds": 90, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/pt/, the home page in Portuguese: a secret, a file, a photo, a key and a swap, with no English word (Issues__Send #581)"},
   {"file": "lang", "part": "all", "seconds": 47, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554)"},
   {"file": "places", "part": "all", "seconds": 35, "about": "one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)"},
   {"file": "login", "part": "all", "seconds": 5, "about": "/login/, the first screen of Your Send (Issues__Send #507)"},
@@ -108,8 +109,12 @@
   {"file": "secret", "part": "reading", "where": "/use-cases/send-a-password/", "seconds": 17},
   {"file": "secret", "part": "back", "where": "/use-cases/send-a-password/", "seconds": 21},
   {"file": "pair", "part": "all", "seconds": 1, "about": "a secret in two pictures: split, joined strictly, the mark checked (Issues__Send #522)"},
+  {"file": "letter", "part": "all", "seconds": 2, "about": "a letter there and back, and every attack of its format refused (Issues__Send #574)"},
+  {"file": "letter_page", "part": "all", "seconds": 40, "about": "a letter on the site: opened on /open/ and in the home box, refused for another key and on /secret/ (Issues__Send #574)"},
+  {"file": "letters_program", "part": "all", "seconds": 20, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "feedback_page", "part": "all", "seconds": 4, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
   {"file": "feedback", "part": "all", "seconds": 1, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},
+  {"file": "letters_page", "part": "all", "seconds": 40, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
   {"file": "letters", "part": "all", "seconds": 18, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

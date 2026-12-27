@@ -3,11 +3,39 @@
     "about": "Words in the notes that lead to a page: the first time in each version. An address of a page, as /login/, and the numbers of issues become links by themselves.",
     "What you sent": "/sent/", "card creator": "/tools/cards/", "a card for a birthday": "/tools/cards/", "media centre": "/admin/media/", "Prices": "/use/pricing/", "Settings": "/settings/", "debrief": "/admin/debriefs/",
     "Under Tools": "/tools/", "test agents": "/test-agents/", "contacts": "/contacts/", "key pair": "/tools/key-pair/", "UUID": "/tools/uuid/", "the photo tool": "/tools/photo-data/", "storyboards": "/storyboards/",
-    "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the home page": "/"
+    "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the drawing that holds the message": "/learn/letters/", "the home page": "/"
   },
   "versions": [
     {
-      "version": "v0.2.24",
+      "version": "v0.2.28",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "A key for one exchange, letters for agents, and the home page in Portuguese",
+      "notes": "Where you make your key, you choose to keep it in this browser or to have it for one exchange: such a key has no backup, can no longer be used after a day, and is deleted the next time you open this site. Agents write, open and compare letters with a program of their own, letters.mjs, by code alone. Your contacts page shows the number for both keys, the same that the other one sees, before you say that you compared it. When this page cannot check a letter because of a fault of ours, it says so, and never that the letter was changed (issue 574). The home page has an address of its own in Portuguese, /pt/, with all that the sending box says on the way: a secret, a file, a photo and what is taken off it, your own Google Drive, somebody's key, and a swap of keys. The line that is ready to send to a friend is in Portuguese too. A picture of \"The letters are the message\" that does not come can be asked for again, the last one too. A help page, /learn/problems/letter/, for a letter that does not open (issues 581, 585, 576). With a finger on a wide screen, a group of the menu no longer opens again by itself."
+    },
+    {
+      "version": "v0.2.27",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "Letters: a message, your key and your signature in one picture",
+      "notes": "Write a letter to somebody whose card you have, from your contacts or under a letter that you got: one picture with your message, your key and your signature, that only their key opens. A letter for your key opens on Open and in the box of the home page: its text, what it proves, and the writer in your contacts, not compared yet. A letter for another key is refused, and a letter given to the page for secrets says where it opens. The first image of a movie that you choose is drawn once the browser has painted it, and never as a black picture: a browser that is busy gave one now and then (repaired by cl-1.send.dev-ops). Before a letter is read, every signature is checked for what it is meant to be (issue 574). In Portuguese now: what Send says inside the browser of another app, the answers of Google Drive, a sealed key, what is wrong with a picture, the descriptions of pictures, and one line in the foot of every page. The examples have an address of their own in Portuguese, /pt/examples/, where a browser in Portuguese is led, and a link in the foot goes back. The pictures of \"The letters are the message\" come a little earlier for somebody quick (issues 581, 571)."
+    },
+    {
+      "version": "v0.2.26",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "How a card carries a message in its letters, in 17 pictures",
+      "notes": "A page of its own, /learn/letters/, shows step by step how a message gets into the small squares of the letters: with the buttons, with a finger or with the arrow keys. The words of each picture stand beside it as text. At the end there is a real card to open, and all of it can be saved as a PDF. The pictures and the PDF come from a public vault, and each is checked before it is shown. How it works and Open lead there (issue 571). The words of the Portuguese stand in small files now, and a page loads only its own: nothing else is different there (issue 581)."
+    },
+    {
+      "version": "v0.2.25",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "Swap keys: your name first, and their card is a contact at once",
+      "notes": "Swap keys with somebody asks what people should call you first, with a made-up name to take or change. A key card that you are given is kept in your contacts at once, not compared yet, and you can change what you call them. Your key page gives the card for swapping keys too. A press on Swap keys with somebody in the first seconds of the home page is no longer lost (issues 573 and 574)."
+    },
+    {
+      "version": "v0.2.24", "released": true,
       "date": "2026-12-27",
       "kind": "fix",
       "title": "Your name on an answer, and clearer words when something does not open",

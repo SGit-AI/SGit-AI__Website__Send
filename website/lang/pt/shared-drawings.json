@@ -1,0 +1,17 @@
+{
+ "An example, with no message in it: a card with a drawing, {}. It says: {}": "Um exemplo, sem nenhuma mensagem: um cartão com um desenho, {}. Na imagem está escrito, em inglês: {!}",
+ "An example, with no message in it: {}": "Um exemplo, sem nenhuma mensagem: {}",
+ "The picture of a key card: a light card with a drawing, {}. It says: {}": "A imagem de um cartão com uma chave: um cartão claro com um desenho, {}. Na imagem está escrito, em inglês: {!}",
+ "The picture of an answer to a key card: a dark card with a drawing, {}. It says: {}": "A imagem de uma resposta a um cartão com uma chave: um cartão escuro com um desenho, {}. Na imagem está escrito, em inglês: {!}",
+ "The picture to send: a card with a drawing, {}. It says: {}": "A imagem para enviar: um cartão com um desenho, {}. Na imagem está escrito, em inglês: {!}",
+ "The picture to send: {}. {}. It says how to open it, and has a {} and no drawing.": "A imagem para enviar: {!}. {!}. Diz como se abre, e tem um {} e nenhum desenho.",
+ "a cherry flower on its branch. Its five petals are made of small marks in four colours, and they are the encrypted message": "uma flor de cerejeira no seu ramo. As cinco pétalas são feitas de pequenas marcas em quatro cores, e são elas a mensagem encriptada",
+ "a double helix. Its two ribbons are made of small marks in four colours, and they are the encrypted message": "uma dupla hélice. As duas fitas são feitas de pequenas marcas em quatro cores, e são elas a mensagem encriptada",
+ "a hot-air balloon with two people in its basket. Its cloth is made of small marks in four colours, and they are the encrypted message": "um balão de ar quente com duas pessoas no cesto. O pano é feito de pequenas marcas em quatro cores, e são elas a mensagem encriptada",
+ "a lake between mountains, with the sun low behind them. The water is made of small marks in four colours, and they are the encrypted message": "um lago entre montanhas, com o sol baixo atrás delas. A água é feita de pequenas marcas em quatro cores, e são elas a mensagem encriptada",
+ "a large key on a ticket. The small marks of its round part, its stem and its teeth, in four colours, are the encrypted access key": "uma chave grande num bilhete. As pequenas marcas da sua parte redonda, da haste e dos dentes, em quatro cores, são a chave de acesso encriptada",
+ "a lock that is open and smiles. The small marks of its body, in four colours, are the key": "um cadeado aberto que sorri. As pequenas marcas do seu corpo, em quatro cores, são a chave",
+ "a monarch butterfly with open wings. The small scales between the veins, in four colours, are the encrypted message": "uma borboleta-monarca de asas abertas. As pequenas escamas entre as nervuras, em quatro cores, são a mensagem encriptada",
+ "a rocket that takes off. The fire and the cloud under it are made of small marks in four colours, and they are the encrypted message": "um foguetão a levantar voo. O fogo e a nuvem debaixo dele são feitos de pequenas marcas em quatro cores, e são elas a mensagem encriptada",
+ "the planet Saturn. Its wide ring is made of small marks in four colours, and they are the encrypted message": "o planeta Saturno. O seu anel largo é feito de pequenas marcas em quatro cores, e são elas a mensagem encriptada"
+}

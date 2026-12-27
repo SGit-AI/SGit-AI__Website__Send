@@ -28,10 +28,13 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
 """
 import base64
+import concurrent.futures
 import gzip
 import hashlib
 import html
+import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -112,10 +115,11 @@ class Gate:
 
     def media(self):
         """Every piece on /admin/media/ has its files, its licence, and says so when AI helped (Issues__Send #501)."""
-        import examples_page, media
-        for what in media.problems(*media.load()) + examples_page.problems(examples_page.load()): self.fail(what)
+        import examples_page, lang, letters_page, media
+        for what in media.problems(*media.load()) + examples_page.problems(examples_page.load()) + letters_page.problems(letters_page.load()) + lang.problems(): self.fail(what)
 
     def links(self):
+        import lang
         print('== links, twins, llms.txt, origins')
         pages = sorted(p for p in WWW.rglob('*.html'))
         linked = set()
@@ -125,7 +129,8 @@ class Gate:
             rel = page.relative_to(WWW).as_posix()
             twin = page.with_suffix('.md')
             if rel == '404.html': continue
-            if not twin.exists(): self.fail(f'{rel}: no markdown twin')
+            if rel.split('/')[0] in lang.languages(): pass          # /pt/: its twin is the English one, and the foot of the page leads there
+            elif not twin.exists(): self.fail(f'{rel}: no markdown twin')
             elif '(/' + twin.relative_to(WWW).as_posix() + ')' not in llms: self.fail(f'{rel}: twin not in llms.txt')
             for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
                 ref = m.group(1)
@@ -171,14 +176,19 @@ class Gate:
         return out
 
     def scan(self, things):
-        """things: (name, bytes). The same bytes under two names, as in website/ and www/, are read once."""
-        allow, known = set(), {}
+        """things: (name, bytes, and where it is when the name does not say it). The same bytes under two names, as in website/ and www/, are read once."""
+        allow = set()
         allow_file = ROOT / 'tools' / 'tripwire-allow.txt'
         if allow_file.exists():
             allow = {l.split('#')[0].strip() for l in allow_file.read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()}
-        for name, data in things:
+        marks, once = [], {}
+        for name, data, *where in things:
             mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
-            if mark not in known: known[mark] = self.leaks(name, data, allow)
+            marks.append((name + ''.join(where), mark)); once.setdefault(mark, (name, data))
+        # Each file is looked at alone, so all the processors of the machine share them. One that breaks off ends the gate with an error.
+        with concurrent.futures.ProcessPoolExecutor(len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()) as pool:
+            known = dict(zip(once, pool.map(self.leaks, *zip(*once.values()), itertools.repeat(allow), chunksize=4), strict=True)) if once else {}
+        for name, mark in marks:
             for what in sorted(known[mark]): self.fail(f'{name}: {what}')
 
     def tripwire(self, root=ROOT, files=None):
@@ -194,7 +204,7 @@ class Gate:
             out, at = git('cat-file', '--batch', input=b''.join(n + b'\n' for n in names)), 0
             while at < len(out):
                 end = out.index(b'\n', at); name, kind, size = out[at:end].split(); at = end + 1; data = out[at:at + int(size)]; at += int(size) + 1
-                if kind != b'tree': yield f'{names[name].decode(errors="replace") or kind.decode()} in {name[:10].decode()}', data
+                if kind != b'tree': yield names[name].decode(errors='replace') or kind.decode(), data, f' in {name[:10].decode()}'          # the name as it is: some rules go by its ending. Git gives one name for each content, the first; the rules for the bytes do not need it
         self.scan(things())
         print(f'   {len(names)} objects')
 
@@ -320,6 +330,7 @@ class Gate:
             except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
 
     def previews(self):
+        import lang
         print('== the preview of a link, and code shown as text')
         c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
         def wanted(url):
@@ -330,7 +341,8 @@ class Gate:
             for url in q['pages']:
                 if not (WWW / url.strip('/') / 'index.html').is_file(): self.fail(f'site.json: a preview for {url}, and there is no such page')
         for page in WWW.rglob('*.html'):
-            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); want = wanted('/' + rel.as_posix().removesuffix('index.html'))
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url)
+            if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}          # the same picture, and its words in the language of the page
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
             for name, value in want.items():
                 if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')

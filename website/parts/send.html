@@ -26,7 +26,7 @@
     <p id="paste-says" class="field-says" role="status"></p>
     <div id="or-type" class="or-type"><label for="start-text">or type a secret</label>
       <textarea id="start-text" rows="1" placeholder="or type a secret" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no"></textarea></div>
-    <p id="swap-line" class="swap-line"><button type="button" class="link" id="swap-keys">Swap keys with somebody</button></p>
+    <p id="swap-line" class="swap-line"><button type="button" class="link" id="swap-keys" data-early="swap">Swap keys with somebody</button></p>
     <div class="picked-row"><ul id="picked" class="list hidden"></ul><label for="file" class="change" id="change-file">Change</label></div>
     <div id="several" class="several hidden"></div>
     <fieldset id="via-box" class="cards hidden"><legend>How it goes</legend>
@@ -53,7 +53,7 @@
     <div class="counted"><label for="secret-text" class="tabs-legend">Your secret</label> <span id="secret-count" class="muted hidden">0 of 1,500 bytes</span></div>
     <textarea id="secret-text" rows="3" placeholder="Type or paste a password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" translate="no" aria-describedby="secret-says secret-count secret-note"></textarea>
     <p id="secret-says" class="field-says error" role="alert"></p>
-    <p id="words-line" class="words-line hidden" translate="no"></p>
+    <p id="words-line" class="words-line hidden"></p>
     <p id="secret-note" class="muted hidden">It becomes a picture, and your browser makes it. The picture has room for 1,500 bytes. A plain letter takes 1. A letter like é, or an emoji, takes more.</p>
   </div>
   <!-- the picture that is sent, all the time while somebody types: ../assets/secret/live.mjs -->

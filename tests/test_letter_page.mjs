@@ -1,0 +1,102 @@
+/* test_letter_page.mjs: a letter on the site (Issues__Send #574): made for Ben's card, drawn as the envelope with a stamp, and given to /open/, to the box at the
+ * top of the home page, to another browser and to /secret/. Every name, key and word is made up.   node --test tests/test_letter_page.mjs   (see browser.mjs) */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import * as M from './browser.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+
+const kc = await import(path.join(M.ROOT, 'website/assets/secret/key-card.mjs')), L = await import(path.join(M.ROOT, 'website/assets/secret/letter.mjs'))
+const { send, WAIT } = M, TEXT = 'The made-up door code is 4071. Olá!'
+const fromB64 = t => Uint8Array.from(Buffer.from(t.replace(/-/g, '+').replace(/_/g, '/'), 'base64'))
+const home = async page => { await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+/** A key in this browser, with its card, made by "Swap keys with somebody". Gives the card's bytes. */
+async function keyOf(page, name) {
+    await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name', { timeout: WAIT }); await page.fill('#swap-first-name', name); await page.click('#swap-make')
+    await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+    return fromB64(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].card))
+}
+/** The picture of a letter, drawn by the site's engine in a page, as PNG. */
+async function drawn(page, letter) {
+    const b64 = await page.evaluate(async bytes => {
+        const [{ drawCard }, { STAMPED }, { toPng }] = await Promise.all(['drawn/engine', 'drawn/stamp', 'drawn/png'].map(f => import(`/assets/secret/${f}.mjs`)))
+        const canvas = document.createElement('canvas'); drawCard(canvas, { bytes: Uint8Array.from(bytes), drawing: STAMPED, mood: 0, words: { title: 'A letter for one person', who: 'Only their key opens it.', how: 'Open it at send.sgit.ai/open/', note: 'Anybody can print these words. The page checks.', until: 'Beta.' } })
+        const blob = await toPng(canvas); return btoa(String.fromCharCode(...new Uint8Array(await blob.arrayBuffer())))
+    }, [...L.toStrip(letter)])
+    return Buffer.from(b64, 'base64')
+}
+
+before(M.start); after(M.end)
+describe('a letter, opened where a key is', () => {
+    let ben, picture, ana, firstAsk, benCard
+    before(async () => {
+        ben = await M.visitor(); const card = await keyOf(ben.page, 'Ben Made-Up'), to = await kc.readCard(card); benCard = card
+        const p = await send.keys.makeKeyPair(), s = await kc.makeSigningKey(), mine = await kc.makeCard({ encryptKey: p.publicKey, signing: s, name: 'Ana Made-Up' }); ana = { card: mine, read: await kc.readCard(mine), p, s }
+        const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: mine, signingKey: s.privateKey }, to, text: TEXT }); assert.equal(bytes.length, 2469); firstAsk = ask
+        picture = await drawn(ben.page, bytes)
+    })
+    after(async () => { await ben?.context.close() })
+    test('on /open/: the text, what it proves and what not, and the writer in the contacts, not compared yet', async () => {
+        const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
+        assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-title'), 'A letter from somebody who calls themselves Ana Made-Up')
+        const ticks = await page.locator('#letter-ticks li').allTextContents(); assert.deepEqual(ticks, ['Only your key opens it, and it was written for your key.', 'Signed with the key inside it: nobody changed it on the way.', 'Ana Made-Up is in your contacts now, not compared yet.'])
+        assert.ok(await page.isVisible('#letter-stamp'), 'the pattern of the key, drawn from the checked key'); assert.match(await page.textContent('.letter-stamp-box'), /^The stamp helps you recognise a key\. It is not a proof: only the number you compare together is\.$/)
+        assert.equal(await page.locator('#letter-place a[href="/learn/letters/"]').count(), 0, 'that page is about the cards of 555, not about letters'); assert.match(await page.textContent('#letter-compare'), /^Not compared yet/)
+        assert.ok((await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).some(c => c.name === 'Ana Made-Up' && c.card), 'kept with her card')
+        assert.deepEqual(ben.faults ?? [], [])
+    })
+    test('the same letter again: said so, and in the box at the top of the home page', async () => {
+        const { page } = ben; await home(page); await page.setInputFiles('#file', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
+        assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-again'), 'You opened this same letter before.'); assert.equal(await page.getAttribute('#letter-again', 'class'), 'muted', 'a quiet line, not an error')
+    })
+    test('Write back: Ben answers under the letter, the picture carries the number of hers, and her key opens it', async () => {
+        const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-back', { timeout: WAIT })
+        await page.click('#letter-back'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.match(await page.textContent('#letter-signed'), /can show others that your key signed it/); assert.match(await page.textContent('#letter-not-compared'), /^Not compared yet: only the key on this card opens it, and you have not checked with Ana Made-Up that it is theirs\.$/)
+        assert.ok(await page.isHidden('#letter-names-note')); await page.check('#letter-names'); assert.match(await page.textContent('#letter-names-note'), /^Your name, their name and your stamp are shown on the picture\. Anyone who sees two of your letters can tell they come from the same key\.$/)
+        await page.fill('#letter-write', 'Made-up answer: Friday works.'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+        const { body } = await M.saved(page, () => page.click('#letter-save'))
+        const bytes = await page.evaluate(async b64 => { const [{ loadPicture }, { readPicture }] = await Promise.all([import('/assets/secret/picture.mjs'), import('/assets/secret/kinds/index.mjs')]); const p = await loadPicture(new Blob([Uint8Array.from(atob(b64), c => c.charCodeAt(0))])); try { return [...await readPicture(p)] } finally { p.close() } }, body.toString('base64'))
+        const got = await L.readLetter({ send, kc, bytes: L.fromStrip(Uint8Array.from(bytes)), me: ana.read, privateKey: ana.p.privateKey })
+        assert.equal(got.text, 'Made-up answer: Friday works.'); assert.equal(got.card.name, 'Ben Made-Up'); assert.deepEqual(got.record.echo, firstAsk, 'it gives back the number of her letter')
+    })
+    test('from the contacts: a contact with a card has "Write a letter"', async () => {
+        const { page } = ben; await M.go(page, '/contacts/'); await page.waitForSelector('button[aria-label="Write a letter to Ana Made-Up"]', { timeout: WAIT }); await page.click('button[aria-label="Write a letter to Ana Made-Up"]')
+        await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.textContent('#letter-write-box h3'), 'A letter to Ana Made-Up')
+        const shown = await page.locator('.person', { hasText: 'Ana Made-Up' }).locator('dd.compare').textContent(), want = (await kc.pairCompare(await kc.readCard(benCard), ana.read)).join(' ')
+        assert.equal(shown, want, 'the number of both keys, the one that she sees too, and not the number of her key alone')
+    })
+    test('with the program for agents (A5): a letter of the program opens on the page, and a letter of the page opens in the program', async () => {
+        const dir = mkdtempSync(path.join(tmpdir(), 'letters-')), PROGRAM = path.join(M.ROOT, 'website/static/test-agents/letters.mjs'), run = (...a) => execFileSync('node', [PROGRAM, ...a], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } })
+        const { keyPicture } = await import(PROGRAM), { page } = ben
+        writeFileSync(path.join(dir, 'ben.png'), await keyPicture(fromB64(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].card))))
+        run('key', 'bot', 'Agent Made-Up'); writeFileSync(path.join(dir, 't.txt'), 'Made-up words from code.'); run('write', 'bot', 'ben.png', 't.txt', 'l.png')
+        await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(readFileSync(path.join(dir, 'l.png')), 'l.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
+        assert.equal(await page.textContent('#letter-text'), 'Made-up words from code.'); assert.equal(await page.textContent('#letter-title'), 'A letter from somebody who calls themselves Agent Made-Up')
+        await page.click('#letter-back'); await page.fill('#letter-write', 'Made-up answer from the page.'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+        const { body } = await M.saved(page, () => page.click('#letter-save')); writeFileSync(path.join(dir, 'back.png'), body)
+        const opened = run('open', 'bot', 'back.png'); assert.match(opened, /They call themselves "Ben Made-Up"/); assert.match(opened, /It answers your last letter: the number came back\./); assert.match(opened, /Made-up answer from the page\./)
+    })
+    test('another browser, with a key of its own: for another key, nothing opened; with no key: said so', async () => {
+        const mal = await M.visitor(); await keyOf(mal.page, 'Mal Made-Up'); await M.go(mal.page, '/open/'); await mal.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
+        await mal.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.equal(await mal.page.textContent('#letter-wrong'), L.SAY.forOther); assert.equal(await mal.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#other'); assert.equal(await mal.page.locator('#letter-text').count(), 0)
+        const nobody = await M.visitor(); await M.go(nobody.page, '/open/'); await nobody.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
+        await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/); assert.equal(await nobody.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#browser')
+        const messages = [await nobody.page.innerText('#letter-wrong'), await mal.page.innerText('#letter-wrong'), L.SAY.damaged, L.SAY.changed, L.SAY.broken]
+        await M.go(nobody.page, '/learn/problems/letter/')
+        const help = await nobody.page.innerText('main')
+        for (const message of messages) assert.ok(help.includes(message), message)
+        await mal.context.close(); await nobody.context.close()
+    })
+    test('on /secret/: a letter is no secret, and the page says where it opens', async () => {
+        const v = await M.visitor(); await M.go(v.page, '/secret/'); await v.page.setInputFiles('#file', M.picture(picture, 'a-letter.png')); await v.page.waitForSelector('#open-error p', { timeout: WAIT })
+        assert.match(await v.page.innerText('#open-error'), /This is a letter, and not a secret\.[\s\S]*Go to the page Open/)
+        const message = await v.page.locator('#open-error p').first().innerText()
+        const helpLink = await v.page.getAttribute('#open-error a', 'href')
+        assert.equal(helpLink, '/learn/problems/letter/#open')
+        await M.go(v.page, helpLink)
+        assert.ok((await v.page.innerText('main')).includes(message))
+        await v.context.close()
+    })
+})
