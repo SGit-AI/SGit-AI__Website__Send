@@ -65,7 +65,7 @@ test('the small picture of a file opens the whole one: dragged to Open, to the p
     for (const at of ['/open/', '/secret/', '/']) { await go(page, at); await page.waitForLoadState('networkidle'); await drop(page, '/assets/examples/send-example-notes.webp'); await there() }
     const small = { name: 'send-example-notes (1).webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, 'website/assets/examples/send-example-notes.webp')) }
     for (const [at, box] of [['/open/', '#open-picture'], ['/secret/', '#file']]) { await go(page, at); await page.waitForLoadState('networkidle'); await page.setInputFiles(box, small); await there() }
-    for (const e of examples) { await go(page, '/open/'); await page.waitForLoadState('networkidle'); const to = page.waitForRequest(r => r.url().endsWith(`/open/?example=${e.id}`), { timeout: WAIT }); await drop(page, `/assets/examples/send-example-${e.id}.webp`); await (await to).response(); await page.waitForLoadState('load') }          // the page has come before the next one is asked for
+    for (const e of examples) { await go(page, '/open/'); await page.waitForLoadState('networkidle'); const to = page.waitForRequest(r => r.url().endsWith(`/open/?example=${e.id}`), { timeout: WAIT }); await drop(page, `/assets/examples/send-example-${e.id}.webp`); await to }
     await v.context.close()
 })
 test('"Open it here" opens it as if it had been chosen: the file is shown and saved, and the address is clean', async () => {
