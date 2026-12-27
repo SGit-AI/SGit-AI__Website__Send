@@ -1,6 +1,6 @@
 /* test_sealed_page.mjs: "Your key" on /keys/ inside an identity (Issues__Send #605, before that #507). No words any more: the key is made at once and
  * kept as one that can leave as a file (#605, PRINCIPLES.md 7), and the page says so; an old key sealed with words is opened once with them and kept the new way, refused when its clear copy was
- * changed, or removed and replaced with no words; a tab identity keeps its key in the page only; two tabs keep two identities, and one tab's sign
+ * changed, or removed and replaced with no words; a tab identity has its key at once, in the page only; two tabs keep two identities, and one tab's sign
  * out leaves the other's. Every word is made up or made by the page.
  *
  *   SEND_API=<checkout> node --test tests/test_sealed_page.mjs */
@@ -71,9 +71,10 @@ describe('the key on /keys/, in an identity (605)', () => {
         const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/404.html')
         assert.deepEqual(await page.evaluate(async () => { const { loadApi, accountNow } = await import('/assets/app/api.js'), one = async () => { await loadApi(); try { return !!accountNow() } catch (e) { return e.message } }; const first = one(); const more = []; for (let i = 0; i < 200; i++) { more.push(one()); await new Promise(ok => setTimeout(ok, i % 10 ? 0 : 1)) } return [...new Set([await first, ...await Promise.all(more)])] }), [true]); clean(v); await v.context.close()
     })
-    test('an identity of one tab: its key is made in this page only, and gone after a reload', async () => {
-        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.click('#make-key'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
-        assert.equal((await stored(page)).keys, 0, 'nothing at rest'); await page.reload(); await page.waitForSelector('#make-key', { timeout: M.WAIT }); clean(v); await v.context.close()
+    test('an identity of one tab: its key is there at once, with no button, in this page only, and it can leave; after a reload it is another one (principle 4)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await page.locator('#make-key').count(), 0)
+        const print = await page.getAttribute('#my-key [data-key]', 'data-key'); assert.equal(await out(page, print), 'out'); assert.equal((await stored(page)).keys, 0, 'nothing at rest'); assert.match(await page.innerText('#page-only'), /goes when you leave or reload the page/)
+        await page.reload(); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.notEqual(await page.getAttribute('#my-key [data-key]', 'data-key'), print); clean(v); await v.context.close()
     })
     test('two tabs, two identities: each bar names its own; sign out in one leaves the other tab, its identity and its key', async () => {
         const v = await visitor(), one = v.page; await inAccount(one); const a = await one.innerText('#mine')

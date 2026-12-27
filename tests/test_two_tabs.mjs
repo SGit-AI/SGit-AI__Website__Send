@@ -21,7 +21,7 @@ async function identity(page) {
 async function card(page) {
     const name = await bar(page); await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT })
     assert.equal(await page.locator('#swap-first-name, #swap-make').count(), 0, 'no question and no Make my key in an identity'); await page.waitForSelector('#swap-id-name', { timeout: WAIT })
-    assert.match(await page.innerText('#swap-id-name'), new RegExp(`Your card says ${name}, the name of this identity`)); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
+    assert.match(await page.innerText('#swap-id-name'), /Your card has the name of this identity/); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
     await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return M.picture((await M.saved(page, () => page.click('#save-card'))).body, 'card.png')
 }
 const give = async (page, picture) => { await home(page); await page.setInputFiles('#file', picture) }

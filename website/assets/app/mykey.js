@@ -27,7 +27,7 @@ export async function firstKey(send) {
     const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
-export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -51,15 +51,16 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         let mine
         try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
         status(progress, ''); counted(mine.length)
+        if (!mine.length && identity) { await firstKey(send); return draw() }          // every identity has a key from its first second, a tab's too, made again in each page (#605, principle 4)
         if (!mine.length) return start()
         for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
         const [first, ...older] = mine
-        box.replaceChildren(newest(first), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
+        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'page-only' }, 'This key lives in this page only. It goes when you leave or reload the page, and with it whatever was encrypted for it. For a key that stays, make an identity that ends after a day, or when you remove it.') : '', newest(first), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
 
     function facts(k) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
     function newest(k) {

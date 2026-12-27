@@ -58,7 +58,7 @@ export function current({ local = globalThis.localStorage, session = globalThis.
 
 export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
-    const a = { id: newId(), name: String(name).trim().slice(0, 40), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
     session.removeItem(OUT)
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); return a }
     sweep({ local, now }); session.removeItem(TAB)
@@ -73,8 +73,12 @@ export function leave(id, { local = globalThis.localStorage, session = globalThi
     if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })
     session.removeItem(CHOSEN); session.setItem(OUT, '1'); if (local.getItem(HERE) === id) local.removeItem(HERE)
 }
+export function fits(name) {
+    let out = ''; for (const c of String(name).normalize('NFC').replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()) { if ([...out].length === 40 || new TextEncoder().encode(out + c).length > 64) break; out += c }
+    return out.normalize('NFC').trim()
+}
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
-    const n = String(name).trim().slice(0, 40); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
+    const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
     const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n })); return n }
     local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n } : a))); return n
 }

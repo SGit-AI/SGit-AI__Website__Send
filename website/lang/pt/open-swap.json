@@ -1,5 +1,4 @@
 {
- ", the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.": ", o nome desta identidade. Se mudares esse nome, os novos cartões dizem o novo; os contactos ficam com o nome que te deram.",
  "1 Their key": "1 A chave da outra pessoa",
  "1 Your key": "1 A tua chave",
  "2 Their answer": "2 A resposta",
@@ -64,7 +63,6 @@
  "You have {} from before, with no key that signs. This card brings one.": "Já tinhas {!}, sem chave de assinar. Este cartão traz uma.",
  "Your answer, with your key": "A tua resposta, com a tua chave",
  "Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).": "O teu navegador não nos deixa guardar notas, e por isso esta página não consegue passar o segredo. Abre as duas imagens na página de segredos (/secret/).",
- "Your card says": "O teu cartão diz",
  "Your key signs now too. Your old backup does not hold that part, and now is the only moment to save it.": "A tua chave agora também assina. A cópia antiga não tem essa parte, e só agora a podes guardar.",
  "Your own browser does not have it, and the answer opens only here. Better: open this page in your browser, and swap there.": "O teu navegador não a tem, e a resposta só abre aqui. É melhor abrires esta página no teu navegador, e trocares lá as chaves.",
  "{} is in your contacts with this card. Answer once more only if they did not get your answer.": "{!} já está nos teus contactos com este cartão. Responde outra vez só se a tua resposta não chegou.",

@@ -27,6 +27,7 @@
  "You have another key for {} already.": "Já tens outra chave para {!}.",
  "You have not compared this key with them yet.": "Ainda não comparaste esta chave com essa pessoa.",
  "You have this key already. It is the key of {}.": "Já tens esta chave. É a chave de {!}.",
+ "Your card has the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.": "O teu cartão tem o nome desta identidade. Se mudares esse nome, os novos cartões dizem o novo; os contactos guardam o nome que te deram.",
  "Your key, as a picture": "A tua chave, numa imagem",
  "Yours is": "A tua é",
  "{} is a": "{!} é um"

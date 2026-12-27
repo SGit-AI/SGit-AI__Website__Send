@@ -54,7 +54,7 @@ async function named(send, k, wanted) {
     const now = { ...k, name: wanted, card: b64(await cardOf(send, k, wanted)) }; await myKeys.put(now); return now
 }
 /** In an identity: the name on the card is the identity's, said, not asked. */
-const idLine = n => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card says ', h('strong', {}, n), ', the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
+const idLine = () => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card has the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
 const nameField = (id, value) => h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
 const nameBoxOf = (field, ...more) => h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, ...more, h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
 
@@ -137,7 +137,7 @@ export async function showCard({ send, box }) {
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
-    const nameBox = who ? idLine(k.name) : nameBoxOf(name, offer ? row(offer) : '')
+    const nameBox = who ? idLine() : nameBoxOf(name, offer ? row(offer) : '')
     const messageBox = h('div', { class: 'swap-message' }, h('p', {}, forFriend(message)), row(copyButton(forFriend(message), 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
@@ -239,7 +239,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => who || myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => who || myName.value.trim()) : '', who ? idLine(who) : nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => who || myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => who || myName.value.trim()) : '', who ? idLine() : nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */

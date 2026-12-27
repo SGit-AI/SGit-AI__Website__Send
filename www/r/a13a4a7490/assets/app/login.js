@@ -4,7 +4,7 @@ import { browserPlace } from './places.mjs'
 import { current, start as startAccount, end, endedBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/7ed7538966/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/a13a4a7490/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -42,8 +42,9 @@ async function before() {
     return { files: all.filter(e => e.kind === 'send-transfer').length, other: all.filter(e => e.kind !== 'send-transfer').length, contacts: (await contactsIn(OLD)).length }
 }
 const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
-const RISKS = [CODE, 'Whoever uses this browser can use your identity. Signing out keeps it here: delete it, if others use this browser.', 'Kept in your Google Drive, when that comes, Google can read it.', 'Clearing this browser loses it, for good.', 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new identity.']
-const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {}, RISKS.map(r => h('li', {}, r))))
+const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {},
+    h('li', {}, CODE), h('li', {}, 'Signing out keeps your identity in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, when that comes, Google can read it.'),
+    h('li', {}, 'Clearing this browser loses it, for good.'), h('li', {}, 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new identity.')))
 const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
 const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
 async function db(name, make = false) {
