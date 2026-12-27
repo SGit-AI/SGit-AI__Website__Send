@@ -108,6 +108,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                 making = null; saved(); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
             } catch (e) { failed(e); save.disabled = false }
         }, { id: 'save-backup' })
+        setTimeout(() => { if (making && offer.isConnected) { making = null; offer.replaceChildren(h('p', { class: 'muted', id: 'backup-gone' }, 'The backup can no longer be made from this tab.')) } }, 5 * 60e3)          // the pair that could be exported is dropped after five minutes (security round 226)
         offer.append(h('p', {}, 'Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.'),
             h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words), row(save))
         return offer
