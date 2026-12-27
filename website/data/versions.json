@@ -11,7 +11,7 @@
       "date": "2026-12-27",
       "kind": "feature",
       "title": "Write to each other, and help in Portuguese",
-      "notes": "A use case for letters, /use-cases/write-to-each-other/: swap cards once, write short letters as pictures in any chat, and compare a number once (issue 576). /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/ are whole in Portuguese, and the build stops when a page names a button or a message in other words than it has (issue 581). Keys says how many keys and contacts this browser keeps, without reading them (issue 509). On What you sent, the name of a file is never translated (issue 598). The tests at GitHub share their work better (issue 535)."
+      "notes": "A use case for letters, /use-cases/write-to-each-other/: swap cards once, write short letters as pictures in any chat, and compare a number once (issue 576). /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/ are whole in Portuguese, and the build stops when a page names a button or a message in other words than it has (issue 581). A backup that was saved while swapping keys can be brought back on Keys: until now the page said that the file is not a backup of a key, and the files are good. A letter for an earlier card is no longer called changed (issue 574). Keys says how many keys and contacts this browser keeps, without reading them (issue 509). On What you sent, the name of a file is never translated (issue 598). The tests at GitHub share their work better (issue 535)."
     },
     {
       "version": "v0.2.30",
