@@ -74,8 +74,11 @@ nav.site .ni-theme button.sl small { color: var(--sg-text-muted); display: block
 nav.site .ni-theme button.sl[aria-pressed="true"] { border-left-color: var(--sg-accent); color: var(--sg-accent); font-weight: 600; }
 nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); line-height: 1.35; padding: var(--sg-sp-2) var(--sg-sp-3) var(--sg-sp-1); }
 @container (min-width: 72.5rem) {
-    nav.site .ni-has:not(.shut):hover > .sub, nav.site .ni-has:not(.shut):focus-within > .sub { display: flex; }
-    nav.site .ni-has:not(.shut):hover .caret { transform: rotate(180deg); }
+    nav.site .ni-has:not(.shut):focus-within > .sub { display: flex; }
+    @media (hover: hover) {                    /* not after a finger: the browser says "hover" a moment later, and the group would open over the page (nav.js opens it) */
+        nav.site .ni-has:not(.shut):hover > .sub { display: flex; }
+        nav.site .ni-has:not(.shut):hover .caret { transform: rotate(180deg); }
+    }
     nav.site .row { max-width: 72.5rem; padding: 0 20px; }            /* as wide on every page as on the wide ones */
     nav.site .nl { font-size: 0.85rem; gap: 4px; } .nav-items { gap: 10px; }   /* ten entries on one row, with wide letters too */
 }
