@@ -83,7 +83,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.](/use-cases/write-to-each-other/)
+[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.](/use-cases/write-to-each-other/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.
