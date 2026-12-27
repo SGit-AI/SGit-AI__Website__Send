@@ -83,6 +83,18 @@ if (part('look')) {
             assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
+    test('with the keyboard, Enter and Space: the area opens the choice of a file, "or a folder" the choice of a folder, and Paste asks once for what was copied, and says what to do when the browser refuses (#594)', async () => {
+        for (const at of ['/', '/pt/', '/send/']) {
+            const v = await visitor(), { page } = v; await v.context.addInitScript(() => { window.asks = 0; navigator.clipboard.read = async () => { window.asks++; throw new DOMException('no', 'NotAllowedError') } }); const opened = []; page.on('filechooser', c => opened.push(c.element().getAttribute('id')))
+            await page.goto(origin + at); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await page.waitForSelector('#choose-folder:not(.waits)', { timeout: WAIT })
+            for (const key of ['Enter', 'Space']) for (const [on, want, asks] of [['.drop', ['file'], 0], ['#choose-folder', ['folder'], 0], ['#paste-button', [], 1]]) {
+                opened.length = 0; await page.evaluate(() => { window.asks = 0 }); await page.locator(on).first().focus(); await page.keyboard.press(key); await page.waitForTimeout(300)
+                assert.deepEqual([(await Promise.all(opened)), await page.evaluate(() => window.asks)], [want, asks], `${at} ${key} on ${on}`)
+                if (asks) { assert.match(await page.innerText('#paste-says'), /Ctrl/); assert.equal(await page.evaluate(() => document.activeElement.id), 'start-text') }
+            }
+            assert.deepEqual(v.faults, []); await v.context.close()
+        }
+    })
     test('"Paste" and "or a folder" are there before the code is, paler and in their place; a press before that goes on when it is', async () => {
         const v = await visitor(), { page } = v; let free; const held = new Promise(ok => { free = ok }); await v.context.route('**/assets/app/send.js', async r => { await held; return r.continue() }); await go(page, '/')
         const at = () => page.evaluate(() => ['.drop-btn', '#paste-button', '#choose-folder'].map(s => { const { x, y, width } = document.querySelector(s).getBoundingClientRect(); return [x, y, width].map(Math.round) })), pale = () => page.$eval('#paste-button', b => getComputedStyle(b).visibility + ' ' + getComputedStyle(b).opacity)

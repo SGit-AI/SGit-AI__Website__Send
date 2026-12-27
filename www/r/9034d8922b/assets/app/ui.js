@@ -82,7 +82,7 @@ export const entriesIn = data => [...data?.items ?? []].filter(i => i.kind === '
 
 export function fileDrop(zone, input, onFiles) {
     if (zone.tagName !== 'LABEL') zone.addEventListener('click', () => input.click())      // a label for the input opens it by itself, also before the code is there
-    zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click() } })
+    zone.addEventListener('keydown', e => { if (e.target === zone && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); input.click() } })          // a button inside has its own keys (#594)
     input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]) })
     for (const ev of ['dragenter', 'dragover']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over') })
     for (const ev of ['dragleave', 'drop']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over') })
