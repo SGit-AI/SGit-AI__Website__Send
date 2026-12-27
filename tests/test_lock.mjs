@@ -65,7 +65,7 @@ before(async () => {
     const pair = send.keys.makeKeyPair()
     // The owner makes a key in the browser, and saves the backup.
     owner = await visitor({ clipboard: true }); const { page } = owner
-    await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT })
+    await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT })
     const words = await page.innerText('#backup-words')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-backup')])
     const backup = await readFile(await d.path()); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })

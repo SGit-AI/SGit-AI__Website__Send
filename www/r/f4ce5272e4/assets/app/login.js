@@ -4,7 +4,7 @@ import { browserPlace } from './places.mjs'
 import { current, start as startAccount, end, endedBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/f3b0bfdae2/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/f4ce5272e4/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -84,7 +84,7 @@ async function bring() {
 
 async function people() { return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0 } }          // a tab account keeps its contacts in each page's memory
 
-const bar = name => { const a = document.querySelector('a.nl.sign'); if (a) a.textContent = (document.documentElement.lang === 'pt' ? 'Conta' : 'User area') + (name ? ': ' + name : '') }          // the bar names the identity at once (#605)
+const bar = name => { const a = document.querySelector('a.nl.sign'), area = document.documentElement.lang === 'pt' ? 'Conta' : 'User area'; if (!a) return; a.replaceChildren(name ? h('span', {}, h('i', {}, area + ': '), name) : area); a.toggleAttribute('data-identity', !!name); if (name) a.setAttribute('aria-label', `${area}: ${name}`); else a.removeAttribute('aria-label') }          // the bar names the identity at once, as nav.js does on every page (#605)
 async function area({ fresh = false, said = '' } = {}) {
     const account = current()
     if (!account) { bar(''); return ways() }

@@ -57,7 +57,7 @@ nav.site .ni { position: relative; }
 nav.site .nl { align-items: center; background: none; border: 0; color: var(--sg-text); cursor: pointer; display: inline-flex; font: inherit; font-size: 0.95rem; font-weight: 550; gap: 5px; min-height: 44px; padding: 0; text-decoration: none; white-space: nowrap; }
 nav.site .nl:hover { color: var(--sg-accent); }
 nav.site .nl.here { color: var(--sg-accent); font-weight: 650; }
-nav.site :is(.sign, .gh) { white-space: nowrap; }
+nav.site :is(.sign, .gh) { white-space: nowrap; } nav.site .sign i { font-style: normal; }
 nav.site .gh { justify-content: center; min-width: 32px; }
 nav.site .gh::before { background: currentColor; content: ""; height: 20px; mask: url(/assets/github.svg) center / contain no-repeat; width: 20px; }
 @media (max-width: 599.9px), (min-width: 1160px) and (max-width: 1299.9px) { nav.site .gh span { display: none; } }
@@ -94,7 +94,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .sub, nav.site .ni-theme .sub { background: none; border: 0; box-shadow: none; padding: 0 0 12px 8px; position: static; }
     nav.site .sub .sl { font-size: 1rem; padding: 10px var(--sg-sp-3); }
 }
-@media (max-width: 519.9px) { .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } nav.site .row, .product nav.site .row { gap: 0 8px; padding: 0 12px; } nav.site .sign { font-size: .9rem; } nav.site .gh { min-width: 24px; } .sg-badge b { letter-spacing: 0; } nav.site .nav-toggle { font-size: 0; padding: 0; width: 44px; } .nav-toggle::before { content: "\2630"; content: "\2630" / ""; font-size: 1.2rem; } }   /* the word beta stays, the number has no room */
+@media (max-width: 519.9px) { .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } nav.site .row, .product nav.site .row { gap: 0 8px; padding: 0 12px; } nav.site .sign { display: block; flex: 1 1 0; font-size: .9rem; line-height: 48px; padding-block: 0; min-width: 3.4rem; overflow: hidden; text-align: right; text-overflow: ellipsis; } nav.site .sign[data-identity] i { display: none; } nav.site .gh { min-width: 24px; } .sg-badge b { letter-spacing: 0; } nav.site .nav-toggle { font-size: 0; padding: 0; width: 44px; } .nav-toggle::before { content: "\2630"; content: "\2630" / ""; font-size: 1.2rem; } }   /* the word beta stays, the number has no room */
 @media (max-width: 379.9px) { nav.site .row, .product nav.site .row { gap: 0 4px; padding: 0 8px; } .sg-badge { padding: 2px 4px; } .sg-logo svg { height: auto; width: 100px; } .sg-logo a:has(svg) + .sg-logo__site { margin-left: 23px; } .sg-logo__name { font-size: 1rem; } }
 
 /* page */

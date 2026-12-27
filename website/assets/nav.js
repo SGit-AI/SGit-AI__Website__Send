@@ -66,5 +66,8 @@ try {
     var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
     var idLink = document.querySelector('a.nl.sign')
     if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
-    if (idNow && idLink) { idLink.textContent = (document.documentElement.lang === 'pt' ? 'Conta: ' : 'User area: ') + (idNow.name || (document.documentElement.lang === 'pt' ? 'a tua identidade' : 'your identity')); idLink.setAttribute('data-identity', '') }
+    if (idNow && idLink) {          // on a phone the bar has room for the name alone, and shortens it: site.css
+        var idArea = document.documentElement.lang === 'pt' ? 'Conta: ' : 'User area: ', idName = idNow.name || (document.documentElement.lang === 'pt' ? 'a tua identidade' : 'your identity'), idPre = document.createElement('i'), idAll = document.createElement('span')
+        idPre.textContent = idArea; idAll.append(idPre, idName); idLink.replaceChildren(idAll); idLink.setAttribute('aria-label', idArea + idName); idLink.setAttribute('data-identity', '')
+    }
 } catch (e) { /* no storage: no identity */ }
