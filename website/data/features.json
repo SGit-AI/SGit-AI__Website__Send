@@ -979,10 +979,16 @@
       "title": "The site and the pipeline",
       "features": [
         {
-          "feature": "A first account, since v0.2.13: /login/ starts one that lives in this browser only, with its own place for what it keeps, until the tab closes, for a day, or until it is removed; its key is made at once and, since v0.2.33, needs no eight words, recovery code or passkey. Not there yet: the account with Google, and moving an identity as one file",
+          "feature": "A first account, since v0.2.13: /login/ starts one that lives in this browser only, with its own place for what it keeps, until the tab closes, for a day, or until it is removed; its key is made at once and, since v0.2.33, needs no eight words, recovery code or passkey. Not there yet: the account with Google",
           "status": "trial",
           "since": "v0.2.13",
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
+        },
+        {
+          "feature": "An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you. Not for an identity of one tab",
+          "status": "trial",
+          "since": "v0.2.34",
+          "evidence": "`website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605)"
         },
         {
           "feature": "How it works, in Portuguese, since v0.2.33: /pt/learn/, /pt/learn/what-a-letter-proves/, /pt/learn/letters/, /pt/learn/qr-codes/ and /pt/learn/vaults-and-keys/",

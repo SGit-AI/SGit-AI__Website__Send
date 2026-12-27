@@ -48,6 +48,20 @@ test('with the keyboard alone: into the pictures, on, back, to the end, and to t
     for (let i = 0; i < 12 && await page.evaluate(() => document.activeElement?.textContent) !== 'Open this card'; i++) await page.keyboard.press('Tab')
     await page.keyboard.press('Enter'); await page.waitForURL('**/secret/', { timeout: WAIT }); await v.context.close()
 })
+test('a press counts also when the slide before it stands still on its way, as on a busy machine', async () => {
+    const v = await open({ viewport: { width: 390, height: 844 } }), { page } = v
+    const says = await page.evaluate(async () => {
+        const strip = document.querySelector('#strip'), next = document.querySelector('#next'), at = document.querySelector('#at'), wait = ms => new Promise(r => setTimeout(r, ms)), seen = []
+        for (let i = 0; i < 6; i++) {          // six presses, and each slide stands still for 300 ms at its first step: longer than the page waits until it calls a slide ended
+            const moves = new Promise(r => strip.addEventListener('scroll', r, { once: true })); next.click(); await moves
+            const until = performance.now() + 300; while (performance.now() < until); await wait(0); seen.push(at.textContent)
+        }
+        return seen
+    })
+    assert.deepEqual(says, [2, 3, 4, 5, 6, 7].map(n => `${n} of ${N}`)); await at(page, 7); await page.waitForTimeout(400); await at(page, 7)
+    await page.hover('#strip'); await page.click('#back'); await page.hover('#strip'); await page.mouse.wheel(-3 * 390, 0)          // and a wheel in the middle of a slide goes where it wants: the number follows
+    await page.waitForFunction(() => { const s = document.querySelector('#strip'), n = Math.round(s.scrollLeft / s.clientWidth) + 1; return n < 6 && document.querySelector('#at').textContent.startsWith(n + ' of ') }, null, { timeout: WAIT }); assert.deepEqual(v.faults, []); await v.context.close()
+})
 test('with a finger: a slide sideways moves one picture, and gets the next', async () => {
     const v = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), { page } = v; await page.evaluate(() => scrollTo(0, 200)); const cdp = await v.context.newCDPSession(page)
     for (const [type, x] of [['touchStart', 330], ...[300, 260, 220, 180, 140, 100, 60].map(x => ['touchMove', x]), ['touchEnd']]) { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 400 }] : [] }); await page.waitForTimeout(16) }
@@ -72,6 +86,13 @@ test('in Portuguese: through all pictures, their descriptions, the PDF, and a pi
     assert.equal(new URL(page.url()).pathname, '/pt/learn/letters/'); await page.locator('.l-more summary').click(); await none('the page')
     for (let n = 2; n < N; n++) { await page.click('#next'); await step(n); await shown(page, n); assert.equal(await page.locator('.l-one').nth(n - 1).locator('img').getAttribute('alt'), pt(pages[n - 1].alt)); await none(`picture ${n}`) }
     await page.click('#next'); await page.waitForSelector('#again:not([hidden])', { timeout: WAIT }); await none('it did not come'); await saved(page, () => page.click('#pdf')); await says(page, '#pdf-says', new RegExp(pdf.name)); await none('the PDF'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+for (const [name, locale, say] of [['in Portuguese', 'pt-PT', pt], ['in English', 'en-GB', x => x]]) test(`nobody answers, ${name}: a whole sentence for the picture, for "again" and for the PDF, with no words of the browser; and when the answer is back, all of it comes (#608)`, async () => {
+    const v = await open({ locale, reducedMotion: 'reduce' }), { page } = v, away = `${api.base}/**`, picture = say('We got no answer, so the picture did not come. Its words are here.'), file = say('We got no answer, so it did not come. Look if your internet works, and press again.'), is = (sel, t) => page.waitForFunction(([s, t]) => document.querySelector(s).textContent === t, [sel, t], { timeout: WAIT })
+    for (let n = 2; n < 4; n++) { await page.click('#next'); await shown(page, n) } await page.waitForLoadState('networkidle')          // the vault is open: on a server of its own, as here, the first press would say that Settings has another one
+    await v.context.route(away, r => r.abort()); await page.focus('#strip'); await page.keyboard.press('End'); await is('#says', picture); await page.focus('#again'); await page.keyboard.press('Enter'); await page.waitForTimeout(300); await is('#says', picture)
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'again'); assert.ok(await page.getByRole('heading', { name: say(pages[N - 1].title) }).isVisible()); assert.equal(await seen(page), N); await page.click('#pdf'); await is('#pdf-says', file)
+    await v.context.unroute(away); await page.click('#again'); await shown(page, N); assert.equal(await page.locator('#again').isVisible(), false); const got = await saved(page, () => page.click('#pdf')); assert.equal(got.name, pdf.name); await v.context.close()
 })
 test('the card at the end is real: pressed, saved and chosen, it opens', async () => {
     const v = await open(), { page } = v, read = async () => { await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.locator('#read-text').textContent(), /Every small square in these letters is a piece of this message/) }

@@ -1,5 +1,5 @@
 /* media.js: /admin/media/ (Issues__Send #501) and /examples/ (#493). The page stands without it. This gets the large files out of the public vault, once each, plays and saves them, and copies lines. It decides nothing and sends nothing. */
-import { $, $$, h, saveAs } from './ui.js'
+import { $, $$, h, noAnswer, saveAs } from './ui.js'
 import { typeOf, vaultFiles } from './vault-files.js'
 
 /** The bytes of a file, from memory the second time: somebody who saw a film downloads it at once. */
@@ -11,7 +11,7 @@ function press(button, work) {
     button.addEventListener('click', async () => {
         const line = says(button); if (button.ariaBusy === 'true') return
         button.ariaBusy = 'true'; line.textContent = 'Getting it from the vault…'
-        try { line.textContent = await work() ?? '' } catch (e) { line.textContent = `It did not come: ${e.message}. Press again.` }
+        try { line.textContent = await work() ?? '' } catch (e) { line.textContent = noAnswer(e) ? 'We got no answer, so it did not come. Look if your internet works, and press again.' : `It did not come: ${e.message}. Press again.` }
         button.ariaBusy = 'false'
     })
 }
