@@ -176,15 +176,15 @@ class Gate:
         return out
 
     def scan(self, things):
-        """things: (name, bytes). The same bytes under two names, as in website/ and www/, are read once."""
+        """things: (name, bytes, and where it is when the name does not say it). The same bytes under two names, as in website/ and www/, are read once."""
         allow = set()
         allow_file = ROOT / 'tools' / 'tripwire-allow.txt'
         if allow_file.exists():
             allow = {l.split('#')[0].strip() for l in allow_file.read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()}
         marks, once = [], {}
-        for name, data in things:
+        for name, data, *where in things:
             mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
-            marks.append((name, mark)); once.setdefault(mark, (name, data))
+            marks.append((name + ''.join(where), mark)); once.setdefault(mark, (name, data))
         # Each file is looked at alone, so all the processors of the machine share them. One that breaks off ends the gate with an error.
         with concurrent.futures.ProcessPoolExecutor(len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()) as pool:
             known = dict(zip(once, pool.map(self.leaks, *zip(*once.values()), itertools.repeat(allow), chunksize=4), strict=True)) if once else {}
@@ -204,7 +204,7 @@ class Gate:
             out, at = git('cat-file', '--batch', input=b''.join(n + b'\n' for n in names)), 0
             while at < len(out):
                 end = out.index(b'\n', at); name, kind, size = out[at:end].split(); at = end + 1; data = out[at:at + int(size)]; at += int(size) + 1
-                if kind != b'tree': yield f'{names[name].decode(errors="replace") or kind.decode()} in {name[:10].decode()}', data
+                if kind != b'tree': yield names[name].decode(errors='replace') or kind.decode(), data, f' in {name[:10].decode()}'          # the name as it is: some rules go by its ending. Git gives one name for each content, the first; the rules for the bytes do not need it
         self.scan(things())
         print(f'   {len(names)} objects')
 

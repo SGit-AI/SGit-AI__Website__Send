@@ -233,6 +233,8 @@ describe('test agents', { concurrency: 3 }, () => {
         const first = await commit('one'), leaked = await commit(Buffer.from(stranger.pem, 'utf16le')), gone = await commit('three'), last = await commit('four ' + lamp.privateKey)
         assert.match(await look(`${first}..HEAD`), new RegExp(`^notes\\.txt in [0-9a-f]{10}: a private key, ${stranger.print}$`, 'm')); assert.equal(await look(`${leaked}..HEAD`), ''); assert.equal(await look('HEAD..HEAD'), '')
         await commit('five', 'message ' + stranger.short); assert.match(await look(`${last}..HEAD`), /^commit in .*a private key/m, 'also in the message of a commit'); assert.match(await look('nowhere..HEAD'), /Error/, 'a range that is not there is no pass'); assert.ok(gone)
+        const five = git('rev-parse', 'HEAD'); await writeFile(path.join(repo, 'kept.br'), 'bytes that say nothing'); await commit('six'); git('rm', '-q', 'kept.br'); await commit('seven')
+        assert.match(await look(`${five}..HEAD`), /^kept\.br in [0-9a-f]{10}: an archive that we do not look into \(br\)/m, 'the rules that go by the name of a file hold here too')
     })
     test('the gate refuses any private key but these three, as PEM and in our short form, whole or broken', async () => {
         const ours = Object.fromEntries(await Promise.all(agents.map(async a => [`${a.id}.txt`, String(await agentFile(`${a.id}/private-key.txt`))]))), jwk = await crypto.subtle.exportKey('jwk', stranger.privateKey)
