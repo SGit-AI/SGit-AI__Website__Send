@@ -43,7 +43,7 @@ function groups(n) {
     const g = Array.from({ length: n }, () => ({ seconds: 0, parts: [] }))
     for (const p of [...all].sort((a, b) => b.seconds - a.seconds || (name(a) < name(b) ? -1 : 1))) { const to = g.reduce((a, b) => b.seconds < a.seconds ? b : a); to.parts.push(p); to.seconds += p.seconds }
     if (g.some(x => !x.parts.length) || g.flatMap(x => x.parts).length !== all.length) end('the groups do not hold every part once')
-    return g.map(x => x.parts)
+    return g.map(x => x.parts.reverse())          // the short ones first: a failure among them is then known in seconds, and the whole takes as long as before
 }
 function chosen(args) {
     const want = [], o = { atOnce: 1 }
