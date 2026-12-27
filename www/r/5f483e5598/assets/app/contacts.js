@@ -176,9 +176,15 @@ async function draw() {
     el.people.replaceChildren(...(all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]))
 }
 
+async function pairNumber(c) {
+    if (!c.card) return null
+    const [kc, { myKeys }] = await Promise.all([import('../secret/key-card.mjs'), import('./keystore.js')]), mine = (await myKeys.list()).find(k => k.card); if (!mine) return null
+    const un = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))
+    return (await kc.pairCompare(await kc.readCard(un(mine.card)), await kc.readCard(un(c.card)))).join(' ')
+}
 async function person(c, all) {
     let compare
-    try { compare = (await asRecipient(send, c)).compare } catch (e) {
+    try { compare = await pairNumber(c).catch(() => null) ?? (await asRecipient(send, c)).compare } catch (e) {          // with a card, the number of both keys, as the other one sees it (#574)
         return h('div', { class: 'card person', 'data-contact': c.fingerprint }, h('h3', {}, c.name), h('p', { class: 'sg-danger' }, errorText(e)), row(remove(c)))
     }
     const title = h('h3', {}, c.name), test = testAgent(c.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })

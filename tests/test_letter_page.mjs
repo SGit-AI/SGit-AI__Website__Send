@@ -30,9 +30,9 @@ async function drawn(page, letter) {
 
 before(M.start); after(M.end)
 describe('a letter, opened where a key is', () => {
-    let ben, picture, ana, firstAsk
+    let ben, picture, ana, firstAsk, benCard
     before(async () => {
-        ben = await M.visitor(); const card = await keyOf(ben.page, 'Ben Made-Up'), to = await kc.readCard(card)
+        ben = await M.visitor(); const card = await keyOf(ben.page, 'Ben Made-Up'), to = await kc.readCard(card); benCard = card
         const p = await send.keys.makeKeyPair(), s = await kc.makeSigningKey(), mine = await kc.makeCard({ encryptKey: p.publicKey, signing: s, name: 'Ana Made-Up' }); ana = { card: mine, read: await kc.readCard(mine), p, s }
         const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: mine, signingKey: s.privateKey }, to, text: TEXT }); assert.equal(bytes.length, 2469); firstAsk = ask
         picture = await drawn(ben.page, bytes)
@@ -64,6 +64,8 @@ describe('a letter, opened where a key is', () => {
     test('from the contacts: a contact with a card has "Write a letter"', async () => {
         const { page } = ben; await M.go(page, '/contacts/'); await page.waitForSelector('button[aria-label="Write a letter to Ana Made-Up"]', { timeout: WAIT }); await page.click('button[aria-label="Write a letter to Ana Made-Up"]')
         await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.textContent('#letter-write-box h3'), 'A letter to Ana Made-Up')
+        const shown = await page.locator('.person', { hasText: 'Ana Made-Up' }).locator('dd.compare').textContent(), want = (await kc.pairCompare(await kc.readCard(benCard), ana.read)).join(' ')
+        assert.equal(shown, want, 'the number of both keys, the one that she sees too, and not the number of her key alone')
     })
     test('with the program for agents (A5): a letter of the program opens on the page, and a letter of the page opens in the program', async () => {
         const dir = mkdtempSync(path.join(tmpdir(), 'letters-')), PROGRAM = path.join(M.ROOT, 'website/static/test-agents/letters.mjs'), run = (...a) => execFileSync('node', [PROGRAM, ...a], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } })
