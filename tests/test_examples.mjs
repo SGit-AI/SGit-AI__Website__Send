@@ -9,7 +9,7 @@ import { execFileSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, api, send, visitor, go, toSend, choice, look, says, saved } from './browser.mjs'
+import { ROOT, WAIT, origin, start, end, api, send, visitor, go, toSend, choice, look, says, saved } from './browser.mjs'
 
 import { MESSAGES } from '../tools/examples/files.mjs'
 
@@ -95,4 +95,8 @@ test('the check of the list stops what does not fit', () => {
 for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) for (const colorScheme of ['light', 'dark']) test(`it looks right: ${name}, ${colorScheme}`, async () => {
     const v = await visitor({ viewport, colorScheme }); await go(v.page, '/examples/'); await v.page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode() } }); await look(v.page, `examples-${name}-${colorScheme}`)
     if (name === 'computer') assert.ok((await v.page.locator('nav.site').boundingBox()).height < 80, 'the bar at the top is one line'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('the small picture of a file, saved from the page and chosen, dropped or given early on /secret/: it opens the whole one, as on /open/', async () => {
+    const small = await readFile(path.join(ROOT, 'website/assets/examples/send-example-contract.webp')), picture = { name: 'send-example-contract.webp', mimeType: 'image/webp', buffer: small }
+    for (const early of [false, true]) { const v = await visitor(), { page } = v; if (early) await page.goto(origin + '/secret/', { waitUntil: 'commit' }); else { await go(page, '/secret/'); await page.waitForLoadState('networkidle') } await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', picture); await page.waitForURL('**/open/?example=contract', { timeout: WAIT }); await v.context.close() }
 })
