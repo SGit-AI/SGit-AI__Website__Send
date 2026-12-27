@@ -47,7 +47,7 @@ const EXTRA = {
 const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
-  const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]*)?/g, (u, p) => `<a href="${p || '/'}">${u}</a>`).replace(/\n/g, '<br>');          // the address in an example is a link (#601)
+  const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]+)/g, (u, p) => `<a href="${p}">${u}</a>`).replace(/\n/g, '<br>');          // an address with a page in an example is a link (#601); the bare address stays text, so that no page sends a person to the home page
   return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
 };
 

@@ -8279,7 +8279,7 @@ Your card, and later your letters. The page writes the message for you.
 
 ### In the chat
 
-Here is my card. Give it to [https://send.sgit.ai](/) and answer with yours, so that we can write to each other.
+Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.
 
 I wrote you a letter. Open it at [https://send.sgit.ai/open/](/open/), in the browser where you made your card.
 
