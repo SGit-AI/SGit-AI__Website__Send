@@ -45,3 +45,12 @@ for (const p of ['secret', 'file']) { const r = await rec(ana, heron, ana.card, 
 { const fake = await person('Ana', ana.p), r = await L.writeLetter({ send, kc, mine: fake.mine, to: heron.read, text: 'It is me' }), g = await read(r.bytes, heron); assert.notDeepEqual(g.card.id, ana.read.id); assert.equal(g.card.fingerprint, ana.read.fingerprint); } ok('STAYS POSSIBLE: Mal signs a card with Ana\'s key that encrypts. It is valid, and its id is another one: the page has to say "not compared"');
     assert.equal(n, 19, 'all the checks of the trial ran')
 })
+
+test('a fault in our own check is no fault of the letter: it says the page could not check it, and shows nothing', async () => {
+    const p = await send.keys.makeKeyPair(), s = await kc.makeSigningKey(), card = await kc.makeCard({ encryptKey: p.publicKey, signing: s, name: 'Ana Made-Up' }), me = await kc.readCard(card)
+    const { bytes } = await L.writeLetter({ send, kc, mine: { card, signingKey: s.privateKey }, to: me, text: 'Made-up words.' })
+    const broken = { ...kc, readRecord: async () => { throw new TypeError('made-up fault of the code') } }, error = console.error; console.error = () => {}
+    try { await assert.rejects(L.readLetter({ send, kc: broken, bytes, me, privateKey: p.privateKey }), e => e.code === 'broken' && e.message === 'This page could not check the letter. Load it again.') } finally { console.error = error }
+    const says = { ...kc, readRecord: async (...a) => { await kc.readRecord(...a); throw Object.assign(new Error('no'), { name: 'CardError' }) } }
+    await assert.rejects(L.readLetter({ send, kc: says, bytes, me, privateKey: p.privateKey }), e => e.code === 'changed', 'the check itself said no: changed')
+})

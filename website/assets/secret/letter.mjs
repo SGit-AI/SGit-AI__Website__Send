@@ -15,6 +15,7 @@ export const SAY = {
   newer: 'This letter was made by a newer page than this one. Load the page again.',
   forOther: 'This letter is for another key, not for yours. Nothing was opened.',
   changed: 'This letter was changed, or its signature does not fit. Nothing of it is shown.',
+  broken: 'This page could not check the letter. Load it again.',
 };
 export class LetterError extends Error { constructor(code) { super(SAY[code]); this.name = 'LetterError'; this.code = code; } }
 const refuse = (code) => { throw new LetterError(code); };
@@ -40,7 +41,7 @@ export async function readLetter({ send, kc, bytes, me, privateKey, now = Date.n
   let at = 0; const need = (n) => { if (at + n > inner.length) refuse('damaged'); return inner.slice(at, at += n); }, part = () => { const [a, b] = need(2); return need(a * 256 + b); };
   const cardBytes = part(), record = part(), words = part(); if (!words.length || words.length > LIMITS.text || inner.length !== LIMITS.inside || inner.subarray(at).some((b) => b)) refuse('damaged');
   const card = await kc.readCard(cardBytes, { now });                                                    // every check of a card, with its own sentences
-  let got; try { got = await kc.readRecord({ bytes: record, from: card, me, content: signed(cardBytes, words), purpose: 'text' }); } catch { refuse('changed'); }
+  let got; try { got = await kc.readRecord({ bytes: record, from: card, me, content: signed(cardBytes, words), purpose: 'text' }); } catch (e) { if (e?.name === 'CardError') refuse('changed'); console.error(e); refuse('broken'); }          // only the check's own no accuses the letter; a fault of ours says so (cl-1.send.conductor, 27 Dec)
   if (got.purpose !== 'text' || got.name || got.kind || got.time > now + 2 * 86400e3) refuse('changed');
   let text; try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(words); } catch { refuse('damaged'); }
   return { text, card, cardBytes, record: got };
