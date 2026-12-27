@@ -309,3 +309,19 @@ test('a picture given on /open/ counts that one of ours was read, or that it cou
     assert.doesNotMatch(JSON.stringify(got), /Owl|a-photo|their-key|card/i, 'nothing of the picture')
     await context.close()
 })
+
+test('Remove everything with the counting on: the number goes, this page writes none again, and the page says what comes next (sg-obs v1.6.1)', async () => {
+    const { page, context } = await visitor()
+    await page.goto(SITE + '/keys/'); await settle(page); await page.evaluate(() => localStorage.setItem('sgit.send.ui.theme', 'night'))          // something of the person's to remove
+    assert.ok(await kept(page), 'a number for counting visits is kept, before')
+    await page.reload(); await settle(page); await page.click('#remove-all', { timeout: 10000 }); await page.click('#remove-yes', { timeout: 10000 }); await page.waitForSelector('#removed', { timeout: 10000 })
+    assert.equal(await page.innerText('#removed h1'), 'Everything is removed', await page.innerText('#removed'))
+    assert.match(await page.innerText('#count-again'), /If you open a page of Send in this browser again, it gets a new random number for counting visits, and you can pause that on What this site counts\./)
+    assert.equal(await page.getAttribute('#count-again a', 'href'), '/about/privacy/')
+    await page.evaluate(() => window.SGObs.event('made-up-after'))          // a note after the removal goes without a number
+    await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange'))); await page.waitForTimeout(300)
+    assert.equal(await kept(page), null, 'no number is written again by this page')
+    const after = (await notes(page)).map(n => n.note || n).filter(n => n.type !== 'view' || n.name === 'made-up-after').slice(-1)[0]
+    assert.ok(!after || !after.vid, 'what this page sends after the removal has no number: ' + JSON.stringify(after))
+    await context.close()
+})
