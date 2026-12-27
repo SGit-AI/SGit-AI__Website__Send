@@ -8,7 +8,7 @@ import { CARD } from '../secret/templates.mjs'
 import { messageDrawing, cardAlt } from '../secret/message-card.mjs'
 import { toText } from '../secret/api.mjs'
 import { CARDS } from '../lang/cards.mjs'
-import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
+import { leaveNote, dropNote, small } from '../secret/pass-on.mjs'
 
 export const EVENTS = [
     ['New Year', 'Happy New Year!', 'liftoff', 0, 'May the new year be kind to you.', '{year}'],
@@ -107,7 +107,7 @@ $('card').addEventListener('click', () => { if (file && !$('share').hidden) shar
 $('try').addEventListener('click', () => {
     const pic = document.createElement('canvas'), img = $('card'); pic.width = 720; pic.height = 900; pic.getContext('2d').drawImage(img, 0, 0, 720, 900)
     if (!leaveNote(made.block || toText(sealed), 'picture', small(pic))) return say($('says'), 'Your browser keeps no notes for us. Save the card, and open it at send.sgit.ai/open/.')
-    if (window.open('/secret/', '_blank')) takeNote()          // the new tab has a copy of its own, and this one keeps nothing
+    if (window.open('/secret/', '_blank')) dropNote()          // the new tab has a copy of its own, and this one keeps nothing
     else location.href = '/secret/'
 })
 $('copy-line').addEventListener('click', () => copy($('line').value, $('says'), $('line'), 'The line is copied.'))

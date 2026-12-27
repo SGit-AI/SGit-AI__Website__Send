@@ -7,7 +7,7 @@ import { writeFile, mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { randomBytes } from 'node:crypto'
-import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, countSteps, choice, WAIT } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toSend, look, give, saved, picture, ready, takePicture, countSteps, choice, WAIT } from './browser.mjs'
 import { pretend } from './pretend-google.mjs'
 import { oldLink } from './old-link.mjs'
 import { parts } from './stop.mjs'
@@ -198,6 +198,20 @@ if (part('open')) {
         // into the box that sends, as somebody does who does not look: it opens as well
         const c = await person(g), { page } = c; await go(page, '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#send-form #file', A); await opened(page, PHOTO, photo.name)
         const d = await person(g); await toSend(d.page); await d.page.setInputFiles('#file', A); await says(d.page, '#picture', /It opens a file that somebody sent you/); await d.page.getByRole('button', { name: 'Open it' }).click(); await opened(d.page, PHOTO, photo.name)
+    })
+    /** The home page, where send.js comes only when the page goes on to `to`: then it starts while the note for that page waits. The page there comes a moment later. */
+    async function late(b, to) {
+        let now, asked = 0; const { page } = b, held = new Promise(ok => { now = ok }), started = page.waitForResponse('**/app/send.js', { timeout: WAIT }); started.catch(() => {})
+        await b.context.route('**/app/send.js', async r => { await held; return r.fallback() }); await b.context.route('**' + to, async r => { asked++; now(); await started; await new Promise(ok => setTimeout(ok, 700)); return r.fallback() })
+        await page.goto(origin + '/', { waitUntil: 'commit' }); await page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return () => asked
+    }
+    const noNote = async page => assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on')), null, 'read once')
+    test('on a slow connection too: a part of the home page that starts only when the picture goes on does not take it away, for a file and for a secret; and after Back another picture opens', async () => {
+        const g = await google({}), a = await person(g); await sent(a, photo); const A = await chat((await take(a.page)).body), one = await person(null); await go(one.page, '/secret/share/'); await one.page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await one.page.fill('#secret', 'tulip-ladder-42'); const words = await one.page.inputValue('#words'); await ready(one.page); const S = picture((await takePicture(one.page)).body)
+        const reads = async (page, w) => { await page.waitForSelector('#ask:not([hidden])', { timeout: WAIT }); assert.ok(await page.isVisible('#given'), 'the picture is there too'); await noNote(page); await page.fill('#phrase', w); await page.click('#ask-button'); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await page.textContent('#read-text'), 'tulip-ladder-42') }
+        const b = await person(g), asked = await late(b, '/open/'); await b.page.setInputFiles('#got-file', A); await opened(b.page, PHOTO, photo.name); assert.ok(asked()); assert.equal(new URL(b.page.url()).pathname, '/open/'); await noNote(b.page)
+        await b.page.goBack(); await b.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); await b.page.setInputFiles('#got-file', S); await b.page.waitForURL('**/secret/', { timeout: WAIT }); await reads(b.page, words); assert.deepEqual(b.faults, [])
+        const c = await person(null), went = await late(c, '/secret/'); await c.page.setInputFiles('#got-file', S); await c.page.waitForURL('**/secret/', { timeout: WAIT }); await reads(c.page, words); assert.ok(went()); assert.deepEqual(c.faults, [])
     })
     test('with words and for one person, both ways, after a chat', { timeout: 250000 }, async () => {
         const b = await visitor(), owner = b.page; await go(owner, '/keys/'); await owner.click('#make-key', { timeout: WAIT }); await owner.click('#backup-offer summary', { timeout: WAIT }); await saved(owner, () => owner.click('#save-backup')); await owner.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); const theirs = await owner.textContent('#receive-key')
