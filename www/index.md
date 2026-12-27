@@ -8,7 +8,7 @@
 
 # Send a file, a folder or a password, encrypted
 
-You get a picture that you can send in any chat. It opens what you sent.
+You get a picture to send to them. It opens what you sent.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -39,7 +39,7 @@ This is an example, and not a file of yours. Everything in it is made up.
 
     How it goes
 
-**In a picture** no account, no server, up to 20 MB
+**In a picture** no account, up to 20 MB: send it as a file
 
 **In your own Google Drive** free, up to 100 MB
 

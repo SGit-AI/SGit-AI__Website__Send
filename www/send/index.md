@@ -39,7 +39,7 @@ This is an example, and not a file of yours. Everything in it is made up.
 
     How it goes
 
-**In a picture** no account, no server, up to 20 MB
+**In a picture** no account, up to 20 MB: send it as a file
 
 **In your own Google Drive** free, up to 100 MB
 
