@@ -2,6 +2,7 @@
 import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
 import { myKeys, contacts, leaves } from './keystore.js'
 import { accountNow } from './api.js'
+import { fits } from './accounts.mjs'
 import { makePicture, handOut } from './paper.js'
 import { keepContact } from './people.js'
 import { recipientFrom } from './lock.js'
@@ -19,7 +20,7 @@ let fresh = null
 addEventListener('pagehide', () => { fresh = null })
 
 export async function mine(send, name, once = false) {
-    const [k] = await myKeys.list(), who = accountNow()?.name || null          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
+    const [k] = await myKeys.list(), who = fits(accountNow()?.name ?? '') || null          // a name kept before the rule still makes a card (security round 233)          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
     if (k?.signingKey && k.card) return who && k.name !== who && !k.until ? named(send, k, who).catch(() => k) : k          // renamed later: new cards say the new name
     const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
     const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, out, ['sign'])
@@ -96,7 +97,7 @@ function askName(box) {
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
     const [had] = await myKeys.list().catch(() => [])
-    const who = accountNow()?.name
+    const who = fits(accountNow()?.name ?? '') || null
     if (!had?.card) { const { name, once } = who ? { name: who, once: false } : await askName(box); await mine(send, name, once) }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
@@ -191,7 +192,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const first = have ? null : await keepAs(send, read, bytes, {}, !!other).catch(() => null); if (first?.contact) kept = first.contact          // a contact at once, not compared yet (#574 A1). A card under a known name with another key never takes the place of one
     const keptLine = kept ? keptBox(kept, read) : first?.conflict ? replaceBox(first.conflict, bytes, {}, c => { kept = c }) : ''
-    const mineNow = (await myKeys.list().catch(() => []))[0]?.name, who = accountNow()?.name, myName = who ? null : nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
+    const mineNow = (await myKeys.list().catch(() => []))[0]?.name, who = fits(accountNow()?.name ?? '') || null, myName = who ? null : nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; myName?.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
         try {
