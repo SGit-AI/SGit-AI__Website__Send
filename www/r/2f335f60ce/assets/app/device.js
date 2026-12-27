@@ -90,6 +90,12 @@ function browserNotes(accountKeys, tabOnly) {
         ['send.sgit.ai.acct.here', 'Account to use in this browser'],
         ['send.sgit.ai.acct.tab', 'Account to use in this tab'],
         ['send.sgit.ai.pass-on', 'Note for the next page'],
+        ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
+        ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
+        ['send.sgit.ai.contact', 'Contact chosen for the next send'],
+        ['send.sgit.ai.for', 'Public key chosen for the next send'],
+        ['send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
+        ['send.secret.done', 'Step to count after making or opening a secret'],
         ['sg.obs.off', 'Pause for counting visits'],
         ['sg.obs.vid', 'Browser number for counting visits'],
         ['sg.obs.who', 'Choice about counting signed-in visits']
