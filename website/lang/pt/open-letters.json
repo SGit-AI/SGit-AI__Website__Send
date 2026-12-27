@@ -7,6 +7,7 @@
  "It answers your last letter: your number came back.": "Responde à tua última carta: o teu número voltou.",
  "Make the letter": "Fazer a carta",
  "Making your letter, in this browser…": "A fazer a tua carta, neste navegador…",
+ "Not compared yet: only the key on this card opens it, and you have not checked with {} that it is theirs.": "Ainda por comparar: só a chave deste cartão a abre, e ainda não confirmaste com {!} que é dessa pessoa.",
  "Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.": "Ainda por comparar: a assinatura diz que a carta e a chave que vem dentro dela são da mesma pessoa, e não quem é essa pessoa. Compara o número com ela numa chamada.",
  "Not copied. Save the picture.": "Não foi copiada. Guarda a imagem.",
  "Only your key opens it, and it was written for your key.": "Só a tua chave a abre, e foi escrita para a tua chave.",
@@ -32,7 +33,7 @@
  "You opened this same letter before.": "Já abriste esta mesma carta antes.",
  "Your letter is ready": "A tua carta está pronta",
  "Your message to {}": "A tua mensagem para {!}",
- "Your name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.": "O teu nome e o teu selo aparecem na imagem. Quem vir duas das tuas cartas percebe que vêm da mesma chave.",
+ "Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.": "O teu nome, o nome dessa pessoa e o teu selo aparecem na imagem. Quem vir duas das tuas cartas percebe que vêm da mesma chave.",
  "Your signature goes with it: whoever gets this letter can show others that your key signed it.": "A tua assinatura vai com ela: quem receber esta carta pode mostrar a outros que a tua chave a assinou.",
  "{} is in your contacts now, not compared yet.": "{!} está agora nos teus contactos, ainda por comparar.",
  "{} too many.": "{} a mais."

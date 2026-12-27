@@ -14,11 +14,12 @@ export const letterWords = ({ from = '', to = '' } = {}) => ({
 export async function writeBox({ send, place, contact }) {
     await styled()
     const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')])
+    const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
     const text = h('textarea', { id: 'letter-write', rows: '5', maxlength: '800' }), left = h('p', { class: 'muted', role: 'status', id: 'letter-left' }), says = h('p', { class: 'progress', role: 'status', id: 'letter-write-says' }), out = h('div', { id: 'letter-made' })
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
     const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
     text.addEventListener('input', count)
-    const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
+    const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
     shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
     async function make() {
         go.disabled = true; status(says, 'Making your letter, in this browser…')
@@ -39,7 +40,8 @@ export async function writeBox({ send, place, contact }) {
         go.disabled = false
     }
     place.replaceChildren(h('div', { class: 'letter-write-box', id: 'letter-write-box' },
-        h('h3', {}, `A letter to ${contact.name}`), h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
+        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs.`),
+        h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
         h('p', { class: 'check' }, shown, h('label', { for: 'letter-names' }, ' Show the names and your stamp on the picture')),
         stampNote,
         h('p', { class: 'muted', id: 'letter-signed' }, 'Your signature goes with it: whoever gets this letter can show others that your key signed it.'),
