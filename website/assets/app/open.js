@@ -124,12 +124,13 @@ async function picture(files) {
     const way = await import('./picture-file-look.js').catch(() => null)          // a file in a picture (Issues__Send #280): told by its first 33 bytes, then read, never through img or canvas
     if (way && !want && await way.mayBe(files[0])) {
         let got = null
-        try { got = await way.read(files[0]) } catch (e) { return mine === round && tell(e.message) }
+        try { got = await way.read(files[0]) } catch (e) { tally('picture.unread'); return mine === round && tell(e.message) }
         if (mine !== round) return
-        if (got) { status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => tally('share.opened', 'file'), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
+        if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => tally('share.opened', 'file'), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
-    try { found = await inPicture(files[0]) } catch (e) { const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
+    tally('secret.read')          // read, before any last button: only the step's name (#574)
     if (mine !== round) return
     status(el.prog, ''); el.prog.classList.remove('going')
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)

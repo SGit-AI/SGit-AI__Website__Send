@@ -149,6 +149,7 @@ async function lookAt(file, mine, before) {
     if (mine !== latest) return false
     const found = await glance(file)
     if (mine !== latest) return false
+    if (found) tally('secret.read')          // one of ours was read; a photo with nothing in it is only a file to send (#574)
     looking = null
     if (!found) {                                            // nothing in it. A file picture that a chat made a photo of is no file to send either: whoever got it is told what to ask for
         const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false

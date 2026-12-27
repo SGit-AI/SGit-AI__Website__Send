@@ -1,5 +1,5 @@
 /* obs/count.js, with its comments: website/assets/obs/count.js of github.com/SGit-AI/SGit-AI__Website__Send */
-export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened']
+export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened', 'secret.read', 'picture.unread']          // secret.read: one of our pictures was read; picture.unread: a picture given to be opened, with nothing of ours found (#574)
 
 export function sizeBand(bytes) {
     const mb = 1024 * 1024
