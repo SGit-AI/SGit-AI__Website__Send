@@ -60,8 +60,9 @@ export async function inBox({ send, file, current, box: under, place, open, hold
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)
     let got = null
-    try { got = await read(file) } catch (e) { if (current()) { hold(); say(e.message, [['Send it as a file anyway', () => { say('', []); back() }]]) } return current() }
-    if (!got || !current()) return false
+    const tally = step => import('../obs/count.js').then(m => m.count(step), () => {})          // only the step's name (#574)
+    try { got = await read(file) } catch (e) { tally('picture.unread'); if (current()) { hold(); say(e.message, [['Send it as a file anyway', () => { say('', []); back() }]]) } return current() }
+    if (got) tally('secret.read'); if (!got || !current()) return false
     await looks(); if (!current()) return false
     open(); under.replaceChildren(); place.classList.remove('hidden'); const h = (tag, more) => Object.assign(document.createElement(tag), more), title = h('h2', { tabIndex: -1, id: 'open-title' }), words = h('p', { id: 'open-words' }), box = h('div', { id: 'open-file' }), prog = h('p', { className: 'progress', role: 'status', id: 'open-says' })
     place.replaceChildren(title, words, prog, box)

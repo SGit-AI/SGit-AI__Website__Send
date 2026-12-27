@@ -38,7 +38,7 @@ async function squeeze(page, file, width, quality, out) {
 
 before(M.start); after(M.end)
 describe('letters, the whole way, as try.cjs went it', () => {
-    let ana, heron
+    let ana, heron, cleo
     before(async () => { ana = await M.visitor({ viewport: { width: 390, height: 844 } }); heron = await M.visitor({ viewport: { width: 1280, height: 900 } }) })
     test('1. Ana makes a key for one exchange, with her name first', async () => { await key(ana.page, 'Ana Made-Up', 'ana.png', true); assert.match(await ana.page.innerText('#swap-once-until'), /^This key is for one exchange\./) })
     test('2. her card given to Heron: Ana is a contact at once', async () => { await key(heron.page, 'Lucky Heron', 'heron.png'); await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.match(await heron.page.innerText('#swap-kept-now'), /^Kept in your contacts as Ana Made-Up, not compared yet\./) })
@@ -78,5 +78,20 @@ describe('letters, the whole way, as try.cjs went it', () => {
         await open(ana.page, 'l1.png'); assert.match(await ana.page.textContent('#letter-wrong'), /^You have no key in this browser/)
     })
     for (const [n, who, w] of [[19, 'heron', 1280], [20, 'ana', 390]]) test(`${n}. nothing is wider than the page at ${w} px`, async () => { const page = (who === 'heron' ? heron : ana).page; assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) })
+    test('21. a card given a second time offers a letter too', async () => { await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-have', { timeout: WAIT }); assert.ok(await heron.page.isVisible('#swap-letter')) })
+    test('22. a first letter in a browser with no key asks the name and how long, and takes the name typed on that screen', async () => {
+        cleo = await M.visitor(); await give(cleo.page, 'heron.png'); await cleo.page.waitForSelector('#swap-letter', { timeout: WAIT }); await cleo.page.fill('#swap-my-name', 'Cleo Made-Up'); await cleo.page.click('#swap-letter')
+        await cleo.page.waitForSelector('#letter-first-name', { timeout: WAIT }); assert.equal(await cleo.page.inputValue('#letter-first-name'), 'Cleo Made-Up'); assert.ok(await cleo.page.isChecked('#letter-keep-key'))
+        await cleo.page.fill('#letter-first-name', ''); await cleo.page.fill('#letter-write', 'Hello Heron'); await cleo.page.click('#letter-make'); assert.equal(await cleo.page.textContent('#letter-write-says'), 'Type a name, or keep the made-up one.')
+        await cleo.page.fill('#letter-first-name', 'Cleo Made-Up'); await cleo.page.check('#letter-once'); await write(cleo.page, 'Hello Heron', 'l8.png'); assert.equal(await cleo.page.locator('#letter-first-name').count(), 0, 'asked once')
+        const k = await cleo.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).map(x => [x.name, !!x.until])); assert.deepEqual(k, [['Cleo Made-Up', true]])
+    })
+    test('23. under a letter not compared yet: the number for both keys, the same as theirs, and We compared it', async () => {
+        await open(heron.page, 'l8.png'); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from somebody who calls themselves Cleo Made-Up')
+        const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.innerText('#swap-pair')); assert.equal(here.length, 40)
+        await cleo.page.goto(M.origin + '/contacts/'); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
+        await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared')
+        await cleo.context.close()
+    })
     test('no faults on the console of either browser', () => { assert.deepEqual([...ana.faults ?? [], ...heron.faults ?? []], []) })
 })

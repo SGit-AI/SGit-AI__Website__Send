@@ -1,5 +1,5 @@
 // count.js (#206): a step is a name and at most one coarse band; never a file, a link, a key, an id or a person's words
-export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened']
+export const STEPS = ['file.sent', 'share.opened', 'secret.made', 'secret.opened', 'secret.read', 'picture.unread']          // secret.read: one of our pictures was read; picture.unread: a picture given to be opened, with nothing of ours found (#574)
 
 export function sizeBand(bytes) {
     const mb = 1024 * 1024
