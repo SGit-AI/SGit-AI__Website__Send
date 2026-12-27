@@ -1,10 +1,10 @@
 /* app/login.js, with its comments: website/assets/app/login.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { h, button, status, saveAs, sure } from './ui.js'
 import { browserPlace } from './places.mjs'
-import { current, start as startAccount, end, endedBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
+import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/3e4e54538f/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/9594ebb3df/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -74,7 +74,7 @@ async function begin(ends) {
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
         const name = (await import('./swap.js')).madeUpName(); startAccount(ends, { name })
-        if (ends !== 'tab') { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab identity makes its key on the page that needs it
+        { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab's too, which lasts as long as the tab (security round 235)
         if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')
         box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
@@ -101,7 +101,7 @@ async function area({ fresh = false, said = '' } = {}) {
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people()
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
-        account.ends === 'tab' ? h('p', {}, 'Only in this tab. Another tab does not see it, but a copy of this tab, when the browser duplicates it, takes a copy of it.')
+        account.ends === 'tab' ? h('p', {}, 'Only in this tab, across its pages. Another tab does not see it. Kept until this tab is closed, or after 14 days unused. Reopening a closed tab can bring it back, and a copy of this tab is the same identity.')
             : [account.ends === 'day' && h('p', { id: 'day-end' }, 'After the day it is removed at your next visit to Send, before anything is shown. Until then it stays on this device, unseen.') || '',
                 h('p', { id: 'kept' }, lasting.persisted ? 'This browser has promised to keep it, unless you clear it yourself.' : 'This browser may clear it by itself when it runs short of space.'),
                 !lasting.persisted && button('Ask this browser to keep it', async ev => { ev.target.disabled = true; const yes = await place.persist(); await area({ said: yes ? 'This browser said yes: it keeps your account until you clear it.' : 'This browser said no, or did not answer. It decides by itself, often by how much this site is used.' }); box.querySelector('#stays').open = true }, 'secondary', { id: 'persist' }) || '',
@@ -121,8 +121,7 @@ async function area({ fresh = false, said = '' } = {}) {
         h('section', { 'aria-labelledby': 'h-secrets' }, h('h3', { id: 'h-secrets' }, 'Secrets'), h('p', {}, 'Keeping a secret here comes next. Today a secret that you share is kept nowhere.')),
         h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet. ' : contacts === 1 ? 'One contact. ' : `${contacts} contacts. `, h('a', { href: '/contacts/' }, 'Contacts'))),
         h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys')),
-            account.ends === 'tab' ? h('p', { class: 'muted', id: 'take-file-says' }, 'The key of an identity of one tab stays in this tab, so it cannot go into a file.')          // its keys are in the page's memory, which this page does not load (security round 239)
-                : [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })]),
+            [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })]),
         h('section', { 'aria-labelledby': 'h-more' }, h('h3', { id: 'h-more' }, 'On your other devices'),
             h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'),
             button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
@@ -145,7 +144,7 @@ function ending() {
         h('p', {}, 'What is in your identity goes: the list of what you sent in it and the keys to open those files, and its contacts.'),
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
-        h('p', { class: 'row-actions' }, current()?.ends !== 'tab' && button('Take it with you', take, 'secondary', { id: 'take' }) || '', button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
+        h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
         h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.')))
     box.querySelector('#end').focus()
 }
@@ -208,6 +207,6 @@ async function endNow() {
 
 let here = null; try { here = current() } catch { status(prog, 'Your identity cannot be read just now, so this page stops. Load it again.', 'error'); throw new Error('no account') }
 if (localStorage.getItem(MOVING) && here?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))
-const gone = endedBefore()
+const gone = endedBefore(), swept = sweptBefore()
 if (current()) await area()
-else ways(gone ? `Your account of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')
+else ways(swept ? 'This tab\'s identity was removed after 14 days unused. What was made in it is gone.' : gone ? `Your account of this browser ended on ${day(gone)}, as you chose. What was made in it is gone. What this browser kept before stays.` : '')

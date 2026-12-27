@@ -2,7 +2,7 @@
  * asks it before it reads anything. No account: this browser's storage as it was before accounts, untouched.
  *
  *   current()            -> { id, ends, made, until, storage, keys } | null    storage: for new send.Keyring({ storage }); keys: the IndexedDB
- *                           name for keystore.js, or null for memory only (an account of this tab)
+ *                           name for keystore.js (for an account of a tab too: it lasts as long as the tab, and a sweep removes what a closed tab left)
  *   start(ends)          -> the new account: 'tab' (this tab only), 'day' (one day) or 'never' (until removed)
  *   end(id)              -> removes that account and only its own names
  *
@@ -16,6 +16,24 @@
 import { fits } from '../secret/name-rule.mjs'          // one rule for a name, with key-card.mjs (security round 233)
 
 export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
+/** The identities of a tab that have keys in a database, and when each was last seen: ids and times only, never a key (security round 235). A closed
+ *  tab cannot remove its own, so what is not seen for TAB_AGE is swept. */
+export const TABS = 'send.sgit.ai.acct.tabs', TAB_AGE = 14 * DAY, SWEPT = 'send.sgit.ai.acct.swept'
+/** A tab with its identity holds a Web Lock of that name for as long as it lives, and sweep() deletes only what nobody holds: an open tab, asleep
+ *  over a long weekend, keeps its keys (conductor). A tab that the browser discards lets its lock go, so the age is long: 14 days. */
+const LOCK = id => `send.sgit.ai.tab.${id}`
+let held = null
+function hold(id, local) {
+    if (held === id) return; held = id
+    globalThis.navigator?.locks?.request(LOCK(id), () => new Promise(() => {})).catch(() => {})
+    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } })          // seen again when it is looked at
+}
+/** Deletes what a closed tab left, only when no tab holds its lock; without Web Locks, by the age alone. Its entry goes when the database has gone. */
+function drop(id, local, idb, locks) {
+    const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
+    const go = () => { let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
+    if (locks) locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) go() }).catch(() => {}); else go()
+}
 /** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
 export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 export const prefix = id => `send.sgit.ai.acct.${id}/`
@@ -40,7 +58,9 @@ const told = typeof BroadcastChannel === 'function' ? new BroadcastChannel('send
 told?.unref?.()          // Node keeps a process alive for an open channel; a browser has no unref
 
 /** Ends what is ending, or whose day is over; finishes a move that was cut off. */
-export function sweep({ local = globalThis.localStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+export function sweep({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB, locks = globalThis.navigator?.locks } = {}) {
+    const mine = read(session, TAB, null)?.id
+    for (const [id, seen] of Object.entries(read(local, TABS, {}))) if (id !== mine && !(seen > now - TAB_AGE)) drop(id, local, idb, locks)
     for (const a of read(local, ACCOUNTS, [])) {
         if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
         else if (a.bringing) bringIn(a.id, { local })
@@ -70,10 +90,15 @@ export function bringIn(id, { local = globalThis.localStorage } = {}) {
 export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     let pointed = false
     try { pointed = !!(session.getItem(TAB) || session.getItem(CHOSEN) || (!session.getItem(OUT) && local.getItem(HERE))) } catch { return null }          // a browser that keeps nothing has no account
-    if (!pointed) { try { sweep({ local, now, idb }) } catch { /* nothing of an account here to protect */ } return null }
-    sweep({ local, now, idb })
+    if (!pointed) { try { sweep({ local, session, now, idb }) } catch { /* nothing of an account here to protect */ } return null }
+    sweep({ local, session, now, idb })
     const tab = read(session, TAB, null)
-    if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
+    if (tab?.id) {
+        const tabs = read(local, TABS, {})
+        if (!(tab.id in tabs)) { for (const k of names(session, tab.id)) session.removeItem(k); session.removeItem(TAB); session.setItem(SWEPT, '1'); return null }          // swept while the tab slept: said once (sweptBefore), and nothing fails
+        local.setItem(TABS, JSON.stringify({ ...tabs, [tab.id]: now })); hold(tab.id, local)
+        return { ...tab, storage: under(session, tab.id), keys: 'send.sgit.ai.keys.' + tab.id }          // its keys last as long as the tab, across its pages (security round 235)
+    }          // its keys last as long as the tab, across its pages (security round 235)
     const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
     if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of accounts cannot be read.'), { code: 'EACCOUNTS' })
     if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
@@ -85,7 +110,7 @@ export function start(ends = 'never', { name = '', local = globalThis.localStora
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
     session.removeItem(OUT)
-    if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); return a }
+    if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
     sweep({ local, now }); session.removeItem(TAB)
     local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
 }
@@ -111,11 +136,13 @@ export function rename(id, name, { local = globalThis.localStorage, session = gl
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); return }
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
     if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
     finish(id, local, idb)
 }
 
+/** A tab identity swept while its tab slept, said once. */
+export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return !!was }
 /** The account that ended by itself, said once. */
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 

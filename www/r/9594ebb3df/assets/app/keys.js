@@ -17,11 +17,11 @@ render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
 const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = shelf($('#badge-shelf'), $('#badge-part'))
-const ownKey = () => myKey({ send, identity: !!accountNow(), tabOnly: accountNow()?.keys === null, given: accountNow() ? null : takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
+const ownKey = () => myKey({ send, identity: !!accountNow(), tabOnly: accountNow()?.ends === 'tab', given: accountNow() ? null : takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 if (accountNow() && (await import('./sealed-key.mjs')).hasFile(accountNow().storage)) (await import('./mykey-legacy.js')).legacyKey({ send, box: $('#my-key'), account: accountNow(), done: ownKey })          // #605: a key sealed with words from before is opened once and moved, or replaced
 else ownKey()
 
-thisDevice({ send, ring, box: $('#this-device'), accountKeys: accountNow() ? () => mine : null, tabOnly: accountNow()?.keys === null })
+thisDevice({ send, ring, box: $('#this-device'), accountKeys: accountNow() ? () => mine : null, tabOnly: accountNow()?.ends === 'tab' })
 
 function render() {
     const all = ring.list()

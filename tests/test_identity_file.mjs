@@ -80,9 +80,10 @@ describe('the file of an identity (605 piece F)', () => {
         await page.evaluate(() => new Promise((ok, no) => { const A = JSON.parse(localStorage.getItem('send.sgit.ai.accts')), r = indexedDB.open(`send.sgit.ai.keys.${A[0].id}`, 2); r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('contacts', 'readwrite'); for (let i = 0; i < 6; i++) t.objectStore('contacts').put({ fingerprint: `sha256:${String(i).padStart(16, '0')}`, name: `Made-Up ${i}`, publicText: 'x'.repeat(1000000) }); t.oncomplete = () => { r.result.close(); ok() }; t.onerror = no } }))          // contacts kept long ago, larger than one file may be
         await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.click('#take-file'); await says(page, '#take-file-status', /Not saved\. This file is too large to be the file of an identity\./); clean(v); await v.context.close()
     })
-    test('an identity of one tab cannot be taken out as a file, and the page says why (security round 239)', async () => {
+    test('an identity of one tab leaves as a file too, with its key, now that its key lasts as long as the tab (security rounds 235 and 239)', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
-        assert.equal(await page.locator('#take-file').count(), 0); assert.match(await page.innerText('#take-file-says'), /stays in this tab, so it cannot go into a file/); clean(v); await v.context.close()
+        const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1))
+        assert.equal(f.keys.length, 1, 'its key is in it'); assert.equal(f.identity.ends, 'never', 'a file is never of one tab: it comes in as an identity that stays'); clean(v); await v.context.close()
     })
     test('a key that is in this browser already: asked first, and nothing is kept when the person says no', async () => {
         const v = await visitor({ accept: false }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { timeout: WAIT })

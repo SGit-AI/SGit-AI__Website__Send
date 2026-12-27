@@ -128,7 +128,7 @@ function browserNotes(accountKeys, tabOnly) {
 }
 
 function keyCounts(accountKeys, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this page only' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
     const line = (label, read) => {
         const value = h('strong', {}, '…')
         Promise.resolve().then(read).then(n => {
