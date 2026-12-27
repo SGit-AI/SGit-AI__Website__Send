@@ -20,7 +20,7 @@ Create a vault
 
 ## How a vault differs from a transfer
 
-TransferVault
+What differsTransferVault
 
 Shapeone file, uploaded oncea versioned tree of files
 

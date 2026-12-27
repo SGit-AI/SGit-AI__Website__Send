@@ -76,5 +76,47 @@ export function thisDevice({ send, ring, box }) {
             h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
         title.focus(); scrollTo(0, 0)
     }
-    box.replaceChildren(row(start), says, place)
+    box.replaceChildren(browserNotes(), row(start), says, place)
+}
+
+function browserNotes() {
+    const known = new Map([
+        ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
+        ['send.sgit.ai.badges', 'Progress towards badges'],
+        ['send.sgit.ai.endpoint', 'Server for transfers'],
+        ['sgit.send.ui.theme', 'Page colours'],
+        ['send.sgit.ai.lang', 'Language of the pages'],
+        ['sgit.send.ui.design', 'Home page design'],
+        ['send.sgit.ai.acct.here', 'Account to use in this browser'],
+        ['send.sgit.ai.acct.tab', 'Account to use in this tab'],
+        ['send.sgit.ai.pass-on', 'Note for the next page'],
+        ['sg.obs.off', 'Pause for counting visits'],
+        ['sg.obs.vid', 'Browser number for counting visits'],
+        ['sg.obs.who', 'Choice about counting signed-in visits']
+    ])
+    function list(get) {
+        try {
+            const store = get(), entries = [], encoder = new TextEncoder()
+            for (let i = 0; i < store.length; i++) {
+                const key = store.key(i)
+                if (key === null) continue
+                const value = store.getItem(key)
+                if (value === null) continue
+                const size = encoder.encode(value).length
+                entries.push(h('li', {}, h('strong', {}, known.get(key) ?? 'Other entry'), ' ', h('span', { class: 'muted' }, size + ' B'),
+                    known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
+            }
+            return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
+        } catch { return h('p', {}, 'This browser did not allow a check here.') }
+    }
+    const content = h('div', {}), panel = h('details', { id: 'browser-notes', class: 'card' }, h('summary', {}, 'See what this browser keeps'), content)
+    panel.addEventListener('toggle', () => {
+        if (!panel.open) return content.replaceChildren()
+        content.replaceChildren(
+            h('p', {}, 'These are the settings and notes that Send can read here. Keys and contacts in the separate database are outside this list.'),
+            h('h3', {}, 'In this browser'), list(() => localStorage),
+            h('h3', {}, 'In this tab'), list(() => sessionStorage),
+            h('p', { class: 'muted' }, 'Sizes count the bytes of each value in UTF-8. The browser gives no date. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
+    })
+    return panel
 }

@@ -74,6 +74,7 @@
   {"file": "demo", "part": "open", "seconds": 7},
   {"file": "demo", "part": "keys", "seconds": 2},
   {"file": "device", "part": "device", "seconds": 69},
+  {"file": "browser_notes", "part": "all", "seconds": 5, "about": "Keys shows what this browser keeps, by purpose and size, and no value (Issues__Send #509)"},
   {"file": "inside", "part": "all", "seconds": 18},
   {"file": "paste", "part": "all", "seconds": 35, "about": "\"Paste picture\" where people open one (Issues__Send #448)"},
   {"file": "modes", "part": "data", "seconds": 1},
