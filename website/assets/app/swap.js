@@ -10,7 +10,7 @@
 import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
 import { myKeys, contacts, leaves } from './keystore.js'
 import { accountNow } from './api.js'
-import { fits } from './accounts.mjs'
+import { fits } from '../secret/name-rule.mjs'          // no side effects: accounts.mjs is not loaded for it (security round 237)
 import { makePicture, handOut } from './paper.js'
 import { keepContact } from './people.js'
 import { recipientFrom } from './lock.js'
