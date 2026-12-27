@@ -14,4 +14,6 @@ It asks for the same one permission as sending through Drive: only the files tha
 
 Sign in with Google
 
+When the trial shows the files, [the page of an identity in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
+
 [Back to Admin](/admin/)

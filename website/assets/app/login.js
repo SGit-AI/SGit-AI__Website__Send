@@ -5,8 +5,9 @@
  * Nothing leaves the browser on this page. An account keeps its things under its own names (accounts.mjs); what this browser kept before
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
 import { h, button, status, saveAs, sure } from './ui.js'
+import { OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
-import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename, setDrive, REMOVED } from './accounts.mjs'
+import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
 document.head.append(h('link', { rel: 'stylesheet', href: '/assets/login.css' }))
@@ -45,9 +46,7 @@ function ways(said = '') {
             h('p', { class: 'progress', role: 'status', id: 'from-file-says' })),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
-    driveOn().then(on => { if (!on) return; const go = box.querySelector('#google'); if (!go) return
-        go.replaceWith(button('Bring in my identity from Google Drive', fromDrive, 'secondary', { id: 'from-drive' })); const says = box.querySelector('#google-says'); says.className = 'progress'; says.setAttribute('role', 'status'); says.textContent = ''
-        says.before(h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK)) }).catch(() => {})
+    driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(h('a', { class: 'btn secondary', href: '/login/drive/', id: 'from-drive' }, 'Bring in my identity from Google Drive')) }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
 }
 
 /** What this browser kept before accounts, outside of any account: the list of what was sent, and the contacts (read without opening a store
@@ -62,19 +61,9 @@ const LEAVES = 'Your key is kept in this browser in a form that can be copied ou
 const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {},
     h('li', {}, CODE), h('li', {}, 'Signing out keeps your identity in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, when that comes, Google can read it.'),
     h('li', {}, 'Clearing this browser loses it, for good.'), h('li', {}, 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new identity.')))
-/** The stores of keystore.js, read here without it (it belongs to the pages that load the API), and never made by a look. */
-const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
-const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
-async function db(name, make = false) {
-    if (!make && !(await indexedDB.databases?.().then(l => l.some(d => d.name === name), () => true) ?? true)) return null
-    return new Promise(ok => { const r = indexedDB.open(name, 2); r.onupgradeneeded = () => { if (!make) return r.transaction.abort(); for (const s of STORES) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result) }; r.onerror = () => ok(null) })
-}
-async function keysIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').getAll()) : [] } finally { d.close() } }
-async function contactsIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('contacts') ? await ask(d.transaction('contacts').objectStore('contacts').getAll()) : [] } finally { d.close() } }
 /** Moves the contacts from before into the account: put there, read back, then removed from the old store. Marked, so that a move cut off
  * is finished the next time this page opens. */
 const MOVING = 'send.sgit.ai.acct.moving-contacts'
-const done = t => new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) })
 async function moveContacts() {
     const list = await contactsIn(OLD), to = current()?.keys
     if (list.length && to) { const d = await db(to, true); try { const t = d.transaction('contacts', 'readwrite'); for (const c of list) t.objectStore('contacts').put(c); await done(t) } finally { d.close() } }
@@ -116,7 +105,7 @@ async function area({ fresh = false, said = '' } = {}) {
     const account = current()
     if (!account) { bar(''); return ways() }
     bar(account.name)
-    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = await drivePart(account)
+    const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this identity in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: '/login/drive/', id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
         account.ends === 'tab' ? h('p', {}, 'Only in this tab, across its pages. Another tab does not see it. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same identity.')
@@ -165,7 +154,7 @@ function ending() {
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
-        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.')))
+        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.'), current()?.drive ? h('p', { class: 'sg-warn', id: 'end-drive' }, 'This identity is kept in your Google Drive too, and Delete it here leaves it there. To delete it in both, use ', h('a', { href: '/login/drive/' }, 'Delete it here and in Google Drive'), ' on its Google Drive page.') : ''))
     box.querySelector('#end').focus()
 }
 
@@ -190,6 +179,8 @@ async function take() {          // the file of #605 piece F: the identity whole
 }
 
 /** #605 piece F: an identity from its file. Always a new identity, never merged; all or nothing, read back before it is said to be done. */
+/** Piece E (#605), an identity kept in Google Drive: behind GOOGLE.identities, off until the trial on two devices. Its page is /login/drive/. */
+const driveOn = async () => { const { GOOGLE } = await import('./google-config.js'); return GOOGLE.identities === true && !!GOOGLE.clientId }
 async function fromFile(input) {
     const said = box.querySelector('#from-file-says'), file = input.files[0], tell = (t, kind = 'error') => status(said, t, kind); if (!file) return
     try {
@@ -203,88 +194,14 @@ async function bringText(text, tell, { drive = null } = {}) {
     const [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
     const got = await F.read({ send: await loadApi(), text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
     if (twice && !sure(`A key in this file is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) return tell('Nothing was kept.', 'ok')
-    const a = startAccount(got.identity.ends, { name: got.identity.name })
-    try {
-        const d = await db(current().keys, true)
-        try {
-            const t = d.transaction(STORES, 'readwrite'); for (const k of got.keys) t.objectStore('mine').put(k); for (const c of got.contacts) t.objectStore('contacts').put(c); await done(t)
-            const [m, c] = await Promise.all(STORES.map(n => ask(d.transaction(n).objectStore(n).count())))
-            if (m !== got.keys.length || c !== got.contacts.length) throw new Error('read back')
-        } finally { d.close() }
-        const entries = [...got.sent, ...got.other]; current().storage.setItem(RING, JSON.stringify({ version: 1, entries }))
-        if (JSON.parse(current().storage.getItem(RING))?.entries?.length !== entries.length) throw new Error('read back')
-        if (drive) { current().storage.setItem(REMOVED, JSON.stringify(got.removed)); setDrive(a.id, drive) }
-    } catch { end(a.id); throw new Error('It could not be kept whole in this browser, so nothing was kept.') }
+    await keepNew(got, { drive })
     const many = (n, one, more) => `${n} ${n === 1 ? one : more}`, what = `${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}`
     await area({ said: drive ? `${got.identity.name} is here, from your Google Drive: ${what}. It stays in step with Drive when you press Bring it in step now.` : `${got.identity.name} is here, from its file: ${what}. Delete the file now that the move is done.` })
 }
 
-// --- an identity kept in Google Drive (#605 piece E): behind GOOGLE.identities, off until the trial on two devices ---------------------------------
-
-const DRIVE_RISK = 'Kept in your Google Drive, Google can read it, and so can whoever gets into your Google account. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
-const driveOn = async () => { const { GOOGLE } = await import('./google-config.js'); return GOOGLE.identities === true && !!GOOGLE.clientId }
-async function driveTools() {
-    const [google, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')])
-    if (!google.isSignedIn()) await google.signIn({})
-    return { google, F, D, send: await loadApi() }
-}
-/** This identity as a file, with the markers of what was removed in it. */
-async function mineNow(t, account) {
-    let ring = { entries: [] }, gone = []; try { ring = JSON.parse(account.storage.getItem(RING)) ?? ring; gone = JSON.parse(account.storage.getItem(REMOVED)) ?? [] } catch { /* nothing */ }
-    return t.F.write({ send: t.send, account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring, removed: gone })
-}
-/** What a sync gives back, kept here: only what read() gives back of it (security round 250). The keys are this browser's, never Drive's. */
-async function keepFromDrive(t, account, file) {
-    const got = await t.F.read({ send: t.send, text: await t.F.asText(file) }), d = await db(account.keys, true)
-    try { const tx = d.transaction('contacts', 'readwrite'), c = tx.objectStore('contacts'); c.clear(); for (const one of got.contacts) c.put(one); await done(tx) } finally { d.close() }
-    account.storage.setItem(RING, JSON.stringify({ version: 1, entries: [...got.sent, ...got.other] })); account.storage.setItem(REMOVED, JSON.stringify(got.removed))
-}
-async function drivePart(account) {
-    if (account.ends === 'tab' || !await driveOn()) return ''
-    const says = h('p', { class: 'progress', role: 'status', id: 'drive-says' }), tell = (t, kind = 'error') => status(says, t, kind)
-    const toDrive = async () => { try {
-        tell('Putting it in your Google Drive…', 'ok'); const t = await driveTools(), mine = await mineNow(t, account)
-        const name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
-        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await area({ said: 'Kept in your Google Drive too. On another device, choose With your Google account on the first page of your identity.' })
-    } catch (e) { tell(e.message) } }
-    const inStep = async () => { try {
-        tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
-        await keepFromDrive(t, account, r.file); setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await area({ said: 'In step with your Google Drive.' })
-    } catch (e) { tell(e.message) } }
-    const offDrive = async () => { try {
-        if (!sure('Delete this identity from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.')) return
-        const t = await driveTools(); await t.google.deleteIdentity(account.drive.fileId); setDrive(account.id, null); await area({ said: 'Deleted from your Google Drive. It is kept only in this browser now.' })
-    } catch (e) { tell(e.message) } }
-    return h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'),
-        account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this identity in your own Google Drive too, to use it on your other devices.'),
-        h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
-        h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button('Keep it in my Google Drive', toDrive, 'secondary', { id: 'to-drive' })])), says)
-}
-/** The first page: an identity of this person from their Google Drive, as a new identity of this browser that stays in step with it. */
-async function fromDrive() {
-    const says = box.querySelector('#google-says'), tell = (t, kind = 'error') => status(says, t, kind), place = box.querySelector('#drive-files')
-    try {
-        tell('Looking in your Google Drive…', 'ok'); const t = await driveTools(), files = await t.google.identityFiles()
-        if (!files.length) return tell('There is no identity of Send in this Google Drive yet. Start one in this browser, then keep it in your Google Drive.', 'ok')
-        tell(files.length === 1 ? 'One identity in your Google Drive.' : `${files.length} identities in your Google Drive.`, 'ok')
-        place.replaceChildren(...files.map(f => h('li', {}, f.name, ' ', button('Use this one', async () => { try { const { text, revision } = await t.google.readIdentity(f.id); await bringText(text, tell, { drive: { fileId: f.id, revision } }) } catch (e) { tell(e.message) } }, 'secondary', { 'data-drive-file': f.id }))))
-    } catch (e) { tell(e.message) }
-}
-
-/** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
-async function alreadyHere(prints) {
-    if (!prints.length) return null
-    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the identity ${a.name || 'without a name'}`]), [OLD, 'this browser, outside of an identity']])
-        if ((await keysIn(name)).some(k => prints.includes(k.fingerprint))) return where
-    return null
-}
-
 async function endNow() {
     box.querySelector('#end-now').disabled = true
-    const drive = current().drive; let left = ''
-    if (drive && sure('Also delete it from your Google Drive? Copies already synced to a disk, or shared, stay.')) {          // permanently, not into the bin (#605 piece E)
-        try { const t = await driveTools(); await t.google.deleteIdentity(drive.fileId) } catch (e) { left = ` It is still in your Google Drive: ${e.message} Delete it there, or sign in again and use Keep it only in this browser on another device.` }
-    } else if (drive) left = ' It is still in your Google Drive.'
+    const left = current().drive ? ' It is still in your Google Drive.' : ''
     end(current().id)
     ways(); box.querySelector('#start')?.focus()
     status(prog, 'Deleted. What was in your identity is gone from this browser. What it kept before your identity, if you left it out, is still here.' + left, left ? 'error' : 'ok')
