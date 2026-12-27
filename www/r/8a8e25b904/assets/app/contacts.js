@@ -176,11 +176,13 @@ async function draw() {
     el.people.replaceChildren(...(all.length ? await Promise.all(all.map(c => person(c, all))) : [h('p', { class: 'muted' }, 'Nobody yet.')]))
 }
 
+const GONE = 'None: the key of yours that they have is no longer in this browser.'
 async function pairNumber(c) {
     if (!c.card) return null
     const [kc, { myKeys }] = await Promise.all([import('../secret/key-card.mjs'), import('./keystore.js')]), un = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))
     const hex = id => [...id].map(x => x.toString(16).padStart(2, '0')).join(''), cards = []
     for (const k of await myKeys.list()) if (k.card) cards.push(await kc.readCard(un(k.card)))
+    if (c.mineCard && !cards.some(r => hex(r.id) === c.mineCard)) return GONE          // their number is for a key of yours that is gone: no number that cannot match (security round 205)
     const me = cards.find(r => hex(r.id) === c.mineCard) ?? cards[0]; if (!me) return null          // the key that this contact was swapped with (security round 204)
     return (await kc.pairCompare(me, await kc.readCard(un(c.card)))).join(' ')
 }
