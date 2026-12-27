@@ -4,6 +4,9 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import * as M from './browser.mjs'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { tmpdir } from 'node:os'
 
 const kc = await import(path.join(M.ROOT, 'website/assets/secret/key-card.mjs')), L = await import(path.join(M.ROOT, 'website/assets/secret/letter.mjs'))
 const { send, WAIT } = M, TEXT = 'The made-up door code is 4071. Olá!'
@@ -61,6 +64,17 @@ describe('a letter, opened where a key is', () => {
     test('from the contacts: a contact with a card has "Write a letter"', async () => {
         const { page } = ben; await M.go(page, '/contacts/'); await page.waitForSelector('button[aria-label="Write a letter to Ana Made-Up"]', { timeout: WAIT }); await page.click('button[aria-label="Write a letter to Ana Made-Up"]')
         await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.textContent('#letter-write-box h3'), 'A letter to Ana Made-Up')
+    })
+    test('with the program for agents (A5): a letter of the program opens on the page, and a letter of the page opens in the program', async () => {
+        const dir = mkdtempSync(path.join(tmpdir(), 'letters-')), PROGRAM = path.join(M.ROOT, 'website/static/test-agents/letters.mjs'), run = (...a) => execFileSync('node', [PROGRAM, ...a], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } })
+        const { keyPicture } = await import(PROGRAM), { page } = ben
+        writeFileSync(path.join(dir, 'ben.png'), await keyPicture(fromB64(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].card))))
+        run('key', 'bot', 'Agent Made-Up'); writeFileSync(path.join(dir, 't.txt'), 'Made-up words from code.'); run('write', 'bot', 'ben.png', 't.txt', 'l.png')
+        await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(readFileSync(path.join(dir, 'l.png')), 'l.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
+        assert.equal(await page.textContent('#letter-text'), 'Made-up words from code.'); assert.equal(await page.textContent('#letter-title'), 'A letter from somebody who calls themselves Agent Made-Up')
+        await page.click('#letter-back'); await page.fill('#letter-write', 'Made-up answer from the page.'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+        const { body } = await M.saved(page, () => page.click('#letter-save')); writeFileSync(path.join(dir, 'back.png'), body)
+        const opened = run('open', 'bot', 'back.png'); assert.match(opened, /They call themselves "Ben Made-Up"/); assert.match(opened, /It answers your last letter: the number came back\./); assert.match(opened, /Made-up answer from the page\./)
     })
     test('another browser, with a key of its own: for another key, nothing opened; with no key: said so', async () => {
         const mal = await M.visitor(); await keyOf(mal.page, 'Mal Made-Up'); await M.go(mal.page, '/open/'); await mal.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))

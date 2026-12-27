@@ -7,17 +7,10 @@ import { styled } from './send-look.js'
 import { mine, hexOf, b64, fromB64 } from './swap.js'
 
 const enc = s => new TextEncoder().encode(s)
-/** What the picture says. from, to: names, only when they are switched on. Where it opens, and that the words prove nothing (A4). */
-export const letterWords = ({ from = '', to = '' } = {}) => ({
-    title: !to ? 'A letter for one person' : to.length > 24 ? 'A letter' : `A letter for ${to}`,
-    who: !from || !to ? 'Only their key opens it.' : to.length > 24 ? `For ${to}, from ${from}.` : `From ${from}. Only one key opens it.`,
-    how: 'Open it at send.sgit.ai/open/, where your key is',
-    note: 'Anybody can print these words. The page checks the signature.', until: 'Beta.',
-})
 /** place: where the box goes. contact: from keystore.js, with a card. */
 export async function writeBox({ send, place, contact }) {
     await styled()
-    const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')])
+    const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')]), letterWords = L.letterWords
     const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
     const text = h('textarea', { id: 'letter-write', rows: '5', maxlength: '800' }), left = h('p', { class: 'muted', role: 'status', id: 'letter-left' }), says = h('p', { class: 'progress', role: 'status', id: 'letter-write-says' }), out = h('div', { id: 'letter-made' })
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })

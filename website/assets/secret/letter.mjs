@@ -45,3 +45,12 @@ export async function readLetter({ send, kc, bytes, me, privateKey, now = Date.n
   let text; try { text = new TextDecoder('utf-8', { fatal: true, ignoreBOM: true }).decode(words); } catch { refuse('damaged'); }
   return { text, card, cardBytes, record: got };
 }
+
+/** What the picture of a letter says (A4): where it opens, and that the words prove nothing. from, to: names, only when the writer shows them. unsigned: a secret
+ *  for one person in the same envelope, with no key and no signature (the program for agents, note). The page that opens it checks everything again. */
+export const letterWords = ({ from = '', to = '', unsigned = false } = {}) => ({
+  title: !to ? 'A letter for one person' : to.length > 24 ? 'A letter' : `A letter for ${to}`,
+  who: unsigned ? `${to.length > 24 ? `For ${to}. ` : ''}It does not say who wrote it.` : !from || !to ? 'Only their key opens it.' : to.length > 24 ? `For ${to}, from ${from}.` : `From ${from}. Only one key opens it.`,
+  how: 'Open it at send.sgit.ai/open/, where your key is',
+  note: unsigned ? 'No signature: ask who sent it. No key: you cannot answer with a letter.' : 'Anybody can print these words. The page checks the signature.', until: 'Beta.',
+});
