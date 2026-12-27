@@ -20,6 +20,14 @@ describe('every page on the smallest screen', () => {
         }
         assert.deepEqual(wrong, []); await v.context.close()
     })
+    test('under the mouse a button keeps its words: also a link that is a button', async () => {
+        const v = await visitor({ viewport: { width: 1100, height: 900 } }), { page } = v, empty = []; let seen = 0
+        for (const u of ['/', '/sent/', '/examples/', '/use-cases/write-to-each-other/', '/tools/']) {
+            await go(page, u); await page.waitForLoadState('networkidle')
+            for (const b of await page.locator('main .btn:visible').all()) { await b.hover({ timeout: 3000 }).catch(() => {}); if (!await b.evaluate(x => x.matches(':hover'))) continue; seen++; const [ink, ground, words] = await b.evaluate(async x => { await Promise.all(x.getAnimations().map(a => a.finished.catch(() => {}))); const s = getComputedStyle(x); return [s.color, s.backgroundColor, x.textContent.trim()] }); if (ink === ground) empty.push(`${u}: ${words}`) }
+        }
+        assert.ok(seen > 5, `${seen} buttons`); assert.deepEqual(empty, []); await v.context.close()
+    })
     test('the arrow keys scroll a wide table, and one that fits is no stop', async () => {
         const v = await visitor({ viewport: { width: 320, height: 700 } }), { page } = v; await go(page, '/learn/'); await page.waitForLoadState('load'); const table = page.locator('main table[tabindex="0"]').first(); await table.focus(); for (let i = 0; i < 5; i++) await page.keyboard.press('ArrowRight')
         await page.waitForFunction(() => document.activeElement.scrollLeft > 0); await page.setViewportSize({ width: 1600, height: 900 }); await page.waitForFunction(() => ![...document.querySelectorAll('main table')].some(t => t.scrollWidth <= t.clientWidth + 1 && t.tabIndex === 0)); await v.context.close()
