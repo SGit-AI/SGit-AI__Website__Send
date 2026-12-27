@@ -120,7 +120,7 @@ export async function signRecord({ send, signer, from, to, content, purpose = 'f
     return { bytes: join(body, new Uint8Array(await subtle().sign(SIGN, signer.privateKey, join(encode(DOMAIN.record), body)))), ask }
 }
 export async function readRecord({ bytes, from, me, content, purpose: wanted }) {
-    if (!PURPOSES[wanted]) throw new TypeError('readRecord: name the purpose that this reader takes (secret, file or text)')          // each reader asks for its own (security, #574)
+    if (!Object.hasOwn(PURPOSES, wanted)) throw new TypeError('readRecord: name the purpose that this reader takes (secret, file or text)')          // each reader asks for its own (security, #574)
     if (!(bytes instanceof Uint8Array) || bytes.length < 2 + 4 + 16 + 16 + 32 + 32 + 2 + 64 || bytes.length > LIMITS.record) refuse('record')
     if (bytes[0] !== RECORD_VERSION) refuse('record')
     const body = bytes.subarray(0, bytes.length - 64)

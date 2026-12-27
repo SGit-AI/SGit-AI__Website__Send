@@ -108,6 +108,7 @@
   {"file": "secret", "part": "reading", "where": "/use-cases/send-a-password/", "seconds": 17},
   {"file": "secret", "part": "back", "where": "/use-cases/send-a-password/", "seconds": 21},
   {"file": "pair", "part": "all", "seconds": 1, "about": "a secret in two pictures: split, joined strictly, the mark checked (Issues__Send #522)"},
+  {"file": "letter", "part": "all", "seconds": 2, "about": "a letter there and back, and every attack of its format refused (Issues__Send #574)"},
   {"file": "feedback_page", "part": "all", "seconds": 4, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
   {"file": "feedback", "part": "all", "seconds": 1, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},
   {"file": "letters_page", "part": "all", "seconds": 40, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
