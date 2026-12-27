@@ -55,17 +55,17 @@ export async function fileRecord(send, fingerprint, { stored, name, kind }) {
 }
 export async function checkFile(send, record, { stored, name }) {
     const kc = await card(); let bytes; try { bytes = fromB64(record) } catch { return { state: 'bad', problem: kc.SAY.record } }
-    const s = await verify(send, bytes, stored)
+    const s = await verify(send, bytes, stored, 'file')
     if (s.state !== 'bad' && s.state !== 'unknown' && s.got.name !== cutName(name, 255)) return { state: 'bad', problem: 'The name of this file is not the one that was signed.' }
     return s
 }
-async function verify(send, bytes, content) {
+async function verify(send, bytes, content, purpose) {
     const kc = await card(); if (bytes.length < 22) return { state: 'bad', problem: kc.SAY.record }
     const signer = bytes.subarray(6, 22); let from = null, contact = null
     for (const c of await contacts.list().catch(() => [])) if (c.card) { const read = await kc.readCard(fromB64(c.card)).catch(() => null); if (read && same(read.id, signer)) { from = read; contact = c; break } }
     if (!from) return { state: 'unknown' }
     let got = null, problem = kc.SAY.record
-    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content }); break } catch (e) { problem = e.message } }
+    for (const k of await mineWithCards().catch(() => [])) { try { got = await kc.readRecord({ bytes, from, me: await kc.readCard(fromB64(k.card)), content, purpose }); break } catch (e) { problem = e.message } }
     if (!got) return { state: 'bad', problem }
     const repeat = (contact.seen ?? []).includes(got.hash), odd = got.time > Date.now() + 2 * 86400e3 || got.time < (contact.last ?? 0)
     const together = !!contact.together || !!(got.echo && contact.expect && b64(got.echo) === contact.expect)
@@ -77,7 +77,7 @@ async function verify(send, bytes, content) {
 export async function unwrap(send, sealedText) {
     const [record, template = '', ...rest] = sealedText.split('\n'), text = rest.join('\n'), kc = await card()
     let bytes; try { bytes = fromB64(record) } catch { return { text, template, state: 'bad', problem: kc.SAY.record } }
-    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`)) }
+    return { text, template, ...await verify(send, bytes, enc(`${template}\n${text}`), 'secret') }
 }
 
 export function fromLine(h, s, opened = '') {          // opened: how it was opened, which goes under "What this means" too

@@ -160,12 +160,13 @@ export async function signRecord({ send, signer, from, to, content, purpose = 'f
 }
 /** bytes: a record, after it was opened with what it came with (content). from: the card of the contact it claims to come from.
  *  me: my card. Gives { purpose, time, name, kind, echo, ask, hash } only when the signature, the person it was for and the content all fit. */
-export async function readRecord({ bytes, from, me, content }) {
+export async function readRecord({ bytes, from, me, content, purpose: wanted }) {
+    if (!PURPOSES[wanted]) throw new TypeError('readRecord: name the purpose that this reader takes (secret, file or text)')          // each reader asks for its own (security, #574)
     if (!(bytes instanceof Uint8Array) || bytes.length < 2 + 4 + 16 + 16 + 32 + 32 + 2 + 64 || bytes.length > LIMITS.record) refuse('record')
     if (bytes[0] !== RECORD_VERSION) refuse('record')
     const body = bytes.subarray(0, bytes.length - 64)
     if (!await subtle().verify(SIGN, from.signKey, bytes.subarray(bytes.length - 64), join(encode(DOMAIN.record), body))) refuse('record')
-    const purpose = Object.keys(PURPOSES).find(p => PURPOSES[p] === body[1]); if (!purpose) refuse('record')
+    const purpose = Object.keys(PURPOSES).find(p => PURPOSES[p] === body[1]); if (!purpose || purpose !== wanted) refuse('record')
     if (!same(body.subarray(6, 22), from.id)) refuse('record')
     if (!same(body.subarray(22, 38), me.id)) refuse('notForMe')
     if (!same(body.subarray(38, 70), await sha256(content))) refuse('content')

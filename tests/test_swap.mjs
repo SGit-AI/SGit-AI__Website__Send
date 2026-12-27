@@ -242,9 +242,9 @@ describe('two browsers side by side: three messages, two drags', () => {
             const keep = (o, mineCard) => contacts.put({ fingerprint: o.read.fingerprint, publicText: o.publicText, name: o.read.name, from: 'a key card', created: new Date().toISOString(), card: b64(o.bytes), ...(mineCard ? { mineCard } : {}) })
             const fred = await other('Fred Made-Up'), gus = await other('Gus Made-Up'), old = await other('Old Made-Up')
             await keep(fred, hex(A.id)); await keep(gus, hex(B.id)); await keep(old)
-            const signs = async (o, from, k) => { try { await kc.readRecord({ bytes: fromB64(k.record), from, me: o.read, content: k.content }); return true } catch { return false } }
-            const secretBy = async o => { const s = await m.signerFor(send, o.read.fingerprint); if (!s?.wrap) return { say: s?.say ?? null }; const w = await s.wrap('a made-up secret', ''), [record] = w.text.split('\n'); return { record, content: enc('\na made-up secret') } }
-            const fileBy = async o => { const stored = enc('stored bytes'); try { return { record: await m.fileRecord(send, o.read.fingerprint, { stored, name: 'plan.txt', kind: 'text/plain' }), content: stored } } catch (e) { return { say: e.message } } }
+            const signs = async (o, from, k) => { try { await kc.readRecord({ bytes: fromB64(k.record), from, me: o.read, content: k.content, purpose: k.purpose }); return true } catch { return false } }
+            const secretBy = async o => { const s = await m.signerFor(send, o.read.fingerprint); if (!s?.wrap) return { say: s?.say ?? null }; const w = await s.wrap('a made-up secret', ''), [record] = w.text.split('\n'); return { record, content: enc('\na made-up secret'), purpose: 'secret' } }
+            const fileBy = async o => { const stored = enc('stored bytes'); try { return { record: await m.fileRecord(send, o.read.fingerprint, { stored, name: 'plan.txt', kind: 'text/plain' }), content: stored, purpose: 'file' } } catch (e) { return { say: e.message } } }
             const c = async o => (await m.comparing({ fingerprint: o.read.fingerprint }, await contacts.get(o.read.fingerprint))).compare
             const fs = await secretBy(fred), gs = await secretBy(gus), ff = await fileBy(fred), gf = await fileBy(gus), os = await secretBy(old), of = await fileBy(old), oc = await c(old)
             const res = {
