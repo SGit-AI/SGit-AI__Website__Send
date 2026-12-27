@@ -1,16 +1,8 @@
 /* badge-keep.js: keeps the badges, in the storage of this browser and nowhere else (issue 316). This is all of it:
- *
  *   localStorage['send.sgit.ai.badges'] = { "earned": { "first-secret": "2026-12-23" }, "secrets": { "count": 2, "first": 1798041600000 }, "off": true }
- *
- * earned: which badge, and the day. secrets: how many were locked, up to five, and when the first of them was, because five in one
- * minute do not count. That time goes as soon as one is locked a minute later, and all of it goes with the fifth. off: only when the
- * person switched the badges off. Never what was in a secret, for whom, a key, a fingerprint, the name of a file or an address.
- *
- * Nothing here reads the address of the page, so no link can give or show a badge. Somebody can edit the storage of their own browser
- * and have every badge. That is fine: a badge is for them alone, and nothing on this site depends on one.
- *
- * Only /send/, /open/ for a file, /keys/ and /contacts/ call this. /secret/, the tools, a use case, and /open/ for a secret say that they
- * keep nothing, so nothing is earned there, and on the other use cases neither. Without storage each function here answers "nothing", and the page goes on. */
+ * secrets: how many were locked, up to five, and when the first was, because five in one minute do not count. It goes with the fifth. off: the person switched the badges off.
+ * Never what was in a secret, for whom, a key, a name of a file or an address. No link can give a badge, and nothing on this site depends on one. /secret/, the tools and /open/ for a secret
+ * keep nothing, so nothing is earned there. Without storage each function answers "nothing". */
 import { badge } from './badges.js'
 
 export const KEY = 'send.sgit.ai.badges'

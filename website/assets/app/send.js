@@ -166,7 +166,7 @@ async function lookAt(file, mine, before) {
         ask(el.picture, 'This is one of our pictures. It opens a file that somebody sent you.', [['Open it', async () => { if (!await passOn(found.sealed, file, 'file')) location.href = '/open/' }], ['Send it as a file', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
     const close = () => ask(el.picture, '', []), [text, go] = about(found, OURS)
-    if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => { close(); el.input.value = ''; list([]); who.choose(found.key) }], ['Answer with my key', () => { close(); el.input.value = ''; list([]); swapOpen(m => m.answerOld({ send, text: found.key, place: openCard })) }], ['Send it as a file', close]])
+    if (found.kind === 'public-key') ask(el.picture, 'This is the picture of a public key. With it you can encrypt something for its owner.', [['Encrypt something for them', () => forThem(found.key)], ['Answer with my key', () => { close(); el.input.value = ''; list([]); swapOpen(m => m.answerOld({ send, text: found.key, place: openCard })) }], ['Send it as a file', close]])
     else if (found.kind === 'secret' && $('#got') && await (async () => { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page. Going there', []); return passOn(found.bytes, file) })()) return true          // on the home page nobody has to press anything more: there the picture and the secret are at once (issue 406)
     else if (found.kind === 'secret') { toStage('open'); ask(el.picture, 'This is one of our pictures, with a secret in it. It opens on its own page, which keeps nothing.', [['Open it', () => handOver(send.secret.toText(found.bytes), 'picture', found.forOne, go)], ['Send it as a file', () => { close(); toStage('file') }]]) }
     else { el.input.value = ''; list([]); ask(el.picture, text, [go, ['Choose another file', () => el.input.click()]]) }      // a private key is not sent as a file
@@ -293,6 +293,12 @@ startAgain.addEventListener('click', () => { begin(); $('#drop').focus() })
 /** Swap keys with somebody (issue 410): swap.js, in the place of the box. sendTo: the box chooses the person whose answer came, for the next message. */
 const swapOpen = f => { toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./swap.js').then(f).catch(e => failed(el.prog, e)) }
 const sendTo = text => { begin(); startText.focus(); shut = true; more.open = false; return who.choose(text) }
+/** "Encrypt something for them", with the picture of a public key: the box is empty and ready for words or a file, and a line above it says for whom, until another way to open it is chosen (#543). */
+async function forThem(key) {
+    const to = await sendTo(key), agent = to && testAgent(to.fingerprint), line = $('#to-notice'); if (!to) return
+    line.replaceChildren(h('strong', {}, agent ? `For ${agent}, a test agent.` : 'For the owner of this key.'), agent ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.'); line.classList.remove('hidden')
+    const still = () => { if (!$('input[name=who][value=person]').checked) { line.classList.add('hidden'); el.form.removeEventListener('change', still) } }; el.form.addEventListener('change', still)
+}
 
 $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
 const handed = passed(['card', 'answer', 'to']); if (handed?.noun === 'to') sendTo(handed.sealed); else if (handed) swapOpen(m => m[handed.noun === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: Uint8Array.from(atob(handed.sealed), c => c.charCodeAt(0)), place: openCard, sendTo }))          // a key card, or its answer, that /open/ was given (pass-on.mjs)

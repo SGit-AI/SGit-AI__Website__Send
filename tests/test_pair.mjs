@@ -43,13 +43,10 @@ describe('a secret in two pictures', () => {
         const m = P.mark(), s = await sealed(m, '1\nfor.ab12\nmade-up-key', 'file'), { part, key } = P.split(s, m, 'file.')
         const a = P.which(part); assert.equal(a.inner, 'file.'); const j = P.rejoin(a, P.which(key)); assert.equal(j.inner, 'file.'); assert.equal(P.checked(await send.secret.open(j.sealed), m), 'file')
     })
-    test('an older page (the release kept live, tools/release.json) takes neither half for anything of its own, and the Send API opens neither (security, #522 b)', async () => {
-        const { keep } = JSON.parse(await readFile(path.join(ROOT, 'tools/release.json'), 'utf8'))
-        const m = P.mark(), { part, key } = P.split(await sealed(m), m)
-        for (const id of keep) {
-            const { whatIs } = await import(path.join(ROOT, 'www/r', id, 'assets/secret/carry.mjs'))
-            for (const half of [part, key]) assert.equal(whatIs(half).kind, 'secret', id)          // so it goes to open(), as any secret does, and is refused there
-        }
+    test('an older page (the code of v0.2.13, which stays at /assets/) takes neither half for anything of its own, and the Send API opens neither (security, #522 b)', async () => {
+        const m = P.mark(), { part, key } = P.split(await sealed(m), m), { whatIs } = await import(path.join(ROOT, 'www/assets/secret/carry.mjs'))          // not the release kept live: from v0.2.20 on that one knows the halves
+        await assert.rejects(readFile(path.join(ROOT, 'www/assets/secret/pair.mjs')), 'code that came after the freeze is not at /assets/')
+        for (const half of [part, key]) assert.equal(whatIs(half).kind, 'secret')          // so it goes to open(), as any secret does, and is refused there
         for (const half of [part, key]) await assert.rejects(send.secret.open(half))
     })
 })

@@ -2,7 +2,7 @@
 
 > Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 
-*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/open/> · send.sgit.ai v0.2.24 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 Somebody sent you a picture, a link or a text? Give it to this page.
 
-Free. No account.
+Free. No account. [Português](?lang=pt)
 
 It may look like one of these
 

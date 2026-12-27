@@ -960,6 +960,18 @@
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
         },
         {
+          "feature": "Portuguese, since v0.2.23: /open/, /secret/ and /secret/share/ are in Portuguese of Portugal for a browser in Portuguese, with a link on the page to change it; what a sender wrote and the names of files are not translated; everybody else loads nothing of it; the card creator makes cards with Portuguese words on the picture; /secret/ stores no choice, and the picture of a secret, the message to go with it and the suggested words are still in English",
+          "status": "shipped",
+          "since": "v0.2.23",
+          "evidence": "`website/assets/lang.js`, `website/assets/lang/say.mjs`, `website/assets/lang/pt.mjs`, `website/assets/tools/card-pt.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554)"
+        },
+        {
+          "feature": "Examples to open, since v0.2.22: /examples/ has nine files, one for each kind that /open/ shows, and seven messages, one in each drawing, all encrypted inside pictures that Send made; each one is pressed, dragged or downloaded, and opens; the files come from a public vault, and one that is not on our list is not opened",
+          "status": "shipped",
+          "since": "v0.2.22",
+          "evidence": "`website/data/examples.json`, `tools/examples/make.mjs`, `website/assets/app/example.js`, `tests/test_examples.mjs` (Issues__Send #493, #492)"
+        },
+        {
           "feature": "The media centre, since v0.2.7: /admin/media/ has every film, animation, carousel, picture and logo that was made for Send, from one list; what waits for Dinis comes first; the page has no login and decides nothing, so an answer is a line to copy; the large files come from a public vault, and the gate stops a piece with no file, no licence, or no word that AI helped",
           "status": "shipped",
           "since": "v0.2.7",

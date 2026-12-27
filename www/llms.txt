@@ -2,7 +2,7 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.2.20 (2026-12-26). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.2.24 (2026-12-27). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
@@ -42,6 +42,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 7, Psst](/designs/7/index.md): Got a password to pass on? Your browser encrypts it before it leaves you. Put it in a picture, and send that in any chat. One of the designs for the home page of send.sgit.ai.
 - [Design 8, The jumper](/designs/8/index.md): The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 - [Design 9, Departures](/designs/9/index.md): A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
+- [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
 - [Tell us](/feedback/index.md): A message to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.

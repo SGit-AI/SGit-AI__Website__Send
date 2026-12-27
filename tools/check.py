@@ -112,8 +112,8 @@ class Gate:
 
     def media(self):
         """Every piece on /admin/media/ has its files, its licence, and says so when AI helped (Issues__Send #501)."""
-        import media
-        for what in media.problems(*media.load()): self.fail(what)
+        import examples_page, media
+        for what in media.problems(*media.load()) + examples_page.problems(examples_page.load()): self.fail(what)
 
     def links(self):
         print('== links, twins, llms.txt, origins')

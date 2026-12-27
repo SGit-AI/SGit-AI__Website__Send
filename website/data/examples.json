@@ -1,0 +1,138 @@
+{
+ "note": "Made by tools/examples/make.mjs. Do not edit: change tools/examples/files.mjs.",
+ "key": "sgit_public_read_3864fa21b941bc80c2725f405ad2e59aaac1f47c0739285ce456a571c894c19f:ab03xw0i",
+ "examples": [
+  {
+   "id": "photo",
+   "title": "A photo",
+   "says": "The picture shows the photo too, because the sender chose that. You can also keep it a surprise.",
+   "file": "harbour.jpg",
+   "bytes": 114119,
+   "picture": 2768666,
+   "sha256": "c013294e011895e05cb332fe22398a5d18545d23ae643eb5b9bc8d6e22a5c9f4"
+  },
+  {
+   "id": "gallery",
+   "title": "Eight photos in one zip",
+   "says": "They open as a gallery. Go through them, large, and save one or all.",
+   "file": "port-marrow-photos.zip",
+   "bytes": 607454,
+   "picture": 2736398,
+   "sha256": "c347e7b9d8ccca3ca523e2431a28dee1c2b3075acba96c13487d31be56aeb473"
+  },
+  {
+   "id": "notes",
+   "title": "Notes, in Markdown",
+   "says": "Shown as a page, with its table and its list of things to do.",
+   "file": "six-days-in-port-marrow.md",
+   "bytes": 907,
+   "picture": 2615847,
+   "sha256": "0345bbc99dd0cbae59cacfab2ac481467c6046472adc64c43a163718529f8a1e"
+  },
+  {
+   "id": "table",
+   "title": "A table",
+   "says": "A CSV file, shown as a table.",
+   "file": "tickets.csv",
+   "bytes": 325,
+   "picture": 2656142,
+   "sha256": "5bc8801ab4ed5ed370d8ad9b825ae2f96dd323a185a721950f26d94ca0f962fe"
+  },
+  {
+   "id": "folder",
+   "title": "A folder",
+   "says": "With folders in it. You see the tree, and open each file on the page.",
+   "file": "marrow-and-daughters.zip",
+   "bytes": 249813,
+   "picture": 2694568,
+   "sha256": "42542ec9b89a8a199ec1bbd1ba0ec4cba779cb052230a87490b4c207263a8985"
+  },
+  {
+   "id": "drawing",
+   "title": "A drawing",
+   "says": "An SVG file: a map of a place that does not exist.",
+   "file": "map-of-port-marrow.svg",
+   "bytes": 1650,
+   "picture": 2683498,
+   "sha256": "65bb10ae92b24c77f00216c289c078a77f8a8086c1177f4d98b0f8c09063d67e"
+  },
+  {
+   "id": "film",
+   "title": "A short film",
+   "says": "It plays on the page. On the picture is another photo of the sender.",
+   "file": "evening-at-the-harbour.mp4",
+   "bytes": 309817,
+   "picture": 2535210,
+   "sha256": "b6e26e871c29c43b92d467fc671752ff4a645d1fefdf9f714aa93ec7135c1ece"
+  },
+  {
+   "id": "sound",
+   "title": "A sound",
+   "says": "Nine seconds of a tune. It plays on the page.",
+   "file": "the-harbour-tune.mp3",
+   "bytes": 72768,
+   "picture": 2750162,
+   "sha256": "d9f79ca261e2dd979c466126a9e4c089390d9ef54146757dad4fe6be3e5fe4d0"
+  },
+  {
+   "id": "contract",
+   "title": "A contract",
+   "says": "A page of paper, as one picture in a chat.",
+   "file": "contract-for-a-garden.md",
+   "bytes": 517,
+   "picture": 2759516,
+   "sha256": "ddd7bc3bc6f0902565bcfe29db6a9864c5442f1730721411a4bbe9430ce33dac"
+  }
+ ],
+ "messages": [
+  {
+   "id": "saturn",
+   "title": "The password for the wi-fi",
+   "says": "In the ring of Saturn.",
+   "drawing": "Saturn",
+   "picture": 73166
+  },
+  {
+   "id": "monarch",
+   "title": "Where the key is",
+   "says": "In the wings of a butterfly.",
+   "drawing": "Monarch",
+   "picture": 79966
+  },
+  {
+   "id": "blossom",
+   "title": "An invitation",
+   "says": "In the petals of a flower.",
+   "drawing": "Blossom",
+   "picture": 83312
+  },
+  {
+   "id": "helix",
+   "title": "A secret recipe",
+   "says": "In a double helix.",
+   "drawing": "Double helix",
+   "picture": 89932
+  },
+  {
+   "id": "liftoff",
+   "title": "A login",
+   "says": "In the fire of a rocket.",
+   "drawing": "Liftoff",
+   "picture": 62412
+  },
+  {
+   "id": "alpine",
+   "title": "Some news",
+   "says": "In a mountain lake.",
+   "drawing": "Alpine",
+   "picture": 70226
+  },
+  {
+   "id": "balloon",
+   "title": "A voucher",
+   "says": "In the cloth of a balloon.",
+   "drawing": "Balloon",
+   "picture": 64148
+  }
+ ]
+}

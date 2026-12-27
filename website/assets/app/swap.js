@@ -45,10 +45,18 @@ export async function mine(send) {
 }
 const cardOf = async (send, entry, name) => kc.makeCard({ encryptKey: (await send.keys.readPublicKey(entry.publicText)).publicKey, signing: { publicKey: entry.signingPublic, privateKey: entry.signingKey }, name })
 
+/** The same key with another name on its card. */
+async function named(send, k, wanted) {
+    if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) throw new Error('This name is too long for the card. Take a shorter one.')
+    const now = { ...k, name: wanted, card: b64(await cardOf(send, k, wanted)) }; await myKeys.put(now); return now
+}
+const nameField = (id, value) => h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
+const nameBoxOf = (field, ...more) => h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, ...more, h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
+
 /** Where one is, in one small line, and the title of the box. role: 'asker' (1 your key, 2 their answer, 3 write) or 'answerer'. */
 const STEPS = { asker: ['Your key', 'Their answer', 'Write to them'], answerer: ['Their key', 'Your answer', 'Write to them'] }
 function screen(place, { step, role, title, intro }, ...rest) {
-    const stage = document.querySelector('#stage-title'); if (stage) stage.textContent = 'Swap keys'
+    place.classList.add('swap-here'); const stage = document.querySelector('#stage-title'); if (stage) stage.textContent = 'Swap keys'
     document.dispatchEvent(new CustomEvent('send-stage', { detail: role === 'asker' ? 'swap' : 'swapAnswer' }))          // the title of the home page says it too (home.js)
     place.replaceChildren(h('ol', { class: 'swap-steps', 'aria-label': 'Where you are' }, ...STEPS[role].map((t, i) => h('li', i + 1 === step ? { class: 'now', 'aria-current': 'step' } : {}, `${i + 1} ${t}`))),
         h('h2', { tabindex: '-1', id: 'swap-title' }, title), intro ? h('p', { class: 'swap-intro' }, intro) : '', ...rest)
@@ -82,7 +90,7 @@ export async function showCard({ send, box }) {
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
     const backup = backupLine(send)          // here too: their answer comes hours later, and then this tab is closed and the key can be saved no more
-    const name = h('input', { id: 'swap-name', type: 'text', value: k.name, maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), side = h('div', { class: 'swap-place' })
+    const name = nameField('swap-name', k.name), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
         if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), backup))
@@ -90,11 +98,11 @@ export async function showCard({ send, box }) {
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
         const wanted = name.value.trim(); if (!wanted || wanted === k.name) return
-        try { if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) throw new Error('This name is too long for the card. Take a shorter one.'); const card = await cardOf(send, k, wanted); k = { ...k, name: wanted, card: b64(card) }; await myKeys.put(k); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
+        try { k = await named(send, k, wanted); status(says, ''); name.removeAttribute('aria-invalid'); await draw(); name.focus() } catch (e) { status(says, e.message, 'error'); name.setAttribute('aria-invalid', 'true') }
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
-    const nameBox = h('div', { class: 'swap-name' }, h('label', { for: 'swap-name' }, 'Your name'), name, offer ? row(offer) : '', h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
+    const nameBox = nameBoxOf(name, offer ? row(offer) : '')
     const messageBox = h('div', { class: 'swap-message' }, h('p', {}, message), row(copyButton(message, 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
@@ -166,10 +174,12 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }), { title, other, warn, have } = await about(read)
     let kept = null, expect = {}
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
+    const mineNow = (await myKeys.list().catch(() => []))[0]?.name, myName = nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
     const answer = button('Answer with my key', async () => {
-        answer.disabled = true; status(says, 'Making the answer, in this browser…')
+        answer.disabled = true; myName.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
         try {
-            const k = await mine(send), me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
+            let k = await mine(send); const wanted = myName.value.trim(); if (wanted && wanted !== k.name) try { k = await named(send, k, wanted) } catch (e) { myName.setAttribute('aria-invalid', 'true'); myName.focus(); throw e }
+            const me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
@@ -178,7 +188,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
 }
 
 /** The same for a card of version 1, the picture of a public key that people sent before: it has no key that signs, so the answer carries no

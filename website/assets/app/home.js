@@ -93,6 +93,7 @@ const given = (files, at) => sendInput && !at?.closest?.('#got') ? toBox(files) 
 document.addEventListener('drop', e => {
     mark(false); if (ownDrag) return e.preventDefault()
     const files = [...e.dataTransfer?.files ?? []], got = inside?.given(e.dataTransfer)
+    if (files.length === 1 && inside?.toExample(files[0].name)) return e.preventDefault()
     if (!files.some(f => f.size) && got && (got.images.length || got.sealed || got.address)) { e.preventDefault(); return takeInside(got, e.target) }          // no file that can be read, and the picture is in the rest
     if (boxReady && e.target.closest?.('#send-form .drop')) return              // the box takes it itself
     const entries = entriesIn(e.dataTransfer)
@@ -107,13 +108,4 @@ document.addEventListener('paste', e => {
     const start = document.getElementById('start-text')
     if (!got.length && !e.defaultPrevented && text.trim() && start && !e.target.closest?.('input, textarea') && !sendBox) { e.preventDefault(); start.value = text }      // send.js reads it when it starts
 })
-
-/** The drawings that a secret can go in, with invented bytes in them. When this does not load, the cards stay plain. */
-async function drawCards() {
-    const { drawArt } = await import('../secret/drawn/engine.mjs')
-    for (const c of document.querySelectorAll('[data-drawing]')) drawArt(c, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 })
-    document.querySelector('.h-cards').dataset.drawn = 'yes'
-}
-const near = new IntersectionObserver(seen => { if (seen.some(x => x.isIntersecting)) { near.disconnect(); drawCards().catch(() => {}) } }, { rootMargin: '800px' })
-if (document.querySelector('.h-cards')) near.observe(document.querySelector('.h-cards'))      // the other designs may have no cards
-window.sendEarly?.ready(f => given([...f]))          // what was dropped or chosen before this was here (../boot.js)
+window.sendEarly?.ready(f => { if (f.length !== 1 || !inside?.toExample(f[0].name)) given([...f]) })          // what was dropped or chosen before this was here (../boot.js)

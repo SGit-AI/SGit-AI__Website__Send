@@ -1,0 +1,102 @@
+/* test_examples.mjs: /examples/, files and messages in pictures, to open, to drag and to download, and /open/?example=<name> (Issues__Send #493). The whole pictures of the files are in a
+ * public vault. Here there is a vault of this test on the server in memory: with a picture that Send makes now, and a small one for the others. The messages are the real ones, from the site.
+ * tools/examples/check.mjs asks the real vault, every day.
+ *
+ *   node --test tests/test_examples.mjs          See browser.mjs for what it needs */
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { ROOT, WAIT, origin, start, end, api, send, visitor, go, toSend, choice, look, says, saved } from './browser.mjs'
+
+import { MESSAGES } from '../tools/examples/files.mjs'
+
+const { examples, messages } = JSON.parse(await readFile(path.join(ROOT, 'website/data/examples.json'), 'utf8')), NOTES = Buffer.from('# Six days\n\nBring a **warm** jacket.\n')
+const files = Object.fromEntries(examples.map(e => [e.id, Buffer.from('made up: ' + e.id)])), sum = b => createHash('sha256').update(b).digest('hex'); let key
+async function inPicture() {
+    const { context, page } = await visitor(); await toSend(page); await page.setInputFiles('#file', { name: 'notes.md', mimeType: 'text/markdown', buffer: NOTES }); await page.check('input[name=via][value=picture]'); await choice(page, 'input[name=who][value=open]')
+    await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT }); const { body } = await saved(page, () => page.click('#give-save')); await context.close(); return body
+}
+before(async () => {
+    await start(); files.notes = await inPicture()
+    const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, lib = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin, 'tests/_lib.mjs')
+    ;(await import(lib)).loadVaultLibrary(); await send.vault.ready()
+    const made = await send.vault.createVault(send.vault.client({ endpoint: api.base, accessToken: api.token }), { name: 'made up' }); key = made.readKey
+    for (const [id, b] of Object.entries(files)) await send.vault.writeFile(made.vault, '/', id + '.png', new Uint8Array(b))
+    await send.vault.publish(made.vault)
+})
+after(end)
+/** A visitor whose /open/ knows the vault of this test. wrong: the name of an example whose picture is not the one on the list. */
+async function one({ wrong, ...options } = {}) {
+    const v = await visitor(options), sums = Object.fromEntries(Object.entries(files).map(([id, b]) => [id, id === wrong ? '0'.repeat(64) : sum(b)]))
+    await v.context.route('**/assets/app/example-list.js', r => r.fulfill({ contentType: 'text/javascript', body: `export const KEY = ${JSON.stringify(key)}, SUMS = ${JSON.stringify(sums)}, MESSAGES = ${JSON.stringify(messages.map(m => m.id))}` })); v.sums = sums; return v
+}
+const list = async v => { await go(v.page, '/examples/'); await v.page.waitForLoadState('networkidle'); await v.page.evaluate(([k, s]) => Object.assign(document.querySelector('#media').dataset, { key: k, sums: s }), [key, JSON.stringify(Object.fromEntries(Object.entries(v.sums).map(([id, s]) => [`/${id}.png`, s])))]) }
+
+/** What a browser gives along when a picture is dragged from another window of the site: its address, and no file. */
+const drop = (page, src, at = 'body') => page.evaluate(async ([src, at]) => { const d = new DataTransfer(), to = document.querySelector(at); d.setData('text/uri-list', src); d.setData('text/html', `<img src="${src}" alt="x">`); for (const k of ['dragenter', 'dragover', 'drop']) { to.dispatchEvent(new DragEvent(k, { bubbles: true, cancelable: true, dataTransfer: d })); if (k !== 'drop') await new Promise(ok => setTimeout(ok, 300)) } }, [new URL(src, page.url()).href, at])
+const read = async (page, want) => { await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await page.evaluate(() => document.querySelector('#read-text').textContent), want) }
+
+test('every example is there once, with what is inside it and its ways, and nothing is asked of a server before a press', async () => {
+    const v = await one(), { page } = v; await list(v)
+    assert.deepEqual(await page.locator('.m-one').evaluateAll(a => a.map(x => x.id)), [...examples, ...messages].map(e => 'x-' + e.id)); assert.deepEqual(messages.map(m => m.id), MESSAGES.map(m => m.id))
+    for (const e of [...examples, ...messages]) { const at = page.locator('#x-' + e.id); assert.ok((await at.innerText()).includes(e.file ?? e.says), e.id); for (const a of ['.h-btn', '.x-art']) assert.equal(await at.locator(a).getAttribute('href'), `/open/?example=${e.id}`) }
+    assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, [])
+    for (const [title, href] of [['Use cases', '/use-cases/'], ['Examples', '/examples/']]) assert.equal(await page.locator(`nav.site a.nl[href="${href}"]`).innerText(), title)
+    await v.context.close()
+})
+test('what is dragged from the page is the picture, and not the link around it', async () => {
+    const v = await one(), { page } = v; await list(v)
+    await page.evaluate(() => { const t = document.createElement('div'); t.id = 'here'; document.body.append(t); Object.assign(t.style, { position: 'fixed', right: 0, top: '80px', width: '200px', height: '200px', zIndex: 999 }); t.ondragover = e => e.preventDefault(); t.ondrop = e => { e.preventDefault(); window.got = e.dataTransfer.getData('text/html') } })
+    for (const [id, file] of [['photo', 'send-example-photo'], ['monarch', 'monarch']]) { await page.locator(`#x-${id} .x-art img`).scrollIntoViewIfNeeded(); await page.waitForTimeout(400); await page.dragAndDrop(`#x-${id} .x-art img`, '#here'); assert.ok((await page.evaluate(() => window.got)).includes(`/assets/examples/${file}.webp"`), id) }
+    await v.context.close()
+})
+for (const m of MESSAGES) test(`a message, ${m.id}: pressed, dragged and saved, it is read`, async () => {
+    const v = await one(), { page } = v; await list(v); await page.locator(`#x-${m.id} .x-art`).click(); await read(page, m.secret)
+    for (const at of ['/open/', '/secret/']) { await go(page, at); await page.waitForLoadState('networkidle'); await drop(page, `/assets/examples/${m.id}.webp`); await read(page, m.secret) }
+    await list(v); const got = await saved(page, () => page.locator(`#x-${m.id} .m-get`).click()); assert.equal(got.name, `send-${m.id}.webp`)
+    await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: got.name, mimeType: 'image/webp', buffer: got.body }); await read(page, m.secret)
+    assert.deepEqual(v.sent.filter(s => s.includes(api.base)), [], 'no server has a part in it'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('the small picture of a file opens the whole one: dragged to Open, to the page for secrets and to the home page, and also when it was saved', async () => {
+    const v = await one(), { page } = v, there = async () => { await page.waitForSelector('#save-file', { timeout: WAIT }); assert.match(await page.locator('#got').innerText(), /notes\.md/) }
+    for (const at of ['/open/', '/secret/', '/']) { await go(page, at); await page.waitForLoadState('networkidle'); await drop(page, '/assets/examples/send-example-notes.webp'); await there() }
+    const small = { name: 'send-example-notes (1).webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, 'website/assets/examples/send-example-notes.webp')) }
+    for (const [at, box] of [['/open/', '#open-picture'], ['/secret/', '#file']]) { await go(page, at); await page.waitForLoadState('networkidle'); await page.setInputFiles(box, small); await there() }
+    for (const e of examples) { await go(page, '/open/'); await page.waitForLoadState('networkidle'); const to = page.waitForRequest(r => r.url().endsWith(`/open/?example=${e.id}`), { timeout: WAIT }); await drop(page, `/assets/examples/send-example-${e.id}.webp`); await to }
+    await v.context.close()
+})
+test('"Open it here" opens it as if it had been chosen: the file is shown and saved, and the address is clean', async () => {
+    const v = await one(), { page } = v; await list(v); await page.locator('#x-notes').getByRole('link', { name: /^Open it here/ }).click(); await page.waitForSelector('#save-file', { timeout: WAIT })
+    await page.getByRole('heading', { name: 'Six days' }).waitFor({ timeout: WAIT }); const got = await saved(page, () => page.click('#save-file')); assert.equal(got.name, 'notes.md'); assert.deepEqual(got.body, NOTES)
+    assert.equal(new URL(page.url()).search, ''); assert.deepEqual(v.sent.filter(s => /^(POST|PUT|DELETE)/.test(s) && s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('"Download" saves the same picture', async () => {
+    const v = await one(), { page } = v; await list(v); const got = await saved(page, () => page.locator('#x-notes').getByRole('button').click()); assert.equal(got.name, 'send-notes.png'); assert.deepEqual(got.body, files.notes); await says(page, '#x-notes .m-says', /Saved as/); await v.context.close()
+})
+test('a picture that is not the one on our list is not opened and not saved; an unknown name says so; and a server that does not answer too', async () => {
+    const v = await one({ wrong: 'notes' }), { page } = v; let saves = 0; page.on('download', () => saves++)
+    await go(page, '/open/?example=notes'); await says(page, '#progress', /did not come/); assert.equal(await page.locator('#save-file').count(), 0)
+    await list(v); await page.locator('#x-notes').getByRole('button').click(); await says(page, '#x-notes .m-says', /not the one on our list/); assert.equal(saves, 0)
+    for (const name of ['nothing', '__proto__', 'constructor', '%3Cb%3E']) { await go(page, '/open/?example=' + name); await says(page, '#progress', /no example with that name/) }
+    await v.context.route(`${api.base}/**`, r => r.abort()); await go(page, '/open/?example=notes'); await says(page, '#progress', /did not come/); await v.context.close()
+})
+test('somebody who chose a picture of their own while an example comes gets their own', async () => {
+    const v = await one(), { page } = v; let go1; const wait = new Promise(ok => { go1 = ok }); await v.context.route(`${api.base}/**`, async r => { await wait; await r.continue() })
+    await go(page, '/open/?example=notes'); await says(page, '#progress', /Getting the example/); await page.setInputFiles('#open-picture', { name: 'mine.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, 'website/assets/examples/saturn.webp')) }); await read(page, MESSAGES[0].secret)
+    go1(); await page.waitForTimeout(2500); assert.equal(new URL(page.url()).pathname, '/secret/'); await v.context.close()
+})
+test('the check of the list stops what does not fit', () => {
+    const wrong = change => execFileSync('python3', ['-c', `import sys; sys.path.insert(0, 'tools'); import examples_page as x\nd = x.load()\n${change}\nprint('\\n'.join(x.problems(d)))`], { cwd: ROOT }).toString().trim()
+    assert.equal(wrong('pass'), ''); for (const [change, want] of [["d['key'] = 'other'", /another vault/], ["d['examples'][0]['sha256'] = '0' * 64", /same pictures/], ["d['examples'].append(d['examples'][0])", /twice/], ["d['examples'][0]['id'] = 'new'", /no words for people/], ["d['examples'].pop()", /no example uses it/], ["d['messages'].pop()", /same messages/]]) assert.match(wrong(change), want, change)
+})
+for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) for (const colorScheme of ['light', 'dark']) test(`it looks right: ${name}, ${colorScheme}`, async () => {
+    const v = await visitor({ viewport, colorScheme }); await go(v.page, '/examples/'); await v.page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode() } }); await look(v.page, `examples-${name}-${colorScheme}`)
+    if (name === 'computer') assert.ok((await v.page.locator('nav.site').boundingBox()).height < 80, 'the bar at the top is one line'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('the small picture of a file, saved from the page and chosen, dropped or given early on /secret/: it opens the whole one, as on /open/', async () => {
+    const small = await readFile(path.join(ROOT, 'website/assets/examples/send-example-contract.webp')), picture = { name: 'send-example-contract.webp', mimeType: 'image/webp', buffer: small }
+    for (const early of [false, true]) { const v = await visitor(), { page } = v; if (early) await page.goto(origin + '/secret/', { waitUntil: 'commit' }); else { await go(page, '/secret/'); await page.waitForLoadState('networkidle') } await page.waitForSelector('#file', { state: 'attached', timeout: WAIT }); await page.setInputFiles('#file', picture); await page.waitForURL('**/open/?example=contract', { timeout: WAIT }); await v.context.close() }
+})

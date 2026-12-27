@@ -154,10 +154,17 @@ describe('home: what you give to the home page, and where it sends you', { concu
         const v = await open(), { page } = v, f = { name: 'holiday.png', mimeType: 'image/png', buffer: Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 300; c.getContext('2d').fillRect(50, 50, 99, 99); return c.toDataURL().split(',')[1] }), 'base64') }
         await drop(page, '#got', f); await answered(page); assert.match(await page.innerText('#got-picture'), /not one of our pictures[\s\S]*did not keep it, and nothing was sent/); assert.deepEqual(await page.locator('#got-picture button').allInnerTexts(), ['Go to the page that sends files', 'Choose another picture']); await quiet(v, f)
     })
-    test('the six cards are drawn by the code of /secret/, and our own reader finds nothing in them', async () => {
-        const v = await open(), { page } = v; await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT })
-        const same = await page.evaluate(async () => { const { drawArt } = await import('/assets/secret/drawn/engine.mjs'); return [...document.querySelectorAll('[data-drawing]')].map(c => { const d = document.createElement('canvas'); d.width = c.width; d.height = c.height; drawArt(d, { drawing: Number(c.dataset.drawing), mood: Number(c.dataset.mood), bytes: 90 }); return d.toDataURL() === c.toDataURL() }) }); assert.deepEqual(same, Array(6).fill(true))
-        const shot = { name: 'cards.png', mimeType: 'image/png', buffer: await page.locator('.h-cards').screenshot() }; await drop(page, '#got', shot); await answered(page); assert.doesNotMatch(await page.innerText('#got-picture'), /one of our pictures, with/); await quiet(v)
+    test('the six cards are real examples: each opens with a press, and one that is dragged on this page or saved opens too', async () => {
+        const v = await open(), { page } = v, cards = await page.locator('.h-cards .h-card').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('img').getAttribute('src')])); assert.equal(cards.length, 6)
+        const read = async () => { await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.textContent('#read-text'), /\S{4}/) }
+        for (const [n, [href, src]] of cards.entries()) { const [, id] = /^\/open\/\?example=(\w+)$/.exec(href); assert.equal(src, `/assets/examples/${id}.webp`); await page.goto(origin + '/'); await page.locator('.h-cards .h-card').nth(n).click(); await read() }
+        await page.goto(origin + '/'); await page.evaluate(async src => { const d = new DataTransfer(), to = document.querySelector('#got'); d.setData('text/html', `<img src="${new URL(src, location)}" alt="x">`); for (const k of ['dragenter', 'dragover', 'drop']) { to.dispatchEvent(new DragEvent(k, { bubbles: true, cancelable: true, dataTransfer: d })); if (k !== 'drop') await new Promise(ok => setTimeout(ok, 300)) } }, cards[0][1]); await read()
+        await page.goto(origin + '/'); await drop(page, '#got', { name: 'saved.webp', mimeType: 'image/webp', buffer: await readFile(path.join(WWW, cards[1][1])) }); await read(); await v.context.close()
+    })
+    test('a file that comes before the code of the box: the page says at once that it goes on, and then it does (#541)', async () => {
+        const { context, page } = await visitor(); let go1; const wait = new Promise(ok => { go1 = ok }); await context.route('**/assets/app/send.js', async r => { await wait; await r.fallback() })
+        await page.goto(origin + '/'); await page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); await drop(page, 'h1', text); assert.match(await page.innerText('#paste-says'), /^One moment/); go1()
+        await page.waitForFunction(() => /notes\.txt/.test(document.querySelector('#picked')?.innerText), null, { timeout: WAIT }); await page.waitForFunction(() => !document.querySelector('#paste-says').innerText, null, { timeout: WAIT }); await context.close()
     })
     test('a file that comes before the code of the box: the page says at once that it goes on, and then it does (#541)', async () => {
         const { context, page } = await visitor(); let go1; const wait = new Promise(ok => { go1 = ok }); await context.route('**/assets/app/send.js', async r => { await wait; await r.fallback() })
@@ -269,7 +276,7 @@ const check = async (page, name) => {
 describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`
-        await page.locator('.h-cards').scrollIntoViewIfNeeded(); await page.waitForSelector('.h-cards[data-drawn]', { timeout: WAIT }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
+        await page.evaluate(async () => { for (const i of document.querySelectorAll('.h-cards img')) { i.loading = 'eager'; await i.decode() } }); await page.evaluate(() => scrollTo(0, 0)); await check(page, `home-${at}`)
         await drop(page, '#got', text); await answered(page); for (const d of await page.locator('details').all()) await d.evaluate(x => { x.open = true }); await check(page, `home-answer-${at}`)
         for (const p of ['admin', 'admin/join', 'admin/requests', 'send', 'learn/security', 'use/pricing', 'use/agents', 'use/agents/picture']) { await page.goto(`${origin}/${p}/`); await check(page, `${p.replace('/', '-')}-${at}`) }
     })
@@ -333,7 +340,7 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
     for (const width of [1160, 1280]) test(`on a computer, ${width} px: Escape closes a sub-menu and stays at its title, and no sub-menu lies over what has the focus (issue 273)`, async () => {
         const { page } = await visitor({ viewport: { width, height: 800 } }), press = k => page.keyboard.press(k), last = page.locator('.ni-theme .nl'); await page.goto(origin + '/')
         await page.locator('.nl', { hasText: 'Send' }).focus(); await press('Tab'); let f = await focus(page); assert.ok(f.subs === 1 && f.seen, JSON.stringify(f)); await press('Escape'); f = await focus(page); assert.ok(f.subs === 0 && f.what.startsWith('Send') && f.seen, JSON.stringify(f))
-        await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
+        for (let i = 0; i < 3; i++) await press('Tab'); f = await focus(page); assert.ok(f.subs === 1 && f.what.startsWith('Keys') && f.seen, 'the next one opens as before: ' + JSON.stringify(f))
         // the mouse rests on a title while the keyboard goes on
         await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await last.focus(); for (let i = 0; i < 6 && (f = await focus(page)).inMenu; i++) await press('Tab'); assert.ok(!f.inMenu && f.subs === 0 && f.seen, JSON.stringify(f))
         await page.mouse.move(5, 700); await page.locator('.nl', { hasText: 'Send' }).hover(); await page.waitForSelector('.sub a[href="/vaults/"]'); await press('Escape'); assert.equal((await focus(page)).subs, 0)

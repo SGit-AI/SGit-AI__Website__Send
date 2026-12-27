@@ -5,12 +5,11 @@
  *   data-field="..."       the label of the box for the secret, with the plain template
  *   data-decided="..."     which choices this job has made already: template, days, art, kind. secret.css hides them, and the usual answer stands
  *
- * It sends nothing and stores nothing. What it holds is in two places in the memory of the tab, and nowhere else (issue 373):
- *   mine    what a sender makes: the text, the words and the picture that they took. `live` has the picture that stands on the page, see live.mjs. Both go with "Done", with "I have told them", with a new secret, when the page unloads,
- *           and when the sender was away from these steps for ten minutes. So Back can bring it back
- *   held    what somebody received, and #given on the page: the picture that they gave. It goes when they leave the page, or go on to another secret. The opened text goes already when they go back a step
- * Each step is an entry in the history of the browser, with the name of the step in its state and nothing else: { step: 'send' }.
- * Text from a secret is only ever put on the page with textContent. The page's policy (tools/sitekit.py) refuses innerHTML altogether.
+ * It sends nothing and stores nothing. It holds, only in the memory of the tab (issue 373):
+ *   mine    what a sender makes: text, words, picture; `live` has the picture on the page (live.mjs). Both go with "Done", "I have told them", a new secret, unload, and ten minutes away. Until then Back brings it back
+ *   held    what somebody received, and #given on the page. It goes when they leave or go on to another secret; the opened text already when they go back a step
+ * Each step is an entry in the history of the browser, with only its name in the state: { step: 'send' }.
+ * Text from a secret is put on the page only with textContent; the policy (tools/sitekit.py) refuses innerHTML.
  */
 import { open, inspect, tidy, fromText, toText, randomWords, findSecret } from './api.mjs'
 import { TEMPLATES, CARD } from './templates.mjs'
@@ -28,15 +27,15 @@ const MAKER = ['make', 'send', 'say', 'pair', 'done']   // the steps of a sender
 const SCREENS = ['open', 'make', 'send', 'say', 'pair', 'done', 'ask', 'read', 'ended', 'unknown', 'person', 'paste']
 const $ = id => document.getElementById(id)
 const box = document.querySelector('.sealed'), job = box.dataset
-const doors = $('doors'), HOME = '/secret/', SHARE = '/secret/share/'       // the two doors are on /secret/ and /secret/share/, and not on a page for one job
+const doors = $('doors'), HOME = '/secret/', SHARE = '/secret/share/'       // not on a page for one job
 const show = (el, on) => { el.hidden = !on }
 const say = (id, text) => { $(id).textContent = text; if ($(id).classList.contains('msg')) show($(id), !!text) }
 
-let mine = {}                                           // text, typed, suggested: the form. made: { words }, a picture was taken, and its words or no words. took: the line about it. kept: the line of the last step
+let mine = {}                                           // text, typed, suggested: the form. made: { words } of a taken picture. took, kept: lines about it
 let held = {}                                           // sealed, noun, opens, endsAt, text
 let now = null                                          // the step that is on the screen
 let left = 0, timer                                     // when the sender left the steps of a sender, and what clears them ten minutes later
-let round = 0                                           // goes up when the page is cleared or shows another step, so a slow answer from before is dropped
+let round = 0                                           // up with each step, so a slow answer from before is dropped
 
 // ---------- small helpers ----------
 function randomBelow(n) {                               // rejection sampling: every value is equally likely
@@ -69,9 +68,9 @@ function display(name, { focus = true } = {}) {
     for (const s of SCREENS) show($(s), s === name)
     box.dataset.step = name
     say('notice', ''); show($('unsure'), ['open', 'ask'].includes(name)); showGiven()
-    if (doors) {                                             // both addresses have the same page, so a door opens here, also with no internet
+    if (doors) {                                             // the same page, so a door opens here, also with no internet
         show(doors, ['open', 'make', 'paste'].includes(name))
-        for (const a of doors.children) if (a.pathname === place(name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current')
+        for (const a of doors.children) if (!a.lang && a.pathname === place(name)) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current')
     }
     if (MAKER.includes(name)) { left = 0; clearTimeout(timer) } else away()
     enterStep()
@@ -138,7 +137,7 @@ function clearReceived({ keep = false } = {}) {
     busy($('ask-button'), false)
 }
 const clear = () => { clearMine(); clearReceived() }
-/** The sender is somewhere else, on this page or on another one, and the ten minutes run. A page that the browser keeps for Back does not run, so `tooLong` is asked before anything comes back. */
+/** The sender is somewhere else, and the ten minutes run. A page kept for Back does not run, so `tooLong` is asked before anything comes back. */
 function away() {
     if (left || !('text' in mine)) return
     left = Date.now(); clearTimeout(timer); timer = setTimeout(clearMine, AWAY)
@@ -177,7 +176,7 @@ const live = keepCard({ image: $('card'), changed: drawCard, taken: (card, how) 
 /** What is in the form goes into the picture. A key waits for a pause, and a switch or another choice does not. */
 const feed = soon => { if (now === 'make') live.set(FORM(), { soon }) }
 const SAYS = { example: 'An example, until you type', making: 'Making it', ready: 'Ready. This is your message.', long: 'Too long, so there is no picture', words: 'The passphrase is empty', easy: 'The passphrase is too easy', error: 'There is no picture' }
-/** What the page says about the picture, and what goes with it. Nothing of a draft is announced: a screen reader would talk through every pause. */
+/** What the page says about the picture. Nothing of a draft is announced: a screen reader would talk through every pause. */
 function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
     const card = live.now()
@@ -528,10 +527,10 @@ $('with-address').addEventListener('change', drawNow)
 const on = (id, f) => $(id).addEventListener('click', f)
 const newTab = e => e.ctrlKey || e.metaKey || e.shiftKey || e.altKey
 doors?.addEventListener('click', e => {
-    const to = e.target.closest('a')?.pathname; if (!to || newTab(e)) return
+    const a = e.target.closest('a'), to = a?.pathname; if (!to || a.lang || newTab(e)) return
     e.preventDefault()
     if (to === HOME) return openStart()
-    if (mine.text === undefined || mine.made) start(); else if (now !== 'make') go('make')         // what was typed is still there, and a picture that was made is not mixed up with a new one
+    if (mine.text === undefined || mine.made) start(); else if (now !== 'make') go('make')         // what was typed is still there
 })
 on('person-link', e => { if (!newTab(e) && held.pass && !leaveNote(held.pass, 'person')) { e.preventDefault(); held = {}; say('person-next', 'Your browser keeps no notes for us. Go there, and paste your link once more.') } })
 on('made-up', () => { $('secret').value = `${randomWords(2).join('-')}-${10 + randomBelow(90)}`; drawCount(); feed(true) })
@@ -540,8 +539,8 @@ on('have-one', () => { clearReceived(); drawPaste(false); go('paste') })
 on('have-picture', () => openStart())
 on('to-open', () => openStart())
 on('choose', () => $('file').click())
-$('file').addEventListener('change', () => { const files = [...$('file').files]; if (files.length) take(files) })
-window.sendEarly?.ready(f => take([...f]))          // what was dropped or chosen before this was here (../boot.js)
+$('file').addEventListener('change', () => { const files = [...$('file').files]; if (files.length) takeGiven({ files }) })
+window.sendEarly?.ready(f => takeGiven({ files: [...f] }))          // what was dropped or chosen before this was here (../boot.js)
 on('paste-button', pasteButton)
 on('share-picture', sharePicture)
 on('copy-picture', copyPicture)
@@ -567,7 +566,7 @@ on('copy-secret', () => { if (!held.shown) reveal(true); copy(held.text, 'read-s
 on('hide', () => reveal(!held.shown))
 
 // ---------- arriving and leaving ----------
-/** The home page and /send/ only look. They give us nothing but a note that they found one, so the person gives the picture once more, and we say so. */
+/** The home page and /send/ only leave a note that they found one, so the person gives the picture once more, and we say so. */
 const ONCE_MORE = 'That is one of our pictures. Please give it to this page once more: the page before this one did not keep it, and did not pass it on.'
 /** Reads the part after #, and takes it out of the address bar before anything else happens. */
 function arrive(options) {
