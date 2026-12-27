@@ -192,9 +192,11 @@ async function draw() {
 /** For a contact with a key card, the number for both keys together: the same that they see after a swap or a letter (key-card.mjs pairCompare). Or null. */
 async function pairNumber(c) {
     if (!c.card) return null
-    const [kc, { myKeys }] = await Promise.all([import('../secret/key-card.mjs'), import('./keystore.js')]), mine = (await myKeys.list()).find(k => k.card); if (!mine) return null
-    const un = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))
-    return (await kc.pairCompare(await kc.readCard(un(mine.card)), await kc.readCard(un(c.card)))).join(' ')
+    const [kc, { myKeys }] = await Promise.all([import('../secret/key-card.mjs'), import('./keystore.js')]), un = t => Uint8Array.from(atob(t.replace(/-/g, '+').replace(/_/g, '/')), x => x.charCodeAt(0))
+    const hex = id => [...id].map(x => x.toString(16).padStart(2, '0')).join(''), cards = []
+    for (const k of await myKeys.list()) if (k.card) cards.push(await kc.readCard(un(k.card)))
+    const me = cards.find(r => hex(r.id) === c.mineCard) ?? cards[0]; if (!me) return null          // the key that this contact was swapped with (security round 204)
+    return (await kc.pairCompare(me, await kc.readCard(un(c.card)))).join(' ')
 }
 async function person(c, all) {
     let compare
