@@ -6,7 +6,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile, readdir } from 'node:fs/promises'
 import path from 'node:path'
-import { ROOT, WAIT, start, end, visitor, go, look, saved, choice, toSend } from './browser.mjs'
+import { ROOT, WAIT, origin, start, end, visitor, go, look, saved, choice, toSend } from './browser.mjs'
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import os from 'node:os'
@@ -21,7 +21,7 @@ const pt = (en, ...x) => { assert.ok(WORDS[en], en); return WORDS[en].replace(/\
 before(start); after(end)
 const PT = { locale: 'pt-PT', viewport: { width: 390, height: 844 } }, card = MESSAGES.find(m => m.id === 'alpine'), example = async id => ({ name: 'imagem.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, `website/assets/examples/${id}.webp`)) })
 /** What may stand there in any language: names, addresses, code, numbers. */
-const ANY = /^(send\.|sgit\.ai|\/open\/ ou send\.|https?:\/\/\S+|[\w.-]+\.(sgit|sgraph)\.ai|CC BY 4\.0|RiskMandate|llms\.txt|SGit|Send|beta|English|Site|Menu|sgit clone.*|sgit\.send\.ui\.theme|#\S+|v[\d.]+|[\d.,:%·\s()/=+-]*|\?|…|☰|‹|›|[\d.]+ (B|KB|MB))$/
+const ANY = /^(send\.|sgit\.ai|\/open\/ ou send\.|https?:\/\/\S+|[\w.-]+\.(sgit|sgraph)\.ai|CC BY 4\.0|RiskMandate|llms\.txt|SGit|Send|beta|English|Site|Menu|sgit clone.*|sgit\.send\.ui\.theme|#\S+|v[\d.]+|[\d.,:%·\s()/=+-]*|\?|…|☰|▾|‹|›|[\d.]+ (B|KB|MB))$/
 const forms = Object.values(WORDS).filter(w => /\{[\d!]?\}/.test(w)).map(w => Object.assign(new RegExp('^' + w.split(/\{[\d!]?\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), { theirs: [...w.matchAll(/\{([\d!]?)\}/g)].map(m => m[1] === '!') })), known = new Set(Object.values(WORDS)), ENGLISH = /\b(the|this|you|your|is|are|it|and|with|not|we|that|of|to)\b/i
 /** The texts that one can see now and that are not in the list of Portuguese. theirs: what the sender wrote. */
 async function english(page, ...theirs) {
@@ -123,7 +123,7 @@ test('the tool for a translator: a new sentence is found, with its file, and put
     const at = await mkdtemp(path.join(os.tmpdir(), 'lang-'))
     try {
         for (const d of ['tools', 'website']) await cp(path.join(ROOT, d), path.join(at, d), { recursive: true, filter: f => !/static|__pycache__|\.webp$|\.png$|\.jpg$/.test(f) })
-        for (const d of ['open', 'secret', 'secret/share']) await cp(path.join(ROOT, 'www', d, 'index.html'), path.join(at, 'www', d, 'index.html')); const run = (...args) => { try { return { ok: true, out: execFileSync('python3', ['tools/lang.py', ...args], { cwd: at, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } } catch (e) { return { ok: false, out: e.stdout.toString() } } }
+        for (const d of Object.keys(JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')).pages).map(x => x.slice(1, -1))) await cp(path.join(ROOT, 'www', d, 'index.html'), path.join(at, 'www', d, 'index.html')); const run = (...args) => { try { return { ok: true, out: execFileSync('python3', ['tools/lang.py', ...args], { cwd: at, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } } catch (e) { return { ok: false, out: e.stdout.toString() } } }
         const page = path.join(at, 'www/open/index.html'), en = 'A made-up sentence, for {}.', html = await readFile(page, 'utf8'); await writeFile(page, html.replace('</h1>', '</h1><p>A made-up sentence.</p><p translate="no">Not this one.</p><img alt="A made-up picture">'))
         const found = JSON.parse(run('missing', 'pt').out), [file] = Object.keys(found); assert.match(file, /^open-/); assert.deepEqual(Object.keys(found[file]), ['A made-up sentence.', 'A made-up picture'])
         const put = async x => { await writeFile(path.join(at, 'new.json'), JSON.stringify(x)); return run('add', 'pt', 'new.json') }, one = await put({ [file]: { 'A made-up sentence.': 'Um dois', 'A made-up picture': '' } }); assert.ok(one.ok, one.out); assert.match(one.out, /1 added, 1 with no answer yet/)
@@ -132,7 +132,25 @@ test('the tool for a translator: a new sentence is found, with its file, and put
         for (const [x, want] of [[{ [file]: { [en]: 'Um dois' } }, /same places/], [{ [file]: { [en]: '<b>{}</b>' } }, /has a </], [{ [file]: Object.fromEntries(Array.from({ length: 200 }, (_, i) => [`Sentence ${i} is here, and it is made up`, 'Um dois'])) }, /is the most: cut it in two/], [{ other: { 'A made-up word': 'Um' } }, /no page in pages\.json names it/], [{ [file]: { '{} and {} and {} and {}': '{} e {} e {} e {}' } }, /more than three places/], [{ [file]: { 'Nobody says this one': 'Um' } }, /stands nowhere on the site/]]) { const did = await put(x); assert.ok(!did.ok); assert.match(did.out, want) }
     } finally { await rm(at, { recursive: true, force: true }) }
 })
+const PAGES = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')), WHOLE = PAGES.whole.map(at => '/pt' + at)
+test('a page with an address of its own: whole without JavaScript too, its links stay in the language, and a search engine finds both', async () => {
+    for (const at of WHOLE) {
+        const w = await visitor({ javaScriptEnabled: false }); await w.page.goto(origin + at); const html = await w.page.content(), first = await readFile(path.join(ROOT, 'www', at.slice(3), 'index.html'), 'utf8')
+        assert.match(html, /<html[^>]* lang="pt-PT"/); assert.match(html, new RegExp(`rel="canonical" href="[^"]*${at}"`)); for (const [t, me] of [[html, at], [first, at.slice(3)]]) { assert.match(t, new RegExp(`rel="canonical" href="[^"]*\\.ai${me}"`)); for (const [c, to] of [['en', at.slice(3)], ['pt', at]]) assert.match(t, new RegExp(`hreflang="${c}" href="[^"]*\\.ai${to}"`)) }
+        assert.deepEqual(await english(w.page), [], at + ' without JavaScript'); assert.ok(await w.page.locator('main a').count() > 0); for (const a of await w.page.locator('a').evaluateAll(l => l.map(x => x.getAttribute('href')))) { const to = a.split(/[?#]/)[0]; assert.ok(!PAGES.whole.includes(to) || /lang=en/.test(a), a); if (to in PAGES.pages && !PAGES.whole.includes(to)) assert.match(a, /[?&]lang=pt/) } await w.context.close()
+        const v = await visitor({ ...PT, locale: 'en-GB' }), { page } = v; await go(page, at); await page.waitForLoadState('networkidle'); assert.deepEqual(await english(page), [], at + ' in a browser in English'); assert.equal(new URL(page.url()).pathname, at); for (const width of [1160, 1280, 1440]) { await page.setViewportSize({ width, height: 800 }); assert.ok((await page.locator('nav.site').boundingBox()).height < 80, `${at}: the bar at the top is one line, at ${width}`) } assert.deepEqual(v.faults, []); await v.context.close()
+    }
+})
+test('who has a browser in Portuguese is led to the Portuguese page, everybody else stays, and a choice is kept', async () => {
+    const at = PAGES.whole[0], v = await visitor(PT), { page } = v, where = () => page.evaluate(() => location.pathname); await go(page, at + '?via=x#made-up'); await page.waitForURL('**/pt' + at + '?via=x#made-up', { timeout: WAIT })          // with the part after the #: on other pages it holds a key
+    await page.locator('footer [data-other]').click(); await page.waitForLoadState('networkidle'); assert.equal(await where(), at); await go(page, at); await page.waitForLoadState('networkidle'); assert.equal(await where(), at, 'English was chosen'); await page.locator('footer [data-other]').click(); await page.waitForURL('**/pt' + at + '**', { timeout: WAIT }); await go(page, at); await page.waitForURL('**/pt' + at, { timeout: WAIT })
+    for (const locale of ['en-GB', 'fr-FR']) { const w = await visitor({ locale }); await go(w.page, at); await w.page.waitForLoadState('networkidle'); assert.equal(new URL(w.page.url()).pathname, at); assert.ok(!w.sent.some(s => s.includes('/lang/pt/'))); await w.context.close() } await v.context.close()
+})
+test('from the Portuguese examples to the message: "open it here", saved, and what the page says when a file does not come', async () => {
+    const v = await visitor(PT), { page } = v; await go(page, '/pt/examples/'); await page.locator('#x-alpine .h-btn').click(); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.deepEqual(await english(page, card.secret), [])
+    await v.context.route(/amazonaws|sgraph/, r => r.abort()); await go(page, '/pt/examples/'); await page.waitForLoadState('networkidle'); await page.locator('#x-notes button').click(); await page.waitForFunction(w => document.querySelector('#x-notes .m-says').textContent.startsWith(w), pt('It did not come: {}. Press again.', '\u0000').split('\u0000')[0], { timeout: WAIT }); await v.context.close()
+})
 for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) for (const colorScheme of ['light', 'dark']) test(`it looks right in Portuguese: ${name}, ${colorScheme}`, async () => {
-    const v = await visitor({ ...PT, viewport, colorScheme }), { page } = v; for (const at of ['open', 'secret']) { await go(page, `/${at}/`); await english(page); await look(page, `pt-${at}-${name}-${colorScheme}`) }
+    const v = await visitor({ ...PT, viewport, colorScheme }), { page } = v; for (const at of ['open', ...WHOLE.map(x => x.slice(1, -1)), 'secret']) { await go(page, `/${at}/`); await english(page); await page.evaluate(async () => { for (const i of document.images) if (i.src && i.checkVisibility()) { i.loading = 'eager'; await i.decode().catch(() => {}) } }); await look(page, `pt-${at.replaceAll('/', '-')}-${name}-${colorScheme}`) }
     await page.setInputFiles('#file', await example('alpine')); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); await page.waitForTimeout(300); await look(page, `pt-read-${name}-${colorScheme}`); assert.deepEqual(v.faults, []); await v.context.close()
 })

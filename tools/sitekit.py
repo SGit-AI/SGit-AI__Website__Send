@@ -632,7 +632,7 @@ class Site:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}
-{self.designs_script(page)}<script src="/assets/theme.js"></script>
+{lang.others(page['url'], self.root)}{self.designs_script(page)}<script src="/assets/theme.js"></script>
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
@@ -672,7 +672,7 @@ class Site:
 {self.foot_html()}</div>
 <p class="counts">{counts}</p>
 <p>{c['footer']}</p>
-<p><a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
+<p>{lang.foot(page['url'], self.root)}<a href="{twin}">This page as markdown</a> · <a href="/llms.txt">llms.txt</a> · {c['network']}</p>
 </div></footer>'''
 
     def logo(self, home=''):
@@ -773,6 +773,7 @@ class Site:
         for page in self.pages:
             f = out / page['out']; text = f.read_text(encoding='utf-8')
             if self.MODULES in text: f.write_text(text.replace(self.MODULES, modules.links(text, lambda a: (out / a).read_text(encoding='utf-8'))), encoding='utf-8')
+        lang.write_pages(out, lambda t: versions.rewrite(t, rid), lambda t: modules.links(t, lambda a: (out / a).read_text(encoding='utf-8')), self.root)          # /pt/examples/ and the others
         for page in self.pages:                                    # the counting frames of the closed pages (Issues__Send #206, group B)
             if self.closed(page): (out / 'count').mkdir(exist_ok=True); (out / 'count' / f'{self.closed(page)}.htm').write_text(versions.rewrite(self.count_frame(page), rid), encoding='utf-8')
         (out / 'version.json').write_text(json.dumps(self.version) + '\n', encoding='utf-8')
@@ -797,7 +798,7 @@ class Site:
 
     def sitemap(self):
         today = self.version['date']
-        urls = ''.join(f"<url><loc>{html.escape(self.cfg['host'] + p['url'])}</loc><lastmod>{today}</lastmod></url>" for p in self.pages if p['meta'].get('index') != 'no')
+        urls = ''.join(f"<url><loc>{html.escape(self.cfg['host'] + u)}</loc><lastmod>{today}</lastmod></url>" for u in [*(p['url'] for p in self.pages if p['meta'].get('index') != 'no'), *(f'/{c}{u}' for c in lang.languages(self.root) for u in lang.whole(self.root))])
         return f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{urls}</urlset>\n'
 
 

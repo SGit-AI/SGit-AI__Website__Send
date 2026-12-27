@@ -4,13 +4,13 @@ const NAMES = ['aria-label', 'placeholder', 'title', 'alt'], tidy = s => s.repla
 
 export function say(code, words, part = x => x) {
     const exact = new Map(), patterns = []
-    for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length]); else exact.set(en, to)
+    for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length, en.replace(/[^A-Za-z]/g, '').length < 4]); else exact.set(en, to)
     patterns.sort((a, b) => b[2] - a[2])                   // the longest first: it says the most
     const done = new Set(exact.values()), most = Math.max(...Object.keys(words).map(x => x.length)) + 300          // no sentence of ours is longer, with a long name in it. A text from a stranger could keep the patterns busy for minutes (security, round 181)
     function turn(text, deep = 0) {
         if (text.length > 4 * most) return null; const t = tidy(text); if (!t || t.length > most || done.has(t)) return null
         if (exact.has(t)) return exact.get(t)
-        for (const [form, to] of patterns) { const m = form.exec(t); if (m) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
+        for (const [form, to, , loose] of patterns) { const m = form.exec(t); if (m && !(loose && m.slice(1).some(x => x.split(' ').length > 4))) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
         return null
     }
     const hidden = el => /^(read|secret)-text$/.test(el.id) && el.textContent === 'Hidden' && ['Show', 'Show the secret', turn('Show'), turn('Show the secret')].includes(document.querySelector('#hide, #reveal')?.textContent)
@@ -34,6 +34,6 @@ export function say(code, words, part = x => x) {
 
 export function dates({ days, months, date }) {
     const form = new RegExp(`(?:(${Object.keys(days).join('|')}) )?\\b(\\d{1,2}) (${Object.keys(months).join('|')})\\b(?: (\\d{4}))?(?: at (?=\\d))?`, 'g')
-    return s => s.replace(form, (all, d, n, m, y) => `${d ? date.day.replace('{}', days[d]) : ''}${date.month.replace('{1}', n).replace('{2}', months[m])}${y ? date.year.replace('{}', y) : ''}${/ at $/.test(all) ? date.at : ''}`)
+    return s => s.replace(form, (all, d, n, m, y) => `${d ? date.day.replace('{}', () => days[d]) : ''}${date.month.replace('{1}', n).replace('{2}', () => months[m])}${y ? date.year.replace('{}', y) : ''}${/ at $/.test(all) ? date.at : ''}`)
 }
 export function speak(settings, words) { const go = () => say(settings.code, words, dates(settings)); if (document.body && document.readyState !== 'loading') go(); else addEventListener('DOMContentLoaded', go) }

@@ -116,6 +116,7 @@ class Gate:
         for what in media.problems(*media.load()) + examples_page.problems(examples_page.load()) + letters_page.problems(letters_page.load()) + lang.problems(): self.fail(what)
 
     def links(self):
+        import lang
         print('== links, twins, llms.txt, origins')
         pages = sorted(p for p in WWW.rglob('*.html'))
         linked = set()
@@ -125,7 +126,8 @@ class Gate:
             rel = page.relative_to(WWW).as_posix()
             twin = page.with_suffix('.md')
             if rel == '404.html': continue
-            if not twin.exists(): self.fail(f'{rel}: no markdown twin')
+            if rel.split('/')[0] in lang.languages(): pass          # /pt/: its twin is the English one, and the foot of the page leads there
+            elif not twin.exists(): self.fail(f'{rel}: no markdown twin')
             elif '(/' + twin.relative_to(WWW).as_posix() + ')' not in llms: self.fail(f'{rel}: twin not in llms.txt')
             for m in re.finditer(r'(?:href|src)="([^"]+)"', text):
                 ref = m.group(1)
@@ -320,6 +322,7 @@ class Gate:
             except ValueError: self.fail(f'{f.relative_to(ROOT)}: not JSON')
 
     def previews(self):
+        import lang
         print('== the preview of a link, and code shown as text')
         c = json.loads((ROOT / 'website' / 'site.json').read_text(encoding='utf-8'))
         def wanted(url):
@@ -330,7 +333,8 @@ class Gate:
             for url in q['pages']:
                 if not (WWW / url.strip('/') / 'index.html').is_file(): self.fail(f'site.json: a preview for {url}, and there is no such page')
         for page in WWW.rglob('*.html'):
-            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); want = wanted('/' + rel.as_posix().removesuffix('index.html'))
+            text, rel = page.read_text(encoding='utf-8'), page.relative_to(WWW); url = '/' + rel.as_posix().removesuffix('index.html'); code = next((x for x in lang.languages() if url.startswith(f'/{x}/')), ''); want = wanted(url[len(code) + 1:] if code else url)
+            if code: want = {k: lang.in_words(code, url[len(code) + 1:], v) if k.endswith(':alt') else v for k, v in want.items()}          # the same picture, and its words in the language of the page
             got = {m.group(1): html.unescape(m.group(2)) for m in re.finditer(r'<meta (?:property|name)="((?:og|twitter):[^"]+)" content="([^"]*)">', text)}
             for name, value in want.items():
                 if not got.get(name) or (value and got[name] != value): self.fail(f'{rel}: no {name}, or not the right one')

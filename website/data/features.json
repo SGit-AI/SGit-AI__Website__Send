@@ -969,6 +969,12 @@
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
         },
         {
+          "feature": "Pages with an address of their own in Portuguese, since v0.2.27: the build makes them from the English page and website/lang/, with hreflang, and a link in the foot leads to the other language. /pt/examples/ is the first",
+          "status": "shipped",
+          "since": "v0.2.27",
+          "evidence": "`tools/lang.py`, `website/lang/pages.json`, `website/assets/lang.js`, `tests/test_lang.mjs` (Issues__Send #581)"
+        },
+        {
           "feature": "Portuguese, since v0.2.23: /open/, /secret/ and /secret/share/ are in Portuguese of Portugal for a browser in Portuguese, with a link on the page to change it; what a sender wrote and the names of files are not translated; everybody else loads nothing of it; the card creator makes cards with Portuguese words on the picture; /secret/ stores no choice, and the picture of a secret, the message to go with it and the suggested words are still in English",
           "status": "shipped",
           "since": "v0.2.23",

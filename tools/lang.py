@@ -22,6 +22,7 @@ def folder(root): return root / 'website' / 'lang'
 def languages(root=ROOT): return sorted(f.parent.name for f in folder(root).glob('*/settings.json'))
 def files(code, root=ROOT): return {f.stem: read(f) for f in sorted((folder(root) / code).glob('*.json')) if f.stem not in OTHER}
 def pages(root=ROOT): return read(folder(root) / 'pages.json')['pages']
+def whole(root=ROOT): return read(folder(root) / 'pages.json')['whole']          # the pages that have an address of their own in each language, as /pt/examples/
 def of(names, have): return [f for f in have if any(fnmatch.fnmatchcase(f, n) for n in names)]
 def slug(url): return url.strip('/').replace('/', '-') or 'home'
 
@@ -43,6 +44,79 @@ def write(out, root=ROOT):
         card = folder(root) / c / 'card.json'
         if card.exists(): (at / 'card.mjs').write_text(made.format(c) + f'export default {value({**read(card), "english": settings["english"]})}\n', encoding='utf-8'); cards.append([c, settings['name']])
     (out / 'assets' / 'lang' / 'cards.mjs').write_text(f'/* Made by tools/lang.py: the languages that a card can have, besides English. */\nexport const CARDS = {value(cards)}\n', encoding='utf-8')
+
+def translator(words):
+    """What assets/lang/say.mjs does with a text, for the HTML of a page. None: the list does not have it."""
+    exact = {en: to for en, to in words.items() if '{}' not in en}; forms = [(form(en), to, sum(map(str.isalpha, en)) < 4) for en, to in sorted(words.items(), key=lambda w: -len(w[0])) if '{}' in en]
+    def turn(t, deep=0):
+        if t in exact: return exact[t]
+        for f, to, loose in forms:
+            m = f.match(t)
+            if not m or loose and any(len(x.split(' ')) > 4 for x in m.groups()): continue
+            n = iter(range(1, 99))
+            def part(p):
+                it = m[int(p[1])] if p[1].isdigit() else m[next(n)]
+                return it if p[1] == '!' else (turn(it, deep + 1) if deep < 2 else None) or it
+            return re.sub(r'\{([\d!]?)\}', part, to)
+        return None
+    return turn
+
+def in_words(code, url, text, root=ROOT):
+    """One text as this page has it in that language."""
+    have = files(code, root); return translator({en: to for f in of(pages(root)[url], have) for en, to in have[f].items()})(text) or text
+
+TAGS = re.compile(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]*>)', re.S)
+
+def page_in(code, url, text, root=ROOT):
+    """The HTML of a page in another language, from the English one that the build made: its texts, its links, and what a search engine reads. The code of the page is the same."""
+    settings, have, host = read(folder(root) / code / 'settings.json'), files(code, root), read(root / 'website/site.json')['host']; turn = translator({en: to for f in of(pages(root)[url], have) for en, to in have[f].items()})
+    theirs = Texts(theirs_of(root)); at, out = [], []
+    def said_(s, quote=False):
+        t = tidy(html.unescape(s)); to = turn(t) if t else None
+        return s if to is None else re.match(r'\s*', s)[0] + html.escape(to, quote=quote) + re.search(r'\s*$', s)[0]
+    def link(m):          # to the page in this language when there is one, and with the language when it is one that changes by itself
+        path, rest = re.match(r'([^?#]*)(.*)', html.unescape(m[2]), re.S).groups()
+        if path in whole(root): return f'{m[1]}"/{code}{path}{html.escape(rest)}"'
+        if path in pages(root): return f'{m[1]}"{path}{html.escape((rest.split("#")[0] + "&" if rest.startswith("?") else "?") + "lang=" + code + ("#" + rest.split("#", 1)[1] if "#" in rest else ""))}"'
+        return m[0]
+    for piece in TAGS.split(text):
+        if not piece.startswith('<'): out.append(piece if at and at[-1][1] else said_(piece)); continue
+        m = re.match(r'<(/?)([a-zA-Z][\w-]*)', piece)
+        if not m or piece.startswith(('<script', '<style')): out.append(piece); continue
+        tag = m[2].lower()
+        if m[1]:
+            while at and at.pop()[0] != tag: pass
+            out.append(piece); continue
+        a = dict((k, v) for k, v in re.findall(r'([\w:-]+)(?:="([^"]*)")?', piece[len(m[0]):])); skip = bool(at and at[-1][1]) or theirs.leave(tag, a)
+        if not skip:
+            piece = re.sub(r'(\s(?:aria-label|placeholder|title|alt)=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
+            if tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
+            if tag == 'a': piece = re.sub(r'(\shref=)"(/[^"]*)"', link, piece)
+        if tag == 'html': piece = re.sub(r'lang="[^"]*"', f'lang="{settings["code"]}"', piece)
+        if tag == 'link' and 'rel="canonical"' in piece or 'property="og:url"' in piece: piece = piece.replace(host + url, f'{host}/{code}{url}')
+        if tag not in Texts.VOID and not piece.endswith('/>'): at.append((tag, skip))
+        out.append(piece)
+    return ''.join(out).replace('</head>', f'<script type="module" src="/assets/lang/{code}/{slug(url)}.mjs"></script>\n</head>', 1)
+
+def others(url, root=ROOT, code=None):
+    """For the head of a page that has an address in each language: where the others are. A search engine reads it, and assets/lang.js."""
+    if url not in whole(root): return ''
+    host = read(root / 'website/site.json')['host']
+    return ''.join(f'<link rel="alternate" hreflang="{c}" href="{host}{at}{url}">\n' for c, at in [('en', ''), *((c, '/' + c) for c in languages(root))]) + '<script src="/assets/lang.js"></script>\n'
+
+def foot(url, root=ROOT):
+    """The link to the same page in the other language, in the foot."""
+    return ''.join(f'<a href="/{c}{url}?lang={c}" lang="{c}" hreflang="{c}" data-other>{html.escape(read(folder(root) / c / "settings.json")["name"])}</a> · ' for c in languages(root)) if url in whole(root) else ''
+
+def write_pages(out, rewrite, preload, root=ROOT):
+    """out/<language>/<page>/index.html, for every page that is whole. The words come from website/lang/. rewrite: gives an address of code this build's folder (tools/versions.py). preload: the lines for the modules of a page (tools/modules.py), because this one has more."""
+    made = []
+    for c in languages(root):
+        for url in whole(root):
+            english = f'<a href="{url}?lang=en" lang="en" hreflang="en" data-other>English</a>'
+            text = (out / url.strip('/') / 'index.html').read_text(encoding='utf-8'); text = re.sub(rf'<a href="/{c}{re.escape(url)}\?lang={c}"[^>]*data-other>[^<]*</a>', lambda m: '\0', text)
+            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t, encoding='utf-8'); made.append(f'/{c}{url}')
+    return made
 
 def problems(root=ROOT):
     """A sentence for everything that is wrong with the files."""
@@ -74,14 +148,16 @@ tidy = lambda s: re.sub(r'\s+', ' ', s).strip()
 class Texts(HTMLParser):
     """The texts of a page as assets/lang/say.mjs sees them: each text by itself, and four attributes. What a sender writes is left out (THEIRS in say.mjs), and what stands there without JavaScript, because then no word changes."""
     VOID = {'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'source', 'track', 'wbr'}
-    def __init__(self, theirs):
-        super().__init__(convert_charrefs=True); self.theirs = {x.strip() for x in theirs.split(',')}; self.at, self.out, self.held = [], [], ''
-    def leave(self, tag, a): return tag == 'noscript' or tag in self.theirs or a.get('translate') == 'no' or f"#{a.get('id')}" in self.theirs or any(f'.{c}' in self.theirs for c in (a.get('class') or '').split()) or 'data-lang' in a
+    def __init__(self, theirs, whole=True):
+        super().__init__(convert_charrefs=True); self.whole = whole          # with an address of its own, what stands there without JavaScript changes too, and what a search engine reads
+        self.theirs = {x.strip() for x in theirs.split(',')}; self.at, self.out, self.held = [], [], ''
+    def leave(self, tag, a): return tag == 'noscript' and not self.whole or tag in self.theirs or a.get('translate') == 'no' or f"#{a.get('id')}" in self.theirs or any(f'.{c}' in self.theirs for c in (a.get('class') or '').split()) or 'data-lang' in a or 'data-other' in a
     def flush(self): self.out.append(tidy(self.held)); self.held = ''
     def handle_starttag(self, tag, attrs):
         self.flush(); a = dict(attrs); skip = bool(self.at and self.at[-1][1]) or self.leave(tag, a) or tag == 'head'
         if not skip: self.out += [tidy(a[k]) for k in ('aria-label', 'placeholder', 'title', 'alt') if a.get(k)]
         if tag == 'title': skip = False
+        if tag == 'meta' and self.whole and (a.get('name') == 'description' or a.get('property') == 'og:image:alt'): self.out.append(tidy(a.get('content') or ''))
         if tag not in self.VOID: self.at.append((tag, skip))
     def handle_startendtag(self, tag, attrs):
         self.handle_starttag(tag, attrs)
@@ -92,9 +168,11 @@ class Texts(HTMLParser):
     def handle_data(self, data):
         if self.at and not self.at[-1][1]: self.held += data
 
+def theirs_of(root): return re.search(r"const THEIRS = '([^']+)'", (root / 'website/assets/lang/say.mjs').read_text(encoding='utf-8'))[1]
+
 def said(url, root=ROOT):
     """The texts of a page that stand in its HTML, as the build made it."""
-    t = Texts(re.search(r"const THEIRS = '([^']+)'", (root / 'website/assets/lang/say.mjs').read_text(encoding='utf-8'))[1])
+    t = Texts(theirs_of(root), whole=url in whole(root))
     t.feed((root / 'www' / url.strip('/') / 'index.html').read_text(encoding='utf-8')); t.close(); return list(dict.fromkeys(x for x in t.out if x))
 
 def modules_of(url, root=ROOT):
@@ -147,7 +225,7 @@ def pattern(words):
     return listed
 
 def names(root=ROOT): return set(read(folder(root) / 'pages.json')['same'])
-def same(t, known): return t in known or not re.search(r'[A-Za-z]{2}', t) or bool(re.fullmatch(r'(https?://)?[\w.-]+\.(ai|com|org)(/\S*)?', t))
+def same(t, known): return t in known or bool(re.fullmatch(r'[\d.,]+ (B|KB|MB)', t)) or not re.search(r'[A-Za-z]{2}', t) or bool(re.fullmatch(r'(https?://)?[\w.-]+\.(ai|com|org)(/\S*)?', t))
 
 def missing(code, root=ROOT, code_too=False):
     """{ file: { English: '' } }: the sentences in the HTML of the pages that the list does not have. code_too: also strings of their code that look like a sentence, and may never be seen there."""
