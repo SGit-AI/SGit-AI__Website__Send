@@ -307,6 +307,18 @@ describe('two browsers side by side: three messages, two drags', () => {
     })
 })
 
+describe('two cards that call themselves the same, neither compared (security round 183)', () => {
+    test('the one kept first is no more that person than the second: the words say so, and neither takes the place of the other', async () => {
+        const makers = [], cards = []
+        for (let i = 0; i < 2; i++) { const v = await visitor(); makers.push(v); await home(v.page); await v.page.click('#swap-keys'); await named(v.page, 'Ana Made-Up'); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT }); cards.push(await saved(v.page, '#save-card')) }
+        const carl = await visitor(), { page } = carl; await home(page)
+        await give(page, 'first.png', cards[0]); await page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.equal(await page.locator('#swap-same-name').count(), 0)
+        await home(page); await give(page, 'second.png', cards[1]); await page.waitForSelector('#swap-same-name', { timeout: WAIT })
+        assert.equal(await page.innerText('#swap-same-name'), 'Two cards call themselves Ana Made-Up, with different keys. At most one is Ana Made-Up: compare the number with them before you trust either.')
+        const both = (await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).filter(c => c.name === 'Ana Made-Up'); assert.equal(both.length, 2, 'two contacts, and neither took the place of the other')
+        for (const v of [...makers, carl]) await v.context.close()
+    })
+})
 describe('at the size of a phone', () => {
     for (const [label, options] of [['390', { viewport: { width: 390, height: 844 } }], ['320 dark', { viewport: { width: 320, height: 800 }, colorScheme: 'dark' }]]) test(`${label}: the card fits`, async () => {
         const v = await visitor(options); await home(v.page); await v.page.click('#swap-keys'); await named(v.page); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
