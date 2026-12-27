@@ -38,6 +38,7 @@ describe('two identities of one person, in two tabs of one browser', () => {
     test('each tab makes its identity with one press and no other question; the bar of each tab names its own, on every page', async () => {
         first = await identity(one); second = await identity(two); assert.ok(first && second); assert.notEqual(first, second)
         for (const at of ['/', '/open/', '/contacts/', '/keys/', '/login/']) for (const [page, name] of [[one, first], [two, second]]) { await go(page, at); assert.equal(await bar(page), name, at) }
+        await go(one, '/keys/'); await one.waitForSelector('dl.kv', { timeout: WAIT }); assert.doesNotMatch(await one.innerText('main'), /cannot get one any more|make a new key here/, 'no advice that is for a key outside an identity')
     })
     test('they swap keys: the card of each one, given in the tab of the other, is a contact there, and only there', async () => {
         const cards = [await card(one), await card(two)]; await give(two, cards[0]); await two.waitForSelector('#swap-kept-now', { timeout: WAIT }); await give(one, cards[1]); await one.waitForSelector('#swap-kept-now', { timeout: WAIT })
