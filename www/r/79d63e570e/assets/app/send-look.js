@@ -4,7 +4,7 @@ import { pictureType, mediaType, textOf, kindOf, ends, plainName, MOST_PIXELS } 
 import { square } from './gallery.js'
 
 let styles = null
-export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/03a9779697/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
+export const styled = () => styles ??= new Promise(ok => { const link = h('link', { rel: 'stylesheet', href: '/r/79d63e570e/assets/send-file.css', onload: ok, onerror: ok }); document.head.append(link) })
 
 const START = 64 * 1024, LINES = 12, LETTERS = 700, TILES = 4, LOOKED = 60, PATIENCE = 5000
 const start = async file => new Uint8Array(await file.slice(0, START).arrayBuffer())
@@ -119,11 +119,17 @@ async function movie(bytes, name, url) {
         const there = event => new Promise((ok, no) => { x.addEventListener(event, ok, { once: true }); x.onerror = no; setTimeout(no, PATIENCE) })
         const loaded = there('loadeddata'); x.src = url(media.type); await loaded
         if (!x.videoWidth) return null
-        const moved = there('seeked'); x.currentTime = Math.min(.1, (x.duration || 1) / 2); await moved          // the very first one is often black
+        const moved = there('seeked'); x.currentTime = Math.min(.1, (x.duration || 1) / 2)          // the very first one is often black
+        const painted = frame(x); await moved; await painted
         const k = Math.min(1, 960 / Math.max(x.videoWidth, x.videoHeight)), still = h('canvas', { width: Math.max(1, Math.round(x.videoWidth * k)), height: Math.max(1, Math.round(x.videoHeight * k)), role: 'img', 'aria-label': `The first image of the movie ${name}` })
-        still.getContext('2d').drawImage(x, 0, 0, still.width, still.height); return still
+        const pen = still.getContext('2d'); pen.drawImage(x, 0, 0, still.width, still.height)
+        return pen.getImageData(0, 0, still.width, still.height).data.some(v => v) ? still : null          // nothing was drawn: then the sign, and not a black picture
     } finally { x.onerror = null; x.removeAttribute('src'); x.load() }
 }
+const SOON = 500, frame = x => new Promise(ok => {
+    setTimeout(ok, SOON); const each = (_, now) => now.mediaTime > 0 || !x.seeking ? ok() : x.requestVideoFrameCallback(each)
+    x.requestVideoFrameCallback?.(each)
+})
 function text(file, bytes) {
     let words = null
     for (let cut = 0; cut < (file.size > bytes.length ? 4 : 1) && words === null; cut++) words = textOf(bytes.subarray(0, bytes.length - cut))

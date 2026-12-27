@@ -139,11 +139,18 @@ async function movie(bytes, name, url) {
         const there = event => new Promise((ok, no) => { x.addEventListener(event, ok, { once: true }); x.onerror = no; setTimeout(no, PATIENCE) })
         const loaded = there('loadeddata'); x.src = url(media.type); await loaded
         if (!x.videoWidth) return null
-        const moved = there('seeked'); x.currentTime = Math.min(.1, (x.duration || 1) / 2); await moved          // the very first one is often black
+        const moved = there('seeked'); x.currentTime = Math.min(.1, (x.duration || 1) / 2)          // the very first one is often black
+        const painted = frame(x); await moved; await painted
         const k = Math.min(1, 960 / Math.max(x.videoWidth, x.videoHeight)), still = h('canvas', { width: Math.max(1, Math.round(x.videoWidth * k)), height: Math.max(1, Math.round(x.videoHeight * k)), role: 'img', 'aria-label': `The first image of the movie ${name}` })
-        still.getContext('2d').drawImage(x, 0, 0, still.width, still.height); return still
+        const pen = still.getContext('2d'); pen.drawImage(x, 0, 0, still.width, still.height)
+        return pen.getImageData(0, 0, still.width, still.height).data.some(v => v) ? still : null          // nothing was drawn: then the sign, and not a black picture
     } finally { x.onerror = null; x.removeAttribute('src'); x.load() }
 }
+/** When the image that was asked for is there to draw. "seeked" can come a moment before that, and then nothing is drawn. Some browsers have no such signal, and it does not come when the image stays the same: SOON is enough then. */
+const SOON = 500, frame = x => new Promise(ok => {
+    setTimeout(ok, SOON); const each = (_, now) => now.mediaTime > 0 || !x.seeking ? ok() : x.requestVideoFrameCallback(each)
+    x.requestVideoFrameCallback?.(each)
+})
 /** The first lines. The end of the piece that was read can be in the middle of a letter. */
 function text(file, bytes) {
     let words = null
