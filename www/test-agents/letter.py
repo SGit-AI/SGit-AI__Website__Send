@@ -15,7 +15,8 @@ from cryptography.hazmat.primitives.asymmetric.utils import encode_dss_signature
 
 LETTER = {'damaged': 'This letter is damaged or incomplete. Ask for it again, as a file.', 'newer': 'This letter was made by a newer page than this program.',
           'forOther': 'This letter is for another key, not for yours. Nothing was opened.', 'changed': 'This letter was changed, or its signature does not fit. Nothing of it is shown.',
-          'broken': 'This program could not check the letter: a fault of this program, not of the letter. Nothing of it is shown.'}
+          'broken': 'This program could not check the letter: a fault of this program, not of the letter. Nothing of it is shown.',
+          'notForCard': 'This letter was not written for your card. It may be for an earlier card of yours, from before this browser was cleared, or a letter for somebody else that was sent on to you. Nothing was opened. Ask the writer to write again, to your card.'}
 CARD = {'damaged': 'The card in this letter is damaged.', 'newer': 'The card in this letter was made by a newer page than this program.', 'changed': 'The card in this letter was changed after it was made: its signature does not fit.',
         'keys': 'The card in this letter holds a kind of key that we do not use.', 'name': 'The name on the card in this letter has letters that cannot be shown safely.', 'date': 'The card in this letter is dated in the future.'}
 DOMAIN = {k: v.encode() for k, v in {'letter': 'send.sgit.ai letter v1\n', 'card': 'send.sgit.ai card v2\n', 'compare': 'send.sgit.ai compare v2\n', 'pair': 'send.sgit.ai pair v1\n', 'record': 'send.sgit.ai signed v1\n'}.items()}
@@ -80,7 +81,8 @@ def check_record(record, card, me, signed):
     """key-card.mjs readRecord with purpose text, and letter.mjs's own rules: no file name, no kind, not from the future."""
     if not 2 + 4 + 16 + 16 + 32 + 32 + 2 + 64 <= len(record) <= 600 or record[0] != 1: refuse(LETTER, 'changed')
     body = record[:-64]
-    if not verify(card['sign'], record[-64:], DOMAIN['record'] + body) or body[1] != TEXT or body[6:22] != card['id'] or body[22:38] != me['id'] or body[38:70] != digest(signed): refuse(LETTER, 'changed')
+    if not verify(card['sign'], record[-64:], DOMAIN['record'] + body) or body[1] != TEXT or body[6:22] != card['id'] or body[38:70] != digest(signed): refuse(LETTER, 'changed')
+    if body[22:38] != me['id']: refuse(LETTER, 'notForCard')  # signed for another card: an earlier one of mine, or a letter sent on; it cannot be told which (as letter.mjs)
     at2, extra = 102, []
     for _ in range(2):
         if at2 >= len(body) or at2 + 1 + body[at2] > len(body): refuse(LETTER, 'changed')

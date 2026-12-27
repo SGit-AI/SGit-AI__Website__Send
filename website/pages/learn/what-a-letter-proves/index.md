@@ -36,7 +36,7 @@ When they answer your letter, the page says "It answers your last letter: your n
 
 ## A key for one exchange
 
-When you make a key, you can keep it, or take it for one exchange. A key for one exchange has no backup. It can no longer be used after a day, and it is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it. A letter for a key that is gone opens for nobody.
+When you make a key, you can keep it, or take it for one exchange. A key for one exchange has no backup. It can no longer be used after a day, and it is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it. A letter for a key that is gone opens for nobody. A backup brings back your key, but not yet your card: after a restore, letters written for your old card no longer open, and you swap with your contacts again.
 
 ## Not the same as a card whose letters are the message
 

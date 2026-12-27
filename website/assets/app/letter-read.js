@@ -9,7 +9,7 @@ import { styled } from './send-look.js'
 import { keepAs, about, replaceBox, compareBox, hexOf, b64, fromB64 } from './swap.js'
 
 /** "What you can do": the part of /learn/problems/letter/ for what went wrong (#576). */
-const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check' }
+const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check', notForCard: 'gone' }
 const help = part => h('p', {}, h('a', { href: `/learn/problems/letter/#${part}`, class: 'help', id: 'letter-help' }, 'What you can do'))
 /** The pattern of the writer's key, drawn here again from the key that was checked, never taken from the picture (security, #574), and what it is worth. */
 function stamp(drawPattern, card) {
