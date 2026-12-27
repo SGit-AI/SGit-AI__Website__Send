@@ -76,7 +76,7 @@ export async function compareBox({ read, me = null, keep, done = () => {}, label
         try { const c = await keep(); await markCard(await contacts.get(c.fingerprint), read); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
     const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
-    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.map(g => h('span', {}, g)))),
+    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.flatMap((g, i) => i ? [' ', h('span', {}, g)] : [h('span', {}, g)]))),
         h('p', {}, 'Read it to each other on a call. You both see the same number. If not, do not send. Somebody may be in between, or one of you has made a new key: swap again.'), row(same), says,
         h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
 }

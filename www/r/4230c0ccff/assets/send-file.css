@@ -85,8 +85,8 @@
 .swap-here > .row-actions, .swap-here > .sg-danger { margin: var(--sg-sp-3) 0; }
 @media (max-width: 759px) { .swap-here .swap-name { order: -1; } .swap-here .swap-side > .row-actions .btn { width: 100%; } }
 @media (max-width: 759px) { .swap-here .swap-side > p.muted { display: none; } }          /* "Or drag the picture": not on a narrow screen */
-.swap-here .swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
-@media (max-width: 759px) { .swap-here .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */
+.swap-pair { display: inline-grid; font-family: var(--sg-font-mono); gap: 0 .7em; grid-template-columns: repeat(8, auto); vertical-align: top; }
+@media (max-width: 759px) { .swap-pair { grid-template-columns: repeat(4, auto); } }          /* the number to read aloud: 8 groups of 5 digits, two rows of four on a phone */
 @media (max-width: 700px) {
     html[data-stage="file"] .h-hero .h-lead { display: none; }
     #send-form[data-stage="file"]:not([data-sending]) #file-look { display: block; height: 0; margin-bottom: calc(-1 * var(--sg-sp-3)); width: 64px; }
