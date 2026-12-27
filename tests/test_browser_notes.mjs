@@ -164,8 +164,8 @@ for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })
         await page.waitForSelector('#line', { timeout: WAIT })
         await go(page, '/keys/')
-        await page.waitForSelector('#sealed-key', { timeout: WAIT })
-        assert.deepEqual(await totals(page), ['0', '0'])
+        await page.waitForSelector(ends === 'tab' ? '#make-key' : '#my-key [data-key]', { timeout: WAIT })          // #605: the key of an identity is made at once, a tab's on the page
+        assert.deepEqual(await totals(page), ends === 'tab' ? ['0', '0'] : ['1', '0'])          // #605: an identity of this browser has its key from the start; none of the browser's own
         assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /page only/ : /this account/)
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }

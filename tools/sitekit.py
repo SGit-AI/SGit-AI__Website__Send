@@ -663,7 +663,7 @@ class Site:
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
 <a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
-<a class="nl sign" href="/login/">Sign in</a>
+<a class="nl sign" href="/login/">User area</a>
 </div>
 </nav>
 </header>

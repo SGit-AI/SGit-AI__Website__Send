@@ -44,7 +44,7 @@ async function sendFile(v) {
     const { page } = v; await toSend(page); await page.setInputFiles('#file', { name: FILE, mimeType: 'text/plain', buffer: Buffer.from(SECRET) }); await page.click('#go'); await oldLink(page)
     return oldLink(page)
 }
-const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT }); const words = await page.innerText('#backup-words'); return { words, file: await saved(page, () => page.click('#save-backup')) } }
+const makeKey = async page => { await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT }); const words = await page.innerText('#backup-words'); return { words, file: await saved(page, () => page.click('#save-backup')) } }
 const shelf = async (page, id) => { await go(page, '/keys/'); await page.waitForSelector('#badges-have', { timeout: WAIT }); return page.locator(`[data-badge="${id}"]`).innerText() }
 
 describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn') }, () => {
@@ -82,7 +82,7 @@ describe('each badge is earned by doing it', { concurrency: 2, skip: skip('earn'
         const all = JSON.stringify((await storage(q)).local); for (const w of [SECRET, maren.print, maren.print.slice(7), maren.text.slice(3, 40)]) assert.ok(!all.includes(w), w); only(third)
     })
     test('key holder: with the backup, and not before it; and bringing a key back counts, a wrong backup does not', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT }); assert.equal(await badges(page), null, 'a key with no backup'); const words = await page.innerText('#backup-words')
+        const v = await visitor(), { page } = v; await go(page, '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT }); assert.equal(await badges(page), null, 'a key with no backup'); const words = await page.innerText('#backup-words')
         const file = await saved(page, () => page.click('#save-backup')); await says(page, LINE, /^New badge: Key holder\. You have your own key, and a backup of it/); assert.deepEqual(await badges(page), { earned: await earned(page, 'key-holder') }); assert.equal(await page.getAttribute(LINE + ' a', 'href'), '#badges'); await says(page, '#badges-have', /Key holder/)
         const { local } = await storage(page), rest = JSON.stringify((await besides(page)).local); assert.ok(!local[KEY].includes('sha256')); for (const w of [...words.split(' '), 'sha256']) assert.ok(!rest.includes(w), w); only(v)          // beside our own entry, compared whole above: its name holds "badge", which is also a word for a phrase
         const b = await visitor(), p = b.page, back = async w => { await p.setInputFiles('#backup-file', { name: 'b.txt', mimeType: 'text/plain', buffer: file.body }); await p.fill('#backup-phrase', w); await p.click('#my-key .ask button') }
