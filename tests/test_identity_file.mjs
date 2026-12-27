@@ -22,8 +22,8 @@ async function saveOne(page) {
         A.current().storage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [sent] }))
         return { name: A.current().name, fingerprint: k.fingerprint, card: k.card, compare: (await (await import('/assets/secret/key-card.mjs')).readCard(Uint8Array.from(atob(k.card.replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0)))).compare }
     }, sent)
-    await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); assert.match(await page.innerText('#take-file-says'), /not encrypted\. Whoever has it is you/)
-    const file = await M.saved(page, () => page.click('#take-file')); await says(page, '#progress', /Whoever has this file is you/)
+    await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: WAIT }); assert.match(await page.innerText('#take-file-says'), /not encrypted\. Whoever has it is you, with your contacts and any access keys kept here/)
+    const file = await M.saved(page, () => page.click('#take-file')); await says(page, '#take-file-status', /Whoever has this file is you/)
     const body = String(file.body); return { me, file, body, json: JSON.parse(body.slice(body.indexOf('\n{') + 1)) }
 }
 async function bring(page, body, name = 'made-up.send-identity.json') {
@@ -64,6 +64,21 @@ describe('the file of an identity (605 piece F)', () => {
         cases.push([flip(saved.body, key), /damaged: it is not what was saved/], [JSON.stringify({ ...f, keys: [{ ...f.keys[0], encrypt: { ...f.keys[0].encrypt, private: flip(f.keys[0].encrypt.private, 200) } }] }), /does not match its own public half|damaged/])
         for (const [n, [body, said]] of cases.entries()) { await bring(page, body); await says(page, '#from-file-says', said).catch(e => { throw new Error(`case ${n}: ${e.message}`) }); assert.deepEqual(await accounts(page), [], String(said)) }
         clean(v); await v.context.close()
+    })
+    test('a file that its own reader would refuse is not saved: the page says which entry, and leaves it out only on yes (conductor)', async () => {
+        for (const yes of [false, true]) {
+            const v = await visitor({ accept: yes }), { page } = v; await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+            await page.evaluate(sent => { const A = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); localStorage.setItem(`send.sgit.ai.acct.${A[0].id}/send.sgit.ai.keyring.v1`, JSON.stringify({ version: 1, entries: [sent, { ...sent, id: 'elsewhere', label: 'elsewhere.txt', endpoint: 'https://made-up.example' }] })) }, sent)
+            await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT })
+            if (!yes) { let downloaded = false; page.on('download', () => { downloaded = true }); await page.click('#take-file'); await says(page, '#take-file-status', /Not saved: elsewhere\.txt cannot go into the file\. Something in this file points at a server that Send does not use\./); assert.equal(downloaded, false) }
+            else { const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.deepEqual(f.sent.map(e => e.label), ['made-up.txt'], 'the one entry left out, the rest saved') }
+            clean(v); await v.context.close()
+        }
+    })
+    test('an identity too large for one file is not saved, and the page says so', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+        await page.evaluate(() => new Promise((ok, no) => { const A = JSON.parse(localStorage.getItem('send.sgit.ai.accts')), r = indexedDB.open(`send.sgit.ai.keys.${A[0].id}`, 2); r.onerror = no; r.onsuccess = () => { const t = r.result.transaction('contacts', 'readwrite'); for (let i = 0; i < 6; i++) t.objectStore('contacts').put({ fingerprint: `sha256:${String(i).padStart(16, '0')}`, name: `Made-Up ${i}`, publicText: 'x'.repeat(1000000) }); t.oncomplete = () => { r.result.close(); ok() }; t.onerror = no } }))          // contacts kept long ago, larger than one file may be
+        await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.click('#take-file'); await says(page, '#take-file-status', /Not saved\. This file is too large to be the file of an identity\./); clean(v); await v.context.close()
     })
     test('an identity of one tab cannot be taken out as a file, and the page says why (security round 239)', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })

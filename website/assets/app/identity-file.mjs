@@ -58,6 +58,8 @@ const text = (x, most = 100000) => typeof x === 'string' && x.length <= most
 const iso = x => x === null || (text(x, 40) && !Number.isNaN(Date.parse(x)))
 const isB64u = (x, most) => text(x, most) && /^[A-Za-z0-9_-]+$/.test(x)
 const need = ok => { if (!ok) throw fault('EFIELD') }
+/** Which part of the file a refusal is about: { list: 'keys' | 'contacts' | 'sent' | 'other', index }, so that the page can name it. */
+const at = (e, list, index) => Object.assign(e, { at: e.at ?? { list, index } })
 
 /** The file of the identity of this page. keys and contacts: as keystore.js lists them; ring: the keyring of the identity ({ entries }). */
 export async function write({ send, account, keys, contacts, ring, now = Date.now() }) {
@@ -69,10 +71,10 @@ export async function write({ send, account, keys, contacts, ring, now = Date.no
             sign: k.signingKey ? { private: b64u(await subtle().exportKey('pkcs8', k.signingKey)), public: b64u(await subtle().exportKey('spki', k.signingPublic)) } : null,
             card: k.card ?? null })
     }
-    const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null }))
+    const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: typeof c.compared === 'string' ? c.compared : null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null }))          // a contact kept long ago has compared: false
     const entries = ring?.entries ?? []
     return { about: FIRST, format: FORMAT, version: VERSION, made: new Date(now).toISOString(),          // about: the line a person sees in the JSON too; read() ignores it (security round 239)
-        identity: { name: account.name, ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null },
+        identity: { name: fits(account.name) || 'Without a name', ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null },
         keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer') }
 }
 
@@ -87,7 +89,7 @@ export async function read({ send, text: given }) {
     if (!nameOk(id.name)) throw fault('ENAME')
     need(Array.isArray(f.keys) && f.keys.length <= 50 && Array.isArray(f.contacts) && f.contacts.length <= 5000 && Array.isArray(f.sent ?? []) && Array.isArray(f.other ?? []))
     const keys = [], seen = new Set()
-    for (const k of f.keys) {
+    for (const [i, k] of f.keys.entries()) { try {
         need(k && typeof k === 'object' && text(k.fingerprint, 100) && iso(k.created ?? null) && k.encrypt && isB64u(k.encrypt.private, 10000) && isB64u(k.encrypt.public, 2000))
         if (seen.has(k.fingerprint)) throw fault('ETWICE'); seen.add(k.fingerprint)
         const der = unb64u(k.encrypt.private), back = await send.keys.importPrivateKey(pem(der), { extractable: true }).catch(() => { throw fault('EPAIR') }); der.fill(0)
@@ -111,18 +113,18 @@ export async function read({ send, text: given }) {
             Object.assign(entry, { card: k.card, name: c.name })
         }
         keys.push(entry)
-    }
+    } catch (e) { throw at(e, 'keys', i) } }
     const contacts = []
-    for (const c of f.contacts) {
+    for (const [i, c] of f.contacts.entries()) { try {
         need(c && typeof c === 'object' && text(c.name, 200) && fits(c.name) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null))
         for (const x of ['card', 'comparedCard', 'mineCard']) need(c[x] === null || c[x] === undefined || text(c[x], 4000))
         const { fingerprint } = await send.keys.readPublicKey(c.publicText).catch(() => { throw fault('ECONTACT') })
         if (fingerprint !== c.fingerprint) throw fault('ECONTACT')
         if (c.card) { let r; try { r = await readCard(unb64u(c.card)) } catch { throw fault('ECONTACT') } if (r.fingerprint !== c.fingerprint) throw fault('ECONTACT') }
         contacts.push({ name: fits(c.name), fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: new Date().toISOString() })
-    }
+    } catch (e) { throw at(e, 'contacts', i) } }
     const entries = [...(f.sent ?? []), ...(f.other ?? [])]
     const hosts = ENDPOINTS.map(x => x.endpoint)
-    for (const e of entries) { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') }          // a file given to somebody else cannot point What you sent at another host (security round 239)
+    for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }          // a file given to somebody else cannot point What you sent at another host (security round 239)
     return { identity: { name: id.name, ends: id.ends, until: id.until ?? null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [] }
 }

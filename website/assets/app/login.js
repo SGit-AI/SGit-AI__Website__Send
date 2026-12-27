@@ -137,7 +137,7 @@ async function area({ fresh = false, said = '' } = {}) {
         h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet. ' : contacts === 1 ? 'One contact. ' : `${contacts} contacts. `, h('a', { href: '/contacts/' }, 'Contacts'))),
         h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys')),
             account.ends === 'tab' ? h('p', { class: 'muted', id: 'take-file-says' }, 'The key of an identity of one tab stays in this tab, so it cannot go into a file.')          // its keys are in the page's memory, which this page does not load (security round 239)
-                : [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you. Keep it like a house key, and delete it when the move is done.')]),
+                : [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })]),
         h('section', { 'aria-labelledby': 'h-more' }, h('h3', { id: 'h-more' }, 'On your other devices'),
             h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'),
             button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
@@ -163,18 +163,28 @@ function ending() {
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, current()?.ends !== 'tab' && button('Take it with you', take, 'secondary', { id: 'take' }) || '', button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
-        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.')))
+        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.')))
     box.querySelector('#end').focus()
 }
 
-async function take() {          // the file of #605 piece F: the identity whole, with its keys (identity-file.mjs)
+async function take() {          // the file of #605 piece F: the identity whole, with its keys (identity-file.mjs); read back by its own reader before it is saved
+    const place = box.querySelector('#take-file-status') ?? prog
     try {
-        const account = current(), [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
+        const account = current(), [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')]), send = await loadApi()
         let ring = { entries: [] }; try { ring = JSON.parse(account.storage.getItem(RING)) ?? ring } catch { /* nothing */ }
-        const file = await F.write({ send: await loadApi(), account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring })
-        saveAs(new TextEncoder().encode(await F.asText(file)), `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${file.made.slice(0, 10)}.txt`, 'text/plain')          // no secret and no fingerprint in the name (security)
-        status(prog, 'Saved. Whoever has this file is you: keep it to yourself.', 'ok')
-    } catch (e) { status(prog, `It could not be saved: ${e.message}`, 'error') }
+        const file = await F.write({ send, account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring })
+        let text = await F.asText(file)
+        for (;;) {          // a file that its reader would refuse is never saved: say what is wrong, and leave an entry out only when the person says so
+            try { await F.read({ send, text }); break } catch (e) {
+                const one = e.at && e.at.list !== 'keys' ? file[e.at.list][e.at.index] : null, why = e.message.replace(/ Nothing was kept\.$/, '')
+                const name = one && (one.label || one.name || one.id || `entry ${e.at.index + 1}`)
+                if (!one || !sure(`${why} It is ${name}. Leave it out of the file, and save the rest?`)) return status(place, one ? `Not saved: ${name} cannot go into the file. ${why}` : `Not saved. ${why}`, 'error')
+                file[e.at.list].splice(e.at.index, 1); text = await F.asText(file)
+            }
+        }
+        saveAs(new TextEncoder().encode(text), `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${file.made.slice(0, 10)}.txt`, 'text/plain')          // no secret and no fingerprint in the name (security)
+        status(place, 'Saved. Whoever has this file is you: keep it to yourself.', 'ok')
+    } catch (e) { status(place, `It could not be saved: ${e.message}`, 'error') }
 }
 
 /** #605 piece F: an identity from its file. Always a new identity, never merged; all or nothing, read back before it is said to be done. */
