@@ -65,6 +65,11 @@ test('a secret in two pictures: made, given one after the other on /open/ and on
     }
     assert.deepEqual(v.faults, []); await v.context.close()
 })
+test('a text that is made to keep the patterns busy costs nothing, in a secret and anywhere else on the page (security, round 181)', async () => {
+    const v = await visitor(PT), { page } = v; await go(page, '/secret/'); await english(page)
+    const took = await page.evaluate(async () => { const out = []; for (const text of [', '.repeat(8000), ', '.repeat(290), 'a, '.repeat(190) + '1 KB']) for (const at of ['#read-text', 'main']) { const p = document.createElement('p'), t = performance.now(); p.textContent = text; document.querySelector(at).append(p); await new Promise(ok => setTimeout(ok, 0)); out.push(performance.now() - t); p.title = text; await new Promise(ok => setTimeout(ok, 0)); out.push(performance.now() - t); p.remove() } return Math.max(...out) })
+    assert.ok(took < 1500, `${Math.round(took)} ms`); assert.deepEqual(v.faults, []); await v.context.close()
+})
 test('a key card on /open/: read, answered and compared in Portuguese, and the name on it is not touched, also when it is a word of ours', async () => {
     const a = await visitor(); await go(a.page, '/'); await a.page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await a.page.click('#swap-keys'); await a.page.waitForSelector('#swap-picture img', { timeout: WAIT }); await a.page.fill('#swap-name', 'Done'); await a.page.waitForSelector('#swap-picture img[alt*="It says: Done."]', { timeout: WAIT }); const { body } = await saved(a.page, () => a.page.click('#save-card'))
     const v = await visitor(PT), { page } = v, theirs = ['Done']; await go(page, '/open/'); await english(page); await page.setInputFiles('#open-picture', { name: 'cartao.png', mimeType: 'image/png', buffer: body }); await page.waitForSelector('#swap-answer', { timeout: WAIT }); assert.equal(await page.innerText('#swap-title'), 'Diz chamar-se Done, ainda por comparar'); const hex = await page.textContent('.swap-one-card .mono'); await page.click('.swap-one-card summary'); assert.deepEqual(await english(page, ...theirs, hex), [])
