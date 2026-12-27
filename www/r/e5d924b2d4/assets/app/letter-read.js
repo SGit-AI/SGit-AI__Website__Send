@@ -52,5 +52,6 @@ export async function letterGiven({ send, bytes, place }) {
         r.contact ? writeBack(send, r.contact) : '', opened.until ? done(opened) : '',
         ...(compared ? [] : [h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
             r.contact ? await compareBox({ read: card, me, keep: async () => r.contact, label: 'We compared it', done: () => { place.querySelector('#letter-title').textContent = `A letter from ${r.contact.name}, compared` } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
+    place.append(h('p', { class: 'muted' }, h('a', { href: '/learn/what-a-letter-proves/', id: 'letter-what' }, 'What a letter proves, and what it does not')))          // #576 P2
     place.querySelector('#letter-title').focus()
 }
