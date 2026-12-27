@@ -4,7 +4,7 @@
  *
  * Nothing leaves the browser on this page. An account keeps its things under its own names (accounts.mjs); what this browser kept before
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
-import { h, button, status, saveAs } from './ui.js'
+import { h, button, status, saveAs, sure } from './ui.js'
 import { browserPlace } from './places.mjs'
 import { current, start as startAccount, end, endedBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
@@ -39,6 +39,10 @@ function ways(said = '') {
                 h('p', { class: 'muted' }, 'Good for every day.'),
                 button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
                 h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'))),
+        h('section', { id: 'from-file', 'aria-labelledby': 'h-from-file' }, h('h2', { id: 'h-from-file' }, 'From a file'),
+            h('p', {}, 'The file of an identity, saved with Take it with you, here or in another browser. It comes in as a new identity of this browser.'),
+            h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.json,application/json', onchange: e => fromFile(e.target) })),
+            h('p', { class: 'progress', role: 'status', id: 'from-file-says' })),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
 }
@@ -50,7 +54,7 @@ async function before() {
     return { files: all.filter(e => e.kind === 'send-transfer').length, other: all.filter(e => e.kind !== 'send-transfer').length, contacts: (await contactsIn(OLD)).length }
 }
 /** Security's words where an identity is made and on Keys (#605): the same as LEAVES and CODE in mykey.js, which this page does not load. */
-const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 /** The risks, where an identity is made (PRINCIPLES.md 9, security's table): the first four and the copied key, short, behind one summary. */
 const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {},
     h('li', {}, CODE), h('li', {}, 'Signing out keeps your identity in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, when that comes, Google can read it.'),
@@ -62,6 +66,7 @@ async function db(name, make = false) {
     if (!make && !(await indexedDB.databases?.().then(l => l.some(d => d.name === name), () => true) ?? true)) return null
     return new Promise(ok => { const r = indexedDB.open(name, 2); r.onupgradeneeded = () => { if (!make) return r.transaction.abort(); for (const s of STORES) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: 'fingerprint' }) }; r.onsuccess = () => { r.result.onversionchange = () => r.result.close(); ok(r.result) }; r.onerror = () => ok(null) })
 }
+async function keysIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('mine') ? await ask(d.transaction('mine').objectStore('mine').getAll()) : [] } finally { d.close() } }
 async function contactsIn(name) { const d = name && await db(name); if (!d) return []; try { return d.objectStoreNames.contains('contacts') ? await ask(d.transaction('contacts').objectStore('contacts').getAll()) : [] } finally { d.close() } }
 /** Moves the contacts from before into the account: put there, read back, then removed from the old store. Marked, so that a move cut off
  * is finished the next time this page opens. */
@@ -130,7 +135,8 @@ async function area({ fresh = false, said = '' } = {}) {
                 : [h('p', {}, 'Nothing sent yet.'), !fresh && h('p', {}, h('a', { class: 'btn', href: '/send/' }, 'Send a file')) || '']),
         h('section', { 'aria-labelledby': 'h-secrets' }, h('h3', { id: 'h-secrets' }, 'Secrets'), h('p', {}, 'Keeping a secret here comes next. Today a secret that you share is kept nowhere.')),
         h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet. ' : contacts === 1 ? 'One contact. ' : `${contacts} contacts. `, h('a', { href: '/contacts/' }, 'Contacts'))),
-        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys'))),
+        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys')),
+            h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you.')),
         h('section', { 'aria-labelledby': 'h-more' }, h('h3', { id: 'h-more' }, 'On your other devices'),
             h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'),
             button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
@@ -156,16 +162,49 @@ function ending() {
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
-        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Anybody who gets it can open what you sent, and stop it. It holds what you sent and its keys, and your contacts. Keep it to yourself.')))
+        h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.')))
     box.querySelector('#end').focus()
 }
 
-async function take() {
-    let ring = { entries: [] }; try { ring = JSON.parse(current().storage.getItem(RING)) ?? ring } catch { /* nothing */ }
-    const contacts = (await contactsIn(current()?.keys).catch(() => [])).map(({ publicText, compared, ...c }) => ({ ...c, key: publicText }))          // as people.js writes them
-    const account = current(), file = { kind: 'send.sgit.ai/account', version: 1, note: 'Everything of an account of just this browser, taken with you. It opens what you sent: keep it to yourself.', made: account?.made ?? null, taken: new Date().toISOString(), entries: ring.entries ?? [], contacts }
-    saveAs(new TextEncoder().encode(JSON.stringify(file, null, 2) + '\n'), `send.sgit.ai-account-${new Date().toISOString().slice(0, 10)}.json`, 'application/json')
-    status(prog, 'Saved. Now you can end it.', 'ok')
+async function take() {          // the file of #605 piece F: the identity whole, with its keys (identity-file.mjs)
+    try {
+        const account = current(), [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
+        let ring = { entries: [] }; try { ring = JSON.parse(account.storage.getItem(RING)) ?? ring } catch { /* nothing */ }
+        const file = await F.write({ send: await loadApi(), account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring })
+        saveAs(new TextEncoder().encode(JSON.stringify(file, null, 2) + '\n'), `${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}.send-identity.json`, 'application/json')
+        status(prog, 'Saved. Whoever has this file is you: keep it to yourself.', 'ok')
+    } catch (e) { status(prog, `It could not be saved: ${e.message}`, 'error') }
+}
+
+/** #605 piece F: an identity from its file. Always a new identity, never merged; all or nothing, read back before it is said to be done. */
+async function fromFile(input) {
+    const said = box.querySelector('#from-file-says'), file = input.files[0], tell = (t, kind = 'error') => status(said, t, kind); if (!file) return
+    try {
+        const [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
+        if (file.size > F.MOST) return tell('This file is too large to be the file of an identity.')
+        const got = await F.read({ send: await loadApi(), text: await file.text() }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
+        if (twice && !sure(`A key in this file is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) return tell('Nothing was kept.', 'ok')
+        const a = startAccount(got.identity.ends, { name: got.identity.name })
+        try {
+            const d = await db(current().keys, true)
+            try {
+                const t = d.transaction(STORES, 'readwrite'); for (const k of got.keys) t.objectStore('mine').put(k); for (const c of got.contacts) t.objectStore('contacts').put(c); await done(t)
+                const [m, c] = await Promise.all(STORES.map(n => ask(d.transaction(n).objectStore(n).count())))
+                if (m !== got.keys.length || c !== got.contacts.length) throw new Error('read back')
+            } finally { d.close() }
+            const entries = [...got.sent, ...got.other]; current().storage.setItem(RING, JSON.stringify({ version: 1, entries }))
+            if (JSON.parse(current().storage.getItem(RING))?.entries?.length !== entries.length) throw new Error('read back')
+        } catch { end(a.id); throw new Error('It could not be kept whole in this browser, so nothing was kept.') }
+        const many = (n, one, more) => `${n} ${n === 1 ? one : more}`
+        await area({ said: `${got.identity.name} is here, from its file: ${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}.` })
+    } catch (e) { tell(e.message) } finally { input.value = '' }
+}
+/** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
+async function alreadyHere(prints) {
+    if (!prints.length) return null
+    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the identity ${a.name || 'without a name'}`]), [OLD, 'this browser, outside of an identity']])
+        if ((await keysIn(name)).some(k => prints.includes(k.fingerprint))) return where
+    return null
 }
 
 async function endNow() {
