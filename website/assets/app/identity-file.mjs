@@ -24,6 +24,7 @@ export async function asText(file) {
 /** The JSON of a file, from its text: with security's lines, the checksum must match, so that damage is told apart from another file; a file of
  *  plain JSON (from another site) is read as it is. */
 async function jsonOf(given) {
+    given = given.replace(/\r\n?/g, '\n')          // an editor that saves with CRLF leaves the keys whole: the checksum is of the text with \n (security round 240)
     if (given.trimStart().startsWith('{')) return given
     const at = given.indexOf('\n{'), head = at < 0 ? given : given.slice(0, at), sum = /^sha256: ([0-9a-f]{64})$/m.exec(head)?.[1]
     if (!given.startsWith(FIRST) || at < 0 || !sum) throw fault('EFORMAT')
