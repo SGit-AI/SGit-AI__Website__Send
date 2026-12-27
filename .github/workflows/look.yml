@@ -1,0 +1,39 @@
+# Does a page look the same on the machine of today and in the ready image? The place of every text and the font that drew it, on every page at two widths, compared by hash (Issues__Send #534). On its own branch, never joined.
+name: look
+on:
+  push:
+    branches: [send-534-look]
+permissions:
+  contents: read
+jobs:
+  today:
+    runs-on: ubuntu-24.04
+    outputs: { list: "${{ steps.look.outputs.list }}" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1; if [ ! -d /ms-playwright ]; then npx playwright install --with-deps chromium; fi
+      - run: |
+          for f in sans-serif system-ui monospace serif Arial; do printf '%s: ' $f; fc-match $f; done; fc-list : family | sort -u
+      - { id: look, run: node trial/look.mjs }
+  image:
+    runs-on: ubuntu-24.04
+    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
+    outputs: { list: "${{ steps.look.outputs.list }}" }
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
+        with: { node-version: 22 }
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1; if [ ! -d /ms-playwright ]; then npx playwright install --with-deps chromium; fi
+      - run: |
+          for f in sans-serif system-ui monospace serif Arial; do printf '%s: ' $f; fc-match $f; done; fc-list : family | sort -u
+      - { id: look, run: node trial/look.mjs }
+  compare:
+    needs: [today, image]
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
+      - env: { A: "${{ needs.today.outputs.list }}", B: "${{ needs.image.outputs.list }}" }
+        run: node trial/look.mjs compare
