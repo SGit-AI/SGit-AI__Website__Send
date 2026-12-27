@@ -8,6 +8,7 @@ import { goTo } from '../for.js'
 
 const LOSE = 'Without a backup, clearing this browser loses the key, and nobody can open what was encrypted for it any more. Not you, and not us. Some browsers clear by themselves: Safari does it when you do not use a site for 7 days.'
 const AGAIN = 'If this browser ever loses the key, the backup brings it back. We have no copy. Safari can clear it when you do not use a site for 7 days.'
+const SAVED = 'You saved one. Keep the file, and keep its words somewhere else.', NOW = 'None yet. You can save one only now, in this tab: open "Save a backup of this key" below.', NEVER = 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.'
 const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
@@ -35,7 +36,8 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         return h('div', { class: 'card my-key', id: 'from-tool' }, h('h3', {}, 'Your key from Make a key pair'), h('p', {}, 'Its backup came with you, encrypted. Type the words that you saved with it, and this browser keeps the key.'), place)
     }
 
-    async function draw() {
+    async function draw(offered = false) {
+        if (!offered) making = null
         if (given) return box.replaceChildren(fromTool())
         let mine
         try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
@@ -44,15 +46,15 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (!mine.length) return start()
         for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
         const [first, ...older] = mine
-        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same identity.') : '', newest(first), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
+        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same identity.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
 
-    function facts(k) {
+    function facts(k, offered = false) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', { 'data-backup': k.fingerprint }, k.backup === false ? offered ? NOW : tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : NEVER : SAVED))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
-    function newest(k) {
+    function newest(k, offered) {
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
         if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address}`)
@@ -64,10 +66,10 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             !message && cardPlace(),
             h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),
                 h('p', { class: 'mono link-box', id: 'receive-key', tabindex: '0', role: 'region', 'aria-label': 'Your public key as text' }, k.publicText), row(copyKey)),
-            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k),
+            row(button('secondary', 'Try it: send yourself something', () => goTo(k.publicText, page), { id: 'try-it' })), facts(k, offered),
             compareLine(k), h('p', {}, 'Read this to the person who sends you something, on a call for example. If they see the same, they have your key and not somebody else\'s.'),
             k.card && h('p', { id: 'swapped-compare' }, 'Did you swap keys with them? Then compare the number beside their name in ', h('a', { href: '/contacts/' }, 'your contacts'), '. They see the same one.'),
-            h('p', { class: 'muted' }, job.message ? `Open the answer in this browser: your key is here. ${AGAIN}` : LOSE),
+            h('p', { class: 'muted' }, job.message ? ['Open the answer in this browser: your key is here.', ' ', h('span', { id: 'if-lost' }, k.backup === false ? LOSE : AGAIN)] : LOSE),
             remove(k))
     }
 
@@ -98,7 +100,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     }
 
     function offerBackup(fingerprint) {
-        const offer = h('details', { class: 'under', id: 'backup-offer' }, h('summary', {}, 'Save a backup of this key'))
+        const offer = h('details', { class: 'under', id: 'backup-offer' }, h('summary', {}, 'Save a backup of this key')), state = text => box.querySelector(`[data-backup="${fingerprint}"]`)?.replaceChildren(text)
         const save = button('', 'Save the backup', async () => {
             save.disabled = true
             try {
@@ -107,10 +109,10 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
                     'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n')
                 saveAs(new TextEncoder().encode(text), `send-key-backup-${making.print.slice(7)}.txt`, 'text/plain')
                 const k = await myKeys.get(fingerprint); if (k) await myKeys.put({ ...k, backup: true })
-                making = null; saved(); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
+                making = null; saved(); state(SAVED); box.querySelector('#if-lost')?.replaceChildren(AGAIN); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
             } catch (e) { failed(e); save.disabled = false }
         }, { id: 'save-backup' })
-        setTimeout(() => { if (making && offer.isConnected) { making = null; offer.replaceChildren(h('p', { class: 'muted', id: 'backup-gone' }, 'The backup can no longer be made from this tab.')) } }, 5 * 60e3)          // the pair that could be exported is dropped after five minutes (security round 226)
+        setTimeout(() => { if (making && offer.isConnected) { making = null; state(NEVER); offer.replaceChildren(h('p', { class: 'muted', id: 'backup-gone' }, 'The backup can no longer be made from this tab.')) } }, 5 * 60e3)          // the pair that could be exported is dropped after five minutes (security round 226)
         offer.append(h('p', {}, 'Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.'),
             h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words), row(save))
         return offer
@@ -120,7 +122,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey), { extractable: leaves() })   // outside an identity it cannot be taken out from here on
         await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
         if (!offer) making = null
-        await draw()
+        await draw(offer)
         if (offer) box.append(offerBackup(fingerprint)); else saved()          // the badge of a key holder comes with the backup, outside an identity
     }
     addEventListener('pagehide', () => { making = null })

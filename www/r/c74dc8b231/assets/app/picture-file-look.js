@@ -39,7 +39,7 @@ export async function show({ send, got, card }) {
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/35f9b833b6/assets/viewers.css', '/r/35f9b833b6/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const looks = () => styles ??= Promise.all(['/r/c74dc8b231/assets/viewers.css', '/r/c74dc8b231/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)
