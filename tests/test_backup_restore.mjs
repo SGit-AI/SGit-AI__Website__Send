@@ -58,3 +58,10 @@ test('with a name, the whole card comes back: the same number, a letter written 
     await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(Buffer.from(readFileSync(at('old-letter.png'))), 'old-letter.png')); await page.waitForSelector('#letter-text, #letter-wrong', { timeout: WAIT })
     assert.equal(await page.textContent('#letter-text'), 'Made-up: see you at four'); await context.close()
 })
+test('when your contacts know another card of yours, the card in the file is not kept: the key comes back, and the page says so', async () => {
+    const { page, context } = await M.visitor(); await M.go(page, '/keys/')
+    await page.evaluate(async publicText => (await import('/assets/app/keystore.js')).contacts.put({ fingerprint: 'sha256:0000000000000001', publicText, name: 'Gus Made-Up', from: 'a test', mineCard: 'ff'.repeat(16), created: new Date().toISOString() }), M.agents[0].publicKey)          // a contact who has another card of mine
+    await restore(page, 'two.txt', file, words, 'Fern Again'); for (let i = 0; i < 50 && !(await page.locator('#backup-card-says').count()); i++) await page.waitForTimeout(200)
+    assert.equal(await page.textContent('#backup-card-says'), 'The signing half in this file does not make the card that your contacts have, so it was not kept. The key is back; swap with your contacts again.')
+    assert.deepEqual(await keys(page), [{ ...made, card: false }]); assert.equal(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list())[0].signingKey ?? null), null, 'no signing key kept'); await context.close()
+})
