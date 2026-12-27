@@ -5,10 +5,10 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { existsSync, readdirSync, statSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { page as local } from '../tools/serve.mjs'
 import { stop } from './stop.mjs'
+import { launch } from './chromium.mjs'
 import { CODE, patientDrawings, emptyPage, apart } from './code.mjs'
 
 export const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www'), WAIT = Number(process.env.WAIT) || 60000
@@ -20,7 +20,6 @@ if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned relea
 if (!existsSync(path.join(WWW, 'contacts/index.html'))) stop('www/ is not built; run python3 tools/build.py')
 export const send = await import(path.join(RELEASE, 'send/send-api.js'))
 const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 const axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 export const { agents } = JSON.parse(await readFile(path.join(ROOT, 'website/data/agents.json'), 'utf8'))
 // The reader of the strip stops after 2 seconds, and a busy machine is slower than that. Only this number is changed.
@@ -39,7 +38,7 @@ export async function start({ asIs = false } = {}) {
     api = await startServer()
     server = http.createServer(async (q, r) => { const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    browser = await launch()
 }
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 

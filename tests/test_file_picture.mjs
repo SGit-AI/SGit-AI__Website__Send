@@ -12,18 +12,17 @@ import assert from 'node:assert/strict'
 import http from 'node:http'
 import { readFile } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { waves, photo, LOOKS, CARDS, DESIGNS } from '../website/assets/secret/file-picture-art.mjs'
 import { makePicture, makePixels, sizeFor, cardHeight, toPng, readPicture, openPicture, pixelsOf, PictureError, SAY, LIMITS } from '../website/assets/secret/file-picture.mjs'
 import { stop } from './stop.mjs'
+import { launch } from './chromium.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..')
 const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
 const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
 if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 const send = await import(path.join(RELEASE, 'send/send-api.js'))
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
 
 const MB = 1024 * 1024, PHRASE = 'Maple otter lemon ridge cobalt wind'
 const fileOf = (size, seed = 7) => { const b = new Uint8Array(size); let x = seed; for (let i = 0; i < size; i++) { x = (x * 1103515245 + 12345) >>> 0; b[i] = x >>> 24 } return b }
@@ -136,7 +135,7 @@ describe('in the browser: after the clipboard, a smaller copy and a JPEG', () =>
             if (!file.startsWith(path.join(ROOT, 'website/assets/'))) { r.writeHead(404); return r.end() }
             r.writeHead(200, { 'content-type': 'text/javascript' }); r.end(await readFile(file))
         }).listen(0); await new Promise(ok => server.once('listening', ok))
-        browser = await chromium.launch(); const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
+        browser = await launch(); const context = await browser.newContext({ permissions: ['clipboard-read', 'clipboard-write'] })
         page = await context.newPage(); await page.goto(`http://localhost:${server.address().port}/`)
     })
     after(async () => { await browser?.close(); server?.close() })

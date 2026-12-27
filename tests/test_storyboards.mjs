@@ -12,8 +12,8 @@ import fs from 'fs'
 import http from 'http'
 import path from 'path'
 import { createRequire } from 'module'
-import { execSync } from 'child_process'
 import { stop } from './stop.mjs'
+import { launch } from './chromium.mjs'
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..')
 const WWW = path.join(ROOT, 'www')
@@ -44,12 +44,6 @@ const pinManifest = JSON.parse(fs.readFileSync(path.join(KIT, 'manifest.json'), 
 check(pinManifest.release === pin.release && (pinManifest.files || []).every(f => pin.files[f.path] && pin.files[f.path].integrity === f.integrity), 'tools/storyboards-api.json matches the release manifest file for file')
 
 // --- Chromium: the pages, with the kit host routed to the checkout ---------------------------------------------------
-async function playwright() {
-    try { return await import('playwright') } catch (e) {
-        try { const g = execSync('npm root -g').toString().trim(); return await import(path.join(g, 'playwright', 'index.mjs')) }
-        catch (e2) { stop('playwright is not installed') }
-    }
-}
 const site = http.createServer((req, res) => {
     let p = path.join(WWW, decodeURIComponent(new URL(req.url, 'http://x').pathname))
     if (fs.existsSync(p) && fs.statSync(p).isDirectory()) p = path.join(p, 'index.html')
@@ -58,11 +52,7 @@ const site = http.createServer((req, res) => {
 })
 await new Promise(r => site.listen(0, '127.0.0.1', r))
 const origin = `http://127.0.0.1:${site.address().port}`
-const pw = await playwright()
-let browser
-try { browser = await pw.chromium.launch() } catch (e) {
-    try { browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) } catch (e2) { stop('chromium is not available') }
-}
+const browser = await launch()
 const ctx = await browser.newContext()
 await ctx.route(`${pin.host}/**`, route => {
     const u = new URL(route.request().url())

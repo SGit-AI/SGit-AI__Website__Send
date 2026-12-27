@@ -13,6 +13,6 @@ export const emptyPage = context => context.route('**/404.html', r => r.fulfill(
 /** A browser of its own, for a test that reads the clipboard or pastes from it: all the windows of one browser share one clipboard, and tests that run at the same time copy too ("Send" does it by itself).
  *  Without it, one test found what another had copied (Issues__Send #534). It ends with the browser of the suite. visitor({ clipboard: true }) uses it. */
 export async function apart(browser) {
-    const type = browser.browserType(), own = await type.launch().catch(() => type.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }))
+    const own = await (await import('./chromium.mjs')).launch()
     browser.once('disconnected', () => own.close()); return own
 }

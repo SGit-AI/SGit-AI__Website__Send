@@ -10,7 +10,6 @@ import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
 import { createServer } from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { execSync } from 'node:child_process'
 import { createHash } from 'node:crypto'
 import path from 'node:path'
 import * as K from '../website/assets/secret/keyring.mjs'
@@ -242,10 +241,10 @@ const KAT = { words: 'word304 word122 word260 word142 word024 word162 word300 wo
 
 describe('a passkey in Chromium, by its prf: kept only where it proves itself', { skip: skip('passkey') }, () => {
     test('with prf: made, enabled, and it opens the file with the bytes it gives for prfInput(prfSalt); without prf it cannot be a way in, whatever getClientCapabilities says', async () => {
-        const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs')))
+        const { launch } = await import('./chromium.mjs')          // here, because the other part needs no browser
         const source = await readFile(path.join(ROOT, 'website/assets/secret/keyring.mjs'), 'utf8')
         const server = createServer((q, r) => { if (q.url === '/keyring.mjs') { r.writeHead(200, { 'content-type': 'text/javascript' }); r.end(source) } else { r.writeHead(200, { 'content-type': 'text/html' }); r.end('<!doctype html><title>keyring</title>') } })
-        await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const browser = await chromium.launch()
+        await new Promise(ok => server.listen(0, '127.0.0.1', ok)); const browser = await launch()
         try {
             for (const hasPrf of [true, false]) {
                 const page = await browser.newPage(), cdp = await page.context().newCDPSession(page)

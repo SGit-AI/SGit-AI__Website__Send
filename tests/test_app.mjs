@@ -11,10 +11,10 @@
 import fs from 'fs'
 import http from 'http'
 import path from 'path'
-import { execSync } from 'child_process'
 import { forThisMachine } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
 import { stop } from './stop.mjs'
+import { launch } from './chromium.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 
@@ -31,12 +31,6 @@ const check = (ok, what) => { console.log(`${ok ? 'ok  ' : 'FAIL'} ${what}`); if
 if (!fs.existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
 if (!fs.existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
 
-async function playwright() {
-    try { return await import('playwright') } catch (e) {
-        try { const g = execSync('npm root -g').toString().trim(); return await import(path.join(g, 'playwright', 'index.mjs')) }
-        catch (e2) { stop('playwright is not installed') }
-    }
-}
 const serve = (root) => new Promise(resolve => {
     const s = http.createServer((req, res) => {
         let p = path.join(root, decodeURIComponent(new URL(req.url, 'http://x').pathname))
@@ -51,11 +45,7 @@ const { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
 const api = await startServer()
 const site = await serve(WWW)
 const origin = `http://127.0.0.1:${site.address().port}`
-const pw = await playwright()
-let browser
-try { browser = await pw.chromium.launch() } catch (e) {
-    try { browser = await pw.chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' }) } catch (e2) { stop('chromium is not available') }
-}
+const browser = await launch()
 const ctx = await browser.newContext({ acceptDownloads: true })
 const apiHits = []          // the pinned release: from its own host, or from this site at /api/<release>/ (tools/api.json served)
 ctx.on('request', r => { const m = new RegExp(`/api/${pin.release.replace(/\./g, '\\.')}/(.+)$`).exec(new URL(r.url()).pathname); if (pin.served && m) apiHits.push(m[1]) })
