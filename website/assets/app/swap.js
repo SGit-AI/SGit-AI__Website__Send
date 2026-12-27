@@ -7,7 +7,7 @@
  *
  * The key is made at once, with no backup first; the backup is offered after the first swap, in this tab, while the page still holds the
  * key in a form that can be written down (as /keys/ does today). Nothing here sends anything anywhere. */
-import { h, button, row, status, copyButton, saveAs } from './ui.js'
+import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
 import { myKeys, contacts } from './keystore.js'
 import { makePicture, handOut } from './paper.js'
 import { keepContact } from './people.js'
@@ -127,7 +127,7 @@ export async function showCard({ send, box }) {
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
     const nameBox = nameBoxOf(name, offer ? row(offer) : '')
-    const messageBox = h('div', { class: 'swap-message' }, h('p', {}, message), row(copyButton(message, 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
+    const messageBox = h('div', { class: 'swap-message' }, h('p', {}, forFriend(message)), row(copyButton(forFriend(message), 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
     await draw()

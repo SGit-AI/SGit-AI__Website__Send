@@ -47,12 +47,12 @@ def write(out, root=ROOT):
 
 def translator(words):
     """What assets/lang/say.mjs does with a text, for the HTML of a page. None: the list does not have it."""
-    exact = {en: to for en, to in words.items() if '{}' not in en}; forms = [(form(en), to, sum(map(str.isalpha, en)) < 4) for en, to in sorted(words.items(), key=lambda w: -len(w[0])) if '{}' in en]
+    exact = {en: to for en, to in words.items() if '{}' not in en}; forms = [(form(en), to, len(re.findall('[A-Za-z]{2,}', en)) < 2) for en, to in sorted(words.items(), key=lambda w: -len(w[0])) if '{}' in en]
     def turn(t, deep=0):
         if t in exact: return exact[t]
         for f, to, loose in forms:
             m = f.match(t)
-            if not m or loose and any(len(x.split(' ')) > 4 for x in m.groups()): continue
+            if not m or loose and any(len(x.split(' ')) > 4 and x not in exact for x in m.groups()): continue
             n = iter(range(1, 99))
             def part(p):
                 it = m[int(p[1])] if p[1].isdigit() else m[next(n)]
@@ -221,7 +221,8 @@ def pattern(words):
     def listed(t, deep=0):
         if t in whole: return True
         m = next((m for f in forms if (m := f.match(t))), None)
-        return bool(m) and all(len(x.split()) < 4 or deep < 2 and listed(x, deep + 1) for x in m.groups())
+        few = 2 if bool(m) and len(re.findall(r'[A-Za-z]{2,}', re.sub(r'\(\.\+\?\)', ' ', m.re.pattern))) < 2 else 4          # '{} of {}' says little
+        return bool(m) and all(len(x.split()) < few or same(x.rstrip('.'), ()) or deep < 2 and listed(x, deep + 1) for x in m.groups())
     return listed
 
 def names(root=ROOT): return set(read(folder(root) / 'pages.json')['same'])
@@ -242,7 +243,7 @@ def missing(code, root=ROOT, code_too=False):
     return out
 
 #   sentences that open.js and secret.mjs make of many small pieces, so that no file has them as they are
-MADE = re.compile(r'^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
+MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
 
 def unused(code, root=ROOT):
     """The sentences that stand nowhere in the site any more: they are gone, or their English has changed."""
@@ -251,8 +252,8 @@ def unused(code, root=ROOT):
     def put(x):          # "This ${what} is encrypted": most of its runs of three words are there. The names of kinds of files are made of two words
         w = x.split(' '); runs = [' '.join(w[i:i + 3]) for i in range(len(w) - 2)]
         return bool(re.fullmatch(r'\w+ (picture|movie|sound|table)', x)) or bool(runs) and sum(r in all_ for r in runs) / len(runs) > .6
-    code_ = [form(s) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 3]          # `This ${noun} is encrypted`
-    gone = lambda en: not MADE.search(en) and not any(f.match(en) for f in code_) and any(x not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
+    code_ = [re.compile(form(s).pattern.replace('(.+?)', '(.*?)')) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 3]          # `This ${noun} is encrypted`
+    gone = lambda en: not MADE.search(en) and not any(f.match(en) for f in code_) and any(x not in all_ and x[0].lower() + x[1:] not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
     return {f: g for f, w in files(code, root).items() if (g := [en for en in w if gone(en)])}
 
 def add(code, new, root=ROOT):

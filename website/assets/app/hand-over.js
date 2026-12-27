@@ -11,7 +11,7 @@
  *
  * keyString, the bare key, is in the memory of this page only, until the next file or until the page is left. The keyring gets what was handed over last: the bare key when whoever
  * has the picture can open it, and else only the encrypted one. */
-import { h, bytesLabel, button, copyButton, row, status, saveAs, qrOf, askFirst } from './ui.js'
+import { h, bytesLabel, button, copyButton, row, status, saveAs, qrOf, askFirst, forFriend } from './ui.js'
 import { lockKey } from './lock.js'
 import { whoLine } from './who.js'
 import { testAgent } from './people.js'
@@ -99,7 +99,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         intro.textContent = two ? 'Nobody knows of it yet. Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'Nobody knows of it yet. The picture holds the address of the encrypted file and its key.'
         whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
         drawGave()
-        const say = `${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`          // a line to go with it, as a secret has (#280)
+        const say = forFriend(`${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`)          // a line to go with it, as a secret has (#280)
         withIt.replaceChildren(h('p', {}, say), row(copyButton(say, 'Copy the message', 'secondary', { id: 'copy-file-message' })))
         line.replaceChildren(!now || now.opens === 'open' ? h('p', { class: 'muted' }, now ? two ? 'Whoever has both can open the file. Give them only to the right person.' : 'Whoever has this picture can open the file. Give it only to the right person.' : '') : whoLine(now, 'picture'))
     }

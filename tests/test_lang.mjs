@@ -10,26 +10,14 @@ import { ROOT, WAIT, origin, start, end, visitor, go, look, saved, choice, toSen
 import { cp, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { execFileSync } from 'node:child_process'
 import os from 'node:os'
+import { LANG, WORDS, english, pt } from './lang.mjs'
 import { MESSAGES } from '../tools/examples/files.mjs'
 
 /** "Swap keys with somebody" asks for a name first, the first time (#574 A1): the made-up name, or this one. */
 const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
 
-const LANG = path.join(ROOT, 'website/lang/pt'), OTHER = ['settings.json', 'card.json', 'terms.json'], FILES = (await readdir(LANG)).filter(f => !OTHER.includes(f)), WORDS = Object.assign({}, ...await Promise.all(FILES.map(async f => JSON.parse(await readFile(path.join(LANG, f), 'utf8')))))
-/** What the list has for an English sentence, with these in its places. So no test holds a word of a translation. */
-const pt = (en, ...x) => { assert.ok(WORDS[en], en); return WORDS[en].replace(/\{[\d!]?\}/g, () => x.shift()) }
 before(start); after(end)
 const PT = { locale: 'pt-PT', viewport: { width: 390, height: 844 } }, card = MESSAGES.find(m => m.id === 'alpine'), example = async id => ({ name: 'imagem.webp', mimeType: 'image/webp', buffer: await readFile(path.join(ROOT, `website/assets/examples/${id}.webp`)) })
-/** What may stand there in any language: names, addresses, code, numbers. */
-const ANY = /^(send\.|sgit\.ai|\/open\/ ou send\.|https?:\/\/\S+|[\w.-]+\.(sgit|sgraph)\.ai|CC BY 4\.0|RiskMandate|llms\.txt|SGit|Send|beta|English|Site|Menu|sgit clone.*|sgit\.send\.ui\.theme|#\S+|v[\d.]+|[\d.,:%·\s()/=+-]*|\?|…|☰|▾|‹|›|[\d.]+ (B|KB|MB))$/
-const forms = Object.values(WORDS).filter(w => /\{[\d!]?\}/.test(w)).map(w => Object.assign(new RegExp('^' + w.split(/\{[\d!]?\}/).map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), { theirs: [...w.matchAll(/\{([\d!]?)\}/g)].map(m => m[1] === '!') })), known = new Set(Object.values(WORDS)), ENGLISH = /\b(the|this|you|your|is|are|it|and|with|not|we|that|of|to)\b/i
-/** The texts that one can see now and that are not in the list of Portuguese. theirs: what the sender wrote. */
-async function english(page, ...theirs) {
-    await page.waitForFunction(() => document.documentElement.lang === 'pt-PT', null, { timeout: WAIT }); await page.waitForTimeout(150)
-    const seen = await page.evaluate(() => { const out = [], w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); for (let n; (n = w.nextNode());) { const t = n.data.replace(/\s+/g, ' ').trim(), e = n.parentElement; if (t && !/^(SCRIPT|STYLE|NOSCRIPT|CODE)$/.test(e.tagName) && e.checkVisibility()) out.push(t) } for (const e of document.querySelectorAll('[aria-label], [placeholder], [alt], [title]')) if (e.checkVisibility() && !e.closest('[translate=no]')) for (const a of ['aria-label', 'placeholder', 'alt', 'title']) if (e.hasAttribute(a)) out.push(e.getAttribute(a)); return [document.title, ...out] })
-    return [...new Set(seen)].filter(t => !known.has(t) && !ANY.test(t) && !theirs.includes(t) && !forms.some(f => { const m = f.exec(t); return m && m.slice(1).every((x, i) => f.theirs[i] || theirs.includes(x) || known.has(x) || !ENGLISH.test(x)) }))          // '{}, {}.' says nothing about two sentences in English: that hid the line in the foot
-}
-
 /** A file in a picture, made on the page that sends, with its key in it. */
 async function pictureOf(name, mimeType, buffer) { const v = await visitor(), a = v.page; await toSend(a); await a.setInputFiles('#file', { name, mimeType, buffer }); await a.check('input[name=via][value=picture]'); await choice(a, 'input[name=who][value=open]'); await a.click('#go'); await a.waitForSelector('#give-save', { timeout: WAIT }); const { body } = await saved(a, () => a.click('#give-save')); await v.context.close(); return { name: 'imagem.png', mimeType: 'image/png', buffer: body } }
 test('a card, on a phone in Portuguese: from the first screen to the message there is no English word, and the message is as it was written', async () => {

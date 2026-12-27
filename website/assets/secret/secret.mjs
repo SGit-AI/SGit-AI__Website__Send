@@ -172,6 +172,8 @@ KINDS.forEach((k, i) => {
 const artwork = mountPicker($('art-picker'), undefined, { swatches: true, addressIn: $('with-address') })
 const FORM = () => ({ text: $('secret').value, words: $('lock').checked ? $('words').value : null, weak: tidy($('words').value) !== mine.suggested && easy(tidy($('words').value)), days: Number(document.querySelector('input[name=days]:checked').value), template: template(), kind: kindNow(), artwork: artwork() })
 /** The one picture on the page, always of what stands in the form, see live.mjs. */
+/** The line for a friend, in the language of the page: as forFriend() of ../app/ui.js, which this page does not load. */
+const forFriend = text => text.split('\n').map(x => globalThis.sgWords?.(x) ?? x).join('\n')
 const live = keepCard({ image: $('card'), changed: drawCard, taken: (card, how) => how === 'drag' ? took(card, 'You dragged the picture out of this page.') : hold(card) })
 /** What is in the form goes into the picture. A key waits for a pause, and a switch or another choice does not. */
 const feed = soon => { if (now === 'make') live.set(FORM(), { soon }) }
@@ -181,9 +183,9 @@ function drawCard(state, more) {
     if (now !== 'make' || !SAYS[state]) return
     const card = live.now()
     say('card-says', SAYS[state]); say('make-error', state === 'error' ? failure(more) : '')
-    $('message').value = !card ? '' : card.words
+    $('message').value = !card ? '' : forFriend(card.words
         ? `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nIt asks for a passphrase. I will tell you that another way.`
-        : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`
+        : `I sent you a secret as a picture. Save the picture, then open it here: ${PAGE}\nPlease do not pass the picture on.`)
     say('send-until', card ? `Our page opens this picture until ${when(card.endsAt)}, your time.` : '')
     $('block').value = $('block-box').open && card?.block || ''
     show($('to-say'), !!mine.made?.words)

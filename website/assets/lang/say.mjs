@@ -9,14 +9,14 @@ const NAMES = ['aria-label', 'placeholder', 'title', 'alt'], tidy = s => s.repla
  * other language has {!}: a name that the sender gave. part: what else to do with a part, for example with a date. */
 export function say(code, words, part = x => x) {
     const exact = new Map(), patterns = []
-    for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length, en.replace(/[^A-Za-z]/g, '').length < 4]); else exact.set(en, to)
+    for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length, (en.match(/[A-Za-z]{2,}/g) ?? []).length < 2]); else exact.set(en, to)
     /* loose: '{} of {}' is for '3 of 17', and not for half a sentence that happens to have an "of" in it */
     patterns.sort((a, b) => b[2] - a[2])                   // the longest first: it says the most
     const done = new Set(exact.values()), most = Math.max(...Object.keys(words).map(x => x.length)) + 300          // no sentence of ours is longer, with a long name in it. A text from a stranger could keep the patterns busy for minutes (security, round 181)
     function turn(text, deep = 0) {
         if (text.length > 4 * most) return null; const t = tidy(text); if (!t || t.length > most || done.has(t)) return null
         if (exact.has(t)) return exact.get(t)
-        for (const [form, to, , loose] of patterns) { const m = form.exec(t); if (m && !(loose && m.slice(1).some(x => x.split(' ').length > 4))) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
+        for (const [form, to, , loose] of patterns) { const m = form.exec(t); if (m && !(loose && m.slice(1).some(x => x.split(' ').length > 4 && !exact.has(x)))) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
         return null
     }
     /** While a secret is hidden, "Hidden" stands in its place, and that word is ours. The button beside it says which of the two it is. */
@@ -36,6 +36,7 @@ export function say(code, words, part = x => x) {
     new MutationObserver(list => { for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') put(m.target); else name(m.target, m.attributeName) })
         .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: NAMES })
     for (const a of document.querySelectorAll(`[data-lang][lang="${short}"]`)) { a.textContent = 'English'; a.lang = 'en'; a.href = '?lang=en' }
+    globalThis.sgWords = turn; document.dispatchEvent(new Event('sg-words'))          // for a line that is ready to send to a friend: forFriend() of ui.js
     return turn
 }
 
