@@ -5,56 +5,26 @@
  *
  *   node --test tests/test_file_picture_page.mjs
  *
- * Serves www/ on a local port, with the pinned release of the SG/Send API (SEND_API=<checkout>), as test_lock.mjs. SHOTS=/some/folder
- * keeps pictures at 390 and 1280 px. When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
+ * See browser.mjs for SEND_API and AXE. SHOTS=/some/folder keeps pictures at 390 and 1280 px.
+ * When something it needs is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import http from 'node:http'
 import { readdir, readFile } from 'node:fs/promises'
-import { existsSync, mkdirSync } from 'node:fs'
-import { execSync } from 'node:child_process'
+import { mkdirSync } from 'node:fs'
 import path from 'node:path'
 import { createHash } from 'node:crypto'
-import { forThisMachine } from '../tools/serve.mjs'
-import { stop } from './stop.mjs'
+import { start, end, visitor as someone, noFault, saved, origin, ROOT, WWW, WAIT } from './browser.mjs'
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
-const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
-const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-api.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
-if (!existsSync(path.join(WWW, 'send/index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.png': 'image/png', '.webp': 'image/webp', '.jpg': 'image/jpeg' }
-const WAIT = Number(process.env.WAIT) || 60000, SHOTS = process.env.SHOTS, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const SHOTS = process.env.SHOTS
 const MB = 1048576, NAME = 'plan-for-maren.bin'
 const bytesOf = (n, seed = 3) => { const b = Buffer.alloc(n); let x = seed; for (let i = 0; i < n; i++) { x = (x * 1103515245 + 12345) >>> 0; b[i] = x >>> 24 } return b }
-let server, origin, browser
 
-before(async () => {
-    server = http.createServer(async (q, r) => {
-        const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-        try { if (!f.startsWith(WWW)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'text/plain' }); r.end(f.endsWith('.html') ? forThisMachine(String(b)) : b) } catch { r.writeHead(404); r.end() }
-    })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
-})
-after(async () => { await browser?.close(); server?.close() })
+before(start); after(end)
 
-/** A browser of its own. Its faults are page errors and console errors (the strict policy says what it refuses there). */
-async function visitor(options = {}) {
-    const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, acceptDownloads: true, permissions: ['clipboard-read', 'clipboard-write'], ...options })
-    const v = { context, faults: [], sent: [] }
-    context.on('request', r => v.sent.push(r.url()))
-    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) }); p.on('dialog', d => d.accept()) })
-    await context.route(`${pin.host}/**`, async route => {
-        const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
-        return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
-    })
-    v.page = await context.newPage()
-    return v
-}
+/** A browser of its own. The pages have their own server here: a file in a picture needs none. */
+const visitor = options => someone({ server: false, ...options })
 const shot = async (page, name) => { if (!SHOTS || !name) return; mkdirSync(SHOTS, { recursive: true }); const at = page.locator('#start, #open-box').first(); await (await at.count() ? at.screenshot({ path: path.join(SHOTS, `${name}.png`) }) : page.screenshot({ path: path.join(SHOTS, `${name}.png`) })) }          // the box only
-const checkAxe = async (page, where) => { if (!axe) return; const r = await page.evaluate(`${axe}; axe.run({ runOnly: ['wcag2a', 'wcag2aa'] })`); assert.deepEqual(r.violations.map(x => `${x.id}: ${x.nodes.map(n => n.target).join(' ')}`), [], where) }
+const checkAxe = (page, where) => noFault(page, where, ['wcag2a', 'wcag2aa'])
 /** On the home page: the file in the box, and the card "In a picture". */
 async function choosePicture(page, buffer, name = NAME) {
     await page.goto(origin + '/'); await page.setInputFiles('#file', { name, mimeType: 'application/octet-stream', buffer })
@@ -201,7 +171,7 @@ test('a wide table that opens in the box of the home page scrolls in itself, and
     await v.context.close()
 })
 describe('several designs (#463)', () => {
-    const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]); return readFile(await d.path()) }
+    const sha = b => createHash('sha256').update(b).digest('hex'), take = async page => { return (await saved(page, () => page.click('#give-save'))).body }
     for (const width of [320, 1280]) test(`${width} px: the swift is what one gets; another design with the keyboard, and an own photo: the same file, words and nothing of the photo but its dots`, async () => {
         const v = await visitor({ viewport: { width, height: 800 } }), { page } = v, file = bytesOf(200000); await choosePicture(page, file); await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = (await page.innerText('#result .words')).trim(), pictures = [await take(page)]
         await page.click('#designs > summary'); const all = page.locator('.design'); assert.equal(await all.count(), 7); assert.equal(await page.getAttribute('[data-design="swift-paper"]', 'aria-pressed'), 'true')
@@ -218,7 +188,7 @@ test('a photo that is opened on the home page looks as on /open/: its styles com
     const a = await visitor({ viewport: { width: 390, height: 844 } }), { page } = a; await page.goto(origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
     const photo = Buffer.from(await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 1200, height: 900 }); c.getContext('2d').fillRect(0, 0, 600, 900); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
     await page.setInputFiles('#file', { name: 'made-up.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#look', { timeout: WAIT }); await page.check('input[name=via][value=picture]'); await page.click('#go'); await page.waitForSelector('#give-save', { timeout: WAIT })
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#give-save')]), body = await readFile(await d.path()), six = (await page.innerText('#result')).match(/([a-z]+(?: [a-z]+){5})\s+This page does not keep/)[1]; await a.context.close()
+    const { body } = await saved(page, () => page.click('#give-save')), six = (await page.innerText('#result')).match(/([a-z]+(?: [a-z]+){5})\s+This page does not keep/)[1]; await a.context.close()
     const b = await visitor({ viewport: { width: 390, height: 844 } }), p = b.page; await p.goto(origin + '/'); await p.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }); await p.setInputFiles('#file', { name: 'x.png', mimeType: 'image/png', buffer: body })
     await p.locator('#open-card input:visible').first().fill(six, { timeout: WAIT }); await p.keyboard.press('Enter'); await p.waitForSelector('#open-card .file-larger img', { timeout: WAIT })
     assert.deepEqual(await p.$eval('#open-card .file-larger', x => { const s = getComputedStyle(x), i = getComputedStyle(x.firstChild); return [s.backgroundColor, s.borderTopWidth, s.paddingTop, i.borderTopLeftRadius] }), ['rgba(0, 0, 0, 0)', '0px', '0px', '14px']); assert.deepEqual(b.faults, []); await b.context.close()
@@ -226,7 +196,7 @@ test('a photo that is opened on the home page looks as on /open/: its styles com
 
 test('the steps for agents on /use/agents/ hold: a file goes into a picture and comes out, by the names that the page gives', async () => {
     const guide = await readFile(path.join(WWW, 'use/agents/index.md'), 'utf8'); for (const n of ['#vault-pick', '#file', 'input[name=via][value=picture]', '#phrase', '#go', '#give-save', '#open-picture', '#unlock-phrase', '#save-file']) assert.ok(guide.includes('`' + n + '`'), n)
-    const a = await visitor(), { page } = a, data = Buffer.from('made up, by an agent'), down = async (p, at) => { await p.waitForSelector(at, { timeout: WAIT }); const [d] = await Promise.all([p.waitForEvent('download', { timeout: WAIT }), p.click(at)]); return { name: d.suggestedFilename(), body: await readFile(await d.path()) } }
+    const a = await visitor(), { page } = a, data = Buffer.from('made up, by an agent'), down = async (p, at) => { await p.waitForSelector(at, { timeout: WAIT }); return saved(p, () => p.click(at)) }
     await page.goto(origin + '/send/'); await page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0, null, { timeout: WAIT }); await page.setInputFiles('#file', { name: 'result.bin', mimeType: 'application/octet-stream', buffer: data }); await page.check('input[name=via][value=picture]')
     const words = await page.inputValue('#phrase'); assert.equal(words.split(' ').length, 6); await page.click('#go'); const picture = await down(page, '#give-save'); await a.context.close()
     const b = await visitor(), p = b.page; await p.goto(origin + '/open/'); await p.setInputFiles('#open-picture', { name: 'p.png', mimeType: 'image/png', buffer: picture.body }); await p.waitForSelector('#unlock-phrase', { timeout: WAIT }); await p.fill('#unlock-phrase', words); await p.press('#unlock-phrase', 'Enter')
