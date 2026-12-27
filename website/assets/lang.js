@@ -6,5 +6,5 @@
     try { if (!asked) code = localStorage[key] || code; else if (!/^\/secret\//.test(location.pathname)) localStorage[key] = code } catch (e) { /* no storage */ }          // /secret/ stores nothing
     if (!/^\w\w$/.test(code)) return
     if (document.querySelector('[data-lang][lang="' + code + '"]')) import('/assets/lang/' + code + '/' + document.body.dataset.page.slice(1, -1).replace(/\//g, '-') + '.mjs').catch(function () {})
-    else if (!asked && here === 'en' && code !== here && (other = document.querySelector('link[hreflang="' + code + '"]'))) location.replace(new URL(other.href).pathname + location.search + location.hash)          // only from English: an address in another language was chosen by whoever gave it
+    else if (!asked && here === 'en' && code !== here && (other = document.querySelector('link[hreflang="' + code + '"]')) && /^\/(?!\/)/.test(other = new URL(other.href).pathname)) location.replace(other + location.search + location.hash)          // a path of ours, with one / at its start and never another host, because a key can stand after the #. Only from English: an address in another language was chosen by whoever gave it
 }())

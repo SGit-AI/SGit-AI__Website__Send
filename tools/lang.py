@@ -16,6 +16,7 @@ MOST = 12 * 1024                                                # of one file, i
 OTHER = {'settings', 'card', 'terms'}                           # files of a language that are not lists of sentences
 
 DAYS, MONTHS = 'Monday Tuesday Wednesday Thursday Friday Saturday Sunday'.split(), 'January February March April May June July August September October November December'.split()
+HOST = re.compile(r'https?://|\b(?:[a-z0-9-]+\.)+(?:ai|app|br|co|com|dev|eu|io|me|net|org|pt|uk)\b', re.I)          # an address, or what looks like one
 def read(f): return json.loads(f.read_text(encoding='utf-8'))
 def show(data): return json.dumps(data, ensure_ascii=False, indent=1) + '\n'
 def folder(root): return root / 'website' / 'lang'
@@ -138,6 +139,7 @@ def problems(root=ROOT):
                 seen[en] = f
                 if places(to) != places(en): out.append(f'{c}/{f}.json: "{en[:60]}" does not have the same places for what changes')
                 if len(re.findall(r'\{\}', en)) > 3: out.append(f'{c}/{f}.json: "{en[:60]}" has more than three places: a long text could keep the browser busy with it')
+                if new := set(HOST.findall(to)) - set(HOST.findall(en)): out.append(f'{c}/{f}.json: "{en[:60]}" names an address that its English does not have: {", ".join(sorted(new))}')          # somebody sends it on to a friend
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 
