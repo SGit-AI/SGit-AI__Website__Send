@@ -52,3 +52,81 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' list browser and tab n
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
+// Synthetic records only. No keys or contact details are needed to count records.
+async function seed(page) {
+    await page.evaluate(() => new Promise((resolve, reject) => {
+        const req = indexedDB.open('send.sgit.ai.keys', 2)
+        req.onerror = () => reject(req.error)
+        req.onsuccess = () => {
+            const tx = req.result.transaction(['mine', 'contacts'], 'readwrite')
+            tx.objectStore('mine').put({ fingerprint: 'sample-one' })
+            for (const id of ['sample-two', 'sample-three']) tx.objectStore('contacts').put({ fingerprint: id, name: 'Blue boat' })
+            tx.oncomplete = () => { req.result.close(); resolve() }
+            tx.onabort = () => reject(tx.error)
+        }
+    }))
+}
+
+async function totals(page) {
+    await page.locator('#browser-notes > summary').press('Enter')
+    await page.waitForFunction(() => {
+        const numbers = document.querySelectorAll('#key-counts strong')
+        return numbers.length === 2 && [...numbers].every(n => n.textContent !== '…')
+    }, null, { timeout: WAIT })
+    return page.locator('#key-counts strong').allTextContents()
+}
+
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' count records on request, including when only one store is available', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForSelector('#make-key', { timeout: WAIT })
+        await page.waitForLoadState('networkidle')
+        await seed(page)
+        v.sent.length = 0
+        await page.evaluate(() => {
+            window.reads = []
+            for (const op of ['count', 'getAll', 'get', 'openCursor']) {
+                const f = IDBObjectStore.prototype[op]
+                IDBObjectStore.prototype[op] = function (...args) { window.reads.push(op); return f.apply(this, args) }
+            }
+        })
+        assert.deepEqual(await totals(page), ['1', '2'])
+        assert.deepEqual(await page.evaluate(() => window.reads), ['count', 'count'])
+        const panel = page.locator('#browser-notes')
+        assert.ok(!/sample-|Blue boat/.test(await panel.innerHTML()))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        assert.equal(v.sent.length, 0)
+        await panel.locator(':scope > summary').press('Space')
+        await page.waitForSelector('#key-counts', { state: 'detached', timeout: WAIT })
+        await page.evaluate(() => {
+            const run = IDBDatabase.prototype.transaction
+            IDBDatabase.prototype.transaction = function (store, mode) {
+                if (store === 'contacts') throw new Error('unavailable')
+                return run.call(this, store, mode)
+            }
+        })
+        const unavailable = 'Count unavailable'
+        assert.deepEqual(await totals(page), ['1', path === '/keys/' ? unavailable : pt(unavailable)])
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
+
+for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts separate from the browser', async () => {
+    const v = await visitor(), { page } = v
+    try {
+        await go(page, '/keys/')
+        await page.waitForSelector('#make-key', { timeout: WAIT })
+        await seed(page)
+        await go(page, '/login/')
+        await page.check('input[name=ends][value=' + ends + ']')
+        await page.click('#start')
+        if (ends === 'never') await page.click('#leave', { timeout: WAIT })
+        await page.waitForSelector('#line', { timeout: WAIT })
+        await go(page, '/keys/')
+        await page.waitForSelector('#sealed-key', { timeout: WAIT })
+        assert.deepEqual(await totals(page), ['0', '0'])
+        assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /page only/ : /this account/)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})

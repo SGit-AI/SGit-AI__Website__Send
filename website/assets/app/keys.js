@@ -21,7 +21,7 @@ const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = she
 if (accountNow()) (await import('./mykey-sealed.js')).sealedKey({ send, box: $('#my-key'), account: accountNow(), counted: n => { mine = n; says() } })          // #507: in an account, the key is sealed
 else myKey({ send, given: takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 
-thisDevice({ send, ring, box: $('#this-device') })
+thisDevice({ send, ring, box: $('#this-device'), accountKeys: accountNow() ? () => mine : null, tabOnly: accountNow()?.keys === null })
 
 function render() {
     const all = ring.list()

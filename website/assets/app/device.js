@@ -40,7 +40,7 @@ export async function removeAll() {
 }
 
 /** Puts the button on the page. ring: the keyring. */
-export function thisDevice({ send, ring, box }) {
+export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
     const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
     const paused = () => { try { return localStorage.getItem('sg.obs.off') === '1' } catch { return false } }      // the pause of assets/obs/sg-obs.js goes with everything else (Issues__Send #206)
     async function facts() {
@@ -89,11 +89,11 @@ export function thisDevice({ send, ring, box }) {
             h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
         title.focus(); scrollTo(0, 0)
     }
-    box.replaceChildren(browserNotes(), row(start), says, place)
+    box.replaceChildren(browserNotes(accountKeys, tabOnly), row(start), says, place)
 }
 
 /** Read Web Storage only on request. Unknown names may contain user data. */
-function browserNotes() {
+function browserNotes(accountKeys, tabOnly) {
     const known = new Map([
         ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
         ['send.sgit.ai.badges', 'Progress towards badges'],
@@ -127,10 +127,27 @@ function browserNotes() {
     panel.addEventListener('toggle', () => {
         if (!panel.open) return content.replaceChildren()
         content.replaceChildren(
-            h('p', {}, 'These are the settings and notes that Send can read here. Keys and contacts in the separate database are outside this list.'),
+            keyCounts(accountKeys, tabOnly),
             h('h3', {}, 'In this browser'), list(() => localStorage),
             h('h3', {}, 'In this tab'), list(() => sessionStorage),
-            h('p', { class: 'muted' }, 'Sizes count the bytes of each value in UTF-8. The browser gives no date. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
+            h('p', { class: 'muted' }, 'Sizes apply to settings and notes only, in UTF-8 bytes. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
     })
     return panel
+}
+
+/** Count records without loading names or key material. An account already counts its own key on this page.
+ * Each opening has its own nodes, so a late answer cannot replace a newer count. */
+function keyCounts(accountKeys, tabOnly) {
+    const title = tabOnly ? 'Keys and contacts in this page only' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const line = (label, read) => {
+        const value = h('strong', {}, '…')
+        Promise.resolve().then(read).then(n => {
+            value.textContent = Number.isInteger(n) ? String(n) : 'Count unavailable'
+        }, () => { value.textContent = 'Count unavailable' })
+        return h('li', {}, h('span', {}, label), value)
+    }
+    return h('div', { id: 'key-counts' }, h('h3', {}, title),
+        h('div', { role: 'status', 'aria-atomic': 'true' }, h('ul', { class: 'list' },
+            line('Your keys for opening messages', accountKeys ?? myKeys.count),
+            line('Contacts you can send to', contacts.count))))
 }

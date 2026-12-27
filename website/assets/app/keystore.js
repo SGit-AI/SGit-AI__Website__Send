@@ -26,12 +26,13 @@ export function place(name) {
         r.onerror = r.onblocked = cannot
     })
     const work = async (mode, f) => {
-        if (acct() && !acct().keys) { m ??= new Map(); return f({ getAll: () => [...m.values()], get: id => m.get(id), put: e => m.set(e[STORES[name]], e), delete: id => m.delete(id) }) }          // a tab account: memory
+        if (acct() && !acct().keys) { m ??= new Map(); return f({ count: () => m.size, getAll: () => [...m.values()], get: id => m.get(id), put: e => m.set(e[STORES[name]], e), delete: id => m.delete(id) }) }          // a tab account: memory
         const t = (await open()).transaction(name, mode), done = new Promise((ok, no) => { t.oncomplete = ok; t.onabort = t.onerror = () => no(t.error) })
         const [value] = await Promise.all([ask(f(t.objectStore(name))), done])
         return value
     }
     return {
+        count:  () => work('readonly', s => s.count()),
         list:   async () => (await work('readonly', s => s.getAll())).sort((a, b) => String(b.created).localeCompare(String(a.created))),
         get:    async id => (await work('readonly', s => s.get(id))) ?? null,
         put:    entry => work('readwrite', s => s.put(entry)),
