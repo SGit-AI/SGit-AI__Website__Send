@@ -21,7 +21,7 @@ permissions:
   contents: read
 jobs:
   gate:
-    runs-on: ubuntu-24.04   # the newest that Playwright 1.56.1 supports
+    runs-on: ubuntu-24.04   # one that Playwright 1.63.0 supports
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
@@ -121,7 +121,7 @@ jobs:
           SEND_API: ${{ github.workspace }}/.api
         run: |
           set -euo pipefail
-          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install chromium          # without --with-deps: see the job parts
           code=0; node tests/test_app.mjs | tee /tmp/app.log || code=$?
           if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
@@ -162,10 +162,11 @@ jobs:
           path: .api
       # Without --with-deps. GitHub's ubuntu-24.04 has every library that Chromium asks for, and the packages it added were nine of fonts, none of which draws a letter on our pages. They came from a server of
       # Ubuntu's that held up v0.2.15 and v0.2.24 (Issues__Send #534). If a library is missing one day, Chromium does not start and the tests are red. If the font changes, the last line is red.
+      # 1.63.0 and not 1.56.1: its Chromium 141 hung now and then when a canvas measured a text (measureText), 38 of 2,479 pictures, and Chromium 153 not once in 711 (Issues__Send #534).
       - name: Playwright and Chromium
         run: |
           set -euo pipefail
-          npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2
           npx playwright install chromium
           for f in sans-serif:DejaVuSans.ttf serif:DejaVuSerif.ttf monospace:DejaVuSansMono.ttf; do fc-match "${f%%:*}" | grep -q "^${f#*:}:" || { echo "::error::${f%%:*} is $(fc-match "${f%%:*}") and not ${f#*:}"; exit 1; }; done
       - name: The tests, in Chromium, with the accessibility check
