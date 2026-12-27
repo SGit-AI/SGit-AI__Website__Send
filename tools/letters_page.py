@@ -34,7 +34,7 @@ def page(data):
 {chr(10).join(one(i, p) for i, p in enumerate(data['pages'], 1))}
 </ol></div>
 <div class="l-row" id="moves" hidden><button type="button" class="h-btn h-btn--two" id="back">Back</button><p id="at" role="status">1 of {n}</p><button type="button" class="h-btn" id="next">Next</button></div>
-<p class="l-says" id="says" role="status"></p>
+<div class="l-row l-wrong"><p class="l-says" id="says" role="status"></p><button type="button" class="h-btn h-btn--two" id="again" hidden>Try this picture again</button></div>
 <p class="l-pdf"><button type="button" class="h-btn h-btn--two" id="pdf" data-parts="{e(' '.join(p['file'] for p in pdf['parts']))}" data-as="{e(pdf['name'])}">Download as a PDF <small>{media.size(pdf['bytes'])}</small></button></p>
 <p class="l-says" id="pdf-says" role="status"></p>
 </section>'''

@@ -2,13 +2,15 @@
 import { $, $$, h, saveAs } from './ui.js'
 import { vaultFiles } from './vault-files.js'
 
-const file = vaultFiles($('#letters')), strip = $('#strip'), all = $$('.l-one', strip), says = $('#says'); let now = 0
+const file = vaultFiles($('#letters')), strip = $('#strip'), all = $$('.l-one', strip), says = $('#says'), again = $('#again'); let now = 0
+/** What went wrong with the picture that one sees, or nothing. The button stands only with it (#585). */
+const wrong = text => { if (!text && document.activeElement === again) strip.focus({ preventScroll: true }); says.textContent = text; again.hidden = !text }
 /** Puts the picture in its place. Its words stand beside it, also when it does not come. */
 async function show(n) {
     const box = all[n] && $('.l-pic', all[n]); if (!box || box.dataset.on || $('img', box)) return
     box.dataset.on = 'yes'; box.textContent = 'Getting the picture…'
-    try { const img = h('img', { src: URL.createObjectURL(await file(box.dataset.file)), alt: box.dataset.alt, width: 1080, height: 1350 }); await img.decode(); box.replaceChildren(img); if (n === now) says.textContent = '' }
-    catch (e) { delete box.dataset.on; box.textContent = ''; if (n === now) says.textContent = `The picture did not come: ${e.message}. Its words are here. Press Next and Back to try again.` }
+    try { const img = h('img', { src: URL.createObjectURL(await file(box.dataset.file)), alt: box.dataset.alt, width: 1080, height: 1350 }); await img.decode(); box.replaceChildren(img); if (n === now) { const asked = !again.hidden; wrong(''); if (asked) says.textContent = `Picture ${n + 1} is here.` } }
+    catch (e) { delete box.dataset.on; box.textContent = ''; if (n === now) wrong(`The picture did not come: ${e.message}. Its words are here.`) }
 }
 /** The picture that one sees, the next two, for somebody quick, and the one before. */
 const near = () => [now, now + 1, now + 2, now - 1].forEach(show)
@@ -16,12 +18,13 @@ function here(n) {
     now = n; const t = `${n + 1} of ${all.length}`; if ($('#at').textContent !== t) $('#at').textContent = t
     $('#back').ariaDisabled = String(n === 0); $('#next').ariaDisabled = String(n === all.length - 1)
 }
-function to(n) { n = Math.max(0, Math.min(all.length - 1, n)); if (n === now) return; says.textContent = ''; here(n); near(); strip.scrollTo({ left: n * strip.clientWidth }) }
+function to(n) { n = Math.max(0, Math.min(all.length - 1, n)); if (n === now) return; wrong(''); here(n); near(); strip.scrollTo({ left: n * strip.clientWidth }) }
 
-let still; strip.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { const n = Math.round(strip.scrollLeft / strip.clientWidth); if (n !== now) { says.textContent = ''; here(n) } near() }, 120) })
+let still; strip.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { const n = Math.round(strip.scrollLeft / strip.clientWidth); if (n !== now) { wrong(''); here(n) } near() }, 120) })
 addEventListener('resize', () => strip.scrollTo({ left: now * strip.clientWidth, behavior: 'instant' }))
 strip.addEventListener('keydown', e => { const n = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: all.length - 1 }[e.key]; if (n === undefined || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); to(n) })
 $('#back').addEventListener('click', () => to(now - 1)); $('#next').addEventListener('click', () => to(now + 1)); here(0); $('#moves').hidden = false
+again.addEventListener('click', () => { says.textContent = 'Getting the picture…'; show(now) })
 
 $('#pdf').addEventListener('click', async () => {
     const b = $('#pdf'), line = $('#pdf-says'), names = b.dataset.parts.split(' '), parts = []; if (b.ariaBusy === 'true') return
