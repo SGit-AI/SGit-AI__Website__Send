@@ -17,7 +17,7 @@ const P256 = { name: 'ECDSA', namedCurve: 'P-256' }
 let fresh = null
 addEventListener('pagehide', () => { fresh = null })
 
-export async function mine(send, name) {
+export async function mine(send, name, once = false) {
     const [k] = await myKeys.list()
     if (k?.signingKey && k.card) return k
     const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, false, ['sign'])
@@ -29,6 +29,7 @@ export async function mine(send, name) {
         fresh = { fingerprint: kept.fingerprint, enc: pair.privateKey, sign: signing.privateKey }
     }
     entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = entry.name || name || madeUpName()
+    if (once && !k) { entry.until = Date.now() + 86400e3; fresh = null }          // a key for one exchange: a day, and no backup (#574 A3)
     entry.card = b64(await cardOf(send, entry, entry.name))
     await myKeys.put(entry)
     return entry
@@ -71,20 +72,24 @@ function askName(box) {
     return new Promise(done => {
         const field = nameField('swap-first-name', madeUpName()), says = h('p', { class: 'progress', role: 'status', id: 'swap-name-says' }), note = h('p', { class: 'muted', id: 'swap-mail-note' }); note.hidden = true
         field.addEventListener('input', () => { note.textContent = field.value.includes('@') ? MAIL_NOTE : ''; note.hidden = !field.value.includes('@') })
+        const keep = h('input', { type: 'radio', name: 'swap-life', id: 'swap-keep-key', checked: '' }), once = h('input', { type: 'radio', name: 'swap-life', id: 'swap-once' })
+        const loses = h('p', { class: 'muted', id: 'swap-once-note' }, 'A key for one exchange has no backup. It goes a day after it is made, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it.'); loses.hidden = true
+        for (const r of [keep, once]) r.addEventListener('change', () => { loses.hidden = !once.checked })
+        const life = h('fieldset', { class: 'swap-life' }, h('legend', {}, 'How long do you want this key?'), h('p', { class: 'check' }, keep, h('label', { for: 'swap-keep-key' }, ' To keep, in this browser')), h('p', { class: 'check' }, once, h('label', { for: 'swap-once' }, ' For one exchange: it goes a day after it is made')), loses)
         const go = button('Make my key', () => {
             const wanted = field.value.trim()
             if (!wanted) { status(says, 'Type a name, or keep the made-up one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
             if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) { status(says, 'This name is too long for the card. Take a shorter one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
-            go.disabled = true; done(wanted)
+            go.disabled = true; done({ name: wanted, once: once.checked })
         }, '', { id: 'swap-make' })
-        screen(box, { step: 1, role: 'asker', title: 'What should people call you?', intro: 'It stands on the picture of your key. A made-up name is fine.' }, h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, note), row(go), says)
+        screen(box, { step: 1, role: 'asker', title: 'What should people call you?', intro: 'It stands on the picture of your key. A made-up name is fine.' }, h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, note), life, row(go), says)
     })
 }
 
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
     const [had] = await myKeys.list().catch(() => [])
-    if (!had?.card) await mine(send, await askName(box))
+    if (!had?.card) { const { name, once } = await askName(box); await mine(send, name, once) }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
@@ -92,7 +97,7 @@ export async function showCard({ send, box }) {
     const name = nameField('swap-name', k.name), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), backup))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), k.until ? h('p', { class: 'sg-note', id: 'swap-once-until' }, `This key is for one exchange. It goes on ${new Date(k.until).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', backup))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {

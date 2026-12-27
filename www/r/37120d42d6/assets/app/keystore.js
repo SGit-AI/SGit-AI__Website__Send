@@ -34,6 +34,11 @@ export function place(name) {
 const mine = place('mine')
 export const myKeys = {
     ...mine,
+    async list() {
+        const now = Date.now(), all = await mine.list()
+        for (const k of all) if (k.until && k.until < now) await mine.remove(k.fingerprint).catch(() => {})
+        return all.filter(k => !k.until || k.until >= now)
+    },
     async put(entry) {
         if (acct()) throw Error('In an account your key is kept sealed. That comes next.')          // never an open key at rest
         if (entry.privateKey?.extractable !== false || entry.signingKey && entry.signingKey.extractable !== false) throw new TypeError('a private key that can be taken out is not kept')

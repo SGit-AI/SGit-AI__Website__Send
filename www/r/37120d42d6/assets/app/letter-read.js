@@ -8,6 +8,11 @@ function stamp(drawPattern, card) {
     const c = h('canvas', { class: 'letter-stamp', id: 'letter-stamp', width: '96', height: '96', role: 'img', 'aria-label': `The pattern of the key of ${card.name}` }); drawPattern(c.getContext('2d'), card.id, 0, 0, 96)
     return h('div', { class: 'letter-stamp-box' }, c, h('p', { class: 'muted' }, 'The stamp helps you recognise a key. It is not a proof: only the number you compare together is.'))
 }
+function done(k) {
+    const go = h('button', { type: 'button', class: 'btn secondary', id: 'letter-end-key' }, 'I am done: delete this key for one exchange')
+    go.addEventListener('click', async () => { go.disabled = true; await myKeys.remove(k.fingerprint).catch(() => {}); go.replaceWith(h('p', { id: 'letter-key-gone' }, 'The key is deleted. This letter cannot be opened again.')) })
+    return h('p', { class: 'row-actions' }, go)
+}
 function writeBack(send, contact) {
     const place = h('div', { class: 'letter-place' }), go = h('button', { type: 'button', class: 'btn', id: 'letter-back' }, `Write back to ${contact.name}`)
     go.addEventListener('click', () => { go.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place, contact })).catch(e => { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-danger' }, e.message)) }) })
@@ -19,9 +24,9 @@ export async function letterGiven({ send, bytes, place }) {
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
     if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'))
-    let got = null, me = null, wrong = L.SAY.forOther
+    let got = null, me = null, opened = null, wrong = L.SAY.forOther
     for (const k of keys) {
-        try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); break }
+        try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); opened = k; break }
         catch (e) { if (e.code === 'forOther') continue; wrong = e.name === 'LetterError' || e.name === 'CardError' ? e.message : L.SAY.damaged; break }
     }
     if (!got) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, wrong))
@@ -42,7 +47,7 @@ export async function letterGiven({ send, bytes, place }) {
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map(t => h('li', {}, t))),
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
-        r.contact ? writeBack(send, r.contact) : '',
+        r.contact ? writeBack(send, r.contact) : '', opened.until ? done(opened) : '',
         compared ? '' : h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'))
     place.querySelector('#letter-title').focus()
 }

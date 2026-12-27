@@ -280,6 +280,17 @@ describe('two cards that call themselves the same, neither compared (security ro
         for (const v of [...makers, carl]) await v.context.close()
     })
 })
+describe('a key for one exchange (#574 A3)', () => {
+    test('chosen where the key is made: what loses it is said, its end is shown, no backup is offered, and after its day it is gone', async () => {
+        const v = await visitor(), { page } = v; await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name', { timeout: WAIT })
+        assert.ok(await page.isChecked('#swap-keep-key'), 'to keep is the usual'); assert.ok(await page.isHidden('#swap-once-note'))
+        await page.check('#swap-once'); assert.match(await page.innerText('#swap-once-note'), /^A key for one exchange has no backup\. It goes a day after it is made/)
+        await page.click('#swap-make'); await page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        assert.match(await page.innerText('#swap-once-until'), /^This key is for one exchange\. It goes on /); assert.equal(await page.locator('#swap-save-backup').count(), 0, 'no backup for a key for one exchange')
+        const left = await page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'), [k] = await myKeys.list(); await myKeys.put({ ...k, until: Date.now() - 1000 }); const after = await myKeys.list(); return [after.length, await myKeys.get(k.fingerprint)] })
+        assert.deepEqual(left, [0, null], 'deleted the first time a page looks after its day'); await v.context.close()
+    })
+})
 describe('at the size of a phone', () => {
     for (const [label, options] of [['390', { viewport: { width: 390, height: 844 } }], ['320 dark', { viewport: { width: 320, height: 800 }, colorScheme: 'dark' }]]) test(`${label}: the card fits`, async () => {
         const v = await visitor(options); await home(v.page); await v.page.click('#swap-keys'); await named(v.page); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
