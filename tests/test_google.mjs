@@ -132,6 +132,27 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         assert.match(other, /other keys in your Google Drive than in this browser\. Nothing was changed/)
         assert.ok(!JSON.stringify(await kept(b)).includes(g.token), 'no token in any storage'); await b.context.close()
     })
+    test('piece E on the page: off, nothing of it shows; on, kept in Drive from the user area, taken in on another device, in step both ways, and deleted for good on the way out', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }
+        const off = await visitor(g); await off.page.goto(origin + '/login/'); await off.page.waitForSelector('#start'); assert.equal(await off.page.locator('#from-drive').count(), 0); assert.equal(await off.page.isDisabled('#google'), true)
+        await off.page.click('#start'); await off.page.waitForSelector('#mine'); assert.equal(await off.page.locator('#to-drive').count(), 0, 'the switch is off on the site'); await off.context.close()
+        const a = await visitor(on, { accept: true }), b = await visitor(on, { accept: true })
+        await a.page.goto(origin + '/login/'); await a.page.click('#start'); await a.page.waitForSelector('#to-drive', { timeout: 10000 })
+        assert.match(await a.page.innerText('#drive-risk'), /Google can read it[\s\S]*copy it to its disk[\s\S]*shared by mistake/)
+        const pa = await popup(a, '#to-drive'); await pa.click('#yes'); await says(a.page, '#progress', /Kept in your Google Drive too/)
+        assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(f.name, /^send-identity-[\p{L}\p{N}-]+-\d{4}-\d\d-\d\d\.txt$/u)
+        await b.page.goto(origin + '/login/'); await b.page.waitForSelector('#from-drive'); const pb = await popup(b, '#from-drive'); await pb.click('#yes')
+        await b.page.waitForSelector('[data-drive-file]'); await b.page.click('[data-drive-file]'); await says(b.page, '#progress', /from your Google Drive/)
+        const print = async p => { await p.goto(origin + '/keys/'); await p.waitForSelector('#my-key [data-key]', { timeout: 10000 }); return p.getAttribute('#my-key [data-key]', 'data-key') }
+        assert.equal(await print(b.page), await print(a.page), 'the same identity, the same key, on both')
+        await b.page.evaluate(() => { const id = JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].id, k = `send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, r = JSON.parse(localStorage.getItem(k) ?? '{"version":1,"entries":[]}'); r.entries.push({ id: 'from-b', kind: 'send-transfer', label: 'from-b.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(r)) })
+        for (const v of [b, a]) { await v.page.goto(origin + '/login/'); const p = await popup(v, '#drive-sync'); await p.click('#yes'); await says(v.page, '#progress', /In step with your Google Drive/) }
+        assert.ok((await a.page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.endsWith('/send.sgit.ai.keyring.v1')).map(([, v]) => v).join(''))).includes('from-b'), 'what the other device added is here')
+        await a.page.click('#remove'); await a.page.waitForSelector('#end-now'); await a.page.click('#end-now'); await says(a.page, '#progress', /^Deleted\./)
+        assert.doesNotMatch(await a.page.innerText('#progress'), /still in your Google Drive/); assert.equal(g.files.size, 0, 'deleted from Drive for good, not into the bin')
+        for (const v of [a, b]) assert.ok(!JSON.stringify(await kept(v)).includes(g.token), 'no token in any storage')
+        await a.context.close(); await b.context.close()
+    })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await send(a); const key = await a.page.innerText('#key-apart'), link = await a.page.textContent('#address-link'); assert.match(link, /#g\.[\w-]+$/); assert.match(key, /^[\w-]{43}$/)

@@ -10,9 +10,9 @@ import { merge } from './drive-merge.mjs'
 
 export async function sync({ send, google, mine, fileId, tries = 3 }) {
     for (let i = 0; i < tries; i++) {
-        const { text, revision } = await google.readIdentity(fileId)
-        await read({ send, text })                                    // refused whole: nothing is merged or written
-        const both = merge(mine, await parsed(text)), out = await asText(both)
+        const { text, revision } = await google.readIdentity(fileId), empty = !text.trim()          // empty: a first upload that failed, and its delete too (security round 251): not made yet
+        if (!empty) await read({ send, text })                        // refused whole: nothing is merged or written
+        const both = empty ? mine : merge(mine, await parsed(text)), out = await asText(both)
         await read({ send, text: out })                               // never write what the reader would refuse
         try { return { file: both, revision: await google.writeIdentity(fileId, out, revision) } }
         catch (e) { if (e.why !== 'changed' || i === tries - 1) throw e }

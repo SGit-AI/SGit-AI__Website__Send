@@ -11,7 +11,7 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
 let shown = FIRST, text = '', show = 'all', names = new Map()          // names: contacts by the fingerprint of their key, to find a file by the person
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/9c2608c9de/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/2c5ffb4a9e/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })
@@ -91,10 +91,11 @@ function one(r) {
 
 function onTo(at) { const all = [...el.box.querySelectorAll('[data-forget]')], to = all[Math.min(at, all.length - 1)] ?? el.box.querySelector('a.btn'); to?.focus({ preventScroll: true }) }
 
+function marked(e) { let a = null; try { a = accountNow() } catch { return } if (a?.drive) import('./accounts.mjs').then(A => A.removed(a.storage, e.kind === 'send-transfer' ? 'sent' : 'other', e.id)).catch(() => {}) }
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
     if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
-    ring.remove(e.id); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
+    ring.remove(e.id); marked(e); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
 }
 
 async function stopIt(e, name, at, pressed) {

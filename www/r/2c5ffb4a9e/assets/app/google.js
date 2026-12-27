@@ -113,6 +113,7 @@ export async function createIdentity(text, { name }) {
     try { return { fileId: made.id, revision: await content(made.id, text) } }
     catch (e) { await call(file(made.id), { method: 'DELETE' }).catch(() => {}); throw e }          // no empty identity file stays behind, which no sync could ever write over (security round 250)
 }
+export async function deleteIdentity(fileId) { try { await call(file(fileId), { method: 'DELETE' }) } catch (e) { if (e.why !== 'gone') throw e } }
 export async function writeIdentity(fileId, text, revision) {
     const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
     if (now !== revision) fail('changed', 'Your identity in Google Drive was changed on another device in the meantime.')
