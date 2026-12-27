@@ -67,6 +67,10 @@ describe('the key on /keys/, in an identity (605)', () => {
         await page.reload(); names.push(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name))
         assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename'); clean(v); await v.context.close()
     })
+    test('two that ask for the API at once: neither gets it before the identity is known', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/404.html')
+        assert.deepEqual(await page.evaluate(async () => { const { loadApi, accountNow } = await import('/assets/app/api.js'), one = async () => { await loadApi(); try { return !!accountNow() } catch (e) { return e.message } }; const first = one(); const more = []; for (let i = 0; i < 200; i++) { more.push(one()); await new Promise(ok => setTimeout(ok, i % 10 ? 0 : 1)) } return [...new Set([await first, ...await Promise.all(more)])] }), [true]); clean(v); await v.context.close()
+    })
     test('an identity of one tab: its key is made in this page only, and gone after a reload', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.click('#make-key'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
         assert.equal((await stored(page)).keys, 0, 'nothing at rest'); await page.reload(); await page.waitForSelector('#make-key', { timeout: M.WAIT }); clean(v); await v.context.close()
