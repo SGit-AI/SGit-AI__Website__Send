@@ -1,4 +1,4 @@
-# Does a page look the same on the machine of today and in the ready image? The place of every text and the font that drew it, on every page at two widths, compared by hash (Issues__Send #534). On its own branch, never joined.
+# Does a page look the same with the packages from Ubuntu's server and without them? The place of every text and the font that drew it, on every page at two widths, compared by hash (Issues__Send #534). On its own branch, never joined.
 name: look
 on:
   push:
@@ -17,31 +17,22 @@ jobs:
       - run: |
           for f in sans-serif system-ui monospace serif Arial; do printf '%s: ' $f; fc-match $f; done; fc-list : family | sort -u
       - { id: look, run: node trial/look.mjs }
-  image:
+  without:
     runs-on: ubuntu-24.04
-    defaults: { run: { shell: bash } }
-    container: mcr.microsoft.com/playwright:v1.56.1-noble@sha256:f1e7e01021efd65dd1a2c56064be399f3e4de00fd021ac561325f2bfbb2b837a
     outputs: { list: "${{ steps.look.outputs.list }}" }
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with: { node-version: 22 }
-      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1; if [ ! -d /ms-playwright ]; then npx playwright install --with-deps chromium; fi
-      - name: The font DejaVu, which the machine outside has and the image has not          # without it all our text is in another font: 0 of 178 views were the same, and with it all that hold still (Issues__Send #534)
-        run: |
-          set -euo pipefail
-          cd "$RUNNER_TEMP"; npm pack --silent dejavu-fonts-ttf@2.37.3 > /dev/null
-          echo "7f585dee325b7906b5556730f8ad8aad35d2e74cd331a1e9542e1720a26935c0de611e5a8ccb63fe22e540360dbcb38a6a6501dc04555427fbf65370355ced49  dejavu-fonts-ttf-2.37.3.tgz" | sha512sum --check --quiet
-          mkdir -p dejavu /usr/local/share/fonts/dejavu; tar -xzf dejavu-fonts-ttf-2.37.3.tgz -C dejavu; cp dejavu/package/ttf/*.ttf /usr/local/share/fonts/dejavu/; fc-cache
-          for f in sans-serif:DejaVuSans.ttf serif:DejaVuSerif.ttf monospace:DejaVuSansMono.ttf; do fc-match "${f%%:*}" | grep -q "^${f#*:}:" || { echo "::error::${f%%:*} is $(fc-match "${f%%:*}") and not ${f#*:}"; exit 1; }; done
+      - run: npm install --no-save --no-audit --no-fund playwright@1.56.1; npx playwright install chromium
       - run: |
           for f in sans-serif system-ui monospace serif Arial; do printf '%s: ' $f; fc-match $f; done; fc-list : family | sort -u
       - { id: look, run: node trial/look.mjs }
   compare:
-    needs: [today, image]
+    needs: [today, without]
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
       - run: npm install --no-save --no-audit --no-fund playwright@1.56.1
-      - env: { A: "${{ needs.today.outputs.list }}", B: "${{ needs.image.outputs.list }}" }
+      - env: { A: "${{ needs.today.outputs.list }}", B: "${{ needs.without.outputs.list }}" }
         run: node trial/look.mjs compare
