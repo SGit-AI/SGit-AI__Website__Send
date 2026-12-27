@@ -42,6 +42,14 @@ async function visitor({ clipboard = false, ...options } = {}) {
     v.page = await context.newPage()
     return v
 }
+/** What the foot of a page has to say, in its language (#581): the English words, or what website/lang/ has for them. A page of a language that has not all of them is an error. */
+const FOOT = ['Nothing illegal, please.', 'On our pages, what encrypts and decrypts is release {} of the Send API from', ', served from here byte for byte and checked by your browser against', '; the pages themselves are from send.sgit.ai.']
+async function foot(f) {
+    const code = f.split(path.sep)[0], at = path.join(ROOT, 'website/lang', code); if (!existsSync(path.join(at, 'settings.json'))) return { please: FOOT[0], from: /On our pages, what encrypts and decrypts is release v[\d.]+ of the Send API from api\.send\.sgit\.ai, served from here byte for byte and checked by your browser against its manifest; the pages themselves are from send\.sgit\.ai\./ }
+    const words = Object.assign({}, ...await Promise.all((await readdir(at)).filter(x => x.startsWith('every-')).map(x => json(path.join('website/lang', code, x))))), has = s => { const en = Object.keys(words).find(k => k.includes(s)); assert.ok(en, `${code} has no words for: ${s}`); return words[en] }, plain = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+    const please = has(FOOT[0]).split('.')[0] + '.', [before, after] = has(FOOT[1]).split('{}'); assert.ok(after && before.startsWith(please))
+    return { please, from: new RegExp(plain(before) + 'v[\\d.]+' + plain(after) + ' api\\.send\\.sgit\\.ai' + plain(has(FOOT[2])) + ' [^;]{3,40}' + plain(has(FOOT[3])) ) }
+}
 /** The home page, when its code runs. */
 async function open(options) { const v = await visitor(options); await v.page.goto(origin + '/'); await v.page.waitForSelector('#choose:not([hidden])', { timeout: WAIT }); return v }
 const answered = (page, at = '#got-picture') => page.waitForSelector(`${at} button`, { timeout: WAIT })      // #got-picture: the box "Did somebody send you something?"; #picture: the box that sends (#385)
@@ -212,7 +220,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     test('every page says in one sentence which code is from where, and no page but /secret/ says that it works without the internet', async () => {
         const v = await visitor(), { page } = v, from = async p => { const got = new Set(), see = r => { if (r.resourceType() === 'script') got.add(new URL(r.url()).host) }; page.on('request', see); await page.goto(origin + p, { waitUntil: 'networkidle' }); page.off('request', see); return [...got].sort() }, here = new URL(origin).host
         for (const p of ['/secret/', '/send/', '/open/']) assert.deepEqual(await from(p), [here], p + ': the API too comes from here (one host less)'); assert.deepEqual(await from('/learn/security/'), [here])
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, /On our pages, what encrypts and decrypts is release v[\d.]+ of the Send API from api\.send\.sgit\.ai, served from here byte for byte and checked by your browser against its manifest; the pages themselves are from send\.sgit\.ai\./, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = (await readFile(path.join(WWW, f), 'utf8')).replace(/<[^>]+>/g, ''); assert.match(t, (await foot(f)).from, f); assert.equal(/turn off your internet\. It still/.test(t), /^secret\/(share\/)?index\.html$/.test(f), f) }
     })
     test('every link and every anchor of every page of ours resolves, and no page sends a person to the home page to send a file', async () => {
         const pages = (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('.html')), ids = new Map(), bad = []; assert.ok(pages.length > 40)
@@ -258,7 +266,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
             assert.doesNotMatch(t, old, f); read.push(f)
         }
         assert.ok(read.length > 50 && read.includes('for/ai-agents/index.html') && read.includes('designs/5/index.html') && read.includes('use/pricing/index.md'), String(read.length))
-        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = await words(f); assert.ok(t.includes('Nothing illegal, please.'), f + ': the foot'); if (!/^(articles|versions)\//.test(f)) assert.doesNotMatch(t, gone, f) }
+        for (const f of (await readdir(WWW, { recursive: true })).filter(f => f.endsWith('index.html'))) { const t = await words(f); assert.ok(t.includes((await foot(f)).please), f + ': the foot'); if (!/^(articles|versions)\//.test(f)) assert.doesNotMatch(t, gone, f) }
         const security = await words('learn/security/index.md'); assert.match(security, /Our own security agent reads the code/); assert.match(security, /with more than one AI model/)
     })
     test('/about/reality/ shows its status words as words, not as code', async () => {
