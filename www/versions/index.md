@@ -2,7 +2,7 @@
 
 > What changed on send.sgit.ai and why, newest first, with the code of each version on GitHub.
 
-*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.20 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/> · send.sgit.ai v0.2.21 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -14,6 +14,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
+| **v0.2.21** | 2026-12-27 | **The same tests, on fewer machines.** Nothing on the pages is different. Our tests run on ten machines and no longer on a hundred, begin when the quick checks are good, and stop at the first failure. Not one test is gone: a list says which there are, and a run fails when one is missing (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). | [v0.2.21](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.21), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.20...v0.2.21) |
 | **v0.2.20** | 2026-12-26 | **A secret in two pictures: the data, and its key.** Send a secret has a new button, "Send it in two halves". It makes two pictures: one has the encrypted data, the other has its key, and each says so in colours of its own. You send them two different ways, for example one in a chat and one in a mail. Neither opens anything alone. Open takes them in any order, and asks for the one that is missing. No passphrase is needed (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). | [v0.2.20](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.20), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.15...v0.2.20) |
 | **v0.2.19** | 2026-12-26 | **Open a card whose letters are the message.** A name, a word or a logo can be the drawing that holds the message. Such a card says itself where its data is, in a band above the letters, so a new shape opens with no new version of this site. Open reads them, from a screenshot too. To make one, there is only a trial page until now: the [card creator](/tools/cards/) comes later (issue [555](https://sovereignwebsite.github.io/Issues__Send/issues/send-555/)). | with [v0.2.20](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.20) |
 | **v0.2.18** | 2026-12-26 | **Tell us: feedback from the page you are on.** On a device that is set up for it, a button "Tell us" stands on every page. The message is encrypted in your browser for the one person who reads it, and signed by your device. The server keeps it and cannot read it. It is a trial with our own team, and it needs a picture that we give (issue [228](https://sovereignwebsite.github.io/Issues__Send/issues/send-228/)). | with [v0.2.20](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.20) |
