@@ -119,6 +119,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             h('p', {}, h('strong', {}, '1. Write these words down,'), ' or put them in a password manager. They open the backup, and this page does not show them again.'),
             h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words),
             h('p', {}, h('strong', {}, '2. Save the backup file,'), ' in another place than the words.'),
+            h('p', { class: 'muted', id: 'backup-no-card' }, 'This file brings back your key, not a card: a card is made later, in a swap, and its signing half cannot be added to this file afterwards.'),          // the signing key is kept not extractable (#574)
             row(save), progress))
         title.focus()
     }

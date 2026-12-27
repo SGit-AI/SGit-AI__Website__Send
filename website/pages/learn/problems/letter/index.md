@@ -69,6 +69,6 @@ A key for one exchange stops working a day after it is made. You may also have d
 2. Give the writer the new public key picture. Compare the new number together.
 3. Ask the writer to write a new letter for that key. Sending the old picture again will not help.
 
-Did you bring your key back from a backup? It opens what was sent to you, but your card does not come back with it yet. A letter written for your old card then says that it was not written for your card. Swap again, and ask for a new letter.
+Did you bring your key back from a backup? A file saved in a swap brings back your key and your card. A file saved on Keys brings back only the key: a letter written for your old card then says that it was not written for your card. Swap again, and ask for a new letter.
 
 [Help with other pictures, links and files](/learn/problems/)

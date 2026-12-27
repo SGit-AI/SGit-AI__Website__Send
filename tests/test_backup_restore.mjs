@@ -17,9 +17,9 @@ const letters = (...a) => execFileSync('node', [path.join(M.ROOT, 'website/stati
 const withoutBlock = (text, which) => { const lines = text.split('\n'), at = lines.map((l, i) => /^s\.\S+$/.test(l) ? i : -1).filter(i => i >= 0)[which]; return lines.filter((_, i) => i !== at).join('\n') }
 let file = '', words = '', made = null, before1 = null
 /** On /keys/: the backup form with this file and these words. Gives what the form said. */
-async function restore(page, name, text, phrase, cardName = '') {
+async function restore(page, name, text, phrase, cardName = '') {          // the name is asked only for a file with two blocks
     writeFileSync(at(name), text); await M.go(page, '/keys/'); await page.locator('summary', { hasText: 'I have a backup of my key' }).click()
-    await page.setInputFiles('#backup-file', at(name)); await page.fill('#backup-phrase', phrase); if (cardName) await page.fill('#backup-name', cardName); await page.click('button:has-text("Bring my key back")')
+    await page.setInputFiles('#backup-file', at(name)); await page.fill('#backup-phrase', phrase); const two = (text.match(/^s\.\S+$/gm) ?? []).length > 1; await page.waitForFunction(t => document.getElementById('backup-name-box').hidden === !t, two, { timeout: WAIT }); if (cardName) await page.fill('#backup-name', cardName); await page.click('button:has-text("Bring my key back")')
     for (let i = 0; i < 150; i++) { const said = (await page.textContent('#backup-says')).trim(); if ((await keys(page)).length || (said && !said.startsWith('Opening the backup'))) break; await page.waitForTimeout(200) }
     return (await page.textContent('#backup-says')).trim()
 }

@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.32",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "A backup brings your card back too",
+      "notes": "A backup saved while swapping keys now brings back your card as well as your key: after a cleared browser, letters written for your card open again, and the contacts who compared it keep it as compared. The page asks for the name on the card, which changes neither the card nor the number to compare. If your contacts know another card of yours, the card from the file is not kept, and the page says so. A backup saved on Keys brings back the key only, and says so where it is offered. A file that holds only the signing half of a card says what it is (issue 574)."
+    },
+    {
       "version": "v0.2.31",
       "date": "2026-12-27",
       "kind": "feature",

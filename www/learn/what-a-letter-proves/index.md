@@ -2,7 +2,7 @@
 
 > What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 
-*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/what-a-letter-proves/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -39,7 +39,7 @@ When they answer your letter, the page says "It answers your last letter: your n
 
 ## A key for one exchange
 
-When you make a key, you can keep it, or take it for one exchange. A key for one exchange has no backup. It can no longer be used after a day, and it is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it. A letter for a key that is gone opens for nobody. A backup brings back your key, but not yet your card: after a restore, letters written for your old card no longer open, and you swap with your contacts again.
+When you make a key, you can keep it, or take it for one exchange. A key for one exchange has no backup. It can no longer be used after a day, and it is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it. A letter for a key that is gone opens for nobody. A backup saved in a swap brings back your key and your card, so letters written for your card open again. A backup saved on Keys brings back only the key: then letters written for your old card no longer open, and you swap with your contacts again.
 
 ## Not the same as a card whose letters are the message
 

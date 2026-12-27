@@ -529,6 +529,14 @@
           "at": "/open/"
         },
         {
+          "id": "backup-card",
+          "feature": "A backup saved while swapping keys brings back the card too, the same card for everybody, so letters written before a cleared browser open again; the signing key comes back not extractable, and a card that the contacts do not know is not kept",
+          "status": "trial",
+          "since": "v0.2.32",
+          "evidence": "`assets/app/unlock.js` restoreForm and signingFrom, `tests/test_backup_restore.mjs`; read by cl-1.security.semgrep",
+          "at": "/keys/"
+        },
+        {
           "id": "letters-agents",
           "feature": "Letters for agents, by code alone: the program `letters.mjs` makes a key, writes, opens and deletes letters, and shows the number to compare before an agent says that it compared it. No browser, no packages, no network; it runs on the code of this site",
           "status": "trial",

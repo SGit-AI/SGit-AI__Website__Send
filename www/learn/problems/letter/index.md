@@ -2,7 +2,7 @@
 
 > Find the browser that holds your key, try the original picture or ask for a new letter.
 
-*Source: <https://send.sgit.ai/learn/problems/letter/> · send.sgit.ai v0.2.31 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/learn/problems/letter/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -72,6 +72,6 @@ A key for one exchange stops working a day after it is made. You may also have d
 2. Give the writer the new public key picture. Compare the new number together.
 3. Ask the writer to write a new letter for that key. Sending the old picture again will not help.
 
-Did you bring your key back from a backup? It opens what was sent to you, but your card does not come back with it yet. A letter written for your old card then says that it was not written for your card. Swap again, and ask for a new letter.
+Did you bring your key back from a backup? A file saved in a swap brings back your key and your card. A file saved on Keys brings back only the key: a letter written for your old card then says that it was not written for your card. Swap again, and ask for a new letter.
 
 [Help with other pictures, links and files](/learn/problems/)

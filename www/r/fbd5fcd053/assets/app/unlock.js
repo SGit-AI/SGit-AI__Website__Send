@@ -105,6 +105,8 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
     const file = h('input', { id: 'backup-file', type: 'file', accept: '.txt,text/plain' })
     const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
     const name = h('input', { id: 'backup-name', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'backup-name-note' })
+    const nameBox = h('div', { id: 'backup-name-box', hidden: '' }, h('label', { for: 'backup-name' }, 'Your name, for your card'), name, h('p', { class: 'muted', id: 'backup-name-note' }, 'This file brings your card back too. Your contacts keep the name that they gave you.'))          // only for a file with two blocks: one saved in a swap
+    file.addEventListener('change', async () => { const t = file.files[0]?.size < 100000 ? await file.files[0].text() : ''; nameBox.hidden = t.split('\n').filter(line => send.link.findSecret(line)).length < 2 })
     const out = says('backup-says'), button = h('button', { class: 'btn secondary', type: 'submit' }, 'Bring my key back')
     async function submit(event) {
         event.preventDefault()
@@ -142,6 +144,6 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
     box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
         ...given ? [] : [h('label', { for: 'backup-file' }, 'The backup file of your key'), file],
         h('label', { for: 'backup-phrase' }, 'The words that open it'), phrase,
-        ...given ? [] : [h('label', { for: 'backup-name' }, 'Your name, for your card'), name, h('p', { class: 'muted', id: 'backup-name-note' }, 'Only for a file saved in a swap, which brings your card back too. Your contacts keep the name that they gave you.')], out,
+        ...given ? [] : [nameBox], out,
         h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'Nothing is uploaded.'))))
 }
