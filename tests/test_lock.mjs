@@ -275,6 +275,6 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await look('8-keys'); await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); await look('9-my-key')
         await go(page, link); await shown(page); await look('10-open')
         const { link: locked } = await make(v, 'file', 'passphrase'); await go(page, locked); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look('11-ask')
-        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.waitForSelector('#backup-words', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }
+        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.click('#backup-offer summary', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }
     })
 })
