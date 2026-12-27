@@ -245,11 +245,11 @@ def missing(code, root=ROOT, code_too=False):
     return out
 
 #   sentences that open.js and secret.mjs make of many small pieces, so that no file has them as they are
-MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
+MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^a pasted key, |^1 was here|^a file of contacts, |^send\.sgit\.ai, their key|^(1|\{\}) (badges?|keys? of vaults)\.$|^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
 
 def unused(code, root=ROOT):
     """The sentences that stand nowhere in the site any more: they are gone, or their English has changed."""
-    at = [f for d in ('pages', 'parts', 'assets') for f in (root / 'website' / d).rglob('*') if f.suffix in ('.html', '.js', '.mjs', '.json')] + [root / 'website/site.json', *(root / 'tools').glob('*.py'), *(root / 'www' / u.strip('/') / 'index.html' for u in pages(root))]
+    at = [f for d in ('pages', 'parts', 'assets') for f in (root / 'website' / d).rglob('*') if f.suffix in ('.html', '.js', '.mjs', '.json')] + [root / 'website/site.json', *(root / 'website/data').glob('agents*.json'), *(root / 'website/data').glob('people*.json'), *(root / 'website/static/api').rglob('send/*.js'), *(root / 'tools').glob('*.py'), *(root / 'www' / u.strip('/') / 'index.html' for u in pages(root))]
     clean = lambda s: tidy(re.sub(r'\\([\'"`])', r'\1', s).replace('&#8230;', '…').replace('&amp;', '&').replace('<wbr>', '')); all_ = clean('\n'.join(f.read_text(encoding='utf-8') for f in at if f.name != 'lang.py'))
     def put(x):          # "This ${what} is encrypted": most of its runs of three words are there. The names of kinds of files are made of two words
         w = x.split(' '); runs = [' '.join(w[i:i + 3]) for i in range(len(w) - 2)]

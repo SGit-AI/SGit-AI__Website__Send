@@ -1,7 +1,7 @@
 /* keys.js: the person's own key (mykey.js), and the keyring on this device. Every key this site made or was given, with a kind on each so a vault key is
  * never mistaken for a read key. Export moves it to a password manager; nothing here is uploaded anywhere. */
 import { loadApi, ringOf, accountNow } from './api.js'
-import { $, h, saveAs, button, copyButton, status, failed } from './ui.js'
+import { $, h, saveAs, button, copyButton, status, failed, sure } from './ui.js'
 import { myKey } from './mykey.js'
 import { earn } from './badge-keep.js'
 import { quietLine, shelf } from './badge-shelf.js'
@@ -43,7 +43,7 @@ function says() {
 function entry(e) {
     const value = h('span', { class: 'mono secret' }, e.value), when = (e.created || '').slice(0, 16).replace('T', ' ')
     const reveal = button('Reveal', () => { value.classList.toggle('secret'); reveal.textContent = value.classList.contains('secret') ? 'Reveal' : 'Hide' })
-    const forget = button('Forget', () => { if (confirm('Forget this entry on this device? There is no other copy unless you exported one.')) { ring.remove(e.id); render() } }, 'danger', { 'data-remove': e.id })
+    const forget = button('Forget', () => { if (sure('Forget this entry on this device? There is no other copy unless you exported one.')) { ring.remove(e.id); render() } }, 'danger', { 'data-remove': e.id })
     const stop = button('Revoke transfer', () => revoke(e, stop), 'danger', { 'data-revoke': e.id })
     // A sent file: what a person wants to copy is its link. Its key is beside that only when it was handed over apart. A stopped link is no use to anybody.
     const apart = e.link && !e.link.endsWith(e.value) && e.value.split('/')[1]
@@ -73,4 +73,4 @@ $('#import').addEventListener('change', async () => {
     // The page starts again, because its policy names the servers that the keyring has an access key for.
     try { location.hash = 'imported-' + ring.importJson(await f.text()); location.reload() } catch (err) { status(el.prog, err.message, 'error') }
 })
-$('#clear').addEventListener('click', () => { if (confirm('Forget the whole keyring on this device? Export it first if any of it matters. Your own key, at the top of this page, stays.')) { ring.clear(); render() } })
+$('#clear').addEventListener('click', () => { if (sure('Forget the whole keyring on this device? Export it first if any of it matters. Your own key, at the top of this page, stays.')) { ring.clear(); render() } })

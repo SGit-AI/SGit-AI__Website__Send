@@ -3,7 +3,7 @@
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
  * is the same key in a form that no page can take out again. The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
-import { h, saveAs, copy, errorText, status } from './ui.js'
+import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
 import { myKeys } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
@@ -56,7 +56,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     function newest(k) {
         const copyKey = button('secondary', 'Copy the key as text', () => copy(k.publicText, copyKey), { id: 'copy-key' })
         const message = job.message && h('textarea', { id: 'ask-message', rows: 7, readonly: true, 'aria-label': 'The message to send' }), copyAll = button('', 'Copy the message', () => copy(message.value, copyAll), { id: 'copy-ask' })
-        if (message) message.value = `${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address}`
+        if (message) message.value = forFriend(`${job.message}\nSave this picture: it is my public key. Then choose it on this page:\n${address}`)
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
             h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
             h('p', {}, message ? 'It is this picture. It can only encrypt, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only encrypt, so it is not secret.'),
@@ -80,7 +80,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     const remove = k => row(button('danger', 'Delete this key', async () => {
         const after = 'What was encrypted for it opens again only if you bring the key back from your backup.'
-        if (!confirm(`Delete the key ${k.fingerprint} from this browser?\n\n${after}`)) return
+        if (!sure(`Delete the key ${k.fingerprint} from this browser?\n\n${after}`)) return
         await myKeys.remove(k.fingerprint)
         await draw()
     }, { 'data-delete': true }))

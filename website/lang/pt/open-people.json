@@ -1,4 +1,5 @@
 {
+ ", and its private key is public on purpose.": ", e a chave privada dele é pública de propósito.",
  ", and this one is": ", e esta é",
  "A new key can mean a new computer. It can also mean that somebody else wants to read what you send. Call them, and compare the longer text, before you use it.": "Uma chave nova pode querer dizer um computador novo. Também pode querer dizer que outra pessoa quer ler o que envias. Liga-lhe, e comparem o texto mais comprido, antes de a usares.",
  "An e-mail address stands on every picture of your key, for everybody who sees it.": "Um endereço de e-mail fica em cada imagem da tua chave, à vista de quem a vir.",
@@ -27,5 +28,6 @@
  "You have not compared this key with them yet.": "Ainda não comparaste esta chave com essa pessoa.",
  "You have this key already. It is the key of {}.": "Já tens esta chave. É a chave de {!}.",
  "Your key, as a picture": "A tua chave, numa imagem",
- "Yours is": "A tua é"
+ "Yours is": "A tua é",
+ "{} is a": "{!} é um"
 }

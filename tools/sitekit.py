@@ -632,7 +632,8 @@ class Site:
 <meta property="og:description" content="{html.escape(desc)}">
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}
-{lang.others(page['url'], self.root)}{self.designs_script(page)}<script src="/assets/theme.js"></script>
+{self.designs_script(page)}<script src="/assets/theme.js"></script>
+{lang.others(page['url'], self.root)}
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}

@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.29",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "Send, Keys and Contacts in Portuguese",
+      "notes": "/pt/send/, /pt/keys/ and /pt/contacts/ are whole in Portuguese: your own key, its backup and the words, the keyring, the badges, everything removed from a browser, and the people you send to. The questions that the browser itself asks, as before a key is deleted, are in the language of the page too (issue 581)."
+    },
+    {
       "version": "v0.2.28",
       "date": "2026-12-27",
       "kind": "feature",

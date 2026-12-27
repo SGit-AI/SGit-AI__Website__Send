@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.29 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -244,6 +244,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
 | A first account, since v0.2.13: /login/ starts one that lives in this browser only, with its own place for what it keeps, until the tab closes, for a day, or until it is removed; its key is encrypted and opens with eight words, a recovery code or a passkey of the device; reached from Admin only. Not there yet: the account with Google, and swapping keys inside an account | trial | v0.2.13 | `website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486) |
+| Send, Keys and Contacts in Portuguese, since v0.2.29: /pt/send/, /pt/keys/ and /pt/contacts/, with the questions that the browser asks | shipped | v0.2.29 | `website/lang/pt/`, `tests/test_lang_keys.mjs` (Issues__Send #581) |
 | The home page in Portuguese, since v0.2.28: /pt/, with every step of the box that sends, and the line that is ready for a friend | shipped | v0.2.28 | `website/lang/pt/`, `tests/test_lang_home.mjs` (Issues__Send #581) |
 | Pages with an address of their own in Portuguese, since v0.2.27: the build makes them from the English page and website/lang/, with hreflang, and a link in the foot leads to the other language. /pt/ and /pt/examples/ are there | shipped | v0.2.27 | `tools/lang.py`, `website/lang/pages.json`, `website/assets/lang.js`, `tests/test_lang.mjs`, `tests/test_lang_home.mjs` (Issues__Send #581) |
 | Portuguese, since v0.2.23: /open/, /secret/ and /secret/share/ are in Portuguese of Portugal for a browser in Portuguese, with a link on the page to change it; what a sender wrote and the names of files are not translated; everybody else loads nothing of it; the card creator makes cards with Portuguese words on the picture; /secret/ stores no choice, and the picture of a secret, the message to go with it and the suggested words are still in English | shipped | v0.2.23 | `website/assets/lang.js`, `website/assets/lang/say.mjs`, `tools/lang.py`, `website/lang/pages.json`, `website/assets/tools/card-lang.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554) |
@@ -275,4 +276,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 46 shipped, 80 trial.
+**Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 47 shipped, 80 trial.

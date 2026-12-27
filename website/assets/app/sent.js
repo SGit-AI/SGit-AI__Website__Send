@@ -6,7 +6,7 @@
  * key, and that counts as no download. Google is not asked. No key is shown here: /keys/ does that. "Forget it here" and "Stop it for
  * everybody" are two buttons with two questions, because the first one stops nothing. */
 import { loadApi, settings, accountNow } from './api.js'
-import { $, h, button, status, failed, bytesLabel } from './ui.js'
+import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
 import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
@@ -88,12 +88,12 @@ function onTo(at) { const all = [...el.box.querySelectorAll('[data-forget]')], t
 
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
-    if (!confirm(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
+    if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
     ring.remove(e.id); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
 }
 
 async function stopIt(e, name, at, pressed) {
-    if (!confirm(`Stop "${name}", sent on ${at}, for everybody? The server deletes the encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
+    if (!sure(`Stop "${name}", sent on ${at}, for everybody? The server deletes the encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
     pressed.disabled = true
     try {
         await new send.SendTransfers({ endpoint: e.endpoint, accessToken: keyFor(e) }).remove(e.transferId, e.deleteSecret)
@@ -122,7 +122,7 @@ const named = list => { const all = list.map(e => `- ${nameOf(e)}`); return all.
 /** Stop every chosen file, one after the other, with one question. The ones that worked are marked stopped; the others stay chosen. */
 async function stopChosen() {
     const list = files().filter(e => chosen.has(e.id) && stoppable(e)), n = list.length
-    if (!n || !confirm(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody?\n\n${named(list)}\n\nThe server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
+    if (!n || !sure(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody?\n\n${named(list)}\n\nThe server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
     for (const b of el.box.querySelectorAll('#stop-chosen, [data-pick], [data-stop]')) b.disabled = true
     let done = 0, not = 0
     for (const e of list) {
