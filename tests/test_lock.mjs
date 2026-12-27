@@ -17,6 +17,7 @@ import path from 'node:path'
 import { forThisMachine } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
 import { stop } from './stop.mjs'
+import { apart } from './code.mjs'
 /** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
 const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
 /** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
@@ -42,8 +43,8 @@ const file = { name: NAME, mimeType: 'application/octet-stream', buffer: BYTES }
 let api, server, origin, browser, owner, mine, other                    // owner: the browser that has the key. mine: that key, from its backup. other: another key
 
 /** One browser of its own, and everything that it sent. The pages have their own strict policy, and what it refuses is an error in the console, so it is in faults. */
-async function visitor({ token = false, accept = true, ...options } = {}) {
-    const context = await browser.newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
+async function visitor({ token = false, accept = true, clipboard = false, ...options } = {}) {
+    const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
     const v = { context, sent: [], faults: [], said: [] }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('page', p => {
@@ -126,7 +127,7 @@ before(async () => {
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
     const pair = send.keys.makeKeyPair()
     // The owner makes a key in the browser, and saves the backup.
-    owner = await visitor(); const { page } = owner
+    owner = await visitor({ clipboard: true }); const { page } = owner
     await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT })
     const words = await page.innerText('#backup-words')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-backup')])
@@ -239,7 +240,7 @@ describe('who can open it', { concurrency: 4 }, () => {
         assert.ok(await page.locator(box).count())
     })
     test('what a person pastes as a key: PEM, a bundle and a link are taken, and everything else gets an answer', async () => {
-        const v = await visitor(), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]')
+        const v = await visitor({ clipboard: true }), { page } = v; await toSend(page); await choice(page, 'input[name=who][value=person]')
         const otherLong = await send.keys.compareText((await send.keys.readPublicKey(other.text)).publicKey); assert.match(otherLong, /^([0-9a-f]{4} ){7}[0-9a-f]{4}$/)
         const give = async x => { await page.fill('#their-key', ''); await page.fill('#their-key', x); return (await says(page, '#their-key-says')).replace(/\s+/g, ' ') }
         for (const x of [other.pem, JSON.stringify({ agent: 'made up', bundle: { v: 1, encrypt: other.pem, fingerprint: other.print, label: '<img src=x>' } }), other.text, `${origin}/send/#${other.text}`]) assert.match(await give(x), new RegExp(`This is the key ${other.print}\\. Compare this: ${otherLong} ?Ask the person to read theirs`))

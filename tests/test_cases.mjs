@@ -56,7 +56,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
         for (const v of [a, b]) { await quiet(v, PASSWORD, words); assert.equal(await v.page.evaluate(async () => (await indexedDB.databases()).length), 0) }
     })
     test('ask for a secret: a key, a message, the other person gives the picture to the page and types it, and only the first can read the answer', async () => {
-        const a = await visitor(), b = await visitor(), { words, message: asked, key, lock, backup } = await makeKey(a)
+        const a = await visitor({ clipboard: true }), b = await visitor(), { words, message: asked, key, lock, backup } = await makeKey(a)
         assert.equal(asked, message('ask-for-a-secret').message.replace('https://send.sgit.ai', origin), 'the page shows the message that the product writes'); assert.ok(!asked.includes('#')); assert.match(key, /^to\.[\w-]+$/); assert.equal(await a.page.locator('#my-key a[href*="#"]').count(), 0); assert.match(backup.name, /^send-key-backup-/); assert.ok(!backup.body.toString().includes(words))
         await a.page.click('#copy-ask'); assert.equal(await a.page.evaluate(() => navigator.clipboard.readText()), asked)
         const text = await a.page.innerText('#my-key'); assert.match(text, /the backup brings it back/); assert.doesNotMatch(text, /nobody can open/)

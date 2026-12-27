@@ -45,7 +45,7 @@ describe('inside another app', { concurrency: 2 }, () => {
         await page.click('#swap-save-backup'); await page.waitForSelector('#inside-save', { timeout: M.WAIT }); assert.match(await page.innerText('#inside-save'), /Look for send-key-backup-[0-9a-f]{16}\.txt on your phone before you close this page/); assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('every page of the tool says it, the strict ones too, at 320 px, and the address goes with one press', async () => {
-        const v = await inside({ viewport: { width: 320, height: 700 } }), { page } = v
+        const v = await inside({ viewport: { width: 320, height: 700 }, clipboard: true }), { page } = v
         for (const p of ['/', '/send/', '/open/', '/secret/', '/secret/share/', '/keys/', '/contacts/', '/use-cases/send-a-password/']) {
             await page.goto(M.origin + p); await page.waitForSelector('#inside-app', { timeout: M.WAIT }); await page.click('#inside-app summary'); await page.waitForTimeout(150)
             assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p); assert.match(await page.innerText("#inside-app"), /Google does not let you sign in[^]*The app can also see what is on this page/)

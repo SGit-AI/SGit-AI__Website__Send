@@ -14,7 +14,7 @@ import { execSync } from 'node:child_process'
 import path from 'node:path'
 import { countSteps } from './browser.mjs'
 import { stop, parts } from './stop.mjs'
-import { CODE, patientDrawings } from './code.mjs'
+import { CODE, patientDrawings, apart } from './code.mjs'
 
 const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
@@ -28,8 +28,8 @@ const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.en
 const { skip } = parts('home', 'look', 'size')
 let server, origin, browser, patient, ours
 
-async function visitor(options = {}) {
-    const context = await browser.newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
+async function visitor({ clipboard = false, ...options } = {}) {
+    const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
     const v = { context, sent: [], faults: [] }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`))
     context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
@@ -84,7 +84,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         })
     test('while somebody types a secret the picture is the message: it comes with the first key and not before, on a computer beside the box and on a phone between the field and the button; Copy gives it, the words come, and it counts once (issue 406)', async () => {
         for (const [width, height] of [[1280, 800], [390, 844]]) {
-            const v = await visitor({ viewport: { width, height } }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])
+            const v = await visitor({ viewport: { width, height }, clipboard: true }), { page } = v, asked = []; page.on('request', r => asked.push(r.url())); await countSteps(v.context); await v.context.grantPermissions(['clipboard-read', 'clipboard-write'])
             await page.goto(origin + '/'); await page.waitForSelector('#vault-pick option', { state: 'attached', timeout: WAIT }); await page.waitForTimeout(500); assert.ok(!asked.some(u => /live\.mjs/.test(u)), 'not before somebody types'); const state = s => page.waitForSelector(`#live-card[data-state=${s}]`, { timeout: WAIT }), steps = () => page.evaluate(() => window.__steps ?? [])
             await page.focus('#start-text'); await page.keyboard.type('t'); await page.waitForSelector('#send-form[data-stage=secret]'); await page.keyboard.type('ulip-ladder-42'); await state('ready'); assert.equal(await page.inputValue('#secret-text'), 'tulip-ladder-42'); assert.equal(await page.innerText('#go'), 'Copy the picture'); assert.doesNotMatch(await page.innerText('main'), /made when you press/)
             const at = s => page.locator(s).boundingBox(), [text, art, go] = [await at('#secret-text'), await at('#live-card'), await at('#go')], where = JSON.stringify({ text, art, go }); if (width > 900) assert.ok(art.x > text.x + text.width && art.y + art.height <= height, where); else assert.ok(art.y > text.y + text.height && go.y > art.y + art.height && go.y + go.height <= height, where)
@@ -147,7 +147,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
         await page.goto(origin + '/'); await page.click('#start-text'); const end = await letters(page, ['h', 'he', 'hel'], 'hello'); go(); await ready(page); await end(); await is(page, 'hello'); await context.close()
     })
     test('an encrypted text of ours pasted into the secret opens (#385)', async () => {
-        const v = await open(), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
+        const v = await open({ clipboard: true }), { page } = v; await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT })
         await page.click('#start-text'); await page.evaluate(() => navigator.clipboard.writeText('s.' + 'A'.repeat(60))); await page.keyboard.press('ControlOrMeta+V'); await page.waitForSelector('#open-it', { timeout: WAIT }); assert.equal(await page.inputValue('#secret-text'), '')
     })
     test('a picture that is not ours: it says so, and both ways on are there', async () => {
