@@ -13,6 +13,9 @@ const cross = (x, y) => `<path d="M${x - 11} ${y - 11}l22 22m0-22l-22 22" stroke
 const says3 = (list, ...draw) => draw.map((d, i) => d(`A drawing: ${list[i]}.`));
 const only = (what, i) => (s) => OLD[what](Array(6).fill(s))[i];
 
+/** A letter (#576): an envelope with a stamp and a seal, and a row of small marks that are the encrypted letter. 200 wide, 200 high from y 50. */
+export const envelope = (x = 0, y = 0, k = 1) => { let m = ''; const C = [G, A, R, '#2F7F86']; for (let i = 0; i < 16; i++) m += `<rect x="${22 + i * 10}" y="184" width="7" height="7" rx="1.5" fill="${C[(i * 7 + 3) % 4]}"/>`;
+  return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="10" y="50" width="180" height="150" rx="12" fill="${P}" stroke="${N}" stroke-width="4"/><path d="M12 62l88 68 88-68" fill="none" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><rect x="146" y="64" width="30" height="36" rx="3" fill="${A}" stroke="${N}" stroke-width="3"/><circle cx="100" cy="130" r="15" fill="${R}"/>${m}</g>`; };
 export const STEPS = {
   'send-a-password': (s) => says3(s, only('logins', 0), only('logins', 2), only('logins', 3)),
   'for-one-person': (s) => says3(s,
@@ -25,7 +28,7 @@ export const STEPS = {
     (l) => step(l, `${box(28, 64)}${key(108, 118, 1)}${arrow(178, 108, 22)}${paper(216, 68, 126, 78, 'Only for you', 'Tulip-42')}`)),
   'write-to-each-other': (s) => says3(s,          // #576 P1: cards swapped, a letter, the number read on a call
     (l) => step(l, `${person(66, 180, G, 2.2)}${person(296, 180, P, 2.2)}${open(110, 60, 1.05)}${open(222, 60, 1.05)}${arrow(146, 132, 64)}<path d="M214 160h-64m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
-    (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'See you at 4?')}${arrow(168, 112, 28)}${box(226, 62)}${lock(300, 112, 1.05)}`),
+    (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'Hi Bo!')}${arrow(168, 112, 28)}${envelope(214, 30, .68)}`),
     (l) => step(l, `${person(56, 184, G, 2.1)}${person(304, 184, P, 2.1)}${says(104, 36, 152, 64, ['03391 87606', '30155 98723'], 16)}`)),
   'between-agents': (s) => says3(s,
     (l) => step(l, `${bot(290, 128, A, 1.15)}${bot(70, 128, G, 1.15)}${open(154, 58, 1.2)}<path d="M208 142h-54m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),

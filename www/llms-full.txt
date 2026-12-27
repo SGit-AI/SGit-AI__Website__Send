@@ -8248,9 +8248,11 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 
 Make it once, and send its picture to the person you want to write to. The page asks you for a name first.
 
+Your card is the picture of your key: the next screens call it your key.
+
 Make my card
 
-Your card is made here and stays in this browser. We get nothing and keep nothing: the chat that carries the pictures cannot read them.
+Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.
 
 ## What happens
 
@@ -8260,7 +8262,7 @@ You send them the picture of your card. They give it to our page and send theirs
 
 - ### 2 You write a letter
 
-Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the card it was written for opens it.
+Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.
 
 - ### 3 You compare a number, once
 
@@ -8291,7 +8293,7 @@ Until then, a letter says that it was written for you, and who it says it is fro
 ## Questions
 
 Can somebody else read a letter?
-No. It opens only in the browser that has the card it was written for. Somebody who sees the picture in the chat sees an envelope.
+No. It opens only in the browser where the card it was written for was made. The picture of a card opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope.
 How do I know who wrote it?
 The page checks that nobody changed it, and that it came with the card that wrote it. Whose card that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a card. It is not a proof: only the number that you compare together is.
 Can they show my letter to others?

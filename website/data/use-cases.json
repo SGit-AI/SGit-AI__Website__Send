@@ -92,23 +92,23 @@
     "lead": "Swap a card once. Then each letter is a picture that only the other person can open, in any chat that you already use.",
     "free": "Free. No account, for you or for them.",
     "product": "letter",
-    "note": "Your card is made here and stays in this browser. We get nothing and keep nothing: the chat that carries the pictures cannot read them.",
+    "note": "Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.",
     "steps_title": "What happens",
     "steps": [
      ["You swap cards, once", "You send them the picture of your card. They give it to our page and send theirs back. Each of you is now in the other's contacts.", "two people give each other a card"],
-     ["You write a letter", "Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the card it was written for opens it.", "a short message turns into an envelope with a seal"],
+     ["You write a letter", "Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.", "a short message turns into an envelope with a seal"],
      ["You compare a number, once", "On a call, you read each other the same 40 digits. Then you know that the cards are yours, with nobody in between.", "two people on a call read the same number"]
     ],
     "other_title": "What the other person sees",
     "other_lead": "Your card, and later your letters. The page writes the message for you.",
-    "chat": {"picture": "lock", "message": "Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.", "answer": {"picture": "message", "message": "I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card."}},
+    "chat": {"picture": "lock", "message": "Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.", "answer": {"picture": "envelope", "message": "I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card."}},
     "does": [
      ["They give your card to our page", "They paste it, drop it or choose it. The page asks them for a name, and makes a card for them too."],
      ["They write back", "Under each letter there is a button to answer. The answer brings back a number from your letter, so you see that it answers yours."],
      ["You both compare the number", "Until then, a letter says that it was written for you, and who it says it is from. After that, the page shows the name as checked."]
     ],
     "questions": [
-     ["Can somebody else read a letter?", "No. It opens only in the browser that has the card it was written for. Somebody who sees the picture in the chat sees an envelope."],
+     ["Can somebody else read a letter?", "No. It opens only in the browser where the card it was written for was made. The picture of a card opens nothing, so it may lie in the chat. Somebody who sees the letter there sees an envelope."],
      ["How do I know who wrote it?", "The page checks that nobody changed it, and that it came with the card that wrote it. Whose card that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a card. It is not a proof: only the number that you compare together is."],
      ["Can they show my letter to others?", "Yes. A letter is signed, so whoever gets it can show that your card wrote it. Write in it what you would sign."],
      ["What if I use another browser?", "Open letters in the browser where you made your card. A private window forgets it when you close it."],
