@@ -50,6 +50,8 @@ function complete() {
         for (const d of declared) if (!listed.has(d)) wrong.push(`${f} has the part "${d}", and the list has not`)
         for (const l of listed) if (!declared.has(l)) wrong.push(`the list has "${f}, ${l}", and ${f} has no such part`)
     }
+    // a comment in the middle of a long line switches off all that follows, and nothing else tells: it happened twice (Issues__Send #534)
+    for (const f of readdirSync(HERE).filter(f => f.endsWith('.mjs'))) readFileSync(path.join(HERE, f), 'utf8').split('\n').forEach((l, i) => { if (/(?:^|\s)\/\/ .*[;)] *(?:await [\w.]+\(|assert[.(])/.test(l.replace(/"(?:[^"\\]|\\.)*"/g, '""'))) wrong.push(`tests/${f}:${i + 1}: a check stands behind a comment and does not run`) })
     for (const f of [...new Set(all.map(p => p.file)), ...Object.keys(apart)]) if (!files.includes(f)) wrong.push(`there is no tests/test_${f}.mjs`)
     if (wrong.length) end(`tests/parts.json: ${wrong.join('; ')}`)
 }
