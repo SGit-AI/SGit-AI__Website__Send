@@ -68,10 +68,10 @@ const beside = (made, ids, says, ...side) => h('div', { class: 'two hand-out swa
 /** What the two compare: one number for the two of them over the keys of both cards, once both are held (key-card.mjs pairCompare), with how,
  *  and one press when it is the same. It replaces the text of one card; before it, only that text, in the details. keep(): the contact, kept now if it is not yet.
  *  done(): the line that says who it is changes with it. */
-async function compareBox({ read, me = null, keep, done = () => {} }) {
+export async function compareBox({ read, me = null, keep, done = () => {}, label = 'It is the same' }) {          // also under an opened letter (letter-read.js)
     const single = h('details', { class: 'swap-one-card' }, h('summary', {}, 'The text of their card alone'), h('p', { class: 'mono' }, read.compare))
     if (!me) return h('div', { class: 'swap-compare-box' }, single)
-    const says = h('p', { class: 'progress', role: 'status' }), same = button('It is the same', async () => {
+    const says = h('p', { class: 'progress', role: 'status' }), same = button(label, async () => {
         same.disabled = true
         try { const c = await keep(); await markCard(await contacts.get(c.fingerprint), read); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
@@ -87,21 +87,27 @@ const stays = () => document.documentElement.dataset.inside ? h('p', { class: 's
 /** Before a first key: what people should call you, with a made-up name as the offer (#574 A1). Gives the name, after one press. An e-mail address is
  *  said plainly to stand on every picture of the key. */
 const MAIL_NOTE = 'An e-mail address stands on every picture of your key, for everybody who sees it.'
+/** The name and how long the key is kept, asked before a first key is made: by Swap keys, and by a first letter (#574). value: the name to start with; id: the prefix of the ids.
+ *  read() gives { name, once }, or says in says what is wrong and gives null. */
+export function firstKey(says, value = madeUpName(), id = 'swap') {
+    const field = nameField(`${id}-first-name`, value), note = h('p', { class: 'muted', id: `${id}-mail-note` }); note.hidden = true
+    field.addEventListener('input', () => { note.textContent = field.value.includes('@') ? MAIL_NOTE : ''; note.hidden = !field.value.includes('@') })
+    const keep = h('input', { type: 'radio', name: `${id}-life`, id: `${id}-keep-key`, checked: '' }), once = h('input', { type: 'radio', name: `${id}-life`, id: `${id}-once` })
+    const loses = h('p', { class: 'muted', id: `${id}-once-note` }, 'A key for one exchange has no backup. It can no longer be used after a day, and is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it.'); loses.hidden = true
+    for (const r of [keep, once]) r.addEventListener('change', () => { loses.hidden = !once.checked })
+    const life = h('fieldset', { class: 'swap-life' }, h('legend', {}, 'How long do you want this key?'), h('p', { class: 'check' }, keep, h('label', { for: keep.id }, ' To keep, in this browser')), h('p', { class: 'check' }, once, h('label', { for: once.id }, ' For one exchange: it can no longer be used after a day')), loses)
+    const read = () => {
+        const wanted = field.value.trim(), wrong = !wanted ? 'Type a name, or keep the made-up one.' : new TextEncoder().encode(wanted.normalize('NFC')).length > 64 ? 'This name is too long for the card. Take a shorter one.' : ''
+        if (wrong) { status(says, wrong, 'error'); field.setAttribute('aria-invalid', 'true'); field.focus(); return null }
+        field.removeAttribute('aria-invalid'); return { name: wanted, once: once.checked }
+    }
+    return { nodes: [h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, note), life], read }
+}
 function askName(box) {
     return new Promise(done => {
-        const field = nameField('swap-first-name', madeUpName()), says = h('p', { class: 'progress', role: 'status', id: 'swap-name-says' }), note = h('p', { class: 'muted', id: 'swap-mail-note' }); note.hidden = true
-        field.addEventListener('input', () => { note.textContent = field.value.includes('@') ? MAIL_NOTE : ''; note.hidden = !field.value.includes('@') })
-        const keep = h('input', { type: 'radio', name: 'swap-life', id: 'swap-keep-key', checked: '' }), once = h('input', { type: 'radio', name: 'swap-life', id: 'swap-once' })
-        const loses = h('p', { class: 'muted', id: 'swap-once-note' }, 'A key for one exchange has no backup. It can no longer be used after a day, and is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it.'); loses.hidden = true
-        for (const r of [keep, once]) r.addEventListener('change', () => { loses.hidden = !once.checked })
-        const life = h('fieldset', { class: 'swap-life' }, h('legend', {}, 'How long do you want this key?'), h('p', { class: 'check' }, keep, h('label', { for: 'swap-keep-key' }, ' To keep, in this browser')), h('p', { class: 'check' }, once, h('label', { for: 'swap-once' }, ' For one exchange: it can no longer be used after a day')), loses)
-        const go = button('Make my key', () => {
-            const wanted = field.value.trim()
-            if (!wanted) { status(says, 'Type a name, or keep the made-up one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
-            if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) { status(says, 'This name is too long for the card. Take a shorter one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
-            go.disabled = true; done({ name: wanted, once: once.checked })
-        }, '', { id: 'swap-make' })
-        screen(box, { step: 1, role: 'asker', title: 'What should people call you?', intro: 'It stands on the picture of your key. A made-up name is fine.' }, h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, note), life, row(go), says)
+        const says = h('p', { class: 'progress', role: 'status', id: 'swap-name-says' }), ask = firstKey(says)
+        const go = button('Make my key', () => { const r = ask.read(); if (r) { go.disabled = true; done(r) } }, '', { id: 'swap-make' })
+        screen(box, { step: 1, role: 'asker', title: 'What should people call you?', intro: 'It stands on the picture of your key. A made-up name is fine.' }, ...ask.nodes, row(go), says)
     })
 }
 
@@ -228,7 +234,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep) : '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => myName.value.trim()) : '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
@@ -286,10 +292,10 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
 }
 
 /** Step 3 (the conductor, 27 Dec): right after a card is given or an answer is kept, "Write a letter to Ana", where one is. keep(): the contact, kept now if it is not yet. */
-function letterOffer(send, name, keep) {
+function letterOffer(send, name, keep, mineName = () => '') {          // mineName: the name typed on that screen, for a first key
     const place = h('div', { class: 'letter-place' }), go = button(`Write a letter to ${name}`, async () => {
         go.disabled = true
-        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
+        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact, name: mineName() }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
     }, 'secondary', { id: 'swap-letter' })
     return h('div', { class: 'swap-letter-box' }, row(go), place)
 }
