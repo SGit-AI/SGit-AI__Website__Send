@@ -3,6 +3,21 @@ import { readCard } from '../secret/key-card.mjs'
 import { nameOk } from '../secret/name-rule.mjs'
 
 export const FORMAT = 'send.sgit.ai identity', VERSION = 1, MOST = 5 * 1024 * 1024
+export const FIRST = 'This file is a Send identity with its private keys. It is not encrypted. Whoever has it can read what was sent to this identity and sign as it.'
+const hex = async text => [...new Uint8Array(await globalThis.crypto.subtle.digest('SHA-256', new TextEncoder().encode(text)))].map(x => x.toString(16).padStart(2, '0')).join('')
+
+export async function asText(file) {
+    const json = JSON.stringify(file, null, 2)
+    return `${FIRST}\nIdentity: ${file.identity.name}. Made on ${file.made.slice(0, 10)}. Keys: ${file.keys.map(k => k.fingerprint).join(', ') || 'none'}.\nsha256: ${await hex(json)}\n\n${json}\n`
+}
+async function jsonOf(given) {
+    if (given.trimStart().startsWith('{')) return given
+    const at = given.indexOf('\n{'), head = at < 0 ? given : given.slice(0, at), sum = /^sha256: ([0-9a-f]{64})$/m.exec(head)?.[1]
+    if (!given.startsWith(FIRST) || at < 0 || !sum) throw fault('EFORMAT')
+    const json = given.slice(at + 1).replace(/\n$/, '')
+    if (await hex(json) !== sum) throw fault('EDAMAGED')
+    return json
+}
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' }, RSA = { name: 'RSA-OAEP' }
 const subtle = () => globalThis.crypto.subtle
 const b64u = bytes => btoa(String.fromCharCode(...new Uint8Array(bytes))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -12,6 +27,7 @@ const LABEL = 'PRIVATE' + ' KEY', pem = der => `-----BEGIN ${LABEL}-----\n${btoa
 
 const SAYS = {
     EJSON: 'This is not a file of an identity: it cannot be read as one.',
+    EDAMAGED: 'This file of an identity is damaged: it is not what was saved. Nothing was kept.',
     EFORMAT: 'This is not a file of an identity of Send.',
     ENEWER: 'This file was made by a newer page of Send. Load this page again, and try once more.',
     EBIG: 'This file is too large to be the file of an identity.',
@@ -47,7 +63,7 @@ export async function write({ send, account, keys, contacts, ring, now = Date.no
 export async function read({ send, text: given }) {
     if (typeof given !== 'string') throw fault('EJSON')
     if (given.length > MOST) throw fault('EBIG')
-    let f; try { f = JSON.parse(given) } catch { throw fault('EJSON') }
+    let f; try { f = JSON.parse(await jsonOf(given)) } catch (e) { throw e.code ? e : fault('EJSON') }
     if (!f || typeof f !== 'object' || f.format !== FORMAT) throw fault('EFORMAT')
     if (f.version !== VERSION) throw fault(Number.isInteger(f.version) && f.version > VERSION ? 'ENEWER' : 'EFORMAT')
     const id = f.identity; need(id && typeof id === 'object' && text(id.name, 200) && ['never', 'day'].includes(id.ends) && iso(id.until ?? null))

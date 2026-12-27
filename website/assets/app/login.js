@@ -41,7 +41,7 @@ function ways(said = '') {
                 h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'))),
         h('section', { id: 'from-file', 'aria-labelledby': 'h-from-file' }, h('h2', { id: 'h-from-file' }, 'From a file'),
             h('p', {}, 'The file of an identity, saved with Take it with you, here or in another browser. It comes in as a new identity of this browser.'),
-            h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.json,application/json', onchange: e => fromFile(e.target) })),
+            h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.txt,.json,text/plain,application/json', onchange: e => fromFile(e.target) })),
             h('p', { class: 'progress', role: 'status', id: 'from-file-says' })),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
@@ -136,7 +136,7 @@ async function area({ fresh = false, said = '' } = {}) {
         h('section', { 'aria-labelledby': 'h-secrets' }, h('h3', { id: 'h-secrets' }, 'Secrets'), h('p', {}, 'Keeping a secret here comes next. Today a secret that you share is kept nowhere.')),
         h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet. ' : contacts === 1 ? 'One contact. ' : `${contacts} contacts. `, h('a', { href: '/contacts/' }, 'Contacts'))),
         h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys')),
-            h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you.')),
+            h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you. Keep it like a house key, and delete it when the move is done.')),
         h('section', { 'aria-labelledby': 'h-more' }, h('h3', { id: 'h-more' }, 'On your other devices'),
             h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'),
             button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
@@ -171,7 +171,7 @@ async function take() {          // the file of #605 piece F: the identity whole
         const account = current(), [{ loadApi }, F] = await Promise.all([import('./api.js'), import('./identity-file.mjs')])
         let ring = { entries: [] }; try { ring = JSON.parse(account.storage.getItem(RING)) ?? ring } catch { /* nothing */ }
         const file = await F.write({ send: await loadApi(), account, keys: await keysIn(account.keys), contacts: await contactsIn(account.keys).catch(() => []), ring })
-        saveAs(new TextEncoder().encode(JSON.stringify(file, null, 2) + '\n'), `${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}.send-identity.json`, 'application/json')
+        saveAs(new TextEncoder().encode(await F.asText(file)), `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${file.made.slice(0, 10)}.txt`, 'text/plain')          // no secret and no fingerprint in the name (security)
         status(prog, 'Saved. Whoever has this file is you: keep it to yourself.', 'ok')
     } catch (e) { status(prog, `It could not be saved: ${e.message}`, 'error') }
 }
@@ -196,7 +196,7 @@ async function fromFile(input) {
             if (JSON.parse(current().storage.getItem(RING))?.entries?.length !== entries.length) throw new Error('read back')
         } catch { end(a.id); throw new Error('It could not be kept whole in this browser, so nothing was kept.') }
         const many = (n, one, more) => `${n} ${n === 1 ? one : more}`
-        await area({ said: `${got.identity.name} is here, from its file: ${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}.` })
+        await area({ said: `${got.identity.name} is here, from its file: ${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}. Delete the file now that the move is done.` })
     } catch (e) { tell(e.message) } finally { input.value = '' }
 }
 /** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */

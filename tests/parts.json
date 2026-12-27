@@ -120,6 +120,7 @@
   {"file": "letters_program", "part": "all", "seconds": 15, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "letters_way", "part": "all", "seconds": 50, "about": "letters the whole way, as the trial's try.cjs went it: two browsers and an agent (Issues__Send #574)"},
   {"file": "two_tabs", "part": "all", "seconds": 35, "about": "two identities of one person in two tabs of one browser: they swap keys and write to each other, both ways (the principles of Send, 1, 2, 4 and 8; Issues__Send #605)"},
+  {"file": "identity_file", "part": "all", "seconds": 30, "about": "an identity leaves as one file and another browser takes it in; a damaged or strange file is refused whole (the principles of Send, 7; Issues__Send #605 piece F)"},
   {"file": "backup_restore", "part": "all", "seconds": 40, "about": "a backup saved in a swap comes back on /keys/ and opens what was sent to that key (Issues__Send #574)"},
   {"file": "feedback_page", "part": "all", "seconds": 4, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
   {"file": "feedback", "part": "all", "seconds": 2, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},

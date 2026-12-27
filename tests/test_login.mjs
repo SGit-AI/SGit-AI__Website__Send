@@ -77,7 +77,7 @@ describe('Your Send: accounts of just this browser', () => {
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), null, 'moved, not copied'); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), [], 'the contact moved too')
         assert.deepEqual(await contactsIn(page, `send.sgit.ai.keys.${a.id}`), ['Jo Example'])
         await page.click('#remove'); await says(page, '#end', /Delete this identity/); const file = await M.saved(page, () => page.click('#take'))
-        const f = JSON.parse(String(file.body)); assert.equal(f.format, 'send.sgit.ai identity'); assert.deepEqual([...f.sent, ...f.other].map(e => e.label), ['from-before.txt']); assert.deepEqual(f.contacts.map(c => c.name), ['Jo Example'])
+        const body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.match(body, /^This file is a Send identity with its private keys\./); assert.equal(f.format, 'send.sgit.ai identity'); assert.deepEqual([...f.sent, ...f.other].map(e => e.label), ['from-before.txt']); assert.deepEqual(f.contacts.map(c => c.name), ['Jo Example'])
         assert.match(await page.innerText('#take-says'), /not encrypted/); await page.click('#end-now'); await says(page, '#progress', /Deleted\./)
         assert.equal((await keysOf(page)).some(k => k.includes(a.id)), false, 'nothing of the account is left'); assert.deepEqual(await accounts(page), []); clean(v); await v.context.close()
     })
