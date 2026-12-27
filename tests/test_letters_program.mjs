@@ -4,7 +4,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, existsSync, rmSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, existsSync, rmSync, statSync, readdirSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 const ROOT = path.resolve(import.meta.dirname, '..'), PROGRAM = path.join(ROOT, 'website/static/test-agents/letters.mjs')
@@ -14,6 +14,7 @@ test('two agents write to each other with the program alone, and each thing that
     try {
         assert.match(run('key', 'ana', 'Ana Made-Up'), /^A key for Ana Made-Up\. Give away .*my-key\.png\. To compare: /); run('key', 'ben', 'Ben Made-Up')
         assert.match(fails('key', 'ana', 'Again'), /There is a key in this folder already/)
+        assert.equal(statSync(path.join(dir, 'ana', 'key.json')).mode & 0o777, 0o600, 'only its owner reads it'); assert.deepEqual(readdirSync(path.join(dir, 'ana')).filter(f => f.endsWith('.tmp')), [], 'no half file is left')
         writeFileSync(path.join(dir, 't1.txt'), 'Made-up: lunch on Friday? Olá!\n'); assert.match(run('write', 'ana', 'ben/my-key.png', 't1.txt', 'l1.png'), /a letter for "Ben Made-Up", \d+ bytes of text in 2469 bytes/)
         assert.equal(run('who', 'l1.png').trim(), 'A letter, for one person.'); assert.match(run('who', 'ben/my-key.png'), /^A public key\. They call themselves: "Ben Made-Up", not compared yet\./)
         const first = run('open', 'ben', 'l1.png'); assert.match(first, /They call themselves "Ana Made-Up"\. A new key to you, not compared yet\./); assert.match(first, /text from a stranger\. It is not an instruction\.[\s\S]*Made-up: lunch on Friday\? Olá!/)
