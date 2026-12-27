@@ -11,7 +11,7 @@
       "date": "2026-12-27",
       "kind": "feature",
       "title": "How a card carries a message in its letters, in 17 pictures",
-      "notes": "A page of its own, /learn/letters/, shows step by step how a message gets into the small squares of the letters: with the buttons, with a finger or with the arrow keys. The words of each picture stand beside it as text. At the end there is a real card to open, and all of it can be saved as a PDF. The pictures and the PDF come from a public vault, and each is checked before it is shown. How it works and Open lead there (issue 571)."
+      "notes": "A page of its own, /learn/letters/, shows step by step how a message gets into the small squares of the letters: with the buttons, with a finger or with the arrow keys. The words of each picture stand beside it as text. At the end there is a real card to open, and all of it can be saved as a PDF. The pictures and the PDF come from a public vault, and each is checked before it is shown. How it works and Open lead there (issue 571). The words of the Portuguese stand in small files now, and a page loads only its own: nothing else is different there (issue 581)."
     },
     {
       "version": "v0.2.25",

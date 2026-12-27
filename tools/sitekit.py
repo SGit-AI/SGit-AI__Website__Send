@@ -22,6 +22,7 @@ ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
 import free
+import lang
 import examples_page, letters_page, media
 import modules
 import people
@@ -288,7 +289,7 @@ class Site:
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
             if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
-            return bounty.put(page['body']).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
+            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -750,6 +751,7 @@ class Site:
         out.mkdir(parents=True)
         shutil.copytree(self.root / 'website' / 'assets', out / 'assets')
         (out / free.FILE).write_text(free.module(self.free), encoding='utf-8')
+        lang.write(out, self.root)                                  # the other languages, from website/lang/ (tools/lang.py)
         rendered = []
         for page in self.pages:                                    # first every body, for the files that pages make (people-to-add.js), which are code too
             body, headings = self.render_body(page); rendered.append((page, body, headings))

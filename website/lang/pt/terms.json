@@ -1,0 +1,39 @@
+{
+ "about": "Portuguese of Portugal, with tu. One word for one thing, everywhere. Read this first.",
+ "terms": {
+  "file": "ficheiro",
+  "picture": "imagem",
+  "encrypted, to encrypt": "encriptado, encriptar. Never bloqueado",
+  "key": "chave",
+  "access key": "chave de acesso",
+  "read key": "chave de leitura",
+  "passphrase": "palavras secretas",
+  "password": "palavra-passe",
+  "secret": "segredo",
+  "message": "mensagem",
+  "vault": "cofre",
+  "contacts": "contactos",
+  "test agent": "agente de teste",
+  "screenshot": "captura de ecrã",
+  "browser": "navegador",
+  "server": "servidor",
+  "settings": "Definições",
+  "link": "link",
+  "chat": "chat",
+  "QR code": "código QR",
+  "damaged": "estragado",
+  "not compared yet": "ainda por comparar",
+  "one half of a pair": "uma metade de um par",
+  "end date": "a data em que acaba",
+  "to drop": "largar",
+  "to paste": "colar",
+  "to save": "guardar",
+  "sender": "quem te enviou"
+ },
+ "rules": [
+  "A sentence is written as a person would say it, and not word for word.",
+  "Nobody is he or she: a contact is essa pessoa.",
+  "Nothing from Brazil: ecrã and not tela, ficheiro and not arquivo, guardar and not salvar, telemóvel and not celular.",
+  "No long dash."
+ ]
+}

@@ -963,7 +963,7 @@
           "feature": "Portuguese, since v0.2.23: /open/, /secret/ and /secret/share/ are in Portuguese of Portugal for a browser in Portuguese, with a link on the page to change it; what a sender wrote and the names of files are not translated; everybody else loads nothing of it; the card creator makes cards with Portuguese words on the picture; /secret/ stores no choice, and the picture of a secret, the message to go with it and the suggested words are still in English",
           "status": "shipped",
           "since": "v0.2.23",
-          "evidence": "`website/assets/lang.js`, `website/assets/lang/say.mjs`, `website/assets/lang/pt.mjs`, `website/assets/tools/card-pt.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554)"
+          "evidence": "`website/assets/lang.js`, `website/assets/lang/say.mjs`, `tools/lang.py`, `website/lang/pages.json`, `website/assets/tools/card-lang.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554)"
         },
         {
           "feature": "The letters are the message, since v0.2.26: /learn/letters/ shows in 17 pictures how a card carries an encrypted message in its letters, with the words of each as text, a PDF, and a real card to open; the pictures and the PDF come from a public vault, checked against our list",

@@ -1,6 +1,7 @@
 /* start.mjs: starts the page, and says so when its code does not load. */
 import('./secret.mjs').catch(() => { document.getElementById('broken').hidden = false })
-// In Portuguese (#554), as in ../lang.js, which would be one request too many here
-let lang = /[?&]lang=(\w+)/.exec(location.search)?.[1]
+// In another language (#554), as in ../lang.js, which would be one request too many here
+let lang = /[?&]lang=(\w\w)\b/.exec(location.search)?.[1]
 try { lang ??= localStorage['send.sgit.ai.lang'] } catch { }
-if (/^pt/.test(lang || navigator.language) && document.querySelector('[data-lang]')) import('/assets/lang/pt.mjs').catch(() => {})
+lang = (lang || navigator.language).slice(0, 2)
+if (/^\w\w$/.test(lang) && document.querySelector(`[data-lang][lang="${lang}"]`)) import(`/assets/lang/${lang}/${document.body.dataset.page.slice(1, -1).replaceAll('/', '-')}.mjs`).catch(() => {})

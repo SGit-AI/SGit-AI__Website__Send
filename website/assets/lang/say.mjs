@@ -31,9 +31,17 @@ export function say(code, words, part = x => x) {
         for (const a of NAMES) if (n.hasAttribute(a)) name(n, a)
         for (const c of n.childNodes) walk(c)
     }
-    document.documentElement.lang = code; document.title = turn(document.title) ?? document.title; walk(document.body)
+    const short = code.slice(0, 2); document.documentElement.lang = code; document.title = turn(document.title) ?? document.title; walk(document.body)
     new MutationObserver(list => { for (const m of list) if (m.type === 'childList') m.addedNodes.forEach(walk); else if (m.type === 'characterData') put(m.target); else name(m.target, m.attributeName) })
         .observe(document.body, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: NAMES })
-    for (const a of document.querySelectorAll('[data-lang]')) { a.textContent = 'English'; a.lang = 'en'; a.href = '?lang=en' }
+    for (const a of document.querySelectorAll(`[data-lang][lang="${short}"]`)) { a.textContent = 'English'; a.lang = 'en'; a.href = '?lang=en' }
     return turn
 }
+
+/** A date inside a sentence: 'Saturday 2 January 2027, 19:30' is 'sábado, 2 de janeiro de 2027, 19:30'. s: the settings of a language, website/lang/<language>/settings.json. */
+export function dates({ days, months, date }) {
+    const form = new RegExp(`(?:(${Object.keys(days).join('|')}) )?\\b(\\d{1,2}) (${Object.keys(months).join('|')})\\b(?: (\\d{4}))?(?: at (?=\\d))?`, 'g')
+    return s => s.replace(form, (all, d, n, m, y) => `${d ? date.day.replace('{}', days[d]) : ''}${date.month.replace('{1}', n).replace('{2}', months[m])}${y ? date.year.replace('{}', y) : ''}${/ at $/.test(all) ? date.at : ''}`)
+}
+/** What each module of tools/lang.py calls: this language, when the page is there. */
+export function speak(settings, words) { const go = () => say(settings.code, words, dates(settings)); if (document.body && document.readyState !== 'loading') go(); else addEventListener('DOMContentLoaded', go) }

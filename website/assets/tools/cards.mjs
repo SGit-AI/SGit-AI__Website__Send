@@ -6,6 +6,7 @@ import { DRAWINGS } from '../secret/drawn/index.mjs'
 import { KINDS } from '../secret/kinds/index.mjs'
 import { CARD } from '../secret/templates.mjs'
 import { toText } from '../secret/api.mjs'
+import { CARDS } from '../lang/cards.mjs'
 import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
 
 /** To add an occasion, add a line: its name, the large words, the drawing, its colours, and a message to begin with. */
@@ -18,8 +19,8 @@ export const EVENTS = [
     ['My own words', CARD.title, 'saturn', 0, ''],
 ]
 const line = title => `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/open/`
-/** The languages that a card can have (#554). Each one but English is a file, which comes when it is chosen: its occasions, its line, and the words on the picture. */
-const LANGUAGES = [['English', async () => ({ EVENTS, TITLE: CARD.title, line })], ['Português', () => import('./card-pt.mjs')]]
+/** The languages that a card can have (#554). Each one but English comes when it is chosen: its occasions, its line, and the words on the picture (website/lang/<language>/card.json). */
+const LANGUAGES = [['English', async () => ({ EVENTS, TITLE: CARD.title, line })], ...CARDS.map(([code, name]) => [name, async () => (await import('./card-lang.mjs')).cardsIn(code, EVENTS)])]
 const PATIENCE = 4000          // some browsers on a phone never answer when a page asks them to copy a picture
 const canCopy = !!(window.ClipboardItem && navigator.clipboard?.write)
 const MOST = 1400, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
@@ -61,7 +62,7 @@ async function language(i) {
     const on = chosen('event'); events(on); replaced(words.EVENTS[on][1], words.EVENTS[on][4]); make(true)
 }
 function begin() {
-    const mine = Math.max(0, LANGUAGES.findIndex(([name]) => name === 'Português' && /^pt\b/.test(navigator.language)))
+    const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === navigator.language.slice(0, 2)))
     given = { title: '', text: '', line: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line']) $(id).value = ''
     choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine); events(); occasion(); if (mine) language(mine); else make(true)
 }
