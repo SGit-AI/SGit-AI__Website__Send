@@ -966,6 +966,12 @@
           "evidence": "`website/assets/lang.js`, `website/assets/lang/say.mjs`, `website/assets/lang/pt.mjs`, `website/assets/tools/card-pt.mjs`, `tests/test_lang.mjs`, `tests/test_tools.mjs` (Issues__Send #554)"
         },
         {
+          "feature": "The letters are the message, since v0.2.26: /learn/letters/ shows in 17 pictures how a card carries an encrypted message in its letters, with the words of each as text, a PDF, and a real card to open; the pictures and the PDF come from a public vault, checked against our list",
+          "status": "shipped",
+          "since": "v0.2.26",
+          "evidence": "`website/data/letters.json`, `tools/letters_page.py`, `website/assets/app/letters.js`, `website/assets/app/vault-files.js`, `tests/test_letters_page.mjs` (Issues__Send #571)"
+        },
+        {
           "feature": "Examples to open, since v0.2.22: /examples/ has nine files, one for each kind that /open/ shows, and seven messages, one in each drawing, all encrypted inside pictures that Send made; each one is pressed, dragged or downloaded, and opens; the files come from a public vault, and one that is not on our list is not opened",
           "status": "shipped",
           "since": "v0.2.22",

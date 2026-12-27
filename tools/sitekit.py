@@ -22,7 +22,7 @@ ROOT  = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import bounty
 import free
-import examples_page, media
+import examples_page, letters_page, media
 import modules
 import people
 import rsakey
@@ -287,6 +287,7 @@ class Site:
             if '<!-- designs -->' in page['body']: self.designs_page(page)
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
+            if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
             return bounty.put(page['body']).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)

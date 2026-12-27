@@ -3,9 +3,16 @@
     "about": "Words in the notes that lead to a page: the first time in each version. An address of a page, as /login/, and the numbers of issues become links by themselves.",
     "What you sent": "/sent/", "card creator": "/tools/cards/", "a card for a birthday": "/tools/cards/", "media centre": "/admin/media/", "Prices": "/use/pricing/", "Settings": "/settings/", "debrief": "/admin/debriefs/",
     "Under Tools": "/tools/", "test agents": "/test-agents/", "contacts": "/contacts/", "key pair": "/tools/key-pair/", "UUID": "/tools/uuid/", "the photo tool": "/tools/photo-data/", "storyboards": "/storyboards/",
-    "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the home page": "/"
+    "the page about counting": "/about/privacy/", "The page about what this site counts": "/about/privacy/", "bug bounty": "/learn/security/bounty/", "Use cases": "/use-cases/", "REST API": "/use/rest-api/", "the drawing that holds the message": "/learn/letters/", "the home page": "/"
   },
   "versions": [
+    {
+      "version": "v0.2.26",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "How a card carries a message in its letters, in 17 pictures",
+      "notes": "A page of its own, /learn/letters/, shows step by step how a message gets into the small squares of the letters: with the buttons, with a finger or with the arrow keys. The words of each picture stand beside it as text. At the end there is a real card to open, and all of it can be saved as a PDF. The pictures and the PDF come from a public vault, and each is checked before it is shown. How it works and Open lead there (issue 571)."
+    },
     {
       "version": "v0.2.25",
       "date": "2026-12-27",

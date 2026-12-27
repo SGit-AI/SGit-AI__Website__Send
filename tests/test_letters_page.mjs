@@ -1,0 +1,77 @@
+/* test_letters_page.mjs: /learn/letters/, how a card carries a message in its letters: pictures out of a vault, their words, the PDF in parts, and a real card (Issues__Send #571). Here there is a vault
+ * of this test on the server in memory, with made-up files. The card at the end is the real one, from the site.
+ *
+ *   node --test tests/test_letters_page.mjs          See browser.mjs for what it needs */
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
+import { createHash, randomBytes } from 'node:crypto'
+import { readFile } from 'node:fs/promises'
+import path from 'node:path'
+import { ROOT, WAIT, origin, start, end, api, send, visitor, go, look, says, saved } from './browser.mjs'
+
+const data = JSON.parse(await readFile(path.join(ROOT, 'website/data/letters.json'), 'utf8')), { pages, pdf } = data, N = pages.length, picture = await readFile(path.join(ROOT, 'website/assets/letters/01.webp'))
+const files = Object.fromEntries([...pages.map(p => [p.file, picture]), ...pdf.parts.map((p, n) => [p.file, randomBytes(n === pdf.parts.length - 1 ? 1000 : 60000)])]), sum = b => createHash('sha256').update(b).digest('hex'), split = f => ['/' + f.slice(0, f.lastIndexOf('/')), f.slice(f.lastIndexOf('/') + 1)]; let key
+before(async () => {
+    await start(); const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8')).release, lib = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin, 'tests/_lib.mjs')
+    ;(await import(lib)).loadVaultLibrary(); await send.vault.ready()
+    const made = await send.vault.createVault(send.vault.client({ endpoint: api.base, accessToken: api.token }), { name: 'made up' }); key = made.readKey
+    for (const [f, b] of Object.entries(files)) await send.vault.writeFile(made.vault, ...split(f), new Uint8Array(b))
+    await send.vault.publish(made.vault)
+})
+after(end)
+/** The page, with the vault of this test. wrong: a file that is not the one on the list. */
+async function open({ wrong, ...options } = {}) {
+    const v = await visitor(options); await go(v.page, '/learn/letters/'); await v.page.waitForSelector('#moves:not([hidden])', { timeout: WAIT })
+    await v.page.evaluate(([k, s]) => Object.assign(document.querySelector('#letters').dataset, { key: k, sums: s }), [key, JSON.stringify(Object.fromEntries(Object.entries(files).map(([f, b]) => [f, f === wrong ? '0'.repeat(64) : sum(b)])))]); return v
+}
+const seen = page => page.evaluate(() => { const b = document.querySelector('#strip').getBoundingClientRect(); return [...document.querySelectorAll('.l-one')].findIndex(x => Math.abs(x.getBoundingClientRect().left - b.left) < 6) + 1 })
+const at = async (page, n) => { await says(page, '#at', new RegExp(`^${n} of ${N}$`)); await page.waitForFunction(n => { const s = document.querySelector('#strip'); return Math.abs(s.scrollLeft - (n - 1) * s.clientWidth) < 3 }, n, { timeout: WAIT }); assert.equal(await seen(page), n) }
+const shown = (page, n) => page.waitForFunction(n => document.querySelectorAll('.l-one')[n - 1].querySelector('img')?.naturalWidth > 0, n, { timeout: WAIT })
+
+test('the words of every picture stand as text, the first two pictures are there, and no server is asked before somebody moves', async () => {
+    const v = await open(), { page } = v; await page.waitForLoadState('networkidle')
+    assert.deepEqual(await page.locator('.l-one').evaluateAll(a => a.map(x => [...x.querySelectorAll('.l-words > *')].map(y => y.textContent))), pages.map(p => [p.kicker, p.title, p.text]))
+    await shown(page, 1); assert.equal(await page.locator('.l-pic img').count(), 2); assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
+    const w = await visitor({ javaScriptEnabled: false }); await w.page.goto(origin + '/learn/letters/'); for (const p of pages) assert.ok(await w.page.getByRole('heading', { name: p.title, exact: true }).count(), p.title); assert.equal(await w.page.locator('#moves').isVisible(), false); await w.context.close()
+})
+for (const [name, options] of [['computer', { viewport: { width: 1280, height: 900 } }], ['phone', { viewport: { width: 390, height: 844 } }], ['phone, less motion', { viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }]]) test(`with the button through all ${N} and back: ${name}`, async () => {
+    const v = await open(options), { page } = v; assert.equal(await page.locator('#back').getAttribute('aria-disabled'), 'true')
+    for (let n = 2; n <= N; n++) { await page.click('#next'); await at(page, n); await shown(page, n); assert.equal(await page.locator('.l-one').nth(n - 1).locator('img').getAttribute('alt'), pages[n - 1].alt) }
+    assert.equal(await page.locator('#next').getAttribute('aria-disabled'), 'true'); await page.click('#next', { force: true }); await at(page, N); await page.click('#back'); await at(page, N - 1)
+    if (options.reducedMotion) assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('#strip')).scrollBehavior), 'auto'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('with the keyboard alone: into the pictures, on, back, to the end, and to the card', async () => {
+    const v = await open(), { page } = v; for (let i = 0; i < 60 && await page.evaluate(() => document.activeElement?.id) !== 'strip'; i++) await page.keyboard.press('Tab')
+    assert.equal(await page.evaluate(() => document.activeElement.id), 'strip'); await page.keyboard.press('ArrowRight'); await at(page, 2); await shown(page, 2); await page.keyboard.press('ArrowRight'); await at(page, 3); await page.keyboard.press('ArrowLeft'); await at(page, 2); await page.keyboard.press('End'); await at(page, N); await shown(page, N); await page.keyboard.press('Home'); await at(page, 1)
+    for (let i = 0; i < 12 && await page.evaluate(() => document.activeElement?.textContent) !== 'Open this card'; i++) await page.keyboard.press('Tab')
+    await page.keyboard.press('Enter'); await page.waitForURL('**/secret/', { timeout: WAIT }); await v.context.close()
+})
+test('with a finger: a slide sideways moves one picture, and gets the next', async () => {
+    const v = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true }), { page } = v; await page.evaluate(() => scrollTo(0, 200)); const cdp = await v.context.newCDPSession(page)
+    for (const [type, x] of [['touchStart', 330], ...[300, 260, 220, 180, 140, 100, 60].map(x => ['touchMove', x]), ['touchEnd']]) { await cdp.send('Input.dispatchTouchEvent', { type, touchPoints: x ? [{ x, y: 400 }] : [] }); await page.waitForTimeout(16) }
+    await at(page, 2); await shown(page, 2); await shown(page, 3); await v.context.close()
+})
+test('the PDF comes in parts and is saved whole, byte for byte; a part that is not on our list saves nothing', async () => {
+    const v = await open(), { page } = v, got = await saved(page, () => page.click('#pdf')); assert.equal(got.name, pdf.name); assert.deepEqual(got.body, Buffer.concat(pdf.parts.map(p => files[p.file]))); await says(page, '#pdf-says', /Saved as/); await v.context.close()
+    const w = await open({ wrong: pdf.parts[1].file }); let n = 0; w.page.on('download', () => n++); await w.page.click('#pdf'); await says(w.page, '#pdf-says', /not the one on our list/); assert.equal(n, 0); await w.context.close()
+})
+test('a picture that is not the one on our list is not shown, its words stand, and it comes when it is asked again', async () => {
+    const v = await open({ wrong: pages[2].file }), { page } = v; await page.click('#next'); await at(page, 2); await page.click('#next'); await at(page, 3); await says(page, '#says', /not the one on our list/); assert.equal(await page.locator('.l-one').nth(2).locator('img').count(), 0); assert.ok(await page.getByRole('heading', { name: pages[2].title }).isVisible())
+    await page.evaluate(([f, s]) => { const b = document.querySelector('#letters'); b.dataset.sums = JSON.stringify({ ...JSON.parse(b.dataset.sums), [f]: s }) }, [pages[2].file, sum(picture)]); await page.click('#next'); await at(page, 4); await page.click('#back'); await at(page, 3); await shown(page, 3); assert.equal(await page.locator('#says').textContent(), ''); await v.context.close()
+})
+test('the card at the end is real: pressed, saved and chosen, it opens', async () => {
+    const v = await open(), { page } = v, read = async () => { await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.locator('#read-text').textContent(), /Every small square in these letters is a piece of this message/) }
+    const got = await saved(page, () => page.getByRole('link', { name: 'Save it' }).click()); await page.locator('.l-card').click(); await read()
+    await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', { name: got.name, mimeType: 'image/webp', buffer: got.body }); await read(); assert.deepEqual(v.sent.filter(s => s.includes(api.base)), []); assert.deepEqual(v.faults, []); await v.context.close()
+})
+test('one finds the page from Open and from How it works, and a link to it shows its own picture', async () => {
+    for (const f of ['open', 'learn']) assert.match(await readFile(path.join(ROOT, 'www', f, 'index.html'), 'utf8'), /<main[\s\S]*href="\/learn\/letters\/"/); assert.match(await readFile(path.join(ROOT, 'www/learn/letters/index.html'), 'utf8'), /og:image" content="[^"]*preview-letters\.jpg"/)
+})
+test('the check of the list stops what does not fit', () => {
+    const wrong = change => execFileSync('python3', ['-c', `import sys; sys.path.insert(0, 'tools'); import letters_page as x\nd = x.load()\n${change}\nprint('\\n'.join(x.problems(d)))`], { cwd: ROOT }).toString().trim()
+    assert.equal(wrong('pass'), ''); for (const [change, want] of [["d['pages'][2]['text'] = ''", /picture 3 has no text/], ["d['pages'].pop(4)", /not in its place/], ["d['pdf']['parts'].pop()", /not as large/], ["d['key'] = 'sgit_private_vault_x'", /not a read key/], ["d['pages'][0]['sha256'] = ''", /no SHA-256/]]) assert.match(wrong(change), want, change)
+})
+for (const [name, viewport] of [['computer', { width: 1280, height: 900 }], ['phone', { width: 390, height: 844 }], ['small', { width: 320, height: 640 }]]) for (const colorScheme of ['light', 'dark']) test(`it looks right: ${name}, ${colorScheme}`, async () => {
+    const v = await visitor({ viewport, colorScheme }); await go(v.page, '/learn/letters/'); await v.page.evaluate(async () => { for (const i of document.images) { i.loading = 'eager'; await i.decode() } }); await look(v.page, `letters-${name}-${colorScheme}`); assert.deepEqual(v.faults, []); await v.context.close()
+})

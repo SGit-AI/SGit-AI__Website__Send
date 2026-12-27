@@ -1,22 +1,9 @@
 /* media.js: /admin/media/ (Issues__Send #501) and /examples/ (#493). The page stands without it. This gets the large files out of the public vault, once each, plays and saves them, and copies lines. It decides nothing and sends nothing. */
 import { $, $$, h, saveAs } from './ui.js'
+import { typeOf, vaultFiles } from './vault-files.js'
 
-const box = $('#media'), TYPES = { mp4: 'video/mp4', png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp', pdf: 'application/pdf', zip: 'application/zip', txt: 'text/plain' }
-const typeOf = f => TYPES[f.split('.').at(-1)] ?? 'application/octet-stream', got = new Map()
-let vault = null
-const open = () => vault ??= (async () => {
-    const { loadApi, settings, DEFAULT_ENDPOINT } = await import('./api.js')          // only after a press: the page needs nothing of the API before
-    const send = await loadApi(), { endpoint } = settings(send); await send.vault.ready()
-    try { return { read: send.vault.readFile, v: await send.vault.openReadOnly(send.vault.client({ endpoint }), box.dataset.key) } } catch (e) { throw endpoint === DEFAULT_ENDPOINT ? e : new Error(`these files are on ${new URL(DEFAULT_ENDPOINT).host}, and Settings has another server`) }
-})().catch(e => { vault = null; throw e })
-/** Only the file that our list has: whoever can write to the vault cannot change what this page shows or hands out (security, round 127). */
-async function right(f, bytes) {
-    const sum = [...new Uint8Array(await crypto.subtle.digest('SHA-256', bytes))].map(x => x.toString(16).padStart(2, '0')).join('')
-    if (sum !== JSON.parse(box.dataset.sums)[f]) throw new Error('the file in the vault is not the one on our list, so it is not shown')
-    return bytes
-}
 /** The bytes of a file, from memory the second time: somebody who saw a film downloads it at once. */
-const file = f => { if (!got.has(f)) got.set(f, open().then(({ read, v }) => read(v, '/' + f.slice(0, f.lastIndexOf('/')), f.slice(f.lastIndexOf('/') + 1))).then(b => right(f, b)).then(b => new Blob([b], { type: typeOf(f) })).catch(e => { got.delete(f); throw e })); return got.get(f) }
+const file = vaultFiles($('#media'))
 
 const says = el => el.closest('.m-one').querySelector('.m-says')
 /** Runs what a button does, with a line that says so. */

@@ -1,0 +1,186 @@
+{
+ "note": "The 17 pictures and the PDF of /learn/letters/ (Issues__Send #571). They are in the public vault of the media centre, and the page shows a file only when it has this SHA-256. The first two pictures and the card are on the site too.",
+ "key": "sgit_public_read_f07f33578bd940484193d1941830b92934b0db0b9500952fc395b4976191fb50:3yf4c6df",
+ "pages": [
+  {
+   "file": "571-the-letters-are-the-message/pages/01.webp",
+   "bytes": 114290,
+   "sha256": "4afd7f2e534495674097aa3eb8b8d0b4a339a3370570f1972272437325511261",
+   "kicker": "How it works",
+   "title": "The letters are the message.",
+   "text": "The squares inside these letters are an encrypted message.",
+   "alt": "A card with the words Hello 2027 in large letters made of small coloured squares, over a drawing of London at night"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/02.webp",
+   "bytes": 203152,
+   "sha256": "2a593943c33dc53dd798e7ba748bb44c8a85cbeed9ba450d1f186c36a41a53e9",
+   "kicker": "Any shape",
+   "title": "One idea, any shape.",
+   "text": "A greeting, a heart, a city, a logo. Each of these six pictures holds a message in its squares.",
+   "alt": "Six cards: Happy New Year, a heart, Olá Lisboa, Thank you, London, and a bird as a logo"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/03.webp",
+   "bytes": 91382,
+   "sha256": "f282a675785409a2c8a3f6fd56bb3a8741f6d4ea96958aec2ae2fa489ff97f70",
+   "kicker": "Step 1: encrypt",
+   "title": "Your words turn into noise.",
+   "text": "Your browser makes a new key and encrypts the text with AES-256-GCM. What comes out are bytes that say nothing without the key.",
+   "alt": "A message, a new key of 256 bits, and under it five rows of bytes that say nothing"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/04.webp",
+   "bytes": 48476,
+   "sha256": "73deea35d481003c4cb63fbd6b8e623c01ee69ef4bd3574e7b9427866c301bb7",
+   "kicker": "Step 2: colour",
+   "title": "Two bits make one square.",
+   "text": "Four colours can stand for 00, 01, 10 and 11. So each byte becomes four small squares.",
+   "alt": "One byte, e4, as 11, 10, 01 and 00, and each pair as a square of one colour"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/05.webp",
+   "bytes": 117934,
+   "sha256": "b5dded917d6ebcc5b04d93796337070040cc63d023e71328b36ba6bd62e94f1b",
+   "kicker": "Step 3: place",
+   "title": "A grid finds the space inside.",
+   "text": "64 × 48 cells lie over the picture. Only a cell that is wholly inside a letter may hold data. On this card: 937 of 3,072.",
+   "alt": "The words Hello 2027 with a grid over them. The cells inside the letters are filled"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/06.webp",
+   "bytes": 92978,
+   "sha256": "b74e0240f389897b8a04934743f0bf07ee604dcaebf86b966c3585756433708a",
+   "kicker": "Step 4: the map",
+   "title": "The band says where to look.",
+   "text": "So the reader needs no font and no alphabet. Any shape can carry a message: a name, a year, or a logo.",
+   "alt": "The band over the letters, marked. In it: yes or no for each of the 3,072 cells, in 180 bytes"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/07.webp",
+   "bytes": 106580,
+   "sha256": "10dbc8da7b56bfdbfc1a9ce5471c77f522374894a9ac50e0b371df43fc0851be",
+   "kicker": "Step 5: the key",
+   "title": "The key is inside the letters.",
+   "text": "So whoever has this picture can open it. The band above the letters is only the map, and holds no key.",
+   "alt": "The letters in four colours: the key, 32 bytes. Your message, encrypted, 79 bytes. Repair, 64 bytes. The rest, 58 bytes"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/08.webp",
+   "bytes": 129162,
+   "sha256": "912c2d77951bfcc2c7e99169580271ad886210c7426705c3b684c7d6db005ace",
+   "kicker": "Step 6: repair",
+   "title": "Chats squeeze pictures. That’s fine.",
+   "text": "Repair bytes travel with the message: 64 in each block of up to 255. They put right up to 32 wrong bytes in a block.",
+   "alt": "The same card with three brown stains on its letters. It still opens"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/09.webp",
+   "bytes": 113064,
+   "sha256": "b844eb2c632f7212f0167847c0e83c50fbfc00c14dbcf8922ca8c7f5d88199ec",
+   "kicker": "Step 7: read",
+   "title": "Four parts, four jobs.",
+   "text": "The background has no job. It is only there to be beautiful.",
+   "alt": "The parts of the card: the map says which cells hold data, the letters hold the encrypted message and its key, the corners say where the card is, the colours say which one is 00, 01, 10 or 11"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/10.webp",
+   "bytes": 63012,
+   "sha256": "7452c6e99a92676be7590e8056d2802837e3f59c931ae914fb6210cf0c050679",
+   "kicker": "Step 8: open",
+   "title": "It opens on your device.",
+   "text": "Your browser reads the picture and decrypts the message. The picture is not sent to us. If one thing does not fit, nothing is shown.",
+   "alt": "Squares become bytes, the bytes are repaired and the checksum is right, and the message is there to read"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/11.webp",
+   "bytes": 139142,
+   "sha256": "3f5460eeabc0a952a9408202422b2c8fb285bfa741a480d38971956423afed45",
+   "kicker": "How much fits?",
+   "title": "A page of a book in one word.",
+   "text": "The opening of Alice in Wonderland, 347 words, inside the word ALICE.",
+   "alt": "A card with the word Alice in large letters made of very small squares"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/12.webp",
+   "bytes": 101788,
+   "sha256": "cf1d245811ce3b2963686a91e37d3f7faebbac7ac8d3a484537d4ce524ad3e73",
+   "kicker": "Where is the key?",
+   "title": "In small pieces, near the top.",
+   "text": "The data is cut in 12 blocks that take turns, so that a stain is shared between all of them.",
+   "alt": "The word Alice in three colours: the key, 32 bytes, in small pieces near the top. The text, 1,836 bytes. Repair, 768 bytes"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/13.webp",
+   "bytes": 79526,
+   "sha256": "8dc9ada8f9630e7e540e70b79f0dc196c030dfefee710160f779a480b9b76977",
+   "kicker": "Even more",
+   "title": "Or a whole file, up to 20 MB.",
+   "text": "Another kind of picture. Send it as a file, not as a photo: if a chat squeezes it, the file is lost.",
+   "alt": "A picture of a paper bird over waves. In it, in the colour of every dot, is a film of 1.7 MB"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/14.webp",
+   "bytes": 85968,
+   "sha256": "f5874fd3c137535b9d4b887f3d37dec2db82881f3ab506322f1700c02386d72e",
+   "kicker": "Where is the key?",
+   "title": "Here, the key is encrypted.",
+   "text": "It is a line of 358 dots, encrypted for one person. For everybody else, this picture opens nothing.",
+   "alt": "The same picture of a bird. One line of 358 dots at its top is the key, about 777 lines hold the film, and the rest is only drawing"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/15.webp",
+   "bytes": 62012,
+   "sha256": "8ca195e1cdd59b1f88d2bc729e715311346e41da985d7e630b763f356a93df94",
+   "kicker": "Be careful",
+   "title": "Who can read it?",
+   "text": "Send can do both: whoever has the picture, or one person only. The picture says in words which one it is.",
+   "alt": "A card like this one: whoever has the picture can read it. A real secret: only the key of one person opens it"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/16.webp",
+   "bytes": 200100,
+   "sha256": "2c76f7a60a652af23985d40e5f37bf5659a28957180d55807216fa3246f5ae72",
+   "kicker": "Ideas",
+   "title": "What will yours say?",
+   "text": "For a team, a birthday, a prize or an invitation. Choose the background and the colours too.",
+   "alt": "Six cards: Team 2027, Happy Birthday, a star, Bom Ano Novo, a cup, and Save the date"
+  },
+  {
+   "file": "571-the-letters-are-the-message/pages/17.webp",
+   "bytes": 117008,
+   "sha256": "3970adcf8feca3f42eaef52ab7aa0b26f684f648d4712ce31060b3c0fdcd258d",
+   "kicker": "Try it",
+   "title": "Open this one.",
+   "text": "Take a screenshot of the card, and choose it at send.sgit.ai/open/. Or open it here, under these pictures.",
+   "alt": "The same card again, Hello 2027, to open"
+  }
+ ],
+ "pdf": {
+  "name": "the-letters-are-the-message.pdf",
+  "bytes": 10456251,
+  "sha256": "2e25aa66210bd78ac1a9f4debc39559a4a487d9990a9b4bad1697dd435afc37a",
+  "parts": [
+   {
+    "file": "571-the-letters-are-the-message/parts/the-letters-are-the-message.pdf.00",
+    "bytes": 3000000,
+    "sha256": "d13a5ce371f088cd46852d5ee86ecd997540c70ade4f6611a2cd91b753cf0597"
+   },
+   {
+    "file": "571-the-letters-are-the-message/parts/the-letters-are-the-message.pdf.01",
+    "bytes": 3000000,
+    "sha256": "23b330f4130eecfa5288ac03ecbbd450c957b0b15c5610911baae339d32305b3"
+   },
+   {
+    "file": "571-the-letters-are-the-message/parts/the-letters-are-the-message.pdf.02",
+    "bytes": 3000000,
+    "sha256": "f0d998cf2ad90c82eda81e2c7f3edd7026333c1a43dcd0d57fd7d843acaa0880"
+   },
+   {
+    "file": "571-the-letters-are-the-message/parts/the-letters-are-the-message.pdf.03",
+    "bytes": 1456251,
+    "sha256": "990e1fa3ef6671fd295ebfe831748b876577ccc717d1e7f9ec5974171951fed5"
+   }
+  ]
+ }
+}
