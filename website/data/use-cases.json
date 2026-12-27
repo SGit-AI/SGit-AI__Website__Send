@@ -84,7 +84,7 @@
   {
    "id": "write-to-each-other", "group": "secret", "entry": ["letters"], "free": true,
    "name": "Write to each other",
-   "text": "Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.",
+   "text": "Short letters as pictures, in any chat. Only the other person can read them. Compare a number once, and you know whose letters they are.",
    "page": {
     "title": "Write to each other in pictures that only the other person can read",
     "description": "Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.",
