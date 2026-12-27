@@ -96,6 +96,19 @@ describe('the key on /keys/, in an identity (605)', () => {
         for (let i = 0; i < 20 && await there(); i++) await other.waitForTimeout(100); assert.equal(await there(), false, 'closed and 15 days: swept')
         assert.equal(await other.evaluate(id => id in JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs')), id), false); clean(v); await v.context.close()
     })
+    test('a tab whose database is removed under its open page makes no new key: it says so on /login/ (security round 243)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        const id = await page.evaluate(() => JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')).id), other = await v.context.newPage(); await go(other, '/404.html')
+        await Promise.all([page.waitForURL(/\/login\//, { timeout: M.WAIT }), other.evaluate(name => new Promise(ok => { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = ok }), `send.sgit.ai.keys.${id}`)])
+        await page.waitForSelector('#start', { timeout: M.WAIT }); assert.match(await page.innerText('#ended'), /removed in another page of it, so this page stopped/)
+        assert.equal(await other.evaluate(async name => (await indexedDB.databases()).some(d => d.name === name), `send.sgit.ai.keys.${id}`), false, 'no new key was made in its place'); clean(v); await v.context.close()
+    })
+    test('a key for one exchange in a tab identity never leaves: not extractable, and not in its file (security round 243)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint); const k = await (await import('/assets/app/swap.js')).mine(send, 'Made Up', true); return { print: k.fingerprint, out: await crypto.subtle.exportKey('pkcs8', k.privateKey).then(() => 'out', () => 'kept in') } })
+        assert.equal(once.out, 'kept in'); await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: M.WAIT })
+        const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body); assert.ok(!body.includes(once.print), 'not in the file'); clean(v); await v.context.close()
+    })
     test('a tab whose identity was swept while it slept says so plainly, and nothing fails (security round 235, 7)', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await page.evaluate(() => localStorage.setItem('send.sgit.ai.acct.tabs', '{}'))
         await go(page, '/login/'); await page.waitForSelector('#start', { timeout: M.WAIT }); assert.match(await page.innerText('#ended'), /This tab's identity was removed after 14 days unused\./)

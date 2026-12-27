@@ -8,7 +8,9 @@ let held = null
 function hold(id, local) {
     if (held === id) return; held = id
     globalThis.navigator?.locks?.request(LOCK(id), () => new Promise(() => {})).catch(() => {})
-    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } })          // seen again when it is looked at
+    const seen = () => { const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } }
+    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') seen() })          // seen again when it is looked at
+    if (globalThis.document) setInterval(seen, 3600e3)          // and every hour while it is open (security round 243)
 }
 function drop(id, local, idb, locks) {
     const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
@@ -107,7 +109,7 @@ export function end(id, { local = globalThis.localStorage, session = globalThis.
     finish(id, local, idb)
 }
 
-export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return !!was }
+export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return was || '' }          // '1': swept by age; 'gone': its database was removed under an open page
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 
 if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
