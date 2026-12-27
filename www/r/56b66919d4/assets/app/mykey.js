@@ -19,7 +19,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
 
     function restore(title) {
         const place = h('div')
-        restoreForm({ send, box: place, done: async () => { await draw(); saved() } })
+        restoreForm({ send, box: place, done: async (_, said) => { await draw(); saved(); if (said) box.prepend(h('p', { class: 'sg-note', id: 'backup-card-says', role: 'status' }, said)) } })          // whether the card came back too (#574)
         return h('details', { class: 'under' }, h('summary', {}, title), place)
     }
 

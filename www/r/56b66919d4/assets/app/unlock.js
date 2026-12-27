@@ -87,9 +87,24 @@ async function signingOnly(send, blocks, passphrase) {
     for (const b of blocks) try { if ((await send.secret.open(send.secret.fromText(b), { passphrase })).template === 'signing-key') return true } catch { /* the next one */ }
     return false
 }
+async function signingFrom(send, blocks, passphrase) {
+    const P = { name: 'ECDSA', namedCurve: 'P-256' }
+    for (const b of blocks) {
+        let opened; try { opened = await send.secret.open(send.secret.fromText(b), { passphrase }) } catch { continue }
+        if (opened.template !== 'signing-key' || !opened.text.startsWith('p256.')) continue
+        const bytes = send.crypto.base64urlToBytes(opened.text.slice(5))
+        try {
+            const { x, y } = await crypto.subtle.exportKey('jwk', await crypto.subtle.importKey('pkcs8', bytes, P, true, ['sign']))
+            return { publicKey: await crypto.subtle.importKey('jwk', { kty: 'EC', crv: 'P-256', x, y, ext: true }, P, true, ['verify']), privateKey: await crypto.subtle.importKey('pkcs8', bytes, P, false, ['sign']) }
+        } catch { return null } finally { bytes.fill(0) }
+    }
+    return null
+}
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''), hex = bytes => [...bytes].map(x => x.toString(16).padStart(2, '0')).join('')
 export function restoreForm({ send, box, wanted = null, done, given = null }) {          // given: a backup that came from /tools/key-pair/ with the page (pass-on.mjs), so no file is asked for
     const file = h('input', { id: 'backup-file', type: 'file', accept: '.txt,text/plain' })
     const phrase = h('input', { id: 'backup-phrase', type: 'text', autocomplete: 'off', autocapitalize: 'off', autocorrect: 'off', spellcheck: 'false', translate: 'no', 'aria-describedby': 'backup-says' })
+    const name = h('input', { id: 'backup-name', type: 'text', maxlength: '40', autocomplete: 'off', spellcheck: 'false', 'aria-describedby': 'backup-name-note' })
     const out = says('backup-says'), button = h('button', { class: 'btn secondary', type: 'submit' }, 'Bring my key back')
     async function submit(event) {
         event.preventDefault()
@@ -107,16 +122,26 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
             if (!back) throw fault
             if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }
             const entry = { fingerprint: back.fingerprint, privateKey: back.privateKey, publicText: await send.keys.publicKeyText(back.publicKey), created: new Date().toISOString(), backup: true }
-            await myKeys.put(entry)
-            phrase.value = ''; tell(out, '')
-            await done(entry)
+            const had = await myKeys.get(back.fingerprint).catch(() => null), signing = given || had?.card ? null : await signingFrom(send, blocks, phrase.value)          // an entry that has its card already is never overwritten
+            let said = ''
+            if (signing) {          // a file saved in a swap: the card comes back too, the same card for everybody, because its id hashes both public keys
+                const wantedName = name.value.trim(); if (!wantedName) { name.setAttribute('aria-invalid', 'true'); name.focus(); throw Object.assign(new Error('name'), { code: 'ENAME' }) }
+                const kc = await import('../secret/key-card.mjs'), card = await kc.makeCard({ encryptKey: back.publicKey, signing, name: wantedName }), id = hex((await kc.readCard(card)).id)
+                const named = (await contacts.list().catch(() => [])).filter(c => c.mineCard), same = named.filter(c => c.mineCard === id).length
+                if (named.length && !same) said = 'The signing half in this file does not make the card that your contacts have, so it was not kept. The key is back; swap with your contacts again.'
+                else { Object.assign(entry, { signingKey: signing.privateKey, signingPublic: signing.publicKey, name: wantedName, card: b64(card), signingBackup: true }); said = same ? `Your card is back too: it is the card that ${same === 1 ? 'one of your contacts has' : `${same} of your contacts have`}.` : 'Your card is back too. Letters written for it open again.' }
+            }
+            await myKeys.put(had?.card ? { ...had, privateKey: back.privateKey, backup: true } : entry)
+            phrase.value = ''; tell(out, said, said && !entry.card ? 'error' : 'ok')
+            await done(entry, said)          // said: what came back with the key, for a page that draws itself again
         } catch (e) {
-            tell(out, e.code === 'EOPEN' ? 'It did not open. Check each word, and the order.' : e.code === 'ESIGNING' ? 'This is the backup of the signing half of a card, saved when an older key got its card. It cannot bring a key back by itself: choose the older backup file of that key, with its own words.' : e.code === 'EDAMAGED' ? 'This backup file is damaged or incomplete.'
+            tell(out, e.code === 'EOPEN' ? 'It did not open. Check each word, and the order.' : e.code === 'ENAME' ? 'This file brings your card back too. Type the name for it first: your contacts keep the name that they gave you.' : e.code === 'name' ? 'The name has letters that a page cannot show safely, or it is too long. Take another one.' : e.code === 'ESIGNING' ? 'This is the backup of the signing half of a card, saved when an older key got its card. It cannot bring a key back by itself: choose the older backup file of that key, with its own words.' : e.code === 'EDAMAGED' ? 'This backup file is damaged or incomplete.'
                 : ['ECONTENT', 'EPERSON', 'EPASSPHRASE'].includes(e.code) ? 'This file is not a backup of a key.' : errorText(e), 'error')
         } finally { button.disabled = false }
     }
     box.replaceChildren(h('form', { class: 'sg-form ask', autocomplete: 'off', novalidate: true, onsubmit: submit },
         ...given ? [] : [h('label', { for: 'backup-file' }, 'The backup file of your key'), file],
-        h('label', { for: 'backup-phrase' }, 'The words that open it'), phrase, out,
+        h('label', { for: 'backup-phrase' }, 'The words that open it'), phrase,
+        ...given ? [] : [h('label', { for: 'backup-name' }, 'Your name, for your card'), name, h('p', { class: 'muted', id: 'backup-name-note' }, 'Only for a file saved in a swap, which brings your card back too. Your contacts keep the name that they gave you.')], out,
         h('p', { class: 'row-actions' }, button, h('span', { class: 'muted' }, 'Nothing is uploaded.'))))
 }
