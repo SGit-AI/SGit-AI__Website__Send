@@ -34,7 +34,7 @@ describe('the file of an identity (605 piece F)', () => {
     let one, two, saved
     test('Take it with you saves the identity whole: its key with both halves, its card, its contact and what it sent; no key for one exchange', async () => {
         one = await visitor(); saved = await saveOne(one.page); const f = saved.json
-        assert.equal(f.format, 'send.sgit.ai identity'); assert.equal(f.version, 1); assert.match(saved.file.name, /^send-identity-[\p{L}\p{N}-]+-\d{4}-\d\d-\d\d\.txt$/u); assert.ok(!saved.file.name.includes(saved.me.fingerprint.slice(7)), 'no fingerprint in the name')
+        assert.equal(f.format, 'send.sgit.ai identity'); assert.equal(Object.keys(f)[0], 'about'); assert.match(f.about, /^This file is a Send identity with its private keys\./); assert.equal(f.version, 1); assert.match(saved.file.name, /^send-identity-[\p{L}\p{N}-]+-\d{4}-\d\d-\d\d\.txt$/u); assert.ok(!saved.file.name.includes(saved.me.fingerprint.slice(7)), 'no fingerprint in the name')
         const [first, second, third] = saved.body.split('\n'); assert.equal(first, 'This file is a Send identity with its private keys. It is not encrypted. Whoever has it can read what was sent to this identity and sign as it.')
         assert.equal(second, `Identity: ${saved.me.name}. Made on ${f.made.slice(0, 10)}. Keys: ${saved.me.fingerprint}.`); assert.match(third, /^sha256: [0-9a-f]{64}$/)
         assert.equal(f.identity.name, saved.me.name); assert.equal(f.keys.length, 1); assert.equal(f.keys[0].fingerprint, saved.me.fingerprint)
@@ -58,10 +58,15 @@ describe('the file of an identity (605 piece F)', () => {
             [JSON.stringify({ ...f, keys: [f.keys[0], f.keys[0]] }), /same key twice/], [JSON.stringify({ ...f, keys: [{ ...f.keys[0], encrypt: { ...f.keys[0].encrypt, public: other } }] }), /does not match its own public half/],
             [JSON.stringify({ ...f, keys: [{ ...f.keys[0], card: f.keys[0].card.slice(0, -8) + 'AAAAAAAA' }] }), /not the card of its key/],
             [JSON.stringify({ ...f, contacts: [{ ...f.contacts[0], fingerprint: 'sha256:0000000000000000' }] }), /card of a contact/], [JSON.stringify({ ...f, keys: 'none' }), /damaged/]]
+        cases.push([JSON.stringify({ ...f, sent: [{ ...f.sent[0], endpoint: 'https://made-up.example' }] }), /a server that Send does not use/], [JSON.stringify({ ...f, contacts: [{ ...f.contacts[0], name: '\u202e\u200f' }] }), /damaged/])
         const flip = (text, at) => text.slice(0, at) + (text[at] === 'A' ? 'B' : 'A') + text.slice(at + 1), key = saved.body.indexOf(f.keys[0].encrypt.private) + 200
         cases.push([flip(saved.body, key), /damaged: it is not what was saved/], [JSON.stringify({ ...f, keys: [{ ...f.keys[0], encrypt: { ...f.keys[0].encrypt, private: flip(f.keys[0].encrypt.private, 200) } }] }), /does not match its own public half|damaged/])
         for (const [n, [body, said]] of cases.entries()) { await bring(page, body); await says(page, '#from-file-says', said).catch(e => { throw new Error(`case ${n}: ${e.message}`) }); assert.deepEqual(await accounts(page), [], String(said)) }
         clean(v); await v.context.close()
+    })
+    test('an identity of one tab cannot be taken out as a file, and the page says why (security round 239)', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+        assert.equal(await page.locator('#take-file').count(), 0); assert.match(await page.innerText('#take-file-says'), /stays in this tab, so it cannot go into a file/); clean(v); await v.context.close()
     })
     test('a key that is in this browser already: asked first, and nothing is kept when the person says no', async () => {
         const v = await visitor({ accept: false }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { timeout: WAIT })
