@@ -83,7 +83,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.](/use-cases/write-to-each-other/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.

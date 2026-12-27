@@ -97,5 +97,10 @@ describe('letters, the whole way, as try.cjs went it', () => {
         await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared')
         await cleo.context.close()
     })
+    test('24. the use case Write to each other: its box makes a card, with the name first (576 P1)', async () => {
+        const dora = await M.visitor({ viewport: { width: 390, height: 844 } }); await M.go(dora.page, '/use-cases/write-to-each-other/'); assert.equal(await dora.page.textContent('h1'), 'Write to each other')
+        await dora.page.click('#letter-start'); await dora.page.waitForSelector('#swap-first-name', { timeout: WAIT }); await dora.page.fill('#swap-first-name', 'Dora Made-Up'); await dora.page.click('#swap-make')
+        await dora.page.waitForSelector('#swap-picture img', { timeout: WAIT }); assert.ok(await dora.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(dora.faults ?? [], []); await dora.context.close()
+    })
     test('no faults on the console of either browser', () => { assert.deepEqual([...ana.faults ?? [], ...heron.faults ?? []], []) })
 })

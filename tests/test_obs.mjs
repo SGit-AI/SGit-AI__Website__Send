@@ -143,8 +143,8 @@ for (const [why, init] of [
     await context.close()
 })
 
-test('the closed pages (secrets, contacts, tools, the four use cases) load no counter and keep their policy shut', async () => {
-    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/']) {
+test('the closed pages (secrets, contacts, tools, the five use cases) load no counter and keep their policy shut', async () => {
+    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/']) {
         const { page, context } = await visitor()
         await page.goto(SITE + where)
         await page.waitForLoadState('load')
