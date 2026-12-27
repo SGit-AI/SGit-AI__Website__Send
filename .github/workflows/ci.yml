@@ -170,10 +170,9 @@ jobs:
           SEND_API: ${{ github.workspace }}/.api
           AXE: ${{ github.workspace }}/node_modules/axe-core
           GROUP: ${{ matrix.machine }}/${{ strategy.job-total }}
+          TOOLS: ${{ runner.temp }}/tools
           GO_ON: ${{ inputs.go_on && '--go-on' || '' }}
         run: |
           set -euo pipefail
-          need=$(node tests/run.mjs --group "$GROUP" --pip)
-          if [ -n "$need" ]; then python3 -m pip install --quiet --break-system-packages $need; fi
-          case "$need" in *sgit-ai*) sgit --help > /dev/null;; esac
+          node tests/run.mjs --group "$GROUP" --install "$TOOLS"          # each part gets what its own line names, apart from the others
           node tests/run.mjs --group "$GROUP" $GO_ON

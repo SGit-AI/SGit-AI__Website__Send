@@ -7,15 +7,30 @@
  *   node tests/run.mjs --at-once 2           several at the same time. A busy machine gives time-outs that are no faults
  *   node tests/run.mjs --group 3/10          what machine 3 of 10 runs: ci.yml. Every part is in exactly one group
  *   node tests/run.mjs --list                only says what would run;  --pip  says what it needs from Python
+ *   node tests/run.mjs --install <folder>    puts there what each part needs from Python, apart for each set; run again with TOOLS=<folder>. A part then finds
+ *                                            what its own line in parts.json names, and nothing that is there for another part. Without TOOLS it finds what this machine has
  *
  * SEND_API and AXE as in browser.mjs. A part that skips, that ran no test, or that takes five times as long as it does at GitHub (never under three minutes), is a failure. So is a list that is not complete: it is checked first, each time. */
-import { spawn } from 'node:child_process'
-import { appendFileSync, readdirSync, readFileSync } from 'node:fs'
+import { spawn, spawnSync } from 'node:child_process'
+import { createHash } from 'node:crypto'
+import { appendFileSync, existsSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
 
 const HERE = import.meta.dirname, end = why => { console.error(`::error::${why}`); process.exit(1) }
 const { parts: all, apart } = JSON.parse(readFileSync(path.join(HERE, 'parts.json'), 'utf8'))
 const name = p => [p.file, p.part, p.where].filter(Boolean).join(', ')
+
+/** The folder with the Python tools of a part, below TOOLS. A part that names none gets one that does not exist, so that a test never changes with the parts beside it. */
+const toolsOf = (p, top) => path.join(path.resolve(top), p.pip?.length ? createHash('sha256').update(JSON.stringify([...p.pip].sort())).digest('hex').slice(0, 12) : 'none')
+const alone = p => { if (!process.env.TOOLS) return {}; const at = toolsOf(p, process.env.TOOLS); return { PATH: `${path.join(at, 'bin')}${path.delimiter}${process.env.PATH}` } }
+function install(parts, top) {
+    for (const [at, pip] of new Map(parts.filter(p => p.pip?.length).map(p => [toolsOf(p, top), p.pip]))) {
+        const run = (...c) => { if (spawnSync(c[0], c.slice(1), { stdio: 'inherit' }).status !== 0) end(`could not install ${pip.join(' ')}`) }          // a venv, because it needs PATH alone: some tests start a program with nothing else
+        run('python3', '-m', 'venv', at); run(path.join(at, 'bin/python3'), '-m', 'pip', 'install', '--quiet', '--disable-pip-version-check', ...pip)
+        writeFileSync(path.join(at, 'installed'), pip.join('\n'))
+        console.log(`${pip.join(' ')}  for  ${parts.filter(p => toolsOf(p, top) === at).map(name).join('; ')}`)
+    }
+}
 
 /** The page that a part runs on, for a part that the list has for more than one page. */
 const page = p => p.where ?? (all.some(x => x.where && x.file === p.file && x.part === p.part) ? `/${p.file}/` : undefined)
@@ -53,6 +68,7 @@ function chosen(args) {
         else if (a === '--list') o.list = true
         else if (a === '--pip') o.pip = true
         else if (a === '--where') { o.where = args[++i]; if (!o.where?.startsWith('/')) end('--where needs a page like /secret/') }
+        else if (a === '--install') { o.install = args[++i]; if (!o.install || o.install.startsWith('-')) end('--install needs a folder') }
         else if (a === '--at-once') { o.atOnce = Number(args[++i]); if (!(o.atOnce >= 1)) end('--at-once needs a number') }
         else if (a === '--group') { const m = /^(\d+)\/(\d+)$/.exec(args[++i] ?? ''); if (!m || +m[1] < 1 || +m[1] > +m[2]) end('--group needs a number like 3/10'); o.parts = groups(+m[2])[m[1] - 1] }
         else if (a.startsWith('-')) end(`${a} is not known`)
@@ -66,7 +82,7 @@ function chosen(args) {
 const running = new Set()
 function run(p) {
     return new Promise(ok => {
-        const began = Date.now(), env = { ...process.env, PART: p.part, WHERE: p.where ?? '' }; let out = ''
+        const began = Date.now(), env = { ...process.env, ...alone(p), PART: p.part, WHERE: p.where ?? '' }; let out = ''
         const child = spawn(process.execPath, ['--test', '--test-reporter=tap', path.join('tests', `test_${p.file}.mjs`)], { cwd: path.join(HERE, '..'), env, detached: true })
         const stop = () => { try { process.kill(-child.pid, 'SIGKILL') } catch { /* it has ended */ } }, limit = Math.max(180, 5 * p.seconds), clock = setTimeout(() => { late = true; stop() }, limit * 1000); let late = false
         running.add(stop); child.stdout.on('data', d => { out += d }); child.stderr.on('data', d => { out += d })
@@ -80,12 +96,14 @@ function run(p) {
 }
 
 complete()
-const { parts, list, pip, goOn, atOnce } = chosen(process.argv.slice(2))
+const { parts, list, pip, goOn, atOnce, install: folder } = chosen(process.argv.slice(2))
 if (pip) console.log([...new Set(parts.flatMap(p => p.pip ?? []))].join(' '))
+else if (folder) install(parts, folder)
 else if (list) for (const p of parts) console.log(name(p))
 else await runAll()
 
 async function runAll() {
+    if (process.env.TOOLS) for (const p of parts) if (p.pip?.length && !existsSync(path.join(toolsOf(p, process.env.TOOLS), 'installed'))) end(`${name(p)} needs ${p.pip.join(' ')}: first node tests/run.mjs --install ${process.env.TOOLS}`)
     const todo = [...parts], done = []; let stopped = false
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const stop of running) stop(); process.exit(1) })
     await Promise.all(Array.from({ length: atOnce }, async () => {
