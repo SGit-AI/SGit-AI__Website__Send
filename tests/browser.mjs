@@ -43,11 +43,12 @@ export async function start({ asIs = false, hear } = {}) {
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
- *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. lost: requests get lost on purpose, and what the console says of them is no fault. */
-export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, from = browser, ...options } = {}) {
+ *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. watch: when a wait fails and the page does not answer, say where its code stands (the debugger is on, so not for a test of speed). lost: requests get lost on purpose, and what the console says of them is no fault. */
+export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, watch = false, from = browser, ...options } = {}) {
     const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
-    const v = { context, sent: [], faults: [], said: [], asked: '', accept }
+    const v = { context, sent: [], faults: [], said: [], asked: '', accept, open: new Map() }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
+    context.on('request', r => v.open.set(r, Date.now())); for (const over of ['requestfinished', 'requestfailed']) context.on(over, r => v.open.delete(r))
     context.on('page', p => {
         p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error' && !(lost && /Failed to load resource/.test(m.text()))) v.faults.push(m.text()) })
         if (accept !== null) p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
@@ -63,17 +64,20 @@ export async function visitor({ token = false, accept = true, clipboard = false,
         localStorage.setItem('send.sgit.ai.endpoint', base)
         if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
     }, [api.base, token && api.token])
-    v.page = honest(await context.newPage(), v)
+    const page = await context.newPage(); if (watch) { v.debug = await context.newCDPSession(page); await v.debug.send('Debugger.enable') }
+    v.page = honest(page, v)
     return v
 }
 /** A wait that fails says where the page was, what it said to the person, and what went wrong in it. And when a part of its code did not load, it waits SOON more and not a minute: what is
  * awaited will hardly come. A test of just that has its words on the page long before (Issues__Send #535). */
+const where = debug => Promise.race([new Promise(ok => { debug.once('Debugger.paused', e => ok(e.callFrames.slice(0, 8).map(f => `${f.functionName || '(no name)'} ${f.url.split('/').pop()}:${f.location.lineNumber + 1}`).join(' < '))); debug.send('Debugger.pause').catch(() => {}) }), new Promise(ok => setTimeout(ok, 3000, 'no line of its code: the browser itself does not come back'))])
 const SOON = 10000, BROKEN = /does not provide an export|Failed to fetch dynamically imported module|error loading dynamically imported module|is not defined|Unexpected token/
 function honest(page, v) {
     const told = async (e, here) => {
         if (e.told) return e
-        const lines = page.isClosed() ? [] : await Promise.race([page.evaluate(() => [...document.querySelectorAll('[role=status], [role=alert], .error')].filter(x => x.checkVisibility()).map(x => x.innerText.trim()).filter(Boolean).slice(0, 4)), new Promise(ok => setTimeout(ok, 1000, []))]).catch(() => [])
-        const say = `\n  the page: ${page.url()}${lines.length ? `\n  it says: ${lines.join(' | ').slice(0, 400)}` : ''}${v.faults.length ? `\n  went wrong in it: ${v.faults.slice(0, 5).join(' | ').slice(0, 900)}` : ''}`
+        const ask = page.isClosed() ? [] : await Promise.race([page.evaluate(() => [...document.querySelectorAll('[role=status], [role=alert], .error')].filter(x => x.checkVisibility()).map(x => x.innerText.trim()).filter(Boolean).slice(0, 4)).catch(() => []), new Promise(ok => setTimeout(ok, 3000, null))])
+        const lines = ask ?? [], open = [...v.open].map(([r, since]) => `${r.method()} ${r.url().slice(0, 120)} (${Math.round((Date.now() - since) / 1000)} s)`), stands = ask ? '' : `\n  it does not answer: its own thread is busy or stopped${v.debug ? `, at ${await where(v.debug)}` : ''}`
+        const say = `\n  the page: ${page.url()}${stands}${lines.length ? `\n  it says: ${lines.join(' | ').slice(0, 400)}` : ask && !page.isClosed() ? '\n  it answers, and says nothing to the person' : ''}${open.length ? `\n  not answered yet: ${open.slice(0, 5).join(' | ')}` : ''}${v.faults.length ? `\n  went wrong in it: ${v.faults.slice(0, 5).join(' | ').slice(0, 900)}` : ''}`
         e.told = true; e.message += say; e.stack = `${e.name}: ${e.message}\n${here.split('\n').filter(l => /^\s+at /.test(l) && !/browser\.mjs/.test(l)).join('\n')}`; return e
     }
     for (const how of ['waitForSelector', 'waitForFunction', 'waitForURL', 'click', 'fill', 'check', 'setInputFiles']) {
