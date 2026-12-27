@@ -51,7 +51,7 @@ They get your picture and this message. The page writes it for you.
 
 ### In the chat
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 Use the browser that has your key.
 
 - 1

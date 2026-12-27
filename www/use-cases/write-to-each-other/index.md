@@ -16,11 +16,11 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 
 ## Start with your card
 
-Make it once, and send its picture to the person you want to write to. The page asks you for a name first.
+Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.
 
-Your card is the picture of your key: the next screens call it your key.
+Make my card [Open a letter](/open/)
 
-Make my card
+Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.
 
 Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.
 
@@ -44,9 +44,9 @@ Your card, and later your letters. The page writes the message for you.
 
 ### In the chat
 
-Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.
+Here is my card. Give it to [https://send.sgit.ai](/) and answer with yours, so that we can write to each other.
 
-I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card.
+I wrote you a letter. Open it at [https://send.sgit.ai/open/](/open/), in the browser where you made your card.
 
 - 1
 **They give your card to our page**
