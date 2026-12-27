@@ -80,9 +80,9 @@ describe('a letter, opened where a key is', () => {
     })
     test('another browser, with a key of its own: for another key, nothing opened; with no key: said so', async () => {
         const mal = await M.visitor(); await keyOf(mal.page, 'Mal Made-Up'); await M.go(mal.page, '/open/'); await mal.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
-        await mal.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.equal(await mal.page.textContent('#letter-wrong'), L.SAY.forOther); assert.equal(await mal.page.locator('#letter-text').count(), 0)
+        await mal.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.equal(await mal.page.textContent('#letter-wrong'), L.SAY.forOther); assert.equal(await mal.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#other'); assert.equal(await mal.page.locator('#letter-text').count(), 0)
         const nobody = await M.visitor(); await M.go(nobody.page, '/open/'); await nobody.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
-        await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/)
+        await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/); assert.equal(await nobody.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#browser')
         const messages = [await nobody.page.innerText('#letter-wrong'), await mal.page.innerText('#letter-wrong'), L.SAY.damaged, L.SAY.changed, L.SAY.broken]
         await M.go(nobody.page, '/learn/problems/letter/')
         const help = await nobody.page.innerText('main')
