@@ -39,7 +39,7 @@ export async function glance(file) {
     } catch { return null }
 }
 /** All that these two take from the reader. The low half of the first byte of a secret says how it opens, and 3 is for one person. */
-const kindOf = ({ kind, text, bytes, sealed, card }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' || kind === 'file' ? { kind, sealed } : kind === 'card' || kind === 'answer' ? { kind, card } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3, ...kind === 'secret' && { bytes } }      // the encrypted bytes, for the note to the page that opens them (issue 385)
+const kindOf = ({ kind, text, bytes, sealed, card, letter }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' || kind === 'file' ? { kind, sealed } : kind === 'card' || kind === 'answer' ? { kind, card } : kind === 'letter' ? { kind, letter } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3, ...kind === 'secret' && { bytes } }      // the encrypted bytes, for the note to the page that opens them (issue 385)
 /** Why nothing was read, for the person. nothing: what we looked for. */
 export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 

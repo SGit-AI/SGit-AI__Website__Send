@@ -279,3 +279,6 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
     }, '', { id: 'swap-keep' })
     screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }
+
+/** For letters (#574, letter-read.js): the same rules for a contact as a card that is given. */
+export { keepAs, about, replaceBox, hexOf, b64, fromB64 }

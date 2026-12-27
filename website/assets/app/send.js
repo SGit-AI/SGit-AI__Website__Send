@@ -154,6 +154,7 @@ async function lookAt(file, mine, before) {
         const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false
         toStage('open'); ask(el.picture, way.LOST, [['Send it as a file anyway', () => { ask(el.picture, '', []); toStage('file') }]]); return true
     }
+    if (found.kind === 'letter') { el.input.value = ''; list([]); el.picture.replaceChildren(); toStage('open'); openCard.replaceChildren(); openCard.classList.remove('hidden'); import('./letter-read.js').then(m => m.letterGiven({ send, bytes: found.letter, place: openCard })).catch(e => failed(el.prog, e)); return true }          // a letter (#574)
     if (found.kind === 'card' || found.kind === 'answer') { el.input.value = ''; list([]); el.picture.replaceChildren(); swapOpen(m => m[found.kind === 'card' ? 'cardGiven' : 'answerGiven']({ send, bytes: found.card, place: openCard, sendTo })); return true }
     if (found.kind === 'access-key') {                       // it is not sent. What was chosen before it stays, so that the person goes on at once
         el.input.value = ''; list(before); el.picture.replaceChildren()

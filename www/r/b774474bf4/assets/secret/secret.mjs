@@ -290,6 +290,7 @@ const PROBLEMS = {
     EPUBLIC: ['This is the picture of a public key, and not of a secret.', 'With it you can encrypt something for its owner. Give it to the page that sends, or keep it in your contacts.'],
     EPRIVATE: ['This is the picture of a PRIVATE key, and not of a secret.', 'We did not keep it. A private key is only for its owner, so show it to nobody. Only the keys of our test agents are public on purpose.'],
     ESWAP: ['This is a key card, and not a secret.', 'Go to the home page.'],
+    ELETTER: ['This is a letter, and not a secret.', 'Go to the page Open on this site, and choose the picture there. It opens where your key is.'],
     EFILE: ['This picture opens a file, and not a secret to read.', 'Go to the page Open on this site, and choose the picture there.'],
     EACCESS: ['This is an access key for sending files, and not a secret to read.', 'Go to Settings on this site, and choose the picture there.'],
     ENEWER: ['This picture was made with a newer version of our page.', 'Load this page again, and choose the picture once more. If that does not help, ask the sender for a new one.'],
@@ -333,7 +334,7 @@ async function take(files, beside, { half = false } = {}) {
     const turn = round
     await new Promise(ok => setTimeout(ok, 30))                 // so that the line above is on the screen
     let bytes, code, picture
-    try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE', card: 'ESWAP', answer: 'ESWAP' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
+    try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE', card: 'ESWAP', answer: 'ESWAP', letter: 'ELETTER' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
     if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
     picture?.close()
     if (turn !== round) return

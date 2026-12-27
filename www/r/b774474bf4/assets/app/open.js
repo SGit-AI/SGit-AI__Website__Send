@@ -122,6 +122,7 @@ async function picture(files) {
     if (found.kind === 'file') return fileKey(send.secret.toText(found.sealed), files[0], want)
     if (found.kind === 'part' || found.kind === 'key') return pairHere(found.bytes, files[0], want)
     if ((found.kind === 'card' || found.kind === 'answer') && !want) return swapHere(found)          // here, with no change of page (Dinis, 26 Dec)
+    if (found.kind === 'letter') return letterHere(found)          // a letter (#574), here too
     if (want) { clean(); showGiven(files[0]) }
     if (found.kind === 'access-key') return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed: found.sealed, current: () => mine === round }).catch(e => { if (mine === round) failed(el.prog, e) })
     if (found.kind !== 'secret') { const [text, go] = about(found); return ask(el.box, text, [go]) }
@@ -147,6 +148,12 @@ async function pairHere(bytes, file, want) {
     return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
 }
 
+async function letterHere(found) {
+    const mine = ++round, place = h('div', { id: 'letter-place' }); forget(); about1(true); head('A letter for you', '')
+    el.box.replaceChildren(place); status(el.prog, 'Opening the letter, in this browser…'); el.prog.classList.add('going')
+    try { const m = await import('./letter-read.js'); if (mine === round) await m.letterGiven({ send, bytes: found.letter, place }) } catch (e) { if (mine === round) failed(el.prog, e) }
+    finally { el.prog.classList.remove('going'); if (mine === round && !el.prog.classList.contains('error')) status(el.prog, '') }
+}
 async function swapHere(found) {
     const mine = ++round, place = h('div', { id: 'swap-place' }); forget(); about1(true); head(found.kind === 'card' ? 'Somebody sent you their key' : 'The answer to your key', '')
     el.box.replaceChildren(place); status(el.prog, found.kind === 'card' ? 'Opening the card, in this browser…' : 'Opening the answer, in this browser…'); el.prog.classList.add('going')
