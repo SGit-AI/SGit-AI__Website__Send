@@ -4,7 +4,7 @@ import { myKeys, contacts } from './keystore.js'
 import { styled } from './send-look.js'
 import { keepAs, about, replaceBox, compareBox, hexOf, b64, fromB64 } from './swap.js'
 
-const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check' }
+const HELP = { forOther: 'other', damaged: 'picture', newer: 'picture', changed: 'check', broken: 'check', notForCard: 'gone' }
 const help = part => h('p', {}, h('a', { href: `/learn/problems/letter/#${part}`, class: 'help', id: 'letter-help' }, 'What you can do'))
 function stamp(drawPattern, card) {
     const c = h('canvas', { class: 'letter-stamp', id: 'letter-stamp', width: '96', height: '96', role: 'img', 'aria-label': `The pattern of the key of ${card.name}` }); drawPattern(c.getContext('2d'), card.id, 0, 0, 96)

@@ -94,9 +94,12 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
         if (!phrase.value.trim()) return tell(out, 'Type the words that you wrote down when you made the backup.', 'error')
         button.disabled = true; tell(out, 'Opening the backup')
         try {
-            const sealed = given ?? (file.files[0].size < 100000 ? send.link.findSecret(await file.files[0].text()) : null)
-            if (!sealed) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
-            const back = await send.keys.restoreKey(sealed, { passphrase: phrase.value })
+            const text = given ? null : file.files[0].size < 100000 ? await file.files[0].text() : ''
+            const blocks = given ? [given] : [...new Set([...text.split('\n').map(line => send.link.findSecret(line)), send.link.findSecret(text)].filter(Boolean))]          // a backup made in a swap holds two blocks, the key that encrypts first; findSecret alone takes the last (#574)
+            if (!blocks.length) throw Object.assign(new Error('no backup in it'), { code: 'ECONTENT' })
+            let back = null, fault = null
+            for (const sealed of blocks) { try { back = await send.keys.restoreKey(sealed, { passphrase: phrase.value }); break } catch (e) { fault ??= e; if (e.code === 'EOPEN') break } }          // wrong words open no block: say so at once
+            if (!back) throw fault
             if (wanted && back.fingerprint !== wanted) { tell(out, `This is the backup of another key, ${back.fingerprint}. We did not keep it. This needs ${wanted}.`, 'error'); return }
             const entry = { fingerprint: back.fingerprint, privateKey: back.privateKey, publicText: await send.keys.publicKeyText(back.publicKey), created: new Date().toISOString(), backup: true }
             await myKeys.put(entry)
