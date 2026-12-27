@@ -9,7 +9,8 @@
  *                                                            as in any identity), or an Error with a code and a sentence. All or nothing.
  * Nothing here stores anything: login.js keeps what read() gives, in a new identity. */
 import { readCard } from '../secret/key-card.mjs'
-import { nameOk } from '../secret/name-rule.mjs'
+import { nameOk, fits } from '../secret/name-rule.mjs'
+import { ENDPOINTS } from './api.js'
 
 export const FORMAT = 'send.sgit.ai identity', VERSION = 1, MOST = 5 * 1024 * 1024
 /** Security's first line, word for word (advice on principle 7). */
@@ -49,6 +50,7 @@ const SAYS = {
     EPAIR: 'A key in this file does not match its own public half. Nothing was kept.',
     ECARD: 'A card in this file is not the card of its key. Nothing was kept.',
     ECONTACT: 'The card of a contact in this file does not verify. Nothing was kept.',
+    EHOST: 'Something in this file points at a server that Send does not use. Nothing was kept.',
 }
 const fault = (code, more = '') => Object.assign(new Error(SAYS[code] + more), { code })
 const text = (x, most = 100000) => typeof x === 'string' && x.length <= most
@@ -68,7 +70,7 @@ export async function write({ send, account, keys, contacts, ring, now = Date.no
     }
     const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null }))
     const entries = ring?.entries ?? []
-    return { format: FORMAT, version: VERSION, made: new Date(now).toISOString(),
+    return { about: FIRST, format: FORMAT, version: VERSION, made: new Date(now).toISOString(),          // about: the line a person sees in the JSON too; read() ignores it (security round 239)
         identity: { name: account.name, ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null },
         keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer') }
 }
@@ -111,14 +113,15 @@ export async function read({ send, text: given }) {
     }
     const contacts = []
     for (const c of f.contacts) {
-        need(c && typeof c === 'object' && text(c.name, 200) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null))
+        need(c && typeof c === 'object' && text(c.name, 200) && fits(c.name) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null))
         for (const x of ['card', 'comparedCard', 'mineCard']) need(c[x] === null || c[x] === undefined || text(c[x], 4000))
         const { fingerprint } = await send.keys.readPublicKey(c.publicText).catch(() => { throw fault('ECONTACT') })
         if (fingerprint !== c.fingerprint) throw fault('ECONTACT')
         if (c.card) { let r; try { r = await readCard(unb64u(c.card)) } catch { throw fault('ECONTACT') } if (r.fingerprint !== c.fingerprint) throw fault('ECONTACT') }
-        contacts.push({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: new Date().toISOString() })
+        contacts.push({ name: fits(c.name), fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: new Date().toISOString() })
     }
     const entries = [...(f.sent ?? []), ...(f.other ?? [])]
-    for (const e of entries) need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200))
+    const hosts = ENDPOINTS.map(x => x.endpoint)
+    for (const e of entries) { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') }          // a file given to somebody else cannot point What you sent at another host (security round 239)
     return { identity: { name: id.name, ends: id.ends, until: id.until ?? null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [] }
 }
