@@ -1,5 +1,8 @@
 # SGit-AI__Website__Send
 
+**Working on Send? Read [the principles](https://github.com/SovereignWebsite/Issues__Send/blob/dev/PRINCIPLES.md) first:** one person has many
+identities, one for each tab; where an identity is kept is another choice; it has keys from its first second, and it can always leave as one file.
+
 The repository for [send.sgit.ai](https://send.sgit.ai): send a file or a secret to anyone, encrypted in the browser before
 it leaves, the server never seeing the file, its name or the key; choose who can open it: whoever has it, whoever
 knows a passphrase, or one person with their key; hand over a file or a secret as a picture; or
