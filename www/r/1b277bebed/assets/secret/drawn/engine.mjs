@@ -13,7 +13,7 @@ export const LIMITS = { milliseconds: 4000, corners: 300, cards: 4, bytes: 2600 
 
 const TAU = 2 * Math.PI, known = new Map()
 function planOf(patches, size) { const rows = rowsOf(patches, size), marks = howMany(rows), coded = marks >> 2; return { rows, marks, coded, size, room: coded < 71 ? 0 : blocksFor(coded).room - 6 } }
-function plan(d, size) { const name = `${d.id} ${size}`; if (!known.has(name)) known.set(name, planOf(d.patches, size)); return known.get(name) }
+function plan(d, size) { const all = d.known ?? known, name = `${d.id} ${size}`; if (!all.has(name)) all.set(name, planOf(d.patches, size)); return all.get(name) }
 export const holds = d => Math.min(LIMITS.bytes, plan(d, SIZES.at(-1)).room)
 
 

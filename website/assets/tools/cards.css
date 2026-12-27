@@ -14,3 +14,4 @@
 .c-pic img.c-press { cursor: pointer; }
 .c-try { border-top: 1px solid var(--sg-border); padding-top: var(--sg-sp-4); }
 .c-try .t-label { margin: 0 0 var(--sg-sp-2); }
+.t #word { min-height: 0; }          /* one line for a word, and three for words alone: the rows say it */

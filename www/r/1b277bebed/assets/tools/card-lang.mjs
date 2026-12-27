@@ -4,9 +4,9 @@ import { DRAWINGS } from '../secret/drawn/index.mjs'
 
 export async function cardsIn(code, english) {
     const { default: card } = await import(`/assets/lang/${code}/card.mjs`), { words, says } = card
-    const art = what => { const d = DRAWINGS[what.artwork?.drawing ?? 0]; return { ...d, says: says[d.id] ?? d.says } }          // a drawing that is not there keeps its own words
+    const art = what => { const at = what.artwork?.drawing ?? 0, d = DRAWINGS[at] ?? at; return { ...d, says: says[d.id] ?? d.says } }          // a drawing that is not there keeps its own words
     return {
-        TITLE: card.title, EVENTS: card.occasions.map((o, i) => [o.name, o.title, english[i][2], english[i][3], o.text]), line: title => card.line.replace('{}', () => title),
+        TITLE: card.title, EVENTS: card.occasions.map((o, i) => [o.name, o.title, english[i][2], english[i][3], o.text, o.word]), HOW: [card.under, card.alone], line: title => card.line.replace('{}', () => title),
         card: (title, took) => ({
             id: `${code} ${title}`, name: card.file, until: words.until, mark: sealed => { took(sealed); return sealed },
             drawing: (canvas, what) => drawing(canvas, { bytes: what.bytes, words: { ...words, title, alarm: true }, drawing: art(what), mood: what.artwork?.mood }),

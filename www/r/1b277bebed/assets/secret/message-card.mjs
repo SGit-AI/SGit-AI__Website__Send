@@ -16,7 +16,7 @@ export function cardWords({ opens = 'person', print = '', name = '', title, who:
     }
 }
 export function cardAlt(what) {
-    const { title, who, how, note, until, says: own } = cardWords(what), { alt, says: drawn } = DRAWINGS[what.artwork?.drawing ?? 0], says = own ?? drawn
+    const { title, who, how, note, until, says: own } = cardWords(what), at = what.artwork?.drawing ?? 0, { alt, says: drawn } = DRAWINGS[at] ?? at, says = own ?? drawn          // a drawing can be the object itself, as in engine.mjs
     return `The picture to send: a card with a drawing, ${alt}. It says: ${title}. ${who} ${says.join(' ')} ${how}${what.artwork?.address ? '. The QR code holds only that address.' : '.'} ${note.replace(/\.?$/, '.')} ${until}`
 }
 const all = what => ({ bytes: what.bytes, words: cardWords(what), ...what.artwork, address: what.artwork?.address && PLACE })

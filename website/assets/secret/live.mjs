@@ -111,7 +111,7 @@ async function example(what, goOn) {
 export function keepCard({ image, changed = () => {}, taken = () => {}, pause = PAUSE, limit = LIMIT, name = 'send-picture.png' }) {
     let what = null, key = '', turn = 0, job = null, card = null, timer, state = '', url = '', shown = '', real = false          // real: a message stands in the image, and not an example
     const cover = Object.assign(document.createElement('canvas'), { className: 'live-cover' }); cover.setAttribute('aria-hidden', 'true')
-    const same = w => JSON.stringify([w.text, w.words, w.days, w.template.id, w.kind.id, w.artwork, w.person === null ? 0 : w.person?.print, w.as?.id])
+    const same = w => JSON.stringify([w.text, w.words, w.days, w.template.id, w.template.title, w.kind.id, w.artwork, w.person === null ? 0 : w.person?.print, w.as?.id])
     function tell(now, more) { state = now; image.dataset.state = now; changed(now, more) }
     async function put(blob, alt, message) {
         if (url) URL.revokeObjectURL(url)

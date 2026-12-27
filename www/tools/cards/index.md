@@ -8,7 +8,7 @@
 
 # Make a card with a message inside
 
-The drawing on the card is your message, encrypted. Your friend drops the picture here, and reads it.
+The drawing or the words on the card are your message, encrypted. Your friend drops the picture here, and reads it.
 
 This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.
 
@@ -16,11 +16,15 @@ The language of the card
 
 What is it for?
 
-The large words on the card
+Where is the message?
+
+The words that carry your message
+
+The line at the top of the card
 
 Everybody who sees the picture can read these words.
 
-Your message, inside the drawing
+Your message, inside the picture
 
 Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, [share a secret](/secret/share/).
 
