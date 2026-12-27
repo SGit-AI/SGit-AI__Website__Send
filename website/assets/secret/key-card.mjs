@@ -14,6 +14,7 @@
  *   backupSigningKey(...)  restoreSigningKey(...)   the private signing half, locked with words, as the backup of today */
 
 export const VERSION = 2, CARD = 'card.', ANSWER = 'answer.', SIGN_P256 = 1, RECORD_VERSION = 1, ANSWER_VERSION = 1, SIGNING_TEMPLATE = 'signing-key'
+import { nameOk } from './name-rule.mjs'          // the same rule as the name of an identity (security round 233)
 export const LIMITS = { name: 64, mailbox: 150, card: 1100, answer: 1500, record: 600, fileName: 255, kind: 100, future: 2 * 86400 }
 const DOMAIN = { card: 'send.sgit.ai card v2\n', compare: 'send.sgit.ai compare v2\n', pair: 'send.sgit.ai pair v1\n', answer: 'send.sgit.ai answer v1\n', record: 'send.sgit.ai signed v1\n' }
 const P256 = { name: 'ECDSA', namedCurve: 'P-256' }, SIGN = { name: 'ECDSA', hash: 'SHA-256' }, RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }
@@ -56,9 +57,8 @@ async function compareOf(encSpki, signSpki) { const d = await sha256(join(encode
 /** The name that somebody calls themselves: NFC, 1 to 64 bytes, and no control or direction characters. A stranger's text all the same. */
 function cleanName(name) {
     if (typeof name !== 'string') refuse('name')
-    const n = name.normalize('NFC').trim()
-    if (!n || n !== name || encode(n).length > LIMITS.name || /[\p{Cc}\u200e\u200f\u202a-\u202e\u2066-\u2069\u2028\u2029]/u.test(n)) refuse('name')
-    return n
+    if (!nameOk(name)) refuse('name')
+    return name
 }
 const cleanMailbox = m => { if (typeof m !== 'string' || !/^[\x21-\x7e]{1,150}$/.test(m)) refuse('damaged'); return m }
 

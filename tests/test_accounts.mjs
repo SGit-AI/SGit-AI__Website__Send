@@ -89,4 +89,10 @@ describe('accounts: which one, where its things are, and its end', () => {
         A.use(b.id, { local, session: two }); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id); assert.throws(() => A.use('nobody', { local, session: two }), e => e.code === 'ENONE')
         const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab identity is not in the list of this browser')
     })
+    test('one rule for a name: accounts.mjs gives what key-card.mjs takes, from the same module (security round 233)', async () => {
+        const R = await import(path.join(import.meta.dirname, '../website/assets/secret/name-rule.mjs')); assert.equal(A.fits, R.fits, 'the same function')
+        const parts = ['a', 'Z', ' ', '\t', '\u0301', '\u00e9', '\u0436', '\u{1F98A}', '\u202e', '\u200f', '\u2028', '\u061c', '\u0000', '\u4e2d']
+        let seed = 7; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647
+        for (let i = 0; i < 2000; i++) { const t = Array.from({ length: 1 + Math.floor(next() * 70) }, () => parts[Math.floor(next() * parts.length)]).join(''), n = R.fits(t); assert.ok(n === '' || R.nameOk(n), JSON.stringify(t)) }
+    })
 })

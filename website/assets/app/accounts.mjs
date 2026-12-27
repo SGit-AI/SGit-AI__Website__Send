@@ -13,6 +13,7 @@
  * first, and an account found ending is finished before anything else (security, plan of step 2). The id is not a credential: it is never
  * sent anywhere as proof.
  * Separate names give separate lifetimes, not protection: every page of this address can read all of them (security). */
+import { fits } from '../secret/name-rule.mjs'          // one rule for a name, with key-card.mjs (security round 233)
 
 export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
 /** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
@@ -100,11 +101,8 @@ export function leave(id, { local = globalThis.localStorage, session = globalThi
     if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })
     session.removeItem(CHOSEN); session.setItem(OUT, '1'); if (local.getItem(HERE) === id) local.removeItem(HERE)
 }
-/** A name as a card takes it (key-card.mjs): NFC, no control or direction characters, at most 40 characters and 64 bytes, cut between two characters. So no name of an identity can stop its swap. */
-export function fits(name) {
-    let out = ''; for (const c of String(name).normalize('NFC').replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()) { if ([...out].length === 40 || new TextEncoder().encode(out + c).length > 64) break; out += c }
-    return out.normalize('NFC').trim()
-}
+/** A name as a card takes it: the one rule of secret/name-rule.mjs, which key-card.mjs uses too. */
+export { fits }
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
