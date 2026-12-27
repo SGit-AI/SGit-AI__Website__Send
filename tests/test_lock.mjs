@@ -141,9 +141,10 @@ after(async () => { await browser?.close(); server?.close(); await api?.close() 
 
 describe('who can open it', { concurrency: 4 }, () => {
     test('a file that is chosen before the code has loaded is not forgotten', async () => {
-        const { page, context } = await visitor({ token: true }); let go; const held = new Promise(ok => { go = ok })
-        await context.route(`${pin.host}/**/send-api.js`, async route => { await held; return route.fallback() })
+        const { page, context } = await visitor({ token: true }); let go, seen; const held = new Promise(ok => { go = ok }), asked = new Promise(ok => { seen = ok })
+        await context.route('**/send-api.js', async route => { seen(); await held; return route.fallback() })          // wherever it comes from: since v0.2.20 from this site
         await page.goto(origin + '/send/', { waitUntil: 'commit' }); await page.setInputFiles('#file', { name: 'early.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); assert.ok(await page.isDisabled('#go'))
+        await asked; assert.ok(await page.isDisabled('#go'), 'the code is held back')
         go(); await page.waitForSelector('#go:enabled'); assert.match(await page.innerText('#picked'), /early\.txt/)
     })
     test('the simplest path is there first: a file, for whoever has the link, and no other choice is asked for', async () => {
