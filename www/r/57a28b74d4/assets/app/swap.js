@@ -73,9 +73,9 @@ function askName(box) {
         const field = nameField('swap-first-name', madeUpName()), says = h('p', { class: 'progress', role: 'status', id: 'swap-name-says' }), note = h('p', { class: 'muted', id: 'swap-mail-note' }); note.hidden = true
         field.addEventListener('input', () => { note.textContent = field.value.includes('@') ? MAIL_NOTE : ''; note.hidden = !field.value.includes('@') })
         const keep = h('input', { type: 'radio', name: 'swap-life', id: 'swap-keep-key', checked: '' }), once = h('input', { type: 'radio', name: 'swap-life', id: 'swap-once' })
-        const loses = h('p', { class: 'muted', id: 'swap-once-note' }, 'A key for one exchange has no backup. It goes a day after it is made, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it.'); loses.hidden = true
+        const loses = h('p', { class: 'muted', id: 'swap-once-note' }, 'A key for one exchange has no backup. It can no longer be used after a day, and is deleted the next time you open this site, or when you delete it after reading their letter. A private window that is closed, a browser that is cleared, or Safari after 7 days without a visit lose it sooner, with every letter written for it.'); loses.hidden = true
         for (const r of [keep, once]) r.addEventListener('change', () => { loses.hidden = !once.checked })
-        const life = h('fieldset', { class: 'swap-life' }, h('legend', {}, 'How long do you want this key?'), h('p', { class: 'check' }, keep, h('label', { for: 'swap-keep-key' }, ' To keep, in this browser')), h('p', { class: 'check' }, once, h('label', { for: 'swap-once' }, ' For one exchange: it goes a day after it is made')), loses)
+        const life = h('fieldset', { class: 'swap-life' }, h('legend', {}, 'How long do you want this key?'), h('p', { class: 'check' }, keep, h('label', { for: 'swap-keep-key' }, ' To keep, in this browser')), h('p', { class: 'check' }, once, h('label', { for: 'swap-once' }, ' For one exchange: it can no longer be used after a day')), loses)
         const go = button('Make my key', () => {
             const wanted = field.value.trim()
             if (!wanted) { status(says, 'Type a name, or keep the made-up one.', 'error'); field.setAttribute('aria-invalid', 'true'); return field.focus() }
@@ -97,7 +97,7 @@ export async function showCard({ send, box }) {
     const name = nameField('swap-name', k.name), side = h('div', { class: 'swap-place' })
     async function draw() {
         const mineNow = ++round, made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true })
-        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), k.until ? h('p', { class: 'sg-note', id: 'swap-once-until' }, `This key is for one exchange. It goes on ${new Date(k.until).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', backup))
+        if (mineNow === round) side.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, nameBox, messageBox, stays(), k.until ? h('p', { class: 'sg-note', id: 'swap-once-until' }, `This key is for one exchange. It can no longer be used after ${new Date(k.until).toLocaleString('en-GB', { dateStyle: 'long', timeStyle: 'short' })}.`) : '', backup))
     }
     let soon = 0
     name.addEventListener('input', () => { clearTimeout(soon); soon = setTimeout(async () => {
