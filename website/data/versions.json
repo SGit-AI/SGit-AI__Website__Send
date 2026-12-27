@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.33",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "How it works, in Portuguese",
+      "notes": "/pt/learn/ and its pages are in Portuguese: what a letter is and what it proves, how it works step by step, the letters that are the message with the descriptions of all 17 pictures, QR codes, and vaults with their keys. The link under an opened letter leads there. Security, From send.sgraph.ai to here, and the pages about weaknesses are still in English only (issue 581)."
+    },
+    {
       "version": "v0.2.32",
       "date": "2026-12-27",
       "kind": "feature",

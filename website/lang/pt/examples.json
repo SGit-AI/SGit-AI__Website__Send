@@ -43,7 +43,6 @@
  "In the ring of Saturn.": "No anel de Saturno.",
  "In the wings of a butterfly.": "Nas asas de uma borboleta.",
  "Inside: {}, {}.": "Dentro: {!}, {}.",
- "It did not come: {}. Press again.": "Não veio: {}. Carrega outra vez.",
  "It plays on the page. On the picture is another photo of the sender.": "Vê-se na própria página. Na imagem está outra fotografia de quem enviou.",
  "Nine seconds of a tune. It plays on the page.": "Nove segundos de uma melodia. Ouve-se na própria página.",
  "Notes, in Markdown": "Notas, em Markdown",
@@ -71,8 +70,5 @@
  "in the fire of a rocket.": "no fogo de um foguetão.",
  "in the petals of a flower.": "nas pétalas de uma flor.",
  "in the ring of Saturn.": "no anel de Saturno.",
- "in the wings of a butterfly.": "nas asas de uma borboleta.",
- "the file in the vault is not the one on our list, so it is not shown": "o ficheiro do cofre não é o da nossa lista, por isso não é mostrado",
- "the page that opens pictures": "a página que abre imagens",
- "these files are on {}, and Settings has another server": "estes ficheiros estão em {}, e as Definições têm outro servidor"
+ "in the wings of a butterfly.": "nas asas de uma borboleta."
 }

@@ -9,6 +9,7 @@ import { createHash, randomBytes } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import path from 'node:path'
 import { ROOT, WAIT, origin, start, end, api, send, visitor, go, look, says, saved } from './browser.mjs'
+import { english, pt } from './lang.mjs'
 
 const data = JSON.parse(await readFile(path.join(ROOT, 'website/data/letters.json'), 'utf8')), { pages, pdf } = data, N = pages.length, picture = await readFile(path.join(ROOT, 'website/assets/letters/01.webp'))
 const files = Object.fromEntries([...pages.map(p => [p.file, picture]), ...pdf.parts.map((p, n) => [p.file, randomBytes(n === pdf.parts.length - 1 ? 1000 : 60000)])]), sum = b => createHash('sha256').update(b).digest('hex'), split = f => ['/' + f.slice(0, f.lastIndexOf('/')), f.slice(f.lastIndexOf('/') + 1)]; let key
@@ -65,6 +66,12 @@ for (const [n, keys] of [[3, false], [17, false], [17, true]]) test(`picture ${n
     await page.evaluate(() => document.querySelector('#strip').dispatchEvent(new Event('scroll'))); await page.waitForTimeout(400); assert.ok(await again.isVisible(), 'a scroll that ends late does not take the button away under the finger')
     await press(); await shown(page, n); await at(page, n); await says(page, '#says', new RegExp(`^Picture ${n} is here`)); assert.equal(await again.isVisible(), false); if (keys) assert.equal(await page.evaluate(() => document.activeElement.id), 'strip')
     assert.equal(await box.locator('img').getAttribute('alt'), p.alt); await page.click('#back'); await at(page, n - 1); assert.equal(await page.locator('#says').textContent(), ''); await v.context.close()
+})
+test('in Portuguese: through all pictures, their descriptions, the PDF, and a picture that does not come (#581)', async () => {
+    const v = await open({ locale: 'pt-PT', wrong: pages[N - 1].file, viewport: { width: 390, height: 844 } }), { page } = v, none = async where => assert.deepEqual(await english(page, pdf.name), [], where), step = n => page.waitForFunction(w => document.querySelector('#at').textContent === w, pt('{} of {}', n, N), { timeout: WAIT })
+    assert.equal(new URL(page.url()).pathname, '/pt/learn/letters/'); await page.locator('.l-more summary').click(); await none('the page')
+    for (let n = 2; n < N; n++) { await page.click('#next'); await step(n); await shown(page, n); assert.equal(await page.locator('.l-one').nth(n - 1).locator('img').getAttribute('alt'), pt(pages[n - 1].alt)); await none(`picture ${n}`) }
+    await page.click('#next'); await page.waitForSelector('#again:not([hidden])', { timeout: WAIT }); await none('it did not come'); await saved(page, () => page.click('#pdf')); await says(page, '#pdf-says', new RegExp(pdf.name)); await none('the PDF'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('the card at the end is real: pressed, saved and chosen, it opens', async () => {
     const v = await open(), { page } = v, read = async () => { await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.match(await page.locator('#read-text').textContent(), /Every small square in these letters is a piece of this message/) }

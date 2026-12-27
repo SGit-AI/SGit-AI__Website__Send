@@ -985,6 +985,12 @@
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
         },
         {
+          "feature": "How it works, in Portuguese, since v0.2.33: /pt/learn/, /pt/learn/what-a-letter-proves/, /pt/learn/letters/, /pt/learn/qr-codes/ and /pt/learn/vaults-and-keys/",
+          "status": "shipped",
+          "since": "v0.2.33",
+          "evidence": "`website/lang/pt/`, `tests/test_lang.mjs`, `tests/test_letters_page.mjs` (Issues__Send #581)"
+        },
+        {
           "feature": "The first five minutes, and what to do when something goes wrong, in Portuguese, since v0.2.31: /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/, in the words that the buttons and messages have",
           "status": "shipped",
           "since": "v0.2.31",
