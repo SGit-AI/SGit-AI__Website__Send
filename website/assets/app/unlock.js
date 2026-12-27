@@ -137,7 +137,7 @@ export function restoreForm({ send, box, wanted = null, done, given = null }) { 
             const had = await myKeys.get(back.fingerprint).catch(() => null), signing = given || had?.card ? null : await signingFrom(send, blocks, phrase.value)          // an entry that has its card already is never overwritten
             let said = ''
             if (signing) {          // a file saved in a swap: the card comes back too, the same card for everybody, because its id hashes both public keys
-                const wantedName = name.value.trim(); if (!wantedName) { name.setAttribute('aria-invalid', 'true'); name.focus(); throw Object.assign(new Error('name'), { code: 'ENAME' }) }
+                const wantedName = name.value.trim(); if (!wantedName) { nameBox.hidden = false; name.setAttribute('aria-invalid', 'true'); name.focus(); throw Object.assign(new Error('name'), { code: 'ENAME' }) }
                 const kc = await import('../secret/key-card.mjs'), card = await kc.makeCard({ encryptKey: back.publicKey, signing, name: wantedName }), id = hex((await kc.readCard(card)).id)
                 const named = (await contacts.list().catch(() => [])).filter(c => c.mineCard), same = named.filter(c => c.mineCard === id).length
                 if (named.length && !same) said = 'The signing half in this file does not make the card that your contacts have, so it was not kept. The key is back; swap with your contacts again.'

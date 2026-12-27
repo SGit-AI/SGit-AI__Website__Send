@@ -7855,9 +7855,9 @@ Your picture and this message. The page writes both for you.
 
 Please send me the password, so that only I can open it.
 Save this picture: it is my public key. Then choose it on this page:
-https://send.sgit.ai/use-cases/for-one-person/
+[https://send.sgit.ai/use-cases/for-one-person/](/use-cases/for-one-person/)
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 Use the browser that has your key.
 
 - 1
@@ -8094,7 +8094,7 @@ They get your picture and this message. The page writes it for you.
 
 ### In the chat
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 Use the browser that has your key.
 
 - 1
@@ -8188,7 +8188,7 @@ They get your picture and this message. The page writes it for you.
 
 ### In the chat
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 It asks for a passphrase. I will tell you that another way.
 
 **On a call**"maple river candle orbit velvet stone"
@@ -8251,11 +8251,11 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 
 ## Start with your card
 
-Make it once, and send its picture to the person you want to write to. The page asks you for a name first.
+Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.
 
-Your card is the picture of your key: the next screens call it your key.
+Make my card [Open a letter](/open/)
 
-Make my card
+Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.
 
 Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.
 
@@ -8279,9 +8279,9 @@ Your card, and later your letters. The page writes the message for you.
 
 ### In the chat
 
-Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.
+Here is my card. Give it to [https://send.sgit.ai](/) and answer with yours, so that we can write to each other.
 
-I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card.
+I wrote you a letter. Open it at [https://send.sgit.ai/open/](/open/), in the browser where you made your card.
 
 - 1
 **They give your card to our page**

@@ -114,5 +114,20 @@ describe('letters, the whole way, as try.cjs went it', () => {
         assert.equal(await back.page.textContent('#letter-wrong'), 'This letter was not written for your card. It may be for an earlier card of yours, from before this browser was cleared, or a letter for somebody else that was sent on to you. Nothing was opened. Ask the writer to write again, to your card.')
         assert.equal(await back.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#gone'); await back.context.close()
     })
+    for (const [w, hgt] of [[320, 640], [390, 844], [1280, 900]]) test(`26. Write to each other at ${w} x ${hgt}: Make my card and Open a letter both in the first screen, no sideways scroll (601)`, async () => {
+        const v = await M.visitor({ viewport: { width: w, height: hgt } }); await M.go(v.page, '/use-cases/write-to-each-other/')
+        for (const id of ['#letter-start', '#letter-open']) { const b = await v.page.locator(id).boundingBox(); assert.ok(b && b.y >= 0 && b.y + b.height <= hgt && b.x + b.width <= w, `${id} at ${JSON.stringify(b)}`) }
+        assert.ok(await v.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await v.context.close()
+    })
+    test('27. Open a letter by keyboard, and the address in the example, reach the picture chooser of /open/ (601)', async () => {
+        const v = await M.visitor(); await M.go(v.page, '/use-cases/write-to-each-other/'); await v.page.focus('#letter-start'); await v.page.keyboard.press('Tab'); assert.equal(await v.page.evaluate(() => document.activeElement.id), 'letter-open')
+        await Promise.all([v.page.waitForURL('**/open/'), v.page.keyboard.press('Enter')]); await v.page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
+        await M.go(v.page, '/use-cases/write-to-each-other/'); await Promise.all([v.page.waitForURL('**/open/'), v.page.locator('.g-chat a[href="/open/"]').first().click()]); await v.page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT }); await v.context.close()
+    })
+    test('28. Make my card still starts with the name, and with a card already it shows that card (601)', async () => {
+        const v = await M.visitor(); await M.go(v.page, '/use-cases/write-to-each-other/'); await v.page.click('#letter-start'); await v.page.waitForSelector('#swap-first-name', { timeout: WAIT })
+        await v.page.fill('#swap-first-name', 'Gale Made-Up'); await v.page.click('#swap-make'); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT })
+        await M.go(v.page, '/use-cases/write-to-each-other/'); await v.page.click('#letter-start'); await v.page.waitForSelector('#swap-picture img', { timeout: WAIT }); assert.equal(await v.page.locator('#swap-first-name').count(), 0, 'no second name step'); await v.context.close()
+    })
     test('no faults on the console of either browser', () => { assert.deepEqual([...ana.faults ?? [], ...heron.faults ?? []], []) })
 })
