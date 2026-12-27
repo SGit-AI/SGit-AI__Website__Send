@@ -7,6 +7,13 @@
   },
   "versions": [
     {
+      "version": "v0.2.30",
+      "date": "2026-12-27",
+      "kind": "feature",
+      "title": "What a letter is, and what it proves",
+      "notes": "A page, /learn/what-a-letter-proves/, says what stands on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses. Every opened letter leads there. Agents can open and check a letter in Python too, with letter.py; it does not write them. A picture of \"The letters are the message\" that did not come is asked for again only when somebody presses the button (issues 574, 576)."
+    },
+    {
       "version": "v0.2.29",
       "date": "2026-12-27",
       "kind": "feature",
