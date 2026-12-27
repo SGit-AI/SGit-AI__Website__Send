@@ -42,14 +42,15 @@ export async function start() {
 }
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 
-/** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page. clipboard: this test reads the clipboard, or pastes from it. */
-export async function visitor({ token = false, accept = true, clipboard = false, ...options } = {}) {
+/** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
+ *  server: false leaves the server of the pages as it is, for a test that has none. lost: requests get lost on purpose, and what the console says of them is no fault. */
+export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, ...options } = {}) {
     const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
     const v = { context, sent: [], faults: [], said: [], asked: '', accept }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('page', p => {
-        p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error') v.faults.push(m.text()) })
-        p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
+        p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error' && !(lost && /Failed to load resource/.test(m.text()))) v.faults.push(m.text()) })
+        if (accept !== null) p.on('dialog', d => { v.asked = d.message(); return v.accept ? d.accept() : d.dismiss() })
     })
     await context.route(`${pin.host}/**`, async route => {
         const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
@@ -57,7 +58,7 @@ export async function visitor({ token = false, accept = true, clipboard = false,
     })
     await patientDrawings(context); await emptyPage(context)
     await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))
-    await context.addInitScript(([base, token]) => {
+    if (server) await context.addInitScript(([base, token]) => {
         if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
         localStorage.setItem('send.sgit.ai.endpoint', base)
         if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
