@@ -62,7 +62,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 - [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
-- [Your Send: sign in, or start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
+- [User area: start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
@@ -5837,7 +5837,7 @@ Something did not work? See [I cannot open a letter](/learn/problems/letter/).
 
 ==============================================================================
 
-# Your Send: sign in, or start in this browser
+# User area: start in this browser
 
 > One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 
@@ -5845,7 +5845,7 @@ Something did not work? See [I cannot open a letter](/learn/problems/letter/).
 
 ---
 
-# Your Send
+# User area
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 

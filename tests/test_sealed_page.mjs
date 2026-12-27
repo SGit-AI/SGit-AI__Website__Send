@@ -63,4 +63,11 @@ describe('the key on /keys/, in an identity (605)', () => {
         await go(two, '/login/'); await two.click('#sign-out'); await two.waitForSelector('#identities', { timeout: M.WAIT }); assert.equal(await two.locator('[data-use]').count(), 2, 'both stay in this browser')
         await go(one, '/login/'); await says(one, '#mine', new RegExp(a)); await go(one, '/keys/'); await one.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); clean(v); await v.context.close()
     })
+    test('a tab keeps its identity: tab 2 took the one used last; tab 1 signs out and starts another; tab 2, loaded again, has the first still (605)', async () => {
+        const v = await visitor(), one = v.page; await inAccount(one); const a = await one.innerText('#mine')
+        const two = await v.context.newPage(); await go(two, '/keys/'); await two.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await two.innerText('a.nl.sign'), 'User area: ' + a)
+        await go(one, '/login/'); await one.click('#sign-out'); await one.waitForSelector('#new-identity', { timeout: M.WAIT }); await one.click('#new-identity'); await one.waitForSelector('#mine', { timeout: M.WAIT })
+        const b = await one.innerText('#mine'); assert.notEqual(a, b); assert.equal(await one.innerText('a.nl.sign'), 'User area: ' + b, 'the bar names it at once')
+        await two.reload(); await two.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await two.innerText('a.nl.sign'), 'User area: ' + a); await go(two, '/login/'); await says(two, '#mine', new RegExp(a)); clean(v); await v.context.close()
+    })
 })

@@ -75,6 +75,7 @@ export function current({ local = globalThis.localStorage, session = globalThis.
     if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
     const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
     if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of accounts cannot be read.'), { code: 'EACCOUNTS' })
+    if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
 

@@ -99,44 +99,38 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             try {
                 const pair = await send.keys.makeKeyPair()
                 making = { pair, print: await send.keys.fingerprint(pair.publicKey), words: send.friendly.randomWords(8).join(' ') }
-                if (identity) await keep(); else backup()
+                await keep(!identity)          // the key at once, also outside an identity; a backup is offered, never asked for (#605)
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
         box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
             row(go), identity ? h('p', { class: 'muted', id: 'key-loss' }, LOSS) : '', progress, restore('I have a backup of my key'))
     }
 
-    /** The only moment when a backup can be made. The key is kept only after the backup is saved, so there is no key without one, and a tab that is closed here leaves nothing half done. */
-    function backup() {
-        const title = h('h3', { tabindex: '-1' }, 'Your key is made. Now save a backup')
+    /** A backup, offered once after the key is made, as something small that one can leave (#605): it can be made only now, from this tab. */
+    function offerBackup(fingerprint) {
+        const offer = h('details', { class: 'under', id: 'backup-offer' }, h('summary', {}, 'Save a backup of this key'))
         const save = button('', 'Save the backup', async () => {
             save.disabled = true
-            status(progress, 'Encrypting the backup in this browser…')
             try {
                 const sealed = await send.keys.backupKey({ privateKey: making.pair.privateKey, passphrase: making.words })
                 const text = ['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${making.print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
                     'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n')
                 saveAs(new TextEncoder().encode(text), `send-key-backup-${making.print.slice(7)}.txt`, 'text/plain')
-                await keep()
+                const k = await myKeys.get(fingerprint); if (k) await myKeys.put({ ...k, backup: true })
+                making = null; saved(); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
             } catch (e) { failed(e); save.disabled = false }
         }, { id: 'save-backup' })
-        status(progress, '')
-        box.replaceChildren(h('div', { class: 'card' }, title,
-            h('p', {}, `This is the only moment when you can. ${job.message ? AGAIN : LOSE}`),
-            h('p', {}, h('strong', {}, '1. Write these words down,'), ' or put them in a password manager. They open the backup, and this page does not show them again.'),
-            h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words),
-            h('p', {}, h('strong', {}, '2. Save the backup file,'), ' in another place than the words.'),
-            h('p', { class: 'muted', id: 'backup-no-card' }, 'This file brings back your key, not a card: a card is made later, in a swap, and its signing half cannot be added to this file afterwards.'),          // the signing key is kept not extractable (#574)
-            row(save), progress))
-        title.focus()
+        offer.append(h('p', {}, 'Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.'),
+            h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words), row(save))
+        return offer
     }
 
-    async function keep() {
+    async function keep(offer = false) {
         const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey))   // cannot be taken out from here on
-        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: !identity })
-        making = null
+        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
+        if (!offer) making = null
         await draw()
-        saved()
+        if (offer) box.append(offerBackup(fingerprint)); else saved()          // the badge of a key holder comes with the backup, outside an identity
     }
     addEventListener('pagehide', () => { making = null })
     await draw()

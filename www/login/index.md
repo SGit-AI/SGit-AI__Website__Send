@@ -1,4 +1,4 @@
-# Your Send: sign in, or start in this browser
+# User area: start in this browser
 
 > One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 
@@ -6,7 +6,7 @@
 
 ---
 
-# Your Send
+# User area
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 

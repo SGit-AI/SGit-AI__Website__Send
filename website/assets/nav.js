@@ -65,5 +65,6 @@ try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
     var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
     var idLink = document.querySelector('a.nl.sign')
-    if (idNow && idLink) { idLink.textContent = (document.documentElement.lang === 'pt' ? 'Área pessoal: ' : 'User area: ') + (idNow.name || (document.documentElement.lang === 'pt' ? 'a tua identidade' : 'your identity')); idLink.setAttribute('data-identity', '') }
+    if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
+    if (idNow && idLink) { idLink.textContent = (document.documentElement.lang === 'pt' ? 'Conta: ' : 'User area: ') + (idNow.name || (document.documentElement.lang === 'pt' ? 'a tua identidade' : 'your identity')); idLink.setAttribute('data-identity', '') }
 } catch (e) { /* no storage: no identity */ }
