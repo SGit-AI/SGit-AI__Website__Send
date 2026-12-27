@@ -106,9 +106,10 @@ async function runAll() {
     if (process.env.TOOLS) for (const p of parts) if (p.pip?.length && !existsSync(path.join(toolsOf(p, process.env.TOOLS), 'installed'))) end(`${name(p)} needs ${p.pip.join(' ')}: first node tests/run.mjs --install ${process.env.TOOLS}`)
     const todo = [...parts], done = []; let stopped = false
     for (const s of ['SIGINT', 'SIGTERM']) process.on(s, () => { for (const stop of running) stop(); process.exit(1) })
-    await Promise.all(Array.from({ length: atOnce }, async () => {
+    await Promise.all(Array.from({ length: atOnce }, async (_, lane) => {
         while (todo.length && !stopped) {
-            const r = await run(todo.shift()); if (stopped && r.why) continue
+            const r = await run(lane === 0 && atOnce > 1 ? todo.pop() : todo.shift());          // the first of several takes the longest part that is left, the others the shortest: they end together, and a quick failure still shows soon
+            if (stopped && r.why) continue
             done.push(r); console.log(`::group::${r.why ? 'FAILED' : 'ok'}  ${r.name}  (${r.pass} tests, ${r.seconds} s)\n${r.out}\n::endgroup::`)
             if (r.why) { console.log(`::error title=${r.name}::${r.why.replace(/%/g, '%25')}  Again, on your own machine: ${r.again}`); if (!goOn) { stopped = true; for (const stop of running) stop() } }
         }
