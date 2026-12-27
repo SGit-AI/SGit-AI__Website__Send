@@ -7,6 +7,7 @@
  * everybody" are two buttons with two questions, because the first one stops nothing. */
 import { loadApi, settings, accountNow } from './api.js'
 import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
@@ -64,6 +65,21 @@ function stopBar() {
 
 function one(r) {
     const { e, state, word, says, name, at } = r, which = what => ({ 'aria-label': `${what}: ${name}, sent on ${at}` }), alive = !['stopped', 'ended', 'gone'].includes(state), place = h('div', { class: 'keys-picture-place' })
+    // Use the reader's existing handover from Keys. The reader asks before using a download.
+    const address = google(e) ? e.fileId && 'g.' + e.fileId : e.endpoint === cfg.endpoint && e.transferId
+    const parts = e.value.split('/')
+    const openFile = alive && e.link && address && bare(e) && parts.length === 2 && parts[0] === address && button('Open', () => {
+        if (!leaveNote(e.value, 'own')) {
+            const note = h('p', { role: 'alert', class: 'sg-warn' }, 'This tab could not open the file. Use Share again, save the picture and choose it on the Open page.')
+            place.replaceChildren(note)
+            again.setAttribute('aria-expanded', 'false')
+            made?.close()
+            made = null
+            note.scrollIntoView({ block: 'nearest' })
+            return
+        }
+        location.href = '/open/'
+    }, 'secondary', { 'data-open': e.id, ...which('Open') })
     let made = null
     const again = alive && bare(e) && button('Share again', async () => {
         if (made) { made.close(); made = null; place.replaceChildren(); again.setAttribute('aria-expanded', 'false'); return }
@@ -80,7 +96,7 @@ function one(r) {
     if (r.people.length) why.unshift(`For ${r.people[0]}.`)
     return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', {}, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
         h('p', {}, says), why.map(w => h('p', { class: 'muted' }, w)),
-        h('div', { class: 'row-actions' }, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
+        h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
 }
 
 /** After an entry went, the keyboard goes to the one that took its place, or to the last one. */

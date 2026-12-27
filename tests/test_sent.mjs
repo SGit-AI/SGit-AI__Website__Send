@@ -44,6 +44,53 @@ describe('what this browser sent', () => {
         assert.match(await page.innerText('#ask-row'), /our server sees that one browser asks about all of these files/); await page.click('#ask-all'); await says(page, '#progress', /^1 works\./); assert.match(await item(page, 'plan.txt').innerText(), /It works until [\s\S]*Opened once/)
         assert.ok(!toServer(v).some(s => s.includes(key)), 'the key goes to no server'); clean(v); clean(w); await w.context.close(); await v.context.close()
     })
+    test('open a sent file from the keyboard without using a download until asked', async () => {
+        const v = await visitor({ token: true, viewport: { width: 320, height: 640 } }), { page } = v
+        try {
+            const name = 'blue boat.txt', body = 'A made-up sailing plan.'
+            await sendOne(page, name, body)
+            v.sent.length = 0
+            await go(page, '/sent/')
+            const open = page.getByRole('button', { name: /^Open: blue boat[.]txt, sent on / })
+            await open.focus()
+            assert.equal(toServer(v).length, 0)
+            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+            await look(page, 'sent-open-phone')
+            await page.keyboard.press('Enter')
+            await page.waitForSelector('#get', { timeout: WAIT })
+            assert.ok(page.url() === M.origin + '/open/')
+            assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.pass-on') === null), true)
+            assert.ok(!toServer(v).some(s => s.includes('/download/')))
+            assert.equal(String((await M.openAndSave(page)).body), body)
+            assert.ok(!v.sent.some(s => s.includes(encodeURIComponent(name)) || s.includes(name)))
+            clean(v)
+        } finally { await v.context.close() }
+    })
+    test('open only eligible rows and stay on the list if the tab cannot pass the file', async () => {
+        const v = await visitor(), { page } = v
+        try {
+            const entry = { value: 'mock/' + A, transferId: 'mock' }
+            await have(page, [
+                { ...entry, label: 'past', ends: Date.now() - 1000 },
+                { ...entry, label: 'stopped', revoked: new Date().toISOString() },
+                { ...entry, label: 'another server', endpoint: 'https://example.invalid' },
+                { ...entry, label: 'other address', transferId: 'other' },
+                { ...entry, label: 'protected', value: 'mock/s.' + A },
+                { ...entry, label: 'no link', link: null },
+                { ...entry, label: 'current' }
+            ])
+            assert.equal(await page.locator('[data-open]').count(), 1)
+            await page.evaluate(() => { Storage.prototype.setItem = () => { throw new Error('storage unavailable') } })
+            await item(page, 'current').locator('[data-open]').click()
+            await says(page, '#sent [role=alert]', /Use Share again/)
+            await item(page, 'current').locator('[data-again]').click()
+            await says(page, '.keys-picture-box .progress', /Ready/)
+            assert.equal(await page.locator('#sent [role=alert]').count(), 0)
+            assert.ok(page.url() === M.origin + '/sent/')
+            assert.ok(!toServer(v).length)
+            clean(v)
+        } finally { await v.context.close() }
+    })
     test('forget it here: the question says that it stops nothing, and the file still opens; no leaves it there', async () => {
         const v = await visitor({ token: true }), { page } = v; await sendOne(page, 'forget.txt', 'made-up'); await go(page, '/sent/'); await says(page, '#sent', /forget\.txt/)
         const [e] = (await kept(page)).filter(x => x.kind === 'send-transfer')
@@ -76,7 +123,8 @@ describe('what this browser sent', () => {
             const all = n => item(page, n).innerText(), has = (n, at) => item(page, n).locator(at).count()
             assert.match(await all('words.pdf'), /^words\.pdf\n[\s\S]*or until it was opened once[\s\S]*cannot share it again[\s\S]*you need an access key for [\s\S]*it ends by itself/); assert.equal(await has('words.pdf', '[data-again], [data-stop]'), 0)
             assert.match(await all('person.pdf'), /^person\.pdf\n[\s\S]*with no end date[\s\S]*for one person/)
-            assert.match(await all('drive.pdf'), /your Google Drive[\s\S]*until you take it back[\s\S]*open it in your Google Drive/); assert.equal(await has('drive.pdf', '[data-again]'), 1); assert.equal(await has('drive.pdf', `a[href="https://drive.google.com/file/d/${FID}/view"][rel~=noreferrer]`), 1)
+            assert.match(await all('drive.pdf'), /your Google Drive[\s\S]*until you take it back[\s\S]*open it in your Google Drive/); assert.equal(await has('drive.pdf', '[data-again]'), 1)
+            assert.equal(await has('drive.pdf', '[data-open]'), 1); assert.equal(await has('drive.pdf', `a[href="https://drive.google.com/file/d/${FID}/view"][rel~=noreferrer]`), 1)
             assert.match(await all('back.pdf'), /You stopped it on 2 December 2026/); assert.match(await all('over.pdf'), /It ended on /); assert.equal(await has('over.pdf', '[data-again]'), 0)
             assert.match(await all('(final) (2).pdf'), /We do not know its end date here/); assert.equal(await has('(final) (2).pdf', '[data-again]'), 1)
             await look(page, 'sent-why-' + viewport.width); clean(v); await v.context.close()
