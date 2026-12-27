@@ -5784,7 +5784,7 @@ sgit commit "added the report" && sgit push  # then open it here again: the brow
 
 # What a letter is, and what it proves
 
-A letter is a short message, up to 800 bytes, written in your browser for one person's key. It travels as a picture through your chat. It is made and opened in the browser: nothing is sent to us.
+A letter is a short message, up to 800 bytes, written in your browser for one person's key. It travels as a picture through your chat. It is made and opened in the browser: nothing of it is sent to us. The site counts only that a picture was read, by name, as [What this site counts](/about/privacy/) says.
 
 ## What is on the picture
 
@@ -5798,7 +5798,7 @@ Inside the marks are three things: the card of the writer (the name they call th
 
 - **Only your key opens it.** The letter is encrypted for the key on your card. In another browser, or with another key, nothing is opened.
 - **It was written for your key.** The signature names your card. A letter that was signed for somebody else does not open as a letter for you.
-- **Nobody changed it on the way.** The letter and the key inside it come from the same person. If one letter or one number of it was changed, the page shows nothing of it and says so.
+- **Nobody changed it on the way.** The letter and the key inside it come from the same person. If one letter or one number of it was changed, the page shows nothing of it and says so. Somebody else could still write you a whole letter of their own: that is what the number is for.
 - **Others can check it too.** Whoever gets a letter can show others that your key signed it. A letter is not deniable.
 
 ## What the signature does not say
