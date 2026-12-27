@@ -26,7 +26,9 @@ let held = null
 function hold(id, local) {
     if (held === id) return; held = id
     globalThis.navigator?.locks?.request(LOCK(id), () => new Promise(() => {})).catch(() => {})
-    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState !== 'visible') return; const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } })          // seen again when it is looked at
+    const seen = () => { const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } }
+    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') seen() })          // seen again when it is looked at
+    if (globalThis.document) setInterval(seen, 3600e3)          // and every hour while it is open (security round 243)
 }
 /** Deletes what a closed tab left, only when no tab holds its lock; without Web Locks, by the age alone. Its entry goes when the database has gone. */
 function drop(id, local, idb, locks) {
@@ -142,7 +144,7 @@ export function end(id, { local = globalThis.localStorage, session = globalThis.
 }
 
 /** A tab identity swept while its tab slept, said once. */
-export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return !!was }
+export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return was || '' }          // '1': swept by age; 'gone': its database was removed under an open page
 /** The account that ended by itself, said once. */
 export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
 

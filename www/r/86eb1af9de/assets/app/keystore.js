@@ -4,6 +4,8 @@ const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }    
 
 let ended = false
 export const keepNoMore = () => { ended = true }
+function gone() { if (ended) return; ended = true;          // after Remove everything (keepNoMore) this page is ending anyway
+    try { sessionStorage.removeItem('send.sgit.ai.acct.tab'); sessionStorage.setItem('send.sgit.ai.acct.swept', 'gone') } catch { /* no storage */ } location.assign('/login/') }
 export const leaves = () => !!acct()
 
 const ask = request => new Promise((ok, no) => { request.onsuccess = () => ok(request.result); request.onerror = () => no(request.error) })
@@ -15,7 +17,7 @@ export function place(name) {
         if (ended || !globalThis.indexedDB) return cannot()
         const r = indexedDB.open(acct()?.keys ?? 'send.sgit.ai.keys', VERSION)
         r.onupgradeneeded = () => { for (const [s, by] of Object.entries(STORES)) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: by }) }
-        r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = () => { r.result.close(); db = null }; ok(r.result) }
+        r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = e => { r.result.close(); db = null; if (e.newVersion === null && acct()?.ends === 'tab') gone() }; ok(r.result) }
         r.onerror = r.onblocked = cannot
     })
     const work = async (mode, f) => {

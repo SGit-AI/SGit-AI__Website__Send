@@ -112,6 +112,6 @@ describe('accounts: which one, where its things are, and its end', () => {
     })
     test('a tab whose identity was swept while it slept is in no identity, and says so once (security round 235, 7)', () => {
         const local = new Store(), one = new Store(), a = A.start('tab', { local, session: one, now: T0, idb: idb() }); local.setItem(A.TABS, '{}')
-        assert.equal(A.current({ local, session: one, now: T0, idb: idb() }), null); assert.equal(one.getItem(A.TAB), null); assert.equal(A.sweptBefore(one), true); assert.equal(A.sweptBefore(one), false); assert.ok(a.id)
+        assert.equal(A.current({ local, session: one, now: T0, idb: idb() }), null); assert.equal(one.getItem(A.TAB), null); assert.equal(A.sweptBefore(one), '1'); assert.equal(A.sweptBefore(one), ''); assert.ok(a.id)
     })
 })
