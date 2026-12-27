@@ -54,6 +54,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
 - [The letters are the message](/learn/letters/index.md): How a card carries an encrypted message in the small squares of its letters, in 17 pictures, with a real card to open at the end.
 - [When something goes wrong](/learn/problems/index.md): What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
+- [I cannot open a letter](/learn/problems/letter/index.md): Find the browser that holds your key, try the original picture or ask for a new letter.
 - [QR codes and friendly tokens](/learn/qr-codes/index.md): Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 - [Security, who can open it and what the server sees](/learn/security/index.md): Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 - [Bug bounty](/learn/security/bounty/index.md): Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.

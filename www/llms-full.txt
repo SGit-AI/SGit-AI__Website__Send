@@ -54,6 +54,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [From send.sgraph.ai to here](/learn/from-sgraph/index.md): What send.sgraph.ai did, what stopped it, what this site keeps, what it adds, and what it does not carry yet.
 - [The letters are the message](/learn/letters/index.md): How a card carries an encrypted message in the small squares of its letters, in 17 pictures, with a real card to open at the end.
 - [When something goes wrong](/learn/problems/index.md): What you see when a link, a picture, a passphrase or a file does not work on send.sgit.ai, why it happens, and what you can do. Also when nothing can be done.
+- [I cannot open a letter](/learn/problems/letter/index.md): Find the browser that holds your key, try the original picture or ask for a new letter.
 - [QR codes and friendly tokens](/learn/qr-codes/index.md): Why the link is drawn as a QR code, what the code carries and does not, and the trade a friendly token makes against a random key.
 - [Security, who can open it and what the server sees](/learn/security/index.md): Who can open what you send, what the server can see, what it cannot, the two secrets that must not be confused, what a friendly token costs, and what this site does not claim.
 - [Bug bounty](/learn/security/bounty/index.md): Can you find a hole in Send? Look for a weakness, tell us before you tell others, and get our thanks and your name on the list. Where to look, what not to do, and where to send it.
@@ -4875,6 +4876,7 @@ Find what you see. Each answer says why it happens and what to do. Sometimes not
 
 - [I only got the home page, or a piece of a link or of encrypted text](#full-link)
 - [The picture does not open](#picture)
+- [I cannot open a letter](/learn/problems/letter/)
 - ["Paste picture" finds nothing](#paste)
 - [The passphrase does not open it](#passphrase)
 - [The link ended, or was used up](#ended)
@@ -5185,6 +5187,85 @@ If the page shows no link after you pressed "Encrypt and send", there is nothing
 - **Your access key:** paste it again in [Settings](/settings/). If you do not have it any more, [write to us](/use/pricing/#get-a-key).
 
 Links that you gave to people do not need your browser. Clearing it does not stop them.
+
+
+==============================================================================
+
+# I cannot open a letter
+
+> Find the browser that holds your key, try the original picture or ask for a new letter.
+
+*Source: <https://send.sgit.ai/learn/problems/letter/> · send.sgit.ai v0.2.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# I cannot open a letter
+
+**Keep the original browser open.** If you used a private window, leave it open too. Do not clear the browser while you try these steps.
+
+A letter is a message written for your key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
+
+- [You have no key in this browser](#browser)
+- [This letter is for another key](#other)
+- [This is a letter, and not a secret](#open)
+- [I used a private window](#private)
+- [The picture looks small or cut off](#picture)
+- [It says changed, or could not check](#check)
+- [My key has gone](#gone)
+
+## No key in this browser {#browser}
+
+“You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.”
+
+Open the letter where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
+
+Save the letter picture from the chat. In the original browser, go to [Open](/open/). Select **Choose a picture or a file** and choose the saved picture.
+
+## Another key {#other}
+
+“This letter is for another key, not for yours. Nothing was opened.”
+
+Check which key picture you gave the writer. If you have more than one, ask which one they used. Try the browser that holds that key. If the writer chose an old key you no longer have, [ask for a new letter](#gone).
+
+## A letter on the secret page {#open}
+
+“This is a letter, and not a secret. Nothing was opened.”
+
+Go to [Open](/open/) in the same browser and choose the letter picture there. You can use the picture you already have.
+
+## I used a private window {#private}
+
+If the original private window is still open, choose the letter picture there. A new private window after the session ends will not bring the old key back.
+
+If you closed the last private window and the only key was there, [ask for a new letter](#gone).
+
+## The picture looks small or cut off {#picture}
+
+“This letter is damaged or incomplete. Ask for it again, as a file.”
+
+If you saved a preview, open the picture in the chat so it fills the screen. Save the full picture, including all four round corner marks. Choose that copy instead of the small preview.
+
+If the chat shrank it too much, ask the writer to send the original picture as a file or document. They can send the same letter again if you still have the key.
+
+## The page says it was changed, or could not check it {#check}
+
+“This letter was changed, or its signature does not fit. Nothing of it is shown.”
+
+Do not trust this copy. Ask the writer, in another way than this chat, to send the letter again.
+
+“This page could not check the letter. Load it again.”
+
+That is a fault of our page, and says nothing about the letter or its writer. Load the page again and choose the picture once more.
+
+## My key has gone {#gone}
+
+A key for one exchange stops working a day after it is made. You may also have deleted the key or cleared the browser. If the only private key has gone, a new key cannot open the old letter.
+
+1. In a browser you can return to, go to the [home page](/) and choose **Swap keys with somebody**.
+2. Give the writer the new public key picture. Compare the new number together.
+3. Ask the writer to write a new letter for that key. Sending the old picture again will not help.
+
+[Help with other pictures, links and files](/learn/problems/)
 
 
 ==============================================================================
@@ -8578,7 +8659,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.28** | 2026-12-27 | **A key for one exchange, letters for agents, and the home page in Portuguese.** Where you make your key, you choose to keep it in this browser or to have it for one exchange: such a key has no backup, can no longer be used after a day, and is deleted the next time you open this site. Agents write, open and compare letters with a program of their own, letters.mjs, by code alone. Your [contacts](/contacts/) page shows the number for both keys, the same that the other one sees, before you say that you compared it. When this page cannot check a letter because of a fault of ours, it says so, and never that the letter was changed (issue [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). The home page has an address of its own in Portuguese, /pt/, with all that the sending box says on the way: a secret, a file, a photo and what is taken off it, your own Google Drive, somebody's key, and a swap of keys. The line that is ready to send to a friend is in Portuguese too. A picture of "The letters are the message" that does not come can be asked for again, the last one too (issues [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/), [585](https://sovereignwebsite.github.io/Issues__Send/issues/send-585/)). | [v0.2.28](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.28), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.24...v0.2.28) |
+| **v0.2.28** | 2026-12-27 | **A key for one exchange, letters for agents, and the home page in Portuguese.** Where you make your key, you choose to keep it in this browser or to have it for one exchange: such a key has no backup, can no longer be used after a day, and is deleted the next time you open this site. Agents write, open and compare letters with a program of their own, letters.mjs, by code alone. Your [contacts](/contacts/) page shows the number for both keys, the same that the other one sees, before you say that you compared it. When this page cannot check a letter because of a fault of ours, it says so, and never that the letter was changed (issue [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). The home page has an address of its own in Portuguese, /pt/, with all that the sending box says on the way: a secret, a file, a photo and what is taken off it, your own Google Drive, somebody's key, and a swap of keys. The line that is ready to send to a friend is in Portuguese too. A picture of "The letters are the message" that does not come can be asked for again, the last one too. A help page, [/learn/problems/letter/](/learn/problems/letter/), for a letter that does not open (issues [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/), [585](https://sovereignwebsite.github.io/Issues__Send/issues/send-585/), [576](https://sovereignwebsite.github.io/Issues__Send/issues/send-576/)). | [v0.2.28](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.28), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.24...v0.2.28) |
 | **v0.2.27** | 2026-12-27 | **Letters: a message, your key and your signature in one picture.** Write a letter to somebody whose card you have, from your [contacts](/contacts/) or under a letter that you got: one picture with your message, your key and your signature, that only their key opens. A letter for your key opens on Open and in the box of [the home page](/): its text, what it proves, and the writer in your contacts, not compared yet. A letter for another key is refused, and a letter given to the page for secrets says where it opens. The first image of a movie that you choose is drawn once the browser has painted it, and never as a black picture: a browser that is busy gave one now and then (repaired by cl-1.send.dev-ops). Before a letter is read, every signature is checked for what it is meant to be (issue [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). In Portuguese now: what Send says inside the browser of another app, the answers of Google Drive, a sealed key, what is wrong with a picture, the descriptions of pictures, and one line in the foot of every page. The examples have an address of their own in Portuguese, /pt/examples/, where a browser in Portuguese is led, and a link in the foot goes back. The pictures of "The letters are the message" come a little earlier for somebody quick (issues [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/), [571](https://sovereignwebsite.github.io/Issues__Send/issues/send-571/)). | with [v0.2.28](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.28) |
 | **v0.2.26** | 2026-12-27 | **How a card carries a message in its letters, in 17 pictures.** A page of its own, [/learn/letters/](/learn/letters/), shows step by step how a message gets into the small squares of the letters: with the buttons, with a finger or with the arrow keys. The words of each picture stand beside it as text. At the end there is a real card to open, and all of it can be saved as a PDF. The pictures and the PDF come from a public vault, and each is checked before it is shown. How it works and Open lead there (issue [571](https://sovereignwebsite.github.io/Issues__Send/issues/send-571/)). The words of the Portuguese stand in small files now, and a page loads only its own: nothing else is different there (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). | with [v0.2.28](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.28) |
 | **v0.2.25** | 2026-12-27 | **Swap keys: your name first, and their card is a contact at once.** Swap keys with somebody asks what people should call you first, with a made-up name to take or change. A key card that you are given is kept in your [contacts](/contacts/) at once, not compared yet, and you can change what you call them. Your key page gives the card for swapping keys too. A press on Swap keys with somebody in the first seconds of [the home page](/) is no longer lost (issues [573](https://sovereignwebsite.github.io/Issues__Send/issues/send-573/) and [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). | with [v0.2.28](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.28) |

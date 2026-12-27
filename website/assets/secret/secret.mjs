@@ -357,7 +357,7 @@ function problem(code) {
     clearReceived({ keep: true }); go('open')
     const [what, next] = PROBLEMS[code] ?? PROBLEMS.EBROKEN, a = document.createElement('p'), b = document.createElement('p')
     a.className = 'msg err'; a.textContent = `${what} Nothing was opened.`; b.textContent = next + ' '
-    b.append(Object.assign(document.createElement('a'), { href: '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
+    b.append(Object.assign(document.createElement('a'), { href: code === 'ELETTER' ? '/learn/problems/letter/#open' : '/learn/problems/#picture', textContent: 'What you can do', target: '_blank', rel: 'noopener' }))
     $('open-error').replaceChildren(a, b); show($('open-who'), false)
 }
 const begin = options => job.first === 'make' || location.pathname === SHARE ? start(options) : openStart(options)
