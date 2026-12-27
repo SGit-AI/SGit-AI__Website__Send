@@ -30,7 +30,7 @@ export function drawLogo(ctx, x, y, k, ink, two) {
     ctx.restore()
 }
 
-function brush(ctx, { colours, night, ground }, small) {
+export function brush(ctx, { colours, night, ground }, small) {
     let seed = 649
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill() }
     return {

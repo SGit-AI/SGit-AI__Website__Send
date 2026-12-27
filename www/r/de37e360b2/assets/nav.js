@@ -5,7 +5,7 @@
     if (!nav) return
     var toggle = nav.querySelector('.nav-toggle')
     var small = { get matches() { return getComputedStyle(toggle).display !== 'none' } }, finger = window.matchMedia('(hover: none)')
-    document.addEventListener('touchstart', e => import('/r/1b277bebed/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
+    document.addEventListener('touchstart', e => import('/r/de37e360b2/assets/rest.js').then(m => m.start(e), () => {}), { once: true, passive: true })
     var groups = [].slice.call(nav.querySelectorAll('.ni-has'))
     function set(group, open) {
         group.classList.toggle('open', open)
@@ -53,6 +53,6 @@
 }())
 if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userAgent) && !navigator.standalone) {
     document.documentElement.dataset.inside = 'yes'
-    import('/r/1b277bebed/assets/app/inside.js')
+    import('/r/de37e360b2/assets/app/inside.js')
 }
-try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/1b277bebed/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)
+try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/r/de37e360b2/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)

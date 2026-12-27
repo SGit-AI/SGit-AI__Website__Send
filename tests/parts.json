@@ -122,6 +122,7 @@
   {"file": "feedback_page", "part": "all", "seconds": 4, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
   {"file": "feedback", "part": "all", "seconds": 2, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},
   {"file": "letters_page", "part": "all", "seconds": 60, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
+  {"file": "try_example", "part": "all", "seconds": 95, "about": "no file at hand: three made-up examples in the box that sends, sent whole and opened again (Issues__Send #605)"},
   {"file": "letters", "part": "all", "seconds": 15, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

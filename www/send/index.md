@@ -29,9 +29,13 @@ Share a secret
 
 or type a secret
 
+No file at hand? Try an example: Birthday card Photo Short text
+
 Swap keys with somebody
 
 Change
+
+This is an example, and not a file of yours. Everything in it is made up.
 
     How it goes
 

@@ -54,8 +54,8 @@ export function drawLogo(ctx, x, y, k, ink, two) {
     ctx.restore()
 }
 
-/** What a drawing paints with, all in the units of the plan. */
-function brush(ctx, { colours, night, ground }, small) {
+/** What a drawing paints with, all in the units of the plan. Also for the example card of ../../app/try-example.js. */
+export function brush(ctx, { colours, night, ground }, small) {
     let seed = 649
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill() }
     return {

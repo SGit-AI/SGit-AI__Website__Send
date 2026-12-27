@@ -34,6 +34,8 @@ const el = {
 const transfer = $('input[name=where][value=transfer]'), vault = $('input[name=where][value=vault]'), pictureWay = $('input[name=where][value=picture]')
 const FIRST_WAY = 'google'          // or 'picture'
 let files = []
+let wayBefore = null          // how files went before an example was tried: a real file goes that way again
+const examples = new WeakSet()          // the files that are examples of ours, and not of the person: the page says so as long as one of them is chosen (issue 605)
 const access = $('#access')           // an access key that came as a picture is asked about here
 let bundle = null         // several files or a folder: { items: [{ path, file }], label }. What goes is one zip of them, and that is in `files` like any other file (issue 406)
 let maker = null          // stops the zip that is being made
@@ -120,7 +122,7 @@ const lookPlace = $('#file-look'); let looked = null
 async function showLook() {
     const file = files[0], items = bundle?.items; if (looked?.file === file && file) return
     looked?.close?.(); lookPlace.replaceChildren(); const mine = looked = file ? { file } : null; if (!file) return
-    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
+    const made = await (mine.wait = import('./send-look.js').then(m => m.lookBefore(file, items, f => { if (looked === mine) { if (examples.has(mine.file)) examples.add(f); mine.file = f; list([f]) } })).catch(() => null)); if (!made) return          // f: the photo without its hidden data (#450)
     if (looked !== mine) return made.close()
     mine.close = made.close; mine.node = made.node; lookPlace.replaceChildren(made.node); inView()
 }
@@ -178,7 +180,7 @@ async function lookAt(file, mine, before) {
 function list(picked) {
     files = picked
     el.picked.replaceChildren(...files.map(f => h('li', {}, h('span', { class: 'mono' }, f.name), ' ', h('span', { class: 'muted' }, bundle ? bundle.label : bytesLabel(f.size)))))
-    el.picked.classList.toggle('hidden', !files.length); showLook()
+    el.picked.classList.toggle('hidden', !files.length); $('#example-note').classList.toggle('hidden', !examples.has(files[0])); if (wayBefore && files.length && !examples.has(files[0])) { if (!viaChosen) { wayBefore.checked = true; byDefault(); draw() } wayBefore = null } showLook()
     draw()               // a browser sends no change event for a choice the code makes
     if (files.length) anyFreeLeft()
 }
@@ -301,6 +303,18 @@ async function forThem(key) {
     line.replaceChildren(h('strong', {}, agent ? `For ${agent}, a test agent.` : 'For the owner of this key.'), agent ? ' Type a secret or choose a file. Everybody can read it: made-up content only.' : ' Type a secret or choose a file. Only they can open it.'); line.classList.remove('hidden')
     const still = () => { if (!$('input[name=who][value=person]').checked) { line.classList.add('hidden'); el.form.removeEventListener('change', still) } }; el.form.addEventListener('change', still)
 }
+
+/** "No file at hand?" (issue 605): a made-up file goes in as a chosen one does. What was given in the meantime comes first. The question if somebody sent this picture is not asked: it is ours. */
+async function tryExample(id) {
+    if (busy) return
+    const mine = ++latest; status(pasteSays, 'Getting the example…')
+    try {
+        const file = await import('./try-example.js').then(m => m.example(id)); if (mine !== latest || stageNow() !== 'start') return status(pasteSays, '')
+        examples.add(file); takeAny([file]); if (!viaChosen && google.radio.checked) { wayBefore ??= google.radio; $('input[name=where][value=picture]').checked = true; byDefault(); draw() }          // an example asks for no account
+        el.picture.replaceChildren(); $('#example-note').focus({ preventScroll: true }); status(pasteSays, '')          // the button that was pressed is gone, so a keyboard and a screen reader go on here
+    } catch { if (mine === latest) status(pasteSays, 'The example did not come. Load the page again.', 'error') }
+}
+for (const b of $$('#examples button')) { const id = b.dataset.try; b.addEventListener('click', () => tryExample(id)); if (window.sendEarly?.claim?.(b.dataset.early)) tryExample(id) }
 
 $('#swap-keys').addEventListener('click', () => swapOpen(m => m.showCard({ send, box: openCard })))
 if (window.sendEarly?.claim?.('swap')) swapOpen(m => m.showCard({ send, box: openCard }))          // pressed before this code was here: not lost (#573)
