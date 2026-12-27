@@ -7,7 +7,7 @@ import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import path from 'node:path'
 import { execFileSync } from 'node:child_process'
-import { mkdtempSync, writeFileSync, readFileSync } from 'node:fs'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import * as M from './browser.mjs'
 
@@ -36,7 +36,7 @@ async function squeeze(page, file, width, quality, out) {
     writeFileSync(at(out), Buffer.from(b64, 'base64'))
 }
 
-before(M.start); after(M.end)
+before(M.start); after(M.end); after(() => rmSync(dir, { recursive: true, force: true }))          // its pictures and the agent's key.json (security round 211)
 describe('letters, the whole way, as try.cjs went it', () => {
     let ana, heron, cleo
     before(async () => { ana = await M.visitor({ viewport: { width: 390, height: 844 } }); heron = await M.visitor({ viewport: { width: 1280, height: 900 } }) })

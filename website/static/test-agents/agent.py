@@ -63,6 +63,7 @@ def read(x):
     raise ValueError('There is no whole key and no whole message in this. Ask for it again, as a file or as text.')
 
 def mark(b):  # what a picture holds: a key starts with its mark, a message does not
+    if b.startswith(b'letter.'): raise ValueError('This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json')
     for m in ('to', 'private'):
         if b.startswith(m.encode() + b'.'): return m, b[len(m) + 1:]
     if b.startswith(b'file.'): raise ValueError('This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.')
