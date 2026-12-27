@@ -16,7 +16,7 @@ import { holds, CORNERS, SIZES } from '../website/assets/secret/drawn/engine.mjs
 import { rowsOf } from '../website/assets/secret/drawn/marks.mjs'
 import { parts } from './stop.mjs'
 
-const { skip } = parts('chat', 'old', 'strangers', 'pages'), { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), UNTIL = 'Our page opens it until 29 December 2026'
+const { skip } = parts('chat', 'chat-more', 'old', 'strangers', 'pages'), { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), UNTIL = 'Our page opens it until 29 December 2026'
 const toLamp = async text => [...await secret.seal({ text, opens: 'person', to: (await keys.readPublicKey(lamp.publicKey)).publicKey, endsAt: null })]
 before(start, { timeout: WAIT }); after(end)
 
@@ -39,16 +39,10 @@ async function lab() {
     return v
 }
 
-describe('every drawing holds the encrypted data, and a chat may squeeze it', { concurrency: 2, skip: skip('chat') }, () => {
-    test('the plan of each drawing: room for the longest message, away from the corner marks, inside the picture, words and three sets of colours', () => {
-        assert.deepEqual([DRAWINGS[0].id, KEY_DRAWING.id, ACCESS_DRAWING.id, new Set(READ.map(d => d.id)).size], ['saturn', 'lock', 'access', READ.length])
-        for (const d of ALL) {
-            assert.ok(holds(d) >= (d === ACCESS_DRAWING ? 1200 : 2100), `${d.id} holds ${holds(d)}`); assert.equal(d.says.length, 2); assert.equal(d.moods.length, d === KEY_DRAWING ? 1 : 3)
-            for (const m of d.moods) assert.equal(m.colours.length, 4)
-            for (const size of [SIZES[0], SIZES.at(-1)]) for (const { n, at } of rowsOf(d.patches, size)) for (let j = 0; j < n; j++) { const [x, y] = at(j + .5, .5); assert.ok(x > 20 && x < 1580 && y > 330 && y < 1680 && CORNERS.every(([a, b]) => Math.hypot(x - a, y - b) > 70), `${d.id}: ${x}, ${y}`) }
-        }
-    })
-    for (const [i, d] of ALL.entries()) for (const [mood, { name }] of d.moods.entries()) test(`${d.name}, ${name}: 40 to 1,500 letters, JPEG 70 at 2,000 down to 640 pixels, and in the middle of a screenshot of a phone${d === ACCESS_DRAWING ? ' (an access key is short: up to 400)' : ''}`, async () => {
+/** Every drawing in each of its colours, in two halves, because this takes longest of all the tests: chat has the one and chat-more the other. */
+const CARDS = ALL.flatMap((d, i) => d.moods.map(({ name }, mood) => [i, d, mood, name]))
+function squeezed(half) {
+    for (const [i, d, mood, name] of CARDS.filter((_, n) => n % 2 === half)) test(`${d.name}, ${name}: 40 to 1,500 letters, JPEG 70 at 2,000 down to 640 pixels, and in the middle of a screenshot of a phone${d === ACCESS_DRAWING ? ' (an access key is short: up to 400)' : ''}`, async () => {
         const v = await lab(), made = Object.fromEntries(await Promise.all((d === ACCESS_DRAWING ? [40, 400] : [40, 700, 1500]).map(async n => [n, await toLamp('w'.repeat(n))])))
         const { wrong, size } = await v.page.evaluate(async ([i, mood, made]) => {
             const { card, put, read, same, toPng } = lab, wrong = []; let size = 0
@@ -62,6 +56,17 @@ describe('every drawing holds the encrypted data, and a chat may squeeze it', { 
         assert.deepEqual(wrong, []); assert.ok(size < 320000, `${size} bytes`); assert.deepEqual(v.faults, [])
         if (process.env.KEEP && !mood && DRAWINGS.includes(d)) await writeFile(path.join(process.env.KEEP, `${d.id}.jpg`), Buffer.from(await v.page.evaluate(async ([i, b]) => { const c = lab.card(b, lab.ALL[i], 0); return lab.put(c, 960, 1200, 0, 0, 960).toDataURL('image/jpeg', .85).split(',')[1] }, [i, await toLamp('Hello Lamp. The lighthouse is made of paper, and the sea is made up too. What do you see from up there?')]), 'base64'))
     })
+}
+describe('every drawing holds the encrypted data, and a chat may squeeze it', { concurrency: 2, skip: skip('chat') }, () => {
+    test('the plan of each drawing: room for the longest message, away from the corner marks, inside the picture, words and three sets of colours', () => {
+        assert.deepEqual([DRAWINGS[0].id, KEY_DRAWING.id, ACCESS_DRAWING.id, new Set(READ.map(d => d.id)).size], ['saturn', 'lock', 'access', READ.length])
+        for (const d of ALL) {
+            assert.ok(holds(d) >= (d === ACCESS_DRAWING ? 1200 : 2100), `${d.id} holds ${holds(d)}`); assert.equal(d.says.length, 2); assert.equal(d.moods.length, d === KEY_DRAWING ? 1 : 3)
+            for (const m of d.moods) assert.equal(m.colours.length, 4)
+            for (const size of [SIZES[0], SIZES.at(-1)]) for (const { n, at } of rowsOf(d.patches, size)) for (let j = 0; j < n; j++) { const [x, y] = at(j + .5, .5); assert.ok(x > 20 && x < 1580 && y > 330 && y < 1680 && CORNERS.every(([a, b]) => Math.hypot(x - a, y - b) > 70), `${d.id}: ${x}, ${y}`) }
+        }
+    })
+    squeezed(0)
     test('with the QR code of the address: it holds the page that the words name, and nothing else, and the secret is still read, also at 640 pixels', async () => {
         const { CODES, BOX } = await import('../website/assets/secret/drawn/address.mjs'), { cardWords } = await import('../website/assets/secret/message-card.mjs')
         assert.deepEqual(Object.values(CODES).map(c => c.address), ['https://send.sgit.ai/open/', 'https://send.sgit.ai/secret/'])
@@ -93,6 +98,7 @@ describe('every drawing holds the encrypted data, and a chat may squeeze it', { 
         assert.deepEqual(wrong, []); assert.deepEqual(v.faults, [])
     })
 })
+describe('every drawing holds the encrypted data, and a chat may squeeze it: the other half', { concurrency: 2, skip: skip('chat-more') }, () => { squeezed(1) })
 
 describe('a picture from before still opens', { concurrency: 1, skip: skip('old') }, () => {
     const TEXT = 'An old picture, made up. é🙂', WORDS = 'maple otter lemon ridge cobalt wind', on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT }), old = async name => picture(await readFile(path.join(ROOT, 'tests/old-pictures', name + '.jpg')), 'x.jpg', 'image/jpeg')
