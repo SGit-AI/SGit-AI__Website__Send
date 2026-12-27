@@ -3,66 +3,20 @@
  *
  *   node --test tests/test_lock.mjs
  *
- * Serves www/ on a local port, and the SG/Send API in memory. Requests for https://api.send.sgit.ai/<release>/ are answered from
- * the pinned release in SEND_API=<checkout>, or ../SGit-AI__Website__Send__API, as in test_app.mjs. A key of 4096 bits is slow to
- * make, so one is made in the browser and one here. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps
- * pictures. When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
+ * See browser.mjs for SEND_API, AXE and SHOTS. A key of 4096 bits is slow to make, so one is made in the browser and one here.
+ * When something it needs is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import http from 'node:http'
 import { readFile } from 'node:fs/promises'
-import { existsSync } from 'node:fs'
-import { execSync, spawnSync } from 'node:child_process'
+import { spawnSync } from 'node:child_process'
 import path from 'node:path'
-import { forThisMachine } from '../tools/serve.mjs'
 import { oldLink } from './old-link.mjs'
-import { stop } from './stop.mjs'
-import { apart } from './code.mjs'
-/** "Who can open it" and "Where" are under "More choices" (Issues__Send #385): open it, then choose. */
-const choice = async (page, selector) => { const more = page.locator('#more'); if (await more.count() && !(await more.evaluate(d => d.open))) await page.click('#more summary'); await page.check(selector) }
-/** One box (Issues__Send #385): a secret begins when something is typed in it, and its field is then empty again for the test; a file
- *  begins when one is given, after "Start again" if something else was there. */
-async function asSecret(page) {
-    if (await page.locator('#send-form[data-stage="secret"]').count()) return
-    if (await page.locator('#start-again').isVisible()) await page.click('#start-again')
-    await page.fill('#start-text', 'x'); await page.waitForSelector('#send-form[data-stage="secret"]'); await page.fill('#secret-text', '')
-}
-async function asFile(page) { if (await page.locator('#start-again').isVisible()) await page.click('#start-again') }
+import { start, end, visitor, send, api, origin, WAIT, choice, asSecret, toSend, go, openAndSave as openIt, look as lookAt } from './browser.mjs'
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
-const pin = JSON.parse(await readFile(path.join(ROOT, 'tools/api.json'), 'utf8'))
-const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-keys.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
-if (!existsSync(path.join(WWW, 'send/index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const send = await import(path.join(RELEASE, 'send/send-api.js')), { startServer } = await import(path.join(RELEASE, 'tests/server.mjs'))
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json' }
-const WAIT = Number(process.env.WAIT) || 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
 const NAME = 'plan-for-maren.bin', TEXT = 'tulip-ladder-42 <b>&\nsecond line', BYTES = Buffer.from(Uint8Array.from({ length: 5000 }, (_, i) => i * 7 % 251)), PHRASE = 'Maple otter lemon ridge cobalt wind'
 const file = { name: NAME, mimeType: 'application/octet-stream', buffer: BYTES }
-let api, server, origin, browser, owner, mine, other                    // owner: the browser that has the key. mine: that key, from its backup. other: another key
+let owner, mine, other                    // owner: the browser that has the key. mine: that key, from its backup. other: another key
 
-/** One browser of its own, and everything that it sent. The pages have their own strict policy, and what it refuses is an error in the console, so it is in faults. */
-async function visitor({ token = false, accept = true, clipboard = false, ...options } = {}) {
-    const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
-    const v = { context, sent: [], faults: [], said: [] }
-    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
-    context.on('page', p => {
-        p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { v.said.push(m.text()); if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) v.faults.push(m.text()) })
-        p.on('dialog', d => { v.asked = d.message(); return accept ? d.accept() : d.dismiss() })
-    })
-    await context.route(`${pin.host}/**`, async route => {
-        const f = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
-        return f.startsWith(RELEASE) && existsSync(f) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(f) }) : route.fulfill({ status: 404 })
-    })
-    await context.addInitScript(([base, token]) => {
-        if (location.protocol !== 'http:' || localStorage.getItem('send.sgit.ai.endpoint')) return
-        localStorage.setItem('send.sgit.ai.endpoint', base)
-        if (token) localStorage.setItem('send.sgit.ai.keyring.v1', JSON.stringify({ version: 1, entries: [{ id: 'k1', kind: 'send-access-token', label: 'test', value: token, endpoint: base }] }))
-    }, [api.base, token && api.token])
-    v.page = await context.newPage()
-    return v
-}
 const stored = page => page.evaluate(() => JSON.stringify({ ...localStorage }) + JSON.stringify({ ...sessionStorage }) + document.cookie)
 /** Nothing of `hidden` is in a request, in storage as text, in the console or in the link, in any of the usual forms. */
 async function quiet(v, link, ...hidden) {
@@ -81,9 +35,7 @@ const result = async page => oldLink(page)
 /** The locked text beside the picture of a secret. A secret has no link (issue 299); the pictures are in test_pictures.mjs. */
 const textOf = async page => { await page.waitForSelector('#result:not(.hidden) #locked-text', { state: 'attached', timeout: WAIT }); assert.equal(await page.locator('#result .link').count(), 0); return page.inputValue('#locked-text') }
 /** Gives the text to /open/ or /secret/, pasted anywhere on the page. */
-const paste = async (page, text, to = '/open/') => { await go(page, origin + to); await page.waitForLoadState('networkidle'); await page.evaluate(t => { const d = new DataTransfer(); d.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }, text) }
-const ready = page => page.waitForFunction(() => document.querySelector('#vault-pick')?.options.length > 0 && document.querySelector('#ask-text').value, null, { timeout: WAIT })
-const toSend = async (page, hash = '') => { await page.goto('about:blank'); await page.goto(`${origin}/send/${hash}`); await ready(page) }
+const paste = async (page, text, to = '/open/') => { await go(page, to); await page.waitForLoadState('networkidle'); await page.evaluate(t => { const d = new DataTransfer(); d.setData('text/plain', t); document.body.dispatchEvent(new ClipboardEvent('paste', { clipboardData: d, bubbles: true, cancelable: true })) }, text) }
 const says = (page, id) => page.waitForFunction(i => { const t = document.querySelector(i).textContent; return t && t !== 'Opening the backup' }, id, { timeout: WAIT }).then(() => page.innerText(id))
 
 /** Sends TEXT or the file, the way a person does. how: 'open', 'passphrase', or a key for one person. Gives { link, words }: for a secret, link is its locked text. */
@@ -101,30 +53,15 @@ async function make(v, what, how, { days, own } = {}) {
     assert.equal(await page.inputValue('#secret-text'), '')
     return { link, words }
 }
-const go = async (page, link) => { await page.goto('about:blank'); await page.goto(link) }
-/** On /open/: presses, waits until the file is shown, and saves it. Nothing may be saved before (issue 393). */
-async function openAndSave(page, press = () => page.click('#get')) {
-    let early = 0; const count = () => { early++ }; page.on('download', count); await press(); await page.waitForSelector('#save-file', { timeout: WAIT }); await page.waitForTimeout(200); page.off('download', count); assert.equal(early, 0, 'nothing is saved before Save')
-    return saved(page, () => page.click('#save-file'))
-}
-/** The file as it is saved, by pressing `press`. */
-async function saved(page, press) {
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), press()])
-    assert.equal(d.suggestedFilename(), NAME); assert.ok((await readFile(await d.path())).equals(BYTES), 'the bytes are the original')
-}
+/** On /open/: presses, and saves the file when it is shown. It is the one that was sent, by its name and its bytes. */
+async function openAndSave(page, press) { const got = await openIt(page, press); assert.equal(got.name, NAME); assert.ok(got.body.equals(BYTES), 'the bytes are the original') }
 /** The secret is there at once, with a button that hides it (issue 406). */
 const shown = async page => { await page.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await page.innerText('#reveal'), 'Hide'); return page.innerText('#secret-text') }
 const has = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
 const restore = async (page, buffer, words) => { await page.setInputFiles('#backup-file', { name: 'backup.txt', mimeType: 'text/plain', buffer }); await page.fill('#backup-phrase', words); await page.click('.ask button[type=submit]') }
 
 before(async () => {
-    api = await startServer()
-    server = http.createServer(async (q, r) => {
-        const f = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-        try { if (!f.startsWith(WWW)) throw 0; const b = await readFile(f); r.writeHead(200, { 'content-type': TYPES[path.extname(f)] ?? 'text/plain' }); r.end(f.endsWith('.html') ? forThisMachine(String(b)) : b) } catch { r.writeHead(404); r.end() }
-    })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    await start()
     const pair = send.keys.makeKeyPair()
     // The owner makes a key in the browser, and saves the backup.
     owner = await visitor({ clipboard: true }); const { page } = owner
@@ -137,7 +74,7 @@ before(async () => {
     const o = await pair
     other = { privateKey: o.privateKey, print: await send.keys.fingerprint(o.publicKey), pem: await send.keys.publicKeyPem(o.publicKey), text: await send.keys.publicKeyText(o.publicKey), backup: Buffer.from(await send.keys.backupKey({ privateKey: o.privateKey, passphrase: PHRASE })) }
 }, { timeout: WAIT })
-after(async () => { await browser?.close(); server?.close(); await api?.close() })
+after(end)
 
 describe('who can open it', { concurrency: 4 }, () => {
     test('a file that is chosen before the code has loaded is not forgotten', async () => {
@@ -329,13 +266,7 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 1280]) test(`${colorScheme}, ${width} px: no sideways scroll, and the accessibility check`, async () => {
         const v = await visitor({ token: true, colorScheme, viewport: { width, height: 844 } }), { page } = v
-        const look = async name => {
-            assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-            if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-${name}.png`), fullPage: true })
-            if (!axe) return
-            const r = await page.evaluate(`${axe}; axe.run()`)
-            assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-        }
+        const look = name => lookAt(page, `lock-${colorScheme}-${width}-${name}`)
         await toSend(page); await look('1-send'); await asSecret(page); await look('2-secret')
         await page.fill('#secret-text', TEXT); await choice(page, 'input[name=who][value=passphrase]'); await look('3-passphrase'); await page.fill('#phrase', 'x'); await page.click('#go'); await look('3-easy'); await page.click('#phrase-make'); await page.click('#go'); await textOf(page); await look('4-passphrase-result')
         await make(v, 'file', mine.link); await look('5-person-result'); await toSend(page, '#' + mine.link.split('#')[1]); await page.waitForSelector('#their-print'); await page.click('#who-person summary'); await look('6-person')
