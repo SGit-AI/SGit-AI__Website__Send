@@ -23,7 +23,8 @@ const TEXT = 'tulip-ladder-42 <b>&\nsecond line, é🙂', { keys, secret } = sen
 try { execFileSync('python3', ['-c', 'import cryptography, PIL'], { stdio: 'ignore' }) } catch { stop('python3 with cryptography and pillow is not here') }
 const all = JSON.stringify
 let folder, stranger, seen = 0
-/** Starts a Python program that can open no socket, ask for no name and start no other program. The refusal is Python's own (an audit hook cannot be taken off again), so it needs no right on the machine. */
+/** Starts a Python program that can open no socket, ask for no name and start no other program. The refusal is Python's own (an audit hook), so it needs no right on the machine. It shows that OUR program needs no network.
+ * It is not a cage for a hostile one: code that is not Python could go around it (security, 27 December 2026). */
 const CUT = `import runpy, sys
 def no(event, args):
     if event.startswith('socket.') or event in ('subprocess.Popen', 'os.system', 'os.exec', 'os.posix_spawn', 'os.fork', 'os.forkpty', 'ctypes.dlopen'): raise PermissionError('no network: ' + event)
