@@ -1,0 +1,60 @@
+/* test_two_tabs.mjs: one person, two identities, in two tabs of one browser (the principles of Send 1, 2, 4 and 8; Issues__Send #605). They swap keys and write to each
+ * other, both ways, and each tab stays who it is. Every word here is made up, and the names are those that the page makes.
+ *   node --test tests/test_two_tabs.mjs   (see browser.mjs) */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import * as M from './browser.mjs'
+
+const { WAIT, go, look } = M
+before(M.start); after(M.end)
+
+const home = async page => { await go(page, '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+/** Who this tab is, as its bar says it on every page. */
+const bar = async page => (await page.locator('nav.site [data-identity]').getAttribute('aria-label', { timeout: WAIT })).replace('User area: ', '')
+/** A new identity in this tab: a tab begins with the one used last, so it signs out of that first. Gives its name. */
+async function identity(page) {
+    await go(page, '/login/'); await page.waitForSelector('#sign-out, #new-identity, #start', { timeout: WAIT })
+    if (await page.isVisible('#sign-out')) { await Promise.all([page.waitForEvent('load'), page.click('#sign-out')]); await page.waitForSelector('#new-identity, #start', { timeout: WAIT }) }
+    await page.locator('#new-identity, #start').first().click(); await page.waitForSelector('#sign-out', { timeout: WAIT }); return page.innerText('#mine')
+}
+/** Its card, for the other one to have. The page still asks once for a name, and proposes another one than that of the identity (told on Issues__Send #605): the test gives its own name, and needs no change when that step goes. */
+async function card(page) {
+    const name = await bar(page); await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT })
+    if (await page.isVisible('#swap-first-name')) { await page.fill('#swap-first-name', name); await page.click('#swap-make') }
+    await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return M.picture((await M.saved(page, () => page.click('#save-card'))).body, 'card.png')
+}
+const give = async (page, picture) => { await home(page); await page.setInputFiles('#file', picture) }
+const open = async (page, picture) => { await go(page, '/open/'); await page.waitForLoadState('networkidle'); await page.setInputFiles('#open-picture', picture); await page.waitForSelector('#letter-text, #letter-wrong', { timeout: WAIT }) }
+async function write(page, text) {
+    await page.waitForSelector('#letter-write', { timeout: WAIT }); await page.fill('#letter-write', text); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+    return M.picture((await M.saved(page, () => page.click('#letter-save'))).body, 'letter.png')
+}
+const contacts = async page => { await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); return page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => c.name)) }
+
+describe('two identities of one person, in two tabs of one browser', () => {
+    let v, one, two, first, second, letter
+    before(async () => { v = await M.visitor(); one = v.page; two = await v.context.newPage() })
+    test('each tab makes its identity with one press and no other question; the bar of each tab names its own, on every page', async () => {
+        first = await identity(one); second = await identity(two); assert.ok(first && second); assert.notEqual(first, second)
+        for (const at of ['/', '/open/', '/contacts/', '/keys/', '/login/']) for (const [page, name] of [[one, first], [two, second]]) { await go(page, at); assert.equal(await bar(page), name, at) }
+    })
+    test('they swap keys: the card of each one, given in the tab of the other, is a contact there, and only there', async () => {
+        const cards = [await card(one), await card(two)]; await give(two, cards[0]); await two.waitForSelector('#swap-kept-now', { timeout: WAIT }); await give(one, cards[1]); await one.waitForSelector('#swap-kept-now', { timeout: WAIT })
+        assert.match(await two.innerText('#swap-kept-now'), new RegExp(`Kept in your contacts as ${first}`)); assert.deepEqual([await contacts(one), await contacts(two)], [[second], [first]])
+    })
+    test('one writes to the other, and the letter opens in the other tab, with the name of who wrote it', async () => {
+        const back = await card(two); await give(one, back); await one.waitForSelector('#swap-letter', { timeout: WAIT }); await one.click('#swap-letter'); letter = await write(one, 'Hello, other me. <b>1 & 2</b>')
+        await open(two, letter); assert.equal(await two.textContent('#letter-text'), 'Hello, other me. <b>1 & 2</b>'); assert.ok((await two.innerText('main')).includes(first)); await look(two, 'two-tabs-letter')
+    })
+    test('and back: the answer opens in the first tab, and says that it answers the letter', async () => {
+        await two.click('#letter-back'); const answer = await write(two, 'Yes, it is me.'); await open(one, answer); assert.equal(await one.textContent('#letter-text'), 'Yes, it is me.')
+        assert.ok((await one.locator('#letter-ticks li').allTextContents()).includes('It answers your last letter: your number came back.')); assert.ok((await one.innerText('main')).includes(second))
+    })
+    test('they are two: a letter for the one does not open for the other, in the same browser', async () => { await open(one, letter); assert.ok(await one.isVisible('#letter-wrong')); assert.equal(await one.locator('#letter-text').count(), 0) })
+    test('one signs out: the other tab stays who it is, and still opens its letter', async () => {
+        await go(one, '/login/'); await Promise.all([one.waitForEvent('load'), one.click('#sign-out')]); await one.waitForSelector('#identities', { timeout: WAIT }); await two.reload(); assert.equal(await bar(two), second)
+        await open(two, letter); assert.equal(await two.textContent('#letter-text'), 'Hello, other me. <b>1 & 2</b>')
+        await one.locator('#identities li', { hasText: first }).getByRole('button', { name: 'Use this one' }).click(); await one.waitForSelector('#sign-out', { timeout: WAIT }); assert.equal(await one.innerText('#mine'), first); assert.deepEqual(await contacts(one), [second], 'it has its contacts again'); assert.equal(await bar(two), second)
+    })
+    test('no server had a part in it, and no page had a fault', async () => { assert.deepEqual(v.sent.filter(s => s.includes(M.api.base)), []); assert.deepEqual(v.faults, []); await v.context.close() })
+})
