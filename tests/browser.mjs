@@ -32,20 +32,20 @@ const built = () => statSync(path.join(WWW, 'version.json')).mtimeMs
 const newest = d => readdirSync(d, { withFileTypes: true, recursive: true }).reduce((n, f) => f.isFile() && !/__pycache__/.test(f.parentPath) ? Math.max(n, statSync(path.join(f.parentPath, f.name)).mtimeMs) : n, 0)
 let from = 0
 let server
-/** asIs: the pages as they are published, without this machine in their policy: for tests that ask no server. */
-export async function start({ asIs = false } = {}) {
+/** asIs: the pages as they are published, without this machine in their policy: for tests that ask no server. hear(request, body): every request, as our server gets it. */
+export async function start({ asIs = false, hear } = {}) {
     from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
-    server = http.createServer(async (q, r) => { const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
+    server = http.createServer(async (q, r) => { if (hear) { let body = ''; for await (const c of q) body += c; hear(q, body) } const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await launch()
 }
 export async function end() { const same = built() === from; await browser?.close(); server?.closeAllConnections(); server?.close(); await api?.close(); if (!same) throw new Error('www/ was built again while these tests ran, so what failed may be no fault. Run them again') }
 
 /** One browser of its own. sent: everything that left it. faults: errors, and what the policy of a page refused. accept: the answer to a question of the page; null when the test answers by itself. clipboard: this test reads the clipboard, or pastes from it.
- *  server: false leaves the server of the pages as it is, for a test that has none. lost: requests get lost on purpose, and what the console says of them is no fault. */
-export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, ...options } = {}) {
-    const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
+ *  server: false leaves the server of the pages as it is, for a test that has none. from: another browser than the one of the suite. lost: requests get lost on purpose, and what the console says of them is no fault. */
+export async function visitor({ token = false, accept = true, clipboard = false, server = true, lost = false, from = browser, ...options } = {}) {
+    const context = await (clipboard ? await apart(browser) : from).newContext({ locale: 'en-GB', timezoneId: 'Europe/London', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], acceptDownloads: true, ...options })
     const v = { context, sent: [], faults: [], said: [], asked: '', accept }
     context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${JSON.stringify(r.headers())} ${r.postDataBuffer()?.toString('latin1') ?? ''}`))
     context.on('page', p => {
