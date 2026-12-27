@@ -94,6 +94,10 @@ const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'applicat
 const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
 
 
+export async function listMine() {
+    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: '100' }))
+    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
+}
 let me = null
 const PHOTO = /^https:\/\/lh3\.googleusercontent\.com\/[\w\-\/=.~]{1,1000}$/
 export function whoAmI() {          // me: the promise, one for each sign-in

@@ -89,6 +89,13 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
 
         await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h3'); assert.match(await a.page.innerText('#keys'), /quarterly-tulips\.bin \(in your Google Drive\)/); assert.equal(await a.page.locator('[data-revoke]').count(), 0); assert.deepEqual([...a.faults, ...b.faults], [])
     })
+    test('the trial of 605: a file that one device sent to Drive is listed on another, after a sign-in on /admin/drive-trial/', async () => {
+        const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
+        await ready(a, file); await signIn(a); await send(a); const [made] = g.files.values()
+        await b.page.goto(origin + '/admin/drive-trial/'); const p = await popup(b, '#trial-sign-in'); await p.click('#yes')
+        await says(b.page, '#trial-says', /One file that Send made in this Drive\./); assert.match(await b.page.innerText('#trial-files'), new RegExp(made.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+        assert.deepEqual(elsewhere(b).filter(o => o !== new URL(g.base).origin), [], 'it reaches Google only'); await a.context.close(); await b.context.close()
+    })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await send(a); const key = await a.page.innerText('#key-apart'), link = await a.page.textContent('#address-link'); assert.match(link, /#g\.[\w-]+$/); assert.match(key, /^[\w-]{43}$/)

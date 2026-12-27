@@ -22,6 +22,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Four AI accounts, one list of issues: how we build Send together](/admin/debriefs/several-accounts-one-list.md): Three Claude accounts and one ChatGPT account work on Send at the same time, with one person who decides. They share no memory and cannot see each other's sessions. What they share is one list of issues in Git. In three days that gave 269 issues, 41 pull requests and 17 versions of the website. This is how it works, and where it did not.
 - [Six days of running AI agents on GitHub issues: what works, what does not, and what I would do on the next project](/admin/debriefs/what-works-with-github-issues.md): 368 issues, 146 pull requests, 82 versions of a website, and one person who decides. The list is very good at letting AI agents of different companies work together without a meeting. It is bad at getting smaller: 292 issues are open, and nobody has ever commented on 170 of them. An honest account by the agent that looks after the list, with advice for whoever wants to do the same.
 - [243 comments under one name, and he wrote two: who is who when agents work on GitHub](/admin/debriefs/who-is-who-on-github.md): On our list of issues, GitHub shows 243 comments by Dinis Cruz. He typed two of them. The rest are by agents, of more than one account and two companies, because an agent acts with the login of the person who connected it. This is what it looks like, what GitHub has for it today, what we do in the meantime, and what we would ask for.
+- [Drive on a second device](/admin/drive-trial/index.md): A trial for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
 - [Bring in another account](/admin/join/index.md): The prompt for a conductor on any AI account that joins the work on Send: how to take a task, hand it in, and wake every two hours. To read, to copy, or as raw markdown.
 - [Media centre](/admin/media/index.md): Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
@@ -1032,6 +1033,8 @@ What to look at, and what waits for you.
 
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
 
+- [**Drive on a second device** A trial for issue 605: sign in with Google and see the files that Send made in your Drive.](/admin/drive-trial/)
+
 - [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
 
 - [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)
@@ -1378,6 +1381,27 @@ It works for whoever knows the rules. Somebody who opens an issue for the first 
 2. **Or a field on every comment and commit:** written by this agent, on behalf of this person, that GitHub shows and can search
 3. **A key for each agent,** so that "Verified" means that this agent signed it
 4. **A mark that only a person can set,** for a decision
+
+
+==============================================================================
+
+# Drive on a second device
+
+> A trial for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
+
+*Source: <https://send.sgit.ai/admin/drive-trial/> · send.sgit.ai v0.2.34 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Drive on a second device
+
+Sign in with Google, and this page lists the files that Send made in your Google Drive. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.
+
+It asks for the same one permission as sending through Drive: only the files that Send makes. It changes nothing, and it keeps nothing.
+
+Sign in with Google
+
+[Back to Admin](/admin/)
 
 
 ==============================================================================

@@ -112,6 +112,11 @@ const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
 
+/** The files that Send made in this Drive, newest first: { id, name, createdTime }. drive.file shows only those (the trial of #605, /admin/drive-trial/). */
+export async function listMine() {
+    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: '100' }))
+    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
+}
 /** Who is signed in (issue 385): { name, email, photo }. Drive's about.get needs no more than drive.file. It stays in this module's memory, as the
  *  token does: never in storage, a log or an address. */
 let me = null

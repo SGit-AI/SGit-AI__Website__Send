@@ -1,0 +1,17 @@
+# Drive on a second device
+
+> A trial for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
+
+*Source: <https://send.sgit.ai/admin/drive-trial/> · send.sgit.ai v0.2.34 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Drive on a second device
+
+Sign in with Google, and this page lists the files that Send made in your Google Drive. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.
+
+It asks for the same one permission as sending through Drive: only the files that Send makes. It changes nothing, and it keeps nothing.
+
+Sign in with Google
+
+[Back to Admin](/admin/)

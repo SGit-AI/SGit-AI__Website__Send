@@ -38,6 +38,8 @@ What to look at, and what waits for you.
 
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
 
+- [**Drive on a second device** A trial for issue 605: sign in with Google and see the files that Send made in your Drive.](/admin/drive-trial/)
+
 - [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
 
 - [**All issues** Every issue, as pages that are easy to read.](https://sovereignwebsite.github.io/Issues__Send/)

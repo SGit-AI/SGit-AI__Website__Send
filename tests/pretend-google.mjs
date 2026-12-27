@@ -58,6 +58,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         }
         if (q.method === 'GET' && u.searchParams.get('fields') === 'size') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length) }) : no(404, 'notFound') }          // is it still there? (#418)
         if (!g.tokens.has(bearer)) return no(401, 'authError')
+        if (q.method === 'GET' && u.pathname === '/drive/files') { assert.equal(u.searchParams.get('q'), 'trashed = false'); return answer(200, { files: [...g.files.values()].filter(f => !f.trashed).map(f => ({ id: f.id, name: f.name, createdTime: '2026-12-27T18:00:00.000Z' })) }) }          // the files of this app: what drive.file shows (#605, /admin/drive-trial/)
         if (q.method === 'DELETE' && !sub) { if (o.noDelete) return no(403, 'insufficientFilePermissions'); if (!g.files.delete(id)) return no(404, 'notFound'); g.deleted++; r.writeHead(204, cors); return r.end() }          // Cancel: for good (#418)
         if (u.pathname === '/upload/files' && q.method === 'POST') {
             if (o.off) return no(403, 'domainPolicy')
