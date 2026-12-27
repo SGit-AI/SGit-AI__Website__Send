@@ -61,7 +61,9 @@ for (const [n, keys] of [[3, false], [17, false], [17, true]]) test(`picture ${n
     if (n === N) { await page.focus('#strip'); await page.keyboard.press('End') } else for (let i = 1; i < n; i++) await page.click('#next')
     const press = async () => { if (keys) { await again.focus(); await page.keyboard.press('Enter') } else await again.click() }, failed = async () => { await says(page, '#says', /not the one on our list/); await at(page, n); assert.ok(await again.isVisible()); assert.equal(await box.locator('img').count(), 0); assert.ok(await page.getByRole('heading', { name: p.title }).isVisible()); assert.equal(await page.locator('#next').getAttribute('aria-disabled'), String(n === N)) }
     await failed(); await press(); await failed()
-    await page.evaluate(([f, s]) => { const b = document.querySelector('#letters'); b.dataset.sums = JSON.stringify({ ...JSON.parse(b.dataset.sums), [f]: s }) }, [p.file, sum(picture)]); await press(); await shown(page, n); await at(page, n); await says(page, '#says', new RegExp(`^Picture ${n} is here`)); assert.equal(await again.isVisible(), false); if (keys) assert.equal(await page.evaluate(() => document.activeElement.id), 'strip')
+    await page.evaluate(([f, s]) => { const b = document.querySelector('#letters'); b.dataset.sums = JSON.stringify({ ...JSON.parse(b.dataset.sums), [f]: s }) }, [p.file, sum(picture)])
+    await page.evaluate(() => document.querySelector('#strip').dispatchEvent(new Event('scroll'))); await page.waitForTimeout(400); assert.ok(await again.isVisible(), 'a scroll that ends late does not take the button away under the finger')
+    await press(); await shown(page, n); await at(page, n); await says(page, '#says', new RegExp(`^Picture ${n} is here`)); assert.equal(await again.isVisible(), false); if (keys) assert.equal(await page.evaluate(() => document.activeElement.id), 'strip')
     assert.equal(await box.locator('img').getAttribute('alt'), p.alt); await page.click('#back'); await at(page, n - 1); assert.equal(await page.locator('#says').textContent(), ''); await v.context.close()
 })
 test('the card at the end is real: pressed, saved and chosen, it opens', async () => {

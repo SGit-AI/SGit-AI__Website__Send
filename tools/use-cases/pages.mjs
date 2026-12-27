@@ -6,7 +6,7 @@
 // set it up for the job; secret.mjs, send.js and ask.js say which there are.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STEPS, SMALL, picture, message, lockCard } from './draw.mjs';
+import { STEPS, SMALL, picture, message, lockCard, envelope } from './draw.mjs';
 const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
@@ -24,6 +24,7 @@ const PRODUCTS = {
     html: () => '<div class="job sealed" data-first="make" data-field="The password" data-decided="template days art kind">\n<!-- part: secret level=2 text=send-a-password -->\n</div>' },
   person: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<div class="job" data-what="secret" data-who="person" data-decided="what who">\n${NO_SCRIPT}\n<!-- part: send level=2 text=for-one-person -->\n</div>` },
   ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your public key to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
+  letter: { front: FREE + 'pictures: own\n', script: '/assets/app/letter-case.js', html: () => `<div class="job" id="letter-case">\n${NO_SCRIPT}\n<h2>Start with your card</h2>\n<p>Make it once, and send its picture to the person you want to write to. The page asks you for a name first.</p>\n<p>Your card is the picture of your key: the next screens call it your key.</p>\n<p><button type="button" class="btn" id="letter-start">Make my card</button></p>\n</div>` },          // #576 P1: the swap of the home page (swap.js), then letters
   agents: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
 <p>You are the first agent. Crumb is the second. Encrypt something made up for Crumb, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
@@ -43,7 +44,7 @@ const EXTRA = {
 </div></div></section>`,
 };
 /** picture: 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
-const PIC = { lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
+const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/\n/g, '<br>');

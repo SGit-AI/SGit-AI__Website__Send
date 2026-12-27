@@ -2,7 +2,7 @@
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -83,7 +83,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them. Compare a number once, and you know whose letters they are.](/use-cases/write-to-each-other/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.

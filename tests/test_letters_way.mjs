@@ -1,0 +1,118 @@
+/* test_letters_way.mjs: the whole way of letters on the site's pages (Issues__Send #574), as the trial's try.cjs went it on the trial page (Site__Agent__Conductor
+ * send.crm/letter/try.cjs): two people in two browsers and an agent with /test-agents/letters.mjs. Every name, key and word is made up.
+ * Its 23 named checks (27 with the four JPEG sizes and two widths) are here by number, with 6b and 12b. Checks of try.cjs that do not apply here, because the site does not offer them: the choice of the envelope from behind (the site draws the envelope with a stamp; the
+ * reader still knows both, test_drawn and test_letter), and a letter with no key and no signature written on the page (the program's note does it: test_letters_program).
+ *   node --test tests/test_letters_way.mjs   (see browser.mjs) */
+import { describe, test, before, after } from 'node:test'
+import assert from 'node:assert/strict'
+import path from 'node:path'
+import { execFileSync } from 'node:child_process'
+import { mkdtempSync, writeFileSync, readFileSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import * as M from './browser.mjs'
+
+const { WAIT } = M, dir = mkdtempSync(path.join(tmpdir(), 'letters-way-')), at = f => path.join(dir, f), PROGRAM = path.join(M.ROOT, 'website/static/test-agents/letters.mjs')
+const agent = (...a) => execFileSync('node', [PROGRAM, ...a], { cwd: dir, encoding: 'utf8', env: { PATH: process.env.PATH, HOME: dir } })
+const home = async page => { await page.goto(M.origin + '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
+/** A key made with its name first; once: for one exchange. Saves the card as FILE. */
+async function key(page, name, file, once = false) {
+    await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name', { timeout: WAIT }); await page.fill('#swap-first-name', name); if (once) await page.check('#swap-once')
+    await page.click('#swap-make'); await page.waitForSelector('#swap-picture img', { timeout: WAIT }); writeFileSync(at(file), (await M.saved(page, () => page.click('#save-card'))).body)
+}
+/** Gives a picture to the box at the top of the home page. */
+const give = async (page, file) => { await home(page); await page.setInputFiles('#file', M.picture(readFileSync(at(file)), file)) }
+/** Opens a picture on /open/, and waits for the letter or for why not. */
+const open = async (page, file) => { await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(readFileSync(at(file)), file)); await page.waitForSelector('#letter-text, #letter-wrong', { timeout: WAIT }) }
+/** Writes in the letter box that stands open, and saves the picture as FILE. */
+async function write(page, text, file) {
+    await page.waitForSelector('#letter-write', { timeout: WAIT }); await page.fill('#letter-write', text); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
+    writeFileSync(at(file), (await M.saved(page, () => page.click('#letter-save'))).body)
+}
+const text = page => page.textContent('#letter-text'), ticks = page => page.locator('#letter-ticks li').allTextContents()
+const contacts = page => page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => c.name))
+/** A picture made smaller and saved as JPEG, as a chat does. */
+async function squeeze(page, file, width, quality, out) {
+    const b64 = await page.evaluate(async ([d, w, q]) => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(d), x => x.charCodeAt(0))])); const c = document.createElement('canvas'); c.width = w; c.height = Math.round(i.height * w / i.width); c.getContext('2d').drawImage(i, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', q).split(',')[1] }, [readFileSync(at(file)).toString('base64'), width, quality])
+    writeFileSync(at(out), Buffer.from(b64, 'base64'))
+}
+
+before(M.start); after(M.end); after(() => rmSync(dir, { recursive: true, force: true }))          // its pictures and the agent's key.json (security round 211)
+describe('letters, the whole way, as try.cjs went it', () => {
+    let ana, heron, cleo
+    before(async () => { ana = await M.visitor({ viewport: { width: 390, height: 844 } }); heron = await M.visitor({ viewport: { width: 1280, height: 900 } }) })
+    test('1. Ana makes a key for one exchange, with her name first', async () => { await key(ana.page, 'Ana Made-Up', 'ana.png', true); assert.match(await ana.page.innerText('#swap-once-until'), /^This key is for one exchange\./) })
+    test('2. her card given to Heron: Ana is a contact at once', async () => { await key(heron.page, 'Lucky Heron', 'heron.png'); await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-kept-now', { timeout: WAIT }); assert.match(await heron.page.innerText('#swap-kept-now'), /^Kept in your contacts as Ana Made-Up, not compared yet\./) })
+    test('3. Heron writes from there; the letter opens for Ana as text, never as HTML', async () => {
+        await heron.page.click('#swap-letter'); await write(heron.page, 'Hi Ana! Olá, até já. <b>1 & 2</b>', 'l1.png'); await open(ana.page, 'l1.png')
+        assert.equal(await text(ana.page), 'Hi Ana! Olá, até já. <b>1 & 2</b>'); assert.equal(await ana.page.locator('#letter-text b').count(), 0)
+    })
+    test('4. Lucky Heron is a contact of Ana now, and the pattern of his key stands beside the letter', async () => { assert.ok((await contacts(ana.page)).includes('Lucky Heron')); assert.ok(await ana.page.isVisible('#letter-stamp')) })
+    test('5. Ana writes back with the same key, and it opens for Heron', async () => { await ana.page.click('#letter-back'); await write(ana.page, 'Yes!', 'l2.png'); await open(heron.page, 'l2.png'); assert.equal(await text(heron.page), 'Yes!') })
+    test('6. the number came back: it answers his letter', async () => { assert.ok((await ticks(heron.page)).includes('It answers your last letter: your number came back.')) })
+    test('6b. both see the same number to compare, on their contacts', async () => {
+        const number = async (page, name) => { await page.goto(M.origin + '/contacts/'); return (await page.locator('.person', { hasText: name }).locator('.compare').first().innerText()).replace(/\s+/g, ' ') }
+        const fromAna = await number(ana.page, 'Lucky Heron'); assert.ok(/\d/.test(fromAna)); assert.equal(await number(heron.page, 'Ana Made-Up'), fromAna)
+    })
+    test('6c. under the letter: what a letter proves, and the page says what the number is for (576)', async () => {
+        await open(heron.page, 'l2.png'); assert.equal(await heron.page.getAttribute('#letter-what', 'href'), '/learn/what-a-letter-proves/')
+        await M.go(heron.page, '/learn/what-a-letter-proves/'); assert.equal(await heron.page.textContent('h1'), 'What a letter is, and what it proves'); assert.match(await heron.page.innerText('main'), /40 digits, in 8 groups of 5/)
+    })
+    test('7. the same letter twice is said', async () => { await open(heron.page, 'l2.png'); assert.equal(await heron.page.textContent('#letter-again'), 'You opened this same letter before.') })
+    test('8. somebody with no key does not open it', async () => { const mal = await M.visitor(); await open(mal.page, 'l1.png'); assert.match(await mal.page.textContent('#letter-wrong'), /^You have no key in this browser/); await mal.context.close() })
+    test('9. somebody with another key does not open it', async () => { const mal = await M.visitor(); await key(mal.page, 'Mal Made-Up', 'mal.png'); await open(mal.page, 'l1.png'); assert.equal(await mal.page.textContent('#letter-wrong'), 'This letter is for another key, not for yours. Nothing was opened.'); assert.equal(await mal.page.locator('#letter-text').count(), 0); await mal.context.close() })
+    test('10. page to agent: Ana writes to the program\'s key, and the program opens it', async () => {
+        agent('key', 'bot', 'Agent Made-Up'); writeFileSync(at('bot.png'), readFileSync(at('bot/my-key.png'))); await give(ana.page, 'bot.png'); await ana.page.waitForSelector('#swap-letter', { timeout: WAIT }); await ana.page.click('#swap-letter')
+        await write(ana.page, 'Hello, agent', 'l3.png'); assert.match(agent('open', 'bot', 'l3.png'), /Hello, agent/)
+    })
+    test('11. agent to page: the program answers, and the page opens it', async () => { writeFileSync(at('t.txt'), 'Hello, Ana. From code.'); agent('write', 'bot', 'l3.png', 't.txt', 'l4.png'); await open(ana.page, 'l4.png'); assert.equal(await text(ana.page), 'Hello, Ana. From code.') })
+    test('12. and the program gave the number back', async () => { assert.ok((await ticks(ana.page)).includes('It answers your last letter: your number came back.')) })
+    test('12b. the same by code: a note with no key and no signature says so when the program opens it', () => { writeFileSync(at('n.txt'), 'Guess who'); agent('note', 'bot/my-key.png', 'n.txt', 'l7.png'); assert.match(agent('open', 'bot', 'l7.png'), /Not signed/) })
+    for (const [n, w, q] of [[13, 960, .7], [14, 800, .7], [15, 700, .7], [16, 600, .8]]) test(`${n}. the longest letter, as a JPEG of ${w} pixels at quality ${q}, opens`, async () => {
+        const most = 'abcdefgh '.repeat(100).slice(0, 799) + '.'
+        if (n === 13) { await open(heron.page, 'l2.png'); await heron.page.click('#letter-back'); await write(heron.page, most, 'big.png') }          // Heron answers Ana's letter: the card given a second time offers Write to, not a letter
+        await squeeze(ana.page, 'big.png', w, q, `big-${w}.jpg`); await open(ana.page, `big-${w}.jpg`); assert.equal(await text(ana.page), most)
+    })
+    test('17. another key with a known name is a warning, and takes the place of nobody', async () => {
+        const fake = await M.visitor(); await key(fake.page, 'Lucky Heron', 'fake.png'); await fake.context.close(); await give(ana.page, 'fake.png'); await ana.page.waitForSelector('#swap-same-name', { timeout: WAIT })
+        assert.match(await ana.page.innerText('#swap-same-name'), /Two cards call themselves Lucky Heron, with different keys\./); assert.equal((await contacts(ana.page)).filter(n => n === 'Lucky Heron').length, 2)
+    })
+    test('18. a key for one exchange whose day is over opens nothing any more', async () => {
+        await ana.page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.put({ ...k, until: Date.now() - 1000 }) })
+        assert.deepEqual(await ana.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).length), 0, 'after its day, the key is gone')
+        await open(ana.page, 'l1.png'); assert.match(await ana.page.textContent('#letter-wrong'), /^You have no key in this browser/)
+    })
+    for (const [n, who, w] of [[19, 'heron', 1280], [20, 'ana', 390]]) test(`${n}. nothing is wider than the page at ${w} px`, async () => { const page = (who === 'heron' ? heron : ana).page; assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)) })
+    test('21. a card given a second time offers a letter too', async () => { await give(heron.page, 'ana.png'); await heron.page.waitForSelector('#swap-have', { timeout: WAIT }); assert.ok(await heron.page.isVisible('#swap-letter')) })
+    test('22. a first letter in a browser with no key asks the name and how long, and takes the name typed on that screen', async () => {
+        cleo = await M.visitor(); await give(cleo.page, 'heron.png'); await cleo.page.waitForSelector('#swap-letter', { timeout: WAIT }); await cleo.page.fill('#swap-my-name', 'Cleo Made-Up'); await cleo.page.click('#swap-letter')
+        await cleo.page.waitForSelector('#letter-first-name', { timeout: WAIT }); assert.equal(await cleo.page.inputValue('#letter-first-name'), 'Cleo Made-Up'); assert.ok(await cleo.page.isChecked('#letter-keep-key'))
+        await cleo.page.fill('#letter-first-name', ''); await cleo.page.fill('#letter-write', 'Hello Heron'); await cleo.page.click('#letter-make'); assert.equal(await cleo.page.textContent('#letter-write-says'), 'Type a name, or keep the made-up one.')
+        await cleo.page.fill('#letter-first-name', 'Cleo Made-Up'); await cleo.page.check('#letter-once'); await write(cleo.page, 'Hello Heron', 'l8.png'); assert.equal(await cleo.page.locator('#letter-first-name').count(), 0, 'asked once')
+        const k = await cleo.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).map(x => [x.name, !!x.until])); assert.deepEqual(k, [['Cleo Made-Up', true]])
+    })
+    test('23. under a letter not compared yet: the number for both keys, the same as theirs, and We compared it', async () => {
+        await open(heron.page, 'l8.png'); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from somebody who calls themselves Cleo Made-Up')
+        const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.innerText('#swap-pair')); assert.equal(here.length, 40)
+        await cleo.page.goto(M.origin + '/contacts/'); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
+        await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared')
+        await cleo.context.close()
+    })
+    test('24. the use case Write to each other: its box makes a card, with the name first (576 P1)', async () => {
+        const dora = await M.visitor({ viewport: { width: 390, height: 844 } }); await M.go(dora.page, '/use-cases/write-to-each-other/'); assert.equal(await dora.page.textContent('h1'), 'Write to each other')
+        await dora.page.click('#letter-start'); await dora.page.waitForSelector('#swap-first-name', { timeout: WAIT }); await dora.page.fill('#swap-first-name', 'Dora Made-Up'); await dora.page.click('#swap-make')
+        await dora.page.waitForSelector('#swap-picture img', { timeout: WAIT }); assert.ok(await dora.page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); assert.deepEqual(dora.faults ?? [], []); await dora.context.close()
+    })
+    test('25. after a clear and a backup, a letter for the old card says so, and does not call the letter changed (574)', async () => {
+        const erin = await M.visitor(); await key(erin.page, 'Erin Made-Up', 'erin.png'); await erin.page.waitForSelector('#swap-backup-card', { timeout: WAIT })
+        writeFileSync(at('erin-backup.txt'), (await M.saved(erin.page, () => erin.page.click('#swap-save-backup'))).body); await erin.page.waitForSelector('#swap-backup .words', { timeout: WAIT }); const words = (await erin.page.textContent('#swap-backup .words')).trim(), [fingerprint] = await erin.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).map(k => k.fingerprint)); await erin.context.close()
+        await give(heron.page, 'erin.png'); await heron.page.waitForSelector('#swap-letter', { timeout: WAIT }); await heron.page.click('#swap-letter'); await write(heron.page, 'For your old card', 'l9.png')
+        const back = await M.visitor(); await M.go(back.page, '/keys/'); await back.page.locator('summary', { hasText: 'I have a backup of my key' }).click(); writeFileSync(at('erin-key-only.txt'), readFileSync(at('erin-backup.txt'), 'utf8').split('\n').filter((l, i, all) => !(/^s\.\S+$/.test(l) && all.slice(0, i).some(x => /^s\.\S+$/.test(x)))).join('\n')); await back.page.setInputFiles('#backup-file', at('erin-key-only.txt')); await back.page.fill('#backup-phrase', words); await back.page.click('button:has-text("Bring my key back")')          // the key block alone: the card stays gone
+        const kept = async () => back.page.evaluate(async () => (await (await import('/assets/app/keystore.js')).myKeys.list()).map(k => k.fingerprint))
+        for (let i = 0; i < 100 && !(await kept()).length; i++) await back.page.waitForTimeout(200)
+        assert.deepEqual(await kept(), [fingerprint], 'a file of a swap, with two blocks, brings the same key back: ' + await back.page.textContent('#backup-says'))
+        await key(back.page, 'Erin Made-Up', 'erin-new.png'); await open(back.page, 'l9.png')
+        assert.equal(await back.page.textContent('#letter-wrong'), 'This letter was not written for your card. It may be for an earlier card of yours, from before this browser was cleared, or a letter for somebody else that was sent on to you. Nothing was opened. Ask the writer to write again, to your card.')
+        assert.equal(await back.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#gone'); await back.context.close()
+    })
+    test('no faults on the console of either browser', () => { assert.deepEqual([...ana.faults ?? [], ...heron.faults ?? []], []) })
+})

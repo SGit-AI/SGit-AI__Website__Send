@@ -93,7 +93,7 @@ export const entriesIn = data => [...data?.items ?? []].filter(i => i.kind === '
 
 export function fileDrop(zone, input, onFiles) {
     if (zone.tagName !== 'LABEL') zone.addEventListener('click', () => input.click())      // a label for the input opens it by itself, also before the code is there
-    zone.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); input.click() } })
+    zone.addEventListener('keydown', e => { if (e.target === zone && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); input.click() } })          // a button inside has its own keys (#594)
     input.addEventListener('change', () => { if (input.files.length) onFiles([...input.files]) })
     for (const ev of ['dragenter', 'dragover']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.add('over') })
     for (const ev of ['dragleave', 'drop']) zone.addEventListener(ev, e => { e.preventDefault(); zone.classList.remove('over') })
@@ -119,5 +119,7 @@ export function askFirst(at, done) { still(); asks.add({ at, done }); addEventLi
 export const button = (text, onclick, kind = 'secondary', more = {}) => h('button', { class: kind ? `btn ${kind}` : 'btn', type: 'button', onclick, ...more }, text)
 /** A line that is ready for somebody to send to a friend, in the language of the page: each line of it by itself (assets/lang/say.mjs). In English when the page is, or when the list does not have it. */
 export const forFriend = text => text.split('\n').map(x => globalThis.sgWords?.(x) ?? x).join('\n')
+/** A question of the browser itself, in the language of the page. It is not a part of the page, so say.mjs does not see it. */
+export const sure = text => confirm(forFriend(text))
 export const copyButton = (text, label, kind = 'secondary', more = {}) => { const b = button(label, () => copy(text, b), kind, more); return b }
 export const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)

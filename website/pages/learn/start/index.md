@@ -15,7 +15,7 @@ Nothing to install, and no account. Try it first with something made up.
 
 ## Share a password, inside a picture {#share}
 
-1. Open [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
+1. Go to [Share a secret](/secret/share/). Type the password, or press **Use a made-up one**
 2. The picture on the page is your message now: its small marks are your encrypted secret. Choose another drawing if you like
 3. Look at the **passphrase**: six words. The other person needs them, and you tell them later
 4. Press **Copy the picture**, **Share the picture** or **Save the picture**, and send it in any chat. You can also drag it there
@@ -27,7 +27,7 @@ Nothing to install, and no account. Try it first with something made up.
 ## Open a picture that you got {#open}
 
 1. In your chat, open the picture in full size and save it
-2. Open [our page](/secret/), and press **Choose a picture**
+2. Go to [Open a picture](/secret/), and press **Choose a picture**
 3. It asks for a passphrase? Call the person who sent it. They have the words
 4. Press **Open**. Copy the secret to a safe place, for example a password manager
 
@@ -41,7 +41,7 @@ Your browser encrypts the file first. Then it goes one of three ways:
 - **Your own Google Drive.** You sign in with Google, and need no access key. Up to 100 MB
 - **Through our server.** You need an **access key**, and the file has to be under 4 MB. We make each key by hand: [ask for one](/use/pricing/#get-a-key). It can come as a picture. Then choose that picture on [Send](/send/), and say yes when it asks
 
-1. Open [Send](/send/) and choose your file
+1. Go to [Send](/send/) and choose your file
 2. Say who can open it: whoever has the picture, whoever knows a passphrase, or one person with their key
 3. Press the button. It says **Make the picture**, **Sign in with Google and send**, or with an access key **Encrypt and send**
 4. Give them the picture. How depends on the way that you chose:
@@ -58,7 +58,7 @@ The other person drops the picture on [Open](/open/), with no account. They see 
 
 ## And then {#next}
 
-- **For one person, with no passphrase to say:** [your own key](/keys/) and [your contacts](/contacts/)
+- **For one person, with no passphrase to say:** [your own key](/keys/) and [Contacts](/contacts/)
 - **For an AI agent:** [Two agents, one secret](/use-cases/between-agents/)
 - **How it works, and what we see:** [How it works](/learn/) and [Security](/learn/security/)
 - **An icon on your phone:** [three taps](/use/phone/)

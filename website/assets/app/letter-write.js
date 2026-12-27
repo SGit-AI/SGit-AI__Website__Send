@@ -2,13 +2,13 @@
  * It loads only at that press. The letter is made here and given as a picture; nothing is sent anywhere. What is printed on the picture proves nothing:
  * the names and the pattern of my key stand there only when I switch them on, and the page that opens it checks everything again. */
 import { h, button, row, status, saveAs } from './ui.js'
-import { contacts } from './keystore.js'
+import { contacts, myKeys } from './keystore.js'
 import { styled } from './send-look.js'
-import { mine, hexOf, b64, fromB64 } from './swap.js'
+import { mine, firstKey, hexOf, b64, fromB64 } from './swap.js'
 
 const enc = s => new TextEncoder().encode(s)
-/** place: where the box goes. contact: from keystore.js, with a card. */
-export async function writeBox({ send, place, contact }) {
+/** place: where the box goes. contact: from keystore.js, with a card. name: a name typed on the screen before, for a first key. */
+export async function writeBox({ send, place, contact, name = '' }) {
     await styled()
     const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')]), letterWords = L.letterWords
     const compared = !!contact.compared && contact.comparedCard === await kc.readCard(fromB64(contact.card)).then(r => hexOf(r.id), () => null)          // compared for this very card (security round 193)
@@ -16,12 +16,15 @@ export async function writeBox({ send, place, contact }) {
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
     const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
     text.addEventListener('input', count)
+    let first = (await myKeys.list().catch(() => [])).length ? null : firstKey(says, name || undefined, 'letter')          // no key in this browser yet: the name and how long, as Swap keys asks, before it is made (cl-1.send.crm, live)
     const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
     shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
     async function make() {
         go.disabled = true; status(says, 'Making your letter, in this browser…')
         try {
-            const k = await mine(send), me = await kc.readCard(fromB64(k.card)), now = await contacts.get(contact.fingerprint) ?? contact, to = await kc.readCard(fromB64(now.card))
+            const r = first ? first.read() : {}; if (!r) { go.disabled = false; return }
+            const k = await mine(send, r.name, r.once); if (first) { first.nodes.forEach(n => n.remove()); first = null }
+            const me = await kc.readCard(fromB64(k.card)), now = await contacts.get(contact.fingerprint) ?? contact, to = await kc.readCard(fromB64(now.card))
             const echo = now.echo && now.mineCard === hexOf(me.id) ? fromB64(now.echo) : null
             const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: fromB64(k.card), signingKey: k.signingKey }, to, text: text.value, echo })
             await contacts.put({ ...now, expect: b64(ask), mineCard: hexOf(me.id) })          // their answer brings this number back
@@ -38,6 +41,7 @@ export async function writeBox({ send, place, contact }) {
     }
     place.replaceChildren(h('div', { class: 'letter-write-box', id: 'letter-write-box' },
         h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs.`),
+        ...(first ? [h('h4', {}, 'Your key, made now for this letter'), ...first.nodes] : []),
         h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
         h('p', { class: 'check' }, shown, h('label', { for: 'letter-names' }, ' Show the names and your stamp on the picture')),
         stampNote,

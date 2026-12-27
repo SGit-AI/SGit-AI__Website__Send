@@ -40,7 +40,7 @@ export async function removeAll() {
 }
 
 /** Puts the button on the page. ring: the keyring. */
-export function thisDevice({ send, ring, box }) {
+export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
     const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
     const paused = () => { try { return localStorage.getItem('sg.obs.off') === '1' } catch { return false } }      // the pause of assets/obs/sg-obs.js goes with everything else (Issues__Send #206)
     async function facts() {
@@ -89,5 +89,65 @@ export function thisDevice({ send, ring, box }) {
             h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
         title.focus(); scrollTo(0, 0)
     }
-    box.replaceChildren(row(start), says, place)
+    box.replaceChildren(browserNotes(accountKeys, tabOnly), row(start), says, place)
+}
+
+/** Read Web Storage only on request. Unknown names may contain user data. */
+function browserNotes(accountKeys, tabOnly) {
+    const known = new Map([
+        ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
+        ['send.sgit.ai.badges', 'Progress towards badges'],
+        ['send.sgit.ai.endpoint', 'Server for transfers'],
+        ['sgit.send.ui.theme', 'Page colours'],
+        ['send.sgit.ai.lang', 'Language of the pages'],
+        ['sgit.send.ui.design', 'Home page design'],
+        ['send.sgit.ai.acct.here', 'Account to use in this browser'],
+        ['send.sgit.ai.acct.tab', 'Account to use in this tab'],
+        ['send.sgit.ai.pass-on', 'Note for the next page'],
+        ['sg.obs.off', 'Pause for counting visits'],
+        ['sg.obs.vid', 'Browser number for counting visits'],
+        ['sg.obs.who', 'Choice about counting signed-in visits']
+    ])
+    function list(get) {
+        try {
+            const store = get(), entries = [], encoder = new TextEncoder()
+            for (let i = 0; i < store.length; i++) {
+                const key = store.key(i)
+                if (key === null) continue
+                const value = store.getItem(key)
+                if (value === null) continue
+                const size = encoder.encode(value).length
+                entries.push(h('li', {}, h('strong', {}, known.get(key) ?? 'Other entry'), ' ', h('span', { class: 'muted' }, size + ' B'),
+                    known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
+            }
+            return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
+        } catch { return h('p', {}, 'This browser did not allow a check here.') }
+    }
+    const content = h('div', {}), panel = h('details', { id: 'browser-notes', class: 'card' }, h('summary', {}, 'See what this browser keeps'), content)
+    panel.addEventListener('toggle', () => {
+        if (!panel.open) return content.replaceChildren()
+        content.replaceChildren(
+            keyCounts(accountKeys, tabOnly),
+            h('h3', {}, 'In this browser'), list(() => localStorage),
+            h('h3', {}, 'In this tab'), list(() => sessionStorage),
+            h('p', { class: 'muted' }, 'Sizes apply to settings and notes only, in UTF-8 bytes. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
+    })
+    return panel
+}
+
+/** Count records without loading names or key material. An account already counts its own key on this page.
+ * Each opening has its own nodes, so a late answer cannot replace a newer count. */
+function keyCounts(accountKeys, tabOnly) {
+    const title = tabOnly ? 'Keys and contacts in this page only' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const line = (label, read) => {
+        const value = h('strong', {}, '…')
+        Promise.resolve().then(read).then(n => {
+            value.textContent = Number.isInteger(n) ? String(n) : 'Count unavailable'
+        }, () => { value.textContent = 'Count unavailable' })
+        return h('li', {}, h('span', {}, label), value)
+    }
+    return h('div', { id: 'key-counts' }, h('h3', {}, title),
+        h('div', { role: 'status', 'aria-atomic': 'true' }, h('ul', { class: 'list' },
+            line('Your keys for opening messages', accountKeys ?? myKeys.count),
+            line('Contacts you can send to', contacts.count))))
 }

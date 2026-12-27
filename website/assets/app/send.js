@@ -149,6 +149,7 @@ async function lookAt(file, mine, before) {
     if (mine !== latest) return false
     const found = await glance(file)
     if (mine !== latest) return false
+    if (found) tally('secret.read')          // one of ours was read; a photo with nothing in it is only a file to send (#574)
     looking = null
     if (!found) {                                            // nothing in it. A file picture that a chat made a photo of is no file to send either: whoever got it is told what to ask for
         const way = await import('./picture-file-look.js').catch(() => null); if (!await way?.lost(file) || mine !== latest) return false
@@ -281,7 +282,7 @@ pasteButton.addEventListener('click', async e => {
         const got = [], items = await navigator.clipboard.read(); let text = ''
         for (const it of items) { const type = it.types.find(x => x.startsWith('image/')); if (type) got.push(new File([await it.getType(type)], 'pasted.' + type.split('/')[1], { type })); else if (it.types.includes('text/plain')) text += await (await it.getType('text/plain')).text() }
         if (got.length) takeAny(got); else if (text.trim()) fromStart(text); else status(pasteSays, 'There is nothing to paste yet. Copy a file, a picture or a text first.')
-    } catch { status(pasteSays, 'This browser did not let the page read what you copied. Press and hold in the box below, and choose Paste there.', 'error'); startText.focus() }
+    } catch { status(pasteSays, 'This browser did not let the page read what you copied. In the box below, press Ctrl and V, or Command and V on a Mac. On a phone, hold your finger there and choose Paste.', 'error'); startText.focus() }
 })
 /** Start again: everything goes, and only the box is there. */
 function begin() {

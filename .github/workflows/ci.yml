@@ -178,4 +178,4 @@ jobs:
         run: |
           set -euo pipefail
           node tests/run.mjs --group "$GROUP" --install "$TOOLS"          # each part gets what its own line names, apart from the others
-          node tests/run.mjs --group "$GROUP" $GO_ON
+          node tests/run.mjs --group "$GROUP" --at-once 2 $GO_ON          # the machine has four processors

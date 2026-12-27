@@ -1,8 +1,8 @@
 # What this site counts
 
-> send.sgit.ai counts page views and four steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views and six steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.28 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and five use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
@@ -22,19 +22,21 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
 
-- **It is not used on the secret pages, Contacts, the tools and four use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
+- **It is not used on the secret pages, Contacts, the tools and five use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
-## Four steps
+## Six steps
 
-The notes also say when one of these four steps happened, and nothing about what was in it:
+The notes also say when one of these six steps happened, and nothing about what was in it:
 
 - **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
 
 - **Something was opened** on the open page: a file, or a vault, and only which of the two.
 
 - **A secret was made**, or **a secret was opened**. On the home page, the send page and the open page this is counted at once. The secret pages themselves can send nothing; their frame counts only that they were opened. When you finish there and press the last button, it leaves one word in this tab ("made" or "opened") for the next page, which counts it once and deletes it. If you close the tab first, that step is not counted.
+
+- **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
 ## What is not in the notes
 

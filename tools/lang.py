@@ -116,11 +116,22 @@ def write_pages(out, rewrite, preload, root=ROOT):
         for url in whole(root):
             english = f'<a href="{url}?lang=en" lang="en" hreflang="en" data-other>English</a>'
             text = (out / url.strip('/') / 'index.html').read_text(encoding='utf-8'); text = re.sub(rf'<a href="/{c}{re.escape(url)}\?lang={c}"[^>]*data-other>[^<]*</a>', lambda m: '\0', text)
-            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t, encoding='utf-8'); made.append(f'/{c}{url}')
+            to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t.replace('</head>', preload(t) + '</head>', 1), encoding='utf-8'); made.append(f'/{c}{url}')
     return made
+
+def questions(root=ROOT):
+    """The lines of every question that the browser itself asks: sure() of ui.js. They stand before something is deleted, so what is named in them, a file, a person, a fingerprint or a number, is never put into other words."""
+    out = []
+    for f in (root / 'website/assets').rglob('*.js'):
+        text = f.read_text(encoding='utf-8')
+        for m in re.finditer(r'(?<![\w.])sure\(', text):
+            line = literals(text[m.end():].split('\n')[0].replace('\\n', '\u241e'))          # the lines of a question go through the list one by one
+            out += [x.strip() for s in line for x in re.split('\u241e+', s) if x.strip()]
+    return out
 
 def problems(root=ROOT):
     """A sentence for everything that is wrong with the files."""
+    asks = [re.compile(form(q).pattern.replace('(.+?)', '(.*?)')) for q in questions(root) if len(re.findall('[A-Za-z]{2,}', q)) > 1]
     out, places = [], lambda s: len(re.findall(r'\{[\d!]?\}', s))
     for c in languages(root):
         s = read(folder(root) / c / 'settings.json')
@@ -130,8 +141,12 @@ def problems(root=ROOT):
         for url, names in pages(root).items():
             used |= set(of(names, have)); out += [f'pages.json, {url}: {n} is no file of {c}' for n in names if not of([n], have)]
         out += [f'{c}/{f}.json: no page in pages.json names it' for f in have if f not in used]
+        for url, names in pages(root).items() if (root / 'www').exists() else ():          # a sentence that the list has, and that this page does not load, stays in English on it
+            mine = {en for f in of(names, have) for en in have[f]}
+            out += [f'pages.json, {url}: "{t[:60]}" is in {f}.json, and this page does not load that file. Put the sentence in one that it loads: every-words.json is for all pages' for t in dict.fromkeys(said(url, root)) if t not in mine for f in have if have[f].get(t, t) != t]
         for f in (folder(root) / c).glob('*.json'):
             if f.stat().st_size > MOST: out.append(f'{c}/{f.name} has {f.stat().st_size:,} bytes, and {MOST:,} is the most: cut it in two by what the sentences are about, and name both in website/lang/pages.json')
+        every = {en: to for words in have.values() for en, to in words.items()}
         for f, words in have.items():
             if list(words) != sorted(words): out.append(f'{c}/{f}.json is not sorted: python3 tools/lang.py add {c}, with nothing after it')
             for en, to in words.items():
@@ -140,6 +155,11 @@ def problems(root=ROOT):
                 if places(to) != places(en): out.append(f'{c}/{f}.json: "{en[:60]}" does not have the same places for what changes')
                 if len(re.findall(r'\{\}', en)) > 3: out.append(f'{c}/{f}.json: "{en[:60]}" has more than three places: a long text could keep the browser busy with it')
                 if new := set(HOST.findall(to)) - set(HOST.findall(en)): out.append(f'{c}/{f}.json: "{en[:60]}" names an address that its English does not have: {", ".join(sorted(new))}')          # somebody sends it on to a friend
+                if any(q.match(en) for q in asks) and to.count('{!}') < len(re.findall(r'(?<!sent on )\{\}', en)): out.append(f'{c}/{f}.json: "{en[:60]}" is a question before something is deleted: what is named in it is {{!}}, so that it stays as it is')
+                for q in re.findall('["\u201c]([^"\u201d]+)["\u201d]', en):          # a page that says what another page shows: both in the same words
+                    shows, code = every.get(q), re.search(r' (E[A-Z]+)$', q)
+                    if not shows and code: shows = every.get(q[:code.start()])
+                    if shows and re.sub(r'\{[\d!]?\}', '', shows).strip(' .') not in to: out.append(f'{c}/{f}.json: "{en[:60]}" says what a page shows, "{q[:60]}", and there it is "{shows[:80]}"')
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 
@@ -217,6 +237,7 @@ def literals(text):
 plain = lambda s: tidy(re.sub(r'\\n', ' ', re.sub(r'\\u\{?([0-9a-fA-F]{4,6})\}?', lambda m: chr(int(m[1], 16)), s)).replace("\\'", "'").replace('\\"', '"').replace('\\`', '`'))
 def form(en): return re.compile(re.escape(en).replace(r'\{\}', '(.+?)') + '$')
 
+HALF = re.compile(r'(?<![\w-])(the|this|you|your|is|are|it|and|with|not|we|that|of|to|does)(?![\w-])')          # with one of these it is no name: 'The picture {}' is for 'The picture Saturn', and not for 'The picture is the key.'
 def pattern(words):
     """Is this text in the list? As say.mjs does it: whole, or a sentence with {} in it. What stands in a {} is a name, a number, or a sentence of the list too: '{}, {}' alone says nothing about two sentences."""
     whole, forms = set(words), sorted((w for w in words if '{}' in w), key=len, reverse=True); forms = [form(w) for w in forms]
@@ -224,7 +245,7 @@ def pattern(words):
         if t in whole: return True
         m = next((m for f in forms if (m := f.match(t))), None)
         few = 2 if bool(m) and len(re.findall(r'[A-Za-z]{2,}', re.sub(r'\(\.\+\?\)', ' ', m.re.pattern))) < 2 else 4          # '{} of {}' says little
-        return bool(m) and all(len(x.split()) < few or same(x.rstrip('.'), ()) or deep < 2 and listed(x, deep + 1) for x in m.groups())
+        return bool(m) and all(len(x.split()) < few and not HALF.search(x) or same(x.rstrip('.'), ()) or deep < 2 and listed(x, deep + 1) for x in m.groups())
     return listed
 
 def names(root=ROOT): return set(read(folder(root) / 'pages.json')['same'])
@@ -245,16 +266,17 @@ def missing(code, root=ROOT, code_too=False):
     return out
 
 #   sentences that open.js and secret.mjs make of many small pieces, so that no file has them as they are
-MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
+MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^(Ended|Stopped) \(|^(read|vault) key · |^Initial vault creation$|^(1 works|\{\} work)\.|^a pasted key, |^1 was here|^a file of contacts, |^send\.sgit\.ai, their key|^(1|\{\}) (badges?|keys? of vaults)\.$|^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
 
 def unused(code, root=ROOT):
     """The sentences that stand nowhere in the site any more: they are gone, or their English has changed."""
-    at = [f for d in ('pages', 'parts', 'assets') for f in (root / 'website' / d).rglob('*') if f.suffix in ('.html', '.js', '.mjs', '.json')] + [root / 'website/site.json', *(root / 'tools').glob('*.py'), *(root / 'www' / u.strip('/') / 'index.html' for u in pages(root))]
+    at = [f for d in ('pages', 'parts', 'assets') for f in (root / 'website' / d).rglob('*') if f.suffix in ('.html', '.js', '.mjs', '.json')] + [root / 'website/site.json', *(root / 'website/data').glob('agents*.json'), *(root / 'website/data').glob('people*.json'), *(root / 'website/static/api').rglob('send/*.js'), *(root / 'tools').glob('*.py'), *(root / 'www' / u.strip('/') / 'index.html' for u in pages(root))]
     clean = lambda s: tidy(re.sub(r'\\([\'"`])', r'\1', s).replace('&#8230;', '…').replace('&amp;', '&').replace('<wbr>', '')); all_ = clean('\n'.join(f.read_text(encoding='utf-8') for f in at if f.name != 'lang.py'))
     def put(x):          # "This ${what} is encrypted": most of its runs of three words are there. The names of kinds of files are made of two words
         w = x.split(' '); runs = [' '.join(w[i:i + 3]) for i in range(len(w) - 2)]
         return bool(re.fullmatch(r'\w+ (picture|movie|sound|table)', x)) or bool(runs) and sum(r in all_ for r in runs) / len(runs) > .6
-    code_ = [re.compile(form(s).pattern.replace('(.+?)', '(.*?)')) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 3]          # `This ${noun} is encrypted`
+    code_ = [re.compile(form(s).pattern.replace('(.+?)', '(.*?)')) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 1]          # `This ${noun} is encrypted`
+    code_ += [re.compile(form(q).pattern.replace('(.+?)', '(.*?)')) for q in questions(root) if len(re.findall('[A-Za-z]{2,}', q)) > 1]
     gone = lambda en: not MADE.search(en) and not any(f.match(en) for f in code_) and any(x not in all_ and x[0].lower() + x[1:] not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
     return {f: g for f, w in files(code, root).items() if (g := [en for en in w if gone(en)])}
 

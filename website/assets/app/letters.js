@@ -20,7 +20,7 @@ function here(n) {
 }
 function to(n) { n = Math.max(0, Math.min(all.length - 1, n)); if (n === now) return; wrong(''); here(n); near(); strip.scrollTo({ left: n * strip.clientWidth }) }
 
-let still; strip.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { const n = Math.round(strip.scrollLeft / strip.clientWidth); if (n !== now) { wrong(''); here(n) } near() }, 120) })
+let still; strip.addEventListener('scroll', () => { clearTimeout(still); still = setTimeout(() => { const n = Math.round(strip.scrollLeft / strip.clientWidth); if (n !== now) { wrong(''); here(n); near() } }, 120) })          // to() has asked already for where one is: a second time would take the button "again" away under the finger (#585)
 addEventListener('resize', () => strip.scrollTo({ left: now * strip.clientWidth, behavior: 'instant' }))
 strip.addEventListener('keydown', e => { const n = { ArrowRight: now + 1, ArrowLeft: now - 1, Home: 0, End: all.length - 1 }[e.key]; if (n === undefined || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); to(n) })
 $('#back').addEventListener('click', () => to(now - 1)); $('#next').addEventListener('click', () => to(now + 1)); here(0); $('#moves').hidden = false

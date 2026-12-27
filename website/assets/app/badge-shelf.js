@@ -1,5 +1,5 @@
 /* badge-shelf.js: how the badges look: one quiet line on the page where one was earned, and the shelf on /keys/ (issue 316). */
-import { h, button, row } from './ui.js'
+import { h, button, row, sure } from './ui.js'
 import { BADGES, badge, drawing } from './badges.js'
 import { kept, turn, removeBadges, KEY } from './badge-keep.js'
 
@@ -27,7 +27,7 @@ export function shelf(box, section) {
     const says = h('p', { class: 'progress', role: 'status', id: 'badge-says' }), list = h('div')
     const collect = h('input', { type: 'checkbox', role: 'switch', id: 'badges-on', autocomplete: 'off', onchange: () => { turn(collect.checked); says.textContent = ''; draw() } })
     const remove = button('Remove my badges', () => {
-        if (!confirm('Remove your badges from this browser?\n\nYour keys and your contacts stay. You can earn badges again.')) return
+        if (!sure('Remove your badges from this browser?\n\nYour keys and your contacts stay. You can earn badges again.')) return
         says.textContent = removeBadges() ? 'Removed. This browser keeps no badges for you now.' : 'This browser did not let us remove them.'
         draw(); collect.focus()
     }, 'danger', { id: 'remove-badges' })

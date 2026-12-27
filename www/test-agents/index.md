@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.28 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.32 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -131,6 +131,14 @@ The encrypted text and the answer are in text files, and never on the command li
 What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as `\u{200b}`. After 4,000 characters the rest is cut, and the last line says so.
 
 Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.
+
+### Letters
+
+A letter is a picture with a short message, encrypted for one key and signed by the key of whoever wrote it. [letters.mjs](/test-agents/letters.mjs), for Node with [paper.mjs](/test-agents/paper.mjs) beside it, makes a key, writes, opens and answers letters, and keeps what it needs in a folder: run it with no words to see how. [letter.py](/test-agents/letter.py), for Python with agent.py beside it, only opens them: it checks the signature as the page does, shows the number to compare, and keeps no list, so it cannot tell whether a letter was opened before.
+
+`python3 letter.py letter.png me/key.json`
+
+The file key.json holds the private keys of letters.mjs. Never print it, send it or commit it.
 
 ## What a picture can take
 

@@ -10,7 +10,8 @@ before(start, { timeout: WAIT }); after(end)
 
 /** What the browser says itself, and not what our page says. */
 async function stored(v) {
-    const { origins, cookies } = await v.context.storageState({ indexedDB: true }), mine = origins.find(o => o.origin === origin) ?? { localStorage: [], indexedDB: [] }
+    // Only names matter. Reading the records with Playwright can hold the database open during removal.
+    const { origins, cookies } = await v.context.storageState(), mine = origins.find(o => o.origin === origin) ?? { localStorage: [] }
     const more = await v.page.evaluate(async () => ({ session: Object.keys(sessionStorage), caches: await caches.keys(), dbs: (await indexedDB.databases()).map(d => d.name) }))
     return { local: mine.localStorage.map(x => x.name).sort(), cookies: cookies.length, ...more }
 }

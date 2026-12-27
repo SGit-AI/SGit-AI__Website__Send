@@ -2,14 +2,14 @@
  * It says which account the files go to, and has what one can do with it: see the files, use another account, disconnect. The name, the address and the photo
  * are in the memory of this page only (google.js), and in no link: a link to Drive cannot say which account it means, and Drive showed an empty search in another one. So the files are
  * seen on /sent/, which has each one with its own address in Drive (#511). */
-import { h, button } from './ui.js'
+import { h, button, sure } from './ui.js'
 import { styled } from './send-look.js'
 
 /** as: the <details> in the bar. to: the line beside the way, with the address in it. other(), leave(): what two of the buttons do; said(): a word in the box after the third. Gives show(), for every time that somebody is signed in. */
 export async function driveMenu({ google, as, to, other, leave, said }) {
     /** Google's revoke ends the permission of Send on every device of the person (#511), so it is this button of its own, with a warning. */
     async function remove() {
-        if (!confirm('Remove Send from your Google account? It ends the permission of Send on every device where you use it, at once. Your files in Drive stay, but Send cannot reach them until you sign in again and agree.')) return
+        if (!sure('Remove Send from your Google account? It ends the permission of Send on every device where you use it, at once. Your files in Drive stay, but Send cannot reach them until you sign in again and agree.')) return
         const ended = await google.removeSend()
         said(ended ? 'Send is removed from your Google account, on every device.' : 'Disconnected here. Google did not confirm the removal: you can remove Send in the settings of your Google account.', ended ? 'ok' : 'error')
     }

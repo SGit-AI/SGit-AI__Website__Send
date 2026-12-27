@@ -2,7 +2,7 @@
  * keystore.js the place. This page can make no request at all: its policy allows none. A private key that somebody gives here
  * by mistake is taken out of the page at once, and not kept. */
 import { loadApi } from './api.js'
-import { $, h, saveAs, button, row, status, errorText, fileDrop } from './ui.js'
+import { $, h, saveAs, button, row, status, errorText, fileDrop, sure } from './ui.js'
 import { recipientFrom } from './lock.js'
 import { inPicture, unread } from './picture.js'
 import { compareLine } from './who.js'
@@ -21,7 +21,7 @@ const PRIVATE = 'That was a private key. We took it out of this page and kept no
 
 /** What to say when the name has another key already: both keys, and the two ways on. again(instead, both) tries it again. */
 const conflict = (e, r, name, hint, again, more = {}) => [...changedKey(e, r.fingerprint), h('p', {}, hint), keepBoth(name, () => again(null, true)),
-    e.same && row(button(`Replace the old key of ${e.other.name}`, () => { if (confirm(`Replace the key of ${e.other.name}?\n\nOld: ${e.other.fingerprint}\nNew: ${r.fingerprint}\n\nDo this only when you asked them, on a call or in person.`)) again(e.other.fingerprint) }, 'danger', more))]
+    e.same && row(button(`Replace the old key of ${e.other.name}`, () => { if (sure(`Replace the key of ${e.other.name}?\n\nOld: ${e.other.fingerprint}\nNew: ${r.fingerprint}\n\nDo this only when you asked them, on a call or in person.`)) again(e.other.fingerprint) }, 'danger', more))]
 const sendTo = fingerprint => {
     try { sessionStorage.setItem('send.sgit.ai.contact', fingerprint) } catch { /* the page then opens with nobody chosen */ }     // not in the address, which a browser keeps
     location.href = '/send/'
@@ -218,12 +218,12 @@ async function person(c, all) {
         h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, c.fingerprint), h('dt', {}, 'Compare this'), h('dd', { class: 'mono compare' }, compare),
             h('dt', {}, 'From'), h('dd', {}, `${c.from}, ${day(c.created)}`), h('dt', {}, 'Compared'), h('dd', { class: c.compared || test ? '' : 'not-compared' }, c.compared ? `Yes, on ${day(c.compared)}` : test ? 'No need: everybody has this key' : NOT_COMPARED)),
         says, row(go, !c.compared && !test && button('We compared it', async () => {
-            if (!confirm(`Did ${c.name} read this to you, or see the same, on a call or in person?\n\n${compare}`)) return
+            if (!sure(`Did ${c.name} read this to you, or see the same, on a call or in person?\n\n${compare}`)) return
             await markCompared(c); await draw(); status(el.list, 'Noted, with the date of today.', 'ok'); newBadges(earn('contact'))
         }, 'secondary', { 'aria-label': `We compared the key of ${c.name}` }), letter || '', rename, remove(c)), writing)
 }
 const remove = c => button('Remove', async () => {
-    if (!confirm(`Remove ${c.name} from your contacts?\n\nWhat you sent them still opens for them. To send something new, you need their key again.`)) return
+    if (!sure(`Remove ${c.name} from your contacts?\n\nWhat you sent them still opens for them. To send something new, you need their key again.`)) return
     await removeContact(c.fingerprint); await draw(); status(el.list, 'Removed from this browser.', 'ok')
 }, 'danger', { 'aria-label': `Remove ${c.name}` })
 

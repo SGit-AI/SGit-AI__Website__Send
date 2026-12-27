@@ -6,7 +6,8 @@
  * key, and that counts as no download. Google is not asked. No key is shown here: /keys/ does that. "Forget it here" and "Stop it for
  * everybody" are two buttons with two questions, because the first one stops nothing. */
 import { loadApi, settings, accountNow } from './api.js'
-import { $, h, button, status, failed, bytesLabel } from './ui.js'
+import { $, h, button, status, failed, bytesLabel, sure } from './ui.js'
+import { leaveNote } from '../secret/pass-on.mjs'
 import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
@@ -64,6 +65,21 @@ function stopBar() {
 
 function one(r) {
     const { e, state, word, says, name, at } = r, which = what => ({ 'aria-label': `${what}: ${name}, sent on ${at}` }), alive = !['stopped', 'ended', 'gone'].includes(state), place = h('div', { class: 'keys-picture-place' })
+    // Use the reader's existing handover from Keys. The reader asks before using a download.
+    const address = google(e) ? e.fileId && 'g.' + e.fileId : e.endpoint === cfg.endpoint && e.transferId
+    const parts = e.value.split('/')
+    const openFile = alive && e.link && address && bare(e) && parts.length === 2 && parts[0] === address && button('Open', () => {
+        if (!leaveNote(e.value, 'own')) {
+            const note = h('p', { role: 'alert', class: 'sg-warn' }, 'This tab could not open the file. Use Share again, save the picture and choose it on the Open page.')
+            place.replaceChildren(note)
+            again.setAttribute('aria-expanded', 'false')
+            made?.close()
+            made = null
+            note.scrollIntoView({ block: 'nearest' })
+            return
+        }
+        location.href = '/open/'
+    }, 'secondary', { 'data-open': e.id, ...which('Open') })
     let made = null
     const again = alive && bare(e) && button('Share again', async () => {
         if (made) { made.close(); made = null; place.replaceChildren(); again.setAttribute('aria-expanded', 'false'); return }
@@ -78,9 +94,9 @@ function one(r) {
     if (alive && google(e)) why.push(['To stop it for everybody, ', h('a', { href: `https://drive.google.com/file/d/${encodeURIComponent(e.fileId)}/view`, target: '_blank', rel: 'noopener noreferrer' }, 'open it in your Google Drive'), '. Stop sharing it there, or delete it.'])
     else if (alive && !stop) why.push(!e.deleteSecret ? 'You cannot stop it from here.' : [`To stop it for everybody, you need an access key for ${host(e)}. Put it in `, h('a', { href: '/settings/' }, 'Settings'), '. ', e.ends ? 'Or wait: it ends by itself.' : ''])
     if (r.people.length) why.unshift(`For ${r.people[0]}.`)
-    return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', {}, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
+    return h('li', { 'data-state': state }, h('div', { class: 'sent-head' }, pick || '', h('h3', { translate: 'no' }, name)), h('p', { class: 'sent-line' }, h('span', { class: `sg-status ${alive ? 'sg-status-trial' : 'sg-status-absent'}` }, word), ' ', h('span', { class: 'muted' }, [`Sent on ${at}`, e.size && bytesLabel(e.size), google(e) ? 'your Google Drive' : host(e)].filter(Boolean).join(' · '))),
         h('p', {}, says), why.map(w => h('p', { class: 'muted' }, w)),
-        h('div', { class: 'row-actions' }, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
+        h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
 }
 
 /** After an entry went, the keyboard goes to the one that took its place, or to the last one. */
@@ -88,12 +104,12 @@ function onTo(at) { const all = [...el.box.querySelectorAll('[data-forget]')], t
 
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
-    if (!confirm(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
+    if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
     ring.remove(e.id); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
 }
 
 async function stopIt(e, name, at, pressed) {
-    if (!confirm(`Stop "${name}", sent on ${at}, for everybody? The server deletes the encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
+    if (!sure(`Stop "${name}", sent on ${at}, for everybody? The server deletes the encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
     pressed.disabled = true
     try {
         await new send.SendTransfers({ endpoint: e.endpoint, accessToken: keyFor(e) }).remove(e.transferId, e.deleteSecret)
@@ -122,7 +138,7 @@ const named = list => { const all = list.map(e => `- ${nameOf(e)}`); return all.
 /** Stop every chosen file, one after the other, with one question. The ones that worked are marked stopped; the others stay chosen. */
 async function stopChosen() {
     const list = files().filter(e => chosen.has(e.id) && stoppable(e)), n = list.length
-    if (!n || !confirm(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody?\n\n${named(list)}\n\nThe server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
+    if (!n || !sure(`Stop ${n === 1 ? 'this file' : `these ${n} files`} for everybody?\n\n${named(list)}\n\nThe server deletes each encrypted file, and no picture opens it any more. You cannot undo this. What somebody saved already stays with them.`)) return
     for (const b of el.box.querySelectorAll('#stop-chosen, [data-pick], [data-stop]')) b.disabled = true
     let done = 0, not = 0
     for (const e of list) {

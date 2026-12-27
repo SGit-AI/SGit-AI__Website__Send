@@ -143,8 +143,8 @@ for (const [why, init] of [
     await context.close()
 })
 
-test('the closed pages (secrets, contacts, tools, the four use cases) load no counter and keep their policy shut', async () => {
-    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/']) {
+test('the closed pages (secrets, contacts, tools, the five use cases) load no counter and keep their policy shut', async () => {
+    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/']) {
         const { page, context } = await visitor()
         await page.goto(SITE + where)
         await page.waitForLoadState('load')
@@ -291,5 +291,21 @@ test('a closed page makes no number, and its frame sends none (408)', async () =
     const list = await (inside?.evaluate ? inside : page.frames().find(f => f.url().includes('/count/'))).evaluate(() => window.SGObs.sent())
     assert.doesNotMatch(JSON.stringify(list), /"vid"/)
     assert.equal(await page.evaluate(() => localStorage.getItem('sg.obs.vid')), null)
+    await context.close()
+})
+
+test('a picture given on /open/ counts that one of ours was read, or that it could not be read, and only the name (574)', async () => {
+    const { execFileSync } = await import('node:child_process'), { mkdtempSync } = await import('node:fs'), { tmpdir } = await import('node:os')
+    const dir = mkdtempSync(path.join(tmpdir(), 'obs-picture-')); execFileSync('node', [path.join(ROOT, 'website/static/test-agents/letters.mjs'), 'key', dir, 'Made-Up Owl'], { env: { PATH: process.env.PATH, HOME: dir } })
+    const card = await readFile(path.join(dir, 'my-key.png'))
+    const { page, context } = await visitor(); await page.goto(SITE + '/open/'); await settle(page)
+    const steps = async () => (await notes(page)).map(n => n.note || n).filter(n => n.type === 'event')
+    const plain = Buffer.from(await page.evaluate(() => { const c = document.createElement('canvas'); c.width = c.height = 64; c.getContext('2d').fillRect(8, 8, 20, 20); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')          // a photo with nothing of ours in it
+    await page.setInputFiles('#open-picture', { name: 'a-photo.jpg', mimeType: 'image/jpeg', buffer: plain })
+    await page.waitForFunction(() => window.SGObs.sent().some(n => (n.note || n).name === 'picture.unread'), null, { timeout: 10000 })
+    await page.setInputFiles('#open-picture', { name: 'their-key.png', mimeType: 'image/png', buffer: card })
+    await page.waitForFunction(() => window.SGObs.sent().some(n => (n.note || n).name === 'secret.read'), null, { timeout: 10000 })
+    const got = await steps(); assert.deepEqual(got.map(e => [e.name, e.value ?? null]), [['picture.unread', null], ['secret.read', null]])
+    assert.doesNotMatch(JSON.stringify(got), /Owl|a-photo|their-key|card/i, 'nothing of the picture')
     await context.close()
 })
