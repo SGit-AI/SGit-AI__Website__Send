@@ -36,10 +36,10 @@
    "id": "501-file",
    "kind": "film",
    "state": "waiting",
-   "version": "1",
-   "date": "2026-12-26",
+   "version": "2",
+   "date": "2026-12-27",
    "title": "Send an encrypted file as a picture",
-   "length": "25 seconds, with words on the screen, no sound yet",
+   "length": "25 seconds, with a voice, and the words on the screen",
    "for": [
     "the site",
     "LinkedIn",
@@ -49,48 +49,48 @@
    "ai": true,
    "licence": "CC BY 4.0",
    "issue": 501,
-   "ask": "May this one get a voice, and then be posted? The words on the screen are the words of the voice.",
-   "yes": "Yes, with a voice",
+   "ask": "You said yes to the voice on 27 December. May this one be posted?",
+   "yes": "Yes, post it",
    "preview": "501-file.webp",
    "alt": "A picture from Send flies from the page of Send into a chat on a phone.",
    "about": "The box, the picture and the page that opens it are the real ones. The photo is drawn, and made up.",
    "play": [
     {
      "label": "wide",
-     "file": "501-films-with-words/file-wide.mp4"
+     "file": "501-films-with-voice/file-wide.mp4"
     },
     {
      "label": "tall",
-     "file": "501-films-with-words/file-tall.mp4"
+     "file": "501-films-with-voice/file-tall.mp4"
     }
    ],
    "get": [
     {
      "label": "Wide",
-     "file": "501-films-with-words/file-wide.mp4",
+     "file": "501-films-with-voice/file-wide.mp4",
      "as": "send-file-film-wide.mp4"
     },
     {
      "label": "Tall",
-     "file": "501-films-with-words/file-tall.mp4",
+     "file": "501-films-with-voice/file-tall.mp4",
      "as": "send-file-film-tall.mp4"
     },
     {
      "label": "Still, wide",
-     "file": "501-films-with-words/file-wide.jpg",
+     "file": "501-films-with-voice/file-wide.jpg",
      "as": "send-file-film-wide.jpg"
     }
    ],
-   "text": "Send an encrypted file as a picture. Drop a file on Send, and your browser makes one picture of it. Send that in any chat, as a file. Your friend opens it, with no account. It is a beta. Drawn with the help of AI."
+   "text": "Send an encrypted file as a picture. Drop a file on Send, and your browser makes one picture of it. Send that in any chat, as a file. Your friend opens it, with no account. It is a beta. Drawn with the help of AI, and the voice is made with AI."
   },
   {
    "id": "501-hidden",
    "kind": "film",
    "state": "waiting",
-   "version": "1",
-   "date": "2026-12-26",
+   "version": "2",
+   "date": "2026-12-27",
    "title": "Send a password as a picture",
-   "length": "29 seconds, with words on the screen, no sound yet",
+   "length": "27 seconds, with a voice, and the words on the screen",
    "for": [
     "the site",
     "LinkedIn",
@@ -100,48 +100,48 @@
    "ai": true,
    "licence": "CC BY 4.0",
    "issue": 501,
-   "ask": "May this one get a voice, and then be posted? The words on the screen are the words of the voice.",
-   "yes": "Yes, with a voice",
+   "ask": "You said yes to the voice on 27 December. May this one be posted?",
+   "yes": "Yes, post it",
    "preview": "501-hidden.webp",
    "alt": "The password tulip-ladder-42, and beside it a planet whose ring is made of coloured marks.",
    "about": "The three cards are real and new: whoever has one can open it, and no words are needed. The marks that fly are the marks of those cards.",
    "play": [
     {
      "label": "wide",
-     "file": "501-films-with-words/hidden-wide.mp4"
+     "file": "501-films-with-voice/hidden-wide.mp4"
     },
     {
      "label": "tall",
-     "file": "501-films-with-words/hidden-tall.mp4"
+     "file": "501-films-with-voice/hidden-tall.mp4"
     }
    ],
    "get": [
     {
      "label": "Wide",
-     "file": "501-films-with-words/hidden-wide.mp4",
+     "file": "501-films-with-voice/hidden-wide.mp4",
      "as": "send-hidden-film-wide.mp4"
     },
     {
      "label": "Tall",
-     "file": "501-films-with-words/hidden-tall.mp4",
+     "file": "501-films-with-voice/hidden-tall.mp4",
      "as": "send-hidden-film-tall.mp4"
     },
     {
      "label": "Still, wide",
-     "file": "501-films-with-words/hidden-wide.jpg",
+     "file": "501-films-with-voice/hidden-wide.jpg",
      "as": "send-hidden-film-wide.jpg"
     }
    ],
-   "text": "Send a password as a picture. Your browser encrypts it, and the coloured marks of the drawing are the encrypted password. Whoever has the picture can open it, so choose who gets it. It is a beta. Drawn with the help of AI."
+   "text": "Send a password as a picture. Your browser encrypts it, and the coloured marks of the drawing are the encrypted password. Whoever has the picture can open it, so choose who gets it. It is a beta. Drawn with the help of AI, and the voice is made with AI."
   },
   {
    "id": "501-mine",
    "kind": "film",
    "state": "waiting",
-   "version": "1",
-   "date": "2026-12-26",
+   "version": "2",
+   "date": "2026-12-27",
    "title": "A password that only one person can open",
-   "length": "27 seconds, with words on the screen, no sound yet",
+   "length": "27 seconds, with a voice, and the words on the screen",
    "for": [
     "the site",
     "LinkedIn",
@@ -151,48 +151,48 @@
    "ai": true,
    "licence": "CC BY 4.0",
    "issue": 501,
-   "ask": "May this one get a voice, and then be posted? The words on the screen are the words of the voice.",
-   "yes": "Yes, with a voice",
+   "ask": "You said yes to the voice on 27 December. May this one be posted?",
+   "yes": "Yes, post it",
    "preview": "501-mine.webp",
    "alt": "Two people. The friend encrypts a password for the public key, and it becomes a picture of a planet.",
    "about": "The two cards are real: the second opened with the key of the first, and in no other browser.",
    "play": [
     {
      "label": "wide",
-     "file": "501-films-with-words/mine-wide.mp4"
+     "file": "501-films-with-voice/mine-wide.mp4"
     },
     {
      "label": "tall",
-     "file": "501-films-with-words/mine-tall.mp4"
+     "file": "501-films-with-voice/mine-tall.mp4"
     }
    ],
    "get": [
     {
      "label": "Wide",
-     "file": "501-films-with-words/mine-wide.mp4",
+     "file": "501-films-with-voice/mine-wide.mp4",
      "as": "send-mine-film-wide.mp4"
     },
     {
      "label": "Tall",
-     "file": "501-films-with-words/mine-tall.mp4",
+     "file": "501-films-with-voice/mine-tall.mp4",
      "as": "send-mine-film-tall.mp4"
     },
     {
      "label": "Still, wide",
-     "file": "501-films-with-words/mine-wide.jpg",
+     "file": "501-films-with-voice/mine-wide.jpg",
      "as": "send-mine-film-wide.jpg"
     }
    ],
-   "text": "Give somebody your public key, as a picture. What they send back, only you can open. Your private key stays in your browser. It is a beta. Drawn with the help of AI."
+   "text": "Give somebody your public key, as a picture. What they send back, only you can open. Your private key stays in your browser. It is a beta. Drawn with the help of AI, and the voice is made with AI."
   },
   {
    "id": "501-agents",
    "kind": "film",
    "state": "waiting",
-   "version": "1",
-   "date": "2026-12-26",
+   "version": "2",
+   "date": "2026-12-27",
    "title": "Two agents, one secret",
-   "length": "30 seconds, with words on the screen, no sound yet",
+   "length": "30 seconds, with a voice, and the words on the screen",
    "for": [
     "the site",
     "LinkedIn",
@@ -202,39 +202,39 @@
    "ai": true,
    "licence": "CC BY 4.0",
    "issue": 501,
-   "ask": "May this one get a voice, and then be posted? The words on the screen are the words of the voice.",
-   "yes": "Yes, with a voice",
+   "ask": "You said yes to the voice on 27 December. May this one be posted?",
+   "yes": "Yes, post it",
    "preview": "501-agents.webp",
    "alt": "Two robots, and between them a log with only coloured marks in it.",
    "about": "The card is real, encrypted for our test agent Crumb. The marks in the log are the first of that card.",
    "play": [
     {
      "label": "wide",
-     "file": "501-films-with-words/agents-wide.mp4"
+     "file": "501-films-with-voice/agents-wide.mp4"
     },
     {
      "label": "tall",
-     "file": "501-films-with-words/agents-tall.mp4"
+     "file": "501-films-with-voice/agents-tall.mp4"
     }
    ],
    "get": [
     {
      "label": "Wide",
-     "file": "501-films-with-words/agents-wide.mp4",
+     "file": "501-films-with-voice/agents-wide.mp4",
      "as": "send-agents-film-wide.mp4"
     },
     {
      "label": "Tall",
-     "file": "501-films-with-words/agents-tall.mp4",
+     "file": "501-films-with-voice/agents-tall.mp4",
      "as": "send-agents-film-tall.mp4"
     },
     {
      "label": "Still, wide",
-     "file": "501-films-with-words/agents-wide.jpg",
+     "file": "501-films-with-voice/agents-wide.jpg",
      "as": "send-agents-film-wide.jpg"
     }
    ],
-   "text": "One agent needs a password that another one has. It is encrypted for the public key of the second agent, so the log holds only coloured marks. It is a beta. Drawn with the help of AI."
+   "text": "One agent needs a password that another one has. It is encrypted for the public key of the second agent, so the log holds only coloured marks. It is a beta. Drawn with the help of AI, and the voice is made with AI."
   },
   {
    "id": "372-words",
