@@ -16,7 +16,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
 
-- [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.*Free*](/use-cases/write-to-each-other/)
+- [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.*Free*](/use-cases/write-to-each-other/)
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 

@@ -32,7 +32,7 @@ You send them the picture of your card. They give it to our page and send theirs
 
 - ### 2 You write a letter
 
-Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.
+Up to 800 bytes: about 800 plain letters, fewer with accents or emoji. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.
 
 - ### 3 You compare a number, once
 

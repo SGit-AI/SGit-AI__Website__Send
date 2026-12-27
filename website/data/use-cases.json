@@ -84,7 +84,7 @@
   {
    "id": "write-to-each-other", "group": "secret", "entry": ["letters"], "free": true,
    "name": "Write to each other",
-   "text": "Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.",
+   "text": "Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.",
    "page": {
     "title": "Write to each other in pictures that only the other person can read",
     "description": "Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.",
@@ -96,7 +96,7 @@
     "steps_title": "What happens",
     "steps": [
      ["You swap cards, once", "You send them the picture of your card. They give it to our page and send theirs back. Each of you is now in the other's contacts.", "two people give each other a card"],
-     ["You write a letter", "Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.", "a short message turns into an envelope with a seal"],
+     ["You write a letter", "Up to 800 bytes: about 800 plain letters, fewer with accents or emoji. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.", "a short message turns into an envelope with a seal"],
      ["You compare a number, once", "On a call, you read each other the same 40 digits. Then you know that the cards are yours, with nobody in between.", "two people on a call read the same number"]
     ],
     "other_title": "What the other person sees",

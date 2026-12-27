@@ -7758,7 +7758,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
 
-- [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.*Free*](/use-cases/write-to-each-other/)
+- [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.*Free*](/use-cases/write-to-each-other/)
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
@@ -8121,7 +8121,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.](/use-cases/write-to-each-other/)
+[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and, once you have compared a number, who wrote them.](/use-cases/write-to-each-other/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.
@@ -8262,7 +8262,7 @@ You send them the picture of your card. They give it to our page and send theirs
 
 - ### 2 You write a letter
 
-Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.
+Up to 800 bytes: about 800 plain letters, fewer with accents or emoji. Your browser makes a picture of an envelope. Only the browser where their card was made opens it.
 
 - ### 3 You compare a number, once
 
