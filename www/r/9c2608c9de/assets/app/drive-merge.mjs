@@ -11,7 +11,7 @@ export function merge(mine, theirs, { now = Date.now() } = {}) {
     const out = { ...mine, made: new Date(now).toISOString(), removed: [...marks.values()] }
     for (const [list, keyOf] of Object.entries(LISTS)) {
         const all = new Map()
-        for (const e of [...(theirs[list] ?? []), ...(mine[list] ?? [])]) {          // mine last: on the same entry, this browser's copy, unless theirs was compared and mine not
+        for (const e of [...(theirs[list] ?? []), ...(mine[list] ?? [])]) {
             const k = keyOf(e), was = all.get(k)
             all.set(k, was && list === 'contacts' && was.compared && !e.compared ? { ...e, compared: was.compared, comparedCard: was.comparedCard ?? e.comparedCard ?? null } : e)
         }

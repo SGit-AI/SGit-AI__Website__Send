@@ -107,6 +107,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
             const mine = await F.write({ send, account: { name: 'Made Up', ends: 'never' }, keys: [k], contacts: [], ring: { entries: [entry('a1')] } })
             window.T = { google, F, D, send, k, keyOf, entry, mine, ...await D.keepInDrive({ send, google, mine, name: 'send-identity-Made-Up.txt' }) }
         })
+        g.o.noContent = true; assert.match(await page.evaluate(async () => { try { await T.D.keepInDrive({ send: T.send, google: T.google, mine: T.mine, name: 'send-identity-Made-Up-2.txt' }); return 'kept' } catch (e) { return e.message } }), /./)
+        assert.equal(g.files.size, 1, 'an upload that failed leaves no empty identity file behind (security round 250)')
         assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.deepEqual(Object.keys(f.appProperties).sort(), ['id', 'kind', 'v']); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(String(f.data), /^This file is a Send identity with its private keys\./)
         const run = code => page.evaluate(code)
         // another device adds a file sent; this one syncs and has both, and so has Drive

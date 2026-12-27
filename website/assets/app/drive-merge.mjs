@@ -16,7 +16,9 @@ export function merge(mine, theirs, { now = Date.now() } = {}) {
     const out = { ...mine, made: new Date(now).toISOString(), removed: [...marks.values()] }
     for (const [list, keyOf] of Object.entries(LISTS)) {
         const all = new Map()
-        for (const e of [...(theirs[list] ?? []), ...(mine[list] ?? [])]) {          // mine last: on the same entry, this browser's copy, unless theirs was compared and mine not
+        // Mine last: on the same entry, this browser's copy, unless theirs was compared and mine not. So the file can mark a contact as compared: that is
+        // acceptable only because whoever can write the file holds this identity's keys already (security round 250). No change may trust the file more.
+        for (const e of [...(theirs[list] ?? []), ...(mine[list] ?? [])]) {
             const k = keyOf(e), was = all.get(k)
             all.set(k, was && list === 'contacts' && was.compared && !e.compared ? { ...e, compared: was.compared, comparedCard: was.comparedCard ?? e.comparedCard ?? null } : e)
         }

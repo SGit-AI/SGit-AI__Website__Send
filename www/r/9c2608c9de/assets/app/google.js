@@ -110,7 +110,8 @@ export async function createIdentity(text, { name }) {
     const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
     const made = await (await call(`${GOOGLE.drive}/files?fields=id`, asJson('POST', { name, mimeType: 'text/plain', appProperties: { kind: IDENTITY, v: '1', id } }))).json()
     if (!isFileId(made.id)) fail('id', 'Google did not give the file an id.')
-    return { fileId: made.id, revision: await content(made.id, text) }
+    try { return { fileId: made.id, revision: await content(made.id, text) } }
+    catch (e) { await call(file(made.id), { method: 'DELETE' }).catch(() => {}); throw e }          // no empty identity file stays behind, which no sync could ever write over (security round 250)
 }
 export async function writeIdentity(fileId, text, revision) {
     const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
