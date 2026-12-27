@@ -120,7 +120,7 @@ Then use a picture and a passphrase. It needs no key, and two roads: one for the
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.](/use-cases/brief-a-board/)
 
 - **More choices**
 The same job with six words in place of a key.

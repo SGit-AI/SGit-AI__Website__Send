@@ -30,6 +30,14 @@ const PRODUCTS = {
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
+/** A product that needs the width of the page: a game. It stands under the words, and not beside them. */
+PRODUCTS.board = { wide: true, front: FREE + 'pictures: own\n', css: '<link rel="stylesheet" href="/assets/app/board/board.css">', script: '/assets/app/board/game.mjs', html: () => `${NO_SCRIPT}
+<div id="board"><nav id="b-levels" aria-label="The levels"></nav>
+<div class="b-grid"><div><section class="b-panel" aria-labelledby="b-title"><h2 id="b-title">The Boardroom</h2><p id="b-text">A game in five levels. Drag things, or press a thing and then the place where it goes.</p><p id="b-hint"></p><p id="b-says" role="status"></p></section><div id="b-learn" hidden></div></div>
+<section id="b-screen" data-target="screen" aria-label="The big screen"></section></div>
+<section id="b-table" aria-label="The people at the table"></section>
+<section class="b-panel" id="b-desk" aria-labelledby="b-desk-title"><h2 id="b-desk-title">Your desk</h2><div id="b-tray"></div></section>
+<p class="b-note">Thistlewood Retail, its people and the event of level 4 are invented. The figures come from <a href="https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html">the Thistlewood twin</a>, a model of that company.</p></div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
@@ -56,9 +64,9 @@ function page(c) {
   const [href, title, text] = g.more;
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
-<section class="h-stage u-top">${hills}<div class="h-wrap">
+<section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
 <div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
-<div class="u-side"><div class="u-panel" id="try">
+<div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
 ${product.html()}
 </div>
 <p class="u-more">${esc(g.note)}</p></div>

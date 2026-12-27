@@ -104,6 +104,7 @@
   {"file": "pictures", "part": "looks", "seconds": 32},
   {"file": "cases", "part": "jobs", "seconds": 45},
   {"file": "cases", "part": "looks", "seconds": 85},
+  {"file": "board", "seconds": 40},
   {"file": "badges", "part": "earn", "seconds": 15},
   {"file": "badges", "part": "keep", "seconds": 46},
   {"file": "badges", "part": "looks", "seconds": 32},

@@ -79,3 +79,8 @@
 .u-gap > :is(p, ul, ol) { margin-bottom: 0; }
 .u-text h3 { margin: 32px 0 10px; }
 .u-text pre { margin: 0 0 16px; overflow-wrap: anywhere; white-space: pre-wrap; }
+/* A game needs the whole width: the words first, and then the room. */
+.u-top.u-wide .h-wrap { gap: 22px; grid-template-columns: minmax(0, 1fr); min-height: 0; padding-bottom: 48px; }
+.u-top.u-wide { overflow: visible; }
+.u-wide .u-words { position: static; }
+.u-wide .u-side { min-width: 0; }

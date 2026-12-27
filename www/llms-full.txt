@@ -95,6 +95,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Use cases](/use-cases/index.md): What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
+- [Brief a board on security, as a game with real encryption](/use-cases/brief-a-board/index.md): You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
 - [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Write to each other in pictures that only the other person can read](/use-cases/write-to-each-other/index.md): Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
@@ -615,7 +616,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and five use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and six use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
@@ -625,7 +626,7 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
 
-- **It is not used on the secret pages, Contacts, the tools and five use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
+- **It is not used on the secret pages, Contacts, the tools and six use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
@@ -942,7 +943,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | It counts, since v0.1.34: page views and six steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; and since v0.2.29 one of our pictures read, or a picture that could not be read), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | trial | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | trial | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | trial | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
-| Every page counts its visits; the closed pages (secrets, Contacts, the tools, five use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
+| Every page counts its visits; the closed pages (secrets, Contacts, the tools, six use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
 **Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 51 shipped, 81 trial.
@@ -7799,6 +7800,10 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
 
+## Play it
+
+- [**Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.*Free*](/use-cases/brief-a-board/)
+
 
 ==============================================================================
 
@@ -8038,11 +8043,79 @@ Then use a picture and a passphrase. It needs no key, and two roads: one for the
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.](/use-cases/brief-a-board/)
 
 - **More choices**
 The same job with six words in place of a key.
 [Pass a password as a picture](/use/agents/picture/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Brief a board on security, as a game with real encryption
+
+> You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
+
+*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Brief a board, and nobody else
+
+You are the new head of security. Four people have to decide, and each wants to hear it in another way. Play it in five short levels.
+
+Free. No account. The people are invented, and the encryption is real.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+## The Boardroom
+
+A game in five levels. Drag things, or press a thing and then the place where it goes.
+
+## Your desk
+
+Thistlewood Retail, its people and the event of level 4 are invented. The figures come from [the Thistlewood twin](https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html), a model of that company.
+
+The keys, the signatures and the pictures are made in this tab, with the code that this site uses for your own secrets. Nothing is sent, and all of it is gone when you close the tab.
+
+## What it shows
+
+- ### 1 One truth, four people
+
+The chair wants the decision, finance wants the figures, the lawyer wants the duties, and one reads in Portuguese. Each briefing is encrypted for one person.
+
+- ### 2 Who carries it cannot read it
+
+The company secretary hands out the papers. So does a chat or a mail service. None of them needs to be able to read.
+
+- ### 3 A picture may hang on the wall
+
+Everybody in the room can see it. Only the two people whose keys it was made for can read it.
+
+## Questions
+
+Can I do this with my own board?
+The parts are there: you swap cards, and then you send letters, or a secret for one person. Each picture opens for one person, so four people get four pictures. Send is a beta, so begin with something small.
+Is the encryption real?
+Yes. Your browser makes six RSA keys of 4096 bits when you press Start. In the third level the wrong person tries to open a picture with their key, and it does not open.
+Why are there two cards that say Tom?
+Anybody can write a name on a card. Only a number that you compare with the real person, on a call, shows whose card it is.
+Can I play it on a phone, or with the keyboard?
+Yes. Press a thing on your desk, and then press the person who gets it. You never have to drag.
+
+## What next?
+
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+
+- **More choices**
+What a signature says and does not say, and what the number to compare is for.
+[What a letter is, and what it proves](/learn/what-a-letter-proves/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)
@@ -8841,7 +8914,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.33** | 2026-12-27 | **An easier user area, cards with words, and examples to try.** The user area is easier (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)): no eight words, recovery code or passkey any more; Start in this browser makes your key at once and gives you a made-up name that you can change; the bar says User area and names the identity of each tab; Sign out keeps the identity in this browser, and Delete this identity is a button of its own; on Keys a key sealed with words from before is opened once with them and kept the new way, or removed and replaced with no words. Clearing this browser loses the key for good. Where files are sent, somebody with no file at hand can try a made-up card, photo or text; it asks for no account (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)). The [card creator](/tools/cards/) can put the message in a large word with the drawing under it, or in words alone, and changing only the title of a card makes the picture again (issue [525](https://sovereignwebsite.github.io/Issues__Send/issues/send-525/)). /pt/learn/ and its pages are in Portuguese: what a letter is and what it proves, how it works step by step, the letters that are the message with the descriptions of all 17 pictures, QR codes, and vaults with their keys. The link under an opened letter leads there. Security, From send.sgraph.ai to here, and the pages about weaknesses are still in English only (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). On a slow connection a picture or a secret given to [the home page](/) could be lost on the way to the next page: not any more (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A file inside a picture is lost when a chat sends it as a photo, and the pages say so before you choose and after (issue [280](https://sovereignwebsite.github.io/Issues__Send/issues/send-280/)). | [v0.2.33](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.33), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.32...v0.2.33) |
+| **v0.2.33** | 2026-12-27 | **An easier user area, cards with words, and examples to try.** The user area is easier (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)): no eight words, recovery code or passkey any more; Start in this browser makes your key at once and gives you a made-up name that you can change; the bar says User area and names the identity of each tab; Sign out keeps the identity in this browser, and Delete this identity is a button of its own; on Keys a key sealed with words from before is opened once with them and kept the new way, or removed and replaced with no words. Clearing this browser loses the key for good. Where files are sent, somebody with no file at hand can try a made-up card, photo or text; it asks for no account (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)). The [card creator](/tools/cards/) can put the message in a large word with the drawing under it, or in words alone, and changing only the title of a card makes the picture again (issue [525](https://sovereignwebsite.github.io/Issues__Send/issues/send-525/)). /pt/learn/ and its pages are in Portuguese: what a letter is and what it proves, how it works step by step, the letters that are the message with the descriptions of all 17 pictures, QR codes, and vaults with their keys. The link under an opened letter leads there. Security, From send.sgraph.ai to here, and the pages about weaknesses are still in English only (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). On a slow connection a picture or a secret given to [the home page](/) could be lost on the way to the next page: not any more (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A file inside a picture is lost when a chat sends it as a photo, and the pages say so before you choose and after (issue [280](https://sovereignwebsite.github.io/Issues__Send/issues/send-280/)). [/use-cases/brief-a-board/](/use-cases/brief-a-board/) is a game in five short levels: swap keys with four invented people on a board, and brief each of them with real encryption. | [v0.2.33](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.33), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.32...v0.2.33) |
 | **v0.2.32** | 2026-12-27 | **A backup brings your card back too.** A backup saved while swapping keys now brings back your card as well as your key: after a cleared browser, letters written for your card open again, and the [contacts](/contacts/) who compared it keep it as compared. The page asks for the name on the card, which changes neither the card nor the number to compare. If your contacts know another card of yours, the card from the file is not kept, and the page says so. A backup saved on Keys brings back the key only, and says so where it is offered. A file that holds only the signing half of a card says what it is (issue [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). | [v0.2.32](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.32), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.28...v0.2.32) |
 | **v0.2.31** | 2026-12-27 | **Write to each other, and help in Portuguese.** A use case for letters, [/use-cases/write-to-each-other/](/use-cases/write-to-each-other/): swap cards once, write short letters as pictures in any chat, and compare a number once (issue [576](https://sovereignwebsite.github.io/Issues__Send/issues/send-576/)). /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/ are whole in Portuguese, and the build stops when a page names a button or a message in other words than it has (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). A backup that was saved while swapping keys can be brought back on Keys: until now the page said that the file is not a backup of a key, and the files are good. A letter for an earlier card is no longer called changed (issue [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/)). Keys says how many keys and [contacts](/contacts/) this browser keeps, without reading them (issue [509](https://sovereignwebsite.github.io/Issues__Send/issues/send-509/)). On [What you sent](/sent/), the name of a file is never translated (issue [598](https://sovereignwebsite.github.io/Issues__Send/issues/send-598/)). The tests at GitHub share their work better (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | with [v0.2.32](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.32) |
 | **v0.2.30** | 2026-12-27 | **What a letter is, and what it proves.** A page, [/learn/what-a-letter-proves/](/learn/what-a-letter-proves/), says what stands on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses. Every opened letter leads there. Agents can open and check a letter in Python too, with letter.py; it does not write them. A picture of "The letters are the message" that did not come is asked for again only when somebody presses the button (issues [574](https://sovereignwebsite.github.io/Issues__Send/issues/send-574/), [576](https://sovereignwebsite.github.io/Issues__Send/issues/send-576/)). | with [v0.2.32](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.32) |

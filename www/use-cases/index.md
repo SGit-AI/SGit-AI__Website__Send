@@ -39,3 +39,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 - [**Let two AI agents share a secret**One agent encrypts it for the other. A log that keeps the message holds only the encrypted text.*Free*](/use-cases/between-agents/)
 
 - [**Get a report from your agent**It encrypts the file, sends it, and gives you one link. The next agent can open the same link.*With an access key*](/for/ai-agents/)
+
+## Play it
+
+- [**Brief a board, as a game**You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.*Free*](/use-cases/brief-a-board/)
