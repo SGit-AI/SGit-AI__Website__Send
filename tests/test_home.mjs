@@ -2,46 +2,22 @@
  *
  *   node --test tests/test_home.mjs
  *
- * Serves www/ and the pinned release of the API, as test_secret.mjs does (SEND_API=<checkout>).
- * PART=home, look or size runs one part. AXE=/path/to/axe-core adds the accessibility check. SHOTS=/some/folder keeps pictures.
- * When the release, Playwright, Chromium or www/ is missing it says SKIP and fails: stop.mjs. */
+ * The pages are as they are published, and there is no server for them. See browser.mjs for SEND_API, AXE and SHOTS.
+ * PART=home, look or size runs one part. When something it needs is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import http from 'node:http'
 import { readFile, readdir } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
-import { execSync } from 'node:child_process'
 import path from 'node:path'
-import { countSteps } from './browser.mjs'
-import { stop, parts } from './stop.mjs'
-import { CODE, patientDrawings, apart } from './code.mjs'
+import { start, end, visitor as someone, saved, look, countSteps, pin, origin, ROOT, WWW, WAIT } from './browser.mjs'
+import { parts } from './stop.mjs'
 
-const ROOT = path.resolve(import.meta.dirname, '..'), WWW = path.join(ROOT, 'www')
 const json = async f => JSON.parse(await readFile(path.join(ROOT, f), 'utf8'))
-const pin = await json('tools/api.json'), site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
-const RELEASE = path.join(process.env.SEND_API ? path.resolve(process.env.SEND_API) : path.join(ROOT, '..', 'SGit-AI__Website__Send__API'), 'releases', pin.release)
-if (!existsSync(path.join(RELEASE, 'send/send-secret.js'))) stop(`the pinned release ${pin.release} is not at ${RELEASE}; set SEND_API=<a checkout of ${pin.host}>`)
-if (!existsSync(path.join(WWW, 'index.html'))) stop('www/ is not built; run python3 tools/build.py')
-const { chromium } = await import('playwright').catch(() => import(path.join(execSync('npm root -g').toString().trim(), 'playwright/index.mjs'))).catch(() => stop('playwright is not installed'))
-const TYPES = { '.html': 'text/html; charset=utf-8', '.webp': 'image/webp', '.css': 'text/css', '.mjs': 'text/javascript', '.js': 'text/javascript', '.svg': 'image/svg+xml', '.json': 'application/json', '.jpg': 'image/jpeg' }
-const WAIT = 60000, axe = process.env.AXE && await readFile(path.join(process.env.AXE, 'axe.min.js'), 'utf8')
+const site = await json('website/site.json'), admin = await json('website/data/admin.json'), { version } = await json('tools/version.json'), FREE = !!(await json('website/data/free.json')).key      // the words differ while the site has a free access key
 const { skip } = parts('home', 'look', 'size')
-let server, origin, browser, patient, ours
+let ours
 
-async function visitor({ clipboard = false, ...options } = {}) {
-    const context = await (clipboard ? await apart(browser) : browser).newContext({ locale: 'en-GB', viewport: { width: 1280, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'], ...options })
-    const v = { context, sent: [], faults: [] }
-    context.on('request', r => v.sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`))
-    context.on('page', p => { p.on('pageerror', e => v.faults.push(String(e))); p.on('console', m => { if (m.type() === 'error') v.faults.push(m.text()) }) })
-    await context.route(`${pin.host}/**`, async route => {
-        const file = path.join(RELEASE, new URL(route.request().url()).pathname.replace(`/${pin.release}/`, ''))
-        return existsSync(file) ? route.fulfill({ contentType: 'text/javascript', headers: { 'access-control-allow-origin': '*' }, body: await readFile(file) }) : route.fulfill({ status: 404 })
-    })
-    await patientDrawings(context)
-    await context.route('**/assets/secret/strip.mjs', r => r.fulfill({ contentType: 'text/javascript', body: patient }))   // the reader stops after 2 seconds, and a busy machine is slower
-    v.page = await context.newPage()
-    return v
-}
+const visitor = options => someone({ server: false, accept: null, ...options })
 /** What the foot of a page has to say, in its language (#581): the English words, or what website/lang/ has for them. A page of a language that has not all of them is an error. */
 const FOOT = ['Nothing illegal, please.', 'On our pages, what encrypts and decrypts is release {} of the Send API from', ', served from here byte for byte and checked by your browser against', '; the pages themselves are from send.sgit.ai.']
 async function foot(f) {
@@ -70,17 +46,11 @@ async function quiet(v, ...files) {
 }
 
 before(async () => {
-    server = http.createServer(async (q, r) => {
-        const file = path.join(WWW, decodeURIComponent(q.url.split('?')[0]).replace(/\/$/, '/index.html'))
-        try { if (!file.startsWith(WWW)) throw 0; const f = await readFile(file); r.writeHead(200, { 'content-type': TYPES[path.extname(file)] ?? 'text/plain' }); r.end(f) } catch { r.writeHead(404); r.end() }
-    })
-    await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
-    const strip = await readFile(path.join(CODE, 'secret/strip.mjs'), 'utf8'); assert.ok(strip.includes('milliseconds: 2000')); patient = strip.replace('milliseconds: 2000', 'milliseconds: 600000')
-    browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
+    await start({ asIs: true })
     const { page, context } = await visitor(); await page.goto(origin + '/secret/share/'); await page.waitForSelector('#art-picker:not([hidden])', { timeout: WAIT }); await page.fill('#secret', 'tulip-ladder-42')
-    const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-picture', { timeout: WAIT })]); ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: await readFile(await d.path()) }; await context.close()
+    ours = { name: 'send-picture.png', mimeType: 'image/png', buffer: (await saved(page, () => page.click('#save-picture', { timeout: WAIT }))).body }; await context.close()
 })
-after(async () => { await browser?.close(); server?.close() })
+after(end)
 
 describe('home: what you give to the home page, and where it sends you', { concurrency: 4, skip: skip('home') }, () => {
     /** The same picture as HTML, as it comes from another window without a file. type: or as the encrypted text. */
@@ -274,13 +244,7 @@ describe('home: what you give to the home page, and where it sends you', { concu
     })
 })
 
-const check = async (page, name) => {
-    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), name + ' scrolls sideways')
-    if (process.env.SHOTS) await page.screenshot({ path: path.join(process.env.SHOTS, name + '.png'), fullPage: true })
-    if (!axe) return
-    await page.evaluate(axe); const r = await page.evaluate(() => axe.run())
-    assert.deepEqual(r.violations.map(x => `${name}: ${x.id} ${x.nodes.map(n => n.target + ' ' + n.any.map(a => a.message)).join(' | ')}`), [])
-}
+const check = look
 describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip: skip('look') }, () => {
     for (const colorScheme of ['light', 'dark']) for (const width of [390, 820, 1280]) test(`home, admin, send and a page of words, ${colorScheme}, ${width} px`, async () => {
         const { page } = await open({ colorScheme, viewport: { width, height: 900 } }), at = `${width}-${colorScheme}`

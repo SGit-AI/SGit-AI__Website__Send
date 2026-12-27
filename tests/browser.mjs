@@ -33,10 +33,11 @@ const built = () => statSync(path.join(WWW, 'version.json')).mtimeMs
 const newest = d => readdirSync(d, { withFileTypes: true, recursive: true }).reduce((n, f) => f.isFile() && !/__pycache__/.test(f.parentPath) ? Math.max(n, statSync(path.join(f.parentPath, f.name)).mtimeMs) : n, 0)
 let from = 0
 let server
-export async function start() {
+/** asIs: the pages as they are published, without this machine in their policy: for tests that ask no server. */
+export async function start({ asIs = false } = {}) {
     from = built(); if (!process.env.CI && newest(path.join(ROOT, 'website')) > from + 2000) stop('website/ is newer than www/. Build first: python3 tools/build.py')
     api = await startServer()
-    server = http.createServer(async (q, r) => { const p = await local(WWW, q.url); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
+    server = http.createServer(async (q, r) => { const p = await local(WWW, q.url, asIs); r.writeHead(p ? 200 : 404, { 'content-type': p?.type ?? 'text/plain' }); r.end(p?.body) })
     await new Promise(ok => server.listen(0, '127.0.0.1', ok)); origin = `http://127.0.0.1:${server.address().port}`
     browser = await chromium.launch().catch(() => chromium.launch({ executablePath: process.env.CHROMIUM_PATH || '/opt/pw-browsers/chromium' })).catch(() => stop('chromium is not available'))
 }

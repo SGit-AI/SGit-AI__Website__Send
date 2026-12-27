@@ -20,11 +20,11 @@ export const forThisMachine = html => !html.includes('connect-src https:;') ? fr
     .replace(/<link rel="modulepreload" href="(https:|\/api\/)[^>]*>\n/g, '')
     .replace('data-connect="', `data-connect="${HERE} `)
 
-/** The file for an address, as { type, body }, or null. */
-export async function page(www, url) {
+/** The file for an address, as { type, body }, or null. asIs: a page as it is published, without this machine in its policy. */
+export async function page(www, url, asIs = false) {
     const file = path.join(www, decodeURIComponent(url.split('?')[0]).replace(/\/$/, '/index.html'))
     if (!file.startsWith(www + path.sep)) return null
-    try { const body = await readFile(file), ext = path.extname(file); return { type: TYPES[ext] ?? 'application/octet-stream', body: ext === '.html' ? forThisMachine(String(body)) : body } } catch { return null }
+    try { const body = await readFile(file), ext = path.extname(file); return { type: TYPES[ext] ?? 'application/octet-stream', body: ext === '.html' && !asIs ? forThisMachine(String(body)) : body } } catch { return null }
 }
 
 if (process.argv[1] === import.meta.filename) {
