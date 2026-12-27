@@ -442,7 +442,9 @@ class Gate:
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.0 ({got[:16]})')
-        quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/', 'use-cases/brief-a-board/')   # the closed pages (group B)
+        import ast
+        closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
+        quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
             rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8'))
             loads = 'src="/assets/obs/sg-obs.js"' in text
