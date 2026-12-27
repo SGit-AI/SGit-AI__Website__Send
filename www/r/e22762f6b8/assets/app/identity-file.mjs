@@ -48,7 +48,7 @@ const isB64u = (x, most) => text(x, most) && /^[A-Za-z0-9_-]+$/.test(x)
 const need = ok => { if (!ok) throw fault('EFIELD') }
 const at = (e, list, index) => Object.assign(e, { at: e.at ?? { list, index } })
 
-export async function write({ send, account, keys, contacts, ring, now = Date.now() }) {
+export async function write({ send, account, keys, contacts, ring, removed = [], now = Date.now() }) {          // removed: the markers of what was removed, for a Drive identity (piece E)
     const out = []
     for (const k of keys.filter(k => !k.until)) {          // a key for one exchange never leaves (#574 A3)
         const { publicKey } = await send.keys.readPublicKey(k.publicText)
@@ -57,11 +57,11 @@ export async function write({ send, account, keys, contacts, ring, now = Date.no
             sign: k.signingKey ? { private: b64u(await subtle().exportKey('pkcs8', k.signingKey)), public: b64u(await subtle().exportKey('spki', k.signingPublic)) } : null,
             card: k.card ?? null })
     }
-    const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: typeof c.compared === 'string' ? c.compared : null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null }))          // a contact kept long ago has compared: false
+    const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: typeof c.compared === 'string' ? c.compared : null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: typeof c.created === 'string' ? c.created : null }))          // a contact kept long ago has compared: false
     const entries = ring?.entries ?? []
     return { about: FIRST, format: FORMAT, version: VERSION, made: new Date(now).toISOString(),          // about: the line a person sees in the JSON too; read() ignores it (security round 239)
         identity: { name: fits(account.name) || 'Without a name', ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null },
-        keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer') }
+        keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer'), removed }
 }
 
 export async function read({ send, text: given }) {
@@ -101,15 +101,16 @@ export async function read({ send, text: given }) {
     } catch (e) { throw at(e, 'keys', i) } }
     const contacts = []
     for (const [i, c] of f.contacts.entries()) { try {
-        need(c && typeof c === 'object' && text(c.name, 200) && fits(c.name) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null))
+        need(c && typeof c === 'object' && text(c.name, 200) && fits(c.name) && text(c.fingerprint, 100) && text(c.publicText, 4000) && iso(c.compared ?? null) && iso(c.created ?? null))
         for (const x of ['card', 'comparedCard', 'mineCard']) need(c[x] === null || c[x] === undefined || text(c[x], 4000))
         const { fingerprint } = await send.keys.readPublicKey(c.publicText).catch(() => { throw fault('ECONTACT') })
         if (fingerprint !== c.fingerprint) throw fault('ECONTACT')
         if (c.card) { let r; try { r = await readCard(unb64u(c.card)) } catch { throw fault('ECONTACT') } if (r.fingerprint !== c.fingerprint) throw fault('ECONTACT') }
-        contacts.push({ name: fits(c.name), fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: new Date().toISOString() })
+        contacts.push({ name: fits(c.name), fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: c.compared ?? null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: c.created ?? new Date().toISOString() })
     } catch (e) { throw at(e, 'contacts', i) } }
     const entries = [...(f.sent ?? []), ...(f.other ?? [])]
     const hosts = ENDPOINTS.map(x => x.endpoint)
     for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }          // a file given to somebody else cannot point What you sent at another host (security round 239)
-    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [] }
+    const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null))          // the markers of what was removed (piece E): a removal travels
+    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
 }
