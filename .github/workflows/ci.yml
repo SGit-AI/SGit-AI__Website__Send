@@ -122,7 +122,7 @@ jobs:
         run: |
           set -euo pipefail
           npm install --no-save --no-audit --no-fund playwright@1.56.1
-          npx playwright install --with-deps chromium
+          npx playwright install chromium          # without --with-deps: see the job parts
           code=0; node tests/test_app.mjs | tee /tmp/app.log || code=$?
           if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
           if [ "$code" != 0 ]; then exit "$code"; fi
@@ -160,11 +160,14 @@ jobs:
           repository: ${{ steps.pin.outputs.repo }}
           ref: ${{ steps.pin.outputs.ref }}
           path: .api
-      - name: Playwright, Chromium and the fonts          # a step of its own: on 26 Dec 2026 a slow server of Ubuntu's packages took eight minutes, and it looked like a test that hangs
+      # Without --with-deps. GitHub's ubuntu-24.04 has every library that Chromium asks for, and the packages it added were nine of fonts, none of which draws a letter on our pages. They came from a server of
+      # Ubuntu's that held up v0.2.15 and v0.2.24 (Issues__Send #534). If a library is missing one day, Chromium does not start and the tests are red. If the font changes, the last line is red.
+      - name: Playwright and Chromium
         run: |
           set -euo pipefail
           npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
-          npx playwright install --with-deps chromium
+          npx playwright install chromium
+          for f in sans-serif:DejaVuSans.ttf serif:DejaVuSerif.ttf monospace:DejaVuSansMono.ttf; do fc-match "${f%%:*}" | grep -q "^${f#*:}:" || { echo "::error::${f%%:*} is $(fc-match "${f%%:*}") and not ${f#*:}"; exit 1; }; done
       - name: The tests, in Chromium, with the accessibility check
         env:
           SEND_API: ${{ github.workspace }}/.api
