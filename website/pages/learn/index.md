@@ -9,6 +9,8 @@ description: What happens to a file between the drop zone and the recipient, ste
 
 *In pictures: [The letters are the message](/learn/letters/), how a card carries an encrypted message in its letters, and one to open.*
 
+*Letters for one key: [What a letter is, and what it proves](/learn/what-a-letter-proves/).*
+
 **New here?** [Your first five minutes](/learn/start/) goes step by step.
 
 **Does something not work?** [When something goes wrong](/learn/problems/) has the words that you see, and what to do.

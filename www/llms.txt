@@ -61,6 +61,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Who found what](/learn/security/found/index.md): The weaknesses in Send that were found and repaired. What each one was, how bad, who found it, and a link to the proof.
 - [Your first five minutes with Send](/learn/start/index.md): Share a password inside a picture, open one that you got, and send a file. The exact buttons, step by step, with nothing to install and no account.
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
+- [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 - [Your Send: sign in, or start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.

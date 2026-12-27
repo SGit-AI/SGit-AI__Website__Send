@@ -53,6 +53,10 @@ describe('letters, the whole way, as try.cjs went it', () => {
         const number = async (page, name) => { await page.goto(M.origin + '/contacts/'); return (await page.locator('.person', { hasText: name }).locator('.compare').first().innerText()).replace(/\s+/g, ' ') }
         const fromAna = await number(ana.page, 'Lucky Heron'); assert.ok(/\d/.test(fromAna)); assert.equal(await number(heron.page, 'Ana Made-Up'), fromAna)
     })
+    test('6c. under the letter: what a letter proves, and the page says what the number is for (576)', async () => {
+        await open(heron.page, 'l2.png'); assert.equal(await heron.page.getAttribute('#letter-what', 'href'), '/learn/what-a-letter-proves/')
+        await M.go(heron.page, '/learn/what-a-letter-proves/'); assert.equal(await heron.page.textContent('h1'), 'What a letter is, and what it proves'); assert.match(await heron.page.innerText('main'), /40 digits, in 8 groups of 5/)
+    })
     test('7. the same letter twice is said', async () => { await open(heron.page, 'l2.png'); assert.equal(await heron.page.textContent('#letter-again'), 'You opened this same letter before.') })
     test('8. somebody with no key does not open it', async () => { const mal = await M.visitor(); await open(mal.page, 'l1.png'); assert.match(await mal.page.textContent('#letter-wrong'), /^You have no key in this browser/); await mal.context.close() })
     test('9. somebody with another key does not open it', async () => { const mal = await M.visitor(); await key(mal.page, 'Mal Made-Up', 'mal.png'); await open(mal.page, 'l1.png'); assert.equal(await mal.page.textContent('#letter-wrong'), 'This letter is for another key, not for yours. Nothing was opened.'); assert.equal(await mal.page.locator('#letter-text').count(), 0); await mal.context.close() })
