@@ -94,6 +94,30 @@ const asJson = (method, body) => ({ method, headers: { 'Content-Type': 'applicat
 const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file in Google Drive.'); return `${GOOGLE.drive}/files/${id}` }
 
 
+
+const IDENTITY = 'send-identity'
+export async function identityFiles() {
+    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: `appProperties has { key='kind' and value='${IDENTITY}' } and trashed = false`, fields: 'files(id,name,createdTime)', pageSize: '100' }))
+    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
+}
+export async function readIdentity(fileId) {
+    const meta = await (await call(file(fileId) + '?fields=headRevisionId,appProperties')).json()
+    if (meta.appProperties?.kind !== IDENTITY) fail('kind', 'This file in your Drive is not an identity of Send.')
+    return { text: await (await call(file(fileId) + '?alt=media')).text(), revision: meta.headRevisionId }
+}
+const content = async (fileId, text) => (await (await call(`${GOOGLE.upload}/files/${file(fileId).split('/files/')[1]}?uploadType=media&fields=headRevisionId`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text })).json()).headRevisionId
+export async function createIdentity(text, { name }) {
+    const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+    const made = await (await call(`${GOOGLE.drive}/files?fields=id`, asJson('POST', { name, mimeType: 'text/plain', appProperties: { kind: IDENTITY, v: '1', id } }))).json()
+    if (!isFileId(made.id)) fail('id', 'Google did not give the file an id.')
+    return { fileId: made.id, revision: await content(made.id, text) }
+}
+export async function writeIdentity(fileId, text, revision) {
+    const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
+    if (now !== revision) fail('changed', 'Your identity in Google Drive was changed on another device in the meantime.')
+    return content(fileId, text)
+}
+
 export async function listMine() {
     const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: '100' }))
     return ((await r.json()).files ?? []).filter(f => isFileId(f.id))

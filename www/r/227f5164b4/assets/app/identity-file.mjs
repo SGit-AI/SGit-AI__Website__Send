@@ -11,6 +11,7 @@ export async function asText(file) {
     const json = JSON.stringify(file, null, 2)
     return `${FIRST}\nIdentity: ${file.identity.name}. Made on ${file.made.slice(0, 10)}. Keys: ${file.keys.map(k => k.fingerprint).join(', ') || 'none'}.\nsha256: ${await hex(json)}\n\n${json}\n`
 }
+export const parsed = async given => JSON.parse(await jsonOf(given.replace(/\r\n?/g, '\n')))
 async function jsonOf(given) {
     given = given.replace(/\r\n?/g, '\n')          // an editor that saves with CRLF leaves the keys whole: the checksum is of the text with \n (security round 240)
     if (given.trimStart().startsWith('{')) return given

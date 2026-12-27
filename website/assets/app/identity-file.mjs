@@ -23,6 +23,8 @@ export async function asText(file) {
 }
 /** The JSON of a file, from its text: with security's lines, the checksum must match, so that damage is told apart from another file; a file of
  *  plain JSON (from another site) is read as it is. */
+/** The file as JSON, from its text, with the checksum checked: for drive-merge.mjs, after read() took the same text whole. */
+export const parsed = async given => JSON.parse(await jsonOf(given.replace(/\r\n?/g, '\n')))
 async function jsonOf(given) {
     given = given.replace(/\r\n?/g, '\n')          // an editor that saves with CRLF leaves the keys whole: the checksum is of the text with \n (security round 240)
     if (given.trimStart().startsWith('{')) return given

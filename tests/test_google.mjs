@@ -96,6 +96,40 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await says(b.page, '#trial-says', /One file that Send made in this Drive\./); assert.match(await b.page.innerText('#trial-files'), new RegExp(made.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
         assert.deepEqual(elsewhere(b).filter(o => o !== new URL(g.base).origin), [], 'it reaches Google only'); await a.context.close(); await b.context.close()
     })
+    test('piece E behind the stand-in: an identity kept in Drive; another device adds to it; a race is read and merged again; a stranger\'s change is refused and nothing is written', async () => {
+        const g = await pretendGoogle({}), b = await visitor(g), { page } = b
+        await page.goto(origin + '/admin/drive-trial/'); const p = await popup(b, '#trial-sign-in'); await p.click('#yes'); await says(page, '#trial-says', /Send made in this Drive|No file that Send made/)
+        await page.evaluate(async () => {          // the modules of the page itself: the token of google.js is in its memory
+            const at = document.querySelector('script[src*="drive-trial"]').src, mod = n => import(new URL(n, at).href)
+            const [google, F, D, { loadApi }] = await Promise.all([mod('google.js'), mod('identity-file.mjs'), mod('drive-identity.mjs'), mod('api.js')]), send = await loadApi()
+            const keyOf = async () => { const pair = await send.keys.makeKeyPair(), k = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: true }); return { fingerprint: k.fingerprint, privateKey: k.privateKey, publicText: await send.keys.publicKeyText(k.publicKey), created: new Date().toISOString() } }
+            const k = await keyOf(), entry = (id, more = {}) => ({ id, kind: 'send-transfer', label: id + '.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString(), ...more })
+            const mine = await F.write({ send, account: { name: 'Made Up', ends: 'never' }, keys: [k], contacts: [], ring: { entries: [entry('a1')] } })
+            window.T = { google, F, D, send, k, keyOf, entry, mine, ...await D.keepInDrive({ send, google, mine, name: 'send-identity-Made-Up.txt' }) }
+        })
+        assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.deepEqual(Object.keys(f.appProperties).sort(), ['id', 'kind', 'v']); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(String(f.data), /^This file is a Send identity with its private keys\./)
+        const run = code => page.evaluate(code)
+        // another device adds a file sent; this one syncs and has both, and so has Drive
+        await run(async () => { const { google, F, send, fileId, entry } = T, { text, revision } = await google.readIdentity(fileId), there = await F.parsed(text); there.sent.push(entry('b1')); await google.writeIdentity(fileId, await F.asText(there), revision) })
+        assert.deepEqual(await run(async () => { const r = await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId }); T.mine = r.file; return r.file.sent.map(e => e.id).sort() }), ['a1', 'b1'])
+        assert.match(String(f.data), /"b1"/); assert.match(String(f.data), /"a1"/)
+        // a race: another device writes between the read and the write; it is read and merged again, and nothing is lost
+        g.o.other = file => { file.rev++ }; const before = g.log.filter(r => r.method === 'PATCH').length
+        assert.deepEqual(await run(async () => (await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId })).file.sent.map(e => e.id).sort()), ['a1', 'b1']); assert.equal(g.log.filter(r => r.method === 'PATCH').length, before + 1, 'written once, after reading again')
+        // a stranger's change: refused whole, with its sentence, and Drive's copy is not written over
+        const refused = async change => { const kept = Buffer.from(f.data); await change(); const said = await run(async () => { try { await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId }); return 'synced' } catch (e) { return e.message } }); const patches = g.log.filter(r => r.method === 'PATCH').length; f.data = kept; return [said, patches] }
+        const raw = code => run(`(async () => { const { google, F, fileId, mine } = T, { text, revision } = await google.readIdentity(fileId), x = await F.parsed(text); ${code}; await google.writeIdentity(fileId, JSON.stringify(x), revision) })()`)
+        for (const [change, said] of [
+            ["x.keys[0].encrypt.private = x.keys[0].encrypt.private.slice(0, 300) + (x.keys[0].encrypt.private[300] === 'A' ? 'B' : 'A') + x.keys[0].encrypt.private.slice(301)", /does not match its own public half|damaged/],
+            ["x.keys[0].encrypt.public = mine.keys[0].encrypt.public.slice(0, 40) + 'AAAA' + mine.keys[0].encrypt.public.slice(44)", /does not match its own public half|damaged/],
+            ["x.sent.push({ id: 'evil', kind: 'send-transfer', endpoint: 'https://made-up.example' })", /a server that Send does not use/]]) {
+            const was = g.log.filter(r => r.method === 'PATCH').length + 1, [got, patches] = await refused(() => raw(change)); assert.match(got, said); assert.equal(patches, was, 'only the stranger\'s write, none of ours')
+        }
+        // other keys in Drive: never merged, it stops and asks
+        const [other] = await refused(() => run(async () => { const { google, F, send, fileId, keyOf } = T, { revision } = await google.readIdentity(fileId), k2 = await keyOf(); await google.writeIdentity(fileId, await F.asText(await F.write({ send, account: { name: 'Made Up', ends: 'never' }, keys: [k2], contacts: [], ring: { entries: [] } })), revision) }))
+        assert.match(other, /other keys in your Google Drive than in this browser\. Nothing was changed/)
+        assert.ok(!JSON.stringify(await kept(b)).includes(g.token), 'no token in any storage'); await b.context.close()
+    })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await send(a); const key = await a.page.innerText('#key-apart'), link = await a.page.textContent('#address-link'); assert.match(link, /#g\.[\w-]+$/); assert.match(key, /^[\w-]{43}$/)

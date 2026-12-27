@@ -112,6 +112,35 @@ const file = id => { if (!isFileId(id)) fail('id', 'That is not the id of a file
 
 // --- the sender's side -----------------------------------------------------------------------------------------------
 
+// --- an identity kept in Drive (#605 piece E): one text file, piece F's, with appProperties { kind, v, id } and nothing else in them (security) ----
+
+const IDENTITY = 'send-identity'
+/** The identity files of Send in this Drive: { id, name, createdTime }. */
+export async function identityFiles() {
+    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: `appProperties has { key='kind' and value='${IDENTITY}' } and trashed = false`, fields: 'files(id,name,createdTime)', pageSize: '100' }))
+    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
+}
+/** Its text and the revision that was read. A file that is not an identity of Send is refused before its bytes are fetched. */
+export async function readIdentity(fileId) {
+    const meta = await (await call(file(fileId) + '?fields=headRevisionId,appProperties')).json()
+    if (meta.appProperties?.kind !== IDENTITY) fail('kind', 'This file in your Drive is not an identity of Send.')
+    return { text: await (await call(file(fileId) + '?alt=media')).text(), revision: meta.headRevisionId }
+}
+const content = async (fileId, text) => (await (await call(`${GOOGLE.upload}/files/${file(fileId).split('/files/')[1]}?uploadType=media&fields=headRevisionId`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text })).json()).headRevisionId
+/** A new identity file: its name holds no secret and no fingerprint (piece F's rule). Gives { fileId, revision }. */
+export async function createIdentity(text, { name }) {
+    const id = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join('')
+    const made = await (await call(`${GOOGLE.drive}/files?fields=id`, asJson('POST', { name, mimeType: 'text/plain', appProperties: { kind: IDENTITY, v: '1', id } }))).json()
+    if (!isFileId(made.id)) fail('id', 'Google did not give the file an id.')
+    return { fileId: made.id, revision: await content(made.id, text) }
+}
+/** Writes only if the file is still at the revision that was read: else GoogleError 'changed', and the caller reads and merges again. Gives the new revision. */
+export async function writeIdentity(fileId, text, revision) {
+    const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
+    if (now !== revision) fail('changed', 'Your identity in Google Drive was changed on another device in the meantime.')
+    return content(fileId, text)
+}
+
 /** The files that Send made in this Drive, newest first: { id, name, createdTime }. drive.file shows only those (the trial of #605, /admin/drive-trial/). */
 export async function listMine() {
     const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: '100' }))
