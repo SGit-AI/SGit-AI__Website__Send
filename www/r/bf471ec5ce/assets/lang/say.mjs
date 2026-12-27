@@ -6,9 +6,9 @@ export function say(code, words, part = x => x) {
     const exact = new Map(), patterns = []
     for (const [en, to] of Object.entries(words)) if (en.includes('{}')) patterns.push([new RegExp('^' + en.split('{}').map(x => x.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('(.+?)') + '$'), to, en.length]); else exact.set(en, to)
     patterns.sort((a, b) => b[2] - a[2])                   // the longest first: it says the most
-    const done = new Set(exact.values())
+    const done = new Set(exact.values()), most = Math.max(...Object.keys(words).map(x => x.length)) + 300          // no sentence of ours is longer, with a long name in it. A text from a stranger could keep the patterns busy for minutes (security, round 181)
     function turn(text, deep = 0) {
-        const t = tidy(text); if (!t || done.has(t)) return null
+        if (text.length > 4 * most) return null; const t = tidy(text); if (!t || t.length > most || done.has(t)) return null
         if (exact.has(t)) return exact.get(t)
         for (const [form, to] of patterns) { const m = form.exec(t); if (m) { let n = 0; return to.replace(/\{([\d!]?)\}/g, (_, i) => { const it = m[i > 0 ? Number(i) : ++n]; return i === '!' ? it : deep < 2 && turn(it, deep + 1) || part(it) }) } }
         return null
@@ -16,7 +16,8 @@ export function say(code, words, part = x => x) {
     const hidden = el => /^(read|secret)-text$/.test(el.id) && el.textContent === 'Hidden' && ['Show', 'Show the secret', turn('Show'), turn('Show the secret')].includes(document.querySelector('#hide, #reveal')?.textContent)
     const size = el => /^(zip-card-size|muted)$/.test(el.className) && !!el.closest('.zip-tile')
     const theirs = el => !!el.closest(THEIRS) && !hidden(el) && !size(el)
-    function put(node) { const now = turn(node.data); if (now === null || !node.parentElement || theirs(node.parentElement)) return; const next = /^\s*/.exec(node.data)[0] + now + /\s*$/.exec(node.data)[0]; if (next !== node.data) node.data = next }
+    function put(node) { if (!node.parentElement || theirs(node.parentElement)) return; const now = turn(node.data); if (now === null) return;          // whose it is comes first: what a sender wrote is not even looked at
+        const next = /^\s*/.exec(node.data)[0] + now + /\s*$/.exec(node.data)[0]; if (next !== node.data) node.data = next }
     function name(el, a) { const v = el.getAttribute(a), now = v && turn(v); if (now && now !== v && !(theirs(el) && (a === 'title' || el.matches('.zip-tile')))) el.setAttribute(a, now) }
     function walk(n) {
         if (n.nodeType === 3) return put(n)
