@@ -7,6 +7,8 @@
  "Only your key opens it, and it was written for your key.": "Só a tua chave a abre, e foi escrita para a tua chave.",
  "Opening the letter, in this browser…": "A abrir a carta, neste navegador…",
  "Signed with the key inside it: nobody changed it on the way.": "Assinada com a chave que vem dentro dela: ninguém a mudou pelo caminho.",
+ "The pattern of the key of {}": "O padrão da chave de {!}",
+ "The stamp helps you recognise a key. It is not a proof: only the number you compare together is.": "O selo ajuda-te a reconhecer uma chave. Não é uma prova: só o número que comparam juntos o é.",
  "This letter is damaged or incomplete. Ask for it again, as a file.": "Esta carta está estragada ou incompleta. Pede-a outra vez, como ficheiro.",
  "This letter is for another key, not for yours. Nothing was opened.": "Esta carta é para outra chave, não para a tua. Nada foi aberto.",
  "This letter is older than the last one from them. Somebody may have sent it again.": "Esta carta é mais antiga do que a última dessa pessoa. Alguém pode tê-la enviado outra vez.",

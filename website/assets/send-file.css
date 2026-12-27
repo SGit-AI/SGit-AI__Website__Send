@@ -151,3 +151,9 @@
 #send-form .sign-in > summary::-webkit-details-marker { display: none; }
 #send-form .sign-menu { background: var(--sg-bg); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); box-shadow: var(--sg-lift); display: grid; gap: var(--sg-sp-2); padding: var(--sg-sp-3); position: absolute; right: 0; top: calc(100% + 6px); width: min(18rem, 80vw); z-index: 5; }
 #send-form .sign-menu p { font-size: var(--sg-fs-small); margin: 0; }
+
+/* A letter that was opened (Issues__Send #574): its text as it was written, what it proves, and the pattern of the key with what that is worth */
+.letter-text { background: var(--sg-bg-surface); border-radius: var(--sg-radius); margin: var(--sg-sp-2) 0; overflow-wrap: anywhere; padding: 12px 16px; white-space: pre-wrap; }
+.letter-ticks { margin: var(--sg-sp-2) 0; padding-left: 1.2em; }
+.letter-stamp-box { align-items: center; display: flex; gap: 12px; margin: var(--sg-sp-2) 0; }
+.letter-stamp { border-radius: 6px; flex: none; height: 64px; width: 64px; }

@@ -4,11 +4,15 @@ import { myKeys, contacts } from './keystore.js'
 import { styled } from './send-look.js'
 import { keepAs, about, replaceBox, hexOf, b64, fromB64 } from './swap.js'
 
+function stamp(drawPattern, card) {
+    const c = h('canvas', { class: 'letter-stamp', id: 'letter-stamp', width: '96', height: '96', role: 'img', 'aria-label': `The pattern of the key of ${card.name}` }); drawPattern(c.getContext('2d'), card.id, 0, 0, 96)
+    return h('div', { class: 'letter-stamp-box' }, c, h('p', { class: 'muted' }, 'The stamp helps you recognise a key. It is not a proof: only the number you compare together is.'))
+}
 const LEARN = () => h('p', { class: 'muted' }, h('a', { href: '/learn/letters/' }, 'What a letter is, and what it proves'))
 export async function letterGiven({ send, bytes, place }) {
     await styled()
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
-    const [L, kc] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs')])
+    const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
     if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'), LEARN())
     let got = null, me = null, wrong = L.SAY.forOther
@@ -32,6 +36,7 @@ export async function letterGiven({ send, bytes, place }) {
         warn || '', again ? h('p', { class: 'sg-danger', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map(t => h('li', {}, t))),
+        stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
         compared ? '' : h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
         LEARN())

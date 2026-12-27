@@ -39,6 +39,7 @@ describe('a letter, opened where a key is', () => {
         const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-text', { timeout: WAIT })
         assert.equal(await page.textContent('#letter-text'), TEXT); assert.equal(await page.textContent('#letter-title'), 'A letter from somebody who calls themselves Ana Made-Up')
         const ticks = await page.locator('#letter-ticks li').allTextContents(); assert.deepEqual(ticks, ['Only your key opens it, and it was written for your key.', 'Signed with the key inside it: nobody changed it on the way.', 'Ana Made-Up is in your contacts now, not compared yet.'])
+        assert.ok(await page.isVisible('#letter-stamp'), 'the pattern of the key, drawn from the checked key'); assert.match(await page.textContent('.letter-stamp-box'), /^The stamp helps you recognise a key\. It is not a proof: only the number you compare together is\.$/)
         assert.equal(await page.getAttribute('a[href="/learn/letters/"]', 'href'), '/learn/letters/'); assert.match(await page.textContent('#letter-compare'), /^Not compared yet/)
         assert.ok((await page.evaluate(async () => (await import('/assets/app/keystore.js')).contacts.list())).some(c => c.name === 'Ana Made-Up' && c.card), 'kept with her card')
         assert.deepEqual(ben.faults ?? [], [])
