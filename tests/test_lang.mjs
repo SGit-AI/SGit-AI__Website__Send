@@ -110,7 +110,7 @@ test('no word of a translation stands in code, in a page or in a test, and each 
 test('the tool for a translator: a new sentence is found, with its file, and put there, sorted; a changed one is named; and what is wrong stops the build', async () => {
     const at = await mkdtemp(path.join(os.tmpdir(), 'lang-'))
     try {
-        for (const d of ['tools', 'website']) await cp(path.join(ROOT, d), path.join(at, d), { recursive: true, filter: f => !/static|__pycache__|\.webp$|\.png$|\.jpg$/.test(f) })
+        for (const d of ['tools', 'website']) await cp(path.join(ROOT, d), path.join(at, d), { recursive: true, filter: f => !/static\/(?!api(\/|$))|__pycache__|\.webp$|\.png$|\.jpg$/.test(f) })
         for (const d of Object.keys(JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')).pages).map(x => x.slice(1, -1))) await cp(path.join(ROOT, 'www', d, 'index.html'), path.join(at, 'www', d, 'index.html')); const run = (...args) => { try { return { ok: true, out: execFileSync('python3', ['tools/lang.py', ...args], { cwd: at, stdio: ['ignore', 'pipe', 'ignore'] }).toString() } } catch (e) { return { ok: false, out: e.stdout.toString() } } }
         const page = path.join(at, 'www/open/index.html'), en = 'A made-up sentence, for {}.', html = await readFile(page, 'utf8'); await writeFile(page, html.replace('</h1>', '</h1><p>A made-up sentence.</p><p translate="no">Not this one.</p><img alt="A made-up picture">'))
         const found = JSON.parse(run('missing', 'pt').out), [file] = Object.keys(found); assert.match(file, /^open-/); assert.deepEqual(Object.keys(found[file]), ['A made-up sentence.', 'A made-up picture'])
