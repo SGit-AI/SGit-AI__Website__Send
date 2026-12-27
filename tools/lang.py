@@ -119,8 +119,19 @@ def write_pages(out, rewrite, preload, root=ROOT):
             to = out / c / url.strip('/') / 'index.html'; to.parent.mkdir(parents=True, exist_ok=True); t = rewrite(page_in(c, url, text, root).replace('\0', english)); lines = re.search(r'(?:<link rel="modulepreload"[^\n]*\n)+', t); to.write_text(t.replace(lines[0], preload(t)) if lines else t, encoding='utf-8'); made.append(f'/{c}{url}')
     return made
 
+def questions(root=ROOT):
+    """The lines of every question that the browser itself asks: sure() of ui.js. They stand before something is deleted, so what is named in them, a file, a person, a fingerprint or a number, is never put into other words."""
+    out = []
+    for f in (root / 'website/assets').rglob('*.js'):
+        text = f.read_text(encoding='utf-8')
+        for m in re.finditer(r'(?<![\w.])sure\(', text):
+            line = literals(text[m.end():].split('\n')[0].replace('\\n', '\u241e'))          # the lines of a question go through the list one by one
+            out += [x.strip() for s in line for x in re.split('\u241e+', s) if x.strip()]
+    return out
+
 def problems(root=ROOT):
     """A sentence for everything that is wrong with the files."""
+    asks = [re.compile(form(q).pattern.replace('(.+?)', '(.*?)')) for q in questions(root) if len(re.findall('[A-Za-z]{2,}', q)) > 1]
     out, places = [], lambda s: len(re.findall(r'\{[\d!]?\}', s))
     for c in languages(root):
         s = read(folder(root) / c / 'settings.json')
@@ -140,6 +151,7 @@ def problems(root=ROOT):
                 if places(to) != places(en): out.append(f'{c}/{f}.json: "{en[:60]}" does not have the same places for what changes')
                 if len(re.findall(r'\{\}', en)) > 3: out.append(f'{c}/{f}.json: "{en[:60]}" has more than three places: a long text could keep the browser busy with it')
                 if new := set(HOST.findall(to)) - set(HOST.findall(en)): out.append(f'{c}/{f}.json: "{en[:60]}" names an address that its English does not have: {", ".join(sorted(new))}')          # somebody sends it on to a friend
+                if any(q.match(en) for q in asks) and to.count('{!}') < len(re.findall(r'(?<!sent on )\{\}', en)): out.append(f'{c}/{f}.json: "{en[:60]}" is a question before something is deleted: what is named in it is {{!}}, so that it stays as it is')
                 if '<' in to or '\u2014' in to: out.append(f'{c}/{f}.json: "{en[:60]}" has a < or a long dash')
     return [f'lang: {x}' for x in out]
 
@@ -245,7 +257,7 @@ def missing(code, root=ROOT, code_too=False):
     return out
 
 #   sentences that open.js and secret.mjs make of many small pieces, so that no file has them as they are
-MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^a pasted key, |^1 was here|^a file of contacts, |^send\.sgit\.ai, their key|^(1|\{\}) (badges?|keys? of vaults)\.$|^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
+MADE = re.compile(r'^(Place|Time|Phone|Notes|Its own numbers|A small preview|A second picture)( and phone| and time|, time and phone)?( removed)?$|^\{\}, encrypted\. It can be opened|^This secret ended on|Our page opens this link for anyone|Our page opens these two pictures|^Plain, |^(Ended|Stopped) \(|^(read|vault) key · |^Initial vault creation$|^(1 works|\{\} work)\.|^a pasted key, |^1 was here|^a file of contacts, |^send\.sgit\.ai, their key|^(1|\{\}) (badges?|keys? of vaults)\.$|^1 file$|^\{\} · view · |^\d [A-Z]|^\{\}, (QR|plain)')
 
 def unused(code, root=ROOT):
     """The sentences that stand nowhere in the site any more: they are gone, or their English has changed."""
@@ -254,7 +266,8 @@ def unused(code, root=ROOT):
     def put(x):          # "This ${what} is encrypted": most of its runs of three words are there. The names of kinds of files are made of two words
         w = x.split(' '); runs = [' '.join(w[i:i + 3]) for i in range(len(w) - 2)]
         return bool(re.fullmatch(r'\w+ (picture|movie|sound|table)', x)) or bool(runs) and sum(r in all_ for r in runs) / len(runs) > .6
-    code_ = [re.compile(form(s).pattern.replace('(.+?)', '(.*?)')) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 3]          # `This ${noun} is encrypted`
+    code_ = [re.compile(form(s).pattern.replace('(.+?)', '(.*?)')) for s in {s for f in at if f.suffix in ('.js', '.mjs') and 'vendor' not in f.parts for s in literals(f.read_text(encoding='utf-8')) if '{}' in s} if len(re.findall(r'[A-Za-z]{2,}', s)) > 1]          # `This ${noun} is encrypted`
+    code_ += [re.compile(form(q).pattern.replace('(.+?)', '(.*?)')) for q in questions(root) if len(re.findall('[A-Za-z]{2,}', q)) > 1]
     gone = lambda en: not MADE.search(en) and not any(f.match(en) for f in code_) and any(x not in all_ and x[0].lower() + x[1:] not in all_ and not put(x) for x in (clean(p) for p in en.split('{}')) if re.search('[A-Za-z]{3}', x))
     return {f: g for f, w in files(code, root).items() if (g := [en for en in w if gone(en)])}
 

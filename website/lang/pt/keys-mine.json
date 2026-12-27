@@ -8,7 +8,7 @@
  "An older key": "Uma chave mais antiga",
  "Bring another key back from a backup": "Trazer outra chave de volta de uma cópia de segurança",
  "Copy the key as text": "Copiar a chave em texto",
- "Delete the key {} from this browser?": "Apagar a chave {} deste navegador?",
+ "Delete the key {} from this browser?": "Apagar a chave {!} deste navegador?",
  "Delete this key": "Apagar esta chave",
  "Did you swap keys with them? Then compare the number beside their name in": "Trocaram chaves? Então comparem o número ao lado do nome dessa pessoa nos",
  "Encrypting the backup in this browser…": "A encriptar a cópia de segurança neste navegador…",

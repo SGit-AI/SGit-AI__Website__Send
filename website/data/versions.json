@@ -10,8 +10,8 @@
       "version": "v0.2.29",
       "date": "2026-12-27",
       "kind": "feature",
-      "title": "Send, Keys and Contacts in Portuguese",
-      "notes": "/pt/send/, /pt/keys/ and /pt/contacts/ are whole in Portuguese: your own key, its backup and the words, the keyring, the badges, everything removed from a browser, and the people you send to. The questions that the browser itself asks, as before a key is deleted, are in the language of the page too (issue 581). What you sent has \"Open\" beside \"Share again\" (issue 487). With the keyboard, Paste and \"or a folder\" do their own work, and no longer open the choice of a file; found by cg-1.send.design (issue 594)."
+      "title": "Everything around sending, in Portuguese",
+      "notes": "/pt/send/, /pt/keys/ and /pt/contacts/ are whole in Portuguese: your own key, its backup and the words, the keyring, the badges, everything removed from a browser, and the people you send to. The questions that the browser itself asks, as before a key is deleted, are in the language of the page too (issue 581). What you sent has \"Open\" beside \"Share again\" (issue 487). With the keyboard, Paste and \"or a folder\" do their own work, and no longer open the choice of a file; found by cg-1.send.design (issue 594). /pt/sent/, /pt/settings/ and /pt/vaults/ are whole in Portuguese: the list of what you sent, with the questions before a file is forgotten or stopped, your access key and the server, and a vault with its files. In such a question the name of a file, a person or a key always stays as it is (issue 581). Keys shows what this browser keeps, by its purpose and size, when you ask (issue 509)."
     },
     {
       "version": "v0.2.28", "released": true,

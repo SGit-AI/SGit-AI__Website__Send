@@ -4,12 +4,15 @@
   "/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "send-*", "home-*"],
   "/send/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page"],
   "/keys/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-key", "open-letters", "open-file", "open-more", "open-wrong", "secret-share", "secret-sending", "send-*", "keys-*"],
+  "/sent/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-key", "open-letters", "open-file", "open-more", "open-wrong", "secret-share", "secret-sending", "send-*", "sent*"],
+  "/settings/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-key", "open-letters", "open-file", "open-more", "open-wrong", "secret-share", "secret-sending", "send-*", "settings-page"],
+  "/vaults/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-key", "open-letters", "open-file", "open-more", "open-wrong", "secret-share", "secret-sending", "send-*", "vaults"],
   "/contacts/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-letters", "open-key", "open-file", "secret-share", "send-*", "contacts*"],
   "/open/": ["every-*", "shared*", "open-*"],
   "/secret/": ["every-*", "shared*", "secret-*"],
   "/secret/share/": ["every-*", "shared*", "secret-*"],
   "/examples/": ["every-*", "examples"]
  },
- "whole": ["/", "/send/", "/keys/", "/contacts/", "/examples/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/examples/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }
