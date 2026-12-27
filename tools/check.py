@@ -28,10 +28,13 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
 """
 import base64
+import concurrent.futures
 import gzip
 import hashlib
 import html
+import itertools
 import json
+import os
 import re
 import subprocess
 import sys
@@ -174,13 +177,18 @@ class Gate:
 
     def scan(self, things):
         """things: (name, bytes). The same bytes under two names, as in website/ and www/, are read once."""
-        allow, known = set(), {}
+        allow = set()
         allow_file = ROOT / 'tools' / 'tripwire-allow.txt'
         if allow_file.exists():
             allow = {l.split('#')[0].strip() for l in allow_file.read_text(encoding='utf-8').splitlines() if l.split('#')[0].strip()}
+        marks, once = [], {}
         for name, data in things:
             mark = hashlib.sha256(data).digest(), Path(name).suffix.lower()
-            if mark not in known: known[mark] = self.leaks(name, data, allow)
+            marks.append((name, mark)); once.setdefault(mark, (name, data))
+        # Each file is looked at alone, so all the processors of the machine share them. One that breaks off ends the gate with an error.
+        with concurrent.futures.ProcessPoolExecutor(len(os.sched_getaffinity(0)) if hasattr(os, 'sched_getaffinity') else os.cpu_count()) as pool:
+            known = dict(zip(once, pool.map(self.leaks, *zip(*once.values()), itertools.repeat(allow), chunksize=4), strict=True)) if once else {}
+        for name, mark in marks:
             for what in sorted(known[mark]): self.fail(f'{name}: {what}')
 
     def tripwire(self, root=ROOT, files=None):
