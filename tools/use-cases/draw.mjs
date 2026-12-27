@@ -23,6 +23,10 @@ export const STEPS = {
     (l) => step(l, `${person(66, 184, P, 2.1)}${key(98, 150, .8)}${says(118, 44, 214, 74, ['Send me the', 'password here.'], 19)}<path fill="${G}" d="M136 112l-26 26 46-22z"/>`),
     only('logins', 0),
     (l) => step(l, `${box(28, 64)}${key(108, 118, 1)}${arrow(178, 108, 22)}${paper(216, 68, 126, 78, 'Only for you', 'Tulip-42')}`)),
+  'write-to-each-other': (s) => says3(s,          // #576 P1: cards swapped, a letter, the number read on a call
+    (l) => step(l, `${person(66, 180, G, 2.2)}${person(296, 180, P, 2.2)}${open(110, 60, 1.05)}${open(222, 60, 1.05)}${arrow(146, 132, 64)}<path d="M214 160h-64m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
+    (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'See you at 4?')}${arrow(168, 112, 28)}${box(226, 62)}${lock(300, 112, 1.05)}`),
+    (l) => step(l, `${person(56, 184, G, 2.1)}${person(304, 184, P, 2.1)}${says(104, 36, 152, 64, ['03391 87606', '30155 98723'], 16)}`)),
   'between-agents': (s) => says3(s,
     (l) => step(l, `${bot(290, 128, A, 1.15)}${bot(70, 128, G, 1.15)}${open(154, 58, 1.2)}<path d="M208 142h-54m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
     (l) => step(l, `${bot(72, 128, G, 1.15)}${arrow(124, 112, 40)}${box(200, 62)}${lock(276, 112, 1.1)}`),
@@ -33,6 +37,7 @@ export const SMALL = {
   'send-a-password': only('logins', 1),
   'for-one-person': (l) => STEPS['for-one-person'](['', '', '']) [2].replace('A drawing: .', l),
   'ask-for-a-secret': (l) => STEPS['ask-for-a-secret'](['', '', ''])[0].replace('A drawing: .', l),
+  'write-to-each-other': (l) => STEPS['write-to-each-other'](['', '', ''])[1].replace('A drawing: .', l),
   'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${box(128, 52)}${lock(204, 96, 1)}`),
   wifi: (l) => step(l, `<g fill="none" stroke="${G}" stroke-width="11" stroke-linecap="round"><path d="M40 92a66 66 0 0 1 92 0M58 112a40 40 0 0 1 56 0"/></g><circle cx="86" cy="136" r="9" fill="${G}"/>${paper(158, 62, 172, 82, 'For the guest', 'Seagull-Tea-7')}`),
   'login-for-a-client': only('logins', 3),

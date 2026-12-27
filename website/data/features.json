@@ -1144,7 +1144,7 @@
           "evidence": "`assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs`"
         },
         {
-          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut",
+          "feature": "Every page counts its visits; the closed pages (secrets, Contacts, the tools, five use cases) through a sealed frame at /count/, with their own policy still shut",
           "status": "trial",
           "since": "v0.1.38",
           "evidence": "`assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206)"

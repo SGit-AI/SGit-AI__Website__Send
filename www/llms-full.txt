@@ -97,6 +97,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 - [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
+- [Write to each other in pictures that only the other person can read](/use-cases/write-to-each-other/index.md): Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 - [Examples, a page and a server of your own](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 - [For agents: pass a password as a picture](/use/agents/picture/index.md): The steps for an agent to send a password as a picture, or to open one, with nobody clicking and without leaving it in its own log.
@@ -610,7 +611,7 @@ This site counts how its pages are used, without cookies and without knowing who
 
 ## A note when you open a page
 
-When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and four use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
+When you open a page, your browser sends one note; when you leave it, one more. On the pages where you handle keys, secrets or contacts, on the tools, the use cases and the designs, the notes say only that the page was opened and left, and nothing that you type, choose or make there. The pages that can reach no server (the secret pages, Contacts, the tools and five use cases) send them through a small sealed frame of ours, which cannot read the page; it is not made when you paused the counting, or when your browser sends Do Not Track or Global Privacy Control. The notes say which page, at which address of this site, which site you came from (the site's name only, not the page), the campaign tag in the link if it had one (such as `?via=newsletter`), whether the screen is a phone, tablet or desktop, how many seconds the page was in front of you, how far down you scrolled, and whether the browser says it is a robot or an automated test. Agents and tests are counted apart from people.
 
 The note also says which country, as two letters. Your browser works it out from its own time zone setting: Europe/Lisbon gives PT, for example. So it is a guess, and no place inside a country. No internet address is used for it, and no other service is asked. It goes in the same note as the random number below, and our reports show countries only as totals, the small ones together. The pages in that sealed frame do not say it.
 
@@ -620,7 +621,7 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It does not say who you are.** It is made from nothing about you or your device, and we do not join it to a name or an email. It is only for this browser on this site.
 
-- **It is not used on the secret pages, Contacts, the tools and four use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
+- **It is not used on the secret pages, Contacts, the tools and five use cases.** Their notes say that a page was opened, and do not carry the number. But when you finish on a secret page, the next page counts that a secret was made or opened, and that note carries it.
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
@@ -934,7 +935,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | It counts, since v0.1.34: page views and six steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; and since v0.2.29 one of our pictures read, or a picture that could not be read), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control | trial | v0.1.34 | `assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206) |
 | A page inside a frame counts nothing; until v0.1.38 the pages that hold keys or secrets, the designs and ours counted nothing too; the secret pages leave one word for /secret/done/, which counts it once | trial | v0.1.34 | `tools/sitekit.py` counted(), `tools/check.py` obs_pin, `tests/test_obs.mjs` |
 | The country of a visit, as two letters, worked out in the browser from its time zone (#179); not on the closed pages | trial | v0.1.49 | `assets/obs/config.js`, `tools/check.py` obs_pin, `tests/test_obs.mjs` |
-| Every page counts its visits; the closed pages (secrets, Contacts, the tools, four use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
+| Every page counts its visits; the closed pages (secrets, Contacts, the tools, five use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
 **Counted, not remembered:** 9 absent, 2 coming, 22 proposed, 49 shipped, 80 trial.
@@ -7757,6 +7758,8 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.*Free*](/use-cases/for-one-person/)
 
+- [**Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.*Free*](/use-cases/write-to-each-other/)
+
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
 - [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/share/)
@@ -8118,7 +8121,7 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 
 ## What next?
 
-[*The next use case***Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+[*The next use case***Write to each other**Short letters as pictures, in any chat. Only the other person can read them, and you can check who wrote them.](/use-cases/write-to-each-other/)
 
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.
@@ -8215,6 +8218,98 @@ Our page opens it for 7 days, and then refuses. This is a help, not a guarantee:
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
 [Share a secret with every choice](/secret/share/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Write to each other in pictures that only the other person can read
+
+> Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
+
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.30 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Write to each other
+
+Swap a card once. Then each letter is a picture that only the other person can open, in any chat that you already use.
+
+Free. No account, for you or for them.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+## Start with your card
+
+Make it once, and send its picture to the person you want to write to. The page asks you for a name first.
+
+Make my card
+
+Your card is made here and stays in this browser. We get nothing and keep nothing: the chat that carries the pictures cannot read them.
+
+## What happens
+
+- ### 1 You swap cards, once
+
+You send them the picture of your card. They give it to our page and send theirs back. Each of you is now in the other's contacts.
+
+- ### 2 You write a letter
+
+Up to 800 letters and signs. Your browser makes a picture of an envelope. Only the card it was written for opens it.
+
+- ### 3 You compare a number, once
+
+On a call, you read each other the same 40 digits. Then you know that the cards are yours, with nobody in between.
+
+## What the other person sees
+
+Your card, and later your letters. The page writes the message for you.
+
+### In the chat
+
+Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.
+
+I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card.
+
+- 1
+**They give your card to our page**
+They paste it, drop it or choose it. The page asks them for a name, and makes a card for them too.
+
+- 2
+**They write back**
+Under each letter there is a button to answer. The answer brings back a number from your letter, so you see that it answers yours.
+
+- 3
+**You both compare the number**
+Until then, a letter says that it was written for you, and who it says it is from. After that, the page shows the name as checked.
+
+## Questions
+
+Can somebody else read a letter?
+No. It opens only in the browser that has the card it was written for. Somebody who sees the picture in the chat sees an envelope.
+How do I know who wrote it?
+The page checks that nobody changed it, and that it came with the card that wrote it. Whose card that is, you know only when you have compared the number with them on a call. The small stamp helps you recognise a card. It is not a proof: only the number that you compare together is.
+Can they show my letter to others?
+Yes. A letter is signed, so whoever gets it can show that your card wrote it. Write in it what you would sign.
+What if I use another browser?
+Open letters in the browser where you made your card. A private window forgets it when you close it.
+Can I make a card just for one exchange?
+Yes, when you make it. It has no backup, can no longer be used after a day, and goes when you are done.
+How long can a letter be?
+Up to 800 bytes, about 800 plain letters. For more, send a file.
+
+## What next?
+
+[*The next use case***Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.](/use-cases/ask-for-a-secret/)
+
+- **More choices**
+What is on the picture, what the signature says and does not say, and what the number is for.
+[What a letter is, and what it proves](/learn/what-a-letter-proves/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)
