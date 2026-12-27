@@ -4,7 +4,7 @@ import { browserPlace } from './places.mjs'
 import { current, start as startAccount, end, endedBefore, bringIn, RING } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/890b57d60e/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/c082f16a04/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const place = browserPlace()
 const day = iso => new Date(iso).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
