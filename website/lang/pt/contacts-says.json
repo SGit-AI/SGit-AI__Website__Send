@@ -52,7 +52,6 @@
  "Send something to {}": "Enviar alguma coisa a {!}",
  "Send to them": "Enviar",
  "Send to {}": "Enviar a {!}",
- "Sending something important? Check on a call that it's really their key.": "Vais enviar algo importante? Confirma numa chamada que a chave é mesmo dessa pessoa.",
  "Team {}": "Equipa {!}",
  "That was a private key. We took it out of this page and kept nothing. A private key is only for its owner. Ask for the picture of the public key, or for the same as text.": "Era uma chave privada. Tirámo-la desta página e não guardámos nada. Uma chave privada é só para quem é dono dela. Pede a imagem da chave pública, ou a mesma em texto.",
  "That was more than one file. Choose one picture at a time.": "Era mais do que um ficheiro. Escolhe uma imagem de cada vez.",

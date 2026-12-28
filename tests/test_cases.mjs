@@ -111,9 +111,40 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             c = await open(); p = await c.newPage(); await p.goto(`${origin}/open/#${sealed}`); await p.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await p.innerText('#secret-text'), PASSWORD); await c.close()
         } finally { await rm(folder, { recursive: true, force: true }) }
     })
+    test('several files: a folder keeps two files with the same name in different places', async () => {
+        const { makeZip, nameOf, tidy, why } = await import('../website/assets/app/several.js')
+        const { readZip, unpack } = await import('../website/assets/app/zip.js')
+        const bits = ['Blue boat', 'Red boat'], paths = ['Harbour/Monday/note.txt', 'Harbour/Friday/note.txt']
+        const items = tidy(paths.map((path, i) => ({ path, file: new File([bits[i]], 'note.txt', { type: 'text/plain' }) })))
+        assert.equal(why(items), '')
+        const many = Array.from({ length: 2000 }, (_, i) => ({ path: i + '.txt', file: items[0].file }))
+        assert.equal(why(many), '')
+        assert.match(why([...many, items[1]]), /2,000 can go together at most/)
+        const zip = await makeZip(items, nameOf(items))
+        assert.equal(zip.name, 'Harbour.zip')
+        const bytes = new Uint8Array(await zip.arrayBuffer()), { files } = readZip(bytes)
+        assert.deepEqual(files.map(f => f.path), paths)
+        for (const [i, file] of files.entries()) assert.equal(new TextDecoder().decode(await unpack(bytes, file)), bits[i])
+    })
+    test('several files: choose two at once and inspect the zip before sending', async () => {
+        for (const prefix of ['', '/pt']) {
+            const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v
+            await go(page, prefix + at('several-files'))
+            const names = ['boat.txt', 'pier.txt']
+            await page.setInputFiles('#file', names.map(name => ({ name, mimeType: 'text/plain', buffer: Buffer.from(name) })))
+            await page.waitForSelector('#several summary', { timeout: WAIT })
+            assert.equal(await page.locator('#picked li').count(), 1)
+            assert.match(await page.innerText('#picked'), /\.zip/i)
+            await page.locator('#several summary').press('Enter')
+            await page.waitForSelector('#several details[open] li', { timeout: WAIT })
+            assert.deepEqual(await page.locator('#several li .mono').allTextContents(), names)
+            assert.deepEqual(v.faults, [])
+            await v.context.close()
+        }
+    })
     test('there is one source of each product: the same markup on its own page and here, and only the level of the titles differs', async () => {
         const html = async p => (await readFile(path.join(WWW, p, 'index.html'), 'utf8')), down = t => t.replace(/(<\/?h)([1-5])\b/g, (_, a, n) => a + (+n + 1))
-        for (const [part, home, ...others] of [['secret', 'secret', 'send-a-password'], ['send', 'send', 'for-one-person', 'between-agents'], ['who', 'keys/access-card', 'for-one-person', 'between-agents'], ['key', 'keys', 'ask-for-a-secret']]) {
+        for (const [part, home, ...others] of [['secret', 'secret', 'send-a-password', 'wifi-for-a-guest'], ['send', 'send', 'for-one-person', 'between-agents'], ['who', 'keys/access-card', 'for-one-person', 'between-agents'], ['key', 'keys', 'ask-for-a-secret']]) {
             const text = execFileSync('python3', ['-c', 'import sys, free; from pathlib import Path; print(free.words(Path(sys.argv[1]).read_text(encoding="utf-8"), free.read(Path("."))))', `website/parts/${part}.html`], { cwd: ROOT, encoding: 'utf8', env: { ...process.env, PYTHONPATH: 'tools' } }).trim(); for (const piece of text.split('<!-- part: who -->')) { assert.ok((await html(home)).includes(piece), home); for (const o of others) assert.ok((await html('use-cases/' + o)).includes(down(piece)), o) }
         }
         const policy = t => /http-equiv="Content-Security-Policy" content="([^"]*)"/.exec(t)[1]; assert.equal(policy(await html('use-cases/send-a-password')), policy(await html('secret'))); for (const p of PAGES) if (cases.find(c => c.id === p).page.product === 'file') { const rule = async f => policy(await html(f)).replace(/ 'sha256-[^']+'/g, ''); assert.equal(await rule('use-cases/' + p), await rule('send'), p + ' can ask whom /send/ can, and no other') } else assert.ok(!policy(await html('use-cases/' + p)).includes('connect-src'), p + ' can ask nobody')
@@ -129,7 +160,7 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
 
 describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
     test('the product is in the first screen of a phone, also of a small one and with a wide letter', async () => {
-        const { page } = await visitor(); for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) for (const [id, first] of [['send-a-password', '#secret'], ['for-one-person', '#secret-text'], ['ask-for-a-secret', '#make-key'], ['between-agents', '#secret-text'], ['pt/use-cases/between-agents', '#secret-text']]) for (const font of ['', '"DejaVu Sans"']) {      // the field itself, in both languages (issue 620)
+        const { page } = await visitor(); for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) for (const [id, first] of [['send-a-password', '#secret'], ['wifi-for-a-guest', '#secret'], ['for-one-person', '#secret-text'], ['ask-for-a-secret', '#make-key'], ['between-agents', '#secret-text'], ['pt/use-cases/between-agents', '#secret-text']]) for (const font of ['', '"DejaVu Sans"']) {      // the field itself, in both languages (issue 620)
             if (font && width === 320) continue
             await page.setViewportSize({ width, height }); await go(page, id.startsWith('pt/') ? `/${id}/` : at(id)); await page.waitForSelector(first, { timeout: WAIT }); await page.evaluate(f => { document.body.style.fontFamily = f }, font); const b = await page.locator(first).boundingBox(); assert.ok(b.y + Math.min(b.height, 44) <= height, `${id} ${width} ${font}: ${Math.round(b.y)}`)
         }
@@ -138,6 +169,11 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `case-${n}-${width}-${colorScheme}`)
         const twice = async n => { for (const [size, font] of [['200%', ''], ['', '"DejaVu Sans"'], ['200%', '"DejaVu Sans"']]) { await page.evaluate(([s, f]) => { document.documentElement.style.fontSize = s; document.body.style.fontFamily = f }, [size, font]); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${size} ${font}`); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.u-panel *, .u-words *')].filter(e => e.checkVisibility() && !e.closest('pre, [aria-hidden], .link-box, .qr') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.id || e.className || e.tagName)), [], `${n} ${size} ${font}`) } await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.body.style.fontFamily = '' }) }
         await go(page, '/use-cases/'); await shot('index'); await twice('index')
+        for (const prefix of ['', '/pt']) {
+            await go(page, prefix + at('several-files'))
+            await page.waitForSelector('#drop', { timeout: WAIT })
+            await twice(prefix ? 'pt-several-files' : 'several-files')
+        }
         await go(page, '/pt/use-cases/'); await page.waitForFunction(() => document.documentElement.lang === 'pt-PT', null, { timeout: WAIT }); await twice('pt-index')          // the Portuguese cards too, with their longer words (Issues__Send #621)
         await page.evaluate(() => { document.querySelector('.u-cards b').textContent += ' Inconstitucionalissimamentemadeupword' }); await twice('pt-index-long'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })          // and a long made-up word, so that the test stays useful when the words change
         await go(page, at('send-a-password')); await on(page, 'make'); await shot('password'); await twice('password'); await page.fill('#secret', PASSWORD); await ready(page); for (const d of ['#message-box', '#block-box']) await page.click(d + ' summary'); await shot('password-ready'); await twice('password-ready'); await takePicture(page); await shot('password-say'); await twice('password-say'); await page.click('#told')

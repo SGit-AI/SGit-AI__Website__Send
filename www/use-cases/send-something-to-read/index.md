@@ -1,14 +1,14 @@
-# Send notes or a report that only they can read, as a page
+# Send notes or a report in an encrypted file
 
 > Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
-*Source: <https://send.sgit.ai/use-cases/send-something-to-read/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-something-to-read/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send something to read
 
-Your browser encrypts it. The other person opens it on our page, and reads it there.
+Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.
 
 Free. For the Google Drive way you sign in with Google.
 
@@ -40,9 +40,9 @@ Notes from a meeting, a report, the instructions for your house: anything in let
 
 It goes in a picture, or in your own Google Drive. You get a picture to hand over.
 
-- ### 3 They open it, and read
+- ### 3 They open the picture
 
-With headings, lists and tables. They can save the file too.
+They can preview text and Markdown. For a PDF or Word document, they choose “Save the file”.
 
 ## What the other person does
 
@@ -79,7 +79,7 @@ In your own Google Drive, yes: stop sharing the file there, or delete it. Whoeve
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.](/use-cases/several-files/)
 
 - **More choices**
 Notes, a table and a folder, each inside a picture, as your friend would get them.

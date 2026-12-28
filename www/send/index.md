@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -67,6 +67,8 @@ It becomes a picture, and your browser makes it. The picture has room for 1,500 
     Who can open it?
 
 Whoever has the picture the simplest way. Phones often keep pictures from a chat in the gallery and its backup
+
+Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
 
 Whoever has the picture and a passphrase you tell them the words another way
 

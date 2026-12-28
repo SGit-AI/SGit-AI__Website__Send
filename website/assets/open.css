@@ -86,3 +86,4 @@ html:not(.o-link) :is(.o-card, #early), .o-link :is(.u-words, .o-form, .o-safe, 
     .o-link .o-panel:has(.o-given:not([hidden])) > .o-given { grid-column: 1; grid-row: 1 / 7; margin: 0; max-width: 100%; }
 }
 .u-free a{color:inherit;margin-left:.5em}
+.o-agents{margin:.4em 0 0;font-size:.95rem}.o-agents a{color:inherit}          /* for an agent that came by the address on a picture (Issues__Send #683, part 6) */

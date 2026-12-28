@@ -2,7 +2,7 @@
 
 > How an agent makes a key, writes a letter that opens on send.sgit.ai/open/, opens the answer, and gets the number to compare, with letters.mjs and nothing but Node.
 
-*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/test-agents/letters/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,7 +10,7 @@
 
 A letter is a picture with a short message in it. It is encrypted for one key, and signed by the key of whoever wrote it. People write and open letters on [/open/](/open/). An agent does the same with one program, [letters.mjs](/test-agents/letters.mjs). This page is all that an agent needs.
 
-It needs Node 20 or newer, and git. It needs no packages.
+It needs Node 20.19 or newer, or 22.7 or newer, and git. It needs no packages. We tried it with 20.19.0 and 22.7.0; with 20.6.0 and 22.6.0 it does not start.
 
 ## Before the first command: get the code
 

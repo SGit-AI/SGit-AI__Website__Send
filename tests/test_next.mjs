@@ -15,6 +15,8 @@ before(start); after(end)
 /** An old link to /secret/, as the page made them once: the quickest way to give that page a secret, with words or without. */
 const link = async ({ template = '', words = true, now = Date.now() } = {}) => `${origin}/secret/#${toText(await seal({ text: 'A made-up note', template, opens: words ? 'passphrase' : 'open', passphrase: words ? PHRASE : undefined, endsAt: new Date(now + 7 * DAY), now }))}`          // made 10 days ago: it ended 3 days ago
 const on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
+/** /open/ when its code runs: open.js then takes the early button away, and hears a press. A page can be there before that, on a slow line. */
+const running = page => page.waitForSelector('#early', { state: 'detached', timeout: WAIT })
 const PT = { locale: 'pt-PT' }, WORDS = { secret: 'Send them something back', card: 'Make one back' }
 
 for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const kind of ['secret', 'card']) test(`${lang}, 390 px: after a ${kind} opened${kind === 'secret' ? ' with words' : ''}, one button, under it and in the first screen; the old step of a card is gone`, async () => {
@@ -53,7 +55,7 @@ test('/open/: with nothing to open, one line to make a card; after a file opened
 
 test('/open/: a press of the next step is counted as next.pressed and nothing more; on /secret/ it is not counted', async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await countSteps(v.context)
-    await go(page, '/open/'); await page.evaluate(() => { document.querySelector('#no-picture').addEventListener('click', e => e.preventDefault()) }); await page.locator('#no-picture').click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'one step, with no band and no kind')
+    await go(page, '/open/'); await running(page); await page.evaluate(() => { document.querySelector('#no-picture').addEventListener('click', e => e.preventDefault()) }); await page.locator('#no-picture').click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'one step, with no band and no kind')
     await go(page, await link({ template: 'card', words: false })); await on(page, 'read-next'); await page.evaluate(() => { document.querySelector('#read-next-link').addEventListener('click', e => e.preventDefault()) }); await page.locator('#read-next-link').click(); assert.equal(await page.evaluate(() => window.__steps ?? null), null, '/secret/ counts nothing')
     assert.deepEqual(v.faults, []); await v.context.close()
 })

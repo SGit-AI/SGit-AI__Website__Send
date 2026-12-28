@@ -155,18 +155,19 @@ export function whoCanOpen({ send, onChange, onEdit = () => {} }) {          // 
         /** The same as read(), for the picture that is made while somebody types: it says nothing and stops nobody. words: '' when they are missing or too easy. person: null when there is no key yet. */
         now() {
             const phrase = send.secret.tidy(words.value)
-            return opens() === 'open' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
+            return opens() === 'open' || opens() === 'pair' ? { words: null } : opens() === 'passphrase' ? { words: phrase === made || !easy(phrase) ? phrase : '' } : { words: null, person: recipient && { to: recipient.publicKey, print: recipient.fingerprint, name: testAgent(recipient.fingerprint) || '' } }
         },
         /** What read() would give now, or null while something is missing. It says nothing and stops nobody. */
         how() {
             const { words: phrase, person } = this.now()
-            return opens() === 'person' ? person && { opens: 'person', to: recipient } : opens() === 'open' ? { opens: 'open' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
+            return opens() === 'person' ? person && { opens: 'person', to: recipient } : opens() === 'open' ? { opens: 'open' } : opens() === 'pair' ? { opens: 'pair' } : phrase ? { opens: 'passphrase', passphrase: phrase, made: phrase === made } : null
         },
         /** A page for one job has this answer chosen already. */
         start(kind) { $(`input[name=who][value=${kind}]`).checked = true; draw() },
         /** What lock.js takes. When something is missing it says so at the field, and throws an error with shown: true. */
         async read() {
             if (opens() === 'open') return { opens: 'open' }
+            if (opens() === 'pair') return { opens: 'pair' }
             if (opens() === 'passphrase') {
                 const phrase = send.secret.tidy(words.value), ours = phrase === made
                 if (!phrase || (!ours && easy(phrase))) { say(words, note, 'error', phrase ? EASY : 'Type a passphrase, or let us make one.'); stop(words) }

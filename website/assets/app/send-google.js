@@ -73,7 +73,7 @@ export function googleWay({ send, cfg, el, again, redraw = () => {} }) {
         view.last()          // from here on it is sent, and "Take it back" is the way
         const address = `g.${fileId}`, label = how => `${file.name}${lockedHow(how)} (in your Google Drive)`
         // The keyring has the address and the key as it was handed over: hand-over.js changes both when the person chooses another way.
-        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart}`, where: 'google-drive', fileId, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
+        const entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${address}/${locked.keyPart ?? ""}`, where: 'google-drive', fileId, link: google.googleLink({ openUrl: openUrl(), fileId }), size: file.size })
         tally('file.sent', sizeBand(file.size))      // as the two other ways: one step and its size band, nothing about Google or the account (issue 385)
         status(el.prog, `Saved: ${bytesLabel(locked.payload.length)}, encrypted, in your own Google Drive. We never had it.`, 'ok')
         return { address, place: 'google', until: 'It works until the sender takes it back', note: 'It works until you take it back. This way has no end date and no limit on downloads.', locked, entry, label, back: takeBack({ file, name, fileId, entry }) }

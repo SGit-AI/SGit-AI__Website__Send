@@ -120,6 +120,13 @@ describe('sizes, Cancel and looks', () => {
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), /Anyone who has the picture can open the file, for ever\. It cannot be taken back/); assert.ok(await page.isVisible('#goes'))
         await page.check('input[name=who][value=passphrase]'); assert.match(await goes(), /nothing leaves this browser/); assert.deepEqual(w.faults, []); await w.context.close()
     })
+    test('two pictures (#522) are not offered for a file in a picture, and a choice of them becomes the six words, never fewer locks', async () => {
+        const w = await visitor(), { page } = w; await choosePicture(page, Buffer.from('made up')); const pair = 'input[name=who][value=pair]'
+        assert.equal(await page.isVisible(pair), false)
+        await page.check('input[name=via][value=google]'); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check(pair)
+        await page.check('input[name=via][value=picture]'); assert.equal(await page.isVisible(pair), false); assert.equal(await page.inputValue('input[name=who]:checked'), 'passphrase')
+        assert.deepEqual(w.faults, []); await w.context.close()
+    })
     test('a small picture that claims a huge size is not decoded to see if it was one of ours (security, round 55)', async () => {
         const w = await visitor(), { page } = w; await page.goto(origin + '/404.html')
         assert.deepEqual(await page.evaluate(async () => {

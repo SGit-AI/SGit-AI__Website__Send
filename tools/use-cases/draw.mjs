@@ -16,6 +16,8 @@ const only = (what, i) => (s) => OLD[what](Array(6).fill(s))[i];
 /** A letter (#576): an envelope with a stamp and a seal, and a row of small marks that are the encrypted letter. 200 wide, 200 high from y 50. */
 export const envelope = (x = 0, y = 0, k = 1) => { let m = ''; const C = [G, A, R, '#2F7F86']; for (let i = 0; i < 16; i++) m += `<rect x="${22 + i * 10}" y="184" width="7" height="7" rx="1.5" fill="${C[(i * 7 + 3) % 4]}"/>`;
   return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="10" y="50" width="180" height="150" rx="12" fill="${P}" stroke="${N}" stroke-width="4"/><path d="M12 62l88 68 88-68" fill="none" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><rect x="146" y="64" width="30" height="36" rx="3" fill="${A}" stroke="${N}" stroke-width="3"/><circle cx="100" cy="130" r="15" fill="${R}"/>${m}</g>`; };
+/** The sign of Wi-Fi: two arcs and a dot, the dot at x, y. */
+const wifi = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><g fill="none" stroke="${G}" stroke-width="11" stroke-linecap="round"><path d="M-46 -44a66 66 0 0 1 92 0M-28 -24a40 40 0 0 1 56 0"/></g><circle r="9" fill="${G}"/></g>`;
 const play = (x, y, k = 1) => `<circle cx="${x}" cy="${y}" r="${26 * k}" fill="${G}"/><path d="M${x - 8 * k} ${y - 13 * k}l${22 * k} ${13 * k}-${22 * k} ${13 * k}z" fill="${N}"/>`;
 const film = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="168" height="112" rx="12" fill="${N}" stroke="${P}" stroke-width="4"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${14 + i * 25}" y="9" width="14" height="10" rx="2" fill="${P}"/><rect x="${14 + i * 25}" y="93" width="14" height="10" rx="2" fill="${P}"/>`).join('')}${play(84, 56)}</g>`;
 const screen = `<rect x="82" y="22" width="196" height="122" rx="12" fill="#0B2836" stroke="${P}" stroke-width="4"/>`;
@@ -41,6 +43,10 @@ export const STEPS = {
     (l) => step(l, film(96, 44)),
     (l) => step(l, `${film(66, 44, .86)}${lock(222, 92, 1.3)}`),
     (l) => step(l, `${screen}${play(180, 84)}<path d="M108 126h144" stroke="${P}" stroke-width="5" stroke-linecap="round" opacity=".4"/><path d="M108 126h58" stroke="${G}" stroke-width="5" stroke-linecap="round"/>${person(180, 214, G, 1.7)}`)),
+  'several-files': (s) => says3(s,
+    (l) => step(l, `${sheet(56, 52, -8, 1)}${sheet(146, 36, 5, 1)}${photo(208, 84, 8, 1)}`),
+    (l) => step(l, `<g transform="translate(-22 50) scale(.68)">${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}</g>${arrow(180, 116, 26)}${card(234, 32, 4, .66, BRANDS.send, 'A file for you')}`),
+    (l) => step(l, `<path d="M96 180v44l40-24z" fill="${P}"/><rect x="86" y="16" width="204" height="190" rx="18" fill="${P}"/>${card(108, 38, 0, .7, BRANDS.send, 'A file for you')}<path d="M250 142V70a11 11 0 0 1 22 0v80a19 19 0 0 1-38 0V84" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`)),
   'send-pictures': (s) => says3(s,
     (l) => step(l, `${photo(76, 58, -10)}${photo(136, 46, 3)}${photo(196, 60, 12)}`),
     (l) => step(l, `${photo(60, 62, -8)}${photo(116, 56, 6)}${lock(224, 92, 1.3)}`),
@@ -53,6 +59,10 @@ export const STEPS = {
     (l) => step(l, `${person(66, 180, G, 2.2)}${person(296, 180, P, 2.2)}${open(110, 60, 1.05)}${open(222, 60, 1.05)}${arrow(146, 132, 64)}<path d="M214 160h-64m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
     (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'Hi Bo!')}${arrow(168, 112, 28)}${envelope(214, 30, .68)}`),
     (l) => step(l, `${person(56, 184, G, 2.1)}${person(304, 184, P, 2.1)}${says(104, 36, 152, 64, ['03391 87606', '30155 98723'], 16)}`)),
+  'wifi-for-a-guest': (s) => says3(s,          // the network Harbour-Guest and its password are made up
+    (l) => step(l, `${wifi(86, 136)}${paper(158, 62, 172, 82, 'Harbour-Guest', 'Seagull-Tea-7')}`),
+    only('logins-words', 2),
+    (l) => step(l, `${box(24, 70)}${arrow(112, 120, 30)}<rect x="154" y="20" width="128" height="200" rx="18" fill="${N}" stroke="${P}" stroke-width="4"/><rect x="164" y="40" width="108" height="148" rx="6" fill="${P}"/>${wifi(218, 96, .42)}<text x="174" y="128" font-size="11" fill="#4B5468">Harbour-Guest</text><text x="174" y="148" font-size="12" font-weight="800" fill="${N}">Seagull-Tea-7</text><rect x="174" y="158" width="50" height="20" rx="6" fill="${G}"/><text x="182" y="173" font-size="12" font-weight="800" fill="${N}">Copy</text>${person(314, 182, G, 2)}`)),
   'between-agents': (s) => says3(s,
     (l) => step(l, `${bot(290, 128, A, 1.15)}${bot(70, 128, G, 1.15)}${open(154, 58, 1.2)}<path d="M208 142h-54m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
     (l) => step(l, `${bot(72, 128, G, 1.15)}${arrow(124, 112, 40)}${box(200, 62)}${lock(276, 112, 1.1)}`),
@@ -69,12 +79,12 @@ export const SMALL = {
   'send-something-to-read': (l) => STEPS['send-something-to-read'](['', '', ''])[0].replace('A drawing: .', l),
   'send-pictures': (l) => STEPS['send-pictures'](['', '', ''])[2].replace('A drawing: .', l),
   'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${box(128, 52)}${lock(204, 96, 1)}`),
-  wifi: (l) => step(l, `<g fill="none" stroke="${G}" stroke-width="11" stroke-linecap="round"><path d="M40 92a66 66 0 0 1 92 0M58 112a40 40 0 0 1 56 0"/></g><circle cx="86" cy="136" r="9" fill="${G}"/>${paper(158, 62, 172, 82, 'For the guest', 'Seagull-Tea-7')}`),
+  'wifi-for-a-guest': (l) => STEPS['wifi-for-a-guest'](['', '', ''])[0].replace('A drawing: .', l),
   'login-for-a-client': only('logins-words', 3),
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
   'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
-  'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('One vault')}`),
+  'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}`),
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');

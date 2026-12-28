@@ -47,6 +47,22 @@ const opened = async (page, bytes, name) => { await page.waitForSelector('#save-
 /** What the pictures of the page say about themselves, as somebody hears it. */
 const alt = page => page.getAttribute('#file-card', 'alt')
 
+test('two pictures for two chats (#522 step two): the file card holds the data half only, the key picture the key; nothing on the page holds both; the keyring keeps the data half; one alone opens nothing; the two open the file', async () => {
+    const v = await person(null, { token: true }), { page } = v, bytes = randomBytes(3000)
+    await toSend(page); await choice(page, 'input[name=who][value=pair]'); await page.setInputFiles('#file', { name: 'made-up.bin', mimeType: 'application/octet-stream', buffer: bytes }); await page.waitForSelector('#go:enabled'); await page.click('#go')
+    await page.waitForSelector('#pair-part img', { timeout: WAIT }); await page.waitForSelector('#pair-key img', { timeout: WAIT })
+    for (const hidden of ['#hand-ways', '#two-link', '#old-link', '#file-live']) assert.ok(!await page.isVisible(hidden), `${hidden} is not there in this way`)
+    assert.match(await page.innerText('#pair-kept'), /does not keep the key picture/)
+    await page.waitForFunction(() => /\/s\./.test(JSON.parse(localStorage.getItem('send.sgit.ai.keyring.v1')).entries.find(e => e.kind === 'send-transfer')?.value ?? ''), null, { timeout: WAIT })
+    const kept = (await ring(page)).value, half = Buffer.from(kept.split('/s.')[1].replace(/-/g, '+').replace(/_/g, '/'), 'base64')
+    assert.equal(half.subarray(0, 5).toString('latin1'), 'part.', 'the keyring keeps the data half, never the key half'); assert.match((await ring(page)).link, /#[A-Za-z0-9]{8,32}$/, 'the link is the address alone, with no key')
+    const one = await saved(page, () => page.click('#save-pair-part')), two = await saved(page, () => page.click('#save-pair-key'))
+    const other = await visitor(); await go(other.page, '/open/'); await other.page.setInputFiles('#open-picture', picture(one.body, one.name))
+    await other.page.waitForSelector('#pair-next', { timeout: WAIT }); assert.match(await other.page.innerText('#open-box'), /one half|key picture|the picture with the/i, 'one alone opens nothing')
+    await other.page.setInputFiles('#open-picture', picture(two.body, two.name)); await opened(other.page, bytes, 'made-up.bin')
+    assert.deepEqual(v.faults, []); assert.deepEqual(other.faults, []); await other.context.close(); await v.context.close()
+})
+
 /** A short movie, made in the browser: green, with a white square that moves. And whether a picture of it is green, at a place where the square never is. */
 const clipOf = async page => Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 320; c.height = 180; const x = c.getContext('2d'), r = new MediaRecorder(c.captureStream(20), { mimeType: 'video/webm;codecs=vp8' }), parts = []; r.ondataavailable = e => parts.push(e.data); let n = 0; const t = setInterval(() => { x.fillStyle = '#17806f'; x.fillRect(0, 0, 320, 180); x.fillStyle = '#fff'; x.fillRect(n++, 40, 40, 40) }, 40); r.start(); await new Promise(ok => setTimeout(ok, 800)); r.stop(); await new Promise(ok => { r.onstop = ok }); clearInterval(t); const b = new Uint8Array(await new Blob(parts).arrayBuffer()); let s = ''; for (const c of b) s += String.fromCharCode(c); return btoa(s) }), 'base64')
 const green = c => [...c.getContext('2d').getImageData(300, 160, 1, 1).data].slice(0, 3).some(x => x > 20)

@@ -2,7 +2,7 @@
 
 > What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.
 
-*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -20,7 +20,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
-- [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/share/)
+- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
@@ -30,7 +30,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a set of pictures**Choose many photos, or a folder. They open as a gallery, on the page.*Free*](/use-cases/send-pictures/)
 
-- [**Send something to read**Notes, a report or instructions. They read it as a page in their browser, with nothing to install.*Free*](/use-cases/send-something-to-read/)
+- [**Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.*Free*](/use-cases/send-something-to-read/)
 
 - [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
 
@@ -38,7 +38,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
-- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/send/)
+- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/use-cases/several-files/)
 
 ## Work with AI agents
 

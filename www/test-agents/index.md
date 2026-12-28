@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.42 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.43 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -133,6 +133,10 @@ The encrypted text and the answer are in text files, and never on the command li
 What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as `\u{200b}`. After 4,000 characters the rest is cut, and the last line says so.
 
 Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.
+
+### Read and make pictures
+
+[Read and make our pictures with one program](/agents/send/): send.mjs says what a picture is, opens it, and makes a secret as one: for one key, in two halves, or for anybody.
 
 ### Letters
 

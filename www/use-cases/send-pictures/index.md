@@ -2,7 +2,7 @@
 
 > Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
-*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/send-pictures/> · send.sgit.ai v0.2.43 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -79,7 +79,7 @@ Yes. Under Examples there are eight made-up photos that open as a gallery.
 
 ## What next?
 
-[*The next use case***Send something to read**Notes, a report or instructions. They read it as a page in their browser, with nothing to install.](/use-cases/send-something-to-read/)
+[*The next use case***Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.](/use-cases/send-something-to-read/)
 
 - **More choices**
 Eight photos inside one picture, as your friend would get them.

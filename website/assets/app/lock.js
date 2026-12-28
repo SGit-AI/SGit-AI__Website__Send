@@ -4,6 +4,7 @@
  *   how = { opens: 'open' }                                             whoever has the link or the picture
  *       | { opens: 'passphrase', passphrase }                           and also knows the passphrase
  *       | { opens: 'person', to: { publicKey, fingerprint, label } }    one person, with their key
+ *       | { opens: 'pair' }                                             two pictures (#522), cut by hand-over.js
  *
  *   lockFile(send, file, how)  ->  { payload, keyPart, keyString, size }
  *       payload    the locked bytes, for whichever place stores them: a transfer, a Google Drive, anything
@@ -23,13 +24,14 @@ export async function lockFile(send, file, how, { friendlyToken = null, onProgre
     return { payload, keyString, keyPart: await lockKey(send, keyString, how), size: bytes.length }
 }
 /** The key of a file as a link may carry it, and as the keyring keeps it: the 43 characters, or the locked key "s.…". */
-export const lockKey = async (send, keyString, how) => how.opens === 'open' ? keyString : send.secret.sealKey({ keyString, ...opener(how) })
+export const lockKey = async (send, keyString, how) => how.opens === 'pair' ? null : how.opens === 'open' ? keyString : send.secret.sealKey({ keyString, ...opener(how) })
 
 export async function lockSecret(send, text, how, endsAt) {
     return send.secret.toText(await send.secret.seal({ text, endsAt, ...opener(how) }))
 }
 
-const opener = how => how.opens === 'person' ? { opens: 'person', to: how.to.publicKey } : how.opens === 'passphrase' ? { opens: 'passphrase', passphrase: how.passphrase } : { opens: 'open' }
+const opener = how => { if (how.opens === 'pair') throw new TypeError('pair'); return openerOf(how) }          // never one secret that opens alone
+const openerOf = how => how.opens === 'person' ? { opens: 'person', to: how.to.publicKey } : how.opens === 'passphrase' ? { opens: 'passphrase', passphrase: how.passphrase } : { opens: 'open' }
 
 /** Whose key it is, from whatever was pasted: { publicKey, fingerprint, label, compare }. A list of contacts gives the same four. compare is the longer text that two people compare. */
 export async function recipientFrom(send, input) {

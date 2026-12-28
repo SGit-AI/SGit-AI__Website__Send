@@ -1,4 +1,4 @@
-/* letters.mjs: keys and letters of https://send.sgit.ai as pictures, by code alone: no browser, no packages, no network. For Node 20 or newer (Issues__Send #574).
+/* letters.mjs: keys and letters of https://send.sgit.ai as pictures, by code alone: no browser, no packages, no network. For Node 20.19, 22.7 or newer (Issues__Send #574).
  * It runs on the code of the site itself (the format, the card, the drawing and its reader), from a checkout of its repository: the format has one home.
  * By cl-1.send.crm@dinis for the trial, brought to the site by cl-1.send.dev@dinis. It opens the letters of the trial's program too.
 
@@ -23,7 +23,7 @@ const utf = new TextEncoder(), b64 = (b) => Buffer.from(b).toString('base64url')
 const RSA = { name: 'RSA-OAEP', hash: 'SHA-256' }, EC = { name: 'ECDSA', namedCurve: 'P-256' };
 
 export const draw = (what) => { const c = paper(); engine.drawCard(c, what); return writePng(c.getContext('2d').getImageData()); };
-export const keyPicture = async (card) => { const r = await kc.readCard(card); return draw({ bytes: kc.toStrip(kc.CARD, card), drawing: KEY_DRAWING, words: { title: r.name, who: 'Here is my key. Write me a letter.', how: 'Open it at send.sgit.ai/open/', note: `To compare: ${r.compare}`, mono: true, until: 'It opens nothing. Answer it with your key.' } }); };
+export const keyPicture = async (card) => { const r = await kc.readCard(card); return draw({ bytes: kc.toStrip(kc.CARD, card), drawing: KEY_DRAWING, words: { title: r.name, who: 'Here is my key. Write me a letter.', how: 'Open it at send.sgit.ai/open/', note: '', until: 'It opens nothing. Answer it with your key.' } }); };
 export const letterPicture = (bytes, names, id) => draw({ bytes: L.toStrip(bytes), drawing: envelope({ key: id }), words: letterWords(names) });
 /** What a picture holds: { kind: 'card' | 'answer' | 'letter' | 'other', bytes }. */
 export function look(file) { const all = readPng(file); for (const size of [2000, 3000]) { const got = engine.readCards(smaller(all, size), { milliseconds: 20000 }); if (got.found.length) { const b = got.found[0], l = L.fromStrip(b); return l ? { kind: 'letter', bytes: l } : kc.fromStrip(b) ?? { kind: 'other', bytes: b }; } } return stop('No key, letter or secret was found in this picture.'); }

@@ -1,7 +1,7 @@
 /* paper.mjs: a small canvas in plain JavaScript, for a program with no browser and no packages (Node 20 or newer). It has what drawn/engine.mjs of send.sgit.ai uses, and no more:
  * shapes, lines, words from a TrueType font of this computer, pixels. And PNG files, to write and to read. The same engine then draws and reads the same pictures as on the page. */
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'; import path from 'node:path'; import { deflateSync, inflateSync } from 'node:zlib';
-const TAU = 2 * Math.PI, rgb = (c) => { const m = /^#([0-9a-f]{6})$/i.exec(c); if (!m) throw new Error(`a colour like #1D1029, and not ${c}`); return [0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)); };
+const TAU = 2 * Math.PI, rgb = (c) => { const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c); if (!m) throw new Error(`a colour like #1D1029 or #1D102988, and not ${c}`); return [...[0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)), m[2] ? parseInt(m[2], 16) / 255 : 1]; };
 
 /* ---- words: the outlines of a TrueType font */
 const FOLDERS = ['/usr/share/fonts', '/usr/local/share/fonts', '/System/Library/Fonts', '/Library/Fonts', 'C:\\Windows\\Fonts'], fonts = new Map(); let files = null;
@@ -13,6 +13,8 @@ function fontFor(css) {
   let font = null; for (const f of [...files.filter((f) => good(f) && heavy(f)), ...files.filter(good), ...files.filter((f) => /DejaVuSans\.|LiberationSans-Regular|Arial\./.test(f))]) { try { font = openFont(readFileSync(f)); break; } catch { /* the next one */ } }
   fonts.set(key, font); return font;
 }
+/** Is there a font here? Without one the pictures have no words on them. */
+export const hasLetters = () => !!fontFor('400 10px sans-serif');
 function openFont(b) {
   const t = {}; for (let i = 0, n = b.readUInt16BE(4); i < n; i++) { const p = 12 + 16 * i; t[b.toString('latin1', p, p + 4)] = b.readUInt32BE(p + 8); }
   if (t.glyf === undefined) throw new Error('no outlines'); const em = b.readUInt16BE(t.head + 18), longLoca = b.readInt16BE(t.head + 50), many = b.readUInt16BE(t.hhea + 34); let map = 0;
@@ -31,17 +33,17 @@ function openFont(b) {
 
 /* ---- the canvas */
 export function paper() {
-  let W = 0, H = 0, px = null, m = [1, 0, 0, 1, 0, 0], rings = []; const kept = [], to = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]], last = () => rings.at(-1);
-  /** Fills rings of points, already in pixels. Four lines in each row of pixels, and along a line the exact part of each pixel. Inside is where the edges do not cancel out. */
-  function paint(all, colour) {
-    const [r, g, b] = rgb(colour), edges = []; let low = Infinity, high = -Infinity;
+  let W = 0, H = 0, px = null, m = [1, 0, 0, 1, 0, 0], rings = [], mask = null; const kept = [], to = (x, y) => [m[0] * x + m[2] * y + m[4], m[1] * x + m[3] * y + m[5]], last = () => rings.at(-1);
+  /** Fills rings of points, already in pixels. Four lines in each row of pixels, and along a line the exact part of each pixel. Inside is where the edges do not cancel out. mask: how much of each pixel clip() leaves. into: a new mask to fill, in place of the picture. */
+  function paint(all, colour, into) {
+    const [r, g, b, thick] = into ? [0, 0, 0, 1] : rgb(colour), edges = []; let low = Infinity, high = -Infinity;
     for (const ring of all) for (let i = 0; i < ring.length; i++) { const p = ring[i], q = ring[(i + 1) % ring.length]; if (p[1] === q[1]) continue; const [a, z, d] = p[1] < q[1] ? [p, q, 1] : [q, p, -1]; edges.push([a[1], z[1], a[0], (z[0] - a[0]) / (z[1] - a[1]), d]); if (a[1] < low) low = a[1]; if (z[1] > high) high = z[1]; }
     if (!edges.length) return; edges.sort((p, q) => p[0] - q[0]); const top = Math.max(0, Math.floor(low)), foot = Math.min(H, Math.ceil(high)), cover = new Float32Array(W + 1); let next = 0, live = [];
     for (let y = top; y < foot; y++) {
       let x0 = W, x1 = 0;
       for (let s = 0; s < 4; s++) { const v = y + (s + .5) / 4; while (next < edges.length && edges[next][0] <= v) live.push(edges[next++]); live = live.filter((e) => e[1] > v); const hit = live.map((e) => [e[2] + (v - e[0]) * e[3], e[4]]).sort((p, q) => p[0] - q[0]); let sum = 0;
         for (let i = 0; i < hit.length; i++) { const was = sum; sum += hit[i][1]; if (was === 0 && sum !== 0) hit.from = hit[i][0]; else if (was !== 0 && sum === 0) { const a = Math.max(0, hit.from), z = Math.min(W, hit[i][0]); if (z <= a) continue; const i0 = Math.floor(a), i1 = Math.min(W - 1, Math.floor(z)); if (i0 < x0) x0 = i0; if (i1 + 1 > x1) x1 = i1 + 1; if (i0 === i1) cover[i0] += (z - a) / 4; else { cover[i0] += (i0 + 1 - a) / 4; for (let x = i0 + 1; x < i1; x++) cover[x] += .25; cover[i1] += (z - i1) / 4; } } } }
-      for (let x = x0; x < x1; x++) { const c = cover[x]; cover[x] = 0; if (c <= 0) continue; const i = (y * W + x) * 4; if (c > .998) { px[i] = r; px[i + 1] = g; px[i + 2] = b; } else { px[i] += (r - px[i]) * c; px[i + 1] += (g - px[i + 1]) * c; px[i + 2] += (b - px[i + 2]) * c; } }
+      for (let x = x0; x < x1; x++) { const at = y * W + x, c = (mask ? cover[x] * mask[at] : cover[x]) * thick; cover[x] = 0; if (c <= 0) continue; if (into) { into[at] = Math.min(1, c); continue; } const i = at * 4; if (c > .998) { px[i] = r; px[i + 1] = g; px[i + 2] = b; } else { px[i] += (r - px[i]) * c; px[i + 1] += (g - px[i + 1]) * c; px[i + 2] += (b - px[i + 2]) * c; } }
     }
   }
   const circle = (x, y, r) => Array.from({ length: 28 }, (_, i) => [x + r * Math.cos(i / 28 * TAU), y + r * Math.sin(i / 28 * TAU)]), scale = () => Math.sqrt(Math.abs(m[0] * m[3] - m[1] * m[2]));
@@ -51,16 +53,17 @@ export function paper() {
     for (let i = 0; step && i < n.length; i += step) { const v = n.slice(i, i + step), s = at; if (c === 'M' && !i) { out.push([]); go(v); } else if (c === 'M' || c === 'L') go(v); else if (c === 'H') go([v[0], s[1]]); else if (c === 'V') go([s[0], v[0]]); else if (c === 'A') { const [x, y] = [(s[0] + v[5]) / 2, (s[1] + v[6]) / 2], a = Math.atan2(s[1] - y, s[0] - x), r = Math.hypot(s[0] - x, s[1] - y); for (let k = 1; k <= 14; k++) go([x + r * Math.cos(a + k / 14 * Math.PI), y + r * Math.sin(a + k / 14 * Math.PI)]); } else for (let k = 1; k <= 12; k++) { const t = k / 12, u = 1 - t; go([0, 1].map((j) => (c === 'Q' ? u * u * s[j] + 2 * u * t * v[j] + t * t * v[2 + j] : u ** 3 * s[j] + 3 * u * u * t * v[j] + 3 * u * t * t * v[2 + j] + t ** 3 * v[4 + j]))); } } } return out; };
   const ctx = {
     fillStyle: '#000000', strokeStyle: '#000000', lineWidth: 1, font: '400 10px sans-serif', textAlign: 'left',
-    save() { kept.push([m, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth]); }, restore() { [m, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth] = kept.pop(); }, scale(x, y) { m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]; }, translate(x, y) { const [a, b] = to(x, y); m = [m[0], m[1], m[2], m[3], a, b]; },
+    save() { kept.push([m, mask, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth]); }, restore() { [m, mask, ctx.fillStyle, ctx.strokeStyle, ctx.lineWidth] = kept.pop(); }, scale(x, y) { m = [m[0] * x, m[1] * x, m[2] * y, m[3] * y, m[4], m[5]]; }, translate(x, y) { const [a, b] = to(x, y); m = [m[0], m[1], m[2], m[3], a, b]; }, rotate(a) { const c = Math.cos(a), s = Math.sin(a); m = [m[0] * c + m[2] * s, m[1] * c + m[3] * s, m[2] * c - m[0] * s, m[3] * c - m[1] * s, m[4], m[5]]; },
     beginPath() { rings = []; }, moveTo(x, y) { rings.push([to(x, y)]); }, lineTo(x, y) { if (!rings.length) rings.push([]); last().push(to(x, y)); }, closePath() { if (rings.length) last().closed = true; },
-    arc(x, y, r, a, z) { if (!rings.length || last().closed) rings.push([]); const n = Math.max(8, Math.ceil(Math.abs(z - a) * Math.sqrt(r * scale()) * 1.6)); for (let i = 0; i <= n; i++) last().push(to(x + r * Math.cos(a + (z - a) * i / n), y + r * Math.sin(a + (z - a) * i / n))); },
+    arc(x, y, r, a, z, back) { if (back) z -= TAU * Math.ceil((z - a) / TAU + 1e-9); if (!rings.length || last().closed) rings.push([]); const n = Math.max(8, Math.ceil(Math.abs(z - a) * Math.sqrt(r * scale()) * 1.6)); for (let i = 0; i <= n; i++) last().push(to(x + r * Math.cos(a + (z - a) * i / n), y + r * Math.sin(a + (z - a) * i / n))); },
+    rect(x, y, w, h) { rings.push(Object.assign([to(x, y), to(x + w, y), to(x + w, y + h), to(x, y + h)], { closed: true })); },
     roundRect(x, y, w, h, r) { const ring = []; for (const [cx, cy, a] of [[x + w - r, y + r, -.25], [x + w - r, y + h - r, 0], [x + r, y + h - r, .25], [x + r, y + r, .5]]) for (let i = 0; i <= 8; i++) ring.push(to(cx + r * Math.cos((a + i / 32) * TAU), cy + r * Math.sin((a + i / 32) * TAU))); ring.closed = true; rings.push(ring); },
-    fill(p) { paint(p?.d ? svg(p.d) : rings, ctx.fillStyle); }, stroke(p) { paint(outline(p?.d ? svg(p.d) : rings, ctx.lineWidth * scale()), ctx.strokeStyle); }, fillRect(x, y, w, h) { paint([[to(x, y), to(x + w, y), to(x + w, y + h), to(x, y + h)]], ctx.fillStyle); },
+    clip() { const next = new Float32Array(W * H); paint(rings, null, next); mask = next; }, fill(p) { paint(p?.d ? svg(p.d) : rings, ctx.fillStyle); }, stroke(p) { paint(outline(p?.d ? svg(p.d) : rings, ctx.lineWidth * scale()), ctx.strokeStyle); }, fillRect(x, y, w, h) { paint([[to(x, y), to(x + w, y), to(x + w, y + h), to(x, y + h)]], ctx.fillStyle); },
     measureText(text) { const f = fontFor(ctx.font), size = +/([\d.]+)px/.exec(ctx.font)[1]; return { width: f ? f.lay(text).wide * size / f.em : 0 }; },
     fillText(text, x, y) { const f = fontFor(ctx.font); if (!f) return; const k = +/([\d.]+)px/.exec(ctx.font)[1] / f.em, { out, wide } = f.lay(text), from = x - (ctx.textAlign === 'right' ? wide * k : ctx.textAlign === 'center' ? wide * k / 2 : 0); paint(out.flatMap(([at, shape]) => shape.map((r) => r.map(([a, b]) => to(from + (at + a) * k, y - b * k)))), ctx.fillStyle); },
     getImageData: () => ({ width: W, height: H, data: px }), putImageData() {},                                             // the engine changes the pixels where they are, and puts all of them back
   };
-  const fresh = () => { px = new Uint8ClampedArray(W * H * 4).fill(255); m = [1, 0, 0, 1, 0, 0]; };
+  const fresh = () => { px = new Uint8ClampedArray(W * H * 4).fill(255); m = [1, 0, 0, 1, 0, 0]; mask = null; };
   return { get width() { return W; }, set width(v) { W = v; fresh(); }, get height() { return H; }, set height(v) { H = v; fresh(); }, getContext: () => ctx };
 }
 globalThis.Path2D ??= class { constructor(d) { this.d = d; } };
