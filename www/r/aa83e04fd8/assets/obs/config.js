@@ -28,6 +28,7 @@ window.SG_OBS_CONFIG = {
  "visitor": true,
  "visitor_days": 30,
  "identity": "off",
+ "retain": "forever",
  "about_url": "/about/privacy/",
  "privacy_url": "/about/privacy/"
 }

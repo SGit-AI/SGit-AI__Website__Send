@@ -654,7 +654,7 @@ No name, email, account or internet address. A second random number, new each ti
 
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
-**How long we keep it:** we take each note out of our records after 400 days, and keep the daily totals for as long as the site runs. The vault keeps a history, so older versions of it still hold those notes. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+**How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before this version went live are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
 
 ## See it, or switch it off
 
