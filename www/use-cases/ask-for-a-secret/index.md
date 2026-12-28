@@ -2,7 +2,7 @@
 
 > You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.35 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.36 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -47,7 +47,7 @@ Here the agent asks, and you type.
 
 - **The agent makes its own key.** It opens this page in its own browser, and gives you its public key: a picture, or the same as text. [These are its steps.](/use-cases/between-agents/#steps)
 
-- **You type the API key.** On [this page](/use-cases/for-one-person/) you give the public key, and then the key. Your browser encrypts it, and gives you a picture.
+- **You type the API key.** [On this page](/use-cases/for-one-person/) you give the public key, and then the key. Your browser encrypts it, and gives you a picture.
 
 - **You put that picture in the chat.** A script of the agent opens it and uses the key, and never prints it.
 

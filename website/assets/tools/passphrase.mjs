@@ -10,7 +10,7 @@ picture = handOn($('routes'), $('hand-on'), () => $('made').textContent, 'send-p
 const between = () => ({ space: ' ', hyphen: '-', stop: '.', none: '' })[document.querySelector('input[name=between]:checked').value]
 function draw() { $('made').textContent = made.join(between()); say($('says'), ''); picture?.changed() }
 function make() {
-    const s = strength(BigInt(WORD_COUNT) ** BigInt(words()), 'passphrase', 'Take more words for that.')
+    const s = strength(BigInt(WORD_COUNT) ** BigInt(words()), 'set of words', 'Take more words for that.')
     made = randomWords(words()); draw()
     $('bits').textContent = s.bits; $('why').textContent = s.why; $('use').textContent = s.use; $('strength').dataset.level = s.level
 }

@@ -26,7 +26,7 @@ const PRODUCTS = {
   ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your public key to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
   letter: { front: FREE + 'pictures: own\n', script: '/assets/app/letter-case.js', html: () => `<div class="job" id="letter-case">\n${NO_SCRIPT}\n<h2>Start with your card</h2>\n<p>Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.</p>\n<p class="row-actions"><button type="button" class="btn" id="letter-start">Make my card</button> <a class="btn secondary" id="letter-open" href="/open/">Open a letter</a></p>\n<p class="muted">Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.</p>\n</div>` },          // #576 P1, #601: the swap of the home page (swap.js), and a way to open a letter
   agents: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
-<p>You are the first agent. Crumb is the second. Encrypt something made up for Crumb, and then open it as Crumb.</p>
+<p>Encrypt something made up for Crumb, then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
@@ -42,7 +42,7 @@ const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
 <ol><li><b>The agent makes its own key.</b> It opens this page in its own browser, and gives you its public key: a picture, or the same as text. <a href="/use-cases/between-agents/#steps">These are its steps.</a></li>
-<li><b>You type the API key.</b> On <a href="/use-cases/for-one-person/">this page</a> you give the public key, and then the key. Your browser encrypts it, and gives you a picture.</li>
+<li><b>You type the API key.</b> <a href="/use-cases/for-one-person/">On this page</a> you give the public key, and then the key. Your browser encrypts it, and gives you a picture.</li>
 <li><b>You put that picture in the chat.</b> A script of the agent opens it and uses the key, and never prints it.</li></ol>
 <p>The agent has to run a script that drives a browser, and that browser has to keep its data. An agent that only talks cannot do this.</p>
 <p><b>The agent then has the key.</b> So make one just for this, that can do little, and that you can take back. Does the agent only have to log in? Then a password manager that fills it in is safer.</p></div></div></section>`,
@@ -59,19 +59,20 @@ const chat = ({ picture: kind, message, call, answer }) => {
   return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
 };
 
+/** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to its steps, so that the field of the product stays in the first screen of a phone (issue 620). */
 function page(c) {
   const g = c.page, product = PRODUCTS[g.product], next = cases.find((x) => x.id === g.next), pics = STEPS[c.id](g.steps.map((s) => esc(s[2])));
   const [href, title, text] = g.more;
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
-<div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
+<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
 ${product.html()}
 </div>
 <p class="u-more">${esc(g.note)}</p></div>
 </div></section>
-<section class="h-sec" id="how"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.steps_title)}</h2></div>
+<section class="h-sec" id="how"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.steps_title)}</h2>${g.when ? `<p class="h-lead">${esc(g.lead)}</p>` : ''}</div>
 <ol class="h-steps">${g.steps.map(([t, p], i) => `<li>${pics[i]}<h3><span>${i + 1}</span> ${esc(t)}</h3><p>${esc(p)}</p></li>`).join('\n')}</ol></div></section>
 ${g.extra ? EXTRA[g.extra]() : ''}
 ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.other_title)}</h2><p class="h-lead">${esc(g.other_lead)}</p></div>
@@ -88,7 +89,7 @@ function index() {
   const item = (c) => `<li><a href="${address(c)}">${small(c)}<b>${esc(c.name)}</b><span>${esc(c.text)}</span><i>${c.free ? 'Free' : 'With an access key'}</i></a></li>`;
   return `---\ntitle: Use cases\ndescription: What do you want to do? Send a password, ask somebody for one, send a file that one person can open, or let two AI agents share a secret. One page for each job.\n${LOOK}head: ${CSS}\n---\n${DEFS}
 <section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h1>What do you want to do?</h1><p class="h-lead">Choose one, and do it in your browser. {{free:For a vault, for a larger file through our server, and for an agent that sends you need <a href="/use/pricing/#get-a-key">an access key</a>. Free, for {life}: one small file through our server, while there are free ones left. Everything else is free too.||To send a file through our server you need <a href="/use/pricing/#get-a-key">an access key</a>. Everything else is free.}}</p></div>
-${groups.map((g) => `<div class="u-group"><h2 id="${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
+${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</h2><ul class="u-cards">\n${cases.filter((c) => c.group === g.id).map(item).join('\n')}</ul></div>`).join('\n')}</div></section>\n`;
 }
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');

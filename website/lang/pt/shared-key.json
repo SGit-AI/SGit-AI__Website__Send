@@ -14,7 +14,6 @@
  "This is a private key. Do not give it to anybody, and do not paste it here. Ask for the public key.": "Esta é uma chave privada. Não a dês a ninguém, e não a coles aqui. Pede a chave pública.",
  "This is not the kind of key that we use. It has to be RSA, 4096 bits, for encryption, as sgit makes it.": "Este não é o tipo de chave que usamos. Tem de ser RSA, 4096 bits, para encriptar, como o sgit a faz.",
  "This key file is damaged or incomplete. Copy all of it again.": "Este ficheiro de chave está estragado ou incompleto. Copia-o todo outra vez.",
- "This key is damaged or incomplete. Copy all of it again.": "Esta chave está estragada ou incompleta. Copia-a toda outra vez.",
  "This key was written by another version of this page. Load the page again.": "Esta chave foi escrita por outra versão desta página. Carrega a página outra vez.",
  "This secret has a limit on how often it opens. This page cannot count that, so it does not open it.": "Este segredo tem um limite de vezes que abre. Esta página não o consegue contar, por isso não o abre.",
  "This secret needs a different version of this page. Load the page again. If that does not help, ask the sender for a new one.": "Este segredo precisa de outra versão desta página. Carrega a página outra vez. Se isso não ajudar, pede um novo a quem te enviou.",

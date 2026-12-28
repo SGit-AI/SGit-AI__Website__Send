@@ -97,6 +97,14 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' refresh both note list
 for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and one-use notes without consuming them', async () => {
     const translate = path.startsWith('/pt/') ? pt : s => s
     const entries = [
+        ['localStorage', 'send.sgit.ai.accts', 'Identities saved in this browser'],
+        ['localStorage', 'send.sgit.ai.acct.here', 'Default identity for new tabs'],
+        ['localStorage', 'send.sgit.ai.acct.tabs', 'When temporary identities were last used'],
+        ['localStorage', 'send.sgit.ai.acct.ended', 'Notice that an identity expired'],
+        ['sessionStorage', 'send.sgit.ai.acct.tab', 'Temporary identity for this tab only'],
+        ['sessionStorage', 'send.sgit.ai.acct.chosen', 'Saved identity chosen for this tab'],
+        ['sessionStorage', 'send.sgit.ai.acct.out', 'Keep this tab signed out'],
+        ['sessionStorage', 'send.sgit.ai.acct.swept', 'Notice that a temporary identity was removed'],
         ['localStorage', 'send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['localStorage', 'send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
         ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
@@ -112,6 +120,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
         await page.waitForLoadState('networkidle')
         await page.evaluate(rows => {
             for (const [scope, name] of rows) window[scope].setItem(name, 'sample-note')
+            sessionStorage.setItem('send.sgit.ai.acct.chosen.private-name', 'sample-note')
             sessionStorage.setItem('send.sgit.ai.contact.extra', 'sample-note')
         }, entries)
         v.sent.length = 0
@@ -125,7 +134,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and
             assert.equal(await row.locator('code').innerText(), name)
         }
         assert.ok((await panel.innerText()).includes(translate('Other entry')))
-        assert.doesNotMatch(await panel.innerHTML(), /sample-note|contact[.]extra/)
+        assert.doesNotMatch(await panel.innerHTML(), /sample-note|private-name|contact[.]extra/)
         assert.ok(await page.evaluate(rows => rows.every(([scope, name]) => window[scope].getItem(name) === 'sample-note'), entries))
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(v.sent.length, 0)
@@ -207,6 +216,9 @@ for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts
         await go(page, '/keys/')
         await page.waitForSelector('#my-key [data-key]', { timeout: WAIT })          // #605: the key of an identity is made at once
         assert.deepEqual(await totals(page), ['1', '0'])          // #605: an identity has its key from the start; none of the browser's own
+        const panel = page.locator('#browser-notes')
+        const expected = ends === 'tab' ? 'Temporary identity for this tab only' : 'Saved identity chosen for this tab'
+        assert.ok((await panel.innerText()).includes(expected))
         assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /in this tab/ : /this account/)
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }

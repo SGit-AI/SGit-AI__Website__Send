@@ -59,7 +59,7 @@ async function describe(bytes) {
         if (numbers.length !== 2 || numbers.some(n => n.tag !== INTEGER || !n.in.length || n.in[0] & 0x80)) damaged()
         const [n, e] = numbers.map(x => BigInt('0x' + hex(x.in))), size = n.toString(2).length
         if (!(n & e & 1n) || size < 512) damaged()
-        return { der: rsaSpki(...numbers.map(x => x.in)), kind: 'RSA', size: `${size.toLocaleString('en-GB')} bits`, fits: size === 4096 && e === 65537n }
+        return { der: rsaSpki(...numbers.map(x => x.in)), kind: 'RSA', size: `${size} bits`, fits: size === 4096 && e === 65537n }
     }
     if (oid === EC) {
         const [curve, bytesOf] = about?.tag === OID && CURVES[hex(about.in)] || fail('EKIND', UNKNOWN)

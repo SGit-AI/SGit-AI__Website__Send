@@ -1,5 +1,5 @@
 /* common.mjs: what the tools share. A tool sends nothing and stores nothing. What it made is on the page and in its memory, and goes when the page is left. */
-export { h, saveAs } from '../app/ui.js'
+export { h, saveAs, sure } from '../app/ui.js'
 
 export const $ = id => document.getElementById(id)
 export const show = (el, on) => { el.hidden = !on }

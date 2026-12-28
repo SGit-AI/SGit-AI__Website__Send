@@ -5,7 +5,8 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { WAIT, start, end, visitor, go, look } from './browser.mjs'
-import { PEOPLE, PRIVATE_FOR, BUDGET, OPTIONS } from '../website/assets/app/board/story.mjs'
+import { readFileSync } from 'node:fs'
+import { PEOPLE, OWEN, BRIEFINGS, PRIVATE, PRIVATE_FOR, PRIVATE_WHY, ANSWERS, BUDGET, OPTIONS, LEVELS } from '../website/assets/app/board/story.mjs'
 
 const AT = '/use-cases/brief-a-board/', IDS = Object.keys(PEOPLE)
 before(start, { timeout: WAIT }); after(end)
@@ -49,4 +50,22 @@ describe('the Boardroom', { concurrency: 2 }, () => {
             await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${colorScheme}, double text`); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px, with the keyboard: from the fourth answer to the decision (issue 624), and the last link in the language of the page (issue 625)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v          // an English browser, also on the Portuguese page
+    await go(page, lang + AT); await page.click('#b-start', { timeout: WAIT }); await page.locator('#b-levels button').nth(4).click(); await page.waitForSelector('#thing-margaret', { timeout: WAIT })
+    for (const who of IDS) { await page.focus('#thing-' + who); await page.keyboard.press('Enter'); await page.waitForFunction(w => document.querySelector(`#thing-${w}.b-read`), who, { timeout: WAIT }) }
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#b-screen .b-go')), 'the keyboard is on the decision')
+    await page.keyboard.press('Enter'); await page.waitForSelector('#b-screen .b-budget', { timeout: WAIT }); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox', 'Tab reaches the first choice')
+    for (const o of OPTIONS.filter(o => ['keys', 'backup', 'pay'].includes(o.id))) await page.check(`input[value=${o.id}]`)
+    await page.locator('#b-screen .b-budget button').click(); const link = page.locator('#b-screen .b-end a.b-go'); await link.waitFor({ timeout: WAIT }); assert.equal(await link.getAttribute('href'), lang + '/use-cases/write-to-each-other/')
+    await link.focus(); await page.keyboard.press('Enter'); await page.waitForURL('**' + lang + '/use-cases/write-to-each-other/', { timeout: WAIT }); assert.equal((await page.evaluate(() => document.documentElement.lang)).slice(0, 2), lang ? 'pt' : 'en'); assert.deepEqual(v.faults, [])
+})
+
+test('every word of the story is there in Portuguese too, and what Rui reads stays as it is (issue 581)', () => {
+    const read = f => JSON.parse(readFileSync(new URL(`../website/lang/pt/use-board-${f}.json`, import.meta.url), 'utf8')), have = { ...read('game'), ...read('story') }, need = [], note = n => n.lang || need.push(n.card, n.title, n.lead, n.ask, ...(n.points ?? []), ...(n.bars ?? []).map(b => b[0]))
+    for (const [i, l] of LEVELS.entries()) need.push(`${i + 1}. ${l.name}`, i && l.name, l.title, l.text, l.hint, l.learn); [...Object.values(BRIEFINGS), ...Object.values(ANSWERS), PRIVATE].forEach(note); need.push(...OPTIONS.map(o => o.name), OWEN.wants)
+    for (const p of [...Object.values(PEOPLE), OWEN]) need.push(p.role, `"${p.wantsEn ?? p.wants}"`, `${p.name}: "${p.wantsEn ?? p.wants}"`); for (const [id, why] of Object.entries(PRIVATE_WHY)) need.push(`Not ${PEOPLE[id].name}: ${why}`); for (const id of PRIVATE_FOR) need.push(`Somebody is missing: ${PEOPLE[id].name}, ${PEOPLE[id].role}.`)
+    const everywhere = JSON.parse(readFileSync(new URL('../website/lang/pt/every-words.json', import.meta.url), 'utf8')), page = JSON.parse(readFileSync(new URL('../website/lang/pt/use-board.json', import.meta.url), 'utf8')); assert.deepEqual(need.filter(t => t && !have[t] && !everywhere[t] && !page[t]), [])
 })

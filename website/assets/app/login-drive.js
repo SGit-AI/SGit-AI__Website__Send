@@ -37,6 +37,18 @@ async function drivePart(account) {
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
         await keepFromDrive(t, account, r.file); setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: 'In step with your Google Drive.' })
+    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose()) } }
+    /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
+    const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The identity in your Google Drive has other keys than this one. Choose which to keep:'),
+        h('p', { class: 'row-actions' }, button("Put this browser's identity in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another identity', theirsToo, 'secondary', { id: 'keys-theirs' })))
+    const mineWins = async () => { try {
+        if (!sure("Write this browser's identity over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
+        const t = await driveTools(), r = await t.D.overwrite({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
+        setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: "Your Google Drive has this browser's identity now." })
+    } catch (e) { tell(e.message) } }
+    const theirsToo = async () => { try {
+        const t = await driveTools(), { text, revision } = await t.google.readIdentity(account.drive.fileId), fileId = account.drive.fileId
+        if (await bring(t, text, tell, { fileId, revision })) setDrive(account.id, null)          // only once the one in Drive is in, beside it: this one stays in this browser only (security round 255)
     } catch (e) { tell(e.message) } }
     const offDrive = async () => { try {
         if (!sure('Delete this identity from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.')) return
@@ -63,10 +75,11 @@ async function fromDrive() {
 /** A file from Drive, kept as a new identity of this browser that remembers its file. */
 async function bring(t, text, tell, drive) {
     const got = await t.F.read({ send: t.send, text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
-    if (twice && !sure(`A key in this identity is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) return tell('Nothing was kept.', 'ok')
+    if (twice && !sure(`A key in this identity is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) { tell('Nothing was kept.', 'ok'); return false }
     await keepNew(got, { drive })
     const many = (n, one, more) => `${n} ${n === 1 ? one : more}`
     await draw({ said: `${got.identity.name} is here, from your Google Drive: ${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}. It stays in step with Drive when you press Bring it in step now.` })
+    return true
 }
 /** Both at once: the file in Drive for good, then this browser's copy. If Drive cannot be reached, nothing is deleted, and the page says so. */
 async function bothGone(account, tell) {

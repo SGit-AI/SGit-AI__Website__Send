@@ -1,6 +1,5 @@
 {
  ", and the passphrase": ", e as palavras secretas",
- ". Say them on a call, not in the same chat.": ". Di-las numa chamada, e não no mesmo chat.",
  ". You encrypted a secret.": ". Encriptaste um segredo.",
  ". You encrypted five secrets, and not all in one minute.": ". Encriptaste cinco segredos, e não todos no mesmo minuto.",
  ". You encrypted something for the key of somebody else.": ". Encriptaste alguma coisa para a chave de outra pessoa.",
@@ -63,7 +62,6 @@
  "The QR code is the link, drawn here; nothing was sent to make it.": "O código QR é o link, desenhado aqui; nada foi enviado para o fazer.",
  "The key stands in the address, after the #. So it stays in the history of every browser that opens it, and in the chat. The picture is the better way.": "A chave está no endereço, depois do #. Por isso fica no histórico de cada navegador que o abrir, e no chat. A imagem é a melhor maneira.",
  "The picture could not be made, so this is a link with the key in it.": "A imagem não se conseguiu fazer, por isso isto é um link com a chave dentro.",
- "The words that open it:": "As palavras que o abrem:",
  "They open it here:": "Abre-se aqui:",
  "This browser changes pictures, so there is none. Use the link under \"More choices\"": "Este navegador altera as imagens, por isso não há nenhuma. Usa o link em \"Mais escolhas\"",
  "This link carries the read key: anyone with it can read every file and every version, and nobody can change anything. The vault key stays in your keys.": "Este link leva a chave de leitura: quem o tiver consegue ler todos os ficheiros e todas as versões, e ninguém consegue mudar nada. A chave do cofre fica nas tuas chaves.",
