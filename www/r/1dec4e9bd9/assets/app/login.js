@@ -107,27 +107,29 @@ async function area({ fresh = false, said = '' } = {}) {
     box.replaceChildren(h('div', { class: 'login-area' },
         h('div', { class: 'login-stage' },          // the name is the title of the page: login.css puts "User area" away while it is here
             h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your identity'),
-                h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', onclick: () => box.querySelector('#identity-name').focus() }, icon('pencil'))),
+                h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = false; ev.currentTarget.setAttribute('aria-expanded', 'true'); box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field (#605 B)
+            h('div', { id: 'name-edit', hidden: '' }, nameField(account)), h('p', { class: 'progress', role: 'status', id: 'name-says' }),
             h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'))),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
             tile('file', at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('secret', '/secret/', 'Send a secret', 'A password or a note'),
             tile('letter', at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile('card', at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('open', '/open/', 'Open what I got', 'A picture, a link or a file')),
         h('h2', { id: 'h-have' }, 'What you have'),
-        h('section', { 'aria-labelledby': 'h-people', class: contacts ? '' : 'login-empty' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet.' : contacts === 1 ? 'One contact.' : `${contacts} contacts.`, ' ', h('a', { href: at('/contacts/') }, 'Contacts'))),
-        h('section', { 'aria-labelledby': 'h-sent', class: files.length ? '' : 'login-empty' }, h('h3', { id: 'h-sent' }, 'Sent'),
-            files.length ? [h('p', {}, files.length === 1 ? 'One file sent from this browser.' : `${files.length} files sent from this browser. The newest:`), h('ul', { id: 'last' }, last.map(r => h('li', {}, h('span', { translate: 'no' }, r.name), ': ', r.word))), h('p', {}, h('a', { href: at('/sent/') }, 'See them all, stop one, or send one again'))]
-                : h('p', {}, 'Nothing sent yet.')),
-        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', { id: 'key-loss' }, 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.', ' ', h('a', { href: at('/keys/') }, 'Keys')),          // the warning stays in sight; the rest is folded (#605 B)
-            h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE))),
+        h('div', { class: 'login-have' },          // three boxes: a drawing, a count and one line each (#605 B)
+            h('section', { class: 'login-box', 'aria-labelledby': 'h-people' }, h('span', { class: 'login-icon' }, icon('people')), h('h3', { id: 'h-people' }, 'People'), h('p', { class: 'login-count' }, String(contacts)),
+                h('p', {}, contacts === 0 ? 'No contacts yet.' : contacts === 1 ? 'One contact.' : `${contacts} contacts.`, ' ', h('a', { href: at('/contacts/') }, 'Contacts'))),
+            h('section', { class: 'login-box', 'aria-labelledby': 'h-sent' }, h('span', { class: 'login-icon' }, icon('file')), h('h3', { id: 'h-sent' }, 'Sent'), h('p', { class: 'login-count' }, String(files.length)),
+                files.length ? [h('p', {}, files.length === 1 ? 'One file sent from this browser.' : `${files.length} files sent from this browser. The newest:`), h('ul', { id: 'last' }, last.map(r => h('li', {}, h('span', { translate: 'no' }, r.name), ': ', r.word))), h('p', {}, h('a', { href: at('/sent/') }, 'See them all, stop one, or send one again'))]
+                    : h('p', {}, 'Nothing sent yet.')),
+            h('section', { class: 'login-box', 'aria-labelledby': 'h-keys' }, h('span', { class: 'login-icon' }, icon('key')), h('h3', { id: 'h-keys' }, 'Keys'),          // the warning stays in sight; the rest is behind the press
+                h('p', { id: 'key-loss' }, 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.', ' ', h('a', { href: at('/keys/') }, 'Keys')),
+                h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE)))),
         h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where', tabindex: '-1' }, 'Where this is kept'),
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
             [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
-            drive || [h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })]),
-        h('section', { 'aria-labelledby': 'h-end' }, h('h3', { id: 'h-end' }, 'End it'),
-            h('p', { class: 'row-actions', id: 'who-actions' }, nameField(account), h('span', { class: 'progress', role: 'status', id: 'name-says' }), button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }), button('Delete this identity', ending, 'danger', { id: 'remove-top' })),
-            h('p', { class: 'muted', id: 'sign-out-says' }, account.ends === 'tab' ? 'Signing out ends this tab\'s identity and its key, for good.' : 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'),
-            h('p', {}, 'What is in your identity goes with it. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'),
-            button('Delete this identity', ending, 'danger', { id: 'remove' })),
+            drive || [h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })],
+            h('p', {}, 'What is in your identity goes with it. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'), h('p', {}, button('Delete this identity', ending, 'danger', { id: 'remove' }))),          // once, here
+        h('div', { class: 'login-out', id: 'who-actions' }, button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }),          // alone and quiet at the end (#605 B)
+            h('p', { class: 'muted', id: 'sign-out-says' }, account.ends === 'tab' ? 'Signing out ends this tab\'s identity and its key, for good.' : 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.')),
         h('p', { class: 'muted' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.')))
     if (fresh) { status(prog, said || 'Your identity is ready, in this browser.', 'ok'); box.querySelector('#mine').focus() }
     else if (Array.isArray(said)) { status(prog, '', 'ok'); tellParts(prog, said) } else if (said) { status(prog, said, 'ok') }

@@ -45,6 +45,11 @@
     .login-tile { padding: 18px; }
     .login-tile:first-child { align-items: flex-start; flex-direction: column; gap: 8px; grid-column: auto; }
 }
-.login-empty { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-2); margin: var(--sg-sp-2) 0; padding-top: var(--sg-sp-2); }          /* nothing in it yet: one line */
-.login-empty h3, .login-empty p { margin: 0; }
-#name-says { flex-basis: 100%; }
+#name-edit { margin-top: var(--sg-sp-2); }
+#name-says:empty { display: none; }
+.login-have { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); margin: var(--sg-sp-2) 0 var(--sg-sp-5); }          /* People, Sent, Keys: three boxes */
+.login-box { border: 1.5px solid var(--sg-border); border-radius: 20px; display: grid; gap: 4px 12px; grid-template-columns: auto 1fr auto; align-content: start; min-width: 0; overflow-wrap: anywhere; padding: 14px; }
+.login-box h3 { align-self: center; margin: 0; }
+.login-box > :not(.login-icon, h3, .login-count) { grid-column: 1 / -1; margin: 0; }
+.login-count { align-self: center; color: var(--sg-text-heading); font-size: 1.6rem; font-weight: 700; margin: 0; }
+.login-out { border-top: 1px solid var(--sg-border); margin-top: var(--sg-sp-5); padding-top: var(--sg-sp-3); }
