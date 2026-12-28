@@ -37,6 +37,13 @@ test('the menu: the one of this tab first and marked, one press changes, a butto
     await context.close()
 })
 
+test('a quiet line says who a new tab starts as, only when there is a choice; a persona with no name is said in the language of the page', async () => {
+    const { page: p, context } = await page({ on: '/pt/login/', locale: 'pt-PT' }), line = pt('A new tab starts as the persona you used last.')
+    await open(p, { personas: [{ ...THREE[0], name: 'Without a name' }, THREE[1]] }); assert.equal(await p.innerText('#persona-next'), line); assert.ok((await p.locator('.persona-one b').allInnerTexts()).includes(pt('Without a name'))); await p.keyboard.press('Escape')
+    for (const personas of [[THREE[0]], [], [THREE[2]]]) { await open(p, { personas, current: personas[0]?.id ?? null }); assert.equal(await p.locator('#persona-next').count(), 0); await p.keyboard.press('Escape') }
+    await context.close()
+})
+
 test('the keyboard: the arrows go round, Escape closes, and the focus goes back to the button', async () => {
     const { page: p, context } = await page()
     await open(p); assert.equal(await at(p), 'a'); await p.keyboard.press('ArrowDown'); assert.equal(await at(p), 'b'); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowDown'); assert.equal(await at(p), 'c')
