@@ -137,6 +137,8 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first sc
     const tiles = page.locator('.login-do a'); assert.equal(await tiles.count(), 5); assert.deepEqual(await tiles.evaluateAll(l => l.map(a => new URL(a.href).pathname)), [`${lang}/send/`, '/secret/', `${lang}/use-cases/write-to-each-other/`, `${lang}/tools/cards/`, '/open/'])
     const [name, last] = await Promise.all([page.locator('#mine').boundingBox(), tiles.last().boundingBox()]); assert.ok(name.y < (await tiles.first().boundingBox()).y, 'the name first'); assert.ok(last.y + last.height <= 844, `the five in the first screen: ${Math.round(last.y + last.height)}`)
     assert.ok(await page.evaluate(() => { const nav = document.querySelector('.login-do'); return [...document.querySelectorAll('#where, #h-keys, #who-actions, #line')].every(e => nav.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) }), 'storage and keys come after them')
+    assert.ok(await page.locator('#key-loss').isVisible(), 'the warning about clearing the browser stays in sight'); assert.equal(await page.locator('#key-more[open]').count(), 0, 'the rest of the key is folded')
+    const before = await page.innerText('#progress'); await page.fill('#identity-name', 'Pebble 42'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#name-says').textContent.length > 0, null, { timeout: WAIT }); assert.equal(await page.innerText('#progress'), before, 'the words beside what was pressed, not at the top')
     clean(v); await v.context.close()
 })
 

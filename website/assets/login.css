@@ -46,3 +46,7 @@
     .login-tile { padding: 18px; }
     .login-tile:first-child { align-items: flex-start; flex-direction: column; gap: 8px; grid-column: auto; }
 }
+.login-empty { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-2); margin: var(--sg-sp-2) 0; padding-top: var(--sg-sp-2); }          /* nothing in it yet: one line */
+.login-empty h3, .login-empty p { margin: 0; }
+.login-stage #name-says { color: var(--sg-on-stage); margin: 8px 0 0; }
+.login-stage #name-says:empty { display: none; }
