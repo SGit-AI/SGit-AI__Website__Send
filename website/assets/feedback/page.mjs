@@ -9,7 +9,7 @@ import { current, start } from '../app/accounts.mjs'
 import { myKeys } from '../app/keystore.js'
 import { firstKey } from '../app/mykey.js'
 import { takeNote } from '../secret/pass-on.mjs'
-import { given, filesIn, mayHold } from '../secret/given.mjs'
+import { given, filesIn, mayHold, fromData } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 
@@ -63,7 +63,7 @@ async function memory(account) {
     const save = change => { Object.assign(has, change); has.sent = has.sent.slice(0, MOST_SENT); const text = JSON.stringify(has); return last = last.then(async () => { try { account.storage.setItem(KEPT, send.secret.toText(await send.secret.seal({ text, endsAt: null, opens: 'person', to: publicKey }))) } catch (e) { console.warn('not kept', e.code ?? e.name) } }) }
     return { has, save, lost }
 }
-/** A picture as the lane takes it. One that is too large is made smaller, here in the browser. */
+/** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
 async function fit(file) {
     if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
@@ -80,6 +80,12 @@ async function small(image) {
     const map = await createImageBitmap(new Blob([image.bytes], { type: image.type })), k = Math.min(1, 240 / Math.max(map.width, map.height)), c = document.createElement('canvas')
     c.width = Math.max(1, Math.round(map.width * k)); c.height = Math.max(1, Math.round(map.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(map, 0, 0, c.width, c.height); map.close(); return c.toDataURL('image/jpeg', .6)
 }
+
+/** The small copies are kept as text. The policy of this page shows a picture from this site or from an address that this browser made (blob:), and never from text (data:), so each gets such an
+ *  address when it is drawn. where: 'log' or 'next'; what was drawn there before gives its addresses back. */
+const made = { log: [], next: [] }
+const fresh = where => { for (const u of made[where]) URL.revokeObjectURL(u); made[where] = [] }
+function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?? new Blob()); made[where].push(u); return u }
 
 /** The conversation with the one who reads (issue 654): what one sent, each with what is known of it, and the box to write in. A message is
  *  { id, at, on, to, text, thumbs, sent, state: 'sending' | 'failed' | 'server', why, steps: [[words, at, more]] }; sent: how many of its parts the server has; went: how many of its pictures.
@@ -100,7 +106,7 @@ async function write(account) {
     // ---------- the pictures of the next message ----------
     let pictures = []; const thumbs = h('ul', { class: 'fb-pictures', id: 'fb-pictures', 'aria-label': 'Your pictures' })
     const input = h('input', { type: 'file', id: 'fb-picture', accept: 'image/*', multiple: true, class: 'fb-file', tabindex: '-1', 'aria-label': 'Add pictures' })
-    const drawPictures = () => thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, h('img', { src: p.thumb, alt: `Picture ${i + 1}` }), button('Remove', () => { pictures = pictures.filter(x => x !== p); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` }))))
+    const drawPictures = () => { fresh('next'); thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, h('img', { src: shownFrom('next', p.thumb), alt: `Picture ${i + 1}` }), button('Remove', () => { pictures = pictures.filter(x => x !== p); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` })))) }
     async function take(files) {
         status(says, '')
         for (const f of files) {
@@ -127,7 +133,7 @@ async function write(account) {
     }
     function bubble(m) {
         const copyIt = button('Copy the words', () => copy(m.text, copyIt), 'fb-link'), open = shown.has(m.id)
-        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, `About ${m.on}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => h('img', { src: t, alt: `Picture ${i + 1} that you sent` }))) : ''),
+        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, `About ${m.on}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => h('img', { src: shownFrom('log', t), alt: `Picture ${i + 1} that you sent` }))) : ''),
             h('p', { class: 'fb-state' }, h('span', {}, time(m.at)), h('strong', {}, STATE[m.state]), m.state === 'failed' ? button('Send again', () => post(m), 'fb-link fb-again') : '',
                 h('button', { type: 'button', class: 'fb-link', 'aria-expanded': String(open), onclick: () => { open ? shown.delete(m.id) : shown.set(m.id, 'steps'); draw(m.id) } }, open ? 'Hide details' : 'Details')),
             m.state === 'failed' && m.why ? h('p', { class: 'fb-why' }, m.why) : '',
@@ -135,7 +141,7 @@ async function write(account) {
     }
     /** stay: the message whose details were pressed, so that nothing moves; without it, the newest is in sight. */
     function draw(stay) {
-        const y = log.scrollTop, list = [...mem.has.sent].reverse(); let last = ''
+        const y = log.scrollTop, list = [...mem.has.sent].reverse(); let last = ''; fresh('log')
         log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
             : list.flatMap(m => { const d = day(m.at), new_ = d !== last; last = d; return [new_ && h('p', { class: 'fb-day muted' }, d), bubble(m)].filter(Boolean) }))
         log.scrollTop = stay ? y : log.scrollHeight
