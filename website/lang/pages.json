@@ -28,8 +28,9 @@
   "/use-cases/ask-for-a-secret/": ["every-*", "shared*", "open-people", "open-picture", "open-swap", "open-key", "open-letters", "open-file", "open-more", "open-wrong", "secret-share", "secret-sending", "send-*", "keys-*", "use-ask", "use-every"],
   "/use-cases/between-agents/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "open-more", "send-*", "home-page", "use-agents*", "use-every"],
   "/use-cases/write-to-each-other/": ["every-*", "shared*", "open-letters", "open-people", "open-picture", "open-swap", "open-key", "open-google", "open-file", "open-zip", "secret-share", "secret-sending", "send-*", "home-*", "use-letter", "use-every"],
+  "/use-cases/brief-a-board/": ["every-*", "use-board*", "use-every"],
   "/examples/": ["every-*", "examples", "vault-files"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }

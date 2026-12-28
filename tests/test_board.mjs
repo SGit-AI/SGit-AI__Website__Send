@@ -5,7 +5,8 @@
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { WAIT, start, end, visitor, go, look } from './browser.mjs'
-import { PEOPLE, PRIVATE_FOR, BUDGET, OPTIONS } from '../website/assets/app/board/story.mjs'
+import { readFileSync } from 'node:fs'
+import { PEOPLE, OWEN, BRIEFINGS, PRIVATE, PRIVATE_FOR, PRIVATE_WHY, ANSWERS, BUDGET, OPTIONS, LEVELS } from '../website/assets/app/board/story.mjs'
 
 const AT = '/use-cases/brief-a-board/', IDS = Object.keys(PEOPLE)
 before(start, { timeout: WAIT }); after(end)
@@ -49,4 +50,11 @@ describe('the Boardroom', { concurrency: 2 }, () => {
             await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width} ${colorScheme}, double text`); assert.deepEqual(v.faults, []); await v.context.close()
         }
     })
+})
+
+test('every word of the story is there in Portuguese too, and what Rui reads stays as it is (issue 581)', () => {
+    const read = f => JSON.parse(readFileSync(new URL(`../website/lang/pt/use-board-${f}.json`, import.meta.url), 'utf8')), have = { ...read('game'), ...read('story') }, need = [], note = n => n.lang || need.push(n.card, n.title, n.lead, n.ask, ...(n.points ?? []), ...(n.bars ?? []).map(b => b[0]))
+    for (const [i, l] of LEVELS.entries()) need.push(`${i + 1}. ${l.name}`, i && l.name, l.title, l.text, l.hint, l.learn); [...Object.values(BRIEFINGS), ...Object.values(ANSWERS), PRIVATE].forEach(note); need.push(...OPTIONS.map(o => o.name), OWEN.wants)
+    for (const p of [...Object.values(PEOPLE), OWEN]) need.push(p.role, `"${p.wantsEn ?? p.wants}"`, `${p.name}: "${p.wantsEn ?? p.wants}"`); for (const [id, why] of Object.entries(PRIVATE_WHY)) need.push(`Not ${PEOPLE[id].name}: ${why}`); for (const id of PRIVATE_FOR) need.push(`Somebody is missing: ${PEOPLE[id].name}, ${PEOPLE[id].role}.`)
+    const everywhere = JSON.parse(readFileSync(new URL('../website/lang/pt/every-words.json', import.meta.url), 'utf8')), page = JSON.parse(readFileSync(new URL('../website/lang/pt/use-board.json', import.meta.url), 'utf8')); assert.deepEqual(need.filter(t => t && !have[t] && !everywhere[t] && !page[t]), [])
 })

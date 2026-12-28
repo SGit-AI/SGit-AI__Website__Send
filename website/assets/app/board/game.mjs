@@ -2,7 +2,7 @@
 // Nothing is made before somebody presses Start: six keys of RSA 4096 take a phone some seconds. Nothing is sent and nothing is kept.
 // Everything can be dragged, and everything works with a press too: press a thing on the desk, then press a person (or the screen, or your folder).
 import { PEOPLE, OWEN, BRIEFINGS, PRIVATE, PRIVATE_FOR, PRIVATE_WHY, ANSWERS, BUDGET, OPTIONS, LEVELS } from './story.mjs';
-const $ = (id) => document.getElementById(id), room = $('board'), IDS = Object.keys(PEOPLE), still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const $ = (id) => document.getElementById(id), room = $('board'), IDS = Object.keys(PEOPLE), still = matchMedia('(prefers-reduced-motion: reduce)').matches, HERE = document.documentElement.lang || 'en-GB';          // the page may be in another language (#581)
 const el = (tag, props = {}, ...kids) => { const { dataset, ...rest } = props, n = Object.assign(document.createElement(tag), rest); if (dataset) Object.assign(n.dataset, dataset); n.append(...kids.filter((k) => k !== null && k !== undefined && k !== '')); return n; };
 const say = (text, kind = '') => { $('b-says').textContent = text; $('b-says').className = kind && `b-${kind}`; };
 const pause = (ms) => new Promise((ok) => setTimeout(ok, still ? 0 : ms));
@@ -17,7 +17,7 @@ const stars = [0, 0, 0, 0, 0], seats = {}, things = new Map();
 // ------------------------------------------------------------------------------------------------ the room
 function seat(id, who) {
   const line = el('span', { className: 'b-line' }, ''), key = el('span', { className: 'b-key' }, id === 'owen' ? 'no key needed' : 'no key yet');
-  const b = el('button', { type: 'button', className: 'b-seat', id: `seat-${id}` }, el('span', { className: 'b-face' }, face(who)), el('strong', {}, who.name), el('span', { className: 'b-role' }, who.role), key, line);
+  const b = el('button', { type: 'button', className: 'b-seat', id: `seat-${id}` }, el('span', { className: 'b-face' }, face(who)), el('strong', { translate: false }, who.name), el('span', { className: 'b-role' }, who.role), key, line);
   b.style.setProperty('--c', who.colour); b.dataset.target = id; seats[id] = { b, line, key }; return b;
 }
 $('b-table').append(...IDS.map((id) => seat(id, PEOPLE[id])), seat('owen', OWEN));
@@ -48,11 +48,11 @@ async function fly(id, target) {
 /** What was opened, drawn on the big screen. Every word is put in as text, never as a page. */
 function show(note, who = '', open = true) {
   const box = el('article', { className: 'b-brief' }); if (note.lang) box.lang = note.lang;
-  box.append(el('p', { className: 'b-from', lang: 'en-GB' }, who), el('h3', {}, note.title), el('p', { className: 'b-lead' }, note.lead));
-  if (note.bars) { const most = Math.max(...note.bars.flatMap((b) => b.slice(1))); box.append(el('div', { className: 'b-bars' }, ...note.bars.map(([name, cost, saves]) => { const bar = (n, cls, word) => { const i = el('i', { className: cls }); i.style.width = `${Math.max(2, n / most * 62)}%`; return el('span', { className: 'b-bar' }, i, `£${n},000 ${word}`); }; return el('div', {}, el('b', {}, name), bar(cost, 'b-cost', 'cost'), bar(saves, 'b-saves', 'less lost')); }))); }
+  box.append(el('p', { className: 'b-from', lang: HERE }, who), el('h3', {}, note.title), el('p', { className: 'b-lead' }, note.lead));
+  if (note.bars) { const most = Math.max(...note.bars.flatMap((b) => b.slice(1))); box.append(el('div', { className: 'b-bars' }, ...note.bars.map(([name, cost, saves]) => { const bar = (n, cls, text) => { const i = el('i', { className: cls }); i.style.width = `${Math.max(2, n / most * 62)}%`; return el('span', { className: 'b-bar' }, i, text); }; return el('div', {}, el('b', {}, name), bar(cost, 'b-cost', `£${cost},000 cost`), bar(saves, 'b-saves', `£${saves},000 less lost`)); }))); }
   if (note.points) box.append(el('ul', {}, ...note.points.map((p) => el('li', {}, p))));
   if (note.ask) box.append(el('p', { className: 'b-ask' }, note.ask));
-  if (note.en) box.append(el('details', { lang: 'en-GB' }, el('summary', {}, 'In English'), el('p', {}, note.en)));
+  if (note.en) box.append(el('details', { lang: HERE }, el('summary', {}, 'In English'), el('p', { lang: 'en-GB', translate: false }, note.en)));
   if (open) $('b-screen').replaceChildren(box); return box;
 }
 const screenSays = (...kids) => $('b-screen').replaceChildren(el('div', { className: 'b-idle' }, ...kids));
@@ -94,7 +94,7 @@ const PLAY = [
     const got = new Set(); IDS.forEach((id) => { keyOf(id); mark(id, 'press to ask'); }); mark('owen', '');
     put(shuffle(IDS).map((id) => ({ id, title: BRIEFINGS[id].card, note: 'a briefing' })));
     screenSays(el('p', { className: 'b-big' }, 'What does each of them want to hear?'), el('p', {}, 'Press a person to ask.')); say('Press the people first. Then give each one a briefing.');
-    press = (id) => { const w = id === 'owen' ? OWEN : PEOPLE[id]; screenSays(el('p', { className: 'b-big', lang: w.wantsEn ? 'pt-PT' : 'en-GB' }, `"${w.wants}"`), w.wantsEn ? el('p', {}, `"${w.wantsEn}"`) : '', el('p', {}, `${w.name}. ${w.role}`)); say(`${w.name}: "${w.wantsEn ?? w.wants}"`); };
+    press = (id) => { const w = id === 'owen' ? OWEN : PEOPLE[id]; screenSays(el('p', { className: 'b-big', lang: w.wantsEn ? 'pt-PT' : HERE }, `"${w.wants}"`), w.wantsEn ? el('p', {}, `"${w.wantsEn}"`) : '', el('p', {}, `${w.name}. `, w.role)); say(`${w.name}: "${w.wantsEn ?? w.wants}"`); };
     const now = run;
     drop = async (thing, id) => {
       if (id === 'owen') return say('Not to Owen yet: a briefing on paper can be read by whoever carries it.'); if (!PEOPLE[id] || got.has(id)) return;
@@ -126,7 +126,7 @@ const PLAY = [
   // 4. Only some
   async (now) => {
     const chosen = new Set(); put([]); IDS.forEach((id) => { keyOf(id); mark(id, 'not chosen'); }); mark('owen', '');
-    const ask = () => { const box = show(PRIVATE, 'Your draft, on your own screen. Nobody else has seen it.', false); $('b-screen').replaceChildren(box, el('p', { className: 'b-row' }, el('button', { type: 'button', className: 'b-go', id: 'b-wall', onclick: wall }, chosen.size ? `Encrypt it for ${[...chosen].map((id) => PEOPLE[id].name).join(' and ')}, and put it on the screen` : 'Choose who has to know'))); $('b-wall').disabled = !chosen.size; };
+    const ask = () => { const box = show(PRIVATE, 'Your draft, on your own screen. Nobody else has seen it.', false); $('b-screen').replaceChildren(box, el('p', { className: 'b-row' }, el('button', { type: 'button', className: 'b-go', id: 'b-wall', onclick: wall }, chosen.size ? `Encrypt it and put it on the screen, for: ${[...chosen].map((id) => PEOPLE[id].name).join(', ')}` : 'Choose who has to know'))); $('b-wall').disabled = !chosen.size; };
     press = (id) => { if (id === 'owen') return say('Owen has no key, so it cannot be for him.'); if (chosen.has(id)) chosen.delete(id); else chosen.add(id); seats[id].b.setAttribute('aria-pressed', String(chosen.has(id))); mark(id, chosen.has(id) ? 'chosen' : 'not chosen', chosen.has(id) ? 'ok' : ''); ask(); };
     drop = async () => {}; ask(); say('Press the people who have to know now.');
     async function wall() {
@@ -150,7 +150,7 @@ const PLAY = [
     function budget() {
       put([]); const boxes = OPTIONS.map((o) => { const i = el('input', { type: 'checkbox', value: o.id, onchange: sum }); return el('label', {}, i, el('span', {}, o.name), el('b', {}, `£${o.cost},000`)); }), total = el('p', { className: 'b-big', id: 'b-total' }), go = el('button', { type: 'button', className: 'b-go', onclick: decide }, 'Sign it, and send it to the board');
       const picked = () => OPTIONS.filter((o) => boxes[OPTIONS.indexOf(o)].querySelector('input').checked); $('b-screen').replaceChildren(el('div', { className: 'b-budget' }, el('h3', {}, 'Where does it go?'), ...boxes, total, go)); sum();
-      function sum() { const c = picked().reduce((n, o) => n + o.cost, 0); total.textContent = `£${c},000 of £${BUDGET},000`; total.classList.toggle('b-over', c > BUDGET); go.disabled = !c || c > BUDGET; }
+      function sum() { const c = picked().reduce((n, o) => n + o.cost, 0); total.textContent = `${c ? `£${c},000` : '£0'} of £${BUDGET},000`; total.classList.toggle('b-over', c > BUDGET); go.disabled = !c || c > BUDGET; }
       async function decide() {
         const mine = picked(), saves = mine.reduce((n, o) => n + o.saves, 0), best = 1014; if (saves < best) { return slip(`This avoids about £${Math.round(saves)},000 of loss a year. The same money can avoid about four times its cost. Look at the bars that you sent to Tom.`); }
         go.disabled = true; say('Signing it, and encrypting it for each of the four…'); const note = { schema: 'boardroom.decision/1', title: 'Decided', lead: 'Hardware keys, warehouse backups, and a second payment provider.', points: mine.map((o) => `${o.name}: £${o.cost},000`) };
