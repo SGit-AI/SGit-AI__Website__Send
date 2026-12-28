@@ -33,7 +33,7 @@ function ways(said = '') {
         h('div', { class: 'login-stage login-hello' }, h('h1', { id: 'hello' }, 'A new identity, in one press'), h('p', {}, 'A name, with its own keys, people and files. Have as many as you like: one for work, one for the family, one for tonight.')),
         said && h('p', { class: 'sg-warn', id: 'ended' }, said) || '',
         kept.length ? h('section', { id: 'identities', 'aria-labelledby': 'h-ids' }, h('h2', { id: 'h-ids' }, 'Identities in this browser'),
-            h('ul', {}, kept.map(a => h('li', {}, h('strong', a.name ? { translate: 'no' } : {}, a.name || 'Without a name'), ' ', `made on ${day(a.made)}`, ' ', button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id })))), button('New identity', start, '', { id: 'new-identity' })) : '',
+            h('ul', {}, kept.map(a => h('li', {}, h('strong', a.name ? { translate: 'no' } : {}, a.name || 'Without a name'), ' ', `made on ${day(a.made)}`, ' ', button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id }))))) : '',          // a new one: Start, below (#605 B)
         h('div', { class: 'login-ways' },          // the first visit: two cards side by side, one large Start; the rest folded or quiet under them (#605 B, piece 2)
             h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, h('span', { class: 'login-icon' }, icon('browser')), 'Keep it in this browser'),
                 h('p', {}, 'Only on this device. Clearing this browser loses it, for good.'),
