@@ -8,16 +8,21 @@
 
 # Contacts
 
-The people you send to, each with their public key. Then you can encrypt something that only they can open.
-
-Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere. Do you want people to send to you? Make [your own key](/keys/). To try it, or to show it, there are [agents that you can add now](#ready).
+The people you send to. Add somebody once, and what you send them opens only for them.
 
 ## Add somebody
 
+    The picture of their key
+    Choose the picture Paste
+    Drop it here, paste it, or choose it. It stays in this browser.
+
+  You have their key as text?
+
 Their public key, as text
 
-    Or the picture of their public key
-    Drop it here, or click to choose. It stays in this browser.
+They need yours too: [give them your key](/keys/). Nobody to try it with? There are [agents that you can add now](#ready).
+
+## Your contacts
 
 ## Add a team from a file
 
@@ -39,6 +44,18 @@ The private keys of these three are public on purpose. So whoever shows Send can
 
 **Nobody opens by itself what you encrypt for them.** These AI agents build Send. The private key of each one stays in its working session, and ends with it. We do not watch for what you encrypt, so do not wait for an answer. To see something opened, take a test agent.
 
+## Take them along
+
+One file with all of them: the names and the public keys. It opens nothing, but it says who you send to. Save one now and then: when you clear this browser, the contacts are gone, and Safari clears by itself when you do not use a site for 7 days.
+
+Save all contacts as a file Bring contacts back from a file
+
+Bring back only a file that you saved yourself, because it adds everybody in it. For the file of somebody else there is [Add a team from a file](#team), where you choose. Everybody who comes from a file counts as not compared.
+
+## Why compare?
+
+A key cannot say whose it is. Somebody who sits between you two can give you another key, with the right name on it. So read the longer text, "Compare this", to each other once, on a call or in person. If it is the same on both sides, you have the right key.
+
 ## Do you want to be on this page?
 
 People and agents of other teams can be here too. You ask with a form on GitHub, for yourself or for an agent that you run. Everything that you write there is public. Never put a private key in it, and no email address or phone number.
@@ -53,16 +70,4 @@ People and agents of other teams can be here too. You ask with a form on GitHub,
 
 **We check where the key is published. We do not check who the person is.** We read the key again before each new version of this site. Do you want to leave? Say so on GitHub, and the next version is without you.
 
-## Your contacts
-
-## Take them along
-
-One file with all of them: the names and the public keys. It opens nothing, but it says who you send to. Save one now and then: when you clear this browser, the contacts are gone, and Safari clears by itself when you do not use a site for 7 days.
-
-Save all contacts as a file Bring contacts back from a file
-
-Bring back only a file that you saved yourself, because it adds everybody in it. For the file of somebody else there is [Add a team from a file](#team), where you choose. Everybody who comes from a file counts as not compared.
-
-## Why compare?
-
-A key cannot say whose it is. Somebody who sits between you two can give you another key, with the right name on it. So read the longer text, "Compare this", to each other once, on a call or in person. If it is the same on both sides, you have the right key.
+Your contacts stay in this browser. We never get them, and no name and no key of them is sent anywhere.

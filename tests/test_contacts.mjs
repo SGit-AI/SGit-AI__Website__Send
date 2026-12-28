@@ -19,14 +19,16 @@ const key = async () => { const { publicKey, privateKey } = await send.keys.make
 before(async () => { [maren, second] = await Promise.all([key(), key(), start()]) }, { timeout: WAIT })
 after(end)
 
-const open = async v => { await go(v.page, '/contacts/'); await v.page.waitForSelector('#people > *', { timeout: WAIT }) }
+/** Somebody who opens every fold of /contacts/, also those of a contact that is drawn later. What is folded for everybody else has a test of its own below (issue 649). */
+const unfold = () => { if (location.pathname !== '/contacts/') return; const all = () => { for (const d of document.querySelectorAll('main details:not([open])')) d.open = true }; new MutationObserver(all).observe(document, { childList: true, subtree: true }) }
+const open = async v => { if (!v.unfolds) { v.unfolds = true; await v.context.addInitScript(unfold) } await go(v.page, '/contacts/'); await v.page.waitForSelector('#people > *', { timeout: WAIT }) }
 /** Adds a contact the way a person does. */
 async function add(page, text, name, compared = false) {
     await page.fill('#key-text', text); await page.waitForSelector('#new-name', { timeout: WAIT }); await page.fill('#new-name', name)
-    if (compared) await page.check('#new-compared')
     await page.click('#keep')
+    if (compared) { await says(page, '#list-says', /in your contacts now/); await page.locator('.person', { hasText: name }).locator('button:text("We compared it")').click(); await says(page, '#list-says', /Noted/) }
 }
-const added = async (page, ...a) => { await add(page, ...a); await says(page, '#list-says', /in your contacts now/) }
+const added = async (page, ...a) => { await add(page, ...a); await says(page, '#list-says', a[2] ? /Noted/ : /in your contacts now/) }
 const card = print => `[data-contact="${print}"]`
 /** What the browser really keeps. */
 const kept = page => page.evaluate(async () => {
@@ -68,6 +70,24 @@ describe('contacts', { concurrency: 3 }, () => {
         await page.fill('#key-text', maren.text.slice(0, 400)); await says(page, '#add-says', /damaged or incomplete/); await page.fill('#key-text', 'hello'); await says(page, '#add-says', /no public key/); assert.ok(await page.isHidden('#new-one'))
         await page.reload(); await says(page, '#count', /\(3\)/); clean(v)
     })
+    test('the page is one job: a place for the picture, a name and one press; the rest is folded, asks nothing, and opens for whoever comes to it (issue 649)', async () => {
+        const v = await visitor(), { page } = v; await go(page, '/contacts/'); await says(page, '#people', /Nobody yet/); assert.deepEqual(await page.locator('main details[open]').count(), 0)
+        for (const at of ['#key-choose', '#key-paste']) assert.ok(await page.isVisible(at), at); assert.ok(await page.isHidden('#key-text')); assert.doesNotMatch(await page.innerText('#add-form'), /compare/i)
+        await page.click('#by-text summary'); await page.fill('#key-text', maren.text); await page.waitForSelector('#new-name', { timeout: WAIT }); assert.doesNotMatch(await page.innerText('#add-form'), /compare|sha256/i, 'no number, and no question about one'); assert.equal(await page.locator('#new-one input').count(), 1, 'a name, and nothing to tick')
+        await page.fill('#new-name', NAME); await page.keyboard.press('Enter'); await says(page, '#list-says', /in your contacts now/); await page.keyboard.press('Enter'); await page.waitForTimeout(200); assert.equal(page.url(), origin + '/contacts/', 'a second Enter does not leave the page')
+        assert.equal(await page.evaluate(() => document.activeElement.textContent), NAME); assert.doesNotMatch(await page.innerText(card(maren.print)), /compare|sha256/i); await page.click(card(maren.print) + ' summary'); assert.match(await page.innerText(card(maren.print)), new RegExp(`${maren.print}[\\s\\S]*${maren.compare}[\\s\\S]*You have not compared`))
+        await page.reload(); await says(page, '#count', /\(1\)/); assert.equal(await page.locator('main details[open]').count(), 0, 'whoever has contacts sees them first')
+        for (const id of ['ready', 'team', 'file', 'compare', 'be-here']) { await page.goto('about:blank'); await go(page, `/contacts/#${id}`); await page.waitForFunction(i => document.getElementById(i)?.open, id, { timeout: WAIT }) } clean(v)
+    })
+    test('pasted anywhere on the page, or dropped beside the box: a picture and a key are read, and text for a box goes into that box (issue 649)', async () => {
+        const v = await visitor(), { page } = v, png = Buffer.from(await agentFile('lamp/public-key.png')).toString('base64'); await go(page, '/contacts/'); await says(page, '#people', /Nobody yet/)
+        const give = (kind, at, what) => page.evaluate(([kind, at, { file, html, text }]) => { const d = new DataTransfer(); if (file) d.items.add(new File([Uint8Array.from(atob(file), c => c.charCodeAt(0))], 'k.png', { type: 'image/png' })); if (html) d.setData('text/html', html); if (text) d.setData('text/plain', text); const more = { bubbles: true, cancelable: true }, e = kind === 'paste' ? new ClipboardEvent('paste', { clipboardData: d, ...more }) : new DragEvent('drop', { dataTransfer: d, ...more }); document.querySelector(at).dispatchEvent(e); return e.defaultPrevented }, [kind, at, what])
+        const html = `<img src="data:image/png;base64,${png}">`, lampRead = async how => { await page.waitForFunction(() => document.querySelector('#new-name')?.value === 'Lamp', null, { timeout: WAIT }).catch(() => assert.fail(how)); await page.click('#by-text summary'); await page.fill('#key-text', 'x'); await page.waitForSelector('#new-one', { state: 'hidden' }); await page.click('#by-text summary') }
+        for (const [kind, at] of [['paste', 'body'], ['drop', 'h1'], ['drop', '#key-drop']]) for (const what of [{ file: png }, { html }]) { assert.equal(await give(kind, at, what), true); await lampRead(`${kind} ${at} ${Object.keys(what)}`) }
+        assert.equal(await give('paste', 'body', { text: maren.text }), true); await page.waitForSelector('#new-name', { timeout: WAIT }); assert.equal(await give('paste', '#new-name', { text: 'Maren' }), false, 'the browser puts it into the box'); assert.ok(await page.isVisible('#new-name'))
+        await give('paste', 'body', { html: '<img src="https://elsewhere.example/k.png">', text: '' }); await says(page, '#add-says', /address of the picture/); assert.ok(!v.sent.some(s => /elsewhere/.test(s)))
+        await give('paste', 'body', { file: Buffer.from('not a picture').toString('base64') }); await says(page, '#add-says', /We cannot look|could not|not one of our pictures/)
+    })
     test('a private key is refused, as text, as a link and as a picture, and nothing of it is kept', async () => {
         const v = await visitor(), { page } = v; await open(v)
         for (const x of [maren.short, maren.privatePem, `${origin}/send/#${maren.short}`]) { await page.fill('#key-text', ''); await page.fill('#key-text', x); await says(page, '#add-says', /That was a private key[\s\S]*kept nothing/); assert.equal(await page.inputValue('#key-text'), ''); assert.ok(await page.isHidden('#new-one')) }
@@ -78,7 +98,7 @@ describe('contacts', { concurrency: 3 }, () => {
         for (const h of [maren.short.slice(8, 60), crumb.privateKey.slice(8, 60), maren.privatePem.slice(40, 90)]) for (const where of [everywhere, v.sent.join(), v.said.join()]) assert.ok(!where.includes(h)); clean(v)
     })
     test('another key for a name that is there is a warning: nothing changes until the person says so', async () => {
-        const v = await visitor({ accept: false }), { page } = v; await open(v); await added(page, maren.text, NAME, true)
+        const v = await visitor({ accept: false }), { page } = v; await open(v); v.accept = true; await added(page, maren.text, NAME, true); v.accept = false
         await add(page, second.text, NAME.toUpperCase()); const text = await says(page, '#new-says', /You have another key for Maren Tulipfield already/); for (const w of [maren.print, second.print, /We changed nothing/, /somebody else wants to read what you send/]) assert.match(text, new RegExp(w))
         await page.click('#replace'); assert.match(v.asked, new RegExp(`Old: ${maren.print}\\nNew: ${second.print}`)); assert.deepEqual((await kept(page)).map(c => c.fingerprint), [maren.print], 'no: the old one stays')
         await page.fill('#new-name', 'Maren, new laptop'); await page.click('#keep'); await says(page, '#count', /\(2\)/)
@@ -186,7 +206,7 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('the second press, also in another tab, adds nothing twice; a new name shows, and after Remove it can be added again', async () => {
         const v = await visitor(), { page } = v, at = offer(conductor); await open(v); const other = await v.context.newPage(); await go(other, '/contacts/'); await other.waitForSelector(at)
-        await page.locator(at + ' button').scrollIntoViewIfNeeded(); const press = await page.locator(at + ' button').boundingBox(), spot = [press.x + 60, press.y + press.height / 2]; await page.mouse.click(...spot); await says(page, at, /In your contacts/); await page.mouse.click(...spot); await page.waitForTimeout(700); assert.equal(page.url(), origin + '/contacts/', 'a double click does not leave the page'); await go(page, '/contacts/'); await says(page, '#count', /\(1\)/); assert.equal(await page.getAttribute('#ready', 'open'), null, 'whoever has contacts sees them first')
+        await page.locator(at + ' button').scrollIntoViewIfNeeded(); const press = await page.locator(at + ' button').boundingBox(), spot = [press.x + 60, press.y + press.height / 2]; await page.mouse.click(...spot); await says(page, at, /In your contacts/); await page.mouse.click(...spot); await page.waitForTimeout(700); assert.equal(page.url(), origin + '/contacts/', 'a double click does not leave the page'); await go(page, '/contacts/'); await says(page, '#count', /\(1\)/)
         await other.click(at + ' button'); await says(other, at, /In your contacts/); assert.equal((await kept(page)).length, 1)
         await page.click('a[href="#ready"]'); assert.ok(await page.isVisible(at)); await page.click(card(conductor.fingerprint) + ' button:text("Rename")'); await page.fill('.person input', 'Our boss'); await page.keyboard.press('Enter'); await says(page, at, /In your contacts, as Our boss/)
         await page.click(card(conductor.fingerprint) + ' button:text("Remove")'); await says(page, at, /Add to my contacts/); assert.deepEqual(await kept(page), []); clean(v)
