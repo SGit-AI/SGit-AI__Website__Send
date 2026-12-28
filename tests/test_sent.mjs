@@ -85,7 +85,7 @@ async function prepareMove(v) {
     await v.page.reload()
 }
 
-test('a file sent on a phone can be stopped on a computer after moving the identity', async () => {
+test('a file sent on a phone can be stopped on a computer after moving the persona', async () => {
     const phone = await visitor({ token: true, viewport: { width: 320, height: 640 }, hasTouch: true })
     const desk = await visitor({ viewport: { width: 1280, height: 800 } })
     const a = phone.page, b = desk.page

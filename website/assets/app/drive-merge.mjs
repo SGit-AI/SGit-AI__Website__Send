@@ -10,7 +10,7 @@ const time = x => { const t = Date.parse(x ?? ''); return Number.isNaN(t) ? -Inf
 
 export function merge(mine, theirs, { now = Date.now() } = {}) {
     const prints = f => (f.keys ?? []).map(k => k.fingerprint).sort().join(' ')
-    if (prints(mine) !== prints(theirs)) throw new MergeError('EKEYS', 'This identity holds other keys in your Google Drive than in this browser. Nothing was changed: choose which one to keep.')
+    if (prints(mine) !== prints(theirs)) throw new MergeError('EKEYS', 'This persona holds other keys in your Google Drive than in this browser. Nothing was changed: choose which one to keep.')
     const marks = new Map()
     for (const r of [...(mine.removed ?? []), ...(theirs.removed ?? [])]) { const k = r.list + '\n' + r.id, was = marks.get(k); if (!was || time(r.at) > time(was.at)) marks.set(k, { list: r.list, id: r.id, at: r.at }) }
     const out = { ...mine, made: new Date(now).toISOString(), removed: [...marks.values()] }

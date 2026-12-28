@@ -8,12 +8,12 @@
 
 # Drive on a second device
 
-Sign in with Google, and this page lists the files in your Google Drive that were made with this sign-in, those of Send first. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.
+Sign in with Google, and this page lists the files in your Google Drive that were made with this sign-in, those of Send first. Use it on a device where you did not send them: if they are listed, Send can find a persona kept in Drive there too.
 
 It asks for the same one permission as sending through Drive: only files that were made with this sign-in. Other sites of ours share it, so the list can hold files that Send did not make. It changes nothing. Your sign-in is kept in this browser, encrypted, for an hour at most.
 
 Sign in with Google
 
-When this page shows the files, [the page of an identity in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
+When this page shows the files, [the page of a persona in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
 
 [Back to Admin](/admin/)

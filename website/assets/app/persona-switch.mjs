@@ -38,6 +38,6 @@ export function openPersonas(anchor, { area = `${LANG}/login/` } = {}) {
         fresh: () => here?.ends === 'tab' ? open(`${area}?new`, '_blank', 'noopener') : away(),          // a persona of one tab is never ended by a press here
         file: () => here?.ends === 'tab' ? open(`${area}?new=file`, '_blank', 'noopener') : location.assign(`${area}?new=file`),
         look: () => { if (!here) return; openLook({ persona: { name: here.name, look: here.look }, change: look => { const tidy = tidyLook(look); setLook(here.id, tidy, letters(here.name)); wear(tidy) } }) },
-        signOut: () => { if (!here) return; if (here.ends === 'tab' && !sure('Signing out ends this tab\'s identity and its key, for good.')) return; leave(here.id); location.reload() },          // a persona of one tab ends with it: asked first
+        signOut: () => { if (!here) return; if (here.ends === 'tab' && !sure('Signing out ends this tab\'s persona and its key, for good.')) return; leave(here.id); location.reload() },          // a persona of one tab ends with it: asked first
     } })
 }

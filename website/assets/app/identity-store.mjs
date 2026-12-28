@@ -18,7 +18,7 @@ export async function contactsIn(name) { const d = name && await db(name); if (!
 /** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
 export async function alreadyHere(prints) {
     if (!prints.length) return null
-    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the identity ${a.name || 'without a name'}`]), [OLD, 'what it kept outside of an identity']])
+    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the persona ${a.name || 'without a name'}`]), [OLD, 'what it kept outside of a persona']])
         if ((await keysIn(name)).some(k => prints.includes(k.fingerprint))) return where
     return null
 }

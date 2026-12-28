@@ -56,7 +56,7 @@ test('a page view sends one note, with only the fields the privacy page names', 
     const extra = [...fields(sent)].filter(k => !ALLOWED.has(k))
     assert.deepEqual(extra, [], 'no field beyond those named')
     const text = JSON.stringify(sent)
-    assert.doesNotMatch(text, /"(email|account)"/, 'no identity'); assert.doesNotMatch(text, /Europe\/|Lisbon/, 'never the time zone itself')
+    assert.doesNotMatch(text, /"(email|account)"/, 'no persona'); assert.doesNotMatch(text, /Europe\/|Lisbon/, 'never the time zone itself')
     assert.ok(posted.length >= 1, 'the note went to the note host, sealed')
     await context.close()
 })
@@ -288,7 +288,7 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: Pause and Resume by 
     await context.close()
 })
 
-test('nobody can be named: identity is off, whatever a page or a script asks (408)', async () => {
+test('nobody can be named: persona is off, whatever a page or a script asks (408)', async () => {
     const { page, context } = await visitor()
     await page.goto(SITE + '/learn/'); await settle(page)
     assert.deepEqual(await page.evaluate(() => [window.SGObs.identify({ email: 'made-up@example.com', account: 'made-up' }), window.SGObs.share(true), window.SGObs.identity().sharing]), [false, false, false])

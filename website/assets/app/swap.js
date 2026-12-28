@@ -55,7 +55,7 @@ async function named(send, k, wanted) {
     const now = { ...k, name: wanted, card: b64(await cardOf(send, k, wanted)) }; await myKeys.put(now); return now
 }
 /** In an identity: the name on the card is the identity's, said, not asked. */
-const idLine = () => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card has the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
+const idLine = () => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card has the name of this persona. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
 const nameField = (id, value) => h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
 const nameBoxOf = (field, ...more) => h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, ...more, h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
 

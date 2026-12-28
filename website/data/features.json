@@ -519,7 +519,7 @@
       "features": [
         {
           "id": "my-key",
-          "feature": "Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. Outside an identity the private half is kept in a form that no page can copy out; in an identity it can be copied out, so that the identity can move",
+          "feature": "Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. Outside a persona the private half is kept in a form that no page can copy out; in a persona it can be copied out, so that the persona can move",
           "status": "trial",
           "since": "v0.1.11",
           "evidence": "`assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41"
@@ -1020,7 +1020,7 @@
           "evidence": "`website/assets/app/open.js`, `website/assets/secret/secret.mjs`, `tests/test_next.mjs` (Issues__Send #606)"
         },
         {
-          "feature": "An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you",
+          "feature": "A persona as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new persona, in this browser or another one. The file is not encrypted: whoever has it is you",
           "status": "trial",
           "since": "v0.2.34",
           "evidence": "`website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605)"

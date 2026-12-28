@@ -10,7 +10,7 @@ const person = (p, name, more = {}) => ({ name, fingerprint: p, publicText: 'mad
 const file = more => ({ format: 'send.sgit.ai identity', version: 1, made: '2026-12-27T10:00:00.000Z', identity: { name: 'Made Up', ends: 'never', until: null }, keys: [key('sha256:aaaa')], contacts: [], sent: [], other: [], removed: [], ...more })
 const T = '2026-12-27T12:00:00.000Z'
 
-describe('two devices, one identity (605 piece E)', () => {
+describe('two devices, one persona (605 piece E)', () => {
     test('what each device added is in both', () => {
         const m = merge(file({ contacts: [person('sha256:1', 'Jo')], sent: [{ id: 'a', kind: 'send-transfer' }] }), file({ contacts: [person('sha256:2', 'Al')], sent: [{ id: 'b', kind: 'send-transfer' }] }))
         assert.deepEqual(m.contacts.map(c => c.name).sort(), ['Al', 'Jo']); assert.deepEqual(m.sent.map(e => e.id).sort(), ['a', 'b'])

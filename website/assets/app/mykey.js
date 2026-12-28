@@ -21,7 +21,7 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
 /** What an identity's key loses, said where a key is made (security, #605). */
 /** What an identity's key can do, and its risk that is not said elsewhere on the page: security's words (#605, PRINCIPLES.md 7 and 9). The same two in login.js. */
-export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your persona can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
 /** A key made at once for an identity, with no words and no backup: it can be taken out as a file, so that the identity can move (#605). */
 /** "public-key-of-maren-harbour-3f2a….png", or as before for a key with no name: letters and digits of the name only, so that no file system minds it. */
@@ -60,7 +60,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         if (!mine.length) return start()
         for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
         const [first, ...older] = mine
-        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same identity.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
+        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'tab-only' }, 'This key lasts as long as this tab, across its pages. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, and goes when this site is opened here after that. To delete it now, sign out. A copy of this tab is the same persona.') : '', newest(first, offered), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
 
     function facts(k, offered = false) {

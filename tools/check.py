@@ -24,6 +24,7 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  14. the four ways to use Send: each one has every feature or says why not, and what is live exists: tools/modes.py --check
  15. the version is one number in one place: tools/version.json agrees with website/data/versions.json and every page
  16. people read "encrypted", and not "locked": tools/words.py (issue 386)
+     and "persona", and not "identity", in English and Portuguese: tools/persona.py (Issues__Send #665)
  17. the pages that say what sending a file needs name all three ways: inside a picture, the person's own Google Drive, and an access key (issues 420 and 433)
  18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
  19. where the home page and Prices name a file size, in English and Portuguese, it is the limit of the way named beside it, as
@@ -557,6 +558,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
+        self.run_step('python3 tools/persona.py', [sys.executable, 'tools/persona.py'])          # "persona", and not "identity" (Issues__Send #665)
         self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')

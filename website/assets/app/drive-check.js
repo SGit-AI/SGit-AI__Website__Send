@@ -16,7 +16,7 @@ function one(x) {
     const line = [`Made on ${day(file.createdTime)}`, file.size && bytesLabel(Number(file.size)), file.shared === true ? 'Whoever has its picture or link can open it' : file.shared === false ? 'Not shared' : ''].filter(Boolean).join(' · ')
     const open = canOpen(x) && button('Open', () => { if (leaveNote(entry.value, 'own')) location.href = '/open/'; else status(says, 'This browser keeps no notes, so the file cannot be handed to the page that opens it.', 'error') }, 'secondary', { 'data-open': file.id, 'aria-label': `Open: ${name}` })
     return h('li', { 'data-file': file.id }, h('h3', { translate: 'no' }, name ?? 'An encrypted file'), h('p', {}, line),
-        !entry && h('p', { class: 'muted' }, sure ? 'This identity has no key for it. Another identity or another device sent it. To open it, use its picture, or the identity that sent it.' : 'It has the name that Send gives, so it looks like a file of Send. This identity has no key for it.'),
+        !entry && h('p', { class: 'muted' }, sure ? 'This persona has no key for it. Another persona or another device sent it. To open it, use its picture, or the persona that sent it.' : 'It has the name that Send gives, so it looks like a file of Send. This persona has no key for it.'),
         h('p', { class: 'muted' }, 'In Drive: ', h('span', { translate: 'no' }, file.name)), open && h('p', { class: 'row-actions' }, open))
 }
 const apart = (id, title, words, names) => names.length ? h('details', { id }, h('summary', {}, title), h('p', {}, words), h('ul', {}, names.map(n => h('li', { translate: 'no' }, n)))) : ''
@@ -24,7 +24,7 @@ const apart = (id, title, words, names) => names.length ? h('details', { id }, h
 function draw(files, entries) {
     const { ours, others, identities, missing } = join(files, entries)
     list.replaceChildren(...ours.length ? [h('h2', {}, 'Files that Send made'), h('ul', { class: 'list', id: 'trial-ours' }, ours.map(one))] : [],
-        identities ? h('p', { id: 'trial-identities' }, `${many(identities, 'One identity of Send is', 'identities of Send are')} kept in this Drive too.`) : '',
+        identities ? h('p', { id: 'trial-identities' }, `${many(identities, 'One persona of Send is', 'personas of Send are')} kept in this Drive too.`) : '',
         apart('trial-missing', `Sent from here, and not in this Drive: ${missing.length}`, 'They were deleted, or they are in the Drive of another Google account. We cannot tell which.', missing.map(entry => realName({ entry }))),
         apart('trial-others', `Not made by Send: ${others.length}`, 'Other sites of ours share this sign-in, so Google shows their files here too. Send does not open, change or delete them.', others.map(f => f.name)))
     status(says, ours.length ? `${many(ours.length, 'One file', 'files')} that Send made in this Drive.` : 'No file that Send made is in this Drive, or Google does not show them here.', ours.length ? 'ok' : 'error')

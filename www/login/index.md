@@ -10,6 +10,6 @@
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 
-This page needs JavaScript, because your identity is kept only in your browser.
+This page needs JavaScript, because your persona is kept only in your browser.
 
 Looking in this browser…

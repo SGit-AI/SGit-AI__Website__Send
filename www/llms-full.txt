@@ -80,7 +80,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 - [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 - [User area: start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
-- [Your identity in Google Drive](/login/drive/index.md): Keep your identity in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your identity reaches nothing.
+- [Your persona in Google Drive](/login/drive/index.md): Keep your persona in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your persona reaches nothing.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.
@@ -681,7 +681,7 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.
 
-- **Your sign-in** is kept in this browser, encrypted, for up to an hour. It is deleted when you disconnect, when you sign out of your identity or delete it, and when you remove everything of Send from this browser. When its hour is over it is of no use, and the next page of that identity that needs Google deletes it.
+- **Your sign-in** is kept in this browser, encrypted, for up to an hour. It is deleted when you disconnect, when you sign out of your persona or delete it, and when you remove everything of Send from this browser. When its hour is over it is of no use, and the next page of that persona that needs Google deletes it.
 
 - **Your name, email address and photo** come from Google, so that you see which account you use. They stay in the page, and are gone when it closes.
 
@@ -852,7 +852,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 
 | Feature | Status | Since | Evidence |
 |---|---|---|---|
-| Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. Outside an identity the private half is kept in a form that no page can copy out; in an identity it can be copied out, so that the identity can move | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41 |
+| Your own key, made in this browser: a picture with a public key to give away, the same key as text, the fingerprint, a backup that is encrypted with eight words, bring it back, delete it. Outside a persona the private half is kept in a form that no page can copy out; in a persona it can be copied out, so that the persona can move | trial | v0.1.11 | `assets/app/mykey.js`, `assets/app/keystore.js`, `tests/test_lock.mjs`; you give the picture of it, and no link, since v0.1.41 |
 | A letter: one picture with a message, your public key and your signature, for one person whose card you have. It opens only with their key, on Open or in the box of the home page, and shows nothing unless all of it checks: then the text, what it proves (written for your key, signed with the key inside it, an answer to your last letter when the number came back), and the writer in your contacts, not compared yet. Write back under it, or from your contacts. Every letter has the same size; the names and the stamp of your key stand on the picture only when you switch them on | trial | v0.2.27 | `assets/secret/letter.mjs`, `assets/app/letter-read.js`, `assets/app/letter-write.js`, `tests/test_letter.mjs` (the 19 checks of the format), `tests/test_letter_page.mjs`; the format by cl-1.send.crm, read by cl-1.security.semgrep; no two real people have tried it on this site yet |
 | A backup saved while swapping keys brings back the card too, the same card for everybody, so letters written before a cleared browser open again; the signing key comes back not extractable, and a card that the contacts do not know is not kept | trial | v0.2.32 | `assets/app/unlock.js` restoreForm and signingFrom, `tests/test_backup_restore.mjs`; read by cl-1.security.semgrep |
 | Letters for agents, by code alone: the program `letters.mjs` makes a key, writes, opens and deletes letters, and shows the number to compare before an agent says that it compared it. No browser, no packages, no network; it runs on the code of this site | trial | v0.2.28 | `static/test-agents/letters.mjs`, `static/test-agents/paper.mjs`, `tests/test_letters_program.mjs`; its letters open on the page and the page's open in it (`tests/test_letter_page.mjs`); tried by cl-1.send.crm with two real letters |
@@ -952,7 +952,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A first account, since v0.2.13: /login/ starts one that lives in this browser only, with its own place for what it keeps, until the tab closes, for a day, or until it is removed; its key is made at once and, since v0.2.33, needs no eight words, recovery code or passkey. Not there yet: the account with Google | trial | v0.2.13 | `website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486) |
 | Tell us, since v0.2.39: a device that is set up for it sends words and up to five pictures, pasted, dropped or chosen, to the team, encrypted and signed; a photo loses its place and time first | trial | v0.2.39 | `website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228, #653) |
 | One next step after something was opened, since v0.2.39: make a card back, or send something back | shipped | v0.2.39 | `website/assets/app/open.js`, `website/assets/secret/secret.mjs`, `tests/test_next.mjs` (Issues__Send #606) |
-| An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you | trial | v0.2.34 | `website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605) |
+| A persona as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new persona, in this browser or another one. The file is not encrypted: whoever has it is you | trial | v0.2.34 | `website/assets/app/identity-file.mjs`, `website/assets/app/login.js`, `tests/test_identity_file.mjs` (Issues__Send #605) |
 | How it works, in Portuguese, since v0.2.33: /pt/learn/, /pt/learn/what-a-letter-proves/, /pt/learn/letters/, /pt/learn/qr-codes/ and /pt/learn/vaults-and-keys/ | shipped | v0.2.33 | `website/lang/pt/`, `tests/test_lang.mjs`, `tests/test_letters_page.mjs` (Issues__Send #581) |
 | The first five minutes, and what to do when something goes wrong, in Portuguese, since v0.2.31: /pt/learn/start/, /pt/learn/problems/ and /pt/learn/problems/letter/, in the words that the buttons and messages have | shipped | v0.2.31 | `website/lang/pt/`, `tools/lang.py`, `tests/test_lang.mjs` (Issues__Send #581) |
 | What a letter proves, since v0.2.30: a page that says what the signature and the number to compare are worth, linked under every opened letter; and letter.py, with which an agent opens and checks a letter in Python | shipped | v0.2.30 | `website/pages/learn/what-a-letter-proves/index.md`, `website/static/test-agents/letter.py`, `tests/test_letters_program.mjs` (Issues__Send #574, #576) |
@@ -1412,13 +1412,13 @@ This page reads its data with JavaScript.
 
 # Drive on a second device
 
-Sign in with Google, and this page lists the files in your Google Drive that were made with this sign-in, those of Send first. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.
+Sign in with Google, and this page lists the files in your Google Drive that were made with this sign-in, those of Send first. Use it on a device where you did not send them: if they are listed, Send can find a persona kept in Drive there too.
 
 It asks for the same one permission as sending through Drive: only files that were made with this sign-in. Other sites of ours share it, so the list can hold files that Send did not make. It changes nothing. Your sign-in is kept in this browser, encrypted, for an hour at most.
 
 Sign in with Google
 
-When this page shows the files, [the page of an identity in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
+When this page shows the files, [the page of a persona in Google Drive](/login/drive/) can be switched on. Until then it says that it is not.
 
 [Back to Admin](/admin/)
 
@@ -6390,7 +6390,7 @@ This site is static files on GitHub Pages: it has no way to receive a request bo
 
 The other sites of ours that are set up for this sign-in: [`health.sovereignweb.site`](https://health.sovereignweb.site/), [`wellness.health.sovereignweb.site`](https://wellness.health.sovereignweb.site/), [`mykneescore.health.sovereignweb.site`](https://mykneescore.health.sovereignweb.site/), [`metrics.health.sovereignweb.site`](https://metrics.health.sovereignweb.site/), [`supplements.health.sovereignweb.site`](https://supplements.health.sovereignweb.site/), [`health-check.template.sovereignweb.site`](https://health-check.template.sovereignweb.site/).
 
-The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this identity; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
+The sign-in is kept in this browser, encrypted with a key of this browser that cannot be copied out, for up to an hour, and deleted when you sign out. So a reload and the other pages of Send have it too. Every page of send.sgit.ai shares one storage in your browser. The pages that keep secrets (Secret, Keys, Contacts, Tools) do not load the code for Google and cannot reach Google, so they never use your sign-in. A fault in any page of this site could. To disconnect makes this browser forget it at once, in every tab of this persona; at Google it ends by itself within the hour. "End the permission at Google" takes it from Send and from our other sites that use the same sign-in, on every device. Google may take a short while. Google brings it back in an address of [a small page of ours](/google/), which takes it out of the address before it does anything else. The file stays in your Drive until you remove it. **Take it back** stops the sharing first, and then puts the file in the bin.
 
 ## Two secrets that must not be confused
 
@@ -6403,7 +6403,7 @@ The **access key** says who may upload. It goes in a request header to the serve
 | What | Where it is | Who could open it all the same |
 |---|---|---|
 | The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
-| The private half of a person's key | in their browser's storage. Outside an identity: in a form that no page can copy out, and in their backup, encrypted with eight words. In an identity: in a form that can be copied out, so that the identity can move, and with no backup. The file of an identity, if one was saved, is not encrypted | whoever uses their browser, has the backup and the words, or has the file of an identity, if one was saved. A page on this site can use the key while it runs. Code that attacks this site, or a bad browser extension, could also copy the key of an identity |
+| The private half of a person's key | in their browser's storage. Outside a persona: in a form that no page can copy out, and in their backup, encrypted with eight words. In a persona: in a form that can be copied out, so that the persona can move, and with no backup. The file of a persona, if one was saved, is not encrypted | whoever uses their browser, has the backup and the words, or has the file of a persona, if one was saved. A page on this site can use the key while it runs. Code that attacks this site, or a bad browser extension, could also copy the key of a persona |
 | The public half | in the picture with the public key | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 **To compare the fingerprint:** call the person on a number that you know. Compare the whole fingerprint together. If it differs, stop.
@@ -6758,7 +6758,7 @@ The read key is derived from the vault key one way, so a read key can never be t
 
 ## Your own key, to receive
 
-The other keys on this page open one vault or one file. [Your own key](/keys/#yours) is different: other people encrypt things for it, and only you open them. Your browser keeps it apart from the keyring, so it is not in the export. Outside an identity it is in a form that no page can copy out, and its only copy is the backup that you save at the moment you make it. In an identity it can be copied out, so that the identity can move. [Who can open it](/learn/#who) explains how it is used.
+The other keys on this page open one vault or one file. [Your own key](/keys/#yours) is different: other people encrypt things for it, and only you open them. Your browser keeps it apart from the keyring, so it is not in the export. Outside a persona it is in a form that no page can copy out, and its only copy is the backup that you save at the moment you make it. In a persona it can be copied out, so that the persona can move. [Who can open it](/learn/#who) explains how it is used.
 
 The public keys of other people are [your contacts](/contacts/). They stay in this browser too, and they are not secret. What matters is that each one is the right one, so compare the longer text with the person once. To try the whole way with nothing real, there are three [test agents](/test-agents/), with private keys that we publish on purpose.
 
@@ -6848,24 +6848,24 @@ Something did not work? See [I cannot open a letter](/learn/problems/letter/).
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 
-This page needs JavaScript, because your identity is kept only in your browser.
+This page needs JavaScript, because your persona is kept only in your browser.
 
 Looking in this browser…
 
 
 ==============================================================================
 
-# Your identity in Google Drive
+# Your persona in Google Drive
 
-> Keep your identity in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your identity reaches nothing.
+> Keep your persona in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your persona reaches nothing.
 
 *Source: <https://send.sgit.ai/login/drive/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Your identity in Google Drive
+# Your persona in Google Drive
 
-The file of your identity, kept in your own Google Drive too, so that your other devices can have it. This page may reach Google Drive; the page of your identity reaches nothing.
+The file of your persona, kept in your own Google Drive too, so that your other devices can have it. This page may reach Google Drive; the page of your persona reaches nothing.
 
 
 ==============================================================================

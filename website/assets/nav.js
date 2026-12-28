@@ -67,7 +67,7 @@ try {
     var idLink = document.querySelector('a.nl.sign'), idMenu = function () { return idLink.hasAttribute('data-identity') }
     if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
     window.sendBar = function (name) {          // null: nobody
-        var pt = /^pt/.test(document.documentElement.lang), area = pt ? 'Identidade' : 'User area', all = document.createElement('span'), says = name || (pt ? 'a tua identidade' : 'your identity')
+        var pt = /^pt/.test(document.documentElement.lang), area = pt ? 'Persona' : 'User area', all = document.createElement('span'), says = name || (pt ? 'a tua persona' : 'your persona')
         all.setAttribute('translate', 'no'); all.textContent = says; idLink.replaceChildren(name === null ? area : all)
         var set = { 'aria-label': area + ': ' + says, role: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-identity': '', 'data-letters': (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join('') }
         for (var k in set) if (name === null) idLink.removeAttribute(k); else idLink.setAttribute(k, set[k])

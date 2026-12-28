@@ -60,7 +60,7 @@ test('a new persona goes to the ways in, also with a persona in this tab; signin
     await go(page, '/'); await chip(page); await Promise.all([page.waitForURL(/\/login\/$/), page.click('#persona-file')]); await page.waitForSelector('details[open][id="from-file"]', { timeout: WAIT })          // and from a file: that way is open
     await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
     await go(page, '/'); v.accept = false; await chip(page); await page.click('#persona-out')
-    assert.match(v.asked, /ends this tab's identity and its key/); assert.ok(await page.evaluate(() => !!sessionStorage.getItem('send.sgit.ai.acct.tab')), 'still there after No')
+    assert.match(v.asked, /ends this tab's persona and its key/); assert.ok(await page.evaluate(() => !!sessionStorage.getItem('send.sgit.ai.acct.tab')), 'still there after No')
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 

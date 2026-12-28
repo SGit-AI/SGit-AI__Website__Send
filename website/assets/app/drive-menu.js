@@ -18,7 +18,7 @@ export async function driveMenu({ google, as, to, other, leave, said }) {
     as.querySelector('.sign-menu').replaceChildren(h('div', { class: 'who-is' }, canvas, h('span', {}, name, mail)),
         till, h('p', {}, 'Your files go here. Send uses only the files that it made.'),
         h('a', { class: 'btn secondary', id: 'drive-files', href: '/sent/' }, 'See what you sent'), press('Use another account', other, 'other-account'), press('Disconnect', leave, 'signed-out'),
-        h('p', { class: 'muted' }, 'In this browser, for this identity. No file is removed, and your other devices stay signed in.'),
+        h('p', { class: 'muted' }, 'In this browser, for this persona. No file is removed, and your other devices stay signed in.'),
         press('End the permission at Google', remove, 'remove-send', 'danger'), h('p', { class: 'muted' }, 'Send, and our other sites that use the same sign-in, lose it on every device. Google may take a short while. Your files stay in your Drive.'))
     let shown = null, round = 0
     await styled()          // its look is in ../send-file.css

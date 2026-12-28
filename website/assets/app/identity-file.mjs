@@ -42,12 +42,12 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 const pem = der => `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der)).match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`          // the form importPrivateKey reads; built here, never kept (tools/check.py EXCEPTIONS names this line)
 
 const SAYS = {
-    EJSON: 'This is not a file of an identity: it cannot be read as one.',
-    EDAMAGED: 'This file of an identity is damaged: it is not what was saved. Nothing was kept.',
-    EFORMAT: 'This is not a file of an identity of Send.',
+    EJSON: 'This is not a file of a persona: it cannot be read as one.',
+    EDAMAGED: 'This file of a persona is damaged: it is not what was saved. Nothing was kept.',
+    EFORMAT: 'This is not a file of a persona of Send.',
     ENEWER: 'This file was made by a newer page of Send. Load this page again, and try once more.',
-    EBIG: 'This file is too large to be the file of an identity.',
-    EFIELD: 'This file of an identity is damaged: something in it is not what it should be.',
+    EBIG: 'This file is too large to be the file of a persona.',
+    EFIELD: 'This file of a persona is damaged: something in it is not what it should be.',
     ENAME: 'The name in this file is not one that a card can hold.',
     ETWICE: 'This file holds the same key twice.',
     EPAIR: 'A key in this file does not match its own public half. Nothing was kept.',
