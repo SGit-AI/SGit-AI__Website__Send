@@ -27,6 +27,9 @@ const LINKS = ['transfer', 'friendly', 'read-key', 'vault-key']
 /** The two forms of the page: about one link, or for whatever somebody has. */
 const about1 = on => document.documentElement.classList.toggle('o-link', on)
 /** The title and the sentence of the card. Gives the title. */
+/** The one next step after a file opened (#606). A press of it, or of the line for somebody with nothing to open, is counted as the step next.pressed: no band, no kind. */
+const nextBack = on => { $('#next-back').hidden = !on }
+for (const a of document.querySelectorAll('[data-next]')) a.addEventListener('click', () => { tally('next.pressed'); if (/^pt/.test(document.documentElement.lang) && !a.pathname.startsWith('/pt/')) a.href = '/pt' + a.pathname })          // both have a page of their own in Portuguese          // a press, and nothing about what was opened (#606)
 const head = (title, words) => { $('#link-title').textContent = title; $('#link-words').textContent = words; $('#link-words').hidden = !words; return $('#link-title') }
 
 /** The picture that was given stands large in the box while it is read and opened. It is drawn here, and goes with the next one. */
@@ -114,7 +117,7 @@ delete form.dataset.pressed
 async function picture(files) {
     const want = wanted, tell = (text, help) => { el.prog.classList.remove('going'); status(el.prog, text, 'error'); if (help) el.prog.append(' ', helpLink(help)) }
     let mine = round
-    const clean = () => { mine = ++round; missing(''); forget(); about1(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
+    const clean = () => { mine = ++round; missing(''); forget(); about1(false); nextBack(false); showGiven(); el.box.replaceChildren(); newBadges(); el.manual.value = ''; history.replaceState(null, '', location.pathname) }
     if (!want) clean()                                       // else the card that asks for the key stays, until it is there
     if (files.length === 2) { await picture([files[0]]); return picture([files[1]]) }          // the two halves of a pair, given at once (#522)
     if (files.length > 1) return tell('That was more than one file. Choose the one picture that was sent to you.')
@@ -126,7 +129,7 @@ async function picture(files) {
         let got = null
         try { got = await way.read(files[0]) } catch (e) { tally('picture.unread'); return mine === round && tell(e.message) }
         if (mine !== round) return
-        if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => tally('share.opened', 'file'), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
+        if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => (tally('share.opened', 'file'), nextBack(true)), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
     try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
@@ -212,7 +215,7 @@ async function run(from = location.hash, noun = from === location.hash ? 'link' 
     status(el.prog, '')
     const card = { send, el, head, current, keep: f => { forget = f }, pressed: was.pressed || auto, focus: was.focus, as, keyPicture: picture, record: noun === 'file' ? record : null }; record = null
     if (google) return openGoogle({ ...card, pressed: auto, focus: was.pressed || was.focus, link: google,          /* a press before our code was here does not count: the card had not said yet that it is Google that gets a visit */
-        broken: () => about1(false), opened: () => { tally('share.opened', 'file'); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
+        broken: () => about1(false), opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.fileId === google.fileId, current) } }).catch(cannot)
     if (parsed.kind === 'empty') return
     if (parsed.kind === 'unknown') return el.box.replaceChildren(h('p', { class: 'sg-danger' }, 'This page does not know that link. It may be damaged or incomplete. Copy the whole link again, or ask the sender for it. ', helpLink('full-link')))     // no part of it is shown: it can hold a key
     if (parsed.kind === 'recipient') return el.box.replaceChildren(h('div', { class: 'sg-note' }, h('p', {}, 'This is somebody\'s public key. With it you can send them something that only they can open.'), h('p', {}, h('button', { class: 'btn', type: 'button', id: 'send-to-them', onclick: () => goTo(parsed.to) }, 'Send them something'))))
@@ -299,7 +302,7 @@ async function transfer(parsed, card, auto) {
             say('Opening it in this browser…')
             return { ...got ?? { ...await send.openFile(locked, key), size: locked.length }, last, stored: locked }
         },
-        opened: () => { tally('share.opened', 'file'); openedFile(e => e.transferId === id, card.current) } })
+        opened: () => { tally('share.opened', 'file'), nextBack(true); openedFile(e => e.transferId === id, card.current) } })
 }
 
 async function vault(parsed, current) {
