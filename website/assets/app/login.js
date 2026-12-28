@@ -113,10 +113,10 @@ async function bring() {
 async function people() { return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0 } }          // a tab account keeps its contacts in each page's memory
 
 /** The area: what one has first (files, secrets, people, keys), how long it stays in one line with more behind it, and ending it last. */
-const bar = name => { const a = document.querySelector('a.nl.sign'), area = document.documentElement.lang.startsWith('pt') ? 'Identidade' : 'User area'; if (!a) return; a.replaceChildren(name ? h('span', { translate: 'no' }, h('i', {}, area + ': '), h('wbr'), name) : area); a.toggleAttribute('data-identity', !!name); if (name) a.setAttribute('aria-label', `${area}: ${name}`); else a.removeAttribute('aria-label') }          // the bar names the identity at once, as nav.js does on every page (#605)
+const bar = name => globalThis.sendBar?.(name)          // the bar names the identity at once, as nav.js does on every page (#605)
 async function area({ fresh = false, said = '' } = {}) {
     const account = current()
-    if (!account) { bar(''); return ways() }
+    if (!account) { bar(null); return ways() }
     bar(account.name)
     if (!account.look) account.look = looks(account)          // an identity from before #665: its look once, at the first visit here
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people(), drive = account.ends !== 'tab' && await driveOn() ? h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'), h('p', {}, account.drive ? 'Kept in your Google Drive too.' : 'Keep this identity in your own Google Drive too, to use it on your other devices.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/drive/`, id: 'to-drive-page' }, account.drive ? 'Google Drive: bring it in step, or keep it only here' : 'Keep it in my Google Drive'))) : ''

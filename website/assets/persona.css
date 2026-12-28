@@ -6,7 +6,6 @@
 .persona-mark[data-colour="rose"] { background: var(--sg-persona-rose); }
 .persona-mark[data-colour="green"] { background: var(--sg-persona-green); }
 .persona-mark[data-colour="slate"] { background: var(--sg-persona-slate); }
-html[data-persona] .sg-header { border-top: 5px solid var(--sg-accent); }          /* on every page, at a glance */
 
 .persona-box { background: var(--sg-panel, var(--sg-bg)); border: 1px solid var(--sg-border); box-shadow: var(--sg-lift, var(--sg-shadow)); color: var(--sg-text); overflow: auto; padding: 0; }
 .persona-box::backdrop { background: rgba(4, 16, 28, .66); }

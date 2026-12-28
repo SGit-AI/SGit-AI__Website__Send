@@ -3,6 +3,7 @@
  * (security, plan of #665). It protects against a shared screen, and not against a fault in a page of this address, which can read all of its storage.
  *
  *   openPersonas(anchor, { area })   area: the address of the user area in the language of the page
+ *   press(anchor)                    the same from the bar, with its CSS
  *   half()                           what is half done on this page, as one sentence, from globalThis.sendHalf(), or '' */
 import { list, current, use, leave, startNext, setLook } from './accounts.mjs'
 import { openMenu } from './persona-menu.mjs'
@@ -16,6 +17,16 @@ export const half = () => { try { const s = globalThis.sendHalf?.(); return type
 function personas(here) {
     const all = list().map(a => ({ id: a.id, name: a.name || 'Without a name', look: tidyLook(a.look), kept: a.drive ? 'In this browser and in your Google Drive' : a.ends === 'day' ? 'In this browser, for one day' : 'In this browser', alone: false }))
     return here?.ends === 'tab' ? [{ id: here.id, name: here.name || 'Without a name', look: tidyLook(here.look), kept: 'Only in this tab', alone: true }, ...all] : all
+}
+
+/** The press on the name in the bar (nav.js): persona.css first, and only one menu, also when one presses twice while it loads. */
+let dressed = null, busy = false
+export async function press(anchor) {
+    if (busy) return; busy = true
+    try {
+        await (dressed ??= new Promise((ok, no) => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href: '/assets/persona.css', onload: ok, onerror: no }))))
+        return openPersonas(anchor)
+    } finally { busy = false }
 }
 
 export function openPersonas(anchor, { area = `${LANG}/login/` } = {}) {
