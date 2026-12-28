@@ -324,6 +324,7 @@ details.under { display: block; }
 .more { border: 1px solid var(--sg-control-border); border-radius: var(--sg-radius); }
 .more > summary { cursor: pointer; font-weight: 600; min-height: 44px; padding: 10px var(--sg-sp-4); }
 .more > div { padding: 0 var(--sg-sp-4) var(--sg-sp-4); }
+.more > #who-box { margin: 0 var(--sg-sp-4) var(--sg-sp-4); }          /* a fieldset, and no div: the same room at its sides */
 .more > summary + * { margin-top: 0; }
 .say { font-size: 1.3em; }
 .compare { word-spacing: .2em; }

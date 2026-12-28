@@ -7093,7 +7093,7 @@ Open it
 
 Open something else
 
- It opens in your browser. We cannot read it. Open our pictures only at send.sgit.ai.
+ It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/
 
 Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
 

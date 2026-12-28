@@ -259,7 +259,7 @@ test('the swap page no longer says that a file inside a picture is signed, in ei
 })
 for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT' }]]) test(`${lang}: a card that lies: "for one person" is printed on it, and whoever has it can open it. The page says what is in it, and that printed words can be wrong (Issues__Send #722)`, async () => {
     const LINE = lang === 'English' ? /words printed on (a|the) picture can be wrong/ : /palavras impressas n(um)?a imagem podem estar erradas/, seen = page => page.locator('#print-note').evaluate(e => e.checkVisibility())
-    const v = await visitor({ viewport: { width: 390, height: 844 }, ...options }), { page } = v; await toOpen(page); assert.equal(await seen(page), false, 'not before there is a picture'); assert.match(await page.innerText('.o-safe'), /send\.sgit\.ai/)
+    const v = await visitor({ viewport: { width: 390, height: 844 }, ...options }), { page } = v; await toOpen(page); assert.equal(await seen(page), false, 'not before there is a picture'); assert.match(await page.innerText('.o-safe'), /https:\/\/send\.sgit\.ai\/$/, 'with the slash: send.sgit.ai.example.com is not ours')
     const fake = await page.evaluate(async api => {
         const [sec, { drawMessage }] = await Promise.all([import(`/api/${api}/send/send-secret.js`), import('/assets/secret/message-card.mjs')]), bytes = await sec.seal({ text: 'made-up words', opens: 'open', endsAt: null }), c = document.createElement('canvas')
         drawMessage(c, { bytes, opens: 'person', print: 'sha256:0123456789abcdef', until: 'It has no end date', artwork: { drawing: 1, mood: 0 } }); return { first: bytes[0], png: c.toDataURL('image/png').split(',')[1] }
