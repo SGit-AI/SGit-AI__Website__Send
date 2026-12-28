@@ -223,3 +223,45 @@ for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
+
+// #509. Compare two complete inventories without sending names or values to the test runner.
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' every browser and tab note has a row, even after changes', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForLoadState('networkidle')
+        const panel = page.locator('#browser-notes')
+        const check = async () => {
+            // Use the browser's own enumeration and Blob sizes, independently of the list code.
+            const expected = await page.evaluate(() => [localStorage, sessionStorage].map(store =>
+                Object.keys(store).map(k => new Blob([store.getItem(k)]).size + ' B').sort()))
+            const lists = panel.locator('h3 + ul')
+            assert.equal(await lists.count(), 2)
+            for (const [i, sizes] of expected.entries()) {
+                const rows = lists.nth(i).locator(':scope > li')
+                assert.equal(await rows.count(), sizes.length)
+                assert.deepEqual((await rows.locator(':scope > span.muted').allTextContents()).sort(), sizes)
+            }
+            assert.ok(!/fictional-note-|fictional-value/.test(await panel.innerHTML()))
+        }
+        // Same name in two places, an empty value and two unfamiliar entries of equal size.
+        await page.evaluate(() => {
+            localStorage.setItem('fictional-note-shared', '')
+            sessionStorage.setItem('fictional-note-shared', 'fictional-value🌿')
+            for (const suffix of ['a', 'b']) localStorage.setItem('fictional-note-' + suffix, 'maré')
+        })
+        v.sent.length = 0
+        await panel.locator(':scope > summary').press('Enter')
+        await panel.locator('#refresh-notes').waitFor({ timeout: WAIT })
+        await check()
+        await page.evaluate(() => {
+            localStorage.removeItem('fictional-note-a')
+            localStorage.setItem('fictional-note-shared', 'fictional-value 🌊')
+            sessionStorage.setItem('fictional-note-new', 'fictional-value 絵')
+        })
+        await panel.locator('#refresh-notes').press('Space')
+        await check()
+        assert.equal(v.sent.length, 0)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
