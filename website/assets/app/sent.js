@@ -80,7 +80,7 @@ function stopBar() {
     if (!chosen.size) return ''
     return h('p', { class: 'row-actions sent-chosen', id: 'chosen' }, h('span', {}, chosen.size === 1 ? 'One file chosen' : `${chosen.size} files chosen`),
         button(chosen.size === 1 ? 'Stop it for everybody' : `Stop all ${chosen.size} for everybody`, stopChosen, 'danger', { id: 'stop-chosen' }),
-        button('Choose none', () => { chosen.clear(); draw(); el.find.querySelector('#find-text')?.focus() }, 'secondary', { id: 'choose-none' }))
+        button('Choose none', () => { chosen.clear(); draw(); recoverFocus() }, 'secondary', { id: 'choose-none' }))
 }
 
 function one(r) {
@@ -119,8 +119,21 @@ function one(r) {
         h('div', { class: 'row-actions' }, openFile, again, button('Forget it here', () => forget(e, name, at, alive), 'secondary', { 'data-forget': e.id, ...which('Forget it here') }), stop), place)
 }
 
-/** After an entry went, the keyboard goes to the one that took its place, or to the last one. */
-function onTo(at) { const all = [...el.box.querySelectorAll('[data-forget]')], to = all[Math.min(at, all.length - 1)] ?? el.box.querySelector('a.btn'); to?.focus({ preventScroll: true }) }
+/** Keep the filter. Let the keyboard clear a name with Escape or a status with All.
+ * A one-file list hides both controls, so continue on the remaining row. */
+function recoverFocus() {
+    const target = el.find.hidden
+        ? el.box.querySelector('[data-pick], [data-forget], a.btn')
+        : el.find.querySelector(!text && show !== 'all' ? '[data-show=all]' : '#find-text')
+    target?.focus()
+}
+
+/** After an entry went, continue on its replacement or the last visible row. */
+function onTo(at) {
+    const all = el.box.querySelectorAll('[data-forget]')
+    if (all.length) all[Math.min(at, all.length - 1)].focus({ preventScroll: true })
+    else recoverFocus()
+}
 
 /** In an identity kept in Drive, the removal travels (#605 piece E). A page that has not loaded the API yet is in no identity of Drive here. */
 function marked(e) { let a = null; try { a = accountNow() } catch { return } if (a?.drive) import('./accounts.mjs').then(A => A.removed(a.storage, e.kind === 'send-transfer' ? 'sent' : 'other', e.id)).catch(() => {}) }
@@ -136,7 +149,10 @@ async function stopIt(e, name, at, pressed) {
     try {
         await new send.SendTransfers({ endpoint: e.endpoint, accessToken: keyFor(e) }).remove(e.transferId, e.deleteSecret)
         ring.update(e.id, { revoked: new Date().toISOString(), deleteSecret: null })
-        draw(); el.box.querySelector(`[data-forget="${CSS.escape(e.id)}"]`)?.focus({ preventScroll: true }); status(el.prog, `Stopped for everybody: ${name}. The server deleted it.`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
+        draw(); status(el.prog, `Stopped for everybody: ${name}. The server deleted it.`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
+        const remaining = el.box.querySelector(`[data-forget="${CSS.escape(e.id)}"]`)
+        if (remaining) remaining.focus({ preventScroll: true })
+        else recoverFocus()
     } catch (err) { failed(el.prog, err); el.prog.scrollIntoView({ block: 'nearest' }); pressed.disabled = false }
 }
 
@@ -172,7 +188,10 @@ async function stopChosen() {
     }
     draw()
     status(el.prog, [`Stopped for everybody: ${done === 1 ? 'one file' : `${done} files`}. The server deleted ${done === 1 ? 'it' : 'them'}.`, not && `${not === 1 ? 'One' : not} could not be stopped; ${not === 1 ? 'it is' : 'they are'} still chosen. Try again later.`].filter(Boolean).join(' '), not ? 'error' : 'ok')
-    el.prog.scrollIntoView({ block: 'nearest' }); (el.box.querySelector('#stop-chosen') ?? el.find.querySelector('#find-text') ?? el.box.querySelector('h2'))?.focus({ preventScroll: true })
+    el.prog.scrollIntoView({ block: 'nearest' })
+    const retry = el.box.querySelector('#stop-chosen')
+    if (retry) retry.focus({ preventScroll: true })
+    else recoverFocus()
 }
 
 addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') draw() })          // sent, stopped or removed in another tab

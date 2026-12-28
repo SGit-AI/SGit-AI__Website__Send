@@ -316,3 +316,59 @@ test('keyboard after a file ends just before Show all', async () => {
         clean(v)
     } finally { await v.context.close() }
 })
+
+// #487. Simulated files and the local in-memory service only.
+for (const path of ['/sent/', '/pt/sent/']) {
+    const small = { viewport: { width: 320, height: 640 } }
+    const focused = page => page.evaluate(() => document.activeElement.id)
+    test(path + ' keyboard recovery after the last name match goes', async () => {
+        const v = await visitor(small), { page } = v
+        try {
+            await have(page, ['lake', 'river', 'pond'].map((name, i) => ({
+                label: name + '.txt', transferId: 'id' + i, value: 'id' + i + '/' + A
+            })))
+            await go(page, path)
+            await page.locator('#find-text').fill('river')
+            await page.locator('[data-forget]').press('Enter')
+            assert.equal(await page.locator('#sent li').count(), 0)
+            assert.equal(await focused(page), 'find-text')
+            assert.equal(await page.inputValue('#find-text'), 'river')
+            await page.keyboard.press('Escape')
+            assert.equal(await page.locator('#sent li').count(), 2)
+            assert.equal(toServer(v).length, 0)
+            clean(v)
+        } finally { await v.context.close() }
+    })
+    test(path + ' keyboard recovery after stopping the only active file', async () => {
+        const v = await visitor({ ...small, token: true }), { page } = v
+        try {
+            await sendOne(page, 'trail.txt', 'A fictional walk')
+            await have(page, [{ label: 'past.txt', transferId: 'old', value: 'old/' + A, ends: Date.now() - 60000 }])
+            await go(page, path)
+            await page.locator('[data-show=works]').press('Enter')
+            await page.locator('[data-stop]').press('Enter')
+            await page.waitForSelector('#sent li', { state: 'detached' })
+            assert.equal(await page.evaluate(() => document.activeElement.dataset.show), 'all')
+            await page.keyboard.press('Space')
+            assert.equal(await page.locator('#sent li').count(), 2)
+            assert.equal(await page.locator('[data-stop]').count(), 0)
+            clean(v)
+        } finally { await v.context.close() }
+    })
+    test(path + ' keyboard recovery when the finder is hidden', async () => {
+        const v = await visitor({ ...small, token: true }), { page } = v
+        try {
+            await sendOne(page, 'map.txt', 'A fictional map')
+            await go(page, path)
+            const pick = page.locator('[data-pick]')
+            await pick.press('Space')
+            await page.locator('#choose-none').press('Enter')
+            assert.ok(await pick.evaluate(b => b === document.activeElement && !b.checked))
+            await page.keyboard.press('Space')
+            await page.locator('#stop-chosen').press('Enter')
+            await pick.waitFor({ state: 'detached' })
+            assert.ok(await page.locator('[data-forget]').evaluate(b => b === document.activeElement))
+            clean(v)
+        } finally { await v.context.close() }
+    })
+}
