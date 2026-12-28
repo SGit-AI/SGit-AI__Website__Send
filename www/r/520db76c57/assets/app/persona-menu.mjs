@@ -3,6 +3,7 @@ import { h, button } from './ui.js'
 import { icon } from './icons.mjs'
 import { mark, show, shut } from './persona-look.mjs'
 
+const NONE = 'Without a name'          // what the caller says when a persona has no name: words of ours, so they are translated
 const MANY = 7          // from here on there is a field to find one
 export function openMenu({ anchor, personas, current = null, half = '', area = '/login/', on }) {
     const go = (name, ...a) => { shut(box); on[name](...a) }
@@ -14,7 +15,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
     }
     const one = p => h('li', { ...(p.id === current ? { class: 'here' } : {}) },
         h('button', { type: 'button', class: 'persona-one', 'data-persona-id': p.id, ...(p.id === current ? { 'aria-current': 'true' } : {}), onclick: p.id === current ? () => shut(box) : guard(p, () => go('change', p.id)) },
-            mark(p), h('span', {}, h('b', { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
+            mark(p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
         p.alone ? '' : h('button', { type: 'button', class: 'persona-tab', 'aria-label': `Open ${p.name} in a new tab`, title: 'Open in a new tab', onclick: () => go('newTab', p.id) }, icon('tab')))
     const does = (id, draw, words, act) => h('li', {}, h('button', { type: 'button', class: 'persona-do', id, onclick: act }, icon(draw), h('span', {}, words)))
     const sorted = [...personas].sort((a, b) => (b.id === current) - (a.id === current)), list = h('ul', { class: 'persona-list' }), none = h('p', { class: 'persona-note', role: 'status' })
@@ -22,7 +23,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
     fill()
     const inside = h('div', { class: 'persona-in' }, h('h2', { id: 'persona-title' }, personas.length ? 'Who are you in this tab?' : 'No persona in this browser yet'),
         personas.length > MANY && h('label', { class: 'persona-find' }, icon('find'), h('input', { type: 'search', 'aria-label': 'Find a persona', placeholder: 'Find one', autocomplete: 'off', oninput: e => fill(e.target.value) })),
-        personas.length ? list : '', none,
+        personas.length ? list : '', none, personas.length > 1 && personas.some(p => !p.alone) && h('p', { class: 'persona-note', id: 'persona-next' }, 'A new tab starts as the persona you used last.'),          // security, point 4 of the plan of #665
         h('ul', { class: 'persona-does' }, does('persona-fresh', 'plus', 'A new persona', guard(null, () => go('fresh'))), does('persona-file', 'open', 'Bring one in from a file', guard(null, () => go('file')))),
         current != null && h('ul', { class: 'persona-does' }, does('persona-look', 'look', 'Colour and look', () => go('look')), h('li', {}, h('a', { class: 'persona-do', id: 'persona-area', href: area }, icon('people'), h('span', {}, 'User area'))),
             does('persona-out', 'leave', 'Sign out of this tab', guard(null, () => go('signOut')))))
