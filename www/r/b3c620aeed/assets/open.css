@@ -26,6 +26,8 @@
 .h .o-safe svg { color: var(--sg-accent); flex: none; width: 22px; }
 .o-given { border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; margin: 6px auto 18px; max-width: min(100%, 230px); width: 100%; }
 @media (min-width: 700px) { .o-given { max-width: 320px; } }
+.o-panel > .o-print { color: var(--sg-text-muted); font-size: .9rem; margin: 18px 0 0; }          /* anybody can print a card that looks like ours (#722): one quiet line, with a picture that says something */
+.o-panel > .o-given[hidden] ~ .o-print, .o-panel > #open-box:empty + .o-print { display: none; }
 .o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop, .o-has .o-none, .o-text .o-none { display: none; }          /* .o-none: the line for somebody with nothing to open (#606) */
 .o-top:has(.o-has) .o-pics { visibility: hidden; }
 .o-panel .opened { background: var(--sg-tint); border: 0; border-radius: 14px; color: var(--sg-text-heading); padding: 18px 20px; }

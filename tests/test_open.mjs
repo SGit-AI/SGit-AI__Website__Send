@@ -5,7 +5,7 @@
 import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
-import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret } from './browser.mjs'
+import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret, agentFile, pin } from './browser.mjs'
 import { pt } from './lang.mjs'
 
 let first, second, vault
@@ -256,4 +256,18 @@ test('the swap page no longer says that a file inside a picture is signed, in ei
     const swap = await readFile(new URL('../website/assets/app/swap.js', import.meta.url), 'utf8'), words = JSON.parse(await readFile(new URL('../website/lang/pt/open-swap.json', import.meta.url), 'utf8'))
     assert.ok(swap.includes('What you send them now is encrypted for them. A secret is signed by you too.')); assert.doesNotMatch(swap, /a file as one picture, are signed/)
     assert.ok(Object.keys(words).every(k => !/a file as one picture/.test(k)) && Object.values(words).every(t => !/ficheiro numa só imagem, vão também assinados/.test(t)))
+})
+for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT' }]]) test(`${lang}: a card that lies: "for one person" is printed on it, and whoever has it can open it. The page says what is in it, and that printed words can be wrong (Issues__Send #722)`, async () => {
+    const LINE = lang === 'English' ? /words printed on (a|the) picture can be wrong/ : /palavras impressas n(um)?a imagem podem estar erradas/, seen = page => page.locator('#print-note').evaluate(e => e.checkVisibility())
+    const v = await visitor({ viewport: { width: 390, height: 844 }, ...options }), { page } = v; await toOpen(page); assert.equal(await seen(page), false, 'not before there is a picture'); assert.match(await page.innerText('.o-safe'), /send\.sgit\.ai/)
+    const fake = await page.evaluate(async api => {
+        const [sec, { drawMessage }] = await Promise.all([import(`/api/${api}/send/send-secret.js`), import('/assets/secret/message-card.mjs')]), bytes = await sec.seal({ text: 'made-up words', opens: 'open', endsAt: null }), c = document.createElement('canvas')
+        drawMessage(c, { bytes, opens: 'person', print: 'sha256:0123456789abcdef', until: 'It has no end date', artwork: { drawing: 1, mood: 0 } }); return { first: bytes[0], png: c.toDataURL('image/png').split(',')[1] }
+    }, pin.release); assert.equal(fake.first, 17)
+    await page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: Buffer.from(fake.png, 'base64') }); await page.waitForURL('**/secret/', { timeout: WAIT }); await page.waitForSelector('#read:not([hidden])', { timeout: WAIT })
+    assert.equal(await page.textContent('#read-text'), 'made-up words'); assert.match(await page.innerText('#read'), lang === 'English' ? /Anyone else who has this picture can read it too/ : /também/); assert.doesNotMatch(await page.innerText('body'), /[Ff]or one person|uma só pessoa/, 'the page does not repeat what is printed')
+    assert.equal(await seen(page), true); assert.match(await page.innerText('#print-note'), LINE); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)); await look(page, `card-that-lies-${lang}`)
+    // on /open/ itself: a card of somebody's key is answered there
+    await toOpen(page); await page.setInputFiles('#open-picture', { name: 'key.png', mimeType: 'image/png', buffer: await agentFile('crumb/public-key.png') }); await page.waitForFunction(() => document.querySelector('#open-box').children.length && !document.querySelector('#given').hidden, null, { timeout: WAIT }); assert.equal(await seen(page), true); assert.match(await page.innerText('#print-note'), LINE)
+    await page.click('#another'); assert.equal(await seen(page), false); assert.deepEqual(v.faults, [])
 })
