@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9nNXRXMvPZRswaEQXQ66i3IL+iJpNRY7FaXobFB98fI=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/e48e9de1fe/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-I6ji6AYeWy+efTxo2mdAv/hWTE1JkWCNwLph014/DW8=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/cedca95571/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test agents, send.sgit.ai</title>
 <meta name="description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
@@ -152,16 +152,16 @@
 ;
 </script>
 
-<link rel="stylesheet" href="/r/e48e9de1fe/assets/themes.css">
-<link rel="stylesheet" href="/r/e48e9de1fe/assets/site.css">
-<script src="/r/e48e9de1fe/assets/nav.js" defer></script>
-<script src="/r/e48e9de1fe/assets/obs/config.js" defer></script>
-<script src="/r/e48e9de1fe/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/cedca95571/assets/themes.css">
+<link rel="stylesheet" href="/r/cedca95571/assets/site.css">
+<script src="/r/cedca95571/assets/nav.js" defer></script>
+<script src="/r/cedca95571/assets/obs/config.js" defer></script>
+<script src="/r/cedca95571/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/e48e9de1fe/assets/wide.js" defer></script>
+<script src="/r/cedca95571/assets/wide.js" defer></script>
 
-<link rel="modulepreload" href="/r/e48e9de1fe/assets/copy-text.js">
-<link rel="modulepreload" href="/r/e48e9de1fe/assets/for.js">
+<link rel="modulepreload" href="/r/cedca95571/assets/copy-text.js">
+<link rel="modulepreload" href="/r/cedca95571/assets/for.js">
 </head>
 <body data-page="/test-agents/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -396,6 +396,7 @@ def read(x):
     with open(path, &#x27;rb&#x27;) as f: data = f.read()
     if data[:3] in (b&#x27;\x89PN&#x27;, b&#x27;\xff\xd8\xff&#x27;, b&#x27;RIF&#x27;, b&#x27;GIF&#x27;): return sort(*mark(strip(path)))
     x = data.decode()
+    if &#x27;&quot;send.sgit.ai identity&quot;&#x27; in x: raise Known(&#x27;This is the file of a persona, and whoever has it is that persona. send.mjs opens with it.&#x27;)
   pem = re.search(r&#x27;-----BEGIN (PUBLIC|PRIVATE) KEY-----.*?-----END \1 KEY-----&#x27;, x.replace(&#x27;\\n&#x27;, &#x27;\n&#x27;), re.S)
   if pem: return (&#x27;public&#x27;, ser.load_pem_public_key(pem[0].encode())) if pem[1] == &#x27;PUBLIC&#x27; else (&#x27;private&#x27;, ser.load_pem_private_key(pem[0].encode(), None))
   for run in (r&#x27;[\w-]{30,}&#x27;, r&#x27;[\w\s-]{30,}&#x27;):  # in one piece, and then broken over lines
@@ -404,11 +405,15 @@ def read(x):
       except ValueError: pass
   raise ValueError(&#x27;There is no whole key and no whole message in this. Ask for it again, as a file or as text.&#x27;)
 
-def mark(b):  # what a picture holds: a key starts with its mark, a message does not
-  if b.startswith(b&#x27;letter.&#x27;): raise ValueError(&#x27;This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json&#x27;)
+class Known(ValueError): pass  # whole, and no key or message
+HALF = &#x27;This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.&#x27;
+OTHERS = {&#x27;part.&#x27;: HALF, &#x27;key.&#x27;: HALF, &#x27;letter.&#x27;: &#x27;This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json&#x27;, &#x27;file.&#x27;: &#x27;This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.&#x27;,
+  &#x27;card.&#x27;: &#x27;This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.&#x27;, &#x27;answer.&#x27;: &#x27;This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.&#x27;, &#x27;access.&#x27;: &#x27;This is an access key, encrypted. send.sgit.ai/open/ takes it.&#x27;}
+def mark(b):  # a message starts with no mark
+  for m, says in OTHERS.items():
+    if b.startswith(m.encode()): raise Known(says)
   for m in (&#x27;to&#x27;, &#x27;private&#x27;):
     if b.startswith(m.encode() + b&#x27;.&#x27;): return m, b[len(m) + 1:]
-  if b.startswith(b&#x27;file.&#x27;): raise ValueError(&#x27;This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.&#x27;)
   return &#x27;s&#x27;, b
 
 def sort(m, b):
@@ -553,7 +558,8 @@ def strip(file):
           small = im.resize((columns * 3, rows * 3), Image.Resampling.BOX, (left, top, right, bottom)).load()
           got = cells([small[c * 3 + 1, r * 3 + 1] for c in range(8, columns - 8) for r in range(rows)])
           if got: return got
-  raise ValueError(&#x27;No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text. A large key on a ticket is an access key: send.sgit.ai/settings/ takes it.&#x27;)
+  if [v &amp; 63 for v in im.crop((0, H - 1, 2, H)).tobytes()][:5] == [20, 52, 29, 6, 20]: raise Known(&#x27;This picture carries a file. send.sgit.ai/open/ opens it.&#x27;)  # SGFP
+  raise ValueError(&#x27;No drawing and no strip could be read in this picture. It can be whole: send.sgit.ai/open/ and send.mjs (send.sgit.ai/agents/send/) read more kinds, as a key on a ticket. If they cannot, ask for it as a file, larger.&#x27;)
 
 def far(c, p):  # lightness counts most: JPEG keeps it sharp
   r, g, b = c[0] - p[0], c[1] - p[1], c[2] - p[2]; l = .299 * r + .587 * g + .114 * b; return 3 * l * l + .32 * (b - l) ** 2 + .51 * (r - l) ** 2
@@ -635,7 +641,11 @@ def run(text, name=&#x27;&#x27;, dashes=&#x27;&#x27;, *command):
 
 def main(do, thing, more=&#x27;&#x27;, *rest):
   if do not in (&#x27;who&#x27;, &#x27;open&#x27;, &#x27;lock&#x27;, &#x27;run&#x27;) or (rest and do != &#x27;run&#x27;): raise TypeError
-  kind, it = read(thing); path = file(more)
+  try: kind, it = read(thing)
+  except Known as e:
+    if do != &#x27;who&#x27;: raise
+    return str(e)
+  path = file(more)
   if do == &#x27;who&#x27;:
     if kind != &#x27;message&#x27;: return f&#x27;A {kind} key, {fingerprint(it)}.&#x27;
     opens, _, whose = label(it); return &#x27;A message &#x27; + [&#x27;that whoever has it can open.&#x27;, &#x27;that opens with a passphrase.&#x27;, f&#x27;for the key {whose}.&#x27;][opens - 1]
@@ -644,6 +654,7 @@ def main(do, thing, more=&#x27;&#x27;, *rest):
     return lock(it, text_of(path or more))
   if do in (&#x27;open&#x27;, &#x27;run&#x27;) and kind == &#x27;message&#x27;:
     try: which, key = read(more)
+    except Known: raise
     except ValueError: which, key = &#x27;&#x27;, None
     if which not in (&#x27;&#x27;, &#x27;private&#x27;): raise ValueError(f&#x27;That is a {which} key. A message opens with a private key.&#x27;)
     text, signed = open_message(it, key) if key else open_message(it, passphrase=text_of(path) if path else more)
@@ -692,8 +703,8 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <h2 id="others">Real people</h2>
 <p>For a person you know, make <a href="/keys/">your own key</a>, and keep theirs in <a href="/contacts/">your contacts</a>. Their private key stays with them.</p>
 <p>All of this as data: <a href="/test-agents/agents.json">agents.json</a>.</p>
-<script type="module" src="/r/e48e9de1fe/assets/copy-text.js"></script>
-<script type="module" src="/r/e48e9de1fe/assets/for.js"></script>
+<script type="module" src="/r/cedca95571/assets/copy-text.js"></script>
+<script type="module" src="/r/cedca95571/assets/for.js"></script>
 
 </main>
 

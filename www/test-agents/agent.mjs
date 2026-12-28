@@ -53,6 +53,7 @@ export function read(x) {
         if (data.toString('latin1', 1, 4) === 'PNG') return sort(...mark(drawn(data) ?? strip(data)))
         if (data[0] === 0xff || /^(RIF|GIF)/.test(data.toString('latin1', 0, 3))) fail('This program reads PNG pictures only. Save it as PNG, or use agent.py.')
         x = utf8(data)
+        if (x.includes('"send.sgit.ai identity"')) throw new Known('This is the file of a persona, and whoever has it is that persona. send.mjs opens with it.')
     }
     const pem = /-----BEGIN (PUBLIC|PRIVATE) KEY-----[^]*?-----END \1 KEY-----/.exec(x.replace(/\\n/g, '\n'))
     if (pem) return pem[1] === 'PUBLIC' ? ['public', c.createPublicKey(pem[0])] : ['private', c.createPrivateKey(pem[0])]
@@ -60,10 +61,12 @@ export function read(x) {
         for (const m of x.matchAll(new RegExp(`(?<![\\w-])(s|to|private)\\.(${run})`, 'g'))) try { return sort(m[1], Buffer.from(m[2].replace(/\s/g, ''), 'base64url')) } catch { /* the next one */ }
     fail('There is no whole key and no whole message in this. Ask for it again, as a file or as text.')
 }
+class Known extends Error { }                                            // it is whole, and something else than a key or a message
+const HALF = 'This is one of two halves, and it is whole. The other picture is needed too: send.sgit.ai/open/ and send.mjs open both.', OTHERS = { 'part.': HALF, 'key.': HALF, 'letter.': 'This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json', 'file.': 'This picture opens a file that somebody sent. send.sgit.ai/open/ takes it.',
+    'card.': 'This is a key card: a public key, with a name that its owner chose. send.mjs makes a secret for it.', 'answer.': 'This is an answer with a key. letters.mjs and send.sgit.ai/open/ take it.', 'access.': 'This is an access key, encrypted. send.sgit.ai/open/ takes it.' }
 function mark(b) {                                                       // what a picture holds: a key starts with its mark, a message does not
     for (const m of ['to', 'private']) if (b.toString('latin1', 0, m.length + 1) === m + '.') return [m, b.subarray(m.length + 1)]
-    if (b.toString('latin1', 0, 7) === 'letter.') fail('This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json')
-    if (b.toString('latin1', 0, 5) === 'file.') fail('This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.')
+    for (const [m, says] of Object.entries(OTHERS)) if (b.toString('latin1', 0, m.length) === m) throw new Known(says)
     return ['s', b]
 }
 function sort(m, b) {
@@ -211,7 +214,8 @@ function strip(file) {
             }
         }
     }
-    fail('No drawing and no strip could be read in this picture. Ask for the picture as a file, larger, or for the text. A large key on a ticket is an access key: send.sgit.ai/settings/ takes it.')
+    if ([20, 52, 29, 6, 20].every((v, i) => (pixels[(H - 1) * W * 3 + i] & 63) === v)) throw new Known('This picture carries a file. send.sgit.ai/open/ opens it.')          // SGFP
+    fail('No drawing and no strip could be read in this picture. It can be whole: send.sgit.ai/open/ and send.mjs (send.sgit.ai/agents/send/) read more kinds, as a key on a ticket. If they cannot, ask for it as a file, larger.')
 }
 const far = (a, b) => { const [r, g, l] = a.map((v, i) => v - b[i]), light = .299 * r + .587 * g + .114 * l; return 3 * light ** 2 + .32 * (l - light) ** 2 + .51 * (r - light) ** 2 }     // lightness counts most
 const mean = list => [0, 1, 2].map(k => list.reduce((s, v) => s + v[k], 0) / list.length)
@@ -275,14 +279,15 @@ function run(text, name = '', dashes, ...command) {
 
 export function main(what, thing, more = '', ...rest) {
     if (!['who', 'open', 'lock', 'run'].includes(what) || !thing || (rest.length && what !== 'run')) fail(DOC)
-    const [kind, it] = read(thing), path = file(more)
+    let kind, it; try { [kind, it] = read(thing) } catch (e) { if (what === 'who' && e instanceof Known) return e.message; throw e }
+    const path = file(more)
     if (what === 'who') {
         if (kind !== 'message') return `A ${kind} key, ${fingerprint(it)}.`
         const { kind: opens, whose } = label(it); return 'A message ' + ['that whoever has it can open.', 'that opens with a passphrase.', `for the key ${whose}.`][opens - 1]
     }
     if (what === 'lock' && kind === 'public') return more === '-' || path ? lock(it, textOf(path || more)) : fail('Write the answer in a text file first, and give the name of that file.')
     if (['open', 'run'].includes(what) && kind === 'message') {
-        let got; try { got = read(more) } catch { }
+        let got; try { got = read(more) } catch (e) { if (e instanceof Known) throw e }
         if (got && got[0] !== 'private') fail(`That is a ${got[0]} key. A message opens with a private key.`)
         const { text, signed } = openMessage(it, got ? { key: got[1] } : { passphrase: path ? textOf(path) : more })
         if (what === 'open') return framed(text) + (signed ? '\n' + SIGNED : '')

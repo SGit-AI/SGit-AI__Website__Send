@@ -86,4 +86,10 @@ export const MESSAGES = [
     { id: 'alpine', secret: 'We said yes! In May, at the lighthouse. You are the first to know.', title: 'Some news', says: 'In a mountain lake.' },
     { id: 'balloon', secret: 'Your voucher for a flight over Port Marrow: MARROW-7K2P-LEMON', title: 'A voucher', says: 'In the cloth of a balloon.' },
 ]
+/** Three that do not open, so that one knows what it looks like then (Issues__Send #722). closed.mjs makes them. */
+export const CLOSED = [
+    { id: 'for-one', title: 'For somebody else', says: 'Encrypted for one person. We threw their key away, so nobody can open it: not you, and not we.', why: /encrypted for one person, and their key is not in this browser/ },
+    { id: 'ended', title: 'It has ended', says: 'The sender chose a last day, and it is over. Ask them for a new one.', why: /^This secret ended on/ },
+    { id: 'small', title: 'Too small', says: 'A chat may show only a small copy. Open it large there, and save that one.', why: /^This picture is very small/ },
+]
 export { SCENES }

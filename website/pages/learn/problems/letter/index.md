@@ -7,7 +7,7 @@ description: Find the browser that holds your key, try the original picture or a
 
 **Keep the original browser open.** If you used a private window, leave it open too. Do not clear the browser while you try these steps.
 
-A letter is a message written for your key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
+A letter is a message written for a particular key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
 
 - [You have no key in this browser](#browser)
 - [This letter is for another key](#other)
@@ -19,9 +19,9 @@ A letter is a message written for your key. A card with large letters that form 
 
 ## No key in this browser {#browser}
 
-“You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.”
+“You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.”
 
-Open the letter where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
+If you are unsure who the letter is for, ask the writer first. If it is for you, open it where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
 
 Save the letter picture from the chat. In the original browser, go to [Open](/open/). Select **Choose a picture or a file** and choose the saved picture.
 

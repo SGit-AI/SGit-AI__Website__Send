@@ -1,27 +1,12 @@
 /* picture.js: what is in a picture that somebody gives to one of our pages (issues 209 and 222).
  *
- * Nothing is uploaded and nothing is kept here: the picture is read in this browser. The home page and /send/ only want to know
- * what kind of picture it is, with look and glance. They open no secret and hand nothing over: the person goes on to the page
- * that opens it, and gives the picture once more there. /open/, and the pages that take a key, read the bytes with inPicture. The
- * one exception is a public key, which is not secret. A private key in a picture is dropped here, and nobody gets it. */
+ * Nothing is uploaded or kept: the picture is read in this browser. look and glance, for the home page and /send/, only say what kind it is, and open no secret.
+ * /open/, and the pages that take a key, read the bytes with inPicture. A public key is not secret and goes on; a private one is dropped here. */
 import { h, button, row } from './ui.js'
 import { leaveNote, small, AGAIN } from '../secret/pass-on.mjs'
 
 const IMAGE = /\.(png|jpe?g|webp|gif|heic|heif|avif|svg|tiff?|bmp)$/i
 export const isPicture = file => file.type ? file.type.startsWith('image/') : IMAGE.test(file.name || '')
-
-/** What the reader could not do, in words. Everything else it says means that it found nothing of ours. */
-const UNSURE = {
-    EDAMAGED: 'There may be a code in this picture, but we could not read it.',
-    ENEWER: 'This picture was made with a newer version of our page. Load this page again, and try once more.',
-    ETWO: 'There is more than one card in this picture. Tap one of them first, so that you see it alone, and take the screenshot then.',
-    EMORE: 'There may be more than one code in this picture. Tap one of the pictures first, so that you see it alone, and take the screenshot then.',
-    ESLOW: 'It took too long to look for a secret in this picture.',
-    ELARGE: 'This picture is too large for us to look for a secret in it.',
-    ELOAD: 'A part of this page did not arrive, so we could not look for every kind of secret in this picture. Load the page again.',
-    EKIND: 'We cannot look for a secret in this kind of picture.',
-    EBROKEN: 'This picture is not complete, so we could not look for a secret in it.',
-}
 
 /** { ours: true, kind, forOne } for a secret, { ours: true, kind, key } for a public key, { ours: true, kind, sealed } for a locked access key and for the key of a file, { ours: true, kind } for a private one,
  *  or { ours: false, text } with a sentence for the person. It never throws. */
@@ -29,7 +14,7 @@ export async function look(file) {
     try {
         return { ours: true, ...kindOf(await inPicture(file)) }
     } catch (e) {
-        return { ours: false, text: unread(e) }
+        return { ours: false, text: await import('./picture-wrong.js').then(m => m.unread(e), () => 'We could not look for a secret in this picture.') }
     }
 }
 /** The same for a photo that somebody only wants to send: a short look at a small copy, and null unless one of ours was really read. */
@@ -40,14 +25,12 @@ export async function glance(file) {
 }
 /** All that these two take from the reader. The low half of the first byte of a secret says how it opens, and 3 is for one person. */
 const kindOf = ({ kind, text, bytes, sealed, card, letter }) => kind === 'public-key' ? { kind, key: text } : kind === 'access-key' || kind === 'file' ? { kind, sealed } : kind === 'card' || kind === 'answer' ? { kind, card } : kind === 'letter' ? { kind, letter } : { kind, forOne: kind === 'secret' && (bytes[0] & 15) === 3, ...kind === 'secret' && { bytes } }      // the encrypted bytes, for the note to the page that opens them (issue 385)
-/** Why nothing was read, for the person. nothing: what we looked for. */
-export const unread = (e, nothing = 'no secret') => UNSURE[e.code] || (/^E/.test(e.code || '') ? `This is not one of our pictures: we found ${nothing} in it.` : 'We could not look for a secret in this picture.')
 
 /** What is in one of our pictures: { bytes, kind, text or sealed }, see ../secret/carry.mjs. It throws an error with a code when there is nothing. */
 export async function inPicture(file, { brief = false } = {}) {
     const [{ loadPicture }, { readPicture }, { whatIs }] = await Promise.all([import('../secret/picture.mjs'), import('../secret/kinds/index.mjs'), import('../secret/carry.mjs')])
     const picture = await loadPicture(file, brief ? { longest: 1600 } : {})
-    try { const bytes = await readPicture(picture, undefined, { brief }); return { bytes, ...whatIs(bytes) } } finally { picture.close() }
+    try { const bytes = await readPicture(picture, undefined, { brief }); return { bytes, ...whatIs(bytes) } } catch (e) { throw /^E(NONE|DAMAGED|MORE)$/.test(e.code) && Math.max(picture.width, picture.height) < 500 ? { code: 'ESMALL' } : e } finally { picture.close() }
 }
 
 /** What to say about one of our pictures, and the main button for it: [text, action]. */

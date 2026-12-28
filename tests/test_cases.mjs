@@ -111,6 +111,22 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
             c = await open(); p = await c.newPage(); await p.goto(`${origin}/open/#${sealed}`); await p.waitForSelector('#reveal', { timeout: WAIT }); assert.equal(await p.innerText('#secret-text'), PASSWORD); await c.close()
         } finally { await rm(folder, { recursive: true, force: true }) }
     })
+    test('a report with six words, and a file for one key: made as a picture on the page of the job, and opened by the other person, byte for byte (issue 303)', async () => {
+        const report = Buffer.from('%PDF-1.4 a made-up report for Ferncombe'), other = await visitor(), theirs = await makeKey(other), shown = (page, at) => page.locator(at).evaluate(e => e.checkVisibility())
+        for (const [id, forOne] of [['security-report', false], ['file-for-one-person', true]]) {
+            const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, at(id)); await page.waitForLoadState('networkidle')
+            assert.equal(await page.inputValue('input[name=who]:checked'), forOne ? 'person' : 'passphrase')
+            for (const early of ['#token-notice', '#go-row', '#where-box']) assert.equal(await shown(page, early), false, `${id}: ${early} comes with the file`)
+            // the field for their key stands right after the box for the file, and not under choices that the page has made
+            if (forOne) { for (const made of ['#who-box .tiles', '#more > summary']) assert.equal(await shown(page, made), false, made); const y = at => page.locator(at).evaluate(e => e.getBoundingClientRect()); assert.ok((await y('#who-person')).top - (await y('#drop')).bottom < 60) }
+            await page.setInputFiles('#file', { name: 'ferncombe-test-report.pdf', mimeType: 'application/pdf', buffer: report }); await page.waitForSelector('#via-box:not(.hidden)', { timeout: WAIT }); await page.check('input[name=via][value=picture]')
+            if (forOne) { await page.click('#go'); await says(page, '#their-key-says', /Give this page the picture with their public key first/); await page.setInputFiles('#their-picture', picture(theirs.lock)); await says(page, '#their-key-says', /sha256:/) }
+            await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); const words = forOne ? '' : (await page.innerText('#result .words')).trim(), png = await saved(page, () => page.click('#give-save')); if (!forOne) assert.equal(words.split(/\s+/).length, 6)
+            const o = forOne ? other : await visitor(); await toOpen(o.page); await o.page.setInputFiles('#open-picture', picture(png.body))
+            if (!forOne) { await o.page.fill('#unlock input', words, { timeout: WAIT }); await o.page.keyboard.press('Enter') }
+            const got = await saved(o.page, () => o.page.click('#save-file', { timeout: WAIT })); assert.equal(got.name, 'ferncombe-test-report.pdf'); assert.ok(got.body.equals(report)); assert.ok(v.sent.every(x => /^GET /.test(x) && !/ferncombe/i.test(x)), 'nothing left the page'); assert.ok(!(await page.evaluate(() => JSON.stringify({ ...localStorage }))).includes('ferncombe')); assert.deepEqual(v.faults, []); assert.deepEqual(o.faults, [])
+        }
+    })
     test('several files: a folder keeps two files with the same name in different places', async () => {
         const { makeZip, nameOf, tidy, why } = await import('../website/assets/app/several.js')
         const { readZip, unpack } = await import('../website/assets/app/zip.js')
@@ -169,10 +185,10 @@ describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
         const v = await visitor({ colorScheme, viewport: { width, height: 844 } }), { page } = v, shot = n => look(page, `case-${n}-${width}-${colorScheme}`)
         const twice = async n => { for (const [size, font] of [['200%', ''], ['', '"DejaVu Sans"'], ['200%', '"DejaVu Sans"']]) { await page.evaluate(([s, f]) => { document.documentElement.style.fontSize = s; document.body.style.fontFamily = f }, [size, font]); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${n} ${size} ${font}`); assert.deepEqual(await page.evaluate(() => [...document.querySelectorAll('.u-panel *, .u-words *')].filter(e => e.checkVisibility() && !e.closest('pre, [aria-hidden], .link-box, .qr') && e.getBoundingClientRect().right > innerWidth + 1).map(e => e.id || e.className || e.tagName)), [], `${n} ${size} ${font}`) } await page.evaluate(() => { document.documentElement.style.fontSize = ''; document.body.style.fontFamily = '' }) }
         await go(page, '/use-cases/'); await shot('index'); await twice('index')
-        for (const prefix of ['', '/pt']) {
-            await go(page, prefix + at('several-files'))
+        for (const id of ['several-files', 'security-report', 'file-for-one-person']) for (const prefix of ['', '/pt']) {
+            await go(page, prefix + at(id))
             await page.waitForSelector('#drop', { timeout: WAIT })
-            await twice(prefix ? 'pt-several-files' : 'several-files')
+            if (id !== 'several-files' && !prefix) await shot(id); await twice(prefix ? 'pt-' + id : id)
         }
         await go(page, '/pt/use-cases/'); await page.waitForFunction(() => document.documentElement.lang === 'pt-PT', null, { timeout: WAIT }); await twice('pt-index')          // the Portuguese cards too, with their longer words (Issues__Send #621)
         await page.evaluate(() => { document.querySelector('.u-cards b').textContent += ' Inconstitucionalissimamentemadeupword' }); await twice('pt-index-long'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })          // and a long made-up word, so that the test stays useful when the words change

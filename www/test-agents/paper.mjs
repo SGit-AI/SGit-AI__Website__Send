@@ -1,6 +1,6 @@
 /* paper.mjs: a small canvas in plain JavaScript, for a program with no browser and no packages (Node 20 or newer). It has what drawn/engine.mjs of send.sgit.ai uses, and no more:
- * shapes, lines, words from a TrueType font of this computer, pixels. And PNG files, to write and to read. The same engine then draws and reads the same pictures as on the page. */
-import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'; import path from 'node:path'; import { deflateSync, inflateSync } from 'node:zlib';
+ * shapes, lines, words from a TrueType font of this computer, pixels. And PNG files, to write and to read, and JPEG, to read. The same engine then draws and reads the same pictures as on the page. */
+import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'; import path from 'node:path'; import { deflateSync, inflateSync } from 'node:zlib'; import { createRequire } from 'node:module';
 const TAU = 2 * Math.PI, rgb = (c) => { const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c); if (!m) throw new Error(`a colour like #1D1029 or #1D102988, and not ${c}`); return [...[0, 2, 4].map((i) => parseInt(m[1].slice(i, i + 2), 16)), m[2] ? parseInt(m[2], 16) / 255 : 1]; };
 
 /* ---- words: the outlines of a TrueType font */
@@ -72,11 +72,11 @@ globalThis.Path2D ??= class { constructor(d) { this.d = d; } };
 const CRC = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ (n >>> 1) : n >>> 1; return n; }), chunk = (name, data) => { const b = Buffer.alloc(data.length + 12); b.writeUInt32BE(data.length); b.write(name, 4, 'latin1'); b.set(data, 8); let c = -1; for (let i = 4; i < b.length - 4; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); b.writeUInt32BE(~c >>> 0, b.length - 4); return b; };
 export function writePng({ width, height, data }) {
   const rows = Buffer.alloc((3 * width + 1) * height); for (let y = 0, i = 0, k = 0; y < height; y++) { k++; for (let x = 0; x < width; x++, i += 4) { rows[k++] = data[i]; rows[k++] = data[i + 1]; rows[k++] = data[i + 2]; } }
-  const head = Buffer.alloc(13); head.writeUInt32BE(width); head.writeUInt32BE(height, 4); head.set([8, 2], 8); return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows, { level: 9 })), chunk('IEND', Buffer.alloc(0))]);
+  const head = Buffer.alloc(13); head.writeUInt32BE(width); head.writeUInt32BE(height, 4); head.set([8, 2], 8); return Buffer.concat([Buffer.from([137, 80, 78, 71, 13, 10, 26, 10]), chunk('IHDR', head), chunk('IDAT', deflateSync(rows, { level: 7 })), chunk('IEND', Buffer.alloc(0))]);
 }
 /** { width, height, data } of a PNG with 8 bits, not interlaced: what a browser, a chat or a screenshot writes. See-through parts become white. */
 export function readPng(b) {
-  if (b.toString('latin1', 1, 4) !== 'PNG') throw new Error('This program reads PNG pictures only. A JPEG has to be saved as PNG first.'); let at = 8, head = null, table = null, clear = null; const parts = [];
+  if (b.toString('latin1', 1, 4) !== 'PNG') throw new Error('This program reads PNG and JPEG pictures. Save it as one of those first.'); let at = 8, head = null, table = null, clear = null; const parts = [];
   while (at + 8 <= b.length) { const n = b.readUInt32BE(at), name = b.toString('latin1', at + 4, at + 8), d = b.subarray(at + 8, at + 8 + n); if (name === 'IHDR') head = { w: d.readUInt32BE(0), h: d.readUInt32BE(4), bits: d[8], type: d[9], lace: d[12] }; if (name === 'PLTE') table = d; if (name === 'tRNS') clear = d; if (name === 'IDAT') parts.push(d); if (name === 'IEND') break; at += n + 12; }
   const many = { 0: 1, 2: 3, 3: 1, 4: 2, 6: 4 }[head?.type]; if (!many || head.bits !== 8 || head.lace) throw new Error('This kind of PNG is not read here. Save it again as a usual PNG.'); const { w, h, type } = head; if (!w || !h || w * h > 40e6) throw new Error('This picture is too large.');
   const line = w * many, raw = inflateSync(Buffer.concat(parts), { maxOutputLength: (line + 1) * h }); if (raw.length < (line + 1) * h) throw new Error('This picture is cut off.'); const out = new Uint8ClampedArray(w * h * 4); let up = new Uint8Array(line);
@@ -84,9 +84,19 @@ export function readPng(b) {
     for (let x = 0; x < w; x++) { const i = x * many, o = (y * w + x) * 4; let c, s = 255; if (type === 3) { c = [table[3 * now[i]], table[3 * now[i] + 1], table[3 * now[i] + 2]]; s = clear?.[now[i]] ?? 255; } else if (type === 0 || type === 4) { c = [now[i], now[i], now[i]]; if (type === 4) s = now[i + 1]; } else { c = [now[i], now[i + 1], now[i + 2]]; if (type === 6) s = now[i + 3]; } for (let k = 0; k < 3; k++) out[o + k] = c[k] + (255 - c[k]) * (1 - s / 255); out[o + 3] = 255; } up = now; }
   return { width: w, height: h, data: out };
 }
+/** The size that a JPEG says it has, from its frame header, before anything is unpacked. */
+function jpegSize(b) { for (let at = 2; at + 9 < b.length;) { if (b[at] !== 255) return null; const m = b[at + 1]; if (m === 255) { at++; continue; } if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { h: b.readUInt16BE(at + 5), w: b.readUInt16BE(at + 7) }; if (m === 0xda) return null; at += 2 + b.readUInt16BE(at + 2); } return null; }
+export const isJpeg = (b) => b[0] === 255 && b[1] === 216;
+/** { width, height, data } of a PNG or a JPEG. The decoder is jpeg-js 0.4.4, in vendor/, with the limits of cl-1.send.skill that security read: 16 million pixels, 512 MB. */
+export function readPicture(b) {
+  if (!isJpeg(b)) return readPng(b); const s = jpegSize(b); if (!s || !s.w || !s.h) throw new Error('This picture is damaged.'); if (s.w * s.h > 16e6 || Math.max(s.w, s.h) > 16384) throw new Error('This picture is too large.');
+  const decode = createRequire(import.meta.url)('./vendor/jpeg-js/0.4.4/decoder.js'); let p; try { p = decode(b, { useTArray: true, tolerantDecoding: false, maxResolutionInMP: 16, maxMemoryUsageInMB: 512 }); } catch { throw new Error('This picture is damaged.'); }
+  return { width: p.width, height: p.height, data: new Uint8ClampedArray(p.data.buffer, p.data.byteOffset, p.data.length) };
+}
 /** The same picture, at most `longest` pixels on its longer side: each new pixel is the mean of the old ones under it. */
 export function smaller({ width, height, data }, longest) {
   const k = longest / Math.max(width, height); if (k >= 1) return { width, height, data }; const w = Math.round(width * k), h = Math.round(height * k), out = new Uint8ClampedArray(w * h * 4);
-  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) { const x0 = Math.floor(x * width / w), x1 = Math.max(x0 + 1, Math.floor((x + 1) * width / w)), y0 = Math.floor(y * height / h), y1 = Math.max(y0 + 1, Math.floor((y + 1) * height / h)), s = [0, 0, 0]; for (let v = y0; v < y1; v++) for (let u = x0; u < x1; u++) { const i = (v * width + u) * 4; s[0] += data[i]; s[1] += data[i + 1]; s[2] += data[i + 2]; } const n = (x1 - x0) * (y1 - y0), o = (y * w + x) * 4; out[o] = s[0] / n; out[o + 1] = s[1] / n; out[o + 2] = s[2] / n; out[o + 3] = 255; }
+  const from = (i, all, n) => Math.floor(i * all / n), cols = Int32Array.from({ length: w + 1 }, (_, x) => from(x, width, w));
+  for (let y = 0, o = 0; y < h; y++) { const y0 = from(y, height, h), y1 = Math.max(y0 + 1, from(y + 1, height, h)); for (let x = 0; x < w; x++, o += 4) { const x0 = cols[x], x1 = Math.max(x0 + 1, cols[x + 1]), n = (x1 - x0) * (y1 - y0); let r = 0, g = 0, b = 0; for (let v = y0; v < y1; v++) for (let i = (v * width + x0) * 4, end = i + (x1 - x0) * 4; i < end; i += 4) { r += data[i]; g += data[i + 1]; b += data[i + 2]; } out[o] = r / n; out[o + 1] = g / n; out[o + 2] = b / n; out[o + 3] = 255; } }
   return { width: w, height: h, data: out };
 }

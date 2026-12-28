@@ -59,7 +59,7 @@ We cannot find the missing part for you. We do not have it.
 
 **You see** one of these:
 
-- "This is not one of our pictures: we found no secret in it."
+- "We found no secret in this picture. A part of it may be missing, or it is not one of ours."
 - "There may be a code in this picture, but we could not read it."
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."

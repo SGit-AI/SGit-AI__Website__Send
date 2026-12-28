@@ -55,6 +55,14 @@ export const STEPS = {
     (l) => step(l, `${leaf(68, 48, .9)}${leaf(182, 36, 1.05)}`),
     (l) => step(l, `${leaf(92, 40)}${lock(224, 92, 1.3)}`),
     (l) => step(l, `${screen}${leaf(138, 28, .78)}${person(180, 214, G, 1.7)}`)),
+  'security-report': (s) => says3(s,          // the report and its client, Ferncombe, are made up
+    (l) => step(l, `${report(74, 40, -4, 1)}${person(268, 182, G, 2.4)}`),
+    (l) => step(l, `${report(58, 40, 0, 1)}${cells(116, 40, 5, 12, 13, 9, SQ)}${lock(214, 96, 1.4)}`),
+    (l) => step(l, `${screen}${report(142, 30, 0, .68)}${key(236, 104, .7)}${person(180, 214, G, 1.7)}`)),
+  'file-for-one-person': (s) => says3(s,          // Mia, Rui and the contract are made up
+    () => STEPS['for-one-person'](s)[0],          // the same as for a secret: they give you their public key
+    (l) => step(l, `${sheet(52, 52, -5, 1.05)}${lock(126, 112, 1.1)}${arrow(188, 128, 36)}${person(286, 176, P, 2.3)}${key(250, 150, .7)}`),
+    (l) => step(l, `${sheet(150, 26, 0, .82)}${lock(196, 100, .95)}${person(64, 180, P, 2.2)}${key(96, 146, .8)}${person(296, 180, '#9DB4BE', 2.2)}${cross(296, 104)}`)),
   'write-to-each-other': (s) => says3(s,          // #576 P1: cards swapped, a letter, the number read on a call
     (l) => step(l, `${person(66, 180, G, 2.2)}${person(296, 180, P, 2.2)}${open(110, 60, 1.05)}${open(222, 60, 1.05)}${arrow(146, 132, 64)}<path d="M214 160h-64m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
     (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'Hi Bo!')}${arrow(168, 112, 28)}${envelope(214, 30, .68)}`),

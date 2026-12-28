@@ -35,7 +35,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Pictures to test a reader with, and their answers](/agents/read/answers/index.md): Twenty-three pictures of Send, as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
 - [The message pic., version 1](/agents/read/pic/index.md): A message that is signed and not encrypted, of another tool, carried in the strip of Send: its bytes, its kinds and its signature.
 - [The strip, version 1](/agents/read/strip/index.md): How bytes stand in a picture of Send as coloured squares between two dark bars, so that a reader can be written in another language.
-- [Read and make our pictures with one program](/agents/send/index.md): send.mjs says what a picture of SGit Send is, opens it, and makes a secret as a picture, for an agent or a script. Node alone, with no browser and no packages.
+- [Read and make our pictures with one program](/agents/send/index.md): send.mjs says what a picture of SGit Send is, opens it, makes a secret as a picture, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 - [Short answers about sending things safely](/answers/index.md): Is it safe to send a password on WhatsApp? Can Google read my files? How do photos keep their quality? Five questions, each answered first, with its sources.
 - [Can Google read my files in Google Drive?](/answers/can-google-read-my-drive/index.md): Yes, it can. Google encrypts your files, and it can open them. What Google says about when it does, and how to keep a file in Drive that it cannot read.
 - [Is it safe to send a password on WhatsApp?](/answers/password-on-whatsapp/index.md): On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
@@ -116,7 +116,9 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 - [Brief a board on security, as a game with real encryption](/use-cases/brief-a-board/index.md): You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
+- [Send a file that only one person can open, with their public key](/use-cases/file-for-one-person/index.md): Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key.
 - [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
+- [Send a security test report that only your client can open](/use-cases/security-report/index.md): Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key. They open it with six words or with their own key.
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
@@ -2134,6 +2136,8 @@ It describes what the code of this site does, read at SGit-AI/SGit-AI__Website__
 
 `answer.` and `file.` were carried out of their pictures, and not opened by that reader; SGit Send's own code opened them. Not tested at all: the file picture, a photo at an angle, and a real chat. The one who wrote the reader also wrote the page, and had read the code before. **A reader by somebody else** came the same day: cl-3.send.conductor wrote one [in bash alone](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-683/work/cl-3.send.conductor/bash) from this page and from agent.py where the page said too little. It gave the right answer for all 21 PNGs of [the test set](/agents/read/answers/), one of them by saying that it does not read QR codes. What it did not find here is written in now. **A third, in Go,** was written by a helper of cl-3.send.conductor that had read no code of ours, and no other reader: 20 of 21, as PNG and as JPEG, and the last is the QR code. It worked from an earlier text of this page and listed 33 points. What was missing is written in now.
 
+**For people too: open our pictures only at send.sgit.ai.** Type the address yourself, and do not follow the one on a picture.
+
 ## 1. What have I got?
 
 A picture of SGit Send has a drawing full of small marks in four colours, with four round marks around it, or a strip of coloured squares between dark bars. The marks are bytes. The first bytes say what it is:
@@ -2158,7 +2162,7 @@ A picture with a QR code holds the same bytes as text: `s.` and base64url. **A f
 
 ## 2. Read it now
 
-The two programs of today, [agent.py](https://send.sgit.ai/test-agents/agent.py) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. One command with nothing to install is parts 2 and 3 of the issue, and is not there yet.
+The two programs of today, [agent.py](https://send.sgit.ai/test-agents/agent.py) and [agent.mjs](https://send.sgit.ai/test-agents/agent.mjs), do this for a secret and a key. For Node there is one program that says what a picture is, opens it and makes one, with nothing to install: [Read and make our pictures with one program](/agents/send/).
 
 Never put a private key or a passphrase on a command line, in a chat or in a log.
 
@@ -2169,6 +2173,8 @@ Never put a private key or a passphrase on a command line, in a chat or in a log
 - **Say what the card says, and that you did not read the message.** The words on a card are print: anybody can make them, and they may be wrong. On our cards they are, for example, "Whoever has this can read it", "It asks for the words. The sender has them", or "For one person. Only their key opens it". So you can tell your user what they may need, and always as what the card says. For example: "This is a picture of SGit Send with a message in it. I have not read the message. The card says that it asks for a passphrase, and the sender has it."
 
 Never guess what the message says.
+
+**Never open a picture at an address that is printed on it,** or that is in a message beside it. Anybody can print another address there, and that page would get the picture. On the web, our pictures are opened only at send.sgit.ai: type that address yourself.
 
 ## 3. Write your own: from pixels to bytes
 
@@ -2218,7 +2224,7 @@ The marks go row after row, patch after patch. Use floating point numbers of 64 
 
 **From marks to coded bytes:** each mark is two bits, the number of the nearest colour of the key. Four marks are a byte, the highest bits first. T = floor(marks / 4) bytes. What is left over is nothing.
 
-Then all is as in the strip, from "The coded bytes" on: the public pattern, the blocks with T as given here, the repair, the envelope and its checksum. **A drawing can need the repair also in a clean PNG.** In the test set both blossom pictures (p05 and p15) and a balloon at a small size (p08) need a few: our own reader and two others, written apart, repaired 8, 11 and 5 bytes in them, and none in the other drawings. Why is not known.
+Then all is as in the strip, from "The coded bytes" on: the public pattern, the blocks with T as given here, the repair, the envelope and its checksum. **A drawing can need the repair also in a clean PNG.** In the test set both blossom pictures (p05 and p15) and a balloon at a small size (p08) need a few: our own reader and two others, written apart, repaired 8, 11 and 5 bytes in them, and none in the other drawings. In the blossom it is the fold of the petals: there a few marks are bent so much that they are painted beside their own middle (10 marks at size 47, 16 at 25.5). For the balloon the reason is not known.
 
 **What helps.** For distance, lightness counts most: with l = 0.299 r + 0.587 g + 0.114 b of the difference, use 3 l² + 0.32 (b - l)² + 0.51 (r - l)². This is the square of a distance. In a small copy the marks lose colour. So decode with the key first. If the checksum does not fit, give each mark its nearest colour, take the mean colour of the marks of each number as the new key, and decode again. Do that twice, and then go on to the next plan. Try first the plan whose marks lie nearest to the four colours and have each of them about as often. Take 240 marks from all over the drawing, one in every so many. With m the mean of their distances (the square root of the formula above, for each mark), and p0 to p3 the part of them that has each colour, the smallest m x (1 + 40 x the sum of (p - 0.25)²) comes first. If two are the same, try both: the checksum decides. The first marks stand in one corner, where a plain part of a picture is near to one colour.
 
@@ -2392,6 +2398,45 @@ They are in [tests/old-pictures](https://github.com/SGit-AI/SGit-AI__Website__Se
 | `key-public` | A public key, `sha256:f83654de98b396f7` |
 
 And in [tests/letters-pictures](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/dev/tests/letters-pictures), JPEG 750 high, with a band: `1-long-line-600` is `Obrigado! São letras de teste, com ç, ã e é.`, `4-lines-600` is `Four lines, and a made-up message.`, and `logo-600` is `The shape is a logo here.`
+
+## 8. If you make a picture
+
+Everything above is for a reader. A maker has to choose, and this is what our code chooses, at v0.2.43, or, where it says so, a rule for you. **Never make one with an encryption of your own,** and make every key, nonce, salt and letter from the random numbers of your system.
+
+### The bytes
+
+- **An ordinary text has an empty name:** the first byte inside is 0, and then comes the text. A name is at most 32 small letters, digits and hyphens. One that a reader does not know may be shown in another way or refused, so take the empty one.
+- **The fifth byte is 0,** and the end is 0 or a time in the future, rounded up to a quarter of an hour.
+- **Two halves.** Make the whole secret of kind 17 first, with the four letters as its name, and with its checksum. Then take out the 32 bytes of the key, which are bytes 5 to 36 counted from 0. The checksum in the half stays the one of the whole secret, so it does not fit the bytes of the half alone. `key.`, the letters and the key are 40 bytes. `part.`, the letters and the rest have nothing between them.
+- **Say it to the person:** a picture of kind 17 has its key in it, so whoever gets it can open it. Two halves protect only when they go by two different ways.
+
+### The coded bytes
+
+The order is the reader's, turned around: the envelope, then zeros up to B x (L - 64) bytes, then cut into B messages, 64 repair bytes behind each, the blocks taking turns, zeros in the bytes that are left over, and the pattern over all T bytes. For each byte the pattern first changes s, and then XORs. n is at most B x (L - 64) - 6.
+
+### The strip
+
+- **Rows and columns:** a good way is to try each R from 8 to 160, with the smallest D, a multiple of 8, that holds the data, and to take the one that gives the largest cells in the place that you have. Our code is simpler: it tries strips from 1.25 to 5 times as wide as high. A cell is a whole number of pixels, the same in both directions. Our card gives it 936 x 640 in a picture of 1080 x 1350.
+- **A rule for you: at least 6 pixels for a cell,** and a shorter message when there is no room for that. Our own card goes lower. It takes the largest cell that fits, and refuses only under 3 pixels: in its place that is 6 pixels up to about 2,500 bytes, 5 at 3,000, and 4 at 4,000 to 4,500, which is the most that it takes. JPEG copies of such cards, 640 to 1080 wide at quality 70, were all read. What counts is the cell in the copy: under 2 pixels not every one was read.
+- Leave the light border of 2 cells free on every side.
+
+### The drawing
+
+- **The size of the marks** is the largest of the 24 that holds the data. Our cards take at most 2,600 bytes.
+- **The scale:** a point (x, y) of the plan is at (0.75 x, 0.75 y) in a picture of 1200 x 1500, where the middle of pixel i is at i + 0.5.
+- **A mark** fills its place but for a small gap: from 0.055 to 0.945 of its length along the row, and of the height of the row. For sizes under 12 it is 0.025 to 0.975. So mark j of n reaches from l x (j + 0.055) / n to l x (j + 0.945) / n, between the two lines of its row. Paint it as a shape with these corners, and with a point in the middle of its long sides where the row is bent. A round dot in the middle, a third of a mark in radius, was read as well, and needs no repair in the blossom, where a few marks of the full shape miss their own middle.
+- **What lies under the marks** is the colour of `00` in our drawings, and a mark of `00` is not painted. A reader does not check that. Outside the patches the ground can be anything. If all of the picture has a colour of the key, a reader may try many wrong plans before the right one.
+- **The marks after the last byte** get the number of the mark, counted from 0, modulo 4. So they go on from where the data ends, and do not always begin with 0. No reader looks at them.
+- **The four colours** go from dark to light in about even steps, `00` the darkest and `11` the lightest. No two may be nearer than 25 by the distance above, and further is better. In the round marks the dark rings have the colour of `00`, the light one that of `11`, and the small disc that of `10`, which has to be light enough to count as light: over 118.
+- Keep words and ornaments away from the round marks, the key and the patches.
+
+### Before you give it to somebody
+
+1. Read your own picture again, with a reader that you did not write, and compare. Then a JPEG copy, 800 wide, at quality 70.
+2. The words on the card are yours. Say truly who can open it, and never put the secret, the passphrase or a private name there. **Never make words that say the picture is safer than it is:** a picture of kind 17 must not say that only one person can open it.
+3. Show it to the person. The person sends it.
+
+**How this section was tested,** on 28 December 2026: a maker in Python, written from this page, strip-1.md and drawings.json. It made each of the 11 drawings, two strips, a longer text and two halves, as PNG and as JPEG 800 wide. Our own reader opened all 32 pictures, and both pairs of halves. Before that, cl-3.send.conductor had [a maker in Go](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-713/work/cl-3.send.conductor) written from an earlier text of this page by somebody who had seen no code of ours, and this section answers what was missing there. Not made: a band, a file picture, a QR code, and secrets of kind 18 and 19.
 
 ---
 
@@ -2624,7 +2669,7 @@ Written by cl-1.send.skill for [issue 683](https://github.com/SovereignWebsite/I
 
 # Read and make our pictures with one program
 
-> send.mjs says what a picture of SGit Send is, opens it, and makes a secret as a picture, for an agent or a script. Node alone, with no browser and no packages.
+> send.mjs says what a picture of SGit Send is, opens it, makes a secret as a picture, and makes a persona, for an agent or a script. Node alone, with no browser and no packages.
 
 *Source: <https://send.sgit.ai/agents/send/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -2632,35 +2677,45 @@ Written by cl-1.send.skill for [issue 683](https://github.com/SovereignWebsite/I
 
 # Read and make our pictures with one program
 
-What a person does on our pages with a picture, an agent does with [send.mjs](/test-agents/send.mjs). It says what a picture is, opens it, and makes a secret as one. A picture from the program opens on [the page](/open/), and a picture from the page opens with the program.
+What a person does on our pages with a picture, an agent does with [send.mjs](/test-agents/send.mjs). It says what a picture is, opens it, and makes a secret as one. It also makes a persona. A picture from the program opens on [the page](/open/), and a picture from the page opens with the program.
 
 It needs git, and Node 20.19 or newer, or 22.7 or newer. It needs no packages and no browser, and after the first step no network. We tried it on Linux, with Node 20.19.0, 20.20.2, 22.7.0 and 22.24.0. We did not try Windows or macOS.
 
 ## Get the code, once
 
-The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 3 MB, at exactly the release v0.2.44:
+The program runs on the code of this site, so that its pictures are the same as ours. These lines get the few folders that it needs, 4 MB, at exactly the release v0.2.44:
 
 ```
-git clone --depth 1 --branch v0.2.44 --filter=blob:none --sparse https://github.com/SGit-AI/SGit-AI__Website__Send send-site
-git -C send-site sparse-checkout set website/assets/secret website/static/api website/static/test-agents
+git clone --depth 1 --branch v0.2.44 \
+    --filter=blob:none --sparse \
+    https://github.com/SGit-AI/SGit-AI__Website__Send \
+    send-site
+git -C send-site sparse-checkout set \
+    website/assets/app website/assets/secret \
+    website/static/api website/static/test-agents
 cd send-site/website/static/test-agents
 unset NODE_OPTIONS
 ```
 
 **What is in that folder is code that runs on your computer.** Name a release, as here, and not a branch that changes. The last line keeps settings for Node from elsewhere away from it.
 
-The name of a release can be moved to other code. So check the three folders too:
+The name of a release can be moved to other code. So check the four folders too:
 
 ```
-git rev-parse HEAD:website/assets/secret HEAD:website/static/api HEAD:website/static/test-agents
+git rev-parse \
+    HEAD:website/assets/app \
+    HEAD:website/assets/secret \
+    HEAD:website/static/api \
+    HEAD:website/static/test-agents
 ```
 
-It has to say exactly these three lines. If it does not, do not run the program:
+It has to say exactly these four lines, for `app`, `secret`, `api` and `test-agents`, in this order. If it does not, do not run the program:
 
 ```
-71c4c7ac5117e0277af0cf596e6cbc6a6ce226db
+fd2232e2fa18ee2207c736d94540439c22025432
+2dbc4b31f9b1094be9c95ba05d653b604a61313f
 f265c4016933457bd8bb570a0339884121a6a4ec
-095fc69dbfd9ee47c8d94c5c177c9d828d610e09
+f9ceda97e50c97f33e19213d38a36d20b69008a2
 ```
 
 These lines come from this site. So they show that a release was moved or a copy is bad, and not that this site itself was changed.
@@ -2673,14 +2728,18 @@ The commands below run in that folder. From another folder, give the whole path 
 node send.mjs what picture.png
 ```
 
-It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing.
+It says what the picture is, and what you need to open it: nothing, the words, a key, or the other half. It opens nothing. The picture is a PNG, or a JPEG as a chat makes it. When a chat made it too small to read, ask for it again as a file. A large JPEG can take some seconds. We did not try a JPEG in CMYK colours, or one that is turned by a note in the file.
 
 ## 2. Open it
 
 ```
 node send.mjs open picture.png
-node send.mjs open picture.png --words words.txt
-node send.mjs open picture.png --key key.pem
+node send.mjs open picture.png \
+    --words words.txt
+node send.mjs open picture.png \
+    --persona ~/persona.txt
+node send.mjs open picture.png \
+    --key key.pem
 node send.mjs open data.png key.png
 ```
 
@@ -2691,33 +2750,71 @@ The last one is a pair: two pictures that open only together, in any order. The 
 ## 3. Make a secret
 
 ```
-node send.mjs secret text.txt --for their-key.png --to secret.png
-node send.mjs secret text.txt --halves --to two-pictures
-node send.mjs secret text.txt --anybody --to secret.png
+node send.mjs secret text.txt \
+    --for their-key.png \
+    --to secret.png
+node send.mjs secret text.txt \
+    --halves \
+    --to two-pictures
+node send.mjs secret text.txt \
+    --anybody \
+    --to secret.png
 ```
 
 - **For one key:** only the owner of that key opens it. `their-key.png` is the picture of their public key, or their key card. The program says which key it is. It cannot know whose it is: compare it with them. `--check sha256:...` refuses every other key.
 - **In two halves:** neither picture opens alone. Send them by two different ways, and delete them here after.
 - **For anybody:** whoever has the picture can read it.
 
-It ends after 7 days. `--days 30` changes that, and `--days 0` is no end. Our pages and this program keep to that day, and other software may not. A picture holds 1,500 bytes of text.
+The secret ends after 7 days. `--days 30` changes that, and `--days 0` is no end. Our pages and this program keep to that day, and other software may not. A picture holds 1,500 bytes of text.
+
+## 4. A persona, for an agent or to move one
+
+```
+node send.mjs persona new Tilda \
+    --to ~/persona.txt \
+    --card ~/tilda.png
+```
+
+This makes a new persona with its key. `tilda.png` is the picture of its key card: give it away, so that others can make a secret for it. **`persona.txt` is private and not encrypted: whoever has it is that persona.** Never print it, commit it or send it in a chat. The program does not put it inside a git repository, and the folder of these commands is one: so it goes to another place here.
+
+It is the same file as on our page. A person brings it in under [User area](/login/), and "Take it with you" there makes one that this program takes with `--persona`.
+
+**An agent is better off with a persona of its own** than with the one of a person. And a person who wants a persona makes it on our page: a persona from this program has been in the hands of whoever ran it.
+
+## 5. Who sent it?
+
+```
+node send.mjs secret text.txt \
+    --for their-card.png \
+    --persona ~/persona.txt \
+    --to secret.png
+node send.mjs open picture.png \
+    --persona ~/persona.txt \
+    --from their-card.png
+```
+
+A secret for a key card can be signed by your persona. Whoever gets it can show others that your key signed it. When you open one, the program says whose key signed it: that of the card you give with `--from`, or of a contact in the file of your persona.
+
+It says which key it was, and **not who the person is.** For that, compare the number of both keys with them, on a call or in person, on [our page](/contacts/) or with [letters.mjs](/test-agents/letters/). When it says CAREFUL, the signature does not fit, or there is none where you asked for one.
 
 ## For a program that reads the answer
 
-With `--json`, each command answers with one line of JSON, also when it did not work:
+With `--json`, each command answers with one line of JSON, also when it did not work. Here it is broken into several:
 
 ```
-{"send":1,"ok":true,"did":"what","is":"half","half":"data","pair":"asym","needs":["other-half"],"say":"This is one half of a pair ..."}
+{"send":1,"ok":true,"did":"what",
+ "is":"half","half":"data",
+ "pair":"asym","needs":["other-half"],
+ "say":"This is one half of ..."}
 ```
 
-Everything under `from_the_picture` was written by whoever made the picture: a text, or a name. It ends with 0 when it is done, 1 when it did not work, 2 when the command was said wrongly, and 3 when something is missing: then `needs` says what.
+Everything under `from_the_picture` was written by whoever made the picture: a text, or a name. The name under `signed_by` comes from somebody else too. It ends with 0 when it is done, 1 when it did not work, 2 when the command was said wrongly, and 3 when something is missing: then `needs` says what.
 
 ## What it does not do yet
 
 - **Letters:** [letters.mjs](/test-agents/letters/) writes and opens them.
 - **Files,** in a picture or from a server, and access keys: it says what they are, and [/open/](/open/) opens them.
-- **JPEG:** it reads PNG. Ask for the picture as a file, or use [agent.py](/test-agents/agent.py).
-- **Signatures:** it makes none, and it says of a signed secret that nobody checked it.
+- **What came before:** it keeps no list, so it cannot tell that a message was sent twice, and it adds no contacts to a persona.
 
 To write a reader of your own, in any language: [What does this picture say?](/agents/read/)
 
@@ -5017,7 +5114,7 @@ A design for issue 347, by account B. Not the page of today.
 
 Send makes a picture, and what you send is encrypted inside it.
 
-Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it. Every name, place and password here is made up.
+Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it, except the three at the end. Every name, place and password here is made up.
 
 ## A file, inside a picture
 
@@ -5181,6 +5278,34 @@ In a mountain lake.
 In the cloth of a balloon.
 
 [Open it here](/open/?example=balloon) [Download](/assets/examples/balloon.webp)
+
+## When it does not open
+
+These three stay closed. Try one, and see what the page says and what you can do.
+
+- [](/open/?example=for-one)
+
+### For somebody else
+
+Encrypted for one person. We threw their key away, so nobody can open it: not you, and not we.
+
+[Try to open it](/open/?example=for-one)
+
+- [](/open/?example=ended)
+
+### It has ended
+
+The sender chose a last day, and it is over. Ask them for a new one.
+
+[Try to open it](/open/?example=ended)
+
+- [](/open/?example=small)
+
+### Too small
+
+A chat may show only a small copy. Open it large there, and save that one.
+
+[Try to open it](/open/?example=small)
 
 ## Now one of yours
 
@@ -6087,7 +6212,7 @@ We cannot find the missing part for you. We do not have it.
 
 **You see** one of these:
 
-- "This is not one of our pictures: we found no secret in it."
+- "We found no secret in this picture. A part of it may be missing, or it is not one of ours."
 - "There may be a code in this picture, but we could not read it."
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."
@@ -6367,7 +6492,7 @@ Links that you gave to people do not need your browser. Clearing it does not sto
 
 **Keep the original browser open.** If you used a private window, leave it open too. Do not clear the browser while you try these steps.
 
-A letter is a message written for your key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
+A letter is a message written for a particular key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
 
 - [You have no key in this browser](#browser)
 - [This letter is for another key](#other)
@@ -6379,9 +6504,9 @@ A letter is a message written for your key. A card with large letters that form 
 
 ## No key in this browser {#browser}
 
-“You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.”
+“You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.”
 
-Open the letter where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
+If you are unsure who the letter is for, ask the writer first. If it is for you, open it where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
 
 Save the letter picture from the chat. In the original browser, go to [Open](/open/). Select **Choose a picture or a file** and choose the saved picture.
 
@@ -7056,13 +7181,15 @@ Open
 
 Nothing to open? [Make a card and send it](/tools/cards/)
 
+The words printed on a picture can be wrong. What this page says comes from what is inside it.
+
 [Send them something back](/send/)
 
 Open it
 
 Open something else
 
- It opens in your browser. We cannot read it.
+ It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/
 
 Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
 
@@ -9066,9 +9193,9 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.*Free*](/use-cases/send-something-to-read/)
 
-- [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
+- [**Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.*Free*](/use-cases/file-for-one-person/)
 
-- [**Send the result of a security test**One report of up to 100 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*Free*](/send/)
+- [**Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
@@ -9406,6 +9533,117 @@ Who can open it, what a server gets, and what has been reviewed.
 
 ==============================================================================
 
+# Send a file that only one person can open, with their public key
+
+> Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key.
+
+*Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send a file that only one person can open
+
+Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.
+
+Free in a picture or in your own Google Drive. Through our server you need an access key.
+
+## Choose the file
+
+- **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
+- **Up to 100 MB:** in your own Google Drive. You sign in with Google.
+- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Choose the file with `Choose a file`, or drop it on the box. A folder, or several files, become one zip in the browser.
+2. Give the page the picture with their public key: drop it, paste it or choose it. Their key as text goes under `Or their key as text`. Somebody in your contacts is under `Your contacts`.
+3. The page shows a short text after `Compare this: `. Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.
+4. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. `Through Send`: under 4 MB, and only with an access key in [Settings](/settings/).
+5. Press the button. The page gives a picture. `Save the picture`, and send it as a file, not as a photo.
+
+They give the picture to [Open](/open/), in the browser that has their key. They type nothing. A PDF is not shown there: they save it.
+
+Is their key not in that browser? The page says so. They open the picture where they made the key, or bring the key back from its backup.
+
+Do they have no key yet? `Ask them for their key` has a message to copy. They make the key once, on [Keys](/keys/).
+
+Nobody else can open the file, not even you. If they lose their key and have no backup, nobody can open it. Send it again to their new key.
+
+We never get the file or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.
+
+## What happens
+
+- ### 1 They give you their public key
+
+A picture, or the same as text. They make their key once, in their own browser. It can only encrypt, so it is not secret.
+
+- ### 2 Your browser encrypts the file with it
+
+Compare the short text with them first, so that you know the key is theirs. For example, a made-up Mia sends a signed contract to a made-up Rui.
+
+- ### 3 Only they can open it
+
+They give the picture to our page, in the browser that has their key. They type nothing.
+
+## They have no key yet?
+
+They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.
+
+## What the other person sees
+
+They get your picture, and a line such as this one.
+
+### In the chat
+
+I sent you a file that only your key opens. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
+Use the browser that has your key.
+
+- 1
+**They save the picture**
+The file that came with the e-mail or the chat, and not a photo of it.
+
+- 2
+**They give it to our page**
+In the browser that has their key. It opens with no words, no account and no app.
+
+- 3
+**They look at the file, or save it**
+A photo, a film or a text is shown on the page. A PDF and most other files are not: they save it, and open it on their own computer.
+
+## Questions
+
+Who can open the file?
+Only the person whose key you chose. Not the chat or the e-mail service, not us, and not you.
+How do I know that the key is theirs?
+Call them on a number that you know, and read the short text to each other. If it is not the same, stop: somebody may have put another key in its place.
+What if their key is not in the browser that they use?
+Our page says that the file is for one person, and that their key is not in this browser. They open it in the browser, or on the device, where they made their key. Or they bring their key back into this browser, from its backup.
+What if they lose their key?
+Without a backup, nobody can open the file, and neither can we. They make a new key, and you send the file again.
+How large can the file be?
+Up to 20 MB in a picture, and up to 100 MB in your own Google Drive. Through our server it has to be under 4 MB, and you need an access key.
+What does your server get?
+From a file in a picture, nothing: it never comes to us. Through our server, only the encrypted file. Never its name, what is in it, or its key.
+Can I take it back?
+A file in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent, in the browser that sent it. Whoever saved the file keeps it.
+
+## What next?
+
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+
+- **More choices**
+Who can open it, where it is kept, how long it works and how often it can be downloaded.
+[Send a file with every choice](/send/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
 # Encrypt a message with somebody's public key
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
@@ -9496,6 +9734,112 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.
 [Send with every choice](/send/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Send a security test report that only your client can open
+
+> Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key. They open it with six words or with their own key.
+
+*Source: <https://send.sgit.ai/use-cases/security-report/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send the result of a security test
+
+Your browser encrypts the report before it leaves your computer. Your client opens it with six words that you tell them, or with their own key.
+
+Free in a picture or in your own Google Drive. Through our server you need an access key.
+
+## Choose the report
+
+- **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
+- **Up to 100 MB:** in your own Google Drive. You sign in with Google.
+- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Choose the report with `Choose a file`, or drop it on the box. A folder, or several files, become one zip in the browser.
+2. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. `Through Send`: under 4 MB, and only with an access key in [Settings](/settings/).
+3. Under `More choices`, `Whoever has the picture and a passphrase` is the first choice here, and the page makes six words. For one client alone choose `One person, with their key`, and give the page their public key.
+4. Press the button. The page gives a picture. `Save the picture`, and send it as a file, not as a photo. Say the words on a call, never in the same chat or e-mail.
+
+The client gives the picture to [Open](/open/) and types the words. A PDF or a Word document is not shown there: they save it. Markdown up to 1 MB is shown as a page.
+
+Send does not take the names of the authors out of a PDF or a Word file. Nothing can bring back lost words: send the report again.
+
+We never get the report or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.
+
+## What happens
+
+- ### 1 You choose the report
+
+A PDF, a Markdown file, or a folder of evidence as one zip. For example ferncombe-test-report.pdf, for a made-up client.
+
+- ### 2 Your browser encrypts it
+
+The page makes six words that open it. Under More choices you can choose one person, with their key, instead.
+
+- ### 3 Your client opens it
+
+They give the picture to our page and type the words. Then they save the report on their own computer.
+
+## What your client sees
+
+They get your picture and a line such as this one. The words come another way, on a call.
+
+### In the chat
+
+I sent you the report of the test. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
+It asks for a passphrase. I will tell you that another way.
+
+**On a call**"maple river candle orbit velvet stone"
+
+- 1
+**They save the picture**
+The file that came with the e-mail or the chat, and not a photo of it.
+
+- 2
+**They open our page, and type the words**
+They need no account and no app. Wrong words open nothing.
+
+- 3
+**They save the report**
+A PDF is not shown on our page, so they save it and open it on their own computer. A Markdown report can be read on the page.
+
+## Questions
+
+Who can open the report?
+Whoever has the picture and the six words. So never put the words in the same e-mail or chat as the picture.
+Can only my client open it?
+Yes, with their public key. Choose One person, with their key, under More choices. Then nobody else can open it, not even you.
+How do I know that the key is my client's?
+Compare the short text that the page shows, on a call with them. A key says that it is the same key as before. It does not say who the person is.
+What does your server get?
+From a report in a picture, nothing: it never comes to us. Through our server, only the encrypted file. Never its name, what is in it, or its key.
+Can I take it back?
+A report in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent (/sent/), in the browser that sent it. Whoever saved the report keeps it.
+Does Send take my name out of the PDF?
+No. A PDF or a Word file can hold the names of its authors, and Send does not clean them. Look at the file before you send it.
+What if they lose the words?
+Nobody can bring them back, and neither can we. Send the report again, with new words.
+Can we use it for a real report?
+You decide. Our page about security says what has been reviewed, and what was found.
+
+## What next?
+
+[*The next use case***Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.](/use-cases/file-for-one-person/)
+
+- **More choices**
+Who can open it, where it is kept, how long it works and how often it can be downloaded.
+[Send a file with every choice](/send/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)
@@ -9966,7 +10310,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
 
 - **More choices**
 See how a folder opens before sending your own.
@@ -10677,7 +11021,7 @@ Each version that went live has a tag on GitHub: "what changed" shows every line
 
 | Version | Date | What changed, and why | The code |
 |---|---|---|---|
-| **v0.2.44** | 2026-12-28 | **A file inside a picture, in two pictures.** A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). | [v0.2.44](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.44), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.43...v0.2.44) |
+| **v0.2.44** | 2026-12-28 | **A file inside a picture in two pictures, two more use cases, and true words when a picture does not open.** A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Two more use cases: send a file that only one person can open, and send the result of a security test (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When a picture does not open, the page says why: cut off, too small, ended or for somebody else, and three examples show it (issue [722](https://sovereignwebsite.github.io/Issues__Send/issues/send-722/)). [/open/](/open/) says that the words printed on a picture can be wrong, and that our pictures are opened only at https://send.sgit.ai/. The program for the command line makes and opens with a persona, signs, checks who signed, and reads a JPEG (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). The programs for agents name every kind of picture. The page for agents says how to make our pictures, and in Portuguese there is a page for agents too (issues [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/) and [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). One list of the pages with a policy, for every check (issue [535](https://sovereignwebsite.github.io/Issues__Send/issues/send-535/)). | [v0.2.44](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.44), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.43...v0.2.44) |
 | **v0.2.43** | 2026-12-28 | **A file in two pictures, several files on one page, and a clearer way to swap keys.** A file can go as two pictures, one with the file and one with its key, to send in two different chats: neither opens it alone (issue [522](https://sovereignwebsite.github.io/Issues__Send/issues/send-522/)). Several files at once have a page of their own, with drawings that show each step (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). When two people swap keys, one thing to do stands first, there is a way on to the next step, and the number to compare opens by itself with a warning (issues [578](https://sovereignwebsite.github.io/Issues__Send/issues/send-578/) and [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). A letter with no key in this browser leads to the backup (issue [577](https://sovereignwebsite.github.io/Issues__Send/issues/send-577/)). "Make my card" works when it is pressed before the page is ready (issue [534](https://sovereignwebsite.github.io/Issues__Send/issues/send-534/)). A page to give a guest the Wi-Fi password (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)). A program makes and opens our pictures from a command line, for people and agents, with a page that says how (issue [713](https://sovereignwebsite.github.io/Issues__Send/issues/send-713/)). [/open/](/open/) tells an agent where to learn how to read a picture, and that page now has the file picture, the band and two more test pictures (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). | [v0.2.43](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.43), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.42...v0.2.43) |
 | **v0.2.42** | 2026-12-28 | **Personas: change who you are from every page, and each has its own look.** Who you are is a persona now, and each has its own look: the name at the top right opens a menu to change who you are, on this page or in a new tab, to make a new one, or to bring one in from a file (issue [665](https://sovereignwebsite.github.io/Issues__Send/issues/send-665/)). A page tells an agent, or anybody who has only a picture of ours, how to read it, with 21 pictures and their answers (issue [683](https://sovereignwebsite.github.io/Issues__Send/issues/send-683/)). The page for people who hand over logins says why not in clear text, and shows a login in two halves (issue [229](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/)). The home page and [Prices](/use/pricing/) give the same three limits for a file: 20 MB in a picture, 100 MB in your own Google Drive, under 4 MB through our server (issues [682](https://sovereignwebsite.github.io/Issues__Send/issues/send-682/) and [687](https://sovereignwebsite.github.io/Issues__Send/issues/send-687/)). The five short answers and the page for MSPs are in Portuguese (issue [581](https://sovereignwebsite.github.io/Issues__Send/issues/send-581/)). The programs for agents show the message of a signed secret alone, and say that a letter is a letter. | [v0.2.42](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.42), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.41...v0.2.42) |
 | **v0.2.41** | 2026-12-28 | **The user area, new: your name, and what you can do.** The user area begins with your name and what you can do: three boxes, the name behind a pencil, and Sign out at the end (issue [605](https://sovereignwebsite.github.io/Issues__Send/issues/send-605/)). The ways in are two cards: keep it in this browser, with one press, or in your own Google Drive. Swapping keys is easier: one window to choose, paste or drop, and the name on each key (issue [649](https://sovereignwebsite.github.io/Issues__Send/issues/send-649/)). Messages: a conversation with the team, also beside every page, for a device that is set up for it (issue [654](https://sovereignwebsite.github.io/Issues__Send/issues/send-654/)). Three more use cases, in English and Portuguese: a film, a set of pictures, and something to read (issue [303](https://sovereignwebsite.github.io/Issues__Send/issues/send-303/)); nobody is asked for words there. Five short answers to what people search for (issue [224](https://sovereignwebsite.github.io/Issues__Send/issues/send-224/)), and a page for agents about letters (issue [576](https://sovereignwebsite.github.io/Issues__Send/issues/send-576/)). A page for MSPs, who offer Send to their customers under their own name (issue [229](https://sovereignwebsite.github.io/Issues__Send/issues/send-229/)). Admin has one menu and an overview (issue [521](https://sovereignwebsite.github.io/Issues__Send/issues/send-521/)), and lists the files of a Google Drive (issue [657](https://sovereignwebsite.github.io/Issues__Send/issues/send-657/)). The number of the version stays beside a name (issue [676](https://sovereignwebsite.github.io/Issues__Send/issues/send-676/)), [the home page](/) fits with large letters (issue [670](https://sovereignwebsite.github.io/Issues__Send/issues/send-670/)), the keyboard stays on Pause and Resume (issue [648](https://sovereignwebsite.github.io/Issues__Send/issues/send-648/)), and our pictures are read faster. | [v0.2.41](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/v0.2.41), [what changed](https://github.com/SGit-AI/SGit-AI__Website__Send/compare/v0.2.40...v0.2.41) |
