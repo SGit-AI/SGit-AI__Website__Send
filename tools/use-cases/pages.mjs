@@ -98,6 +98,7 @@ ${groups.map((g) => `<div class="u-group"><h2 id="for-${g.id}">${esc(g.title)}</
 
 const want = { 'website/pages/use-cases/index.html': index() }, wrong = [], check = process.argv.includes('--check');
 for (const c of cases) if (!/^[a-z0-9-]+$/.test(c.id)) throw new Error(`the id of a use case is an address, so only a-z, 0-9 and -: ${c.id}`);
+for (const c of cases) if (c.page?.who && !['open', 'passphrase', 'person', 'pair'].includes(c.page.who)) throw new Error(`${c.id}: "who" is open, passphrase, person or pair, and not ${c.page.who}. A wrong word would leave the file open to whoever has it`);
 for (const c of cases) {
   for (const id of c.entry) if (!['shipped', 'trial'].includes(status[id])) wrong.push(`website/data/use-cases.json: ${c.id} needs ${id}, and features.json says ${status[id]}`);
   if (c.page) want[`website/pages/use-cases/${c.id}/index.html`] = page(c);
