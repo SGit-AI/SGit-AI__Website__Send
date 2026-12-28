@@ -2,6 +2,7 @@
  "code": "pt-PT",
  "name": "Português",
  "english": "Portuguese",
+ "english_only": "(em inglês)",
  "date": {
   "day": "{}, ",
   "month": "{1} de {2}",

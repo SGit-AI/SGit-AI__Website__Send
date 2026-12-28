@@ -2,7 +2,7 @@
 <html lang="pt-PT">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/58332bb27e/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/9a33aa194a/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cofres e chaves, send.sgit.ai</title>
 <meta name="description" content="O que é um cofre, o único segredo e as chaves que se tiram dele, quais se podem partilhar e quais nunca, onde deve viver cada tipo de chave, e o que fazer quando uma se perde.">
@@ -27,23 +27,23 @@
 <meta name="twitter:description" content="O que é um cofre, o único segredo e as chaves que se tiram dele, quais se podem partilhar e quais nunca, onde deve viver cada tipo de chave, e o que fazer quando uma se perde.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
-<script src="/r/58332bb27e/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/58332bb27e/assets/theme.js"></script>
+<script src="/r/9a33aa194a/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/9a33aa194a/assets/theme.js"></script>
 <link rel="alternate" hreflang="en" href="https://send.sgit.ai/learn/vaults-and-keys/">
 <link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/learn/vaults-and-keys/">
-<script src="/r/58332bb27e/assets/lang.js"></script>
+<script src="/r/9a33aa194a/assets/lang.js"></script>
 
-<link rel="stylesheet" href="/r/58332bb27e/assets/themes.css">
-<link rel="stylesheet" href="/r/58332bb27e/assets/site.css">
-<script src="/r/58332bb27e/assets/nav.js" defer></script>
-<script src="/r/58332bb27e/assets/obs/config.js" defer></script>
-<script src="/r/58332bb27e/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/9a33aa194a/assets/themes.css">
+<link rel="stylesheet" href="/r/9a33aa194a/assets/site.css">
+<script src="/r/9a33aa194a/assets/nav.js" defer></script>
+<script src="/r/9a33aa194a/assets/obs/config.js" defer></script>
+<script src="/r/9a33aa194a/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/58332bb27e/assets/wide.js" defer></script>
+<script src="/r/9a33aa194a/assets/wide.js" defer></script>
 
-<script type="module" src="/r/58332bb27e/assets/lang/pt/learn-vaults-and-keys.mjs"></script>
-<link rel="modulepreload" href="/r/58332bb27e/assets/lang/pt/learn-vaults-and-keys.mjs">
-<link rel="modulepreload" href="/r/58332bb27e/assets/lang/say.mjs">
+<script type="module" src="/r/9a33aa194a/assets/lang/pt/learn-vaults-and-keys.mjs"></script>
+<link rel="modulepreload" href="/r/9a33aa194a/assets/lang/pt/learn-vaults-and-keys.mjs">
+<link rel="modulepreload" href="/r/9a33aa194a/assets/lang/say.mjs">
 </head>
 <body data-page="/learn/vaults-and-keys/">
 <a class="sg-skip" href="#main">Saltar para a página</a>
@@ -63,7 +63,7 @@
 <div class="sg-page with-toc">
 <main id="main" tabindex="-1">
 <h1 id="vaults-and-keys">Cofres e chaves</h1>
-<p><em>Em histórias em desenhos: <a href="/storyboards/a-folder-that-remembers/">Uma pasta que se lembra</a> e <a href="/storyboards/where-the-keys-live/">Onde vivem as chaves</a>.</em></p>
+<p><em>Em histórias em desenhos: <a href="/storyboards/a-folder-that-remembers/" hreflang="en">Uma pasta que se lembra</a> <span class="en-only">(em inglês)</span> e <a href="/storyboards/where-the-keys-live/" hreflang="en">Onde vivem as chaves</a> <span class="en-only">(em inglês)</span>.</em></p>
 <h2 id="what-a-vault-is">O que é um cofre</h2>
 <p>Um cofre é uma pasta de ficheiros, encriptada no teu navegador, com versões como no git: cada mudança é um commit, a história fica guardada, dois aparelhos podem trabalhar nele e juntar o que fizeram, e num portátil podes fazer um <code>sgit clone</code> dele. O send.sgraph.ai já enviava ficheiros; o que não tinha, e o que travava as pessoas, era um sítio para guardar as chaves dos cofres e uma maneira de pôr ficheiros em cofres a partir da página. Este site tem as duas coisas.</p>
 <h2 id="one-secret-and-the-keys-derived-from-it">Um só segredo, e as chaves que se tiram dele</h2>
@@ -73,7 +73,7 @@
 <table><thead><tr><th>Chave</th><th>Hoje, neste site</th><th>O melhor sítio</th></tr></thead><tbody><tr><td>Chaves de cofres</td><td><a href="/pt/keys/">Chaves</a>, em texto simples, por aparelho; exporta para as mudar de sítio</td><td>um gestor de palavras-passe; <a href="https://secrets.sgit.ai">secrets.sgit.ai</a>, o porta-chaves que abre com uma chave-passe, quando sair; um cofre de registo onde só se pode acrescentar, como <a href="https://sgit.ai/docs/key-management.html">a página do sgit.ai sobre a gestão de chaves</a> descreve</td></tr><tr><td>Chaves de leitura</td><td>Chaves, e nos links que dás</td><td>qualquer sítio onde todos possam ler o cofre inteiro</td></tr><tr><td>Chaves de envios</td><td>Chaves, com o segredo para apagar</td><td>o mesmo; acabam com o envio</td></tr><tr><td>Chaves de acesso</td><td>Chaves, por servidor</td><td>um gestor de palavras-passe</td></tr></tbody></table>
 <h2 id="your-own-key-to-receive">A tua própria chave, para receber</h2>
 <p>As outras chaves desta página abrem um cofre ou um ficheiro. <a href="/pt/keys/#yours">A tua própria chave</a> é diferente: outras pessoas encriptam coisas para ela, e só tu as abres. O teu navegador guarda-a à parte do porta-chaves, por isso não vai na exportação. Fora de uma identidade está numa forma que nenhuma página consegue copiar para fora, e a única cópia é a de segurança, que guardas no momento em que fazes a chave. Numa identidade pode ser copiada para fora, para que a identidade possa mudar de sítio. <a href="/pt/learn/#who">Quem o consegue abrir</a> explica como se usa.</p>
-<p>As chaves públicas das outras pessoas são os <a href="/pt/contacts/">teus contactos</a>. Também ficam neste navegador, e não são secretas. O que importa é que cada uma seja a certa, por isso compara uma vez o texto mais comprido com a pessoa. Para experimentares o caminho todo sem nada verdadeiro, há três <a href="/test-agents/">agentes de teste</a>, com chaves privadas que publicamos de propósito.</p>
+<p>As chaves públicas das outras pessoas são os <a href="/pt/contacts/">teus contactos</a>. Também ficam neste navegador, e não são secretas. O que importa é que cada uma seja a certa, por isso compara uma vez o texto mais comprido com a pessoa. Para experimentares o caminho todo sem nada verdadeiro, há três <a href="/test-agents/" hreflang="en">agentes de teste</a> <span class="en-only">(em inglês)</span>, com chaves privadas que publicamos de propósito.</p>
 <h2 id="when-a-key-is-lost">Quando uma chave se perde</h2>
 <p>Não há maneira de a repor. Num cofre cuja chave se perdeu já não se pode escrever; se ainda houver uma chave de leitura, pode continuar a ser lido e clonado, e o que lá está copiado para um cofre novo. Um envio cuja chave se perdeu está perdido. A tua própria chave só volta da cópia de segurança e com as palavras que a abrem. É este o preço de o servidor nunca ter uma chave, e é por isso que existe o porta-chaves: uma chave que está escrita nalgum lado é uma chave que não se perdeu.</p>
 <h2 id="when-a-key-leaks">Quando uma chave vai parar às mãos erradas</h2>
