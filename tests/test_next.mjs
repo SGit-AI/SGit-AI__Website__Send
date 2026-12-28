@@ -51,3 +51,11 @@ test('/open/: a press of the next step is counted as next.pressed and nothing mo
     await go(page, await link({ template: 'card', words: false })); await on(page, 'read-next'); await page.evaluate(() => { document.querySelector('#read-next-link').addEventListener('click', e => e.preventDefault()) }); await page.locator('#read-next-link').click(); assert.equal(await page.evaluate(() => window.__steps ?? null), null, '/secret/ counts nothing')
     assert.deepEqual(v.faults, []); await v.context.close()
 })
+
+test('read in Portuguese in an English browser (?lang=pt), the next step leads to the Portuguese page where there is one', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await page.goto(`${(await link({ template: 'card', words: false })).replace('/secret/#', '/secret/?lang=pt#')}`); await on(page, 'read-next'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT })
+    await page.click('#read-next-link'); await page.waitForURL(u => new URL(u).pathname === '/pt/tools/cards/', { timeout: WAIT })
+    await go(page, '/open/?lang=pt'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT }); await page.click('#no-picture'); await page.waitForURL(u => new URL(u).pathname === '/pt/tools/cards/', { timeout: WAIT })
+    assert.deepEqual(v.faults, []); await v.context.close()
+})

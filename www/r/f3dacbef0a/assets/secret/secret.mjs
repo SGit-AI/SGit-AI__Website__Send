@@ -454,6 +454,7 @@ function drawSecret({ template: id, endsAt }, locked, noun) {
     }))
     show($('read-steps'), t.steps.length > 0); const pair = noun === 'pair'
     const back = $('read-next-link'); back.href = t === CARD ? '/tools/cards/' : '/secret/share/'; back.textContent = t === CARD ? 'Make one back' : 'Send them something back'; show($('read-next'), true)          // one next step, only once it is open (#606)
+    back.onclick = () => { if (t === CARD && /^pt/.test(document.documentElement.lang)) back.href = '/pt/tools/cards/' }          // read in Portuguese: the card maker has a page of its own in it; /secret/share/ has none yet
     say('read-open', locked ? '' : pair ? 'Anyone else who has both pictures can read it too.' : `Anyone else who has this ${noun} can read it too.`)
     say('read-until', `${t.keep ?? 'Save it where you keep passwords. '}Our page opens ${pair ? 'these two pictures' : `this ${noun}`}${endsAt ? ` until ${when(endsAt)},` : ''} for anyone who ${locked ? 'also has the passphrase' : pair ? 'has both' : 'has it'}.`)
 }

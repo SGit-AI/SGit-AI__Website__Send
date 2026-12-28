@@ -29,7 +29,7 @@ const about1 = on => document.documentElement.classList.toggle('o-link', on)
 /** The title and the sentence of the card. Gives the title. */
 /** The one next step after a file opened (#606). A press of it, or of the line for somebody with nothing to open, is counted as the step next.pressed: no band, no kind. */
 const nextBack = on => { $('#next-back').hidden = !on }
-for (const a of document.querySelectorAll('[data-next]')) a.addEventListener('click', () => tally('next.pressed'))          // a press, and nothing about what was opened (#606)
+for (const a of document.querySelectorAll('[data-next]')) a.addEventListener('click', () => { tally('next.pressed'); if (/^pt/.test(document.documentElement.lang) && !a.pathname.startsWith('/pt/')) a.href = '/pt' + a.pathname })          // both have a page of their own in Portuguese          // a press, and nothing about what was opened (#606)
 const head = (title, words) => { $('#link-title').textContent = title; $('#link-words').textContent = words; $('#link-words').hidden = !words; return $('#link-title') }
 
 /** The picture that was given stands large in the box while it is read and opened. It is drawn here, and goes with the next one. */
