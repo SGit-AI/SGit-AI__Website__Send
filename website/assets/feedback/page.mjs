@@ -13,7 +13,7 @@ import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 
 const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
-const on = /^\/[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
+const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
 
 /** The device's own key for signing, in the account's database: made once, never taken out. */
@@ -69,10 +69,10 @@ function drawSent(mem, place) {
             h('p', { class: 'row-actions' }, copyIt, button('Forget it here', () => { mem.save({ sent: mem.has.sent.filter(x => x.id !== m.id) }); drawSent(mem, place) }, 'secondary'))) }))])
 }
 
-/** A picture as the lane takes it. One that is too large is made smaller, here in the browser. */
+/** A picture as the lane takes it: without what a phone writes into it, its place, its time and the phone, as on /send/; and one that is too large is made smaller. Both here in the browser. What cannot be cleaned is drawn again, which leaves only the picture. */
 const TAKEN = ['image/png', 'image/jpeg', 'image/webp']
 async function fit(file) {
-    if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) return { type: file.type, bytes: new Uint8Array(await file.arrayBuffer()) }
+    if (TAKEN.includes(file.type) && file.size <= E.LIMITS.image) { const r = await (await import('../secret/photo-data.mjs')).strip(file).catch(() => null), clean = r && !r.unchanged ? r.removed?.length ? r.blob : file : null; if (clean) return { type: file.type, bytes: new Uint8Array(await clean.arrayBuffer()) } }
     const map = await createImageBitmap(file).catch(() => { throw new Error('This is not a picture that this browser can read.') }), c = document.createElement('canvas')
     for (const longest of [4000, 2600, 1600]) {
         const k = Math.min(1, longest / Math.max(map.width, map.height)); c.width = Math.round(map.width * k); c.height = Math.round(map.height * k); c.getContext('2d').drawImage(map, 0, 0, c.width, c.height)
@@ -135,7 +135,7 @@ async function write(account) {
     }, '', { id: 'fb-send' })
     let unfinished = null          // a message whose words are there and whose pictures are not all: the next press goes on with it
     box.replaceChildren(h('div', { class: 'fb-write' }, h('label', { for: 'fb-text' }, 'What do you want us to know?'), text,
-        h('p', { class: 'muted', id: 'fb-hint' }, 'Paste a picture here, or drop it anywhere on this page.'), thumbs, input,
+        h('p', { class: 'muted', id: 'fb-hint' }, 'Paste a picture here, or drop it anywhere on this page. The place, the time and the phone in a photo do not go along.'), thumbs, input,
         h('p', { class: 'row-actions' }, go, ' ', add, ' ', paste || '', ' ', h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), says, steps,
         h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the page ', h('code', {}, on), ', the version of the site, and the size of your window.'),
             h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.'))), past)

@@ -64,6 +64,20 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         await page.click('button:text("Forget it here")'); await page.waitForSelector('.fb-words', { state: 'detached' }); await page.waitForTimeout(300); await page.reload(); await page.waitForSelector('#fb-text', { timeout: WAIT }); assert.equal(await page.locator('.fb-words').count(), 0)
         for (const width of [320, 1280]) { await page.setViewportSize({ width, height: 844 }); await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}, double text`) }
     })
+    test('a photo goes without its place, time and phone, and the way back stays on this site (issue 653)', async () => {
+        const v = await visitor(), { page } = v, posted = []; await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+        await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: picture }); await page.waitForSelector('#fb-yes', { timeout: WAIT }); await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT })
+        const plain = Buffer.from(await page.evaluate(async () => { const c = document.createElement('canvas'); c.width = 60; c.height = 40; c.getContext('2d').fillRect(0, 0, 30, 30); return c.toDataURL('image/jpeg').split(',')[1] }), 'base64')
+        // a whole Exif block with one field, the maker of the phone; and one that is damaged
+        const maker = Buffer.from('MADE-UP-PHONE\0'), tiff = Buffer.concat([Buffer.from([0x49, 0x49, 0x2a, 0, 8, 0, 0, 0, 1, 0, 0x0f, 1, 2, 0, maker.length, 0, 0, 0, 26, 0, 0, 0, 0, 0, 0, 0]), maker])
+        for (const [n, body] of [tiff, Buffer.from('MADE-UP-PHONE, and nothing that fits')].entries()) {
+            const exif = Buffer.concat([Buffer.from('Exif\0\0'), body]), photo = Buffer.concat([plain.subarray(0, 2), Buffer.from([0xff, 0xe1, (exif.length + 2) >> 8, (exif.length + 2) & 255]), exif, plain.subarray(2)]); assert.ok(photo.includes('MADE-UP-PHONE'))
+            await page.setInputFiles('#fb-picture', { name: 'photo.jpg', mimeType: 'image/jpeg', buffer: photo }); await page.waitForSelector('#fb-pictures img', { timeout: WAIT }); await page.fill('#fb-text', `Photo ${n}`); await page.click('#fb-send'); for (let i = 0; i < 100 && posted.length <= n; i++) await page.waitForTimeout(100); await page.waitForSelector('#fb-pictures img', { state: 'detached', timeout: WAIT })
+        }
+        const wants = payload => E.open({ send: M.send, payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map() }).catch(x => x), first = await wants(posted[0].payload), key = await crypto.subtle.importKey('spki', first.card, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify'])
+        for (const p of posted) { const { record } = await E.open({ send: M.send, payload: p.payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map([[first.signer, key]]) }), sent = Buffer.from(record.image.data, 'base64'); assert.equal(sent.readUInt16BE(0), 0xffd8); assert.ok(!sent.includes('MADE-UP')) }
+        for (const [at, is] of [['//elsewhere.example/x', '/'], ['https://elsewhere.example/', '/'], ['/keys/', '/keys/']]) { await go(page, '/feedback/?on=' + encodeURIComponent(at)); await page.waitForSelector('#fb-back', { timeout: WAIT }); assert.equal(await page.getAttribute('#fb-back', 'href'), is) }
+    })
     test('without the picture, /feedback/ says what it needs, and no page shows the button', async () => {
         const v = await visitor(), { page } = v; await go(page, '/feedback/'); await page.waitForFunction(() => /needs the picture/.test(document.querySelector('#feedback')?.textContent), null, { timeout: WAIT })
         await go(page, '/'); await page.waitForLoadState('networkidle'); assert.equal(await page.locator('#fb-button').count(), 0)
