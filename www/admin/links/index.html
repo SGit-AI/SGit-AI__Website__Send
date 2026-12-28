@@ -2,8 +2,8 @@
 <html lang="en-GB" class="product">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-f89QLE7QqYhTz2+V2TVss9dPZ9DxRKytO1U0elf3PKQ=' 'sha256-1SFuMmjQeRbxwpnC0STyde6qNgYZyt5NMNBh7otC4/s='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/72c5a34555/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-bIxqREi0DPAVrMfnkhdy4jkN6eSrQU39XTqAcWB9RPw=' 'sha256-v9WW//VxRvG0mY0DocDxGGaYWonCg9LSZAyy24p2OIY='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/2b83b003c3/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>All links, send.sgit.ai</title>
 <meta name="description" content="The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.">
@@ -111,17 +111,49 @@
     function quiet(f) { try { return f() } catch (e) { return null } }
 }())
 ;
+(function () {
+    'use strict'
+    var READS = { tab: 'send.sgit.ai.acct.tab', chosen: 'send.sgit.ai.acct.chosen', out: 'send.sgit.ai.acct.out', here: 'send.sgit.ai.acct.here', look: 'send.sgit.ai.acct.{id}/look' }
+    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night']
+    function get(store, key) { try { var v = store.getItem(key); return typeof v === 'string' ? v : null } catch (e) { return null } }
+    function json(text) { try { return JSON.parse(text) } catch (e) { return null } }
+    function fine(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null }
+    function short(text) { if (typeof text !== 'string' || text.length > 16) return ''; var all = Array.from(text); return all.length >= 1 && all.length <= 2 && all.every(function (c) { return /^\p{L}$|^\p{N}$/u.test(c) }) ? text : '' }
+    function which() {
+        var session = window.sessionStorage, local = window.localStorage, tab = json(get(session, READS.tab))
+        if (tab && fine(tab.id)) return { id: tab.id, store: session }
+        var id = fine(get(session, READS.chosen)) || (get(session, READS.out) ? null : fine(get(local, READS.here)))
+        return id ? { id: id, store: local } : null
+    }
+    function look() {
+        var who; try { who = which() } catch (e) { return null }
+        var l = who && json(get(who.store, READS.look.replace('{id}', who.id)))
+        if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
+        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
+    }
+    var root = document.documentElement, now = null
+    function wear() {
+        now = look()
+        if (!now) { root.removeAttribute('data-persona'); return }
+        root.setAttribute('data-persona', now.colour); if (now.mode) root.setAttribute('data-theme', now.mode)
+    }
+    function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
+    wear()
+    document.addEventListener('DOMContentLoaded', function () { wear(); letters() })          // after theme.js has put the look of the browser back
+    window.addEventListener('storage', function () { wear(); letters() })          // a look changed in another tab, or a theme chosen there
+}())
+;
 </script>
 
-<link rel="stylesheet" href="/r/72c5a34555/assets/themes.css">
-<link rel="stylesheet" href="/r/72c5a34555/assets/site.css">
-<link rel="stylesheet" href="/r/72c5a34555/assets/product.css">
-<script src="/r/72c5a34555/assets/nav.js" defer></script>
-<script src="/r/72c5a34555/assets/obs/config.js" defer></script>
-<script src="/r/72c5a34555/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/2b83b003c3/assets/themes.css">
+<link rel="stylesheet" href="/r/2b83b003c3/assets/site.css">
+<link rel="stylesheet" href="/r/2b83b003c3/assets/product.css">
+<script src="/r/2b83b003c3/assets/nav.js" defer></script>
+<script src="/r/2b83b003c3/assets/obs/config.js" defer></script>
+<script src="/r/2b83b003c3/assets/obs/sg-obs.js" defer></script>
 
-<link rel="stylesheet" href="/r/72c5a34555/assets/admin.css">
-<script src="/r/72c5a34555/assets/admin-menu.js" defer></script>
+<link rel="stylesheet" href="/r/2b83b003c3/assets/admin.css">
+<script src="/r/2b83b003c3/assets/admin-menu.js" defer></script>
 
 </head>
 <body data-page="/admin/links/">
