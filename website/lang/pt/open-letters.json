@@ -8,7 +8,9 @@
  "Copied. Paste it in your chat.": "Copiada. Cola-a no teu chat.",
  "For one exchange: it can no longer be used after a day": "Para uma só troca: deixa de servir ao fim de um dia",
  "How long do you want this key?": "Durante quanto tempo queres esta chave?",
+ "How to compare": "Como comparar",
  "I am done: delete this key for one exchange": "Já acabei: apagar esta chave de uma só troca",
+ "If it matters, read the number together on a call.": "Se for importante, leiam o número um ao outro numa chamada.",
  "It answers your last letter: your number came back.": "Responde à tua última carta: o teu número voltou.",
  "Make the letter": "Fazer a carta",
  "Making your letter, in this browser…": "A fazer a tua carta, neste navegador…",
@@ -27,6 +29,7 @@
  "The key is deleted. This letter cannot be opened again.": "A chave foi apagada. Esta carta não pode voltar a ser aberta.",
  "The pattern of the key of {}": "O padrão da chave de {!}",
  "The stamp helps you recognise a key. It is not a proof: only the number you compare together is.": "O selo ajuda-te a reconhecer uma chave. Não é uma prova: só o número que comparam juntos o é.",
+ "Their answer opens in this browser, where your key is.": "A resposta abre neste navegador, onde está a tua chave.",
  "This key is for one exchange. It can no longer be used after {}.": "Esta chave é para uma só troca. Deixa de servir depois de {}.",
  "This letter is damaged or incomplete. Ask for it again, as a file.": "Esta carta está estragada ou incompleta. Pede-a outra vez, como ficheiro.",
  "This letter is for another key, not for yours. Nothing was opened.": "Esta carta é para outra chave, não para a tua. Nada foi aberto.",
@@ -47,7 +50,7 @@
  "Your letter is ready": "A tua carta está pronta",
  "Your message to {}": "A tua mensagem para {!}",
  "Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.": "O teu nome, o nome dessa pessoa e o teu selo aparecem na imagem. Quem vir duas das tuas cartas percebe que vêm da mesma chave.",
- "Your signature goes with it: whoever gets this letter can show others that your key signed it.": "A tua assinatura vai com ela: quem receber esta carta pode mostrar a outros que a tua chave a assinou.",
+ "Your signature goes with it, so that {} can be sure that it is from your key. Whoever gets this letter can show others that your key signed it.": "A tua assinatura vai com ela, para {!} ter a certeza de que vem da tua chave. Quem receber esta carta pode mostrar a outros que a tua chave a assinou.",
  "{} is in your contacts now, not compared yet.": "{!} está agora nos teus contactos, ainda por comparar.",
  "{} too many.": "{} a mais."
 }

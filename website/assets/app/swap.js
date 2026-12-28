@@ -56,7 +56,8 @@ async function named(send, k, wanted) {
 }
 /** In an identity: the name on the card is the identity's, said, not asked. */
 const idLine = () => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card has the name of this persona. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
-const nameField = (id, value) => h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
+/** A name that is offered is chosen whole at the first press or Tab, so that typing takes its place: three of three people became "Swift FinchNia" (#649). After that, a press puts the cursor. */
+const nameField = (id, value) => { const f = h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' }), whole = () => { if (f.value === value) f.select() }; f.addEventListener('focus', whole, { once: true }); f.addEventListener('click', whole, { once: true }); return f }
 const nameBoxOf = (field, ...more) => h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, ...more, h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
 
 /** Where one is, in one small line, and the title of the box. role: 'asker' (1 your key, 2 their answer, 3 write) or 'answerer'. */
@@ -66,6 +67,8 @@ function screen(place, { step, role, title, intro }, ...rest) {
     document.dispatchEvent(new CustomEvent('send-stage', { detail: role === 'asker' ? 'swap' : 'swapAnswer' }))          // the title of the home page says it too (home.js)
     place.replaceChildren(h('ol', { class: 'swap-steps', 'aria-label': 'Where you are' }, ...STEPS[role].map((t, i) => h('li', i + 1 === step ? { class: 'now', 'aria-current': 'step' } : {}, `${i + 1} ${t}`))),
         h('h2', { tabindex: '-1', id: 'swap-title' }, title), intro ? h('p', { class: 'swap-intro' }, intro) : '', ...rest)
+    const next = place.querySelector('.swap-steps li:last-child'), letter = () => place.querySelector('#swap-letter')          // step 3 can be pressed when there is somebody to write to: three of three people pressed it, and nothing happened (#649)
+    if (step < 3 && letter()) next.replaceChildren(h('button', { type: 'button', id: 'swap-next', onclick: () => { const go = letter(); if (go && !go.disabled) go.click(); else document.querySelector('#letter-write')?.focus() } }, next.textContent))
     place.querySelector('#swap-title').focus()
 }
 /** The picture on the left, and on the right first its buttons (as on the page after a file), then the rest. */
@@ -227,6 +230,8 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const first = have ? null : await keepAs(send, read, bytes, {}, !!other).catch(() => null); if (first?.contact) kept = first.contact          // a contact at once, not compared yet (#574 A1). A card under a known name with another key never takes the place of one
     const keptLine = kept ? keptBox(kept, read) : first?.conflict ? replaceBox(first.conflict, bytes, {}, c => { kept = c }) : ''
     const mineNow = (await myKeys.list().catch(() => []))[0]?.name, who = fits(accountNow()?.name ?? '') || null, myName = who ? null : nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
+    const from = () => who || myName.value.trim(), writes = { main: true, opened: () => { const only = place.querySelector('#swap-only-key'); if (only) only.hidden = true } }          // the letter first: it carries the key too, and three of three visitors saw two answers that compete (#578). Once it is open, the other way is gone
+    const offer = kept ? letterOffer(send, kept.name, keep, from, writes) : have ? letterOffer(send, have.name, async () => have, from, writes) : ''
     const answer = button('Answer with my key', async () => {
         answer.disabled = true; myName?.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
         try {
@@ -235,12 +240,12 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
-                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), stays(), backupLine(send)))
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), kept ? letterOffer(send, kept.name, keep) : '', await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), stays(), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
-    }, have ? 'secondary' : '', { id: 'swap-answer' })
-    const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
+    }, offer ? 'secondary' : '', { id: 'swap-answer' })
+    const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button('Send them a file or a secret', () => writeTo(sendTo, have), 'secondary', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => who || myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => who || myName.value.trim()) : '', who ? idLine() : nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : offer ? 'They sent you their key. What you write now, only they can open.' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, offer, again ? row(again[1]) : '', h('div', { id: 'swap-only-key' }, offer ? h('h3', {}, 'Or send back only your key') : '', who ? idLine() : nameBoxOf(myName), row(answer)), says, await compareBox({ read, me, keep }))
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
@@ -300,12 +305,12 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
 }
 
 /** Step 3 (the conductor, 27 Dec): right after a card is given or an answer is kept, "Write a letter to Ana", where one is. keep(): the contact, kept now if it is not yet. */
-function letterOffer(send, name, keep, mineName = () => '') {          // mineName: the name typed on that screen, for a first key
+function letterOffer(send, name, keep, mineName = () => '', { main = false, opened = () => {} } = {}) {          // mineName: the name typed on that screen, for a first key. main: the first thing to do there. opened(): the box to write in is there
     const place = h('div', { class: 'letter-place' }), go = button(`Write a letter to ${name}`, async () => {
         go.disabled = true
-        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact, name: mineName() }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
-    }, 'secondary', { id: 'swap-letter' })
-    return h('div', { class: 'swap-letter-box' }, row(go), place)
+        try { const contact = await keep(); await (await import('./letter-write.js')).writeBox({ send, place, contact, name: mineName() }); opened(); place.querySelector('#letter-write')?.scrollIntoView({ block: 'center' }) } catch (e) { go.disabled = false; place.replaceChildren(h('p', { class: 'sg-warn' }, e.message)) }
+    }, main ? '' : 'secondary', { id: 'swap-letter' })
+    return h('div', { class: 'swap-letter-box' }, row(go), main ? h('p', { class: 'muted', id: 'swap-letter-key' }, 'Your key goes with it, so they can write back.') : '', place)
 }
 /** For letters (#574, letter-read.js): the same rules for a contact as a card that is given. */
 export { keepAs, about, replaceBox, hexOf, b64, fromB64 }

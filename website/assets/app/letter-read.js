@@ -55,12 +55,12 @@ export async function letterGiven({ send, bytes, place }) {
         h('h2', { tabindex: '-1', id: 'letter-title' }, compared ? `A letter from ${r.contact.name}, compared` : `A letter from somebody who calls themselves ${card.name}`),
         warn || '', again ? h('p', { class: 'muted', id: 'letter-again' }, 'You opened this same letter before.') : '', late ? h('p', { class: 'sg-danger', id: 'letter-late' }, 'This letter is older than the last one from them. Somebody may have sent it again.') : '',
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
-        h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map(t => h('li', {}, t))),
+        h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map((t, i) => h('li', r.contact && !was && i === ticks.length - 1 ? { 'data-until-compared': '' } : {}, t))),
         stamp(drawPattern, card),
         r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
         r.contact ? writeBack(send, r.contact) : '', opened.until ? done(opened) : '',
         ...(compared ? [] : [h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
-            r.contact ? await compareBox({ read: card, me, keep: async () => r.contact, label: 'We compared it', done: () => { place.querySelector('#letter-title').textContent = `A letter from ${r.contact.name}, compared` } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
+            r.contact ? await compareBox({ read: card, me, keep: async () => r.contact, label: 'We compared it', done: () => { place.querySelector('#letter-title').textContent = `A letter from ${r.contact.name}, compared`; for (const e of place.querySelectorAll('#letter-compare, [data-until-compared]')) e.remove() } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
     place.append(h('p', { class: 'muted' }, h('a', { href: '/learn/what-a-letter-proves/', id: 'letter-what' }, 'What a letter proves, and what it does not')))          // #576 P2
     place.querySelector('#letter-title').focus()
 }
