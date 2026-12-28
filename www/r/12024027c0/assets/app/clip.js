@@ -1,6 +1,6 @@
 /* app/clip.js, with its comments: website/assets/app/clip.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { onlyAddress, ADDRESS_SAYS } from '../secret/given.mjs'
-async function copied() {
+export async function copied() {
     const files = []; let text = '', html = '', address = ''
     for (const it of await navigator.clipboard.read()) {
         const type = it.types.find(x => x.startsWith('image/'))
