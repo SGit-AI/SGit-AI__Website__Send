@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.43",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "A file in two pictures, for two different chats",
+      "notes": "A file can go as two pictures, one with the file and one with its key, to send in two different chats: neither opens it alone (issue 522). /open/ tells an agent where to learn how to read the picture."
+    },
+    {
       "version": "v0.2.42",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "Personas: change who you are from every page, and each has its own look",
