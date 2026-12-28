@@ -16,3 +16,7 @@
 .login-tile span { color: var(--sg-text-muted); font-size: .95rem; }
 .login-tile:first-child { background: var(--sg-tint); border-color: var(--sg-accent); grid-column: 1 / -1; }          /* the first thing to do, across the row */
 .login-tile:hover { border-color: var(--sg-accent); }
+.login-empty { align-items: baseline; display: flex; flex-wrap: wrap; gap: 0 var(--sg-sp-2); margin: var(--sg-sp-2) 0; padding-top: var(--sg-sp-2); }          /* nothing in it yet: one line */
+.login-empty h3, .login-empty p { margin: 0; }
+#name-says { flex-basis: 100%; }
+@media (min-width: 60rem) { .login-do { grid-template-columns: repeat(5, minmax(0, 1fr)); } .login-tile:first-child { grid-column: auto; } }          /* a computer: the five in one row */

@@ -123,17 +123,18 @@ async function area({ fresh = false, said = '' } = {}) {
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
             tile(at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('/secret/', 'Send a secret', 'A password or a note'),
             tile(at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile(at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('/open/', 'Open what I got', 'A picture, a link or a file')),
-        h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet.' : contacts === 1 ? 'One contact.' : `${contacts} contacts.`, ' ', h('a', { href: at('/contacts/') }, 'Contacts'))),
-        h('section', { 'aria-labelledby': 'h-sent' }, h('h3', { id: 'h-sent' }, 'Sent'),
+        h('section', { 'aria-labelledby': 'h-people', class: contacts ? '' : 'login-empty' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet.' : contacts === 1 ? 'One contact.' : `${contacts} contacts.`, ' ', h('a', { href: at('/contacts/') }, 'Contacts'))),
+        h('section', { 'aria-labelledby': 'h-sent', class: files.length ? '' : 'login-empty' }, h('h3', { id: 'h-sent' }, 'Sent'),
             files.length ? [h('p', {}, files.length === 1 ? 'One file sent from this browser.' : `${files.length} files sent from this browser. The newest:`), h('ul', { id: 'last' }, last.map(r => h('li', {}, h('span', { translate: 'no' }, r.name), ': ', r.word))), h('p', {}, h('a', { href: at('/sent/') }, 'See them all, stop one, or send one again'))]
                 : h('p', {}, 'Nothing sent yet.')),
-        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' ', 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.', ' ', h('a', { href: at('/keys/') }, 'Keys'))),
+        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', { id: 'key-loss' }, 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.', ' ', h('a', { href: at('/keys/') }, 'Keys')),          // the warning stays in sight; the rest is folded (#605 B)
+            h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE))),
         h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where' }, 'Where this is kept'),
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
             [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
             drive || [h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })]),
         h('section', { 'aria-labelledby': 'h-end' }, h('h3', { id: 'h-end' }, 'End it'),
-            h('p', { class: 'row-actions', id: 'who-actions' }, nameField(account), button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }), button('Delete this identity', ending, 'danger', { id: 'remove-top' })),
+            h('p', { class: 'row-actions', id: 'who-actions' }, nameField(account), h('span', { class: 'progress', role: 'status', id: 'name-says' }), button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }), button('Delete this identity', ending, 'danger', { id: 'remove-top' })),
             h('p', { class: 'muted', id: 'sign-out-says' }, account.ends === 'tab' ? 'Signing out ends this tab\'s identity and its key, for good.' : 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'),
             h('p', {}, 'What is in your identity goes with it. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'),
             button('Delete this identity', ending, 'danger', { id: 'remove' })),
@@ -145,7 +146,7 @@ async function area({ fresh = false, said = '' } = {}) {
 /** The name of the identity, changed in place (#605). */
 function nameField(account) {
     const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this identity' })
-    const save = button('Save the name', async () => { try { rename(account.id, field.value); await area({ said: 'The name is changed. New cards say the new name; contacts keep the name that they gave you.' }); box.querySelector('#mine')?.focus() } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })          // the keyboard goes to the new name (#641)
+    const save = button('Save the name', async () => { try { rename(account.id, field.value); await area(); status(box.querySelector('#name-says'), 'The name is changed. New cards say the new name; contacts keep the name that they gave you.', 'ok'); box.querySelector('#mine')?.focus() } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })          // the keyboard goes to the new name (#641)
     return h('span', { class: 'identity-name' }, field, save)
 }
 
