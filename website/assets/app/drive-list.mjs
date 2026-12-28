@@ -9,6 +9,7 @@
 import { nameOf, google as inDrive } from './sent-list.mjs'
 
 export const MARK = 'send-file', IDENTITY = 'send-identity', NAMED = /^Send, encrypted file, \d{4}-\d\d-\d\d$/
+const WHOLE = /^[\w-]{43}$/          // a key that needs nothing beside it
 const newest = (a, b) => a < b ? 1 : a > b ? -1 : 0
 
 export function join(files, entries) {
@@ -26,4 +27,8 @@ export function join(files, entries) {
 /** The name as the person knows it, or null when this identity does not know the file. */
 export const realName = ({ entry }) => entry ? nameOf(entry) : null
 /** /open/ takes the address and the key from the entry, when the file is shared and its key is whole: not one that needs a passphrase or somebody's own key. */
-export const canOpen = ({ file, entry }) => !!entry && !entry.revoked && file.shared === true && new RegExp(`^g\\.${file.id}/[\\w-]{43}$`).test(entry.value ?? '')
+export function canOpen({ file, entry }) {
+    if (!entry || entry.revoked || file.shared !== true) return false
+    const value = String(entry.value ?? ''), address = `g.${file.id}/`          // what Google gave is compared as text, and never becomes a pattern (security)
+    return value.startsWith(address) && WHOLE.test(value.slice(address.length))
+}
