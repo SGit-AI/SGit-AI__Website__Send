@@ -44,7 +44,7 @@ describe('Your Send: accounts of just this browser', () => {
         const v = await visitor({ token: true }), { page } = v; await go(page, '/login/'); await page.click('#start')
         await says(page, '#login', /one key of a vault or a server/); await page.click('#bring-in'); await says(page, '#progress', /Brought in/)          // the access key of this browser, into the account
         await M.toSend(page); await page.setInputFiles('#file', { name: 'made-up plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await page.waitForSelector('#sent-note', { timeout: WAIT })
-        await go(page, '/login/'); await says(page, '#last', /made-up plan\.txt/); await go(page, '/sent/'); await says(page, '#sent', /made-up plan\.txt/); assert.match(await page.innerText('.sg-lead'), /^The files that you sent from this account\./)
+        await go(page, '/login/'); await says(page, '#last', /made-up plan\.txt/); await go(page, '/sent/'); await says(page, '#sent', /made-up plan\.txt/); assert.match(await page.innerText('.sg-lead'), /^The files that you sent from this identity\./)
         const [a] = await accounts(page), kept = await page.evaluate(id => [localStorage.getItem('send.sgit.ai.keyring.v1'), localStorage.getItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`)], a.id)
         assert.ok(!kept[0] || !kept[0].includes('made-up plan'), 'not in the storage of this browser from before'); assert.match(kept[1], /made-up plan\.txt/); clean(v); await v.context.close()
     })
@@ -90,7 +90,7 @@ describe('Your Send: accounts of just this browser', () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#start'); await says(page, '#progress', /ready/)
         const was = await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1'))
         await page.route('**/accounts.mjs', r => r.abort()); await go(page, '/sent/')
-        await says(page, 'main [role=alert]', /Your account did not load\. Load the page again\./); assert.equal(await page.locator('#sent li').count(), 0)
+        await says(page, 'main [role=alert]', /Your identity did not load\. Load the page again\./); assert.equal(await page.locator('#sent li').count(), 0)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), was, 'nothing written outside the account'); v.faults.length = 0; await v.context.close()
     })
 })

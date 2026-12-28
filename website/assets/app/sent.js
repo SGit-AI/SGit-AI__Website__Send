@@ -12,7 +12,7 @@ import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
-if (accountNow()) document.querySelector('.sg-lead').textContent = 'The files that you sent from this account. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
+if (accountNow()) document.querySelector('.sg-lead').textContent = 'The files that you sent from this identity. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
 const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: $('#ask-all'), find: $('#find') }
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
@@ -168,7 +168,7 @@ el.ask.addEventListener('click', async () => {
     const all = files().filter(e => reachable(e) && !e.revoked), n = { works: 0, over: 0, silent: 0 }
     el.ask.disabled = true; status(el.prog, 'Asking the server…')
     for (const e of all) { const s = await ask(e); told.set(e.id, s); n[s.works ? 'works' : s.silent ? 'silent' : 'over']++ }
-    draw(); el.ask.disabled = false
+    refreshList(); el.ask.disabled = false
     status(el.prog, [`${n.works} ${n.works === 1 ? 'works' : 'work'}.`, n.over && `${n.over} ${n.over === 1 ? 'does' : 'do'} not work any more.`, n.silent && `For ${n.silent} the server did not answer.`].filter(Boolean).join(' '), n.silent ? 'error' : 'ok')
 })
 /** The names in the question: a file that was chosen may be off the screen after a search (security, round 129). */
@@ -194,7 +194,24 @@ async function stopChosen() {
     else recoverFocus()
 }
 
-addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') draw() })          // sent, stopped or removed in another tab
+/** A background refresh can reorder files with the same name. Follow the ID,
+ * never the row number. If the action disappeared, land on a neutral heading. */
+function refreshList() {
+    const active = document.activeElement
+    const inList = el.box.contains(active), finding = el.find.contains(active)
+    const attr = ['data-open', 'data-again', 'data-pick', 'data-forget', 'data-stop'].find(a => active.hasAttribute(a))
+    const control = attr ? `[${attr}="${CSS.escape(active.getAttribute(attr))}"]`
+        : ['show-all', 'choose-none', 'stop-chosen'].includes(active.id) ? `#${CSS.escape(active.id)}` : null
+    draw()
+    if (!inList && !(finding && el.find.hidden)) return
+    const same = control && el.box.querySelector(control)
+    const next = same || el.box.querySelector('#how-many, a.btn')
+    if (!next) return
+    if (next.tagName === 'H2') next.tabIndex = -1
+    next.focus()
+}
+
+addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') refreshList() })          // sent, stopped or removed in another tab
 draw()
 /** The names of contacts, so that a file locked for one person can be found by that person. Only read when such a file is in the list, so that a visit makes no store. */
-if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); draw() }, () => {})
+if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); refreshList() }, () => {})

@@ -75,7 +75,7 @@ export const RING = 'send.sgit.ai.keyring.v1'
  * look, and after it the old place holds nothing of it (security). Entries that are there already, by id, are not doubled. */
 export function bringIn(id, { local = globalThis.localStorage } = {}) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
-    if (a?.ends !== 'never') throw Object.assign(new Error('Only an account that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
+    if (a?.ends !== 'never') throw Object.assign(new Error('Only an identity that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
     if (!a.bringing) { a.bringing = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     const old = read(local, RING, null), mine = read(local, prefix(id) + RING, null) ?? { version: 1, entries: [] }
     if (old?.entries?.length) {
@@ -102,7 +102,7 @@ export function current({ local = globalThis.localStorage, session = globalThis.
         return { ...tab, storage: under(session, tab.id), keys: 'send.sgit.ai.keys.' + tab.id }          // its keys last as long as the tab, across its pages (security round 235)
     }          // its keys last as long as the tab, across its pages (security round 235)
     const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
-    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of accounts cannot be read.'), { code: 'EACCOUNTS' })
+    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of identities cannot be read.'), { code: 'EACCOUNTS' })
     if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }

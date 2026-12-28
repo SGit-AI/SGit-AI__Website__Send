@@ -29,7 +29,7 @@ export const checked = fingerprint => seen.has(fingerprint)
 export const hasFile = storage => !!storage.getItem(FILE)
 
 export async function make({ send, storage, way, device = { id: 'this-browser', name: 'This browser' }, now = Date.now(), iterations }) {
-    if (hasFile(storage)) throw fault('EHAVE', 'This account has its key already.')
+    if (hasFile(storage)) throw fault('EHAVE', 'This identity has its key already.')
     const pair = await send.keys.makeKeyPair({ extractable: true })
     const pkcs8 = new Uint8Array(await subtle().exportKey('pkcs8', pair.privateKey))
     const recovery = K.makeRecovery()
@@ -46,7 +46,7 @@ export async function make({ send, storage, way, device = { id: 'this-browser', 
 
 export async function unlock({ storage, secret, now = Date.now(), extractable = false }) {
     let file; try { file = JSON.parse(storage.getItem(FILE)) } catch { file = null }
-    if (!file) throw fault('ENOKEY', 'This account has no key yet.')
+    if (!file) throw fault('ENOKEY', 'This identity has no key yet.')
     let session
     try { session = await K.open(file, secret, { now }) } finally { if (secret?.kind === 'passkey') secret.prf?.fill?.(0) }
     try {
@@ -67,7 +67,7 @@ export const passkeys = storage => { const f = fileOf(storage); return { prfSalt
 
 /** prf: the output of the passkey for prfInput(prfSalt); it is overwritten here once it was used (security, plan C, point 2). */
 export async function addPasskey({ storage, secret, credentialId, prf, name = 'Passkey', device = { id: 'this-browser', name: 'This browser' }, now = Date.now() }) {
-    const file = fileOf(storage); if (!file) throw fault('ENOKEY', 'This account has no key yet.')
+    const file = fileOf(storage); if (!file) throw fault('ENOKEY', 'This identity has no key yet.')
     const session = await K.open(file, secret, { now })
     try { storage.setItem(FILE, JSON.stringify(await K.addWay(session, secret, { kind: 'passkey', credentialId, prf, name }, { now, device }))) }
     finally { prf?.fill?.(0); K.lockSession(session) }

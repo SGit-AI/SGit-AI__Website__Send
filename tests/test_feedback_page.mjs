@@ -29,7 +29,7 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
         await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: picture })
         await page.waitForURL(M.origin + '/feedback/', { timeout: WAIT }); await page.waitForSelector('#fb-yes', { timeout: WAIT })
-        assert.equal(await page.innerText('#fb-key'), bundle.fingerprint); assert.match(await page.innerText('#feedback'), /Made-up Reader/); assert.match(await page.innerText('#feedback'), /starts an account of this browser/)
+        assert.equal(await page.innerText('#fb-key'), bundle.fingerprint); assert.match(await page.innerText('#feedback'), /Made-up Reader/); assert.match(await page.innerText('#feedback'), /starts an identity of this browser/)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts')), null, 'nothing kept before the press')
         await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT }); const device = await page.innerText('#fb-device')
         assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts'))).length, 1, 'one account, started by the same press')

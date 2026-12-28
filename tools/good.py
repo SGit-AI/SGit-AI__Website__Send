@@ -94,7 +94,7 @@ def no_pretend(root):
             for i, line in enumerate(f.read_text(encoding="utf-8").split("\n"), 1):
                 if re.search(r"[{,]\s*pretend\s*[:,}]", line): yield f"{f.relative_to(root)}:{i}: a pretend key is for tests/ only"
 
-PASSKEY_FILE, PASSKEY_PAGES = 'passkey.mjs', ('mykey-sealed.js', 'sealed-form.js', 'unlock.js', 'swap.js')
+PASSKEY_FILE, PASSKEY_PAGES = 'passkey.mjs', ('sealed-form.js', 'unlock.js', 'swap.js')
 def passkey_calls(root):
     """Only assets/app/passkey.mjs calls navigator.credentials, and only the code that opens a person's key imports it (#507, security's plan C,
     point 4): no other page, and never the recorder, can raise a passkey prompt."""

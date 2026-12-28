@@ -372,3 +372,78 @@ for (const path of ['/sent/', '/pt/sent/']) {
         } finally { await v.context.close() }
     })
 }
+
+// #487. Simulated transfers on the in-memory service. Never print request contents.
+for (const path of ['/sent/', '/pt/sent/']) test(path + ' names stay local when a chosen file is hidden by search', async () => {
+    const v = await visitor({ token: true, viewport: { width: 320, height: 640 } }), { page } = v
+    const names = ['Harbour731 blue.txt', 'Meadow852 café.txt', 'Island963 plan.txt']
+    const query = 'Sailboat547'
+    // Distinct ASCII parts survive both URL escaping and UTF-8 form submission.
+    const markers = [...names.map(name => name.split(' ')[0]), query].map(s => s.toLowerCase())
+    const hasMarker = request => markers.some(marker => request.toLowerCase().includes(marker))
+    const calls = (method, action) => toServer(v).filter(r => r.startsWith(`${method} ${M.api.base}/api/transfers/${action}/`)).length
+    try {
+        page.setDefaultTimeout(WAIT)
+        for (const name of names) await sendOne(page, name, 'A fictional route.')
+        v.sent.length = 0
+        await go(page, path)
+        const find = page.locator('#find-text'), stop = page.locator('#stop-chosen')
+        await find.fill(query)
+        assert.equal(await page.locator('#sent li').count(), 0)
+        await find.press('Escape')
+        for (const name of names.slice(0, 2)) await item(page, name).locator('[data-pick]').press('Space')
+        await find.fill('meadow852')
+        assert.deepEqual(await page.locator('#sent li h3').allInnerTexts(), [names[1]])
+        assert.equal(toServer(v).length, 0)
+        await page.locator('#ask-all').press('Enter')
+        await page.waitForSelector('#ask-all:enabled', { timeout: WAIT })
+        assert.equal(calls('GET', 'info'), 3)
+        v.accept = false
+        await stop.press('Enter')
+        assert.ok(v.asked.includes(names[0]) && v.asked.includes(names[1]) && !v.asked.includes(names[2]))
+        assert.equal(calls('DELETE', 'delete'), 0)
+        v.accept = true
+        await stop.press('Enter')
+        await stop.waitFor({ state: 'detached', timeout: WAIT })
+        assert.equal(calls('DELETE', 'delete'), 2)
+        assert.deepEqual((await kept(page)).filter(e => e.revoked).map(e => e.label).sort(), names.slice(0, 2))
+        await page.waitForLoadState('networkidle')
+        assert.ok(!v.sent.some(hasMarker), 'a request contained a filename marker or search term')
+        clean(v)
+    } finally { await v.context.close() }
+})
+
+// #487. Two local tabs, fictional files and no server actions.
+for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep the keyboard on the same file when another tab forgets one', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await have(page, Array.from({ length: 5 }, (_, i) => ({
+            label: 'sample.txt', value: `id${i}/${A}`, transferId: `id${i}`
+        })))
+        await go(page, path)
+        const other = await v.context.newPage()
+        await go(other, path)
+        const remove = async (id, left) => {
+            await other.locator(`[data-forget="${id}"]`).press('Enter')
+            await page.waitForFunction(n => document.querySelectorAll('#sent li').length === n, left, { timeout: WAIT })
+        }
+        const search = page.locator('#find-text')
+        await search.fill('sample')
+        await remove('t4', 4)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'find-text')
+        assert.equal(await search.inputValue(), 'sample')
+        await page.locator('[data-again="t2"]').focus()
+        await remove('t0', 3)
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.again), 't2')
+        await remove('t2', 2)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'how-many')
+        await search.focus()
+        await remove('t1', 1)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'how-many')
+        await page.locator('[data-forget]').focus()
+        await remove('t3', 0)
+        assert.ok(await page.locator('#sent a.btn').evaluate(a => a === document.activeElement))
+        assert.equal(toServer(v).length, 0)
+        clean(v)
+    } finally { await v.context.close() }
+})
