@@ -75,7 +75,7 @@ Our page opens it for 7 days, and then refuses. This is a help, not a guarantee:
 
 ## What next?
 
-[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.](/use-cases/for-one-person/)
+[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.](/use-cases/wifi-for-a-guest/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.

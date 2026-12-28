@@ -74,6 +74,8 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <p>The encrypted text and the answer are in text files, and never on the command line: a shell could run words that somebody sent. The programs read only files in the folder where you run them.</p>
 <p>What a message says is printed between two lines that call it text from a stranger. The same random word is in both lines, so a message cannot fake the end. Characters that nobody sees, and those that can control a screen, are shown as codes such as <code>\u{200b}</code>. After 4,000 characters the rest is cut, and the last line says so.</p>
 <p>Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.</p>
+<h3 id="one-program">Read and make pictures</h3>
+<p><a href="/agents/send/">Read and make our pictures with one program</a>: send.mjs says what a picture is, opens it, and makes a secret as one: for one key, in two halves, or for anybody.</p>
 <h3 id="letters">Letters</h3>
 <p>A letter is a picture with a short message, encrypted for one key and signed by the key of whoever wrote it. <a href="/test-agents/letters.mjs">letters.mjs</a>, for Node with <a href="/test-agents/paper.mjs">paper.mjs</a> beside it, makes a key, writes, opens and answers letters, and keeps what it needs in a folder: run it with no words to see how. <a href="/test-agents/letter.py">letter.py</a>, for Python with agent.py beside it, only opens them: it checks the signature as the page does, shows the number to compare, and keeps no list, so it cannot tell whether a letter was opened before.</p>
 <pre tabindex="0" role="region" aria-label="How to open a letter in Python"><code>python3 letter.py letter.png me/key.json</code></pre>

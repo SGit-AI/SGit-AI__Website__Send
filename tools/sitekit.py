@@ -83,6 +83,19 @@ def slug(text):
     return s or 'section'
 
 
+def folder_id(path):
+    """The id that git gives a folder with these files, as `git rev-parse HEAD:<folder>` says it."""
+    rows = []
+    for f in path.iterdir():
+        if f.name == '__pycache__': continue
+        if f.is_dir(): mode, name = '40000', folder_id(f)
+        else:
+            data = f.read_bytes(); mode, name = '100755' if f.stat().st_mode & 0o100 else '100644', hashlib.sha1(b'blob %d\0' % len(data) + data).hexdigest()
+        rows.append((f.name.encode() + (b'/' if f.is_dir() else b''), mode.encode() + b' ' + f.name.encode() + b'\0' + bytes.fromhex(name)))
+    data = b''.join(row for _, row in sorted(rows))
+    return hashlib.sha1(b'tree %d\0' % len(data) + data).hexdigest()
+
+
 def md_to_html(text, ctx=None):
     """A small, predictable markdown: headings (with {#anchor}), paragraphs, lists, fences, tables, quotes, rules,
     images, !shot figures, and raw HTML blocks (a line starting with <). Returns (html, headings)."""
@@ -300,6 +313,8 @@ class Site:
         if '<!-- articles -->' in body: body = body.replace('<!-- articles -->', self.articles_index_md())
         if '<!-- debriefs -->' in body: body = body.replace('<!-- debriefs -->', self.articles_index_md('/admin/debriefs/'))
         body = re.sub(r'<!-- versions (\d+\.\d+) -->', lambda m: self.versions_md(m[1]), body)
+        body = body.replace('<!-- this version -->', self.version['version'])          # the tag of this release, for who gets the code (Issues__Send #713)
+        body = re.sub(r'<!-- folder (website/[\w/-]+) -->', lambda m: folder_id(self.root / m[1]), body)          # a tag can be moved. The id of the commit cannot stand in the commit itself, and that of a folder can
         if '<!-- reality -->'  in body: body = body.replace('<!-- reality -->',  self.reality_md())
         if '<!-- releases -->' in body: body = body.replace('<!-- releases -->', self.releases_md())
         if '<!-- rest -->' in body: body = body.replace('<!-- rest -->', self.rest_md()[0]).replace('<!-- rest fields -->', self.rest_md()[1])
@@ -520,7 +535,7 @@ class Site:
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
              'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6'}   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
-    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
 
     def closed(self, page):
         """A closed page (QUIET) counts through a sandboxed frame: the word that names it, or None (Issues__Send #206, group B)."""

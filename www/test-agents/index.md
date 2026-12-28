@@ -134,6 +134,10 @@ What a message says is printed between two lines that call it text from a strang
 
 Both open what this site makes, and this site opens what they make. Our tests run them against each other and against the code of the site.
 
+### Read and make pictures
+
+[Read and make our pictures with one program](/agents/send/): send.mjs says what a picture is, opens it, and makes a secret as one: for one key, in two halves, or for anybody.
+
 ### Letters
 
 A letter is a picture with a short message, encrypted for one key and signed by the key of whoever wrote it. [letters.mjs](/test-agents/letters.mjs), for Node with [paper.mjs](/test-agents/paper.mjs) beside it, makes a key, writes, opens and answers letters, and keeps what it needs in a folder: run it with no words to see how. [letter.py](/test-agents/letter.py), for Python with agent.py beside it, only opens them: it checks the signature as the page does, shows the number to compare, and keeps no list, so it cannot tell whether a letter was opened before.

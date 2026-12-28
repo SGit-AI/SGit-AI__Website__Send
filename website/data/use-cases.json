@@ -40,7 +40,7 @@
      ["How long does it work?", "Our page opens it for 7 days, and then refuses. This is a help, not a guarantee: if it matters, change the password too."]
     ],
     "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
-    "next": "for-one-person"
+    "next": "wifi-for-a-guest"
    }
   },
   {
@@ -188,9 +188,44 @@
    }
   },
   {
-   "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/share/",
+   "id": "wifi-for-a-guest", "group": "secret", "entry": ["secret"], "free": true,
    "name": "Give a guest the Wi-Fi password",
-   "text": "Type it, choose how many days it opens, and send the picture. They copy the password from the page."
+   "text": "It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.",
+   "page": {
+    "title": "Give a guest the Wi-Fi password, without leaving it in the chat",
+    "description": "Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.",
+    "h1": "Give a guest the Wi-Fi password",
+    "lead": "Put it in a picture, and send it in any chat. Tell your guest the words that open it, on a call or at the door.",
+    "free": "Free. No account, for you or for them.",
+    "product": "secret",
+    "field": "The Wi-Fi password",
+    "note": "We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.",
+    "steps_title": "What happens",
+    "steps": [
+     ["You type the Wi-Fi password", "Only the password, so that they can paste it. Your browser encrypts it and makes a picture of it.", "a Wi-Fi sign, and a note with the name of the network and its password"],
+     ["You send it, and tell them the words", "The picture goes in the chat that you already use. The words go another way: on a call, or when they arrive.", "two roads: the picture in a chat, and six words on a phone"],
+     ["They open it on their phone", "They give the picture to our page and type the words. Then they copy the password into the settings of their phone.", "a phone with the password on it, and a button to copy it"]
+    ],
+    "other_title": "What your guest sees",
+    "other_lead": "They get your picture and this message. The page writes it for you. Tell them the name of the network too, for example Harbour-Guest.",
+    "chat": { "picture": "card", "message": "I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/\nIt asks for a passphrase. I will tell you that another way.", "call": "maple river candle orbit velvet stone" },
+    "does": [
+     ["They save the picture", "The full picture, and not the small one in the chat."],
+     ["They open our page", "In the browser of their phone. They need no account and no app."],
+     ["They type the words that you told them", "The password is there, with a button to copy it. They paste it where the phone asks for the Wi-Fi password."]
+    ],
+    "questions": [
+     ["Who can read the password?", "Whoever has the picture and the words. So never put the words in the same chat as the picture."],
+     ["Can I leave out the words?", "Yes: switch off Passphrase. Then whoever has the picture can read the password."],
+     ["Can they scan the picture with the camera?", "No. It opens only on our page. They save the picture, and choose it there."],
+     ["What if they have no internet yet?", "They need it once, to open our page: with the mobile data of their phone, or before they come to you."],
+     ["How long does it work?", "Our page opens it for 7 days, and then refuses. A password that they copied keeps working."],
+     ["Can I stop them using the Wi-Fi later?", "Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that."],
+     ["What if we lose the words?", "Nobody can bring them back, and neither can we. Make a new picture."]
+    ],
+    "more": ["/secret/share/", "Share a secret with every choice", "1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase."],
+    "next": "for-one-person"
+   }
   },
   {
    "id": "login-for-a-client", "group": "secret", "entry": ["secret"], "free": true, "href": "/for/handing-over-logins/",
@@ -397,12 +432,12 @@
    ],
    "free": true,
    "name": "Send something to read",
-   "text": "Notes, a report or instructions. They read it as a page in their browser, with nothing to install.",
+   "text": "Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.",
    "page": {
-    "title": "Send notes or a report that only they can read, as a page",
+    "title": "Send notes or a report in an encrypted file",
     "description": "Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
     "h1": "Send something to read",
-    "lead": "Your browser encrypts it. The other person opens it on our page, and reads it there.",
+    "lead": "Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.",
     "free": "Free. For the Google Drive way you sign in with Google.",
     "product": "file",
     "box": "Choose the file",
@@ -430,8 +465,8 @@
       "a page of text, encrypted"
      ],
      [
-      "They open it, and read",
-      "With headings, lists and tables. They can save the file too.",
+      "They open the picture",
+      "They can preview text and Markdown. For a PDF or Word document, they choose “Save the file”.",
       "a person in front of a screen with a page of text"
      ]
     ],

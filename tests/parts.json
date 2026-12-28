@@ -129,6 +129,7 @@
   {"file": "pair", "part": "all", "seconds": 1, "about": "a secret in two pictures: split, joined strictly, the mark checked (Issues__Send #522)"},
   {"file": "letter", "part": "all", "seconds": 2, "about": "a letter there and back, and every attack of its format refused (Issues__Send #574)"},
   {"file": "letter_page", "part": "all", "seconds": 45, "about": "a letter on the site: opened on /open/ and in the home box, refused for another key and on /secret/ (Issues__Send #574)"},
+  {"file": "send_program", "part": "all", "seconds": 125, "about": "the program for agents says what a picture is, opens it and makes a secret, by code alone and across with the page (Issues__Send #713)"},
   {"file": "letters_program", "part": "all", "seconds": 15, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "letters_way", "part": "all", "seconds": 70, "about": "letters the whole way, as the trial's try.cjs went it: two browsers and an agent (Issues__Send #574)"},
   {"file": "two_tabs", "part": "all", "seconds": 27, "about": "two identities of one person in two tabs of one browser: they swap keys and write to each other, both ways (the principles of Send, 1, 2, 4 and 8; Issues__Send #605)"},

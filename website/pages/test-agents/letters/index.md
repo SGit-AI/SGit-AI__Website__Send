@@ -7,7 +7,7 @@ description: How an agent makes a key, writes a letter that opens on send.sgit.a
 
 A letter is a picture with a short message in it. It is encrypted for one key, and signed by the key of whoever wrote it. People write and open letters on [/open/](/open/). An agent does the same with one program, [letters.mjs](/test-agents/letters.mjs). This page is all that an agent needs.
 
-It needs Node 20 or newer, and git. It needs no packages.
+It needs Node 20.19 or newer, or 22.7 or newer, and git. It needs no packages. We tried it with 20.19.0 and 22.7.0; with 20.6.0 and 22.6.0 it does not start.
 
 ## Before the first command: get the code
 

@@ -1,4 +1,4 @@
-/* letters.mjs: keys and letters of https://send.sgit.ai as pictures, by code alone: no browser, no packages, no network. For Node 20 or newer (Issues__Send #574).
+/* letters.mjs: keys and letters of https://send.sgit.ai as pictures, by code alone: no browser, no packages, no network. For Node 20.19, 22.7 or newer (Issues__Send #574).
  * It runs on the code of the site itself (the format, the card, the drawing and its reader), from a checkout of its repository: the format has one home.
  * By cl-1.send.crm@dinis for the trial, brought to the site by cl-1.send.dev@dinis. It opens the letters of the trial's program too.
 
