@@ -591,6 +591,28 @@ class Site:
         """An import of /assets/ from this page, import() included, finds this build's copy (tools/versions.py); with the hashes of the API."""
         return json.dumps({'imports': {'/assets/': f'/r/{self.rid}/assets/'}, **({'integrity': hashes} if hashes else {})}, separators=(',', ':'))
 
+    def breadcrumbs(self, page):
+        parts = [x for x in page['url'].split('/') if x]
+        trail = [('Home', '/')]
+        for i, part in enumerate(parts[:-1]):
+            url = '/' + '/'.join(parts[:i + 1]) + '/'
+            sec = next((q for q in self.pages if q['url'] == url), None)
+            trail.append((sec['title'], url) if sec else (part, ''))
+        trail.append((page['title'], ''))
+
+        # Issue 224: mark the two links to a short answer. Keep the final " / title" together for translation.
+        marked = len(parts) == 2 and parts[0] == 'answers' and bool(trail[1][1])
+        schema = ' itemscope itemtype="https://schema.org/BreadcrumbList"' if marked else ''
+        def crumb(position, name, url):
+            label = html.escape(name)
+            if not url: return label
+            if not marked: return f'<a href="{url}">{label}</a>'
+            return (f'<span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">'
+                    f'<a itemprop="item" href="{url}"><span itemprop="name">{label}</span></a>'
+                    f'<meta itemprop="position" content="{position}"></span>')
+        items = [crumb(i, name, url) for i, (name, url) in enumerate(trail, 1)]
+        return f'<nav class="sg-crumbs" aria-label="Breadcrumb"{schema}>' + ' / '.join(items) + '</nav>'
+
     def chrome(self, page, body_html, headings):
         c, v = self.cfg, self.version
         title = page['title'] if page['url'] == '/' else f'{page["title"]}, {c["name"]}'
@@ -599,16 +621,7 @@ class Site:
         product = page['meta'].get('look') == 'product'           # the wide look of assets/product.css
         design = str(page['meta'].get('design') or '')            # one of the home pages of /designs/: its own top, main part and foot, and its own CSS file
         if page['url'] != '/' and not product and page['meta'].get('crumbs') != 'no':          # the doors of /secret/ change the address with no load
-            parts = [x for x in page['url'].split('/') if x]
-            trail, acc = ['<a href="/">Home</a>'], ''
-            for i, part in enumerate(parts):
-                last = i == len(parts) - 1
-                if last:
-                    trail.append(html.escape(page['title'])); break
-                acc += '/' + part
-                sec = next((q for q in self.pages if q['url'] == acc + '/'), None)
-                trail.append(f'<a href="{acc}/">{html.escape(sec["title"])}</a>' if sec else html.escape(part))
-            crumbs = '<nav class="sg-crumbs" aria-label="Breadcrumb">' + ' / '.join(trail) + '</nav>'
+            crumbs = self.breadcrumbs(page)
         toc = ''
         hs = [h for h in headings if h[0] == 2]
         if len(hs) >= 3 and page['url'] != '/':

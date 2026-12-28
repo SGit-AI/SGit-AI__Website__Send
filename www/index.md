@@ -317,7 +317,7 @@ No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
 No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.
 How large can a file be?
-Under 4 MB through Send, and up to 100 MB in your own Google Drive. Several files or a folder go as one zip.
+Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the picture. Can you find it for me?

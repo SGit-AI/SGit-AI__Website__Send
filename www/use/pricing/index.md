@@ -12,7 +12,7 @@
 - **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
 - **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
-- **Sending a file through our server needs an access key.**
+- **Through our server, the file must be under 4 MB and you need an access key.**
 
 ## How to get an access key {#get-a-key}
 

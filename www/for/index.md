@@ -16,7 +16,7 @@ One page for each group. Each says what works today, from [the list of what exis
 ](/for/msps/)
 
 - [
-**People who hand over logins**Stop leaving passwords in chats
+**People who hand over logins**Stop sending passwords in clear text
 
 ](/for/handing-over-logins/)
 

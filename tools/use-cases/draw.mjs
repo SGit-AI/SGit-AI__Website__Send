@@ -24,14 +24,14 @@ const photo = (x, y, rot, k = 1, i = 0) => `<g transform="translate(${x} ${y}) r
 /** A page to read: a heading, lines, and two points of a list. */
 const leaf = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="112" height="140" rx="9" fill="${P}"/><path d="M16 26h58" stroke="${N}" stroke-width="9" stroke-linecap="round"/><g stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"><path d="M16 48h80M16 62h70M36 86h56M36 102h44M16 122h66"/></g><circle cx="20" cy="86" r="5" fill="${A}"/><circle cx="20" cy="102" r="5" fill="${A}"/></g>`;
 export const STEPS = {
-  'send-a-password': (s) => says3(s, only('logins', 0), only('logins', 2), only('logins', 3)),
+  'send-a-password': (s) => says3(s, only('logins-words', 0), only('logins-words', 2), only('logins-words', 3)),
   'for-one-person': (s) => says3(s,
     (l) => step(l, `${person(74, 178, G, 2.3)}${person(290, 178, P, 2.3)}${open(152, 84, 1.3)}${arrow(150, 178, 56)}`),
     (l) => step(l, `${paper(26, 72, 128, 78, 'Your secret', 'Door 2580')}${arrow(168, 112, 28)}${box(226, 62)}${lock(300, 112, 1.05)}`),
     (l) => step(l, `${box(128, 34)}${lock(202, 80, 1.05)}${person(64, 180, P, 2.2)}${key(96, 146, .8)}${person(296, 180, '#9DB4BE', 2.2)}${cross(296, 104)}`)),
   'ask-for-a-secret': (s) => says3(s,
     (l) => step(l, `${person(66, 184, P, 2.1)}${key(98, 150, .8)}${says(118, 44, 214, 74, ['Send me the', 'password here.'], 19)}<path fill="${G}" d="M136 112l-26 26 46-22z"/>`),
-    only('logins', 0),
+    only('logins-words', 0),
     (l) => step(l, `${box(28, 64)}${key(108, 118, 1)}${arrow(178, 108, 22)}${paper(216, 68, 126, 78, 'Only for you', 'Tulip-42')}`)),
   'brief-a-board': (s) => says3(s,          // four people, one picture each; who carries it cannot read it; two of four can open it
     (l) => step(l, `${[52, 136, 222, 308].map((x, i) => person(x, 186, [G, P, A, '#9DB4BE'][i], 1.7)).join('')}${says(92, 34, 176, 56, ['One truth, four people'], 14)}`),
@@ -60,7 +60,7 @@ export const STEPS = {
 };
 /** One small drawing for each case on /use-cases/. */
 export const SMALL = {
-  'send-a-password': only('logins', 1),
+  'send-a-password': only('logins-words', 1),
   'for-one-person': (l) => STEPS['for-one-person'](['', '', '']) [2].replace('A drawing: .', l),
   'ask-for-a-secret': (l) => STEPS['ask-for-a-secret'](['', '', ''])[0].replace('A drawing: .', l),
   'write-to-each-other': (l) => STEPS['write-to-each-other'](['', '', ''])[1].replace('A drawing: .', l),
@@ -70,7 +70,7 @@ export const SMALL = {
   'send-pictures': (l) => STEPS['send-pictures'](['', '', ''])[2].replace('A drawing: .', l),
   'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${box(128, 52)}${lock(204, 96, 1)}`),
   wifi: (l) => step(l, `<g fill="none" stroke="${G}" stroke-width="11" stroke-linecap="round"><path d="M40 92a66 66 0 0 1 92 0M58 112a40 40 0 0 1 56 0"/></g><circle cx="86" cy="136" r="9" fill="${G}"/>${paper(158, 62, 172, 82, 'For the guest', 'Seagull-Tea-7')}`),
-  'login-for-a-client': only('logins', 3),
+  'login-for-a-client': only('logins-words', 3),
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
   'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),

@@ -35,6 +35,7 @@ describe('drive_list: the files of one Google Drive (#657)', { concurrency: 4, s
         assert.deepEqual(ours.map(x => [x.file.id, realName(x), x.sure]), [[id(1), 'a.txt', true], [id(2), null, true], [id(3), null, false]]); assert.deepEqual(others.map(f => f.id), [id(4), id(6)], 'a file with the mark of another site is not ours, whatever its name'); assert.equal(identities, 1); assert.deepEqual(missing.map(e => e.fileId), [id(9)])
         const x = { file: file(1), entry: entry(1, 'a') }; assert.equal(canOpen(x), true)
         for (const no of [{ entry: null }, { file: file(1, { shared: false }) }, { entry: entry(1, 'a', { revoked: 'x' }) }, { entry: entry(1, 'a', { value: `g.${id(1)}/p.${KEY}` }) }, { entry: entry(1, 'a', { value: `g.${id(2)}/${KEY}` }) }]) assert.equal(canOpen({ ...x, ...no }), false, JSON.stringify(no))
+        const odd = '.'.repeat(33); assert.equal(canOpen({ file: file(1, { id: odd }), entry: entry(1, 'a') }), false, 'an id is text, and no pattern: dots do not stand for any letter'); assert.equal(canOpen({ file: file(1, { id: '(' }), entry: entry(1, 'a') }), false)
     })
     test('on the page: the real names that this identity knows, the newest first; a file without its key says so; others are apart, with no button; nothing in Drive changes', async () => {
         const g = await full(), v = await visit(g), { page } = v; await says(page, /^4 files that Send made in this Drive\.$/)

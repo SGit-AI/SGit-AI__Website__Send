@@ -10,7 +10,7 @@ description: Opening is free, and so is a secret as a picture. {{free:One small 
 {{free:- **Sending one small file is free,** under {size} and for {life}, while there are free ones left. You need no access key. [Send a file](/send/).
 - **For more you need an access key:** a longer life, several files together, and vaults.||- **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
-- **Sending a file through our server needs an access key.**}}
+- **Through our server, the file must be under 4 MB and you need an access key.**}}
 
 ## How to get an access key {#get-a-key}
 

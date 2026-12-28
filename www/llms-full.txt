@@ -62,7 +62,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
-- [People who hand over logins](/for/handing-over-logins/index.md): Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
+- [People who hand over logins](/for/handing-over-logins/index.md): Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 - [MSPs](/for/msps/index.md): Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 - [Back from Google](/google/index.md): Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
@@ -458,7 +458,7 @@ No. They drop the picture on this page, or open the link. Opening is free.
 Can you read what I send?
 No. The key is in the picture that you send, and we never get it. Anybody who has the picture can open the file, so send it to the right person. Or add a passphrase, or send a link in one chat and the picture with the key in another.
 How large can a file be?
-Under 4 MB through Send, and up to 100 MB in your own Google Drive. Several files or a folder go as one zip.
+Up to 20 MB inside a picture, with no account. Up to 100 MB through your own Google Drive. Through our server, under 4 MB. Several files or a folder go as one zip.
 Can I use it for confidential files today?
 You decide what you send. Each file is encrypted in your browser before it leaves, and we never get the key. The code has been through several security reviews by AI agents, with more than one model. What they looked at is on the [Security](/learn/security/) page.
 I lost the picture. Can you find it for me?
@@ -5052,7 +5052,7 @@ One page for each group. Each says what works today, from [the list of what exis
 ](/for/msps/)
 
 - [
-**People who hand over logins**Stop leaving passwords in chats
+**People who hand over logins**Stop sending passwords in clear text
 
 ](/for/handing-over-logins/)
 
@@ -5171,7 +5171,7 @@ More: [MSPs](/for/msps/) · [People who hand over logins](/for/handing-over-logi
 
 # People who hand over logins
 
-> Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
+> Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 
 *Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
@@ -5179,15 +5179,13 @@ More: [MSPs](/for/msps/) · [People who hand over logins](/for/handing-over-logi
 
 Freelancers, small web agencies, and the person who does IT for everybody else
 
-# Stop leaving passwords in chats
+# Stop sending passwords in clear text
 
-Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
+Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 
 [Put a login in a picture](/secret/share/)
 
 It is free. You need no account and no access key.
-
-And say this on a call: **maple river candle orbit velvet stone**
 
 ## Handing over a website, step by step
 
@@ -5197,37 +5195,37 @@ You built a site for a client. Now they need the login.
 
 It is encrypted in your browser. Nothing is sent to us.
 
-- ### 2Get a picture
+- ### 2Send it in two halves
 
-The encrypted login is in the drawing: the coloured marks in the ring of Saturn are the login.
+You get two pictures: one with the data, one with its key.
 
-- ### 3Send one, say the other
+- ### 3Two pictures, two ways
 
-The picture goes in the chat. The words go by phone.
+The data in the chat, the key in an email. Neither opens anything alone.
 
 - ### 4They open it
 
-Your client saves the picture from the chat, chooses it on the page, and types the words from the call. No account.
+Your client gives both pictures to the page, and reads the login. No account.
 
-## The same chat, twice
+## The same login, twice
 
 A made-up client, a made-up login. This is how it works on send.sgit.ai. Look at what is still there three months later.
 
-### The password in the chat
+### In clear text
 Monday, 21 September
 Your new site is ready! Here is the login: `maren``Harbour-Blue-42`
 
 Lovely, thank you
 Monday, 21 December
-**It is still there.** Anyone who opens this chat can read it: on a lost phone, on a shared computer, in a backup.
+**It is still there, in clear text.** Anyone who opens this chat can read it: on a lost phone, on a shared computer, in a backup.
 
-### The password in a picture
+### Encrypted, in two halves
 Monday, 21 September
-Your new site is ready! Open this picture at send.sgit.ai. I will call you with the words.
+Your new site is ready! Here is one half of the login. The other half is in your email. Open both at send.sgit.ai/open/
 
-**On the phone**"maple river candle orbit velvet stone"
+**In an email, the key**
 Monday, 21 December
-**A picture is still there.** Without the words, it does not show the login. After the end date, our page refuses to open it at all.
+**One half is still there.** Alone, it opens nothing. After the end date, our page refuses to open the pair at all.
 
 **One habit to keep:** ask your client to change the password after the first login. Then the old one is worth nothing, wherever it is.
 
@@ -5239,9 +5237,9 @@ Nothing stands here that is not on [the list of what exists](/about/reality/).
 Type a short text, such as a login. Get a picture, and send it in any chat. Your browser makes it. We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 [See it: A secret inside a picture](/secret/)
 
-- **Words that open it**
-The page suggests a passphrase. You say it on a call, and never in the same chat.
-[See it: Words that open it](/secret/)
+- **Two halves**
+One picture has the data, the other has its key. Send them two different ways: neither opens anything alone.
+[See it: Two halves](/secret/share/)
 
 - **An end date for a picture**
 After 1, 7 or 30 days our page refuses to open it. This is a help and not a guarantee, so change the password too.
@@ -5258,11 +5256,13 @@ Seven drawings to choose from, each in three sets of colours.
 ## Questions you may have
 
 Does my client need an account?
-No. They need a browser, the picture and the words.
-What if somebody else gets the picture?
-They still need the words. That is why the words never go in the same chat. If you switch the words off, anyone with the picture can read it.
-What if we lose the words?
-Nobody can bring them back, and neither can we. Make a new picture.
+No. They need a browser and the two pictures.
+What if somebody else gets one of the pictures?
+One picture alone opens nothing. Whoever has both can open it, so never send both the same way.
+What if my client has a key of their own?
+Then one picture is enough. You encrypt it with their public key, and only they can open it.
+What if we lose one of the pictures?
+Nobody can bring it back, and neither can we. Make a new pair.
 Do chat apps spoil the picture?
 Save the full picture, and not the small one in the chat. We made copies smaller and squeezed them ourselves, and they opened when the card was at least 320 pixels wide.
 Can I use it for a real password today?
@@ -5270,7 +5270,7 @@ You decide. Our page about Security says what has been reviewed. Ask your client
 
 ## Send your first one
 
-Type one, and send it to somebody you work with.
+Make one up, and send it to somebody you work with.
 
 [Put a login in a picture](/secret/share/)
 
@@ -10061,7 +10061,7 @@ Save the picture first. Then open Send with the icon, press **Open what I got**,
 - **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
 - **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
-- **Sending a file through our server needs an access key.**
+- **Through our server, the file must be under 4 MB and you need an access key.**
 
 ## How to get an access key {#get-a-key}
 

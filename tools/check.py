@@ -26,6 +26,9 @@ What it checks, each of which has caught a real defect somewhere in the estate (
  16. people read "encrypted", and not "locked": tools/words.py (issue 386)
  17. the pages that say what sending a file needs name all three ways: inside a picture, the person's own Google Drive, and an access key (issues 420 and 433)
  18. a module that calls a helper of app/ui.js also imports it: without that a button does nothing, and no other check hears it
+ 19. where the home page and Prices name a file size, in English and Portuguese, it is the limit of the way named beside it, as
+     website/data/features.json says: up to 20 MB inside a picture, up to 100 MB in your own Google Drive, under 4 MB through our
+     server (Issues__Send #682 and #687)
 """
 import base64
 import concurrent.futures
@@ -399,6 +402,54 @@ class Gate:
             if not re.search(r'through our server[^#]{0,60}access key', text, re.I | re.S): self.fail(f'{rel}: does not say that our server needs an access key')
             if rel.startswith('learn/') and not re.search(r'In a picture:\W+press\W+Save the picture[^#]{0,80}attach[^#]{0,60}(File|Document)', text, re.S): self.fail(f'{rel}: does not say to save a picture with a file in it, and to attach it as a file')
 
+    # Issues__Send #682 and #687: one check for the three limits. Each way, the words that name it, and whether its limit is "up to" or "under".
+    WAYS = {'picture': (r'picture|imagem', r'(?:up to|até)'), 'drive': (r'Google Drive', r'(?:up to|até)'), 'server': (r'our server|through Send|nosso servidor|pelo Send', r'(?:under|menos de)')}
+    LIMIT_PAGES = {'index.html': ('picture', 'drive', 'server'), 'use/pricing/index.html': ('picture', 'drive', 'server')}
+
+    def limits(self):
+        print('== the three limits of a file, where the home page and Prices name them')
+        from html.parser import HTMLParser
+        shorts = ' '.join(f['short'] for sec in json.loads((ROOT / 'website' / 'data' / 'features.json').read_text(encoding='utf-8'))['sections'] for g in sec.get('groups', [sec]) for f in g.get('features', []) if 'short' in f)
+        found = {w: re.search(rx, shorts) for w, rx in (('picture', r'up to (\d+) MB inside a picture'), ('drive', r'up to (\d+) MB through your own Google Drive'), ('server', r'under (\d+) MB through our server'))}
+        if not all(found.values()): self.fail('website/data/features.json: does not give the three limits of a file in its short lines'); return
+        limit = {w: m.group(1) for w, m in found.items()}
+        BLOCK = {'p', 'li', 'label', 'summary', 'td', 'th', 'dt', 'dd', 'h1', 'h2', 'h3', 'h4', 'h5', 'h6', 'legend', 'figcaption'}
+
+        class Blocks(HTMLParser):
+            def __init__(self):
+                super().__init__(convert_charrefs=True); self.stack, self.blocks, self.text, self.at = [], [], None, None
+            def handle_starttag(self, tag, attrs):
+                a = dict(attrs); self.stack.append((tag, f"{a.get('id', '')} {a.get('class', '')}"))
+                if tag in BLOCK: self.flush(); self.text, self.at = [], ' '.join(x for _, x in self.stack)
+            def handle_endtag(self, tag):
+                if tag in BLOCK: self.flush()
+                while self.stack:
+                    if self.stack.pop()[0] == tag: break
+            def handle_data(self, data):
+                if self.text is not None: self.text.append(data)
+            def flush(self):
+                if self.text: self.blocks.append((' '.join(''.join(self.text).split()), self.at))
+                self.text = None
+
+        def ways(text): return [w for w, (rx, _) in self.WAYS.items() if re.search(rx, text, re.I)]
+        for rel, needed in self.LIMIT_PAGES.items():
+            for lang in ('', 'pt/'):
+                page = WWW / (lang + rel)
+                if not page.exists(): self.fail(f'{lang + rel}: is missing'); continue
+                b = Blocks(); b.feed(page.read_text(encoding='utf-8').split('<main', 1)[-1].split('</main', 1)[0]); b.flush()
+                seen = set()
+                for text, at in b.blocks:
+                    for sentence in re.split(r'(?<=[.;!?])\s+', text):
+                        for m in re.finditer(r'(\d+(?:[.,]\d+)?) ?MB\b', sentence):
+                            near = ways(sentence) or ways(text) or ways(at.replace('google', 'Google Drive').replace('transfer', 'our server'))
+                            if len(near) != 1: self.fail(f'{lang + rel}: "{sentence[:90]}" names {m.group(0)} beside {len(near)} ways of sending: say which one it is for'); continue
+                            w = near[0]
+                            if m.group(1) != limit[w]: self.fail(f'{lang + rel}: "{sentence[:90]}" gives {m.group(0)} for {w}, and features.json says {limit[w]} MB'); continue
+                            if not re.search(self.WAYS[w][1] + r'\s*$', sentence[:m.start()], re.I): self.fail(f'{lang + rel}: "{sentence[:90]}": the limit for {w} is "{"under" if w == "server" else "up to"}" {limit[w]} MB'); continue
+                            seen.add(w)
+                for w in needed:
+                    if w not in seen: self.fail(f'{lang + rel}: does not say the limit of a file for {w}, {limit[w]} MB')
+
     def versions(self):
         print('== the version, in one place')
         v = json.loads((ROOT / 'tools' / 'version.json').read_text(encoding='utf-8'))
@@ -506,7 +557,7 @@ class Gate:
         self.run_step('python3 tools/modes.py --check', [sys.executable, 'tools/modes.py', '--check'])
         self.run_step('python3 tools/hashes.py --check', [sys.executable, 'tools/hashes.py', '--check'])
         self.run_step('python3 tools/words.py', [sys.executable, 'tools/words.py'])
-        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.versions()
+        self.syntax(); self.skips(); self.media(); self.links(); self.pin(); self.speed(); self.storyboards_pin(); self.tripwire(); self.free_key(); self.prose(); self.previews(); self.reality(); self.groups(); self.obs_pin(); self.imported(); self.two_ways(); self.limits(); self.versions()
         for a in self.advisories: print(f'advisory: {a}')
         for f in self.failures: print(f'FAIL: {f}')
         print(f'gate: {"PASSED" if not self.failures else "FAILED"} ({len(self.failures)} failure(s), {len(self.advisories)} advisory)')

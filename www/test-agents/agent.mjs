@@ -62,6 +62,7 @@ export function read(x) {
 }
 function mark(b) {                                                       // what a picture holds: a key starts with its mark, a message does not
     for (const m of ['to', 'private']) if (b.toString('latin1', 0, m.length + 1) === m + '.') return [m, b.subarray(m.length + 1)]
+    if (b.toString('latin1', 0, 7) === 'letter.') fail('This is a letter. letter.py of send.sgit.ai/test-agents/ opens it: python3 letter.py LETTER KEY.json')
     if (b.toString('latin1', 0, 5) === 'file.') fail('This picture opens a file that somebody sent, and is not a message. send.sgit.ai/open/ takes it.')
     return ['s', b]
 }
@@ -79,6 +80,8 @@ function label(m) {                                                      // vers
     if (![0x11, 0x12, 0x13].includes(m[0]) || m[4]) fail('a kind of message that this program does not know')
     return { kind: m[0] & 15, end: m.readUIntBE(1, 3) * 900, whose: 'sha256:' + m.toString('hex', 5, 13) }
 }
+const SIGNED = 'A signature came with this message. This program did not check it, so it does not say who sent it.'
+/** { text, signed }: the message, and whether a signature came with it. */
 export function openMessage(m, { key, passphrase }) {
     const { kind, end, whose } = label(m), n = 5 + [0, 32, 16, 520][kind]
     if (end && Date.now() / 1000 >= end) fail('This message has ended.')
@@ -96,9 +99,11 @@ export function openMessage(m, { key, passphrase }) {
         const d = c.createDecipheriv('aes-256-gcm', opener, m.subarray(n, n + 12), { authTagLength: 16 }); d.setAAD(m.subarray(0, kind === 3 ? n : 5)); d.setAuthTag(m.subarray(-18, -2))
         inside = Buffer.concat([d.update(m.subarray(n + 12, -18)), d.final()])
     } catch { fail('It did not open. The passphrase is another one, or the message was changed on the way.') }
-    if (inside.toString('utf8', 1, 11) === 'access-key') fail('This is an access key, not a message.')
-    if (inside.toString('utf8', 1, 1 + inside[0]) === 'key') fail('This is the key of a file, and the file is on a server.')
-    return utf8(inside.subarray(1 + inside[0]))
+    let name = utf8(inside.subarray(1, 1 + inside[0])), text = utf8(inside.subarray(1 + inside[0])); const signed = name === 'signed'
+    if (signed) { const [, second, ...rest] = text.split('\n'); if (!rest.length || second === 'signed') fail('damaged or incomplete'); [name, text] = [second, rest.join('\n')] }          // its record, the name of what is inside, and the message
+    if (name.startsWith('access-key')) fail('This is an access key, not a message.')
+    if (name === 'key') fail('This is the key of a file, and the file is on a server.')
+    return { text, signed }
 }
 export function lock(publicKey, text) {
     const key = c.randomBytes(32), iv = c.randomBytes(12), head = Buffer.concat([Buffer.of(0x13, 0, 0, 0, 0), digest(der(publicKey)).subarray(0, 8), c.publicEncrypt({ key: publicKey, ...OAEP }, key)])
@@ -279,8 +284,10 @@ export function main(what, thing, more = '', ...rest) {
     if (['open', 'run'].includes(what) && kind === 'message') {
         let got; try { got = read(more) } catch { }
         if (got && got[0] !== 'private') fail(`That is a ${got[0]} key. A message opens with a private key.`)
-        const text = openMessage(it, got ? { key: got[1] } : { passphrase: path ? textOf(path) : more })
-        return what === 'open' ? framed(text) : run(text, ...rest)
+        const { text, signed } = openMessage(it, got ? { key: got[1] } : { passphrase: path ? textOf(path) : more })
+        if (what === 'open') return framed(text) + (signed ? '\n' + SIGNED : '')
+        if (signed) console.error(SIGNED)
+        return run(text, ...rest)
     }
     fail(`That is a ${kind}${kind === 'message' ? '' : ' key'}. To ${what}, give ${what === 'lock' ? 'a public key' : 'a message'} first.`)
 }
