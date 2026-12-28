@@ -60,3 +60,14 @@ if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userA
     import('/assets/app/inside.js')
 }
 try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)
+/* #605: the bar of each tab names the identity of that tab (accounts.mjs: the tab's own, the one chosen in this tab, or the one used last, unless this tab signed out). */
+try {
+    var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
+    var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
+    var idLink = document.querySelector('a.nl.sign')
+    if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
+    if (idNow && idLink) {          // on a phone the bar has room for the name alone, and shortens it: site.css
+        var idArea = document.documentElement.lang === 'pt' ? 'Conta: ' : 'User area: ', idName = idNow.name || (document.documentElement.lang === 'pt' ? 'a tua identidade' : 'your identity'), idPre = document.createElement('i'), idAll = document.createElement('span')
+        idPre.textContent = idArea; idAll.append(idPre, idName); idLink.replaceChildren(idAll); idLink.setAttribute('aria-label', idArea + idName); idLink.setAttribute('data-identity', '')
+    }
+} catch (e) { /* no storage: no identity */ }

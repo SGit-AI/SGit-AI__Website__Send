@@ -44,19 +44,19 @@ export async function make({ send, storage, way, device = { id: 'this-browser', 
     } finally { pkcs8.fill(0); recovery.bytes.fill(0); K.lockSession(session) }
 }
 
-export async function unlock({ storage, secret, now = Date.now() }) {
+export async function unlock({ storage, secret, now = Date.now(), extractable = false }) {
     let file; try { file = JSON.parse(storage.getItem(FILE)) } catch { file = null }
     if (!file) throw fault('ENOKEY', 'This account has no key yet.')
     let session
     try { session = await K.open(file, secret, { now }) } finally { if (secret?.kind === 'passkey') secret.prf?.fill?.(0) }
     try {
         const keys = (session.body.items.keys ?? []).filter(k => !k.deleted), clear = publicParts(storage), out = []
+        const same = keys.length === clear.length && keys.every(k => clear.some(c => c.fingerprint === k.id && c.publicText === k.publicText))
+        if (!same) { seen.clear(); throw fault('EPUBLIC', 'The key shown in this browser is not the one in your sealed keyring. It was changed by something else: do not share it. Your keyring is unharmed.') }          // before any key is imported (security, #605)
         for (const k of keys) {
             const bytes = K.unb64u(k.private)
-            try { out.push({ fingerprint: k.id, publicText: k.publicText, privateKey: await subtle().importKey('pkcs8', bytes, RSA, false, ['decrypt']) }) } finally { bytes.fill(0) }
+            try { out.push({ fingerprint: k.id, publicText: k.publicText, privateKey: await subtle().importKey('pkcs8', bytes, RSA, extractable, ['decrypt']) }) } finally { bytes.fill(0) }
         }
-        const same = keys.length === clear.length && keys.every(k => clear.some(c => c.fingerprint === k.id && c.publicText === k.publicText))
-        if (!same) { seen.clear(); throw fault('EPUBLIC', 'The key shown in this browser is not the one in your sealed keyring. It was changed by something else: do not share it. Your keyring is unharmed.') }
         for (const k of out) seen.add(k.fingerprint)
         return out
     } finally { K.lockSession(session) }
@@ -78,3 +78,18 @@ export async function makeOnlyHere(send) {
     seen.add(fingerprint)
     return { fingerprint, publicText: await send.keys.publicKeyText(pair.publicKey), privateKey: pair.privateKey }
 }
+
+/** #605: a key sealed with words, opened once and kept the new way, in this identity's own database (where it can be taken out as a file, #605). The public copy is
+ *  checked before any import (unlock), the new key must open what is encrypted to the public copy, and only after it is stored is the sealed file removed. */
+export async function move({ send, storage, secret, put, extractable = false }) {          // extractable: in an identity (#605, security's way (a))
+    const keys = await unlock({ storage, secret, extractable })
+    for (const k of keys) {
+        const { publicKey } = await send.keys.readPublicKey(k.publicText), probe = globalThis.crypto.getRandomValues(new Uint8Array(32))
+        const back = new Uint8Array(await subtle().decrypt(RSA, k.privateKey, await subtle().encrypt(RSA, publicKey, probe)))
+        if (back.length !== probe.length || back.some((x, i) => x !== probe[i])) throw fault('EMOVE', 'The key opened, but it does not open what is encrypted for it. Nothing was changed.')
+        await put({ fingerprint: k.fingerprint, privateKey: k.privateKey, publicText: k.publicText, created: new Date().toISOString(), backup: false })
+    }
+    removeSealed(storage); return keys
+}
+/** The sealed file and its public copy go: after the new key is kept, never before (security, #605). */
+export function removeSealed(storage) { storage.removeItem(FILE); storage.removeItem(PUBLIC); seen.clear() }

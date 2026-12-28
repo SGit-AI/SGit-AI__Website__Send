@@ -2,13 +2,13 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
 # Send a file, a folder or a password, encrypted
 
-You get a picture that you can send in any chat. It opens what you sent.
+You get a picture to send to them. It opens what you sent.
 
 This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -29,13 +29,17 @@ Share a secret
 
 or type a secret
 
+No file at hand? Try an example: Birthday card Photo Short text
+
 Swap keys with somebody
 
 Change
 
+This is an example, and not a file of yours. Everything in it is made up.
+
     How it goes
 
-**In a picture** no account, no server, up to 20 MB
+**In a picture** no account, up to 20 MB: send it as a file
 
 **In your own Google Drive** free, up to 100 MB
 

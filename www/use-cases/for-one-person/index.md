@@ -2,7 +2,7 @@
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/for-one-person/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -51,7 +51,7 @@ They get your picture and this message. The page writes it for you.
 
 ### In the chat
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 Use the browser that has your key.
 
 - 1

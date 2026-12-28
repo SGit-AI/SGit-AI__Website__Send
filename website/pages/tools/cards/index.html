@@ -9,16 +9,20 @@ head: <link rel="stylesheet" href="/assets/tools/tools.css"><link rel="styleshee
 ---
 <div class="h-wrap t t--wide">
 <div class="t-top"><h1>Make a card with a message inside</h1>
-<p class="h-lead">The drawing on the card is your message, encrypted. Your friend drops the picture here, and reads it.</p></div>
+<p class="h-lead">The drawing or the words on the card are your message, encrypted. Your friend drops the picture here, and reads it.</p></div>
 <noscript><p class="t-msg">This page needs JavaScript, because it makes the card in your browser. Switch it on and load the page again.</p></noscript>
 <div data-tool="cards" class="c-two" hidden>
 <div class="t-card">
 <fieldset id="languages"><legend>The language of the card</legend><div class="c-chips"></div></fieldset>
 <fieldset id="events"><legend>What is it for?</legend><div class="c-chips"></div></fieldset>
-<div><label class="t-label" for="title">The large words on the card</label>
+<fieldset id="modes"><legend>Where is the message?</legend><div class="c-chips"></div></fieldset>
+<div id="words" hidden><label class="t-label" for="word">The words that carry your message</label>
+<textarea class="c-text" id="word" rows="1" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-describedby="word-note"></textarea>
+<p class="t-note" id="word-note"></p></div>
+<div><label class="t-label" for="title">The line at the top of the card</label>
 <input class="c-text" id="title" type="text" maxlength="36" autocomplete="off" aria-describedby="title-note">
 <p class="t-note" id="title-note">Everybody who sees the picture can read these words.</p></div>
-<div><label class="t-label" for="text">Your message, inside the drawing</label>
+<div><label class="t-label" for="text">Your message, inside the picture</label>
 <textarea class="c-text" id="text" rows="5" autocomplete="off" aria-describedby="text-note"></textarea>
 <p class="t-note" id="text-note">Whoever has the picture can open it: the key is in it too. So write a greeting, and not a password. For a password, <a href="/secret/share/">share a secret</a>.</p></div>
 <fieldset id="drawings"><legend>The drawing</legend><div class="c-chips"></div></fieldset>

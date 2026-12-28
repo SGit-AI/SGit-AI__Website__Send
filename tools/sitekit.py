@@ -507,7 +507,7 @@ class Site:
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6'}   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
-    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
+    QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
 
     def closed(self, page):
         """A closed page (QUIET) counts through a sandboxed frame: the word that names it, or None (Issues__Send #206, group B)."""
@@ -663,7 +663,7 @@ class Site:
 <button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
 <div class="nav-items">{self.nav_html(page)}</div>
 <a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Open source: star us on GitHub"><span>Star</span></a>
-<a class="nl sign" href="/login/">Sign in</a>
+<a class="nl sign" href="/login/">User area</a>
 </div>
 </nav>
 </header>

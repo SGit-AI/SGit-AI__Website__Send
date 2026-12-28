@@ -32,8 +32,8 @@ export const LIMITS = { milliseconds: 4000, corners: 300, cards: 4, bytes: 2600 
 const TAU = 2 * Math.PI, known = new Map()
 /** What a drawing holds with marks of this size: { rows, marks, coded, room }. */
 function planOf(patches, size) { const rows = rowsOf(patches, size), marks = howMany(rows), coded = marks >> 2; return { rows, marks, coded, size, room: coded < 71 ? 0 : blocksFor(coded).room - 6 } }
-/** The same, remembered: for our own drawings, and never for one that a picture brings. */
-function plan(d, size) { const name = `${d.id} ${size}`; if (!known.has(name)) known.set(name, planOf(d.patches, size)); return known.get(name) }
+/** The same, remembered: for our own drawings, and never for one that a picture brings. A drawing that is made while somebody types (words.mjs) remembers its own, and takes them along when it goes. */
+function plan(d, size) { const all = d.known ?? known, name = `${d.id} ${size}`; if (!all.has(name)) all.set(name, planOf(d.patches, size)); return all.get(name) }
 /** The most bytes that a drawing holds. */
 export const holds = d => Math.min(LIMITS.bytes, plan(d, SIZES.at(-1)).room)
 
@@ -54,8 +54,8 @@ export function drawLogo(ctx, x, y, k, ink, two) {
     ctx.restore()
 }
 
-/** What a drawing paints with, all in the units of the plan. */
-function brush(ctx, { colours, night, ground }, small) {
+/** What a drawing paints with, all in the units of the plan. Also for the example card of ../../app/try-example.js. */
+export function brush(ctx, { colours, night, ground }, small) {
     let seed = 649
     const dot = (x, y, r, c) => { ctx.fillStyle = c; ctx.beginPath(); ctx.arc(x, y, r, 0, TAU); ctx.fill() }
     return {

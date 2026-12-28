@@ -52,6 +52,46 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' list browser and tab n
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
+// Seed after loading so no setting can affect the page that reads the list.
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and one-use notes without consuming them', async () => {
+    const translate = path.startsWith('/pt/') ? pt : s => s
+    const entries = [
+        ['localStorage', 'send.sgit.ai.api-base', 'Alternative source for the Send API'],
+        ['localStorage', 'send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
+        ['sessionStorage', 'send.sgit.ai.contact', 'Contact chosen for the next send'],
+        ['sessionStorage', 'send.sgit.ai.for', 'Public key chosen for the next send'],
+        ['sessionStorage', 'send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
+        ['sessionStorage', 'send.secret.done', 'Step to count after making or opening a secret']
+    ]
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        const panel = page.locator('#browser-notes'), toggle = panel.locator(':scope > summary')
+        await toggle.waitFor({ timeout: WAIT })
+        await page.waitForLoadState('networkidle')
+        await page.evaluate(rows => {
+            for (const [scope, name] of rows) window[scope].setItem(name, 'sample-note')
+            sessionStorage.setItem('send.sgit.ai.contact.extra', 'sample-note')
+        }, entries)
+        v.sent.length = 0
+        await toggle.press('Enter')
+        for (const [scope, name, label] of entries) {
+            const lists = panel.locator('h3 + ul')
+            const row = (scope === 'localStorage' ? lists.first() : lists.last()).locator('li').filter({ hasText: translate(label) })
+            await row.waitFor({ timeout: WAIT })
+            assert.equal(await row.locator('code').isVisible(), false)
+            await row.locator('summary').press('Enter')
+            assert.equal(await row.locator('code').innerText(), name)
+        }
+        assert.ok((await panel.innerText()).includes(translate('Other entry')))
+        assert.doesNotMatch(await panel.innerHTML(), /sample-note|contact[.]extra/)
+        assert.ok(await page.evaluate(rows => rows.every(([scope, name]) => window[scope].getItem(name) === 'sample-note'), entries))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        assert.equal(v.sent.length, 0)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
+
 // Synthetic records only. No keys or contact details are needed to count records.
 async function seed(page) {
     await page.evaluate(() => new Promise((resolve, reject) => {
@@ -124,8 +164,8 @@ for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })
         await page.waitForSelector('#line', { timeout: WAIT })
         await go(page, '/keys/')
-        await page.waitForSelector('#sealed-key', { timeout: WAIT })
-        assert.deepEqual(await totals(page), ['0', '0'])
+        await page.waitForSelector('#my-key [data-key]', { timeout: WAIT })          // #605: the key of an identity is made at once
+        assert.deepEqual(await totals(page), ['1', '0'])          // #605: an identity has its key from the start; none of the browser's own
         assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /page only/ : /this account/)
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }

@@ -6,7 +6,7 @@
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
 import { h, button, status, saveAs } from './ui.js'
 import { browserPlace } from './places.mjs'
-import { current, start as startAccount, end, endedBefore, bringIn, RING } from './accounts.mjs'
+import { current, start as startAccount, end, endedBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
 document.head.append(h('link', { rel: 'stylesheet', href: '/assets/login.css' }))
@@ -24,19 +24,22 @@ const ENDS = { never: 'When I remove it', day: 'After one day', tab: 'When I clo
 function ways(said = '') {
     const choice = h('fieldset', {}, h('legend', {}, 'It ends'), Object.entries(ENDS).map(([value, words]) =>
         h('label', {}, h('input', { type: 'radio', name: 'ends', value, checked: value === 'never' }), words)))
+    const kept = list().filter(a => a.ends !== 'tab')
     box.replaceChildren(
         said && h('p', { class: 'sg-warn', id: 'ended' }, said) || '',
+        kept.length ? h('section', { id: 'identities', 'aria-labelledby': 'h-ids' }, h('h2', { id: 'h-ids' }, 'Identities in this browser'),
+            h('ul', {}, kept.map(a => h('li', {}, h('strong', {}, a.name || 'Without a name'), ` made on ${day(a.made)} `, button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id })))), button('New identity', start, '', { id: 'new-identity' })) : '',
         h('div', { class: 'login-ways' },
             h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, 'Just this browser'),
-                h('p', {}, 'Nothing to sign in to. One press, and this browser keeps your account. It is not on your other devices.'),
-                choice, h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the account goes. What this browser kept before stays as it is.'),
-                button('Start in this browser', start, '', { id: 'start' })),
+                h('p', {}, 'Nothing to sign in to. One press, and this browser keeps your identity. It is not on your other devices.'),
+                choice, h('p', { id: 'leaves-says' }, LEAVES), h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the identity goes. What this browser kept before stays as it is.'),
+                button('Start in this browser', start, '', { id: 'start' }), wrong()),
             h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, 'With your Google account'),
-                h('p', {}, 'Your Send is kept, encrypted, in a hidden folder of your own Google Drive. Google keeps it, and cannot read it. It is on every device where you sign in.'),
+                h('p', {}, 'An identity kept in your own Google Drive, on every device where you sign in.'),
                 h('p', { class: 'muted' }, 'Good for every day.'),
                 button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
-                h('p', { class: 'muted', id: 'google-says' }, 'It comes next. When it is ready, one press moves an account of this browser there, and nothing is lost.'))),
-        h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of accounts. Nobody at Send can see that you have one, or bring it back.'),
+                h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'))),
+        h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
 }
 
@@ -46,6 +49,12 @@ async function before() {
     let all = []; try { all = JSON.parse(localStorage.getItem(RING))?.entries ?? [] } catch { /* none */ }
     return { files: all.filter(e => e.kind === 'send-transfer').length, other: all.filter(e => e.kind !== 'send-transfer').length, contacts: (await contactsIn(OLD)).length }
 }
+/** Security's words where an identity is made and on Keys (#605): the same as LEAVES and CODE in mykey.js, which this page does not load. */
+const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+/** The risks, where an identity is made (PRINCIPLES.md 9, security's table): the first four and the copied key, short, behind one summary. */
+const wrong = () => h('details', { id: 'what-can-go-wrong' }, h('summary', {}, 'What can go wrong'), h('ul', {},
+    h('li', {}, CODE), h('li', {}, 'Signing out keeps your identity in this browser, so delete it if others use this browser.'), h('li', {}, 'Kept in your Google Drive, when that comes, Google can read it.'),
+    h('li', {}, 'Clearing this browser loses it, for good.'), h('li', {}, 'If this key is ever copied, nothing can switch it off: tell your contacts, and make a new identity.')))
 /** The stores of keystore.js, read here without it (it belongs to the pages that load the API), and never made by a look. */
 const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
 const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
@@ -72,13 +81,14 @@ async function begin(ends) {
     const b = box.querySelector('#start'); if (b) b.disabled = true
     try {
         const old = ends === 'never' ? await before() : { files: 0, other: 0, contacts: 0 }
-        startAccount(ends)
+        const name = (await import('./swap.js')).madeUpName(); startAccount(ends, { name })
+        if (ends !== 'tab') { const [{ loadApi }, { firstKey }] = await Promise.all([import('./api.js'), import('./mykey.js')]); await firstKey(await loadApi()) }          // the first key at once, nothing to write down (#605); a tab identity makes its key on the page that needs it
         if (!old.files && !old.other && !old.contacts) return area({ fresh: true })
         const what = [old.files && (old.files === 1 ? 'one file that you sent' : `${old.files} files that you sent`), old.other && (old.other === 1 ? 'one key of a vault or a server' : `${old.other} keys of vaults or servers`), old.contacts && (old.contacts === 1 ? 'one contact' : `${old.contacts} contacts`)].filter(Boolean).join(', ').replace(/, ([^,]*)$/, ' and $1')
         box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'bring', tabindex: '-1' }, 'Bring in what this browser has?'),
-            h('p', {}, `This browser keeps ${what} from before your account.`),
-            h('p', {}, 'Bring them in, and they move into your account: they go when you remove it. Or leave them where they are, outside of it.'),
-            h('p', { class: 'muted' }, 'Your key from before is not brought in: in an account a key is kept sealed, and that comes next.'),
+            h('p', {}, `This browser keeps ${what} from before your identity.`),
+            h('p', {}, 'Bring them in, and they move into your identity: they go when you remove it. Or leave them where they are, outside of it.'),
+            h('p', { class: 'muted' }, 'Your key from before is not brought in yet.'),
             h('p', { class: 'row-actions' }, button('Bring them in', bring, '', { id: 'bring-in' }), button('Leave them where they are', () => area({ fresh: true }), 'secondary', { id: 'leave' }))))
         box.querySelector('#bring').focus()
     } catch (e) { if (b) b.disabled = false; status(prog, e.message, 'error') }
@@ -86,16 +96,18 @@ async function begin(ends) {
 
 async function bring() {
     const a = current(); box.querySelector('#bring-in').disabled = true
-    try { bringIn(a.id); localStorage.setItem(MOVING, a.id); await moveContacts(); await area({ fresh: true, said: 'Brought in: they are part of your account now.' }) } catch (e) { status(prog, e.message, 'error') }
+    try { bringIn(a.id); localStorage.setItem(MOVING, a.id); await moveContacts(); await area({ fresh: true, said: 'Brought in: they are part of your identity now.' }) } catch (e) { status(prog, e.message, 'error') }
 }
 
 /** The contacts and own keys of this browser, counted. Read only when there is an account. */
 async function people() { return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0 } }          // a tab account keeps its contacts in each page's memory
 
 /** The area: what one has first (files, secrets, people, keys), how long it stays in one line with more behind it, and ending it last. */
+const bar = name => { const a = document.querySelector('a.nl.sign'), area = document.documentElement.lang === 'pt' ? 'Conta' : 'User area'; if (!a) return; a.replaceChildren(name ? h('span', {}, h('i', {}, area + ': '), name) : area); a.toggleAttribute('data-identity', !!name); if (name) a.setAttribute('aria-label', `${area}: ${name}`); else a.removeAttribute('aria-label') }          // the bar names the identity at once, as nav.js does on every page (#605)
 async function area({ fresh = false, said = '' } = {}) {
     const account = current()
-    if (!account) return ways()
+    if (!account) { bar(''); return ways() }
+    bar(account.name)
     const files = sent(), last = files.slice(0, 3), lasting = account.ends === 'tab' ? null : await place.lasting(), { contacts, keys } = await people()
     const until = account.ends === 'tab' ? 'until you close this tab' : account.ends === 'day' ? `until ${day(account.until)}, ${time(account.until)}` : 'until you remove it'
     const more = h('details', { id: 'stays' }, h('summary', {}, 'More about how long it stays'),
@@ -103,10 +115,12 @@ async function area({ fresh = false, said = '' } = {}) {
             : [account.ends === 'day' && h('p', { id: 'day-end' }, 'After the day it is removed at your next visit to Send, before anything is shown. Until then it stays on this device, unseen.') || '',
                 h('p', { id: 'kept' }, lasting.persisted ? 'This browser has promised to keep it, unless you clear it yourself.' : 'This browser may clear it by itself when it runs short of space.'),
                 !lasting.persisted && button('Ask this browser to keep it', async ev => { ev.target.disabled = true; const yes = await place.persist(); await area({ said: yes ? 'This browser said yes: it keeps your account until you clear it.' : 'This browser said no, or did not answer. It decides by itself, often by how much this site is used.' }); box.querySelector('#stays').open = true }, 'secondary', { id: 'persist' }) || '',
-                h('p', {}, 'When you clear this browser’s history and site data, your account goes, and so does the list of what you sent.'),
+                h('p', {}, 'When you clear this browser’s history and site data, your identity goes, and so does the list of what you sent.'),
                 h('p', { id: 'safari' }, 'In Safari: if you use Safari for seven days without pressing anything on this site, Safari removes what it keeps here. Added to the Home Screen, it counts its own days.')])
     box.replaceChildren(h('div', { class: 'login-area' },
-        h('h2', { id: 'mine', tabindex: '-1' }, fresh ? 'Your account is ready' : 'Your Send'),
+        h('h2', { id: 'mine', tabindex: '-1' }, account.name || 'Your identity'),
+        h('p', { class: 'row-actions', id: 'who-actions' }, nameField(account), button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }), button('Delete this identity', ending, 'danger', { id: 'remove-top' })),
+        h('p', { class: 'muted', id: 'sign-out-says' }, account.ends === 'tab' ? 'Signing out ends this tab\'s identity and its key, for good.' : 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'),
         h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
         fresh && h('section', { 'aria-labelledby': 'h-now', id: 'now' }, h('h3', { id: 'h-now' }, 'What you can do now'),
             h('p', {}, h('a', { class: 'btn', href: '/send/', id: 'send-first' }, 'Send a file')),
@@ -116,22 +130,29 @@ async function area({ fresh = false, said = '' } = {}) {
                 : [h('p', {}, 'Nothing sent yet.'), !fresh && h('p', {}, h('a', { class: 'btn', href: '/send/' }, 'Send a file')) || '']),
         h('section', { 'aria-labelledby': 'h-secrets' }, h('h3', { id: 'h-secrets' }, 'Secrets'), h('p', {}, 'Keeping a secret here comes next. Today a secret that you share is kept nowhere.')),
         h('section', { 'aria-labelledby': 'h-people' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet. ' : contacts === 1 ? 'One contact. ' : `${contacts} contacts. `, h('a', { href: '/contacts/' }, 'Contacts'))),
-        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, 'In an account your key is encrypted. It opens with eight words, a recovery code or a passkey of this device. ', h('a', { href: '/keys/' }, 'Keys'))),
+        h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', {}, LEAVES, ' ', CODE, ' Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either. ', h('a', { href: '/keys/' }, 'Keys'))),
         h('section', { 'aria-labelledby': 'h-more' }, h('h3', { id: 'h-more' }, 'On your other devices'),
-            h('p', {}, 'Keep this account in your Google Drive, and it is on every device where you sign in. Not ready yet.'),
-            button('Keep this account in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
+            h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'),
+            button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })),
         h('section', { 'aria-labelledby': 'h-end' }, h('h3', { id: 'h-end' }, 'End it'),
-            h('p', {}, 'What is in your account goes with it. What this browser kept before your account, if you left it out, stays. You can take it with you first.'),
-            button('End my account', ending, 'danger', { id: 'remove' })),
-        h('p', { class: 'muted' }, 'We keep no list of accounts. Nobody at Send can see that you have one, or bring it back.')))
-    if (fresh) { status(prog, said || 'Your account is ready, in this browser.', 'ok'); box.querySelector('#mine').focus() }
+            h('p', {}, 'What is in your identity goes with it. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'),
+            button('Delete this identity', ending, 'danger', { id: 'remove' })),
+        h('p', { class: 'muted' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.')))
+    if (fresh) { status(prog, said || 'Your identity is ready, in this browser.', 'ok'); box.querySelector('#mine').focus() }
     else if (said) { status(prog, said, 'ok') }
+}
+
+/** The name of the identity, changed in place (#605). */
+function nameField(account) {
+    const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this identity' })
+    const save = button('Save the name', () => { try { rename(account.id, field.value); area({ said: 'The name is changed. New cards say the new name; contacts keep the name that they gave you.' }) } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })
+    return h('span', { class: 'identity-name' }, field, save)
 }
 
 /** Ending: what goes, what it cannot do, taking it with you first, and then everything of this address goes (device.js). */
 function ending() {
-    box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'end', tabindex: '-1' }, 'End your account'),
-        h('p', {}, 'What is in your account goes: the list of what you sent in it and the keys to open those files, and its contacts.'),
+    box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'end', tabindex: '-1' }, 'Delete this identity'),
+        h('p', {}, 'What is in your identity goes: the list of what you sent in it and the keys to open those files, and its contacts.'),
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
         h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep my account', () => area(), 'secondary', { id: 'keep' })),
@@ -151,10 +172,10 @@ async function endNow() {
     box.querySelector('#end-now').disabled = true
     end(current().id)
     ways(); box.querySelector('#start')?.focus()
-    status(prog, 'Ended. What was in your account is gone from this browser. What it kept before your account, if you left it out, is still here.', 'ok')
+    status(prog, 'Deleted. What was in your identity is gone from this browser. What it kept before your identity, if you left it out, is still here.', 'ok')
 }
 
-let here = null; try { here = current() } catch { status(prog, 'Your account cannot be read just now, so this page stops. Load it again.', 'error'); throw new Error('no account') }
+let here = null; try { here = current() } catch { status(prog, 'Your identity cannot be read just now, so this page stops. Load it again.', 'error'); throw new Error('no account') }
 if (localStorage.getItem(MOVING) && here?.id === localStorage.getItem(MOVING)) await moveContacts().catch(e => status(prog, e.message, 'error'))
 const gone = endedBefore()
 if (current()) await area()

@@ -8,7 +8,8 @@
  * The key is made at once, with no backup first; the backup is offered after the first swap, in this tab, while the page still holds the
  * key in a form that can be written down (as /keys/ does today). Nothing here sends anything anywhere. */
 import { h, button, row, status, copyButton, saveAs, forFriend } from './ui.js'
-import { myKeys, contacts } from './keystore.js'
+import { myKeys, contacts, leaves } from './keystore.js'
+import { accountNow } from './api.js'
 import { makePicture, handOut } from './paper.js'
 import { keepContact } from './people.js'
 import { recipientFrom } from './lock.js'
@@ -28,17 +29,18 @@ addEventListener('pagehide', () => { fresh = null })
 
 /** My key with its card. Made now if there is none; a key of before gets its key that signs now, and keeps the key that encrypts. */
 export async function mine(send, name, once = false) {
-    const [k] = await myKeys.list()
-    if (k?.signingKey && k.card) return k
-    const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, false, ['sign'])
+    const [k] = await myKeys.list(), who = accountNow()?.name || null          // in an identity the card takes its name, with no question (#605, principles 2 and 4)
+    if (k?.signingKey && k.card) return who && k.name !== who && !k.until ? named(send, k, who).catch(() => k) : k          // renamed later: new cards say the new name
+    const out = leaves() && !(once && !k)          // an identity's keys can be taken out as a file; a key for one exchange never (#605)
+    const signing = await kc.makeSigningKey(), keptSign = await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', signing.privateKey), P256, out, ['sign'])
     let entry
     if (k) { entry = { ...k, signingBackup: false }; fresh = { fingerprint: k.fingerprint, sign: signing.privateKey } }
     else {
-        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey))          // what is kept cannot be taken out
+        const pair = await send.keys.makeKeyPair(), kept = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: out })          // outside an identity, what is kept cannot be taken out
         entry = { fingerprint: kept.fingerprint, privateKey: kept.privateKey, publicText: await send.keys.publicKeyText(kept.publicKey), created: new Date().toISOString(), backup: false }
         fresh = { fingerprint: kept.fingerprint, enc: pair.privateKey, sign: signing.privateKey }
     }
-    entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = entry.name || name || madeUpName()
+    entry.signingKey = keptSign; entry.signingPublic = signing.publicKey; entry.name = who || entry.name || name || madeUpName()
     if (once && !k) { entry.until = Date.now() + 86400e3; fresh = null }          // a key for one exchange: a day, and no backup (#574 A3)
     entry.card = b64(await cardOf(send, entry, entry.name))
     await myKeys.put(entry)
@@ -51,6 +53,8 @@ async function named(send, k, wanted) {
     if (new TextEncoder().encode(wanted.normalize('NFC')).length > 64) throw new Error('This name is too long for the card. Take a shorter one.')
     const now = { ...k, name: wanted, card: b64(await cardOf(send, k, wanted)) }; await myKeys.put(now); return now
 }
+/** In an identity: the name on the card is the identity's, said, not asked. */
+const idLine = () => h('div', { class: 'swap-name', id: 'swap-id-name' }, h('p', {}, 'Your card has the name of this identity. If you change that name, new cards say the new one; contacts keep the name that they gave you.'))
 const nameField = (id, value) => h('input', { id, type: 'text', value, maxlength: '40', autocomplete: 'off', spellcheck: 'false' })
 const nameBoxOf = (field, ...more) => h('div', { class: 'swap-name' }, h('label', { for: field.id }, 'Your name'), field, ...more, h('p', { class: 'muted' }, 'It is what you call yourself. They see it as that, until you compare.'))
 
@@ -115,7 +119,8 @@ function askName(box) {
 export async function showCard({ send, box }) {
     await styled()          // the look of the box after a file, ../send-file.css
     const [had] = await myKeys.list().catch(() => [])
-    if (!had?.card) { const { name, once } = await askName(box); await mine(send, name, once) }
+    const who = accountNow()?.name
+    if (!had?.card) { const { name, once } = who ? { name: who, once: false } : await askName(box); await mine(send, name, once) }
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' })
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture' }, says); status(says, 'Making your key, in this browser…')
     let k = await mine(send), read = await kc.readCard(fromB64(k.card)), round = 0
@@ -132,7 +137,7 @@ export async function showCard({ send, box }) {
     }, 400) })
     const google = document.querySelector('#google-name')?.textContent?.trim(), offer = google && google !== k.name && button(`Use ${google}`, () => { name.value = google; name.dispatchEvent(new Event('input')) }, 'secondary', { id: 'swap-google-name' })
     const message = 'Here is my key. Open the picture at send.sgit.ai, and send me yours.'
-    const nameBox = nameBoxOf(name, offer ? row(offer) : '')
+    const nameBox = who ? idLine() : nameBoxOf(name, offer ? row(offer) : '')
     const messageBox = h('div', { class: 'swap-message' }, h('p', {}, forFriend(message)), row(copyButton(forFriend(message), 'Copy the message', 'secondary', { id: 'copy-swap-message' })))
     status(says, '')
     screen(box, { step: 1, role: 'asker', title: 'Your key, as a picture', intro: 'Send it to them. When their answer comes, drop it here.' }, side)
@@ -220,11 +225,11 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     const keep = async () => { if (kept) return kept; const r = await keepAs(send, read, bytes, expect, !!other); if (r.conflict) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept = r.contact }
     const first = have ? null : await keepAs(send, read, bytes, {}, !!other).catch(() => null); if (first?.contact) kept = first.contact          // a contact at once, not compared yet (#574 A1). A card under a known name with another key never takes the place of one
     const keptLine = kept ? keptBox(kept, read) : first?.conflict ? replaceBox(first.conflict, bytes, {}, c => { kept = c }) : ''
-    const mineNow = (await myKeys.list().catch(() => []))[0]?.name, myName = nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
+    const mineNow = (await myKeys.list().catch(() => []))[0]?.name, who = accountNow()?.name, myName = who ? null : nameField('swap-my-name', mineNow || madeUpName())          // before the picture is made: else it carries a name that nobody chose (#542)
     const answer = button('Answer with my key', async () => {
-        answer.disabled = true; myName.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
+        answer.disabled = true; myName?.removeAttribute('aria-invalid'); status(says, 'Making the answer, in this browser…')
         try {
-            let k = await mine(send); const wanted = myName.value.trim(); if (wanted && wanted !== k.name) try { k = await named(send, k, wanted) } catch (e) { myName.setAttribute('aria-invalid', 'true'); myName.focus(); throw e }
+            let k = await mine(send); const wanted = myName ? myName.value.trim() : ''; if (wanted && wanted !== k.name) try { k = await named(send, k, wanted) } catch (e) { myName.setAttribute('aria-invalid', 'true'); myName.focus(); throw e }
             const me = await kc.readCard(fromB64(k.card)), { bytes: ans, ask } = await kc.makeAnswer({ send, mine: fromB64(k.card), to: read })
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
@@ -234,7 +239,7 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
     }, have ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button(`Write to ${have.name}`, () => writeTo(sendTo, have), '', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => myName.value.trim()) : '', nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, kept ? letterOffer(send, kept.name, keep, () => who || myName.value.trim()) : have ? letterOffer(send, have.name, async () => have, () => who || myName.value.trim()) : '', who ? idLine() : nameBoxOf(myName), row(again?.[1], answer), says, await compareBox({ read, me, keep }))
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */

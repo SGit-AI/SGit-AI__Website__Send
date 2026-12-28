@@ -1,10 +1,10 @@
 /* mykey.js: "Your key" on /keys/, and on the page for asking somebody for a secret (ask.js). Make a key in this browser, save a backup of it once, and give people the picture with the open lock: their half of it.
  *
  * The private key is made so that it can be copied out only for the backup, in this page's memory. What is kept (keystore.js)
- * is the same key in a form that no page can take out again. The backup is locked with a passphrase before it is saved as a
+ * is the same key in a form that no page can take out again, outside an identity; in one, it can leave as a file (#605). The backup is locked with a passphrase before it is saved as a
  * file. The private half and the words are never in storage as text, in an address, in a request or in a log. */
 import { h, saveAs, copy, errorText, status, sure, forFriend } from './ui.js'
-import { myKeys } from './keystore.js'
+import { myKeys, leaves } from './keystore.js'
 import { restoreForm } from './unlock.js'
 import { compareLine } from './who.js'
 import { showPicture } from './paper.js'
@@ -18,7 +18,16 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 /** saved: called when a key is in this browser and its backup was saved, or was used to bring it back.
  *  job: for a page about one job (issue 303), { page, message }: the page where the other person gives the picture, and the words that go with it.
  *  The public key is in no address (issue 299). An old link to receive, with #to. in it, still opens: send.js reads it. */
-export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null }) {          // given: the backup of a key from /tools/key-pair/ (issue 415)
+/** What an identity's key loses, said where a key is made (security, #605). */
+/** What an identity's key can do, and its risk that is not said elsewhere on the page: security's words (#605, PRINCIPLES.md 7 and 9). The same two in login.js. */
+export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
+export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
+/** A key made at once for an identity, with no words and no backup: it can be taken out as a file, so that the identity can move (#605). */
+export async function firstKey(send) {
+    const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
+    return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
+}
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -42,15 +51,16 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         let mine
         try { mine = await myKeys.list() } catch (e) { return box.replaceChildren(h('p', { class: 'sg-danger' }, errorText(e))) }
         status(progress, ''); counted(mine.length)
+        if (!mine.length && identity) { await firstKey(send); return draw() }          // every identity has a key from its first second, a tab's too, made again in each page (#605, principle 4)
         if (!mine.length) return start()
         for (const k of mine) k.compare = await send.keys.compareText((await send.keys.readPublicKey(k.publicText)).publicKey)
         const [first, ...older] = mine
-        box.replaceChildren(newest(first), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
+        box.replaceChildren(tabOnly ? h('p', { class: 'sg-warn', id: 'page-only' }, 'This key lives in this page only. It goes when you leave or reload the page, and with it whatever was encrypted for it. For a key that stays, make an identity that ends after a day, or when you remove it.') : '', newest(first), ...older.map(k => h('div', { class: 'card my-key', 'data-key': k.fingerprint }, h('h3', {}, 'An older key'), facts(k), remove(k))), restore('Bring another key back from a backup'))
     }
 
     function facts(k) {
         return h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, k.fingerprint), h('dt', {}, 'In this browser since'), h('dd', {}, String(k.created).slice(0, 10)),
-            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
+            h('dt', {}, 'Backup'), h('dd', {}, k.backup === false ? tabOnly ? 'None' : identity ? 'None. If this browser is cleared, this key is lost, with everything encrypted for it.' : 'None, and it cannot get one any more. If this browser is cleared, it is lost, with everything encrypted for it. To have a key with a backup: make a new key here, and swap keys again.' : 'You saved one. Keep the file, and keep its words somewhere else.'))          // a key from "Swap keys" (issue 410) is made with no backup first
     }
 
     function newest(k) {
@@ -92,44 +102,39 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
             try {
                 const pair = await send.keys.makeKeyPair()
                 making = { pair, print: await send.keys.fingerprint(pair.publicKey), words: send.friendly.randomWords(8).join(' ') }
-                backup()
+                await keep(!identity)          // the key at once, also outside an identity; a backup is offered, never asked for (#605)
             } catch (e) { failed(e); go.disabled = false }
         }, { id: 'make-key' })
         box.replaceChildren(h('p', {}, job.message ? 'Your browser makes your key. One half is a picture to give away. The other half stays here.' : 'With a key of your own, people can send you something that only you can open. Your browser makes it, and the private half stays here. You give people a picture with the other half.'),
-            row(go), progress, restore('I have a backup of my key'))
+            row(go), identity ? [h('p', { id: 'key-leaves' }, LEAVES, ' ', CODE), h('p', { class: 'muted', id: 'key-loss' }, LOSS)] : '', progress, restore('I have a backup of my key'))
     }
 
-    /** The only moment when a backup can be made. The key is kept only after the backup is saved, so there is no key without one, and a tab that is closed here leaves nothing half done. */
-    function backup() {
-        const title = h('h3', { tabindex: '-1' }, 'Your key is made. Now save a backup')
+    /** A backup, offered once after the key is made, as something small that one can leave (#605): it can be made only now, from this tab. */
+    function offerBackup(fingerprint) {
+        const offer = h('details', { class: 'under', id: 'backup-offer' }, h('summary', {}, 'Save a backup of this key'))
         const save = button('', 'Save the backup', async () => {
             save.disabled = true
-            status(progress, 'Encrypting the backup in this browser…')
             try {
                 const sealed = await send.keys.backupKey({ privateKey: making.pair.privateKey, passphrase: making.words })
                 const text = ['A backup of a key for send.sgit.ai. It is encrypted with words that are not in this file.', '', `Key: ${making.print}`, `Made: ${new Date().toISOString().slice(0, 10)}`, '',
                     'To bring the key back: open https://send.sgit.ai/keys/ and choose "I have a backup of my key".', 'Then give it this file, and type the words.', '', sealed, ''].join('\n')
                 saveAs(new TextEncoder().encode(text), `send-key-backup-${making.print.slice(7)}.txt`, 'text/plain')
-                await keep()
+                const k = await myKeys.get(fingerprint); if (k) await myKeys.put({ ...k, backup: true })
+                making = null; saved(); offer.replaceChildren(h('p', { id: 'backup-saved' }, 'Saved. Keep the words apart from the file.'))
             } catch (e) { failed(e); save.disabled = false }
         }, { id: 'save-backup' })
-        status(progress, '')
-        box.replaceChildren(h('div', { class: 'card' }, title,
-            h('p', {}, `This is the only moment when you can. ${job.message ? AGAIN : LOSE}`),
-            h('p', {}, h('strong', {}, '1. Write these words down,'), ' or put them in a password manager. They open the backup, and this page does not show them again.'),
-            h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words),
-            h('p', {}, h('strong', {}, '2. Save the backup file,'), ' in another place than the words.'),
-            h('p', { class: 'muted', id: 'backup-no-card' }, 'This file brings back your key, not a card: a card is made later, in a swap, and its signing half cannot be added to this file afterwards.'),          // the signing key is kept not extractable (#574)
-            row(save), progress))
-        title.focus()
+        setTimeout(() => { if (making && offer.isConnected) { making = null; offer.replaceChildren(h('p', { class: 'muted', id: 'backup-gone' }, 'The backup can no longer be made from this tab.')) } }, 5 * 60e3)          // the pair that could be exported is dropped after five minutes (security round 226)
+        offer.append(h('p', {}, 'Only now, from this tab. Write these words down, or put them in a password manager: they open the backup file.'),
+            h('p', { class: 'words', id: 'backup-words', translate: 'no' }, making.words), row(save))
+        return offer
     }
 
-    async function keep() {
-        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey))   // cannot be taken out from here on
-        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: true })
-        making = null
+    async function keep(offer = false) {
+        const { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(making.pair.privateKey), { extractable: leaves() })   // outside an identity it cannot be taken out from here on
+        await myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
+        if (!offer) making = null
         await draw()
-        saved()
+        if (offer) box.append(offerBackup(fingerprint)); else saved()          // the badge of a key holder comes with the backup, outside an identity
     }
     addEventListener('pagehide', () => { making = null })
     await draw()

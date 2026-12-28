@@ -2,7 +2,7 @@
 
 > You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/ask-for-a-secret/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -63,9 +63,9 @@ Your picture and this message. The page writes both for you.
 
 Please send me the password, so that only I can open it.
 Save this picture: it is my public key. Then choose it on this page:
-https://send.sgit.ai/use-cases/for-one-person/
+[https://send.sgit.ai/use-cases/for-one-person/](/use-cases/for-one-person/)
 
-I sent you a secret as a picture. Save the picture, then open it here: https://send.sgit.ai/open/
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
 Use the browser that has your key.
 
 - 1

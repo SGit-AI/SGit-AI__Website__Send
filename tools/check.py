@@ -284,7 +284,7 @@ class Gate:
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
             if text.index('http-equiv="Content-Security-Policy"') > min(text.index('<script'), text.index('<link')): self.fail(f'{rel}: the policy is not first')
             if re.search(r'<style|<[^>]*\s(style|on\w+)=', text): self.fail(f'{rel}: inline script or style on a page with a strict policy')
-        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'tools/photo-data', 'tools/cards', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'learn/security/bounty', 'learn/security/found'):
+        for page in ('', 'send', 'open', 'keys', 'keys/access-card', 'settings', 'vaults', 'admin', 'admin/join', 'admin/requests', 'secret', 'secret/share', 'google', 'contacts', 'test-agents', 'tools', 'tools/password', 'tools/passphrase', 'tools/key-pair', 'tools/read-a-key', 'tools/uuid', 'tools/photo-data', 'tools/cards', 'use-cases/send-a-password', 'use-cases/for-one-person', 'use-cases/ask-for-a-secret', 'use-cases/between-agents', 'use-cases/brief-a-board', 'learn/security/bounty', 'learn/security/found'):
             if 'http-equiv="Content-Security-Policy"' not in (WWW / page / 'index.html').read_text(encoding='utf-8'): self.fail(f'/{page}: no policy')
 
     def speed(self):
@@ -442,7 +442,9 @@ class Gate:
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.0 ({got[:16]})')
-        quiet = ('secret/', 'contacts/', 'tools/', 'use-cases/ask-for-a-secret/', 'use-cases/between-agents/', 'use-cases/for-one-person/', 'use-cases/send-a-password/')   # the closed pages (group B)
+        import ast
+        closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
+        quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)
         for page in WWW.rglob('*.html'):
             rel, text = page.relative_to(WWW).as_posix(), versions.plain(page.read_text(encoding='utf-8'))
             loads = 'src="/assets/obs/sg-obs.js"' in text

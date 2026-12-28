@@ -65,7 +65,7 @@ before(async () => {
     const pair = send.keys.makeKeyPair()
     // The owner makes a key in the browser, and saves the backup.
     owner = await visitor({ clipboard: true }); const { page } = owner
-    await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.waitForSelector('#backup-words', { timeout: WAIT })
+    await page.goto(origin + '/keys/'); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT })
     const words = await page.innerText('#backup-words')
     const [d] = await Promise.all([page.waitForEvent('download', { timeout: WAIT }), page.click('#save-backup')])
     const backup = await readFile(await d.path()); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT })
@@ -233,7 +233,7 @@ describe('who can open it', { concurrency: 4 }, () => {
 })
 
 describe('your key, on /keys/', { concurrency: 4 }, () => {
-    test('the private half is kept in a form that nothing can take out, the backup is encrypted, and nothing was sent', async () => {
+    test('outside an identity, the private half is kept in a form that nothing can take out (in one it can leave as a file: test_sealed_page), the backup is encrypted, and nothing was sent', async () => {
         const { page } = owner
         assert.match(mine.name, /^send-key-backup-[0-9a-f]{16}\.txt$/); assert.equal(await page.locator('#my-key a[href*="#"], #my-key .qr').count(), 0)
         assert.equal((await send.keys.readPublicKey(mine.link)).fingerprint, mine.print); assert.ok((await page.innerText('#my-key')).includes(mine.print))
@@ -275,6 +275,6 @@ describe('your key, on /keys/', { concurrency: 4 }, () => {
         await page.goto(origin + '/keys/'); await page.waitForSelector('#make-key', { timeout: WAIT }); await look('8-keys'); await page.click('#my-key summary'); await restore(page, mine.backup, mine.words); await page.waitForSelector('#receive-key', { state: 'attached', timeout: WAIT }); await look('9-my-key')
         await go(page, link); await shown(page); await look('10-open')
         const { link: locked } = await make(v, 'file', 'passphrase'); await go(page, locked); await page.waitForSelector('#unlock-phrase', { timeout: WAIT }); await look('11-ask')
-        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.waitForSelector('#backup-words', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }
+        if (width === 390) { const k = await visitor({ colorScheme, viewport: { width, height: 844 } }); await k.page.goto(origin + '/keys/'); await k.page.click('#make-key'); await k.page.click('#backup-offer summary', { timeout: WAIT }); if (process.env.SHOTS) await k.page.screenshot({ path: path.join(process.env.SHOTS, `lock-${colorScheme}-${width}-12-backup.png`), fullPage: true }) }
     })
 })

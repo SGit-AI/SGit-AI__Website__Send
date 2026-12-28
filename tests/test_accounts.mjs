@@ -17,14 +17,14 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(BEFORE), session = new Store()
         assert.equal(A.current({ local, session, now: T0, idb: idb() }), null); assert.deepEqual([...local.m.keys()], Object.keys(BEFORE))
     })
-    test('an account until removed: its things under its own names; this browser from before untouched; one per browser', () => {
+    test('an account until removed: its things under its own names; this browser from before untouched; a second identity in another tab leaves this one (605)', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { local, session, now: T0 })
         const c = A.current({ local, session, now: T0 + 1e9, idb: db }); assert.equal(c.id, a.id); assert.equal(c.keys, 'send.sgit.ai.keys.' + a.id)
         c.storage.setItem('send.sgit.ai.keyring.v1', '{"mine":true}'); assert.equal(local.getItem(A.prefix(a.id) + 'send.sgit.ai.keyring.v1'), '{"mine":true}')
         assert.equal(local.getItem('send.sgit.ai.keyring.v1'), BEFORE['send.sgit.ai.keyring.v1'], 'the keyring from before is not the account\'s')
-        assert.throws(() => A.start('day', { local, session, now: T0 }), e => e.code === 'EHAVE')
+        const other = new Store(), b = A.start('day', { local, session: other, now: T0 }); assert.equal(A.current({ local, session, now: T0, idb: db }).id, a.id, 'this tab keeps its own'); assert.equal(A.current({ local, session: other, now: T0, idb: db }).id, b.id); A.end(b.id, { local, session: other, idb: db })
         A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
-        assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + a.id])
+        assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, ['send.sgit.ai.keys.' + b.id, 'send.sgit.ai.keys.' + a.id])
     })
     test('a day: there before its end; after it, current() ends it before it returns, says so once, and leaves the rest alone', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('day', { local, session, now: T0 })
@@ -61,9 +61,9 @@ describe('accounts: which one, where its things are, and its end', () => {
         assert.equal(local.getItem(A.RING), null, 'finished: nothing left in the old place'); assert.deepEqual(JSON.parse(local.getItem(A.prefix(a.id) + A.RING)).entries.map(e => e.id), ['old', 'later'], 'and nothing doubled')
         assert.equal(local.getItem('sgit.send.ui.theme'), 'night')
     })
-    test('an account of a tab and one of this browser at once: starting the second is allowed, a second of this browser is not', () => {
+    test('an account of a tab and one of this browser at once, and a second of this browser in another tab (605)', () => {
         const local = new Store(), one = new Store(); A.start('tab', { local, session: one, now: T0 }); const b = A.start('never', { local, session: one, now: T0 })
-        assert.equal(local.getItem(A.HERE), b.id); assert.throws(() => A.start('never', { local, session: new Store(), now: T0 }), e => e.code === 'EHAVE')
+        assert.equal(local.getItem(A.HERE), b.id); const c = A.start('never', { local, session: new Store(), now: T0 }); assert.equal(local.getItem(A.HERE), c.id, 'a new tab begins with the one used last'); assert.equal(A.list(local).length, 2)
     })
     test('with a pointer, a fault is thrown and never read as "no account": a sweep that cannot write, a list that cannot be read (security round 142)', () => {
         const local = new Store(BEFORE), session = new Store(), a = A.start('day', { local, session, now: T0 })
@@ -77,5 +77,16 @@ describe('accounts: which one, where its things are, and its end', () => {
     test('a browser that keeps nothing: no account, no fault', () => {
         const broken = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') }, length: 0, key: () => null }
         assert.equal(A.current({ local: broken, session: broken, now: T0, idb: idb() }), null); assert.throws(() => A.start('x', { local: new Store(), session: new Store() }), TypeError)
+    })
+    test('identities side by side: a name, renamed in place; sign out in one tab leaves the other tab and keeps the identity; use one again (605)', () => {
+        const local = new Store(), one = new Store(), two = new Store(), db = idb(), a = A.start('never', { local, session: one, now: T0, name: 'Made-Up Owl' })
+        assert.equal(A.current({ local, session: one, now: T0, idb: db }).name, 'Made-Up Owl'); assert.equal(A.rename(a.id, '  Made-Up Lark ', { local, session: one }), 'Made-Up Lark'); assert.equal(A.list(local)[0].name, 'Made-Up Lark')
+        for (const [typed, kept] of [['A\u202eB\tC', 'AB C'], ['e\u0301va', '\u00e9va'], ['\u{1f989}'.repeat(30), '\u{1f989}'.repeat(16)], ['x'.repeat(80), 'x'.repeat(40)]]) assert.equal(A.rename(a.id, typed, { local, session: one }), kept, 'a name that a card takes'); assert.throws(() => A.rename(a.id, '\u202e', { local, session: one }), e => e.code === 'ENAME')
+        assert.throws(() => A.rename(a.id, '  ', { local, session: one }), e => e.code === 'ENAME')
+        const b = A.start('never', { local, session: two, now: T0, name: 'Made-Up Wren' }); assert.equal(A.current({ local, session: one, now: T0, idb: db }).id, a.id); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id)
+        A.leave(b.id, { local, session: two, idb: db }); assert.equal(A.current({ local, session: two, now: T0, idb: db }), null, 'this tab signed out'); assert.equal(A.current({ local, session: one, now: T0, idb: db }).id, a.id, 'the other tab keeps its own')
+        assert.deepEqual(A.list(local).map(x => x.id), [a.id, b.id], 'signing out deletes nothing'); assert.deepEqual(db.deleted, [], 'no database dropped')
+        A.use(b.id, { local, session: two }); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id); assert.throws(() => A.use('nobody', { local, session: two }), e => e.code === 'ENONE')
+        const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab identity is not in the list of this browser')
     })
 })

@@ -23,16 +23,21 @@ async function before_(page) {
 const contactsIn = (page, name) => page.evaluate(name => new Promise(ok => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(null); r.onsuccess = () => { if (!r.result.objectStoreNames.contains('contacts')) { r.result.close(); return ok([]) } const q = r.result.transaction('contacts').objectStore('contacts').getAll(); q.onsuccess = () => { r.result.close(); ok(q.result.map(c => c.name)) } } }), name)
 
 describe('Your Send: accounts of just this browser', () => {
-    test('an empty browser: two ways in; three ends to choose; one press; the account is kept under its own names; nothing is sent', async () => {
+    test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Just this browser/)
         assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Just this browser', 'With your Google account']); assert.equal(await page.locator('#google').isDisabled(), true)
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
-        assert.match(await page.innerText('#ends-says'), /only what was made in the account goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
-        await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your account is ready/)
+        assert.match(await page.innerText('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
+        assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. The button for that comes later. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
+        assert.equal(await page.locator('#what-can-go-wrong[open]').count(), 0, 'the risks wait behind one summary'); await page.click('#what-can-go-wrong summary')
+        const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
+        await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your identity is ready/)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
         assert.equal(await page.locator('#now a.btn').first().getAttribute('href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['What you can do now', 'Files', 'Secrets', 'People', 'Keys', 'On your other devices', 'End it'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
-        await page.reload(); await says(page, '#mine', /Your Send/); await page.click('#stays summary'); assert.match(await page.innerText('#safari'), /seven days/)
+        assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
+        assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
+        await page.reload(); await says(page, '#mine', new RegExp(a.name)); await page.click('#stays summary'); assert.match(await page.innerText('#safari'), /seven days/)
         assert.deepEqual(v.sent.filter(s => !s.split(' ')[1].startsWith(M.origin)), [], 'nothing went anywhere'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await look(page, 'login-area-390-scrolled'); clean(v); await v.context.close()
     })
     test('done when: in an account a file is sent, it is in the area and in What you sent, and kept under the account\'s names only', async () => {
@@ -71,9 +76,9 @@ describe('Your Send: accounts of just this browser', () => {
         const [a] = await accounts(page)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), null, 'moved, not copied'); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), [], 'the contact moved too')
         assert.deepEqual(await contactsIn(page, `send.sgit.ai.keys.${a.id}`), ['Jo Example'])
-        await page.click('#remove'); await says(page, '#end', /End your account/); const file = await M.saved(page, () => page.click('#take'))
+        await page.click('#remove'); await says(page, '#end', /Delete this identity/); const file = await M.saved(page, () => page.click('#take'))
         assert.deepEqual(JSON.parse(String(file.body)).entries.map(e => e.label), ['from-before.txt']); assert.deepEqual(JSON.parse(String(file.body)).contacts.map(c => c.name), ['Jo Example'])
-        assert.match(await page.innerText('#take-says'), /not encrypted/); await page.click('#end-now'); await says(page, '#progress', /Ended\./)
+        assert.match(await page.innerText('#take-says'), /not encrypted/); await page.click('#end-now'); await says(page, '#progress', /Deleted\./)
         assert.equal((await keysOf(page)).some(k => k.includes(a.id)), false, 'nothing of the account is left'); assert.deepEqual(await accounts(page), []); clean(v); await v.context.close()
     })
     test('leave them where they are: the account starts empty, and what was there before stays outside of it', async () => {

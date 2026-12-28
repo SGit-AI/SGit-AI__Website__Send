@@ -78,7 +78,7 @@ describe('make', { concurrency: 1, skip: skip('make') }, () => {
 
 describe('take: another visitor gives it to each page', { concurrency: 2, skip: skip('take') }, () => {
     for (const [name, at] of Object.entries(PAGES)) test(`/${name}/: wrong words, then the right ones, a question, the server says that it works, and then a file goes out`, async () => {
-        const maker = await visitor(), { phrase, file } = await make(maker), v = await visitor(), { page } = v; await at.open(page)
+        const maker = await visitor({ watch: true }), { phrase, file } = await make(maker), v = await visitor(), { page } = v; await at.open(page)
         if (name === 'send') await page.setInputFiles('#file', { name: 'notes.txt', mimeType: 'text/plain', buffer: Buffer.from('a made-up note') })           // chosen before the picture came
         await at.give(page, picture(file.body)); await says(page, at.box, /This is an access key for sending files/); if (name === 'secret') assert.equal(page.url(), origin + '/settings/')
         await unlock(page, 'six other words that are wrong'); await says(page, '#unlock-says', /did not open/); assert.deepEqual(await tokens(page), [])
@@ -89,7 +89,7 @@ describe('take: another visitor gives it to each page', { concurrency: 2, skip: 
         await page.click('#go:not([disabled])'); await page.waitForSelector('#result:not(.hidden) #file-card', { timeout: WAIT }); assert.deepEqual(faults(v), [])
     })
     test('for one person: their key opens it with no words, and a browser without that key says so', async () => {
-        const maker = await visitor(), page = await toMake(maker); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', lamp.publicKey); await says(page, '#their-key-says', /This is the key/); await page.fill('#access-key', api.token); await page.fill('#card-name', 'Lamp'); await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); assert.match(await page.getAttribute('#access-picture', 'aria-label'), /Only their own key opens it/)
+        const maker = await visitor({ watch: true }), page = await toMake(maker); await choice(page, 'input[name=who][value=person]'); await page.fill('#their-key', lamp.publicKey); await says(page, '#their-key-says', /This is the key/); await page.fill('#access-key', api.token); await page.fill('#card-name', 'Lamp'); await page.click('#card-make'); await page.waitForSelector('#access-picture', { timeout: WAIT }); assert.match(await page.getAttribute('#access-picture', 'aria-label'), /Only their own key opens it/)
         const file = picture((await saved(page, () => page.click('#save-picture'))).body), v = await visitor(); await toOpen(v.page); await v.page.setInputFiles('#open-picture', file); await says(v.page, '#no-key', new RegExp(lamp.fingerprint))
         const own = await visitor(); await toOpen(own.page); await own.page.evaluate(async text => { const { myKeys } = await import('/assets/app/keystore.js'), s = await import('/api/v0.1.3/send/send-keys.js'), k = await s.importPrivateKey(text); await myKeys.put({ fingerprint: k.fingerprint ?? await s.fingerprint(k.publicKey), privateKey: k.privateKey, publicText: await s.publicKeyText(k.publicKey), created: '2026-12-23', backup: true }) }, lamp.privateKey)
         await own.page.setInputFiles('#open-picture', file); await says(own.page, '#open-box', /Keep this access key in your browser\?/); await own.page.click('#access-no'); await says(own.page, '#open-box', /Nothing was kept/); assert.deepEqual(await tokens(own.page), [])

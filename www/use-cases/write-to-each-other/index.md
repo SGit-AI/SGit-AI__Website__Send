@@ -2,7 +2,7 @@
 
 > Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/write-to-each-other/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -16,11 +16,11 @@ This page needs JavaScript, because it encrypts in your browser. Switch it on an
 
 ## Start with your card
 
-Make it once, and send its picture to the person you want to write to. The page asks you for a name first.
+Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.
 
-Your card is the picture of your key: the next screens call it your key.
+Make my card [Open a letter](/open/)
 
-Make my card
+Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.
 
 Your card is made here, in this browser. Neither your card nor your letters ever come to us, and the chat that carries the pictures cannot read them.
 
@@ -46,7 +46,7 @@ Your card, and later your letters. The page writes the message for you.
 
 Here is my card. Give it to https://send.sgit.ai and answer with yours, so that we can write to each other.
 
-I wrote you a letter. Open it at https://send.sgit.ai/open/, in the browser where you made your card.
+I wrote you a letter. Open it at [https://send.sgit.ai/open/](/open/), in the browser where you made your card.
 
 - 1
 **They give your card to our page**

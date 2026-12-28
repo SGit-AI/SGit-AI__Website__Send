@@ -2,7 +2,7 @@
 
 > Every film, animation, carousel, picture and logo of SGit Send, to see, to approve and to download. What waits for Dinis comes first.
 
-*Source: <https://send.sgit.ai/admin/media/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/media/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -30,91 +30,91 @@ Look at it, and copy your answer into your session with Claude. The newest answe
 
 ### Send an encrypted file as a picture
 
-Film, 25 seconds, with words on the screen, no sound yet. For: the site, LinkedIn and Instagram.
+Film, 25 seconds, with a voice, and the words on the screen. For: the site, LinkedIn and Instagram.
 
-May this one get a voice, and then be posted? The words on the screen are the words of the voice.
+You said yes to the voice on 27 December. May this one be posted?
 
 The box, the picture and the page that opens it are the real ones. The photo is drawn, and made up.
 
 Play, wide Play, tall
 
-Yes, with a voice Change this
+Yes, post it Change this
 
 Download
-Wide 2.5 MB Tall 1.7 MB Still, wide 86 KB
+Wide 2.9 MB Tall 2.0 MB Still, wide 86 KB
 
 Text for the post
-Send an encrypted file as a picture. Drop a file on Send, and your browser makes one picture of it. Send that in any chat, as a file. Your friend opens it, with no account. It is a beta. Drawn with the help of AI.
+Send an encrypted file as a picture. Drop a file on Send, and your browser makes one picture of it. Send that in any chat, as a file. Your friend opens it, with no account. It is a beta. Drawn with the help of AI, and the voice is made with AI.
 
 Copy the text
 
-Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
+Version 2. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
 
 ### Send a password as a picture
 
-Film, 29 seconds, with words on the screen, no sound yet. For: the site, LinkedIn and Instagram.
+Film, 27 seconds, with a voice, and the words on the screen. For: the site, LinkedIn and Instagram.
 
-May this one get a voice, and then be posted? The words on the screen are the words of the voice.
+You said yes to the voice on 27 December. May this one be posted?
 
 The three cards are real and new: whoever has one can open it, and no words are needed. The marks that fly are the marks of those cards.
 
 Play, wide Play, tall
 
-Yes, with a voice Change this
+Yes, post it Change this
 
 Download
-Wide 4.4 MB Tall 4.9 MB Still, wide 194 KB
+Wide 4.6 MB Tall 5.1 MB Still, wide 194 KB
 
 Text for the post
-Send a password as a picture. Your browser encrypts it, and the coloured marks of the drawing are the encrypted password. Whoever has the picture can open it, so choose who gets it. It is a beta. Drawn with the help of AI.
+Send a password as a picture. Your browser encrypts it, and the coloured marks of the drawing are the encrypted password. Whoever has the picture can open it, so choose who gets it. It is a beta. Drawn with the help of AI, and the voice is made with AI.
 
 Copy the text
 
-Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
+Version 2. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
 
 ### A password that only one person can open
 
-Film, 27 seconds, with words on the screen, no sound yet. For: the site, LinkedIn and Instagram.
+Film, 27 seconds, with a voice, and the words on the screen. For: the site, LinkedIn and Instagram.
 
-May this one get a voice, and then be posted? The words on the screen are the words of the voice.
+You said yes to the voice on 27 December. May this one be posted?
 
 The two cards are real: the second opened with the key of the first, and in no other browser.
 
 Play, wide Play, tall
 
-Yes, with a voice Change this
+Yes, post it Change this
 
 Download
-Wide 2.8 MB Tall 2.3 MB Still, wide 128 KB
+Wide 3.3 MB Tall 2.7 MB Still, wide 128 KB
 
 Text for the post
-Give somebody your public key, as a picture. What they send back, only you can open. Your private key stays in your browser. It is a beta. Drawn with the help of AI.
+Give somebody your public key, as a picture. What they send back, only you can open. Your private key stays in your browser. It is a beta. Drawn with the help of AI, and the voice is made with AI.
 
 Copy the text
 
-Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
+Version 2. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
 
 ### Two agents, one secret
 
-Film, 30 seconds, with words on the screen, no sound yet. For: the site, LinkedIn and Instagram.
+Film, 30 seconds, with a voice, and the words on the screen. For: the site, LinkedIn and Instagram.
 
-May this one get a voice, and then be posted? The words on the screen are the words of the voice.
+You said yes to the voice on 27 December. May this one be posted?
 
 The card is real, encrypted for our test agent Crumb. The marks in the log are the first of that card.
 
 Play, wide Play, tall
 
-Yes, with a voice Change this
+Yes, post it Change this
 
 Download
-Wide 2.2 MB Tall 1.7 MB Still, wide 108 KB
+Wide 2.7 MB Tall 2.1 MB Still, wide 108 KB
 
 Text for the post
-One agent needs a password that another one has. It is encrypted for the public key of the second agent, so the log holds only coloured marks. It is a beta. Drawn with the help of AI.
+One agent needs a password that another one has. It is encrypted for the public key of the second agent, so the log holds only coloured marks. It is a beta. Drawn with the help of AI, and the voice is made with AI.
 
 Copy the text
 
-Version 1. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
+Version 2. Made by account B (Claude), with the help of AI. Licence: CC BY 4.0. [Issue 501](https://github.com/SovereignWebsite/Issues__Send/issues/501)
 
 ### The picture in the chat, the words on a call
 

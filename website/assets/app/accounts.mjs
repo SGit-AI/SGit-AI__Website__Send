@@ -15,6 +15,8 @@
  * Separate names give separate lifetimes, not protection: every page of this address can read all of them (security). */
 
 export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
+/** #605: the identity of this tab (CHOSEN), and a tab that signed out and takes none (OUT), in sessionStorage. HERE is the one used last: a new tab begins with it. */
+export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 export const prefix = id => `send.sgit.ai.acct.${id}/`
 const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -66,26 +68,53 @@ export function bringIn(id, { local = globalThis.localStorage } = {}) {
  * storage, where the account's things would land outside it and outlive its end (security round 142). */
 export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     let pointed = false
-    try { pointed = !!(session.getItem(TAB) || local.getItem(HERE)) } catch { return null }          // a browser that keeps nothing has no account
+    try { pointed = !!(session.getItem(TAB) || session.getItem(CHOSEN) || (!session.getItem(OUT) && local.getItem(HERE))) } catch { return null }          // a browser that keeps nothing has no account
     if (!pointed) { try { sweep({ local, now, idb }) } catch { /* nothing of an account here to protect */ } return null }
     sweep({ local, now, idb })
     const tab = read(session, TAB, null)
     if (tab?.id) return { ...tab, storage: under(session, tab.id), keys: null }
-    const id = local.getItem(HERE), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
+    const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
     if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of accounts cannot be read.'), { code: 'EACCOUNTS' })
+    if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
 
-export function start(ends = 'never', { local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
+/** A new identity, for this tab, with a name (#605: many identities, one per tab; its id is random and never made from a name or a mail, security). */
+export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
-    const a = { id: newId(), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    session.removeItem(OUT)
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); return a }
-    sweep({ local, now }); if (local.getItem(HERE)) throw Object.assign(new Error('There is an account here already.'), { code: 'EHAVE' })
-    local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); return a
+    sweep({ local, now }); session.removeItem(TAB)
+    local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
+}
+/** The identities of this browser that stay (not those of a tab). */
+export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
+/** This tab takes this identity, and a new tab begins with it. */
+export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
+    session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
+}
+/** Sign out: this tab leaves its identity, which stays in this browser; another tab keeps the one it has. A tab identity has nowhere to stay, so it ends. */
+export function leave(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
+    if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })
+    session.removeItem(CHOSEN); session.setItem(OUT, '1'); if (local.getItem(HERE) === id) local.removeItem(HERE)
+}
+/** A name as a card takes it (key-card.mjs): NFC, no control or direction characters, at most 40 characters and 64 bytes, cut between two characters. So no name of an identity can stop its swap. */
+export function fits(name) {
+    let out = ''; for (const c of String(name).normalize('NFC').replace(/[\p{Cc}\u2028\u2029]+/gu, ' ').replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '').replace(/\s+/g, ' ').trim()) { if ([...out].length === 40 || new TextEncoder().encode(out + c).length > 64) break; out += c }
+    return out.normalize('NFC').trim()
+}
+/** The name of an identity, changed in place. */
+export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+    const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
+    const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n })); return n }
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n } : a))); return n
 }
 
 export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); return }
+    if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
     finish(id, local, idb)
 }
 

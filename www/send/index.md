@@ -2,7 +2,7 @@
 
 > Choose a file or type a secret, and say who can open it. Whoever has it, whoever knows a passphrase, or one person with their key. Your browser encrypts it first. You hand it over as a picture.
 
-*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.32 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/send/> · send.sgit.ai v0.2.33 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -29,13 +29,17 @@ Share a secret
 
 or type a secret
 
+No file at hand? Try an example: Birthday card Photo Short text
+
 Swap keys with somebody
 
 Change
 
+This is an example, and not a file of yours. Everything in it is made up.
+
     How it goes
 
-**In a picture** no account, no server, up to 20 MB
+**In a picture** no account, up to 20 MB: send it as a file
 
 **In your own Google Drive** free, up to 100 MB
 

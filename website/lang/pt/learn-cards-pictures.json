@@ -1,0 +1,21 @@
+{
+ "A card like this one: whoever has the picture can read it. A real secret: only the key of one person opens it": "Um cartão como este: quem tiver a imagem consegue lê-lo. Um segredo a sério: só a chave de uma pessoa o abre",
+ "A card with the word Alice in large letters made of very small squares": "Um cartão com a palavra Alice em letras grandes feitas de quadrados muito pequenos",
+ "A message, a new key of 256 bits, and under it five rows of bytes that say nothing": "Uma mensagem, uma chave nova de 256 bits, e por baixo cinco filas de bytes que não dizem nada",
+ "A picture of a paper bird over waves. In it, in the colour of every dot, is a film of 1.7 MB": "Uma imagem de um pássaro de papel sobre ondas. Nela, na cor de cada ponto, está um filme de 1,7 MB",
+ "Getting it from the vault, part {} of {}…": "A buscar ao cofre, parte {} de {}…",
+ "Getting the picture…": "A buscar a imagem…",
+ "One byte, e4, as 11, 10, 01 and 00, and each pair as a square of one colour": "Um byte, e4, em 11, 10, 01 e 00, e cada par num quadrado de uma cor",
+ "Picture {} is here.": "A imagem {} está aqui.",
+ "Six cards: Team 2027, Happy Birthday, a star, Bom Ano Novo, a cup, and Save the date": "Seis cartões: Team 2027, Happy Birthday, uma estrela, Bom Ano Novo, uma taça, e Save the date",
+ "Squares become bytes, the bytes are repaired and the checksum is right, and the message is there to read": "Os quadrados passam a bytes, os bytes são reparados e a soma de verificação está certa, e a mensagem fica pronta a ler",
+ "The band over the letters, marked. In it: yes or no for each of the 3,072 cells, in 180 bytes": "A faixa por cima das letras, marcada. Nela: sim ou não para cada uma das 3072 células, em 180 bytes",
+ "The letters in four colours: the key, 32 bytes. Your message, encrypted, 79 bytes. Repair, 64 bytes. The rest, 58 bytes": "As letras em quatro cores: a chave, 32 bytes. A tua mensagem, encriptada, 79 bytes. Reparação, 64 bytes. O resto, 58 bytes",
+ "The parts of the card: the map says which cells hold data, the letters hold the encrypted message and its key, the corners say where the card is, the colours say which one is 00, 01, 10 or 11": "As partes do cartão: o mapa diz que células têm dados, as letras têm a mensagem encriptada e a chave, os cantos dizem onde está o cartão, as cores dizem qual delas é 00, 01, 10 ou 11",
+ "The picture did not come: {}. Its words are here.": "A imagem não veio: {}. As palavras dela estão aqui.",
+ "The same card again, Hello 2027, to open": "O mesmo cartão outra vez, Hello 2027, para abrir",
+ "The same card with three brown stains on its letters. It still opens": "O mesmo cartão com três manchas castanhas nas letras. Ainda abre",
+ "The same picture of a bird. One line of 358 dots at its top is the key, about 777 lines hold the film, and the rest is only drawing": "A mesma imagem de um pássaro. Uma linha de 358 pontos no topo é a chave, cerca de 777 linhas têm o filme, e o resto é só desenho",
+ "The word Alice in three colours: the key, 32 bytes, in small pieces near the top. The text, 1,836 bytes. Repair, 768 bytes": "A palavra Alice em três cores: a chave, 32 bytes, em pedacinhos perto do topo. O texto, 1836 bytes. Reparação, 768 bytes",
+ "The words Hello 2027 with a grid over them. The cells inside the letters are filled": "As palavras Hello 2027 com uma grelha por cima. As células dentro das letras estão cheias"
+}

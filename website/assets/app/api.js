@@ -12,12 +12,14 @@ export const ENDPOINTS = [
 ]
 export const DEFAULT_ENDPOINT = ENDPOINTS[0].endpoint
 
-let api = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
-const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || localStorage['send.sgit.ai.acct.here'] } catch {} }
+let loading = null, account          // #507: accounts.mjs only for an account; undefined until loadApi()
+const pointed = () => { try { return sessionStorage['send.sgit.ai.acct.tab'] || sessionStorage['send.sgit.ai.acct.chosen'] || (!sessionStorage['send.sgit.ai.acct.out'] && localStorage['send.sgit.ai.acct.here']) } catch {} }          // the identity of this tab (#605), as accounts.mjs current()
 export const ringOf = send => new send.Keyring(accountNow() ? { storage: account.storage } : {})
 export const accountNow = () => { if (account === undefined && pointed()) throw Error('first loadApi()'); return account }
-export async function loadApi() {
-    if (api) return api
+/** Once for the page, however many ask: nobody gets the API before the identity of this tab is known. After a fault the next one tries again. */
+export const loadApi = () => loading ??= load().catch(e => { loading = null; throw e })
+async function load() {
+    let api
     const { base, refused } = globalThis.SEND_CODE || {}                       // from assets/policy.js, which runs before everything else
     const url = base ? base + '/send/send-api.js' : PINNED
     if (base || refused) banner(base)
@@ -25,7 +27,7 @@ export async function loadApi() {
         stop(`The code that this page runs did not load. Load the page again. If that does not help, the file there is missing, or it is not the one that we released, and then your browser is right to refuse it.`)
         throw e
     }
-    try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { api = null; stop('Your account did not load. Load the page again.'); throw e }
+    try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { stop('Your account did not load. Load the page again.'); throw e }
     return api
 }
 

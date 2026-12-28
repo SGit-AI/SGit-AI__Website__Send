@@ -245,53 +245,53 @@
    "bytes": 36434,
    "sha256": "3abc77a2a860dcc68691bb1da816e7b055d2864b33dc7bf09f50e7ff134b48a2"
   },
-  "501-films-with-words/agents-tall.mp4": {
-   "bytes": 1748394,
-   "sha256": "a326971c8978f9da8592e685ea175f9cf42a5a099ed4ebdad485b86b2c646966"
+  "501-films-with-voice/agents-tall.mp4": {
+   "bytes": 2199244,
+   "sha256": "584037bf172253c2f47d2c451fcaf08a010e743f676b3f3c4398bca4c3d38e4f"
   },
-  "501-films-with-words/agents-wide.jpg": {
+  "501-films-with-voice/agents-wide.jpg": {
    "bytes": 110474,
    "sha256": "175d168278970133bd5b55110264810131bdba5d4da59748c991d8ed72ff89b2"
   },
-  "501-films-with-words/agents-wide.mp4": {
-   "bytes": 2327686,
-   "sha256": "c2ab9e06f87f5788ae3bc47789dbf55912e8e89da0c90aceffd325c818d249a6"
+  "501-films-with-voice/agents-wide.mp4": {
+   "bytes": 2819788,
+   "sha256": "f663f9aa71ae6a5f328480f0b2f4ecdee49a73be8f9619c866f6cf9946b1494a"
   },
-  "501-films-with-words/file-tall.mp4": {
-   "bytes": 1774154,
-   "sha256": "17a387702af6da23c7573d53960819fc9aada7cd79a1589d8f1dfdaa2d4fed60"
+  "501-films-with-voice/file-tall.mp4": {
+   "bytes": 2120189,
+   "sha256": "d5ad1a20a1521abc4412d07f665ffc1d39385bde0e42110d06ac52772cf5b5f6"
   },
-  "501-films-with-words/file-wide.jpg": {
+  "501-films-with-voice/file-wide.jpg": {
    "bytes": 88320,
    "sha256": "b300845c95fa5bc3c19850d23eb8a1544a5a33fb95d4c6822af25959b690c140"
   },
-  "501-films-with-words/file-wide.mp4": {
-   "bytes": 2650003,
-   "sha256": "b6a7a545c14604bd91fc247dea64e97e718a727f252600cacb79ef3fb02ddda4"
+  "501-films-with-voice/file-wide.mp4": {
+   "bytes": 3056527,
+   "sha256": "ed797af26010f736a44eb2f2f3dcb57dea744a7f22d39a2b0219ae4817a263a0"
   },
-  "501-films-with-words/hidden-tall.mp4": {
-   "bytes": 5101923,
-   "sha256": "bf2aadee3a33bcc382b7b79a1ce6195ec748ff79bff48cdbd3eff7638a8e6df1"
+  "501-films-with-voice/hidden-tall.mp4": {
+   "bytes": 5305169,
+   "sha256": "bd94da572f1f850539e3bd2dac343aaaf527010dbbd61c65ae674d71e5d628cf"
   },
-  "501-films-with-words/hidden-wide.jpg": {
+  "501-films-with-voice/hidden-wide.jpg": {
    "bytes": 198660,
    "sha256": "fb1a0a1126f6e28f87289aede9157b6ae00c5ef66cd0643545154534d1bd33fb"
   },
-  "501-films-with-words/hidden-wide.mp4": {
-   "bytes": 4634986,
-   "sha256": "c84e47f397dd50b4675a25d7018a86edf8b028e28cf96c01275e7d0ee9dc4a0c"
+  "501-films-with-voice/hidden-wide.mp4": {
+   "bytes": 4863963,
+   "sha256": "d8b71899a37310544a19ecd12fd9f424240090f4f8de14c4aa95d01e54a7922d"
   },
-  "501-films-with-words/mine-tall.mp4": {
-   "bytes": 2389750,
-   "sha256": "11a065ef350fa045de02d545b93fb07cfa957bb7cd697d1dfe60482d03a135c1"
+  "501-films-with-voice/mine-tall.mp4": {
+   "bytes": 2829581,
+   "sha256": "81b86c2794a042c662d0de58971e2c4385705928f0f6f68a6f2934ff13f06433"
   },
-  "501-films-with-words/mine-wide.jpg": {
+  "501-films-with-voice/mine-wide.jpg": {
    "bytes": 130762,
    "sha256": "96ef195a143e004e3e041d7e877477e374bf2ebeb0711f78921e1e569b2ce93a"
   },
-  "501-films-with-words/mine-wide.mp4": {
-   "bytes": 2923949,
-   "sha256": "6834cd52c22ded3842c6058d7f18c3cf54a1e0af5a561188eb1222ba79a7a8ed"
+  "501-films-with-voice/mine-wide.mp4": {
+   "bytes": 3423937,
+   "sha256": "1365b60fbcf2896658b17d34730c581e086ceaacd969339898fbc6865f426d6c"
   },
   "cards/alpine.png": {
    "bytes": 385631,

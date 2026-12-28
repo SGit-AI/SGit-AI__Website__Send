@@ -9,11 +9,11 @@ const button = (kind, text, onclick, more = {}) => h('button', { class: kind ? `
 const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 
 /** storage: the account's. page: the name of the page that asks, said beside the passkey. opened(keys, how), failed(error). */
-export function sealedForm({ storage, page, opened, failed }) {
+export function sealedForm({ storage, page, opened, failed, run = S.unlock }) {          // run: what opens it; S.move to keep it the new way (#605)
     const words = h('input', { type: 'text', id: 'unlock-words', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'none' })
     const code = h('input', { type: 'text', id: 'unlock-code', autocomplete: 'off', spellcheck: 'false', autocapitalize: 'characters' })
     const go = async (secret, field, how) => {
-        try { const keys = await S.unlock({ storage, secret: await secret() }); if (field) field.value = ''; await opened(keys, how) }
+        try { const keys = await run({ storage, secret: await secret() }); if (field) field.value = ''; await opened(keys, how) }
         catch (e) { if (field) field.value = ''; failed(e.code === 'EPUBLIC' || e.code === 'ECANCEL' || e.code === 'ENOPRF' ? e : new Error(e.code === 'mistyped' ? 'That recovery code is not complete. Check it, and type it again.' : 'That did not open your key. Check the words, and their order.')) }
     }
     const enter = (input, run) => input.addEventListener('keydown', e => { if (e.key === 'Enter') run() })

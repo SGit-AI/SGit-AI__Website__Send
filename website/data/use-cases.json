@@ -3,7 +3,8 @@
  "groups": [
   { "id": "secret", "title": "Send a password or a secret" },
   { "id": "file", "title": "Send a file" },
-  { "id": "agent", "title": "Work with AI agents" }
+  { "id": "agent", "title": "Work with AI agents" },
+  { "id": "game", "title": "Play it" }
  ],
  "cases": [
   {
@@ -159,6 +160,34 @@
    }
   },
   {
+   "id": "brief-a-board", "group": "game", "entry": ["secret-picture", "contacts"], "free": true,
+   "name": "Brief a board, as a game",
+   "text": "You are the new head of security. Swap keys, brief four people, and let somebody carry it who cannot read it.",
+   "page": {
+    "title": "Brief a board on security, as a game with real encryption",
+    "description": "You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.",
+    "h1": "Brief a board, and nobody else",
+    "lead": "You are the new head of security. Four people have to decide, and each wants to hear it in another way. Play it in five short levels.",
+    "free": "Free. No account. The people are invented, and the encryption is real.",
+    "product": "board",
+    "note": "The keys, the signatures and the pictures are made in this tab, with the code that this site uses for your own secrets. Nothing is sent, and all of it is gone when you close the tab.",
+    "steps_title": "What it shows",
+    "steps": [
+     ["One truth, four people", "The chair wants the decision, finance wants the figures, the lawyer wants the duties, and one reads in Portuguese. Each briefing is encrypted for one person.", "four people at a table, and the words: one truth, four people"],
+     ["Who carries it cannot read it", "The company secretary hands out the papers. So does a chat or a mail service. None of them needs to be able to read.", "a person who carries an encrypted picture and cannot open it, and another person with the key"],
+     ["A picture may hang on the wall", "Everybody in the room can see it. Only the two people whose keys it was made for can read it.", "a large screen with an encrypted picture, and four people in front of it"]
+    ],
+    "questions": [
+     ["Can I do this with my own board?", "The parts are there: you swap cards, and then you send letters, or a secret for one person. Each picture opens for one person, so four people get four pictures. Send is a beta, so begin with something small."],
+     ["Is the encryption real?", "Yes. Your browser makes six RSA keys of 4096 bits when you press Start. In the third level the wrong person tries to open a picture with their key, and it does not open."],
+     ["Why are there two cards that say Tom?", "Anybody can write a name on a card. Only a number that you compare with the real person, on a call, shows whose card it is."],
+     ["Can I play it on a phone, or with the keyboard?", "Yes. Press a thing on your desk, and then press the person who gets it. You never have to drag."]
+    ],
+    "more": ["/learn/what-a-letter-proves/", "What a letter is, and what it proves", "What a signature says and does not say, and what the number to compare is for."],
+    "next": "send-a-password"
+   }
+  },
+  {
    "id": "wifi", "group": "secret", "entry": ["secret"], "free": true, "href": "/secret/share/",
    "name": "Give a guest the Wi-Fi password",
    "text": "Type it, choose how many days it opens, and send the picture. They copy the password from the page."
@@ -215,7 +244,7 @@
      ["What if the receiver has no browser that stays?", "Then use a picture and a passphrase. It needs no key, and two roads: one for the picture, and one for the words."]
     ],
     "more": ["/use/agents/picture/", "Pass a password as a picture", "The same job with six words in place of a key."],
-    "next": "send-a-password"
+    "next": "brief-a-board"
    }
   },
   {

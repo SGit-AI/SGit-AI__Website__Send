@@ -17,7 +17,7 @@ const all = page => page.evaluate(() => [location.href, document.body.innerText,
 const noAddress = async (page, name) => { for (const x of await all(page)) assert.ok(!/#to\./.test(x), `${name} holds an address with a key: ${x.slice(0, 80)}`) }
 /** A person who makes a key on `at`: the page, the public key as text, and the saved picture of the open lock. */
 async function person(at = '/keys/') {
-    const v = await visitor(), { page } = v; await go(page, at); await page.click('#make-key'); await page.waitForSelector('#save-backup', { timeout: WAIT }); assert.equal(await page.locator('#save-public-picture').count(), 0, 'first the backup'); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#save-public-picture', { timeout: WAIT })
+    const v = await visitor(), { page } = v; await go(page, at); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#save-public-picture', { timeout: WAIT })
     return { ...v, key: (await page.textContent('#receive-key')).trim(), lock: await saved(page, () => page.click('#save-public-picture')) }
 }
 

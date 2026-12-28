@@ -3,20 +3,22 @@
 import { $, say, saveAs, leaving, copy } from './common.mjs'
 import { keepCard } from '../secret/live.mjs'
 import { DRAWINGS } from '../secret/drawn/index.mjs'
+import { holds } from '../secret/drawn/engine.mjs'
 import { KINDS } from '../secret/kinds/index.mjs'
 import { CARD } from '../secret/templates.mjs'
+import { messageDrawing, cardAlt } from '../secret/message-card.mjs'
 import { toText } from '../secret/api.mjs'
 import { CARDS } from '../lang/cards.mjs'
-import { leaveNote, takeNote, small } from '../secret/pass-on.mjs'
+import { leaveNote, dropNote, small } from '../secret/pass-on.mjs'
 
-/** To add an occasion, add a line: its name, the large words, the drawing, its colours, and a message to begin with. */
+/** To add an occasion, add a line: its name, the large words, the drawing, its colours, a message to begin with, and the word for a card with a word. {year} is the year that comes, or this one until the summer. */
 export const EVENTS = [
-    ['New Year', 'Happy New Year!', 'liftoff', 0, 'May the new year be kind to you.'],
-    ['Birthday', 'Happy Birthday!', 'balloon', 0, 'Have a wonderful day, and a slice of cake for me.'],
-    ['Congratulations', 'Congratulations!', 'blossom', 0, 'You did it! I am very happy for you.'],
-    ['Thank you', 'Thank you!', 'monarch', 0, 'Thank you. It meant a lot to me.'],
-    ['Good luck', 'Good luck!', 'alpine', 0, 'You are ready for this. I am thinking of you.'],
-    ['My own words', CARD.title, 'saturn', 0, ''],
+    ['New Year', 'Happy New Year!', 'liftoff', 0, 'May the new year be kind to you.', '{year}'],
+    ['Birthday', 'Happy Birthday!', 'balloon', 0, 'Have a wonderful day, and a slice of cake for me.', 'BIRTHDAY'],
+    ['Congratulations', 'Congratulations!', 'blossom', 0, 'You did it! I am very happy for you.', 'BRAVO'],
+    ['Thank you', 'Thank you!', 'monarch', 0, 'Thank you. It meant a lot to me.', 'THANKS'],
+    ['Good luck', 'Good luck!', 'alpine', 0, 'You are ready for this. I am thinking of you.', 'GOOD LUCK'],
+    ['My own words', CARD.title, 'saturn', 0, '', 'HELLO'],
 ]
 const line = title => `${title.replace(/[^.!?]$/, '$&.')} There is a message inside this picture. Save it, and open it here: https://send.sgit.ai/open/`
 /** The languages that a card can have (#554). Each one but English comes when it is chosen: its occasions, its line, and the words on the picture (website/lang/<language>/card.json). */
@@ -24,9 +26,13 @@ const LANGUAGES = [['English', async () => ({ EVENTS, TITLE: CARD.title, line })
 const PATIENCE = 4000          // some browsers on a phone never answer when a page asks them to copy a picture
 const canCopy = !!(window.ClipboardItem && navigator.clipboard?.write)
 const MOST = 1400, NAME = 'a-card-for-you.png', kind = KINDS.find(k => k.shape === 'drawn')
+/** Where the message is: in the drawing; in a word, with the drawing under it; or in words alone (drawn/words.mjs, which comes with the first of these). */
+const MODES = ['In the drawing', 'In a word and the drawing', 'In words alone'], YEAR = String(new Date(Date.now() + 183 * 86400000).getFullYear())
+const NOTES = ['', 'At most 12 letters: a name, a year, a greeting. Everybody who sees the picture can read it.', 'Up to three short lines, of at most 12 letters each. Everybody who sees the picture can read them.']
+const NOT = { ELONG: 'At most 12 letters in a line, please.', EFINE: 'This word has too many small details for a card. Take fewer letters, or another drawing.', ESMALL: 'These letters are too small to hold a message. Take fewer of them.', ELOAD: 'The part of this page that draws words did not load. Load the page again.' }
 const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example: 'Write a message, and the card is made.', long: 'This message is too long for a card. Make it shorter.', error: 'The card could not be made. Load the page again.' }
 const chosen = name => Number(document.querySelector(`input[name=${name}]:checked`).value)
-let file = null, made = null, given = { title: '', text: '', line: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
+let file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
 
 function choices(box, name, rows, on = 0) {
     $(box).lastElementChild.replaceChildren(...rows.map(([value, text], i) => {
@@ -40,30 +46,51 @@ const live = keepCard({ image: $('card'), limit: MOST, name: NAME, changed(state
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('copy').classList.toggle('secondary', !$('share').hidden)
-    say($('says'), SAYS[state] ?? '')
+    say($('says'), state === 'error' && card?.over ? `This message is about ${card.over} letters too long for this card. Make it shorter${chosen('mode') === 1 ? ', or take a shorter word' : ''}.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? ''))
 } })
-const make = soon => { const title = $('title').value.trim() || words.TITLE; live.set({ text: $('text').value, words: null, days: 0, template: { ...CARD, title }, kind, artwork: { drawing: chosen('drawing'), mood: chosen('mood'), address: false }, as: words.card?.(title, bytes => { sealed = bytes }) }, { soon }) }
+/** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
+function lines(mode) { const all = text => text.toUpperCase().split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), own = all($('word').value), l = own.length ? own : all(given.word); return mode === 1 ? [l.join(' ')] : l }
+/** The same card, with its message in words. `as` is what live.mjs takes for a card of another kind. The drawing is made when it is needed, and kept until something else is chosen. */
+function inWords(as, mode, { drawing, mood }) {
+    const text = lines(mode), d = DRAWINGS[drawing]; let art = null
+    const has = what => ({ ...what, artwork: { drawing: art ??= maker.wordDrawing({ lines: text, drawing: mode === 1 ? d : null, colours: d.moods[mood], says: words.HOW?.[mode - 1] }), mood: 0 } })
+    return { ...as, id: `${as.id} ${mode} ${text.join('\n')}`, alt: what => as.alt(has(what)), *drawing(canvas, what) {
+        const all = has(what), over = what.bytes.length - holds(art); if (over > 0) throw Object.assign(new Error('Too long for these words.'), { code: 'ESIZE', over }); yield
+        return yield* as.drawing(canvas, all)
+    } }
+}
+function make(soon) {
+    const title = $('title').value.trim() || words.TITLE, mode = chosen('mode'), took = bytes => { sealed = bytes }, artwork = { drawing: chosen('drawing'), mood: chosen('mood'), address: false }
+    let as = words.card?.(title, took); if (mode) as = inWords(as ?? { id: title, name: NAME, mark: sealed => { took(sealed); return sealed }, drawing: messageDrawing, alt: cardAlt }, mode, artwork)
+    live.set({ text: $('text').value, words: null, days: 0, template: { ...CARD, title }, kind, artwork, as }, { soon })
+}
+/** The choice of where the message is. The maker of words is loaded once. */
+async function mode() {
+    const m = chosen('mode'); $('words').hidden = !m; $('drawings').hidden = m === 2; $('word').rows = m === 2 ? 3 : 1; $('word-note').textContent = NOTES[m]
+    if (m && !maker) try { maker = await import('../secret/drawn/words.mjs') } catch { $('modes').querySelector('input').checked = true; mode(); say($('says'), NOT.ELOAD); return }
+    make(true)
+}
 const moods = (on = 0) => choices('moods', 'mood', DRAWINGS[chosen('drawing')].moods.map((m, i) => [i, m.name]), on)
 
 /** What came from an occasion is replaced by the next one, or by the same one in another language. What the person wrote never is. */
-function replaced(title, text) {
-    const now = { title, text, line: words.line(title) }
-    for (const id of ['title', 'text', 'line']) if ($(id).value === given[id]) $(id).value = now[id]
+function replaced([, title, , , text, word]) {
+    const now = { title, text, line: words.line(title), word: word.replace('{year}', YEAR) }
+    for (const id of ['title', 'text', 'line', 'word']) if ($(id).value === given[id]) $(id).value = now[id]
     given = now
 }
 function occasion() {
-    const [, title, drawing, mood, text] = words.EVENTS[chosen('event')]; $('title').value = given.title; replaced(title, text)
+    const now = words.EVENTS[chosen('event')], [, , drawing, mood] = now; $('title').value = given.title; replaced(now)
     choices('drawings', 'drawing', DRAWINGS.map((d, i) => [i, d.name]), DRAWINGS.findIndex(d => d.id === drawing)); moods(mood)
 }
 const events = (on = 0) => choices('events', 'event', words.EVENTS.map(([name], i) => [i, name]), on)
 /** The drawing and the colours stay as they are. */
 async function language(i) {
     try { words = await LANGUAGES[i][1]() } catch { $('languages').querySelector('input').checked = true; words = await LANGUAGES[0][1](); say($('says'), 'That language did not load. Load the page again.') }
-    const on = chosen('event'); events(on); replaced(words.EVENTS[on][1], words.EVENTS[on][4]); make(true)
+    const on = chosen('event'); events(on); replaced(words.EVENTS[on]); make(true)
 }
 function begin() {
     const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === navigator.language.slice(0, 2)))
-    given = { title: '', text: '', line: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line']) $(id).value = ''
+    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('words').hidden = true; $('drawings').hidden = false
     choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine); events(); occasion(); if (mine) language(mine); else make(true)
 }
 
@@ -71,7 +98,8 @@ $('languages').addEventListener('change', () => language(chosen('language')))
 $('events').addEventListener('change', () => { occasion(); make(true) })
 $('drawings').addEventListener('change', () => { moods(); make(true) })
 $('moods').addEventListener('change', () => make(true))
-for (const id of ['title', 'text']) $(id).addEventListener('input', () => make(false))
+$('modes').addEventListener('change', mode)
+for (const id of ['title', 'text', 'word']) $(id).addEventListener('input', () => make(false))
 $('save').addEventListener('click', async () => { saveAs(new Uint8Array(await file.arrayBuffer()), file.name, 'image/png'); say($('says'), 'Saved. Send it in any chat, with the line below.') })
 $('copy').hidden = !canCopy; if (!canCopy) $('save').classList.remove('secondary')
 $('copy').addEventListener('click', async () => {
@@ -89,9 +117,9 @@ $('card').addEventListener('click', () => { if (file && !$('share').hidden) shar
 $('try').addEventListener('click', () => {
     const pic = document.createElement('canvas'), img = $('card'); pic.width = 720; pic.height = 900; pic.getContext('2d').drawImage(img, 0, 0, 720, 900)
     if (!leaveNote(made.block || toText(sealed), 'picture', small(pic))) return say($('says'), 'Your browser keeps no notes for us. Save the card, and open it at send.sgit.ai/open/.')
-    if (window.open('/secret/', '_blank')) takeNote()          // the new tab has a copy of its own, and this one keeps nothing
+    if (window.open('/secret/', '_blank')) dropNote()          // the new tab has a copy of its own, and this one keeps nothing
     else location.href = '/secret/'
 })
 $('copy-line').addEventListener('click', () => copy($('line').value, $('says'), $('line'), 'The line is copied.'))
-leaving(() => { live.clear(); file = made = sealed = null; $('text').value = '' }, begin)
+leaving(() => { live.clear(); file = made = sealed = null; $('text').value = $('word').value = '' }, begin)
 begin()

@@ -30,7 +30,9 @@
   {"file": "examples", "part": "all", "seconds": 101, "about": "/examples/: files in pictures, to open here and to download (Issues__Send #493)"},
   {"file": "lang_keys", "part": "all", "seconds": 105, "about": "/pt/send/, /pt/keys/, /pt/contacts/, /pt/sent/, /pt/settings/ and /pt/vaults/, with no English word, nor in a question of the browser (Issues__Send #581)"},
   {"file": "lang_home", "part": "all", "seconds": 95, "pip": ["cryptography", "pillow", "pillow-heif==1.9.0"], "about": "/pt/, the home page in Portuguese: a secret, a file, a photo, a key and a swap, with no English word (Issues__Send #581)"},
-  {"file": "lang", "part": "all", "seconds": 199, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554); and every page with an address of its own, also without JavaScript (#581)"},
+  {"file": "lang", "part": "way", "seconds": 86, "about": "/open/, /secret/ and /secret/share/ in Portuguese, and no English word on the way (Issues__Send #554)"},
+  {"file": "lang", "part": "list", "seconds": 101, "about": "the list of sentences, the tool for a translator, and every page with an address of its own, also without JavaScript (#581)"},
+  {"file": "lang", "part": "looks", "seconds": 99},
   {"file": "places", "part": "all", "seconds": 48, "about": "one way to talk to three places: this browser, Google Drive, a vault (Issues__Send #508)"},
   {"file": "login", "part": "all", "seconds": 9, "about": "/login/, the first screen of Your Send (Issues__Send #507)"},
   {"file": "accounts", "part": "all", "seconds": 1, "about": "which account a page is in, and its end (Issues__Send #507, step 2)"},
@@ -102,6 +104,7 @@
   {"file": "pictures", "part": "looks", "seconds": 32},
   {"file": "cases", "part": "jobs", "seconds": 45},
   {"file": "cases", "part": "looks", "seconds": 85},
+  {"file": "board", "seconds": 40},
   {"file": "badges", "part": "earn", "seconds": 15},
   {"file": "badges", "part": "keep", "seconds": 46},
   {"file": "badges", "part": "looks", "seconds": 32},
@@ -116,10 +119,12 @@
   {"file": "letter_page", "part": "all", "seconds": 25, "about": "a letter on the site: opened on /open/ and in the home box, refused for another key and on /secret/ (Issues__Send #574)"},
   {"file": "letters_program", "part": "all", "seconds": 15, "about": "the program for agents writes, opens and compares letters by code alone (Issues__Send #574 A5)"},
   {"file": "letters_way", "part": "all", "seconds": 50, "about": "letters the whole way, as the trial's try.cjs went it: two browsers and an agent (Issues__Send #574)"},
+  {"file": "two_tabs", "part": "all", "seconds": 35, "about": "two identities of one person in two tabs of one browser: they swap keys and write to each other, both ways (the principles of Send, 1, 2, 4 and 8; Issues__Send #605)"},
   {"file": "backup_restore", "part": "all", "seconds": 40, "about": "a backup saved in a swap comes back on /keys/ and opens what was sent to that key (Issues__Send #574)"},
   {"file": "feedback_page", "part": "all", "seconds": 4, "about": "feedback on a device: the picture, /feedback/, the button and a made-up lane (Issues__Send #228)"},
   {"file": "feedback", "part": "all", "seconds": 2, "about": "one message of feedback, signed and encrypted for the reader of the lane (Issues__Send #228)"},
-  {"file": "letters_page", "part": "all", "seconds": 37, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
+  {"file": "letters_page", "part": "all", "seconds": 60, "about": "/learn/letters/: 17 pictures out of a vault, their words, the PDF in parts and a real card (Issues__Send #571)"},
+  {"file": "try_example", "part": "all", "seconds": 95, "about": "no file at hand: three made-up examples in the box that sends, sent whole and opened again (Issues__Send #605)"},
   {"file": "letters", "part": "all", "seconds": 15, "about": "a card that says itself where its marks are (#555)"}
  ]
 }

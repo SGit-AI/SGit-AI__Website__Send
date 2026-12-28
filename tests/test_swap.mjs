@@ -254,11 +254,20 @@ describe('two browsers side by side: three messages, two drags', () => {
     test('a key card dropped on /open/ while the API is 8 seconds slow: from the drop to the swap there is always a sign that moves, and it names the card', async () => {
         const v = await visitor(), { page } = v, wait = ms => new Promise(ok => setTimeout(ok, ms))
         for (const at of [`${pin.host}/**`, '**/api/v0.1.3/**']) await v.context.route(at, async r => { await wait(8000); await r.fallback() })
+        // the page looks itself, at every frame from the drop to the swap: a question from here can fall between the end of the sign and the swap, which come in the same frame
+        await v.context.addInitScript(() => {
+            const seen = window.seen = { frames: 0, still: [], words: new Set() }; let from = 0
+            document.addEventListener('change', () => { from ||= performance.now() }, true)
+            const look = () => {
+                if (document.querySelector('#swap-answer')?.checkVisibility()) { seen.ms = performance.now() - from; return }
+                if (from) { const text = ['#progress', '#boot-say'].map(x => document.querySelector(x)?.textContent ?? '').join(' '); seen.frames++; seen.words.add(text); if (!document.querySelector('.going')) seen.still.push(`${Math.round(performance.now() - from)} ms: ${text}`) }
+                requestAnimationFrame(look)
+            }; requestAnimationFrame(look)
+        })
         await page.goto(origin + '/open/', { waitUntil: 'commit' }); await page.waitForSelector('#open-picture', { state: 'attached', timeout: WAIT })
-        await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); const seen = []
-        for (let i = 0; i < 400 && !(await page.isVisible('#swap-answer').catch(() => false)); i++) { seen.push(await page.evaluate(() => [!!document.querySelector('.going'), (document.querySelector('#progress')?.textContent ?? '') + ' ' + (document.querySelector('#boot-say')?.textContent ?? '')])); await wait(100) }
-        assert.ok(await page.isVisible('#swap-answer'), 'the swap came'); assert.equal(page.url(), origin + '/open/'); assert.ok(seen.length > 20, 'it waited for the API')
-        assert.deepEqual(seen.filter(([moving]) => !moving).map(([, text]) => text), [], 'never a wait without a sign that moves'); assert.ok(seen.some(([, text]) => /card/.test(text)), 'the sign names the card')
+        await page.setInputFiles('#open-picture', { name: 'c.png', mimeType: 'image/png', buffer: card }); await page.waitForSelector('#swap-answer', { timeout: WAIT }); await page.waitForFunction(() => seen.ms, null, { timeout: WAIT })
+        assert.equal(page.url(), origin + '/open/'); const got = await page.evaluate(() => ({ ...seen, words: [...seen.words] })); assert.ok(got.ms > 7000 && got.frames > 50, `it waited for the API: ${got.ms} ms, ${got.frames} frames`)
+        assert.deepEqual(got.still, [], 'never a wait without a sign that moves'); assert.ok(got.words.some(text => /card/.test(text)), 'the sign names the card')
         assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('an answer given to a third browser is refused with its sentence', async () => {

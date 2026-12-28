@@ -75,13 +75,13 @@ export async function after({ box, file, how, made, look, again }) {
     async function give(by) {
         try {
             if (by === 'save') saveAs(made.png, NAME, 'image/png'); else if (by === 'copy') await navigator.clipboard.write([new ClipboardItem({ 'image/png': made.png })]); else await navigator.share({ files: [made.png] })
-            taken = true; status(did, { save: 'Picture saved. Send it as a file, in any chat or e-mail.', copy: 'Picture copied. Paste it in an e-mail. For a chat, save it, and send it as a file.', share: 'Picture shared. If it went out as a photo, save it, and send it as a file.' }[by], 'ok')
+            taken = true; status(did, { save: 'Picture saved. Send it as a file, in any chat or e-mail.', copy: 'Picture copied. Paste it in an e-mail. For a chat, save it, and send it as a file.', share: 'Picture shared. Look in the chat: if it went as a photo, your file is not in it any more. Save it, and send it as a document.' }[by], 'ok')
         } catch (e) { status(did, e.name === 'AbortError' ? 'Nothing was shared.' : `Not ${by === 'copy' ? 'copied' : 'shared'}. Save the picture, and send it as a file.`, 'error') }
     }
     const shown = h('img', { src: url, alt: made.alt, id: 'file-picture', class: 'file-picture' }), note = h('p', { class: 'muted', id: 'picture-note' }), sized = () => { note.textContent = `The picture is ${bytesLabel(made.png.size)}. A chat that makes pictures smaller, or turns them into photos, loses the file. Nothing left this browser: no server has the file or its key.` }
     const other = made.again && designs(async d => { made.png = await made.again(d); const old = url; shown.src = url = URL.createObjectURL(made.png); URL.revokeObjectURL(old); taken = false; sized(); status(did, '') })
     sized()
-    const buttons = h('div', {}, row(button('Save the picture', () => give('save'), '', { id: 'give-save' })), h('p', { class: 'as-file', id: 'as-file' }, h('strong', {}, 'Send it as a file, not as a photo.'), ' In a chat, look for "Document" or "File" where you attach something.'))
+    const buttons = h('div', {}, row(button('Save the picture', () => give('save'), '', { id: 'give-save' })), h('p', { class: 'as-file', id: 'as-file' }, h('strong', {}, 'Send it as a file, not as a photo.'), ' A photo is made smaller, and then your file is gone. In a chat, look for "Document" or "File" where you attach something.'))
     // Many chats make a photo of a picture that is pasted or shared, and then the file in it is gone. So these two do not stand beside Save
     const others = (canCopy || canShare) && h('details', { class: 'more', id: 'other-ways' }, h('summary', {}, 'Copy or share it, for an e-mail'), h('div', {}, h('p', {}, 'Not for a chat: many chats make a photo of a picture that is pasted or shared, and then the file in it is gone.'),
         row(canCopy && button('Copy the picture', () => give('copy'), 'secondary', { id: 'give-copy' }), canShare && button('Share the picture', () => give('share'), 'secondary', { id: 'give-share' }))))
