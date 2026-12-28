@@ -57,13 +57,19 @@ nav.site .ni { position: relative; }
 nav.site .nl { align-items: center; background: none; border: 0; color: var(--sg-text); cursor: pointer; display: inline-flex; font: inherit; font-size: 0.95rem; font-weight: 550; gap: 5px; min-height: 44px; padding: 0; text-decoration: none; white-space: nowrap; }
 nav.site .nl:hover { color: var(--sg-accent); }
 nav.site .nl.here { color: var(--sg-accent); font-weight: 650; }
-nav.site :is(.sign, .gh) { white-space: nowrap; } nav.site .sign i { font-style: normal; }
-/* The bar stays on one line. "User area: name" stands whole where there is room. Where there is none, it breaks before the name, only the last line is seen, and a long name ends in three dots. */
+nav.site :is(.sign, .gh) { white-space: nowrap; }
 nav.site .sign { flex: 1 1 0; max-width: max-content; min-width: max-content; }
-@media (min-width: 560px) {          /* a phone has the name alone, below */
-    nav.site .sign[data-identity] { align-items: flex-end; height: 44px; min-height: 44px; min-width: 4.5rem; overflow: hidden; }
-    nav.site .sign[data-identity] span { display: block; line-height: 44px; min-width: 0; overflow: hidden; text-align: right; text-overflow: ellipsis; }
-}
+/* With a persona it is a button: its letters and its name (nav.js). */
+html[data-persona] .sg-header { border-top: 5px solid var(--sg-accent); }
+nav.site .sign[data-identity] { gap: 7px; min-width: 4.5rem; }
+nav.site .sign[data-identity] span { overflow: hidden; text-overflow: ellipsis; }
+nav.site .sign[data-letters]::before { background: var(--sg-persona-teal); border-radius: 28%; color: white; content: attr(data-letters); flex: none; font-size: .8rem; font-weight: 750; line-height: 30px; text-align: center; width: 30px; }
+[data-persona="amber"] nav.site .sign::before { background: var(--sg-persona-amber); }
+[data-persona="violet"] nav.site .sign::before { background: var(--sg-persona-violet); }
+[data-persona="blue"] nav.site .sign::before { background: var(--sg-persona-blue); }
+[data-persona="rose"] nav.site .sign::before { background: var(--sg-persona-rose); }
+[data-persona="green"] nav.site .sign::before { background: var(--sg-persona-green); }
+[data-persona="slate"] nav.site .sign::before { background: var(--sg-persona-slate); }
 nav.site .gh { justify-content: center; min-width: 32px; }
 nav.site .gh::before { background: currentColor; content: ""; height: 20px; mask: url(/assets/github.svg) center / contain no-repeat; width: 20px; }
 @media (max-width: 599.9px), (min-width: 1160px) and (max-width: 1299.9px) { nav.site .gh span { display: none; } }
@@ -88,11 +94,11 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .row { max-width: 72.5rem; padding: 0 20px; }            /* as wide on every page as on the wide ones */
     nav.site .nl { font-size: 0.85rem; gap: 4px; } .nav-items { gap: 10px; }   /* ten entries on one row, with wide letters too */
 }
-@media (min-width: 1160px) { html:not([lang^=en]) nav.site .nl { font-size: 0.8rem; gap: 2px; } html:not([lang^=en]) .nav-items { gap: 5px; } html:not([lang^=en]) nav.site .row { gap: 0 4px; } html:not([lang^=en]) .sg-badge { font-size: 0; padding: 2px 8px; } html:not([lang^=en]) .sg-badge b { font-size: var(--sg-fs-xs); } html:not([lang^=en]) nav.site .gh span { display: none; } }          /* longer words in other languages, still on one line, with wide letters too: "beta" stands without its number, as on a phone */
-@media (min-width: 1300px) { nav.site .row { max-width: 75rem; } }          /* the word beside the GitHub mark and the number of the version need 36 px more, with wide letters */
-@media (min-width: 1300px) { nav.site .row:has(.sign[data-identity]) { max-width: 82rem; } }          /* the room at both sides goes to the name, with wide letters too */
-@media (min-width: 1160px) { nav.site .row:has(.sign[data-identity]) .gh span, nav.site .sign[data-identity] :is(i, wbr) { display: none; } }          /* and with a name in the bar the name stands alone, without "User area" before it: the number of the version keeps its place (Dinis, 28 December 2026) */
-@media (min-width: 1160px) and (max-width: 1299.9px) { nav.site .gh span { display: none; } .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } }          /* "User area" is longer than "Sign in" (#605): the word beside the GitHub mark goes first, as on pages in other languages */
+@media (min-width: 1160px) { html:not([lang^=en]) nav.site .nl { font-size: 0.8rem; gap: 2px; } html:not([lang^=en]) .nav-items { gap: 5px; } html:not([lang^=en]) nav.site .row { gap: 0 4px; } html:not([lang^=en]) .sg-badge { font-size: 0; padding: 2px 8px; } html:not([lang^=en]) .sg-badge b { font-size: var(--sg-fs-xs); } html:not([lang^=en]) nav.site .gh span { display: none; } }          /* longer words, still on one line */
+@media (min-width: 1300px) { nav.site .row { max-width: 75rem; } }
+@media (min-width: 1300px) { nav.site .row:has(.sign[data-identity]) { max-width: 82rem; } }
+@media (min-width: 1160px) { nav.site .row:has(.sign[data-identity]) .gh span { display: none; } }
+@media (min-width: 1160px) and (max-width: 1299.9px) { nav.site .gh span { display: none; } .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } }
 @container (max-width: 72.49rem) {
     .nav-toggle { background: none; border: 1px solid var(--sg-control-border); border-radius: 10px; color: var(--sg-text-heading); cursor: pointer; display: inline-block; font: inherit; font-weight: 600; margin-left: auto; min-height: 44px; padding: 0 14px; }
     .nav-items { background: var(--sg-bg); border-bottom: 1px solid var(--sg-border); box-shadow: var(--sg-shadow); display: none; flex-direction: column; gap: 0; left: 0; max-height: calc(100vh - var(--sg-head)); max-height: calc(100dvh - var(--sg-head)); overflow-y: auto; padding: 4px 20px 16px; position: absolute; right: 0; top: 100%; }
@@ -103,7 +109,7 @@ nav.site .sub-note { color: var(--sg-text-muted); font-size: var(--sg-fs-xs); li
     nav.site .sub, nav.site .ni-theme .sub { background: none; border: 0; box-shadow: none; padding: 0 0 12px 8px; position: static; }
     nav.site .sub .sl { font-size: 1rem; padding: 10px var(--sg-sp-3); }
 }
-@media (max-width: 559.9px) { .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } nav.site .row, .product nav.site .row { gap: 0 8px; padding: 0 12px; } nav.site .sign { display: block; flex: 1 1 0; font-size: .9rem; line-height: 48px; padding-block: 0; min-width: 3.4rem; overflow: hidden; text-align: right; text-overflow: ellipsis; } nav.site .sign[data-identity] :is(i, wbr) { display: none; } nav.site .gh { min-width: 24px; } .sg-badge b { letter-spacing: 0; } nav.site .nav-toggle { font-size: 0; padding: 0; width: 44px; } .nav-toggle::before { content: "\2630"; content: "\2630" / ""; font-size: 1.2rem; } }   /* the word beta stays, the number has no room */
+@media (max-width: 559.9px) { .sg-badge { font-size: 0; padding: 2px 8px; } .sg-badge b { font-size: var(--sg-fs-xs); } nav.site .row, .product nav.site .row { gap: 0 8px; padding: 0 12px; } nav.site .sign { display: block; flex: 1 1 0; font-size: .9rem; line-height: 48px; padding-block: 0; min-width: 3.4rem; overflow: hidden; text-align: right; text-overflow: ellipsis; } nav.site .sign[data-identity] { display: inline-flex; flex: none; justify-content: center; min-width: 44px; } nav.site .sign[data-identity] span { display: none; } nav.site .gh { min-width: 24px; } .sg-badge b { letter-spacing: 0; } nav.site .nav-toggle { font-size: 0; padding: 0; width: 44px; } .nav-toggle::before { content: "\2630"; content: "\2630" / ""; font-size: 1.2rem; } }   /* the word beta stays, the number has no room */
 @media (max-width: 379.9px) { nav.site .row, .product nav.site .row { gap: 0 4px; padding: 0 8px; } .sg-badge { padding: 2px 4px; } .sg-logo svg { height: auto; width: 100px; } .sg-logo a:has(svg) + .sg-logo__site { margin-left: 23px; } .sg-logo__name { font-size: 1rem; } }
 
 /* page */

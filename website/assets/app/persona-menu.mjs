@@ -25,7 +25,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
     }
     const one = p => h('li', { ...(p.id === current ? { class: 'here' } : {}) },
         h('button', { type: 'button', class: 'persona-one', 'data-persona-id': p.id, ...(p.id === current ? { 'aria-current': 'true' } : {}), onclick: p.id === current ? () => shut(box) : guard(p, () => go('change', p.id)) },
-            mark(p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
+            mark(p.name === NONE ? { ...p, name: '' } : p), h('span', {}, h('b', p.name === NONE ? {} : { translate: 'no' }, p.name), ' ', h('small', {}, p.id === current ? 'You, in this tab' : p.kept)), p.id === current ? icon('check') : ''),
         p.alone ? '' : h('button', { type: 'button', class: 'persona-tab', 'aria-label': `Open ${p.name} in a new tab`, title: 'Open in a new tab', onclick: () => go('newTab', p.id) }, icon('tab')))
     const does = (id, draw, words, act) => h('li', {}, h('button', { type: 'button', class: 'persona-do', id, onclick: act }, icon(draw), h('span', {}, words)))
     const sorted = [...personas].sort((a, b) => (b.id === current) - (a.id === current)), list = h('ul', { class: 'persona-list' }), none = h('p', { class: 'persona-note', role: 'status' })
