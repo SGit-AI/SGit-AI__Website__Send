@@ -118,7 +118,7 @@ export function handOn(place, { name = 'send-secret.png', back = () => {} } = {}
     }
     place.replaceChildren(h('div', { class: 't-route' }, title, change), who, forWhom, picture, wordsLine, taking, did, flat, note, on)
     return {
-        set: next => { if (next === text) return; text = next; if (taken) did.replaceChildren(h('span', { 'data-before': true }, `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: ${words}`)); else if (!did.querySelector('[data-before]')) did.textContent = ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },
+        set: next => { if (next === text) return; text = next; if (taken) did.replaceChildren(h('span', { 'data-before': true }, `The ${took.size > 1 ? 'picture and the file that you took open' : took.has('file') ? 'file that you saved opens' : 'picture that you took opens'} with: `, h('b', { translate: 'no' }, words))); else if (!did.querySelector('[data-before]')) did.textContent = ''; if (taken) { words = line.textContent = fresh(); taken = false; took.clear() } feed() },          // the words of a picture already taken, closed to any translation, also the browser's own (security round 262)
         show: to => { route = to; draw(); title.focus({ preventScroll: true }); title.scrollIntoView({ block: 'nearest' }) },
         clear: () => { text = ''; live.clear() },
     }
