@@ -88,6 +88,13 @@ describe('contacts', { concurrency: 3 }, () => {
         await give('paste', 'body', { html: '<img src="https://elsewhere.example/k.png">', text: '' }); await says(page, '#add-says', /address of the picture/); assert.ok(!v.sent.some(s => /elsewhere/.test(s)))
         await give('paste', 'body', { file: Buffer.from('not a picture').toString('base64') }); await says(page, '#add-says', /We cannot look|could not|not one of our pictures/)
     })
+    test('a contact that was not compared has one quiet line: it asks nothing, a press opens the number, and it goes when they compared (issue 649)', async () => {
+        for (const lang of ['', '/pt']) { const v = await visitor({ viewport: { width: 320, height: 700 } }), { page } = v, line = page.locator('.quiet-line'); await go(page, lang + '/contacts/'); await page.waitForSelector('#people > *', { timeout: WAIT }); await page.click('#by-text summary'); await page.fill('#key-text', maren.text); await page.fill('#new-name', NAME, { timeout: WAIT }); await page.click('#keep'); await line.waitFor({ timeout: WAIT })
+            assert.equal(await line.innerText(), lang ? 'Vais enviar algo importante? Confirma numa chamada que a chave é mesmo dessa pessoa.' : "Sending something important? Check on a call that it's really their key."); assert.equal(await page.locator(card(maren.print) + ' input').count(), 0); assert.ok(await page.isHidden(card(maren.print) + ' .compare'))
+            await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'double text'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })
+            await line.focus(); await page.keyboard.press('Enter'); assert.ok(await page.isVisible(card(maren.print) + ' .compare')); assert.equal(await page.evaluate(() => document.activeElement.textContent), maren.compare)
+            await page.locator(card(maren.print) + ' .about-key button').click(); await line.waitFor({ state: 'detached', timeout: WAIT }); await page.reload(); await page.waitForSelector(card(maren.print), { timeout: WAIT }); assert.equal(await line.count(), 0); clean(v) }
+    })
     test('a private key is refused, as text, as a link and as a picture, and nothing of it is kept', async () => {
         const v = await visitor(), { page } = v; await open(v)
         for (const x of [maren.short, maren.privatePem, `${origin}/send/#${maren.short}`]) { await page.fill('#key-text', ''); await page.fill('#key-text', x); await says(page, '#add-says', /That was a private key[\s\S]*kept nothing/); assert.equal(await page.inputValue('#key-text'), ''); assert.ok(await page.isHidden('#new-one')) }

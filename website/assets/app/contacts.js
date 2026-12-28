@@ -8,10 +8,23 @@ import { inPicture, unread } from './picture.js'
 import { given, filesIn, mayHold, ADDRESS_SAYS } from '../secret/given.mjs'
 import { PEOPLE, TESTS } from './people-to-add.js'
 import { allContacts, asRecipient, keepContact, renameContact, removeContact, markCompared, changedKey, keepBoth, lookAlikes, alikeWarning, exportContacts, importContacts, teamIn, testAgent, testWarning, NOT_COMPARED } from './people.js'
+import { list as identities } from './accounts.mjs'
 import { earn } from './badge-keep.js'
 import { quietLine } from './badge-shelf.js'
 
 const send = await loadApi()
+/** The fingerprints of the keys of every identity of this browser, asked once: from the key store of each, by name alone. No key is read, and no store is made (issue 649). */
+const ours = (async () => {
+    const all = new Set()
+    try {
+        const there = new Set((await indexedDB.databases()).map(d => d.name))
+        for (const name of ['send.sgit.ai.keys', ...identities().map(a => 'send.sgit.ai.keys.' + a.id)]) if (there.has(name)) {
+            const db = await new Promise((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error) })
+            try { if (db.objectStoreNames.contains('mine')) for (const k of await new Promise((ok, no) => { const r = db.transaction('mine').objectStore('mine').getAllKeys(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })) all.add(k) } finally { db.close() }
+        }
+    } catch { /* a browser that does not say it: then the line stands there */ }
+    return all
+})()
 const el = { text: $('#key-text'), says: $('#add-says'), fresh: $('#new-one'), people: $('#people'), count: $('#count'), list: $('#list-says'), file: $('#file-says'), team: $('#team-list'), teamSays: $('#team-says') }
 const newBadges = quietLine(el.list)
 const OURS = 'Send', KIND = { person: 'A person', agent: 'An agent' }
@@ -245,6 +258,8 @@ async function person(c, all) {
     try { compare = await pairNumber(c).catch(() => null) ?? (await asRecipient(send, c)).compare } catch (e) {          // with a card, the number of both keys, as the other one sees it (#574)
         return h('div', { class: 'card person', 'data-contact': c.fingerprint }, h('h3', {}, c.name), h('p', { class: 'sg-danger' }, errorText(e)), row(remove(c)))
     }
+    /** One quiet line for a contact that was not compared (Dinis, issue 649). It asks nothing and holds nothing up; a press opens the number, under the contact. */
+    const quiet = c.compared || testAgent(c.fingerprint) || (await ours).has(c.fingerprint) ? '' : h('button', { type: 'button', class: 'quiet-line', onclick: e => { const card = e.target.closest('.person'), number = card.querySelector('.about-key .compare'); card.querySelector('.about-key').open = true; number.focus() } }, "Sending something important? Check on a call that it's really their key.")
     const title = h('h3', { tabindex: '-1' }, c.name), called = await callsThemselves(c), test = testAgent(c.fingerprint), says = h('div', { class: 'field-says', role: 'alert' })
     const go = button('Send to them', () => sendTo(c.fingerprint), '', { 'aria-label': `Send to ${c.name}` }), writing = h('div', { class: 'letter-place' })
     const letter = c.card && button('Write a letter', () => { letter.disabled = true; import('./letter-write.js').then(m => m.writeBox({ send, place: writing, contact: c })).catch(e => { letter.disabled = false; status(el.list, errorText(e), 'error') }) }, 'secondary', { 'aria-label': `Write a letter to ${c.name}` })          // a contact with a card can get a letter (#574)
@@ -255,8 +270,8 @@ async function person(c, all) {
         title.replaceWith(h('div', { class: 'row-actions' }, name, button('Save the name', () => save(), ''), button('Leave it', draw))); rename.disabled = true; name.focus()
     }, 'secondary', { 'aria-label': `Rename ${c.name}` })
     return h('div', { class: 'card person', 'data-contact': c.fingerprint }, title, called && called !== c.name ? h('p', { class: 'muted calls' }, `They call themselves ${called}.`) : '', test ? testWarning(c.fingerprint) : '', alikeWarning(c, lookAlikes(all, c)),
-        says, row(go, letter || '', rename, remove(c)), writing,
-        h('details', { class: 'under about-key' }, h('summary', { 'aria-label': `About the key of ${c.name}` }, 'About this key'), h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, c.fingerprint), h('dt', {}, 'Compare this'), h('dd', { class: 'mono compare' }, compare),
+        says, row(go, letter || '', rename, remove(c)), quiet, writing,
+        h('details', { class: 'under about-key' }, h('summary', { 'aria-label': `About the key of ${c.name}` }, 'About this key'), h('dl', { class: 'kv' }, h('dt', {}, 'Fingerprint'), h('dd', { class: 'mono' }, c.fingerprint), h('dt', {}, 'Compare this'), h('dd', { class: 'mono compare', tabindex: '-1' }, compare),
             h('dt', {}, 'From'), h('dd', {}, `${c.from}, ${day(c.created)}`), h('dt', {}, 'Compared'), h('dd', { class: c.compared || test ? '' : 'not-compared' }, c.compared ? `Yes, on ${day(c.compared)}` : test ? 'No need: everybody has this key' : NOT_COMPARED)),
         !c.compared && !test && h('p', {}, 'Do you want to be sure that nobody is in between? Read the text above to each other, on a call or in person. If it is the same, press the button.'),
         !c.compared && !test && row(button('We compared it', async () => {
@@ -293,10 +308,10 @@ input.addEventListener('change', async () => {
             }))
     } catch (e) { field(el.file, 'error', errorText(e)) }
 })
-await draw()
 /** What is folded opens for whoever comes to it by its address, or by a link on this page. */
 const unfold = () => { const at = location.hash && document.getElementById(location.hash.slice(1)); if (at?.tagName === 'DETAILS') { at.open = true; at.scrollIntoView() } }
 addEventListener('hashchange', unfold); unfold()
+await draw(); unfold()          // once more: the list above it has its height now
 for (const a of document.querySelectorAll('main a[href^="#"]')) a.addEventListener('click', () => { const at = $(a.getAttribute('href')); if (at?.tagName === 'DETAILS') at.open = true })
 if (chosen.files.length) takePicture([...chosen.files])
 else if (el.text.value) take(el.text.value, 'a pasted key')   // given before this code was here
