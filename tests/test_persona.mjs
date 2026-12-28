@@ -7,6 +7,7 @@
 import { test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
 import { start, end, visitor, go, look, WAIT } from './browser.mjs'
+import { pt } from './lang.mjs'
 
 before(() => start(), { timeout: WAIT }); after(end)
 const THREE = [{ id: 'a', name: 'Quiet Heron', look: { colour: 'teal' }, kept: 'Only in this browser' }, { id: 'b', name: 'Work', look: { colour: 'violet' }, kept: 'In your Google Drive' }, { id: 'c', name: 'Amber Fox', look: { colour: 'amber' }, kept: 'Until this tab closes', alone: true }]
@@ -102,8 +103,8 @@ for (const [width, colorScheme] of [[390, 'light'], [320, 'dark'], [1280, 'dark'
 test('in Portuguese every word of the menu and of the box is Portuguese, and the names stay as they are', async () => {
     const { page: p, context } = await page({ on: '/pt/login/', locale: 'pt-PT' }), words = () => p.evaluate(() => { const d = document.querySelector('dialog').cloneNode(true); for (const e of d.querySelectorAll('[translate=no]')) e.textContent = ''; return [d.textContent, ...[...d.querySelectorAll('[aria-label], [placeholder], [title]')].flatMap(e => ['aria-label', 'placeholder', 'title'].map(a => e.getAttribute(a) ?? ''))].join(' | ').replaceAll('Quiet Heron', '').replaceAll('Work', '') })
     const english = /\b(the|you|your|this|open|new|look|colour|dark|light|tab|sign|find|none|bring|stay|here|letters|only|half|done|close)\b/i, set = { personas: THREE.map(t => ({ ...t, kept: '' })), current: 'a' }
-    await open(p, set); assert.match(await words(), /Quem és neste separador\?/); assert.doesNotMatch(await words(), english); assert.equal(await p.locator('.persona-tab').first().getAttribute('aria-label'), 'Abrir Quiet Heron num separador novo'); await p.keyboard.press('Escape')
-    await open(p, { ...set, half: '-' }); await p.click('[data-persona-id=b]'); assert.equal((await p.innerText('#persona-new-tab')).trim(), 'Abrir Work num separador novo'); assert.equal((await p.innerText('#persona-let-go')).trim(), 'Ser Work aqui, e perder isso'); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
-    await open(p, { personas: [], current: null }); assert.match(await words(), /Uma nova persona/); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
-    await p.evaluate(async () => { const m = await import('/assets/app/persona-look.mjs'); m.openLook({ persona: { name: 'Quiet Heron', look: {} }, change() {} }); await new Promise(ok => setTimeout(ok, 220)) }); assert.match(await words(), /Cor e aspeto/); assert.doesNotMatch(await words(), english); await context.close()
+    await open(p, set); assert.ok((await words()).includes(pt('Who are you in this tab?'))); assert.doesNotMatch(await words(), english); assert.equal(await p.locator('.persona-tab').first().getAttribute('aria-label'), pt('Open {} in a new tab', 'Quiet Heron')); await p.keyboard.press('Escape')
+    await open(p, { ...set, half: '-' }); await p.click('[data-persona-id=b]'); assert.equal((await p.innerText('#persona-new-tab')).trim(), pt('Open {} in a new tab', 'Work')); assert.equal((await p.innerText('#persona-let-go')).trim(), pt('Be {} here, and let go of it', 'Work')); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
+    await open(p, { personas: [], current: null }); assert.ok((await words()).includes(pt('A new persona'))); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
+    await p.evaluate(async () => { const m = await import('/assets/app/persona-look.mjs'); m.openLook({ persona: { name: 'Quiet Heron', look: {} }, change() {} }); await new Promise(ok => setTimeout(ok, 220)) }); assert.ok((await words()).includes(pt('Colour and look'))); assert.doesNotMatch(await words(), english); await context.close()
 })
