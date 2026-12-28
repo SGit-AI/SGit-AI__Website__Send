@@ -46,7 +46,7 @@ const live = keepCard({ image: $('card'), limit: MOST, name: NAME, changed(state
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('copy').classList.toggle('secondary', !$('share').hidden)
-    say($('says'), state === 'error' && card?.over ? `This message is about ${card.over} letters too long for this card. Make it shorter${chosen('mode') === 1 ? ', or take a shorter word' : ''}.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? ''))
+    say($('says'), state === 'error' && card?.over ? chosen('mode') === 1 ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.` : `This message is about ${card.over} letters too long for this card. Make it shorter.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? ''))
 } })
 /** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
 function lines(mode) { const all = text => text.toUpperCase().split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), own = all($('word').value), l = own.length ? own : all(given.word); return mode === 1 ? [l.join(' ')] : l }
@@ -66,7 +66,7 @@ function make(soon) {
 }
 /** The choice of where the message is. The maker of words is loaded once. */
 async function mode() {
-    const m = chosen('mode'); $('words').hidden = !m; $('drawings').hidden = m === 2; $('word').rows = m === 2 ? 3 : 1; $('word-note').textContent = NOTES[m]
+    const m = chosen('mode'); $('word-box').hidden = !m; $('drawings').hidden = m === 2; $('word').rows = m === 2 ? 3 : 1; $('word-note').textContent = NOTES[m]
     if (m && !maker) try { maker = await import('../secret/drawn/words.mjs') } catch { $('modes').querySelector('input').checked = true; mode(); say($('says'), NOT.ELOAD); return }
     make(true)
 }
@@ -89,8 +89,8 @@ async function language(i) {
     const on = chosen('event'); events(on); replaced(words.EVENTS[on]); make(true)
 }
 function begin() {
-    const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === navigator.language.slice(0, 2)))
-    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('words').hidden = true; $('drawings').hidden = false
+    const mine = Math.max(0, 1 + CARDS.findIndex(([code]) => code === (/^(?!en)\w\w/.exec(document.documentElement.lang)?.[0] ?? navigator.language.slice(0, 2))))          // a page in another language makes its cards in that one
+    given = { title: '', text: '', line: '', word: '' }; words = { EVENTS, TITLE: CARD.title, line }; for (const id of ['title', 'text', 'line', 'word']) $(id).value = ''; choices('modes', 'mode', MODES.map((name, i) => [i, name])); $('word-box').hidden = true; $('drawings').hidden = false
     choices('languages', 'language', LANGUAGES.map(([name], i) => [i, name]), mine); events(); occasion(); if (mine) language(mine); else make(true)
 }
 

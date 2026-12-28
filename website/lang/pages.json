@@ -32,11 +32,13 @@
   "/tools/": ["every-*", "tools-list"],
   "/tools/password/": ["every-*", "tools-every", "tools-hand", "tools-password", "open-picture", "open-swap", "shared-wrong", "shared-drawings", "send-who"],
   "/tools/passphrase/": ["every-*", "tools-every", "tools-hand", "tools-passphrase", "open-picture", "open-swap", "shared-wrong", "shared-drawings", "send-who"],
+  "/tools/photo-data/": ["every-*", "tools-every", "tools-photo*", "send-photo"],
+  "/tools/cards/": ["every-*", "tools-every", "tools-cards", "shared-drawings"],
   "/tools/uuid/": ["every-*", "tools-uuid", "tools-every"],
   "/tools/read-a-key/": ["every-*", "tools-every", "tools-read-a-key"],
   "/tools/key-pair/": ["every-*", "tools-every", "tools-key-pair"],
   "/examples/": ["every-*", "examples", "vault-files"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/", "/tools/photo-data/", "/tools/cards/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }
