@@ -119,8 +119,9 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
-- [Send notes or a report that only they can read, as a page](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
+- [Send notes or a report in an encrypted file](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send several files or a folder as one zip](/use-cases/several-files/index.md): Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
+- [Give a guest the Wi-Fi password, without leaving it in the chat](/use-cases/wifi-for-a-guest/index.md): Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.
 - [Write to each other in pictures that only the other person can read](/use-cases/write-to-each-other/index.md): Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 - [Examples, a page and a server of your own](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
@@ -8898,7 +8899,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Ask somebody for a password, so that only you can read it**You send them your public key, as a picture. What they type is encrypted with it, before it leaves their browser.*Free*](/use-cases/ask-for-a-secret/)
 
-- [**Give a guest the Wi-Fi password**Type it, choose how many days it opens, and send the picture. They copy the password from the page.*Free*](/secret/share/)
+- [**Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.*Free*](/use-cases/wifi-for-a-guest/)
 
 - [**Hand a login to a client**You built a site, and now they need to get in. The steps, with a made-up example.*Free*](/for/handing-over-logins/)
 
@@ -8908,7 +8909,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send a set of pictures**Choose many photos, or a folder. They open as a gallery, on the page.*Free*](/use-cases/send-pictures/)
 
-- [**Send something to read**Notes, a report or instructions. They read it as a page in their browser, with nothing to install.*Free*](/use-cases/send-something-to-read/)
+- [**Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.*Free*](/use-cases/send-something-to-read/)
 
 - [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
 
@@ -9523,7 +9524,7 @@ Our page opens it for 7 days, and then refuses. This is a help, not a guarantee:
 
 ## What next?
 
-[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.](/use-cases/for-one-person/)
+[*The next use case***Give a guest the Wi-Fi password**It goes as a picture. They open it on their phone with the words that you tell them, and copy the password.](/use-cases/wifi-for-a-guest/)
 
 - **More choices**
 1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
@@ -9619,7 +9620,7 @@ Yes. Under Examples there are eight made-up photos that open as a gallery.
 
 ## What next?
 
-[*The next use case***Send something to read**Notes, a report or instructions. They read it as a page in their browser, with nothing to install.](/use-cases/send-something-to-read/)
+[*The next use case***Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.](/use-cases/send-something-to-read/)
 
 - **More choices**
 Eight photos inside one picture, as your friend would get them.
@@ -9634,7 +9635,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 ==============================================================================
 
-# Send notes or a report that only they can read, as a page
+# Send notes or a report in an encrypted file
 
 > Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
@@ -9644,7 +9645,7 @@ Who can open it, what a server gets, and what has been reviewed.
 
 # Send something to read
 
-Your browser encrypts it. The other person opens it on our page, and reads it there.
+Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.
 
 Free. For the Google Drive way you sign in with Google.
 
@@ -9676,9 +9677,9 @@ Notes from a meeting, a report, the instructions for your house: anything in let
 
 It goes in a picture, or in your own Google Drive. You get a picture to hand over.
 
-- ### 3 They open it, and read
+- ### 3 They open the picture
 
-With headings, lists and tables. They can save the file too.
+They can preview text and Markdown. For a PDF or Word document, they choose “Save the file”.
 
 ## What the other person does
 
@@ -9815,6 +9816,102 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 - **More choices**
 See how a folder opens before sending your own.
 [Open an example](/examples/#x-folder)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Give a guest the Wi-Fi password, without leaving it in the chat
+
+> Send a guest your Wi-Fi password as a picture. They open it on their phone with words that you tell them, and copy the password. It is encrypted in your browser. Free, no account.
+
+*Source: <https://send.sgit.ai/use-cases/wifi-for-a-guest/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Give a guest the Wi-Fi password
+
+Put it in a picture, and send it in any chat. Tell your guest the words that open it, on a call or at the door.
+
+Free. No account, for you or for them.
+
+The page needs a browser with JavaScript.
+
+1. Type the Wi-Fi password in the box The Wi-Fi password, at most 240 bytes. A plain letter takes 1 byte. Type only the password, so that the guest can paste it.
+2. Leave the switch `Passphrase` on. The page suggests six words. Without the switch, whoever has the picture can read the password.
+3. The picture on the page is the message now. Press `Copy the picture` or `Save the picture`, and send it in any chat. Tell the guest the name of the network too.
+4. The page then shows the words. Say them another way, on a call or when the guest arrives. `Do not put the words in the chat with the picture.`
+
+The guest saves the picture on their phone, opens it on [the page that opens it](/open/), and types the words. Then they copy the password.
+
+We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
+
+## What happens
+
+- ### 1 You type the Wi-Fi password
+
+Only the password, so that they can paste it. Your browser encrypts it and makes a picture of it.
+
+- ### 2 You send it, and tell them the words
+
+The picture goes in the chat that you already use. The words go another way: on a call, or when they arrive.
+
+- ### 3 They open it on their phone
+
+They give the picture to our page and type the words. Then they copy the password into the settings of their phone.
+
+## What your guest sees
+
+They get your picture and this message. The page writes it for you. Tell them the name of the network too, for example Harbour-Guest.
+
+### In the chat
+
+I sent you a secret as a picture. Save the picture, then open it here: [https://send.sgit.ai/open/](/open/)
+It asks for a passphrase. I will tell you that another way.
+
+**On a call**"maple river candle orbit velvet stone"
+
+- 1
+**They save the picture**
+The full picture, and not the small one in the chat.
+
+- 2
+**They open our page**
+In the browser of their phone. They need no account and no app.
+
+- 3
+**They type the words that you told them**
+The password is there, with a button to copy it. They paste it where the phone asks for the Wi-Fi password.
+
+## Questions
+
+Who can read the password?
+Whoever has the picture and the words. So never put the words in the same chat as the picture.
+Can I leave out the words?
+Yes: switch off Passphrase. Then whoever has the picture can read the password.
+Can they scan the picture with the camera?
+No. It opens only on our page. They save the picture, and choose it there.
+What if they have no internet yet?
+They need it once, to open our page: with the mobile data of their phone, or before they come to you.
+How long does it work?
+Our page opens it for 7 days, and then refuses. A password that they copied keeps working.
+Can I stop them using the Wi-Fi later?
+Not with Send. Once they have read the password, they know it. Change the Wi-Fi password when you want that.
+What if we lose the words?
+Nobody can bring them back, and neither can we. Make a new picture.
+
+## What next?
+
+[*The next use case***Send a secret that only one person can open**You encrypt it with their key. The picture can go in any chat, with no words to tell them.](/use-cases/for-one-person/)
+
+- **More choices**
+1, 7 or 30 days, seven drawings, the steps for a Gmail password, a QR code, or no passphrase.
+[Share a secret with every choice](/secret/share/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)

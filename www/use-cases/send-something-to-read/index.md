@@ -1,4 +1,4 @@
-# Send notes or a report that only they can read, as a page
+# Send notes or a report in an encrypted file
 
 > Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 
@@ -8,7 +8,7 @@
 
 # Send something to read
 
-Your browser encrypts it. The other person opens it on our page, and reads it there.
+Your browser encrypts the file. The other person can read text and Markdown here. They save PDF and Word files to open on their device.
 
 Free. For the Google Drive way you sign in with Google.
 
@@ -40,9 +40,9 @@ Notes from a meeting, a report, the instructions for your house: anything in let
 
 It goes in a picture, or in your own Google Drive. You get a picture to hand over.
 
-- ### 3 They open it, and read
+- ### 3 They open the picture
 
-With headings, lists and tables. They can save the file too.
+They can preview text and Markdown. For a PDF or Word document, they choose “Save the file”.
 
 ## What the other person does
 

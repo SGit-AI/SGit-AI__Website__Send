@@ -144,7 +144,7 @@ for (const [why, init] of [
 })
 
 test('the closed pages (secrets, contacts, tools, the five use cases) load no counter and keep their policy shut', async () => {
-    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/']) {
+    for (const where of ['/secret/share/', '/contacts/', '/tools/', '/tools/password/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/wifi-for-a-guest/', '/use-cases/write-to-each-other/']) {
         const { page, context } = await visitor()
         await page.goto(SITE + where)
         await page.waitForLoadState('load')
@@ -182,7 +182,7 @@ test('a note never holds a key, an id, a query or anything after # in the addres
     }
 })
 
-const CLOSED = { '/secret/': 'secret', '/secret/share/': 'secret-share', '/contacts/': 'contacts', '/tools/': 'tools', '/tools/password/': 'tools-password', '/use-cases/for-one-person/': 'use-cases-for-one-person', '/use-cases/send-a-password/': 'use-cases-send-a-password' }
+const CLOSED = { '/secret/': 'secret', '/secret/share/': 'secret-share', '/contacts/': 'contacts', '/tools/': 'tools', '/tools/password/': 'tools-password', '/use-cases/for-one-person/': 'use-cases-for-one-person', '/use-cases/send-a-password/': 'use-cases-send-a-password', '/use-cases/wifi-for-a-guest/': 'use-cases-wifi-for-a-guest' }
 const counting = page => page.waitForFunction(() => document.querySelector('iframe[src^="/count/"]'), null, { timeout: 5000 }).then(() => page.frames().find(f => /\/count\//.test(f.url())))
 
 test('a closed page keeps connect-src shut, and a sealed frame sends only the view of its own address', async () => {

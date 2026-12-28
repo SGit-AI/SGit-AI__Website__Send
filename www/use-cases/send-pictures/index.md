@@ -79,7 +79,7 @@ Yes. Under Examples there are eight made-up photos that open as a gallery.
 
 ## What next?
 
-[*The next use case***Send something to read**Notes, a report or instructions. They read it as a page in their browser, with nothing to install.](/use-cases/send-something-to-read/)
+[*The next use case***Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.](/use-cases/send-something-to-read/)
 
 - **More choices**
 Eight photos inside one picture, as your friend would get them.
