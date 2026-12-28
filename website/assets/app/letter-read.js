@@ -49,6 +49,7 @@ export async function letterGiven({ send, bytes, place }) {
     const { title, other, warn } = await about(card)
     const extra = { echo: b64(record.ask), mineCard: hexOf(me.id), seen: [...(sameCard ? was.seen ?? [] : []), record.hash].slice(-200), last: Math.max(sameCard ? was.last ?? 0 : 0, record.time) }
     const r = await keepAs(send, card, cardBytes, extra, !!other).catch(() => ({}))
+    let kept = r.contact          // with another card for this key: nobody, until the button above is pressed
     const compared = !!r.contact?.compared && r.contact.comparedCard === hexOf(card.id)
     const ticks = ['Only your key opens it, and it was written for your key.', 'Signed with the key inside it: nobody changed it on the way.', back && 'It answers your last letter: your number came back.',
         r.contact ? (was ? `You know this key: ${r.contact.name}.` : `${r.contact.name} is in your contacts now, not compared yet.`) : ''].filter(Boolean)
@@ -58,10 +59,10 @@ export async function letterGiven({ send, bytes, place }) {
         h('div', { class: 'letter-text', id: 'letter-text' }, text),
         h('ul', { class: 'letter-ticks', id: 'letter-ticks' }, ...ticks.map((t, i) => h('li', r.contact && !was && i === ticks.length - 1 ? { 'data-until-compared': '' } : {}, t))),
         stamp(drawPattern, card),
-        r.conflict ? replaceBox(r.conflict, cardBytes, extra, () => {}) : '',
+        r.conflict ? replaceBox(r.conflict, cardBytes, extra, c => { kept = c }) : '',
         r.contact ? writeBack(send, r.contact) : '', opened.until ? done(opened) : '',
         ...(compared ? [] : [h('p', { class: 'muted', id: 'letter-compare' }, 'Not compared yet: the signature says that the letter and the key inside it come from the same person, and not who that is. Compare the number with them on a call.'),
-            r.contact ? await compareBox({ read: card, me, keep: async () => r.contact, label: 'We compared it', done: () => { place.querySelector('#letter-title').textContent = `A letter from ${r.contact.name}, compared`; for (const e of place.querySelectorAll('#letter-compare, [data-until-compared]')) e.remove() } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
+            r.contact || r.conflict ? await compareBox({ read: card, me, keep: async () => { if (!kept) throw new Error('First choose above whether this card takes the place of the one that you have.'); return kept }, label: 'We compared it', open: !!warn, done: () => { place.querySelector('#letter-title').textContent = `A letter from ${kept.name}, compared`; for (const e of place.querySelectorAll('#letter-compare, [data-until-compared]')) e.remove() } }) : '']))          // the number for both keys, with It is the same, as after a swap (cl-1.send.crm, live)
     place.append(h('p', { class: 'muted' }, h('a', { href: '/learn/what-a-letter-proves/', id: 'letter-what' }, 'What a letter proves, and what it does not')))          // #576 P2
     place.querySelector('#letter-title').focus()
 }

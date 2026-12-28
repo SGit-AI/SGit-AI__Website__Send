@@ -72,9 +72,13 @@ describe('letters, the whole way, as try.cjs went it', () => {
         if (n === 13) { await open(heron.page, 'l2.png'); await heron.page.click('#letter-back'); await write(heron.page, most, 'big.png') }          // Heron answers Ana's letter: the card given a second time offers Write to, not a letter
         await squeeze(ana.page, 'big.png', w, q, `big-${w}.jpg`); await open(ana.page, `big-${w}.jpg`); assert.equal(await text(ana.page), most)
     })
+    /** With a large warning the number to compare is open without a press, and the button that says "compared" stands with it and nowhere else (security, 28 December 2026). */
+    const numberOpen = async page => assert.deepEqual(await page.evaluate(() => { const n = document.querySelector('#swap-number'), b = document.querySelectorAll('#swap-same'); return [n?.open, document.querySelector('#swap-pair')?.checkVisibility(), b.length, n?.contains(b[0]), document.querySelectorAll('.quiet-line').length] }), [true, true, 1, true, 0])
     test('17. another key with a known name is a warning, and takes the place of nobody', async () => {
-        const fake = await M.visitor(); await key(fake.page, 'Lucky Heron', 'fake.png'); await fake.context.close(); await give(ana.page, 'fake.png'); await ana.page.waitForSelector('#swap-same-name', { timeout: WAIT })
+        const fake = await M.visitor(); await key(fake.page, 'Lucky Heron', 'fake.png'); await give(fake.page, 'ana.png'); await fake.page.waitForSelector('#swap-letter', { timeout: WAIT }); await fake.page.click('#swap-letter'); await write(fake.page, 'It is me, honest', 'fake-letter.png'); await fake.context.close(); await give(ana.page, 'fake.png'); await ana.page.waitForSelector('#swap-same-name', { timeout: WAIT })
         assert.match(await ana.page.innerText('#swap-same-name'), /Two cards call themselves Lucky Heron, with different keys\./); assert.equal((await contacts(ana.page)).filter(n => n === 'Lucky Heron').length, 2)
+        await ana.page.click('#swap-answer'); await ana.page.waitForSelector('#save-answer', { timeout: WAIT }); assert.ok(await ana.page.isVisible('#swap-same-name')); await numberOpen(ana.page)
+        await open(ana.page, 'fake-letter.png'); assert.ok(await ana.page.isVisible('#swap-same-name'), 'and under a letter'); await numberOpen(ana.page)
     })
     test('18. a key for one exchange whose day is over opens nothing any more', async () => {
         await ana.page.evaluate(async () => { const { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.put({ ...k, until: Date.now() - 1000 }) })

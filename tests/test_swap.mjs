@@ -178,17 +178,25 @@ describe('two browsers side by side: three messages, two drags', () => {
             const cardPng = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, mixed), name: ana.name, compare: '', filename: 'mixed.png' })
             const answer = await kc.makeAnswer({ send, mine: mixed, to: ben }), answerPng = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, answer.bytes), answer: true, filename: 'answer.png' })
             const rec = await kc.signRecord({ send, signer: signing, from: mixedRead, to: ben, content: enc('\nmade-up text from the middle'), purpose: 'secret' })
-            return { card: b64(new Uint8Array(await cardPng.file.arrayBuffer())), answer: b64(new Uint8Array(await answerPng.file.arrayBuffer())), sealed: `${b64(rec.bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}\n\nmade-up text from the middle`, encText: await send.keys.publicKeyText(ana.encryptKey), fp: ana.fingerprint }
+            const [L, { drawCard }, { envelope }, { toPng }] = await Promise.all([import('/assets/secret/letter.mjs'), import('/assets/secret/drawn/engine.mjs'), import('/assets/secret/drawn/stamp.mjs'), import('/assets/secret/drawn/png.mjs')]), canvas = document.createElement('canvas')
+            drawCard(canvas, { bytes: L.toStrip((await L.writeLetter({ send, kc, mine: { card: mixed, signingKey: signing.privateKey }, to: ben, text: 'made-up words from the middle' })).bytes), drawing: envelope({ key: true }), mood: 0, words: {} })
+            return { letter: b64(new Uint8Array(await (await toPng(canvas)).arrayBuffer())), card: b64(new Uint8Array(await cardPng.file.arrayBuffer())), answer: b64(new Uint8Array(await answerPng.file.arrayBuffer())), sealed: `${b64(rec.bytes).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}\n\nmade-up text from the middle`, encText: await send.keys.publicKeyText(ana.encryptKey), fp: ana.fingerprint }
         }, [card.toString('base64'), benCard])
         const { page } = ben, unchanged = async () => assert.deepEqual(await page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).find(c => c.name === 'Ana Made-Up')), before)
         // as a card
         await home(page); await give(page, 'mixed.png', Buffer.from(made.card, 'base64')); await page.waitForSelector('#swap-answer', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.match(await page.innerText('#swap-other-card'), /another signing key than the one that you have for Ana Made-Up/)
-        await page.click('#swap-answer'); await page.waitForSelector('#swap-replace', { timeout: WAIT }); assert.equal(await page.locator('#swap-kept').count(), 0); await unchanged()
+        await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT }); assert.equal(await page.locator('#swap-replace').count(), 1); assert.equal(await page.locator('#swap-kept').count(), 0); assert.ok(await page.isVisible('#swap-other-card')); assert.ok(await page.isVisible('#swap-pair'), 'with this warning the number is open without a press'); await unchanged()
         // as an answer
         await home(page); await give(page, 'answer.png', Buffer.from(made.answer, 'base64')); await page.waitForSelector('#swap-keep', { timeout: WAIT })
-        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.ok(await page.locator('#swap-other-card').isVisible())
+        assert.equal(await page.innerText('#swap-title'), 'Calls themselves Ana Made-Up, not compared yet'); assert.ok(await page.locator('#swap-other-card').isVisible()); assert.ok(await page.isVisible('#swap-pair'), 'and here too')
         await page.click('#swap-keep'); await page.waitForSelector('#swap-replace', { timeout: WAIT }); await unchanged()
+        // as a letter (security, 28 December 2026): the number stands open there too, and "compared" waits until the card has taken the place of the old one
+        await home(page); await give(page, 'letter.png', Buffer.from(made.letter, 'base64')); await page.waitForSelector('#letter-title', { timeout: WAIT })
+        assert.ok(await page.isVisible('#swap-other-card')); assert.ok(await page.isVisible('#swap-pair'), 'the number that the warning speaks of')
+        await page.click('#swap-same'); await page.waitForFunction(() => /First choose above/.test(document.querySelector('#swap-number').innerText), null, { timeout: WAIT }); assert.equal(await page.locator('#swap-compared').count(), 0); await unchanged()
+        await page.click('#swap-replace'); await page.waitForSelector('#swap-replaced', { timeout: WAIT }); await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await page.innerText('#letter-title'), 'A letter from Ana Made-Up, compared')
+        await page.evaluate(async c => (await import('/assets/app/keystore.js')).contacts.put(c), before); await unchanged()          // as it was, for the tests below
         // what the one in the middle signs never says "From Ana, compared"
         const state = await page.evaluate(async sealed => (await (await import('/assets/app/signed.js')).unwrap(await (await import('/assets/app/api.js')).loadApi(), sealed)).state, made.sealed)
         assert.notEqual(state, 'compared'); assert.equal(state, 'unknown')
