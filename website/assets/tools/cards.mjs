@@ -79,7 +79,7 @@ function replaced([, title, , , text, word]) {
     given = now
 }
 function occasion() {
-    const now = words.EVENTS[chosen('event')], [, , drawing, mood] = now; $('title').value = given.title; replaced(now)
+    const now = words.EVENTS[chosen('event')], [, , drawing, mood] = now; replaced(now)          // the title too: what was typed stays (#632)
     choices('drawings', 'drawing', DRAWINGS.map((d, i) => [i, d.name]), DRAWINGS.findIndex(d => d.id === drawing)); moods(mood)
 }
 const events = (on = 0) => choices('events', 'event', words.EVENTS.map(([name], i) => [i, name]), on)
