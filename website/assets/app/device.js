@@ -170,7 +170,7 @@ function browserNotes(accountKeys, tabOnly) {
 /** Count records without loading names or key material. An account already counts its own key on this page.
  * Each opening has its own nodes, so a late answer cannot replace a newer count. */
 function keyCounts(accountKeys, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts of this identity' : 'Keys and contacts in this browser'
     const line = (label, read) => {
         const value = h('strong', {}, '…')
         Promise.resolve().then(read).then(n => {

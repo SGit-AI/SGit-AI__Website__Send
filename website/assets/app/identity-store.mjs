@@ -16,13 +16,18 @@ export async function contactsIn(name) { const d = name && await db(name); if (!
 /** Where a key of this browser is already, by its fingerprint: the name of an identity, or null. */
 export async function alreadyHere(prints) {
     if (!prints.length) return null
-    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the identity ${a.name || 'without a name'}`]), [OLD, 'this browser, outside of an identity']])
+    for (const [name, where] of [...list().filter(a => a.ends !== 'tab').map(a => [`send.sgit.ai.keys.${a.id}`, `the identity ${a.name || 'without a name'}`]), [OLD, 'what it kept outside of an identity']])
         if ((await keysIn(name)).some(k => prints.includes(k.fingerprint))) return where
     return null
 }
 
 /** What read() gave (identity-file.mjs), kept as a new identity of this browser; drive: { fileId, revision } of its file in Google Drive, or null. Gives
  *  the new account, or throws when it could not be kept whole, and then nothing of it stays. */
+/** What came in with an identity, for "... is here": its name, which no translation changes, and each number by itself (#581). */
+const count = (n, one, more) => n === 1 ? one : more(n)
+export const whatCame = got => [count(got.keys.length, '1 key', n => `${n} keys`), ', ', count(got.contacts.length, '1 contact', n => `${n} contacts`), ', ', count(got.sent.length, '1 file sent', n => `${n} files sent`), '. ']
+/** A line made of parts, in the place that says how it goes. A name in it is { name }. */
+export function tellParts(el, parts) { el.replaceChildren(...parts.map(p => p.name === undefined ? p : Object.assign(document.createElement('span'), { translate: false, textContent: p.name }))) }
 export async function keepNew(got, { drive = null } = {}) {
     const a = startAccount(got.identity.ends, { name: got.identity.name })
     try {

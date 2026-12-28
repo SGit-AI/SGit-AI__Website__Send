@@ -12,7 +12,7 @@ import { rows, matching, counts, google, forKey, nameOf } from './sent-list.mjs'
 
 const FIRST = 20
 const send = await loadApi(), cfg = settings(send), ring = cfg.ring, K = send.KEYRING_KINDS
-if (accountNow()) document.querySelector('.sg-lead').textContent = 'The files that you sent from this account. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
+if (accountNow()) document.querySelector('.sg-lead').textContent = 'The files that you sent from this identity. The list stays in this browser. It is on no other device, and we cannot see it.'          // #507
 const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: $('#ask-all'), find: $('#find') }
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open

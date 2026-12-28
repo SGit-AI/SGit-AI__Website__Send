@@ -31,8 +31,8 @@ export async function sealedKey({ send, box, account, counted = () => {} }) {
     function draw(said = '', kind = 'ok') {
         if (onlyHere) {
             counted(open ? 1 : 0)
-            if (open) show(h('h3', {}, 'Your key, in this page only'), h('p', {}, 'It goes when you leave or reload this page, and with it whatever was encrypted for it. That is what an account of one tab is for.'), ...shareable(open))
-            else show(h('h3', {}, 'Your key'), h('p', {}, 'In an account of this tab, your key lives in this page only: it goes when you leave or reload the page.'), row(button('', 'Make a key for this page', async () => { open = await S.makeOnlyHere(send); draw('Made, in this page only.'); focus() }, { id: 'make-key' })))
+            if (open) show(h('h3', {}, 'Your key, in this page only'), h('p', {}, 'It goes when you leave or reload this page, and with it whatever was encrypted for it. That is what an identity of one tab is for.'), ...shareable(open))
+            else show(h('h3', {}, 'Your key'), h('p', {}, 'In an identity of this tab, your key lives in this page only: it goes when you leave or reload the page.'), row(button('', 'Make a key for this page', async () => { open = await S.makeOnlyHere(send); draw('Made, in this page only.'); focus() }, { id: 'make-key' })))
         } else if (!S.hasFile(storage)) { counted(0); return start() }
         else {
             const [k] = S.publicParts(storage); counted(k ? 1 : 0)
@@ -62,7 +62,7 @@ export async function sealedKey({ send, box, account, counted = () => {} }) {
     }
 
     function start() {
-        show(h('h3', {}, 'Your key'), h('p', {}, 'So that somebody can send you something that only you can open. In your account the key is kept sealed: it opens with eight words that you write down, and with a recovery code if you lose them. Nobody else has them, not even us.'),
+        show(h('h3', {}, 'Your key'), h('p', {}, 'So that somebody can send you something that only you can open. In your identity the key is kept sealed: it opens with eight words that you write down, and with a recovery code if you lose them. Nobody else has them, not even us.'),
             row(button('', 'Make my key', choose, { id: 'make-key' })))
     }
 

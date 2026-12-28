@@ -5880,7 +5880,7 @@ Something did not work? See [I cannot open a letter](/learn/problems/letter/).
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 
-This page needs JavaScript, because your account is kept only in your browser.
+This page needs JavaScript, because your identity is kept only in your browser.
 
 Looking in this browser…
 

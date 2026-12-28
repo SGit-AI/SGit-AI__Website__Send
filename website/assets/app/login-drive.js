@@ -5,7 +5,7 @@
 import { h, button, status, sure } from './ui.js'
 import { GOOGLE } from './google-config.js'
 import { current, end, setDrive, RING, REMOVED } from './accounts.mjs'
-import { db, done, keysIn, contactsIn, alreadyHere, keepNew } from './identity-store.mjs'
+import { db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
 const box = document.getElementById('drive-page')
 const DRIVE_RISK = 'Kept in your Google Drive, Google can read it, and so can whoever gets into your Google account. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
@@ -66,7 +66,7 @@ async function fromDrive() {
         tell('Looking in your Google Drive…', 'ok'); const t = await driveTools(), files = await t.google.identityFiles()
         if (!files.length) return tell('There is no identity of Send in this Google Drive yet. Start one in this browser, then keep it in your Google Drive.', 'ok')
         tell(files.length === 1 ? 'One identity in your Google Drive.' : `${files.length} identities in your Google Drive.`, 'ok')
-        place.replaceChildren(...files.map(f => h('li', {}, f.name, ' ', button('Use this one', async () => { try { const { text, revision } = await t.google.readIdentity(f.id); await bring(t, text, tell, { fileId: f.id, revision }) } catch (e) { tell(e.message) } }, 'secondary', { 'data-drive-file': f.id }))))
+        place.replaceChildren(...files.map(f => h('li', {}, h('span', { translate: 'no' }, f.name), ' ', button('Use this one', async () => { try { const { text, revision } = await t.google.readIdentity(f.id); await bring(t, text, tell, { fileId: f.id, revision }) } catch (e) { tell(e.message) } }, 'secondary', { 'data-drive-file': f.id }))))
     } catch (e) { tell(e.message) }
 }
 
@@ -77,8 +77,7 @@ async function bring(t, text, tell, drive) {
     const got = await t.F.read({ send: t.send, text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
     if (twice && !sure(`A key in this identity is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) { tell('Nothing was kept.', 'ok'); return false }
     await keepNew(got, { drive })
-    const many = (n, one, more) => `${n} ${n === 1 ? one : more}`
-    await draw({ said: `${got.identity.name} is here, from your Google Drive: ${many(got.keys.length, 'key', 'keys')}, ${many(got.contacts.length, 'contact', 'contacts')}, ${many(got.sent.length, 'file sent', 'files sent')}. It stays in step with Drive when you press Bring it in step now.` })
+    await draw({ said: [{ name: got.identity.name }, ' ', 'is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] })
     return true
 }
 /** Both at once: the file in Drive for good, then this browser's copy. If Drive cannot be reached, nothing is deleted, and the page says so. */
@@ -97,6 +96,6 @@ async function draw({ said = '' } = {}) {
             h('p', { class: 'row-actions' }, button('Look in my Google Drive', fromDrive, '', { id: 'from-drive' })), h('ul', { id: 'drive-files' })),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
         part ? '' : says, h('p', {}, h('a', { href: '/login/' }, 'Back to your identity')))
-    if (said) status(box.querySelector('#drive-says'), said, 'ok')
+    const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
 }
 draw()

@@ -32,11 +32,11 @@ async function offer(setup) {
     box.replaceChildren(h('h2', {}, 'Set up feedback on this device?'),
         h('p', {}, 'What you write here goes, encrypted, to ', h('strong', {}, setup.to.label || 'the team of Send'), '. Only they can read it. Nobody else, not even we on this page, can.'),
         h('p', {}, 'Their key: ', h('code', { id: 'fb-key' }, setup.to.fingerprint), '. Compare it with what they told you.'),
-        h('p', { class: 'muted' }, current() ? 'It is kept in your account of this browser.' : 'This starts an account of this browser, with one press, and keeps it there.'),
+        h('p', { class: 'muted' }, current() ? 'It is kept in an identity of this browser.' : 'This starts an identity of this browser, with one press, and keeps it there.'),
         h('p', { class: 'row-actions' }, button('Set it up', async () => {
             try {
                 let account = current()
-                if (account && !account.keys) return status(says, 'An account of this tab cannot keep the key of this device. Start an account that stays, on Your Send, and give the picture again.', 'error')
+                if (account && !account.keys) return status(says, 'An identity of this tab cannot keep the key of this device. Start an identity that stays, in the User area, and give the picture again.', 'error')
                 if (!account) { start('never'); account = current() }
                 await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 write(account)

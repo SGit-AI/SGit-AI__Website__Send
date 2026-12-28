@@ -219,7 +219,7 @@ for (const ends of ['never', 'tab']) test('account ' + ends + ' keeps its counts
         const panel = page.locator('#browser-notes')
         const expected = ends === 'tab' ? 'Temporary identity for this tab only' : 'Saved identity chosen for this tab'
         assert.ok((await panel.innerText()).includes(expected))
-        assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /in this tab/ : /this account/)
+        assert.match(await page.innerText('#key-counts h3'), ends === 'tab' ? /in this tab/ : /of this identity/)
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
