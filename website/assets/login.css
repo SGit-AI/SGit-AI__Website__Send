@@ -53,7 +53,11 @@
 .login-page #name-edit .btn:hover { background: var(--sg-glow-hover); border-color: var(--sg-glow-hover); }
 .login-stage #name-says { color: var(--sg-on-stage); margin: 8px 0 0; }
 .login-stage #name-says:empty { display: none; }
-.login-have { align-items: start; display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 17rem), 1fr)); margin: var(--sg-sp-2) 0 var(--sg-sp-5); }          /* People, Sent, Keys: three boxes */
+.login-have { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin: var(--sg-sp-2) 0 var(--sg-sp-5); }          /* People, Sent, Keys: three boxes */
+@media (min-width: 44rem) {          /* People over Sent, and Keys, which says the most, as high as the two beside them */
+    .login-have { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .login-have > :last-child { grid-column: 2; grid-row: 1 / span 2; }
+}
 .login-have .login-box { align-content: start; background: var(--sg-panel); border: 1.5px solid var(--sg-border); border-radius: 20px; box-shadow: var(--sg-lift); display: grid; gap: 10px 12px; grid-template-columns: auto minmax(0, 1fr) auto; margin: 0; min-width: 0; overflow-wrap: anywhere; padding: 16px; }
 .login-box h3 { align-self: center; margin: 0; }
 .login-box > :not(.login-icon, h3, .login-count) { grid-column: 1 / -1; margin: 0; }

@@ -103,4 +103,4 @@ Type one, and send it to somebody you work with.
 
 [Put a login in a picture](/secret/share/)
 
-More: [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)
+More: [MSPs](/for/msps/) · [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)

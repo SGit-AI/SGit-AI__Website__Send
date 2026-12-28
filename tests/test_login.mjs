@@ -166,3 +166,10 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: the name is the titl
     await page.click('#remove'); await page.waitForSelector('#keep', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'the page that ends it has a title again'); assert.notEqual((await titles())[0], '')
     clean(v); await v.context.close()
 })
+
+for (const width of [390, 1440]) test(`${width} px: People, Sent and Keys stand in order, and side by side they are as high as each other, with nothing in them yet (#605 B)`, async () => {
+    const v = await visitor({ viewport: { width, height: 900 } }), { page } = v; await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+    const [people, sent, keys] = await page.locator('.login-have > .login-box').evaluateAll(l => l.map(e => { const r = e.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left } })); assert.ok(sent.top >= people.bottom, 'Sent under People')
+    if (width < 700) assert.ok(keys.top >= sent.bottom); else { assert.ok(Math.abs(keys.top - people.top) <= 1 && Math.abs(keys.bottom - sent.bottom) <= 1, JSON.stringify({ people, sent, keys })); assert.ok(keys.left > people.left) }
+    clean(v); await v.context.close()
+})

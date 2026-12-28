@@ -98,4 +98,4 @@ Give it the address of that page. It is written for agents.
 
 [Read how an agent sends](/use/agents/)
 
-More: [People who hand over logins](/for/handing-over-logins/) · [Who it is for](/for/)
+More: [MSPs](/for/msps/) · [People who hand over logins](/for/handing-over-logins/) · [Who it is for](/for/)

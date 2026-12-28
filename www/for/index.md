@@ -11,6 +11,11 @@
 One page for each group. Each says what works today, from [the list of what exists](/about/reality/).
 
 - [
+**MSPs**Offer it to your customers, with your name on it
+
+](/for/msps/)
+
+- [
 **People who hand over logins**Stop leaving passwords in chats
 
 ](/for/handing-over-logins/)
