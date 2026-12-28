@@ -39,7 +39,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
     function restore(title) {
         const place = h('div')
         restoreForm({ send, box: place, done: async (_, said) => { await draw(); saved(); if (said) box.prepend(h('p', { class: 'sg-note', id: 'backup-card-says', role: 'status' }, said)) } })          // whether the card came back too (#574)
-        return h('details', { class: 'under' }, h('summary', {}, title), place)
+        return h('details', { class: 'under', id: 'backup', ...(location.search === '?backup' ? { open: '' } : {}) }, h('summary', {}, title), place)          // from a letter that has no key here: open at once (#577)
     }
 
     /** The key from /tools/key-pair/: its backup came with the page, encrypted, and the words that the person saved with it bring it into this browser. */

@@ -34,7 +34,8 @@ export async function letterGiven({ send, bytes, place }) {
     const says = h('p', { class: 'progress', role: 'status', id: 'letter-says' }); place.replaceChildren(says); status(says, 'Opening the letter, in this browser…')
     const [L, kc, { drawPattern }] = await Promise.all([import('../secret/letter.mjs'), import('../secret/key-card.mjs'), import('../secret/drawn/stamp.mjs')])
     const keys = (await myKeys.list().catch(() => [])).filter(k => k.card && k.privateKey)
-    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'), help('browser'))
+    if (!keys.length) return place.replaceChildren(h('p', { class: 'sg-warn', id: 'letter-wrong' }, 'You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.'),
+        h('p', { id: 'letter-no-backup' }, 'Is that key gone, or did you delete it? Then only a backup brings it back. Without one, nobody can open this letter.'), h('p', {}, h('a', { href: '/keys/?backup', id: 'letter-backup' }, 'I have a backup of my key')), help('browser'))
     let got = null, me = null, opened = null, wrong = L.SAY.forOther, code = 'forOther'
     for (const k of keys) {
         try { me = await kc.readCard(fromB64(k.card)); got = await L.readLetter({ send, kc, bytes, me, privateKey: k.privateKey }); opened = k; break }
