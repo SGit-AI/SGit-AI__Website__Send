@@ -44,7 +44,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Design 8, The jumper](/designs/8/index.md): The page is one long jumper, knitted from small marks. Type a password, and get a picture in which the pattern is the password, encrypted. One of the designs for the home page of send.sgit.ai.
 - [Design 9, Departures](/designs/9/index.md): A proposal for the home page of Send. The words arrive as marks, and turn into words for the right person.
 - [Examples to open](/examples/index.md): Photos, a gallery, notes, a table, a folder, a drawing, a film, a sound and seven messages, each encrypted inside a picture by Send. Open one, drag it, or download it.
-- [Tell us](/feedback/index.md): A message to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
+- [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
 - [People who hand over logins](/for/handing-over-logins/index.md): Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
@@ -4183,15 +4183,15 @@ Drop a file or type a password, and Send makes the picture, in your browser.
 
 ==============================================================================
 
-# Tell us
+# Messages
 
-> A message to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
+> Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 
 *Source: <https://send.sgit.ai/feedback/> · send.sgit.ai v0.2.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
-# Tell us
+# Messages
 
 Say what you saw, and add pictures. Only the one who reads it can open it.
 

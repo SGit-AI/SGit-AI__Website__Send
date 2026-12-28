@@ -6,7 +6,7 @@ import { GOOGLE } from './google-config.js'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/12024027c0/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/a1116d121c/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/: the Google Drive page in the language of this one (#637)
 const place = browserPlace()
