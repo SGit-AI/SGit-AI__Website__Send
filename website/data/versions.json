@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.34",
+      "version": "v0.2.35",
+      "date": "2026-12-27",
+      "kind": "docs",
+      "title": "Security in Portuguese, and what this browser keeps, again",
+      "notes": "The page about security and From send.sgraph.ai to here are in Portuguese, and the second one is right again in English: it said that this site has no folders, secrets, viewers or gallery, and it has them (issue 581). On Keys, Refresh reads the list of what this browser keeps again in place, and says so when the browser does not let it look (issue 509). /admin/drive-check/ shows which files of Send a second device finds in a Google Drive, before an identity can be kept there. That part is built and switched off (issue 605). A newer push stops the tests of the older one (issue 534)."
+    },
+    {
+      "version": "v0.2.34", "released": true,
       "date": "2026-12-27",
       "kind": "feature",
       "title": "Take an identity with you, as one file",

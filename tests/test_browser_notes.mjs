@@ -52,6 +52,47 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' list browser and tab n
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' refresh both note lists in place and report a partial check', async () => {
+    const tr = path.startsWith('/pt/') ? pt : s => s
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForLoadState('networkidle')
+        const panel = page.locator('#browser-notes'), refresh = panel.locator('#refresh-notes')
+        v.sent.length = 0
+        await panel.locator(':scope > summary').press('Enter')
+        await panel.getByText(tr('How Send reads settings and notes'), { exact: true }).press('Enter')
+        for (const text of [
+            'This page can read the stored text without asking you first. It measures the text in UTF-8 bytes. It does not open the files listed in it.',
+            'The browser gives no date for when each setting or note was saved. Values and unfamiliar names stay hidden.'
+        ]) assert.ok((await panel.innerText()).includes(tr(text)))
+        await page.evaluate(() => {
+            localStorage.setItem('sgit.send.ui.theme', 'sample-colour')
+            sessionStorage.setItem('future-note', 'maré')
+        })
+        assert.equal(await refresh.innerText(), tr('Refresh settings and notes'))
+        await refresh.press('Space')
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'refresh-notes')
+        const status = panel.locator(':scope > div > [role=status]')
+        assert.equal(await status.innerText(), tr('Checked both lists again.'))
+        const entries = panel.locator('h3 + ul li')
+        assert.match(await entries.filter({ hasText: tr('Page colours') }).innerText(), /13 B/)
+        assert.ok(await entries.filter({ hasText: tr('Other entry') }).filter({ hasText: '5 B' }).count())
+        assert.doesNotMatch(await panel.innerHTML(), /sample-colour|future-note|maré/)
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        await page.evaluate(() => {
+            localStorage.removeItem('sgit.send.ui.theme')
+            Object.defineProperty(window, 'sessionStorage', { get() { throw new Error('unavailable') } })
+        })
+        await refresh.press('Enter')
+        assert.equal(await status.innerText(), tr('Some settings or notes could not be checked.'))
+        assert.equal(await entries.filter({ hasText: tr('Page colours') }).count(), 0)
+        assert.ok((await panel.innerText()).includes(tr('This browser did not allow a check here.')))
+        assert.equal(v.sent.length, 0)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
+
 // Seed after loading so no setting can affect the page that reads the list.
 for (const path of ['/keys/', '/pt/keys/']) test(path + ' recognise settings and one-use notes without consuming them', async () => {
     const translate = path.startsWith('/pt/') ? pt : s => s

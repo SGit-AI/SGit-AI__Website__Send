@@ -26,7 +26,7 @@ It works for JPEG, PNG and WebP, also when they move, and for HEIC, the kind tha
 | The ciphertext, and its size (the plaintext plus 28 bytes for a transfer) | The plaintext |
 | When it was uploaded, and how many times it was downloaded | The file name: it is inside the ciphertext |
 | A hash of the sender's IP, salted daily | The decryption key: it is in the link's fragment |
-| The `content_type_hint` the sender chose | The vault key or the passphrase; it stores a hash of the write key and compares |
+| What the sender put into `content_type_hint` | The vault key or the passphrase; it stores a hash of the write key and compares |
 | Your access key, hashed, to decide whether you may upload | Who you sent the link to, your passphrase, and for whose key a file is encrypted |
 
 The server is a capability-checked ciphertext store: every access decision it makes is a hash comparison, and it never holds a raw key. A full compromise of it yields ciphertext and hashes. That property is the whole product rather than a feature of it, and [sgit.ai's security page](https://sgit.ai/security/) covers it from the server's side.
@@ -70,7 +70,7 @@ The **access key** says who may upload. It goes in a request header to the serve
 | What | Where it is | Who could open it all the same |
 |---|---|---|
 | The passphrase | in your head, and on the page while you send or open | whoever has the link or the picture, and guesses it. Each guess costs 600,000 PBKDF2 rounds. Six of our words are about 1.07 x 10^15 possibilities; a word that you think of is far fewer |
-| The private half of a person's key | in their browser's storage. Outside an identity: in a form that no page can copy out, and in their backup, encrypted with eight words. In an identity: in a form that can be copied out, so that the identity can move, and with no backup | whoever uses their browser, or has the backup and the words. A page on this site can use the key while it runs. Code that attacks this site, or a bad browser extension, could also copy the key of an identity |
+| The private half of a person's key | in their browser's storage. Outside an identity: in a form that no page can copy out, and in their backup, encrypted with eight words. In an identity: in a form that can be copied out, so that the identity can move, and with no backup. The file of an identity, if one was saved, is not encrypted | whoever uses their browser, has the backup and the words, or has the file of an identity, if one was saved. A page on this site can use the key while it runs. Code that attacks this site, or a bad browser extension, could also copy the key of an identity |
 | The public half | in the picture with the public key | it opens nothing. But a false one, put in its place on the way, opens what you send. That is why you compare the fingerprint |
 
 **To compare the fingerprint:** call the person on a number that you know. Compare the whole fingerprint together. If it differs, stop.

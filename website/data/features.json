@@ -265,10 +265,9 @@
         },
         {
           "feature": "Locales other than en-GB",
-          "status": "absent",
-          "since": "",
-          "evidence": "one language; send.sgraph.ai has seventeen",
-          "short": "Another language than English"
+          "status": "trial",
+          "since": "v0.2.28",
+          "evidence": "Portuguese of Portugal on the pages that `website/lang/pages.json` names; send.sgraph.ai has seventeen languages (Issues__Send #581)"
         },
         {
           "id": "inside-app",

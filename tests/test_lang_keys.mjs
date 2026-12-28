@@ -24,9 +24,9 @@ test('/send/: the page, a secret and a file', async () => {
 })
 test('/keys/: a key is made, its backup saved, and the key deleted; badges; and everything removed', async () => {
     const v = await visit('/keys/'), { page } = v; await unfold(page); await none(page, 'no key yet'); await page.click('#make-key'); await page.click('#backup-offer summary', { timeout: WAIT }); await none(page, 'the words'); await saved(page, () => page.click('#save-backup')); await page.waitForTimeout(800); await unfold(page); await none(page, 'the key')
-    await page.locator('#this-device button').first().click(); await page.waitForTimeout(500); await none(page, 'what will be gone'); await page.click('#remove-no'); await page.waitForTimeout(300)
+    await page.click('#remove-all'); await page.waitForTimeout(500); await none(page, 'what will be gone'); await page.click('#remove-no'); await page.waitForTimeout(300)
     await page.getByRole('button', { name: pt('Delete this key') }).click(); await page.waitForTimeout(800); assert.ok(v.asked.startsWith(pt('Delete the key {} from this browser?', '\u0000').split('\u0000')[0]), v.asked); await none(page, 'deleted')
-    await page.locator('#this-device button').first().click(); await page.waitForTimeout(300); if (await page.isVisible('#remove-yes')) await page.click('#remove-yes'); await page.waitForTimeout(1500); await none(page, 'everything removed'); assert.deepEqual(v.faults, []); await v.context.close()
+    await page.click('#remove-all'); await page.waitForTimeout(300); if (await page.isVisible('#remove-yes')) await page.click('#remove-yes'); await page.waitForTimeout(1500); await none(page, 'everything removed'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 test('/contacts/: somebody is added with a name that is a word of ours, compared, renamed, saved in a file and removed', async () => {
     const v = await visit('/contacts/'), { page } = v, name = 'Keys'; await unfold(page); await none(page, 'nobody yet'); await page.fill('#key-text', 'hello'); await page.waitForTimeout(500); await none(page, 'no key'); await page.setInputFiles('#key-picture', picture(await agentFile('crumb/private-key.png'))); await page.waitForTimeout(1500); await none(page, 'a private key')

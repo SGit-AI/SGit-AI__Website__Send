@@ -45,7 +45,6 @@
  "Start here": "Começa aqui",
  "Tell it to them another way, on a call or in person.": "Diz-lhas de outra maneira, numa chamada ou em pessoa.",
  "The Send server is": "O servidor do Send é",
- "The passphrase": "As palavras secretas",
  "The picture with their public key": "A imagem com a chave pública dessa pessoa",
  "They make it once, in their own browser, and the page gives them a picture for you: their public key. Send them this:": "Essa pessoa faz a chave uma vez, no navegador dela, e a página dá-lhe uma imagem para ti: a chave pública. Envia-lhe isto:",
  "This box needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.": "Esta caixa precisa de JavaScript, porque encripta no teu navegador. Liga-o e carrega a página outra vez.",

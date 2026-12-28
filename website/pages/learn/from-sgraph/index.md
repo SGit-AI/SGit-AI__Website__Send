@@ -17,9 +17,12 @@ description: What send.sgraph.ai did, what stopped it, what this site keeps, wha
 
 - **Keys that are kept.** Every key this site makes goes into [the keyring](/keys/) on the device, with a kind, exportable.
 - **Files in vaults.** A file can go into a vault instead of a one-shot transfer: versioned, updatable, browsable, clonable with sgit, shared read-only with a key that cannot write.
-- **QR codes first.** Every share is drawn as a code; the long-key hand-over that broke the flow is optional.
+- **A picture in place of a link.** What you hand over is a picture that goes through any chat. A secret, or a file of up to 20 MB, is whole inside it. The hand-over of a long key, which broke the flow, is gone.
+- **For one person.** You can encrypt something for one person's key, and swap keys with somebody in three pictures.
 - **The code as a release of its own.** [api.send.sgit.ai](https://api.send.sgit.ai) holds the modules, versioned and never edited, so the site is the usage and anyone can embed the same code.
 
 ## What it does not carry yet
 
-Counted from send.sgraph.ai's own reality file at v0.25 and its UI at v0.3.x on 20 October 2026, and listed as proposed in [this site's reality file](/about/reality/): folder transfers, text and secret transfers, uploads over 4 MB through presigned multipart, the seventeen locales, the share zip of a whole vault behind a token, the gallery and viewers, the admin console, the data rooms. Some of it will come as releases of the API; some of it belongs to the vault browser at [vault.sgraph.ai](https://vault.sgraph.ai) and will stay there.
+Counted from send.sgraph.ai's own reality file at v0.25 and its UI at v0.3.x on 20 October 2026, and looked at again on 27 December 2026: uploads over 4 MB through our server, most of its seventeen languages, the share zip of a whole vault behind a token, the admin console, the data rooms. [This site's reality file](/about/reality/) has the list. Some of it will come as releases of the API; some of it belongs to the vault browser at [vault.sgraph.ai](https://vault.sgraph.ai) and will stay there.
+
+**Here since then:** folders, as one zip; text and secrets; a gallery and viewers for what somebody got; files of up to 100 MB through your own Google Drive; and Portuguese, on a part of the site.

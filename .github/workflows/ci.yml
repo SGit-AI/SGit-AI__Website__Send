@@ -144,6 +144,11 @@ jobs:
     name: parts, machine ${{ matrix.machine }}
     runs-on: ubuntu-24.04
     timeout-minutes: 20
+    # A newer push to the same branch stops the ten machines of the older one: the newer has its commits too, and runs every test (Issues__Send #534). Only these: the gate and the scan for keys in the job app always end, because a
+    # key that was pushed is public, also when a later push drops the commit (security). dev, main, a run started by hand and a pull request have a group of their own, so nothing stops them. The machine is in the name, or the ten stop each other.
+    concurrency:
+      group: parts-${{ github.event_name == 'push' && github.ref != 'refs/heads/dev' && github.ref != 'refs/heads/main' && github.ref || github.run_id }}-${{ matrix.machine }}
+      cancel-in-progress: true
     strategy:
       fail-fast: ${{ !inputs.go_on }}          # the first failure stops the rest: Dinis, 26 Dec 2026 (Issues__Send #534). "go_on" shows all of them
       matrix:

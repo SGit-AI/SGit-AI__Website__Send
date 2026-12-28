@@ -16,12 +16,14 @@
   "/learn/problems/letter/": ["every-*", "learn-letter"],
   "/learn/what-a-letter-proves/": ["every-*", "learn-proves"],
   "/learn/": ["every-*", "learn-how*"],
+  "/learn/security/": ["every-*", "learn-security*"],
+  "/learn/from-sgraph/": ["every-*", "learn-sgraph"],
   "/learn/security/bounty/": ["every-*", "learn-bounty"],
   "/learn/letters/": ["every-*", "learn-cards*", "vault-files"],
   "/learn/qr-codes/": ["every-*", "learn-codes"],
   "/learn/vaults-and-keys/": ["every-*", "learn-vaults"],
   "/examples/": ["every-*", "examples", "vault-files"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/bounty/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }
