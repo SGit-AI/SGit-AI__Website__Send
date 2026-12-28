@@ -1,5 +1,6 @@
 /* product.css, with its comments: website/assets/product.css of github.com/SGit-AI/SGit-AI__Website__Send */
 :where(.h){font-size:1.0625rem;line-height:1.55;overflow-wrap:break-word}
+@media(max-width:360px){main:where(.h){overflow-wrap:anywhere}.h :is(table,.sealed-line){overflow-wrap:break-word}}          /* with large letters a long word would hold a column open, wider than the screen (issue 645) */
 :where(.h) :is(h1,h2,h3,p,ul,ol,dl,dd){margin:0;padding:0}:where(.h) h2{border:0}:where(.h) :is(ul,ol){list-style:none}
 :where(.h) :is(h1,h2,h3){color:var(--sg-text-heading);line-height:1.12;letter-spacing:-.025em;text-wrap:balance}
 :where(.h) h1{font-size:clamp(2.35rem,1.5rem + 3.6vw,4.1rem);font-weight:800;letter-spacing:-.035em;line-height:1.04}
