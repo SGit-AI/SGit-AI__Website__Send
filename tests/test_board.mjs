@@ -52,6 +52,16 @@ describe('the Boardroom', { concurrency: 2 }, () => {
     })
 })
 
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px, with the keyboard: from the fourth answer to the decision (issue 624)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v          // an English browser, also on the Portuguese page
+    await go(page, lang + AT); await page.click('#b-start', { timeout: WAIT }); await page.locator('#b-levels button').nth(4).click(); await page.waitForSelector('#thing-margaret', { timeout: WAIT })
+    for (const who of IDS) { await page.focus('#thing-' + who); await page.keyboard.press('Enter'); await page.waitForFunction(w => document.querySelector(`#thing-${w}.b-read`), who, { timeout: WAIT }) }
+    assert.ok(await page.evaluate(() => document.activeElement.matches('#b-screen .b-go')), 'the keyboard is on the decision')
+    await page.keyboard.press('Enter'); await page.waitForSelector('#b-screen .b-budget', { timeout: WAIT }); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox', 'Tab reaches the first choice')
+    for (const o of OPTIONS.filter(o => ['keys', 'backup', 'pay'].includes(o.id))) await page.check(`input[value=${o.id}]`)
+    await page.locator('#b-screen .b-budget button').click(); await page.waitForSelector('#b-screen .b-end a.b-go', { timeout: WAIT }); assert.deepEqual(v.faults, [])
+})
+
 test('every word of the story is there in Portuguese too, and what Rui reads stays as it is (issue 581)', () => {
     const read = f => JSON.parse(readFileSync(new URL(`../website/lang/pt/use-board-${f}.json`, import.meta.url), 'utf8')), have = { ...read('game'), ...read('story') }, need = [], note = n => n.lang || need.push(n.card, n.title, n.lead, n.ask, ...(n.points ?? []), ...(n.bars ?? []).map(b => b[0]))
     for (const [i, l] of LEVELS.entries()) need.push(`${i + 1}. ${l.name}`, i && l.name, l.title, l.text, l.hint, l.learn); [...Object.values(BRIEFINGS), ...Object.values(ANSWERS), PRIVATE].forEach(note); need.push(...OPTIONS.map(o => o.name), OWEN.wants)
