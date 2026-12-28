@@ -13,6 +13,7 @@ const DRIVE_RISK = 'Kept in your Google Drive, Google can read it, and so can wh
 const driveOn = async () => GOOGLE.identities === true && !!GOOGLE.clientId
 async function driveTools() {
     const [google, F, D, { loadApi }] = await Promise.all([import('./google.js'), import('./identity-file.mjs'), import('./drive-identity.mjs'), import('./api.js')])
+    await google.ready          // a sign-in that this browser kept: then no window opens (#658)
     if (!google.isSignedIn()) await google.signIn({})
     return { google, F, D, send: await loadApi() }
 }

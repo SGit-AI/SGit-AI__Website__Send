@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -93,6 +93,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Expiry (1, 7, 30 days, never) and download caps (unlimited, 1, 5); every transfer revocable from Keys | shipped | v0.1.0 | `assets/app/send.js`, `assets/app/keys.js` |
 | Several files, each under 4 MB, into a vault | shipped | v0.1.0 | `assets/app/send.js` sendVault |
 | Send one file of up to 100 MB through your own Google Drive: encrypted here, saved there, for whoever has the link, with a passphrase or for one person, and Take it back. We never have the file | trial | v0.1.11 | `assets/app/google.js`, `assets/app/send-google.js`, `tests/test_google.mjs` against a pretend Google. The site is registered with Google since 2026-12-23 (Issues__Send #72, with a threat model). On for everybody since v0.1.44; read by our own security agent |
+| Stay signed in to Google, since v0.2.40: over a reload and over the pages of Send, for up to an hour, kept in this browser and encrypted with a key that cannot leave it; gone when you disconnect or sign out | trial | v0.2.40 | `website/assets/app/google-keep.mjs`, `tests/test_signin.mjs` against a pretend Google (Issues__Send #658) |
 | Files over 4 MB through our server (presigned multipart) | proposed |  | a larger file goes in a picture (20 MB) or through your own Google Drive (100 MB). On our server the page refuses at once, for a link and for a vault: tried on the real server on 2026-12-23, where a file of 4.3 MB went into a vault and one of 4.6 MB did not. The server route for larger files exists (Issues__Send #18, #277) |
 | Folder transfers in the format of send.sgraph.ai | proposed |  | not in the pinned release; a folder goes as one zip |
 | Locales other than en-GB | trial | v0.2.28 | Portuguese of Portugal on the pages that `website/lang/pages.json` names; send.sgraph.ai has seventeen languages (Issues__Send #581) |
@@ -283,4 +284,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, six use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 84 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 85 trial.

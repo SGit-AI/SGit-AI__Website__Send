@@ -13,6 +13,11 @@ export const WIDTH = 1080, HEIGHT = 1350
 const PAD = 72, WIDE = WIDTH - 2 * PAD, NIGHT = '#0b1f33', CREAM = '#f6f2e9', SOFT = '#4B5468', LINK = '#0A6660'
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif'
 const HEAD = 128, TEXT = 212, CODE = { x: PAD, y: 646, width: WIDE, height: 640 }
+/** Paints over the code of such a card, on a copy of it of any size, with the colour of the paper beside it. */
+export function noCode(ctx, scale) {
+    const [r, g, b] = ctx.getImageData(Math.floor(PAD / 2 * scale), Math.floor((CODE.y + CODE.height / 2) * scale), 1, 1).data
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.fillStyle = `rgb(${r},${g},${b})`; ctx.fillRect(Math.floor((PAD - 24) * scale), Math.floor((CODE.y - 24) * scale), Math.ceil((CODE.width + 48) * scale), Math.ceil((HEIGHT - CODE.y + 24) * scale))
+}
 
 export async function drawCard(canvas, { title, address, until, locked, bytes, kind }) {
     canvas.width = WIDTH; canvas.height = HEIGHT

@@ -251,6 +251,12 @@
           "at": "/send/"
         },
         {
+          "feature": "Stay signed in to Google, since v0.2.40: over a reload and over the pages of Send, for up to an hour, kept in this browser and encrypted with a key that cannot leave it; gone when you disconnect or sign out",
+          "status": "trial",
+          "since": "v0.2.40",
+          "evidence": "`website/assets/app/google-keep.mjs`, `tests/test_signin.mjs` against a pretend Google (Issues__Send #658)"
+        },
+        {
           "feature": "Files over 4 MB through our server (presigned multipart)",
           "status": "proposed",
           "since": "",

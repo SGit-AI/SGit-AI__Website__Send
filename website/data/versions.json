@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.40",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "Stay signed in to Google, and a card that stands still while you type",
+      "notes": "A sign-in with Google lasts over a reload and over the pages of Send, for up to an hour: it is kept in this browser, encrypted with a key that cannot leave it, and is deleted when you disconnect or sign out (issue 658). The pages say that Google treats Send and some other sites of ours as one app, name those sites, and say what Disconnect and ending the permission at Google do. The page about privacy has a part about your own Google Drive. While you type, the picture on the page stands still: the next one is made when you stop, and never two in one second (issue 666). After opening, the words of the next step stand in the middle, and what Copy says stands beside Copy (issue 606)."
+    },
+    {
       "version": "v0.2.39",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A next step after opening, a better Tell us, and a name on your key",

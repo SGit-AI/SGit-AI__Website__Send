@@ -32,7 +32,7 @@ const NOTES = ['', 'At most 12 letters: a name, a year, a greeting. Everybody wh
 const NOT = { ELONG: 'At most 12 letters in a line, please.', EFINE: 'This word has too many small details for a card. Take fewer letters, or another drawing.', ESMALL: 'These letters are too small to hold a message. Take fewer of them.', ELOAD: 'The part of this page that draws words did not load. Load the page again.' }
 const SAYS = { ready: 'Your card is ready.', making: 'Making the card', example: 'Write a message, and the card is made.', long: 'This message is too long for a card. Make it shorter.', error: 'The card could not be made. Load the page again.' }
 const chosen = name => Number(document.querySelector(`input[name=${name}]:checked`).value)
-let file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
+let told = '', file = null, made = null, maker = null, given = { title: '', text: '', line: '', word: '' }, words = { EVENTS, TITLE: CARD.title, line }, sealed = null
 
 function choices(box, name, rows, on = 0) {
     $(box).lastElementChild.replaceChildren(...rows.map(([value, text], i) => {
@@ -40,13 +40,14 @@ function choices(box, name, rows, on = 0) {
         label.append(input, text); return label
     }))
 }
-const live = keepCard({ image: $('card'), limit: MOST, name: NAME, changed(state, card) {
+const live = keepCard({ image: $('card'), limit: MOST, name: NAME, pause: 900, gap: 1000, still: true, changed(state, card) {
     made = state === 'ready' ? card : null; file = made?.file ?? null
     for (const id of ['copy', 'save', 'share', 'try']) $(id).disabled = !file
     if (file) $('share').hidden = !navigator.canShare?.({ files: [file] })
     $('card').classList.toggle('c-press', !!file && !$('share').hidden)
     $('copy').classList.toggle('secondary', !$('share').hidden)
-    say($('says'), state === 'error' && card?.over ? chosen('mode') === 1 ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.` : `This message is about ${card.over} letters too long for this card. Make it shorter.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? ''))
+    const now = state === 'error' && card?.over ? chosen('mode') === 1 ? `This message is about ${card.over} letters too long for this card. Make it shorter, or take a shorter word.` : `This message is about ${card.over} letters too long for this card. Make it shorter.` : state === 'error' && NOT[card?.code] || (SAYS[state] ?? '')
+    if (now !== told || state !== 'making') say($('says'), now); told = now          // once, and not again at each letter
 } })
 /** What is written in large letters: capitals, one line with a drawing and up to three alone. When there is nothing, the word of the occasion. */
 function lines(mode) { const all = text => text.toUpperCase().split('\n').map(l => l.replace(/\s+/g, ' ').trim()).filter(Boolean), own = all($('word').value), l = own.length ? own : all(given.word); return mode === 1 ? [l.join(' ')] : l }

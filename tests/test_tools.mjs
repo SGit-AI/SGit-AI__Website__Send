@@ -217,6 +217,25 @@ describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
         const b = await visitor(); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
         assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#read-next-link', 'href'), '/tools/cards/'); assert.equal(await b.page.innerText('#read-next-link'), 'Make one back'); assert.ok(await b.page.locator('#read-steps').isHidden(), 'one next step (#606)'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
     })
+    test('while one types the card stands still: no picture for each letter, never two in one second, and nothing on the page moves (Dinis, 28 December 2026)', async () => {
+        const v = await visitor({ viewport: { width: 1280, height: 900 } }), { page } = v; await page.addInitScript(() => { navigator.canShare = () => true; navigator.share = async () => {} }); await go(page, '/tools/cards/'); await ready(page); await page.click('#text')
+        await page.evaluate(() => {
+            const pic = document.querySelector('#card'), at = () => ['#says', '#share', '#copy', '#save', '#line'].map(s => Math.round(document.querySelector(s).getBoundingClientRect().top - pic.getBoundingClientRect().top)).join(), first = at(); window.seen = { pictures: [], moved: 0 }
+            new MutationObserver(() => { if (pic.src) seen.pictures.push(performance.now()) }).observe(pic, { attributeFilter: ['src'] }); (function each() { if (at() !== first) seen.moved++; requestAnimationFrame(each) })()
+        })
+        const now = () => page.evaluate(() => ({ ...seen, n: seen.pictures.length })), text0 = 'Hello from the harbour'
+        await page.press('#text', 'ControlOrMeta+a'); for (const c of text0) { await page.keyboard.type(c); await page.waitForTimeout(450) }          // slower than the pause of before
+        assert.equal((await now()).n, 0, 'no picture while one types'); assert.equal(await page.innerText('#says'), 'Making the card')
+        const cover = page.locator('.live-cover'); assert.equal(await cover.count(), 1); assert.deepEqual(await cover.evaluate(c => [c.width > 600, getComputedStyle(c).opacity]), [true, '1'], 'the card from before, as it was')
+        assert.equal(await page.evaluate(async () => {          // and no reader takes it for the message
+            const [{ readPicture, KINDS }, { loadPicture }] = await Promise.all([import('/assets/secret/kinds/index.mjs'), import('/assets/secret/picture.mjs')]), blob = await new Promise(ok => document.querySelector('.live-cover').toBlob(ok)), p = await loadPicture(blob)
+            try { return (await readPicture(p, KINDS))?.length ?? 0 } catch { return 0 } finally { p.close() }
+        }), 0, 'it cannot be read')
+        await ready(page); await page.waitForFunction(() => !document.querySelector('.live-cover'), null, { timeout: WAIT }); assert.equal((await now()).n, 1, 'one picture, after the last letter')
+        for (const i of [1, 2, 3, 4, 0]) { await page.locator('#events label').nth(i).click(); await page.waitForTimeout(300) } await ready(page)          // switches, one after the other
+        const { pictures, moved } = await now(); assert.equal(moved, 0, 'nothing moves'); assert.ok(pictures.slice(1).every((t, i) => t - pictures[i] >= 700), `apart: ${pictures.map(Math.round)}`)
+        await v.context.close()
+    })
     for (const at of ['/tools/cards/', '/pt/tools/cards/']) test(`${at}: a title that was typed stays when the occasion changes and comes back; one that was not follows the occasion (#632)`, async () => {
         const v = await visitor(), { page } = v, mine = { title: 'Harbour 42', text: 'Two boats', line: 'Blue sails' }, press = async i => { await page.focus(`input[name=event][value="${i}"]`); await page.keyboard.press('Space') }, done = () => page.waitForFunction(() => !document.querySelector('#save').disabled, null, { timeout: WAIT })          // in either language
         await go(page, at); await done(); const given = await page.inputValue('#title'); await press(1); const next = await page.inputValue('#title'); assert.notEqual(next, given, 'an untouched title follows the occasion'); await press(0); assert.equal(await page.inputValue('#title'), given)
