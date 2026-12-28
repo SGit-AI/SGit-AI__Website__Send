@@ -1,0 +1,36 @@
+// persona-paint.js: the colour of the persona of this tab, and light or dark, before the first paint (Issues__Send #665). It runs after theme.js, on
+// every page, the closed ones too. It reads only the keys in READS, through getItem, and nothing else of a persona: no name, no list, no key.
+// What it reads is not trusted (security, plan of #665): the colour must be one of COLOURS by name, the mode day or night, the letters one or two
+// letters, put in with textContent. Anything else: the page stays as it is, with the look of the browser. The id is not a credential.
+(function () {
+    'use strict'
+    var READS = { tab: 'send.sgit.ai.acct.tab', chosen: 'send.sgit.ai.acct.chosen', out: 'send.sgit.ai.acct.out', here: 'send.sgit.ai.acct.here', look: 'send.sgit.ai.acct.{id}/look' }
+    var COLOURS = ['teal', 'amber', 'violet', 'blue', 'rose', 'green', 'slate'], MODES = ['day', 'night']
+    function get(store, key) { try { var v = store.getItem(key); return typeof v === 'string' ? v : null } catch (e) { return null } }
+    function json(text) { try { return JSON.parse(text) } catch (e) { return null } }
+    function fine(id) { return typeof id === 'string' && /^[A-Za-z0-9_-]{1,64}$/.test(id) ? id : null }
+    function short(text) { if (typeof text !== 'string' || text.length > 16) return ''; var all = Array.from(text); return all.length >= 1 && all.length <= 2 && all.every(function (c) { return /^\p{L}$|^\p{N}$/u.test(c) }) ? text : '' }
+    /** Which persona this tab is, as accounts.mjs current() decides it, and where its look is kept. */
+    function which() {
+        var session = window.sessionStorage, local = window.localStorage, tab = json(get(session, READS.tab))
+        if (tab && fine(tab.id)) return { id: tab.id, store: session }
+        var id = fine(get(session, READS.chosen)) || (get(session, READS.out) ? null : fine(get(local, READS.here)))
+        return id ? { id: id, store: local } : null
+    }
+    function look() {
+        var who; try { who = which() } catch (e) { return null }
+        var l = who && json(get(who.store, READS.look.replace('{id}', who.id)))
+        if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
+        return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
+    }
+    var root = document.documentElement, now = null
+    function wear() {
+        now = look()
+        if (!now) { root.removeAttribute('data-persona'); return }
+        root.setAttribute('data-persona', now.colour); if (now.mode) root.setAttribute('data-theme', now.mode)
+    }
+    function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
+    wear()
+    document.addEventListener('DOMContentLoaded', function () { wear(); letters() })          // after theme.js has put the look of the browser back
+    window.addEventListener('storage', function () { wear(); letters() })          // a look changed in another tab, or a theme chosen there
+}())
