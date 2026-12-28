@@ -3,7 +3,8 @@
  * (security, plan of #665). It protects against a shared screen, and not against a fault in a page of this address, which can read all of its storage.
  *
  *   openPersonas(anchor, { area })   area: the address of the user area in the language of the page
- *   press(anchor)                    the same from the bar, with its CSS
+ *   press(anchor)                    the same from the bar, with its CSS. On every page, the closed ones as /secret/ too: a press asks for the list, and
+ *                                    before it nothing is loaded or read (security, 28 December 2026)
  *   half()                           what is half done on this page, as one sentence, from globalThis.sendHalf(), or '' */
 import { list, current, use, leave, startNext, setLook } from './accounts.mjs'
 import { openMenu } from './persona-menu.mjs'
