@@ -12,6 +12,8 @@ Somebody sent you a picture, a link or a text? Give it to this page.
 
 Free. No account.
 
+[Are you an agent? How to read this picture](/agents/read/)
+
 It may look like one of these
 
 # Somebody sent you a file

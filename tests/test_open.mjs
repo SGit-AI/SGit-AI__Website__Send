@@ -32,6 +32,14 @@ before(async () => {
 })
 after(end)
 
+test('an agent that comes by the address on a picture finds the way to read it: a link near the top of /open/, and in its markdown, to /agents/read/ (Issues__Send #683, part 6)', async () => {
+    const v = await visitor(), page = await v.context.newPage(); await go(page, '/open/')
+    const link = page.locator('#for-agents'); assert.equal(await link.getAttribute('href'), '/agents/read/'); assert.ok(await link.isVisible()); assert.match(await link.innerText(), /^Are you an agent\? How to read this picture$/)
+    assert.ok(await page.evaluate(() => document.querySelector('#for-agents').compareDocumentPosition(document.querySelector('#manual-form')) & Node.DOCUMENT_POSITION_FOLLOWING), 'before the box')
+    const md = await readFile(new URL('../www/open/index.md', import.meta.url), 'utf8'); assert.ok(md.indexOf('(/agents/read/)') > 0 && md.indexOf('(/agents/read/)') < 2000, 'near the top of the markdown too')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
 test('a link that is pasted is asked for once, after the press and not before', async () => {
     const v = await visitor(); await toOpen(v.page)
     await paste(v.page, first); await v.page.waitForSelector('#get', { timeout: WAIT })
