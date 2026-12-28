@@ -222,7 +222,7 @@ function draw() {
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted || e.detail) whoChosen = true }))          // detail: photo-in.js
-const byDefault = () => { const pair = $('input[name=who][value=pair]'), noPair = what() === 'secret' || pictureWay.checked; pair.closest('label').classList.toggle('hidden', noPair); if (noPair && pair.checked) who.start('passphrase'); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }          // a file in a picture carries its key part whole (#522 b): a choice of two pictures becomes the six words, never fewer locks
+const byDefault = () => { const pair = $('input[name=who][value=pair]'), noPair = what() === 'secret'; pair.closest('label').classList.toggle('hidden', noPair); if (noPair && pair.checked) who.start('passphrase'); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }          // a secret has no two pictures for a file: a choice of them left over becomes the six words, never fewer locks
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what' || r.name === 'where') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
 function handOver(sealed, noun, forOne, fallback) {

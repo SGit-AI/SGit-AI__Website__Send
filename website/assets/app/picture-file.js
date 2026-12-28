@@ -24,13 +24,19 @@ const short = n => n < 1024 ? `${n} bytes` : n < 1000 * 1024 ? `${Math.ceil(n / 
 
 /** view: watch() of send.js, with step(name), made(fraction) and signal. Gives { png, alt, again(design) }: png is a File, and again() gives a new one with another design. */
 export async function make({ send, file, how, view }) {
-    if (how.opens === 'pair') throw new TypeError('pair')          // two pictures for a file in a picture are step b of #522; send.js does not offer it
     if (file.size > MOST) throw Object.assign(new Error(`This file is ${bytesLabel(file.size)}. A picture takes up to ${bytesLabel(MOST)}.`), { code: 'ELARGE' })
     const title = document.querySelector('#stage-title'); if (title) title.textContent = 'Making the picture'          // nothing is sent: watch() of send.js says "Sending"
-    const locked = await orStop(view.signal, lockFile(send, file, how, { onProgress: view.step })), size = short(file.size)
-    const at = sizeFor(new TextEncoder().encode(locked.keyPart).length + locked.payload.length)
-    const again = async (design, { signal, progress } = {}) => new File([await makePicture({ keyPart: locked.keyPart, payload: locked.payload, card: pictureCard({ width: at.width, look: design.look, size, opens: how.opens }), art: design.art(), signal, progress })], NAME, { type: 'image/png' })
-    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), alt: `The picture to send. ${pictureAlt({ size, opens: how.opens })}`, again }
+    const pair = how.opens === 'pair', locked = await orStop(view.signal, lockFile(send, file, pair ? { opens: 'open' } : how, { onProgress: view.step })), size = short(file.size)
+    let keyPart = locked.keyPart, key = null
+    if (pair) {          // #522 b: the 43 characters sealed as a secret of the open kind whose name ends in a fresh mark. The picture carries the data half; the key half is a picture of its own, and the bare key goes nowhere
+        const { makePair } = await import('../secret/live.mjs')
+        const made = await orStop(view.signal, makePair({ text: locked.keyPart, template: { id: 'key' }, days: 0, artwork: { drawing: 0, mood: 0 } }, () => !view.signal.aborted, '', ['key']))
+        if (!made) throw Object.assign(new Error('Stopped. Nothing was made.'), { why: 'stopped' })
+        keyPart = send.secret.toText(made.data); key = made.key
+    }
+    const at = sizeFor(new TextEncoder().encode(keyPart).length + locked.payload.length)
+    const again = async (design, { signal, progress } = {}) => new File([await makePicture({ keyPart, payload: locked.payload, card: pictureCard({ width: at.width, look: design.look, size, opens: how.opens }), art: design.art(), signal, progress })], NAME, { type: 'image/png' })
+    return { png: await again(DESIGNS[0], { signal: view.signal, progress: view.made }), alt: `The picture to send. ${pictureAlt({ size, opens: how.opens })}`, again, key }
 }
 
 /** make() and after(), and what send.js keeps of it: { heading, close, feed }. */
@@ -86,13 +92,16 @@ export async function after({ box, file, how, made, look, again }) {
     // Many chats make a photo of a picture that is pasted or shared, and then the file in it is gone. So these two do not stand beside Save
     const others = (canCopy || canShare) && h('details', { class: 'more', id: 'other-ways' }, h('summary', {}, 'Copy or share it, for an e-mail'), h('div', {}, h('p', {}, 'Not for a chat: many chats make a photo of a picture that is pasted or shared, and then the file in it is gone.'),
         row(canCopy && button('Copy the picture', () => give('copy'), 'secondary', { id: 'give-copy' }), canShare && button('Share the picture', () => give('share'), 'secondary', { id: 'give-share' }))))
-    const who = how.opens === 'open' ? h('p', { class: 'sg-warn', id: 'anyone' }, h('strong', {}, 'Anyone who has this picture can open the file, for ever.'), ' It cannot be ended or taken back. Give it only to the right person.') : whoLine(how, 'picture')
+    let keyTaken = !made.key; const keyUrl = made.key && URL.createObjectURL(made.key.file)
+    const keyBox = made.key ? h('figure', { class: 'pair-one', id: 'pair-key' }, h('img', { src: keyUrl, alt: made.key.alt ?? '', width: '600', height: '750' }), h('figcaption', {}, h('b', {}, '2. In another chat:'), ' the key picture. It survives a photo.'),
+        row(button('Save the key picture', () => { saveAs(made.key.file, made.key.file.name, 'image/png'); keyTaken = true }, 'secondary', { id: 'save-pair-key' }))) : ''
+    const who = made.key ? h('p', { class: 'sg-warn', id: 'pair-who' }, h('strong', {}, '1. In one chat: this picture, as a document.'), ' 2. In another chat: the key picture below. Each alone opens nothing. Whoever has both can open the file, so never send them together.') : how.opens === 'open' ? h('p', { class: 'sg-warn', id: 'anyone' }, h('strong', {}, 'Anyone who has this picture can open the file, for ever.'), ' It cannot be ended or taken back. Give it only to the right person.') : whoLine(how, 'picture')
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))))),
         h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, shown),
             h('div', { id: 'result-main' }, buttons, did, who, other || '', others,
                 note,
                 h('p', {}, h('strong', {}, 'They open it here:'), ' ', h('span', { class: 'mono', id: 'opens-at' }, 'send.sgit.ai')))),
-        again)
-    askFirst(heading, () => taken)          // a picture that nobody took is nowhere else
-    return { heading, close() { URL.revokeObjectURL(url) } }
+        keyBox, again)
+    askFirst(heading, () => taken && keyTaken)          // a picture that nobody took is nowhere else
+    return { heading, close() { URL.revokeObjectURL(url); if (keyUrl) URL.revokeObjectURL(keyUrl) } }
 }

@@ -49,13 +49,13 @@ async function picture(sealed, what, goOn, name, words, at) {
         return { file: new File([blob], what.as?.name ?? name, { type: 'image/png' }), bytes: new Uint8Array(await blob.arrayBuffer()), block: what.as ? '' : toText(sealed), words, endsAt, at, alt }
     } finally { canvas.width = canvas.height = 0 }          // a phone has little room for large canvases, and gives it back late
 }
-export async function makePair(what, goOn = () => true, inner = '') {          // inner: 'file.' for the key of a file (#522 step two), '' for a secret
+export async function makePair(what, goOn = () => true, inner = '', drawn = ['part', 'key']) {          // inner: 'file.' for the key of a file (#522 step two), '' for a secret. drawn: ['key'] when the data half goes into a file picture
     const [{ mark, template: paired, split }, { halfDrawing, halfAlt, keyMood }] = await Promise.all([import('./pair.mjs'), import('./pair-card.mjs')])          // only when somebody asks for two halves
     const m = mark(), at = Date.now(), kind = KINDS.find(k => k.shape === 'drawn')
     const sealed = await seal({ text: what.text, template: paired(what.template.id, m), opens: 'open', endsAt: what.days ? new Date(at + what.days * DAY) : null })
     if (!goOn()) return null
     const halves = split(sealed, m, inner), until = untilLine(inspect(sealed).endsAt), out = { mark: m, part: null, key: null, data: halves.part }          // data: the bytes of the data half, which is all that a keyring may keep (security, #522)
-    for (const half of ['part', 'key']) {
+    for (const half of drawn) {
         const as = { id: half, name: `send-${half === 'part' ? 'data' : 'key'}-${m}.png`, until, mark: () => halves[half], drawing: (canvas, all) => halfDrawing(canvas, { ...all, kind: half, mark: m }), alt: all => halfAlt({ ...all, kind: half, mark: m }) }
         const artwork = half === 'key' ? { ...what.artwork, mood: keyMood(what.artwork) } : what.artwork          // the key in the other colours of the same drawing
         out[half] = await picture(sealed, { ...what, artwork, words: null, person: undefined, kind, as }, goOn, as.name, undefined, at)

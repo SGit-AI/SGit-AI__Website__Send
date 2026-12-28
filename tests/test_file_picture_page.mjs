@@ -120,12 +120,22 @@ describe('sizes, Cancel and looks', () => {
         assert.equal(await page.inputValue('input[name=who]:checked'), 'open'); assert.match(await goes(), /Anyone who has the picture can open the file, for ever\. It cannot be taken back/); assert.ok(await page.isVisible('#goes'))
         await page.check('input[name=who][value=passphrase]'); assert.match(await goes(), /nothing leaves this browser/); assert.deepEqual(w.faults, []); await w.context.close()
     })
-    test('two pictures (#522) are not offered for a file in a picture, and a choice of them becomes the six words, never fewer locks', async () => {
-        const w = await visitor(), { page } = w; await choosePicture(page, Buffer.from('made up')); const pair = 'input[name=who][value=pair]'
-        assert.equal(await page.isVisible(pair), false)
-        await page.check('input[name=via][value=google]'); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check(pair)
-        await page.check('input[name=via][value=picture]'); assert.equal(await page.isVisible(pair), false); assert.equal(await page.inputValue('input[name=who]:checked'), 'passphrase')
-        await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); assert.equal((await page.innerText('#result .words')).trim().split(/\s+/).length, 6, 'the picture comes out with the six words (security)'); assert.equal(await page.$('#anyone'), null, 'and never as whoever has it')
+    test('two pictures (#522 b): the big picture holds the data half, the key picture the key half; the bare key is nowhere; the two open the file', async () => {
+        const w = await visitor(), { page } = w, bytes = bytesOf(5000, 11), pair = 'input[name=who][value=pair]'
+        await w.context.addInitScript(() => { const s = globalThis.crypto?.subtle; if (!s) return; const out = s.exportKey.bind(s); globalThis.keysMade = []; s.exportKey = async (f, k) => { const r = await out(f, k); if (f === 'raw' && r.byteLength === 32) keysMade.push(btoa(String.fromCharCode(...new Uint8Array(r))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')); return r } })
+        await choosePicture(page, bytes); await page.evaluate(() => { document.querySelector('#more').open = true }); assert.ok(await page.isVisible(pair), 'offered for a file in a picture'); await page.check(pair)
+        await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); await page.waitForSelector('#pair-key img', { timeout: WAIT })
+        assert.match(await page.innerText('#pair-who'), /never send them together/); assert.equal(await page.$('#anyone'), null); assert.equal(await page.$('#result .words'), null, 'no words to tell')
+        const keys = await page.evaluate(() => globalThis.keysMade), seen = await page.evaluate(() => document.documentElement.outerHTML + [...document.querySelectorAll('input, textarea')].map(i => i.value).join(' '))
+        assert.ok(keys.length > 0); for (const k of keys) assert.ok(!seen.includes(k), 'the file key is nowhere on the page (security)')
+        const big = await saved(page, () => page.click('#give-save')), key = await saved(page, () => page.click('#save-pair-key')); assert.match(key.name, /^send-key-[a-z0-9]{4}\.png$/)
+        const got = await page.evaluate(async ([a, b]) => {
+            const raw = x => Uint8Array.from(atob(x), c => c.charCodeAt(0)), [{ readPicture }, P, { loadPicture }, K, { loadApi }] = await Promise.all(['/assets/secret/file-picture.mjs', '/assets/secret/pair.mjs', '/assets/secret/picture.mjs', '/assets/secret/kinds/index.mjs', '/assets/app/api.js'].map(f => import(f)))
+            const send = await loadApi(), inside = await readPicture(raw(a)), part = P.which(send.secret.fromText(inside.keyPart)), pic = await loadPicture(new File([raw(b)], 'k.png', { type: 'image/png' })), half = P.which(await K.readPicture(pic))
+            const { sealed } = P.rejoin(part, half), opened = await send.secret.open(sealed), name = P.checked(opened, part.mark), file = await send.openFile(inside.payload, opened.text)
+            return { part: part.kind, inner: part.inner, half: half.kind, name, long: opened.text.length, file: btoa(String.fromCharCode(...file.bytes)), filename: file.filename }
+        }, [big.body.toString('base64'), key.body.toString('base64')])
+        assert.deepEqual([got.part, got.inner, got.half, got.name, got.long, got.filename], ['part', '', 'key', 'key', 43, NAME]); assert.ok(Buffer.from(got.file, 'base64').equals(bytes), 'byte for byte')
         assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('a small picture that claims a huge size is not decoded to see if it was one of ours (security, round 55)', async () => {

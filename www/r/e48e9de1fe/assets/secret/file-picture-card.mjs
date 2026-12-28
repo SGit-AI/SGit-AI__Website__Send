@@ -6,7 +6,7 @@ import { cardHeight } from './file-picture.mjs'
 export function pictureWords({ size, opens }) {
     return {
         title: `A file for you, ${size}`,
-        who: opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
+        who: opens === 'pair' ? 'It is encrypted. Its key is a second picture, sent another way.' : opens === 'person' ? 'It is encrypted for one person. Only their key opens it.' : opens === 'passphrase' ? 'It is encrypted. It asks for six words. The sender has them.' : 'Anyone who has this picture can open the file, for ever. It cannot be ended or taken back.',
         how: 'Open this picture at send.sgit.ai',
         pass: 'Send it as a file, not as a photo.',
     }
