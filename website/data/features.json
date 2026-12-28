@@ -692,6 +692,12 @@
           "evidence": "`website/assets/app/login.js`, `tests/test_login.mjs` (Issues__Send #605)"
         },
         {
+          "feature": "Personas, since v0.2.42: change who you are from the top right of every page, on this page or in a new tab; each persona has its own colour, theme and design, kept with it",
+          "status": "trial",
+          "since": "v0.2.42",
+          "evidence": "`website/assets/app/persona-switch.mjs`, `tests/test_switch.mjs`, `tests/test_persona.mjs` (Issues__Send #665)"
+        },
+        {
           "feature": "Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key",
           "status": "trial",
           "since": "v0.2.41",
