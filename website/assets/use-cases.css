@@ -22,6 +22,7 @@
 .u-panel .sealed { max-width: none; }
 .u-panel .sealed #make h2 { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; width: 1px; }    /* the title of the page says it */
 #try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) .stage-title { clip-path: inset(50%); height: 1px; margin: 0; overflow: hidden; position: absolute; white-space: nowrap; width: 1px; }    /* the heading of the panel says it, and the field stays in the first screen (issue 620) */
+#try > h2 ~ .job #send-form[data-stage="secret"]:not([data-sending]) #start-again { display: none; }    /* here it would only put the made-up text back; the result has its own way on (issue 620) */
 .u-panel .result { background: none; border: 0; padding: 0; }
 .u-panel .card { background: none; border: 0; padding: 0; }
 .u-panel .kv { grid-template-columns: fit-content(45%) minmax(0, 1fr); }
