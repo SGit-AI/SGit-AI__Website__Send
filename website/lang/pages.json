@@ -46,8 +46,12 @@
   "/for/": ["every-*", "for-list", "for-every"],
   "/for/handing-over-logins/": ["every-*", "for-logins", "for-every"],
   "/for/ai-agents/": ["every-*", "for-agents", "for-every"],
+  "/policy/": ["every-*", "policy"],
+  "/about/privacy/": ["every-*", "about-privacy", "about-privacy-steps"],
+  "/about/": ["every-*", "about"],
+  "/feedback/": ["every-*", "feedback"],
   "/examples/": ["every-*", "examples", "vault-files"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/", "/tools/photo-data/", "/tools/cards/", "/login/", "/login/drive/", "/use/", "/use/pricing/", "/use/phone/", "/use/embed/", "/for/", "/for/handing-over-logins/", "/for/ai-agents/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/", "/tools/photo-data/", "/tools/cards/", "/login/", "/login/drive/", "/use/", "/use/pricing/", "/use/phone/", "/use/embed/", "/for/", "/for/handing-over-logins/", "/for/ai-agents/", "/policy/", "/about/privacy/", "/about/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }

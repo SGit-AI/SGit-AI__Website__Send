@@ -22,7 +22,6 @@
  "The whole thing is encrypted with AES-256-GCM under a fresh key": "Tudo é encriptado com AES-256-GCM e uma chave nova",
  "What happens to a file, in one table": "O que acontece a um ficheiro, numa tabela",
  "What the server gets": "O que o servidor recebe",
- "Where": "Onde",
  "Your browser encrypts it, and you hand it over as a picture. A file opens with it, and a secret is in it.": "O teu navegador encripta-o, e tu entrega-lo numa imagem. Um ficheiro abre com ela, e um segredo está dentro dela.",
  "api.send.sgit.ai v0.1.3": "api.send.sgit.ai v0.1.3",
  "ciphertext, its size, a hashed sender IP, a content type hint you choose": "o ficheiro encriptado, o tamanho, uma forma baralhada do IP de quem envia, e o tipo de ficheiro se o quiseres dizer",

@@ -5,7 +5,7 @@ description: What send.sgit.ai is, how it is run, what it carries as every repos
 
 # About this site
 
-send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([send](/send/), [open](/open/), [vaults](/vaults/), [keys](/keys/), [settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code that encrypts and decrypts is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
+send.sgit.ai is the product site for sending files with the key kept by the people, not the server: the app ([Send](/send/), [Open](/open/), [Vaults](/vaults/), [Keys](/keys/), [Settings](/settings/)), the explanations, the examples, the commercial model and the articles. The code that encrypts and decrypts is [api.send.sgit.ai](https://api.send.sgit.ai), pinned. The repository is [SGit-AI__Website__Send](https://github.com/SGit-AI/SGit-AI__Website__Send); it grew from [send.sgraph.ai](https://send.sgraph.ai), and [from send.sgraph.ai to here](/learn/from-sgraph/) says what changed.
 
 It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/repositories.html):
 
@@ -20,7 +20,7 @@ It follows [what every sgit repository carries](https://sgit.ai/docs/guidance/re
 | The review folder | `review/intent/`: the brief as sections; the derived graph is proposed |
 | Roles and a board, as files | [/about/team/](/about/team/), `team/` |
 | A credentials tier that is never committed | nothing in this repository needs a credential; the tripwire scans every tracked file anyway |
-| Machine-readable twins | a `.md` beside every page, [/llms.txt](/llms.txt), [/llms-full.txt](/llms-full.txt) |
+| Machine-readable twins | `.md` beside every page, [/llms.txt](/llms.txt), [/llms-full.txt](/llms-full.txt) |
 | The policy for our agents | [/policy/](/policy/), and as a file [/policy/abp.json](/policy/abp.json) |
 | Licences and the disclosure | code Apache-2.0, content CC BY 4.0, [the participant disclosure](/about/participant/) |
 

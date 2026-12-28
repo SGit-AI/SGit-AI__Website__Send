@@ -8,7 +8,7 @@
 
 # Tell us
 
-What you write here is encrypted in this browser for the one who reads it, and signed by this device. The server keeps it and cannot read it.
+What you write here is encrypted in this browser for the one who reads it, and signed by this device. The server keeps it and cannot read it. [Português](?lang=pt)
 
 This page needs JavaScript, because it encrypts in your browser.
 
