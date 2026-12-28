@@ -190,7 +190,7 @@ def html_to_md(fragment):
 
 # --- the script in the head ------------------------------------------------------------------------------------------
 
-STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js'          # what runs before the first paint, in this order. policy.js is always the first
+STARTS = 'assets/policy.js', 'assets/boot.js', 'assets/app/open-first.js', 'assets/designs.js', 'assets/theme.js', 'assets/persona-paint.js'          # what runs before the first paint, in this order. policy.js is always the first
 
 def start_code(website, files):
     """The text of these files as one script, without the lines that are only a comment. The files stay the source, and what somebody reads."""
@@ -652,6 +652,7 @@ class Site:
 <meta property="og:url" content="{html.escape(c['host'] + page['url'])}">
 {self.preview_tags(title, desc, page['url'])}
 {self.designs_script(page)}<script src="/assets/theme.js"></script>
+<script src="/assets/persona-paint.js"></script>
 {lang.others(page['url'], self.root)}
 <link rel="stylesheet" href="{styles[0]}">
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
