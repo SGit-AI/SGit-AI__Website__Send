@@ -24,10 +24,10 @@ const contactsIn = (page, name) => page.evaluate(name => new Promise(ok => { con
 
 describe('Your Send: accounts of just this browser', () => {
     test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
-        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Just this browser/)
-        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Just this browser', 'With your Google account']); assert.equal(await page.locator('#google').isDisabled(), true)
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Keep it in this browser/)
+        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); assert.equal(await page.locator('#google').isDisabled(), true)
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
-        assert.match(await page.innerText('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
+        assert.match(await page.textContent('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
         assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
         assert.equal(await page.locator('#what-can-go-wrong[open]').count(), 0, 'the risks wait behind one summary'); await page.click('#what-can-go-wrong summary')
         const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
@@ -50,8 +50,8 @@ describe('Your Send: accounts of just this browser', () => {
     })
     test('a day: after it, also when the browser was closed over it, the first page shows nothing of it; what was there before is untouched', async () => {
         const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
-        await page.focus('input[name=ends][value=never]'); await page.keyboard.press('ArrowDown'); assert.equal(await page.isChecked('input[name=ends][value=day]'), true)
-        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'start'); await page.keyboard.press('Enter')
+        await page.click('#how-long summary'); await page.focus('input[name=ends][value=never]'); await page.keyboard.press('ArrowDown'); assert.equal(await page.isChecked('input[name=ends][value=day]'), true)
+        await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'start', 'Start stands above how long it stays'); await page.keyboard.press('Enter')
         await says(page, '#line', /^In this browser, until \d+ \w+ 2026, \d\d:\d\d\./); assert.equal(await page.locator('#bring').count(), 0, 'a day account takes nothing in')
         const [a] = await accounts(page)
         await page.evaluate(([id, e]) => { localStorage.setItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, JSON.stringify({ version: 1, entries: [e] })); const l = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); l[0].until = new Date(Date.now() - 1000).toISOString(); localStorage.setItem('send.sgit.ai.accts', JSON.stringify(l)) }, [a.id, entry('mine', 'made-in-the-day.txt')])
@@ -62,12 +62,12 @@ describe('Your Send: accounts of just this browser', () => {
         await look(next, 'login-ended-320'); clean(v); await v.context.close()
     })
     test('a tab: only in its tab, another tab does not see it, nothing of it in the storage of the browser; closing the tab ends it', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await says(page, '#line', /until you close this tab/)
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await says(page, '#line', /until you close this tab/)
         const id = await page.evaluate(() => JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')).id)
         await page.evaluate(id => sessionStorage.setItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, '{"version":1,"entries":[]}'), id)
         assert.equal((await keysOf(page)).some(k => k.includes(id)), false, 'nothing of it in localStorage')
-        const other = await v.context.newPage(); await go(other, '/login/'); await says(other, '#login', /Just this browser/); await other.close()
-        await page.close(); const back = await v.context.newPage(); await go(back, '/login/'); await says(back, '#login', /Just this browser/); clean(v); await v.context.close()
+        const other = await v.context.newPage(); await go(other, '/login/'); await says(other, '#login', /Keep it in this browser/); await other.close()
+        await page.close(); const back = await v.context.newPage(); await go(back, '/login/'); await says(back, '#login', /Keep it in this browser/); clean(v); await v.context.close()
     })
     test('bring it in: asked once, for an account until removed; it moves, and the old place holds nothing of it; ending it takes only the account', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
@@ -100,7 +100,7 @@ test('the ways in fit a phone at double text, in English and Portuguese, and sta
     for (const lang of ['', '/pt']) for (const width of [320, 390, 1280]) for (const size of ['', '200%']) {
         const at = `${lang}/login/ ${width} ${size || '100%'}`; await page.setViewportSize({ width, height: 800 }); await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
         const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth); assert.ok(!await wide(), `${at}: no sideways scroll`)
-        await page.focus('input[name=ends]'); for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(!await wide(), `${at}: Tab ${i + 1}`) }
+        await page.click('#how-long summary'); await page.focus('input[name=ends]'); for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(!await wide(), `${at}: Tab ${i + 1}`) }
         await page.locator('#what-can-go-wrong summary').press('Enter'); assert.ok(!await wide(), `${at}: the help open`)
         if (width === 1280 && !size) { const tops = await page.$$eval('.login-ways > section', s => s.map(x => Math.round(x.getBoundingClientRect().top))); assert.ok(tops.length > 1 && new Set(tops).size === 1, `${at}: side by side`) }
     }
@@ -146,6 +146,7 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first sc
 for (const lang of ['', '/pt']) test(`${lang || 'English'}: the name is the title of the user area, with a pencil that goes to its field and a link to where it is kept; five tiles with a drawing stand in one row where there is room (#605 B)`, async () => {
     const v = await visitor({ viewport: { width: 1280, height: 844 } }), { page } = v, titles = () => page.locator('h1:visible').allInnerTexts()
     await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'before: the title of the page')
+    { const b = await page.locator('#start').boundingBox(); assert.ok(b.y + b.height <= 844 && b.height >= 56, 'one large Start, in the first screen') }
     await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.deepEqual(await titles(), [await page.innerText('#mine')], 'the name, and no other title')
     const tops = await page.locator('.login-do a').evaluateAll(l => l.map(a => Math.round(a.getBoundingClientRect().top))); assert.equal(new Set(tops).size, 1, `one row: ${tops}`); assert.equal(await page.locator('.login-do a svg[aria-hidden=true] .mark').count(), 5, 'one mark each')
     await page.locator('#rename').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'identity-name')
