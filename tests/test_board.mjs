@@ -52,14 +52,15 @@ describe('the Boardroom', { concurrency: 2 }, () => {
     })
 })
 
-for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px, with the keyboard: from the fourth answer to the decision (issue 624)`, async () => {
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px, with the keyboard: from the fourth answer to the decision (issue 624), and the last link in the language of the page (issue 625)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' }), { page } = v          // an English browser, also on the Portuguese page
     await go(page, lang + AT); await page.click('#b-start', { timeout: WAIT }); await page.locator('#b-levels button').nth(4).click(); await page.waitForSelector('#thing-margaret', { timeout: WAIT })
     for (const who of IDS) { await page.focus('#thing-' + who); await page.keyboard.press('Enter'); await page.waitForFunction(w => document.querySelector(`#thing-${w}.b-read`), who, { timeout: WAIT }) }
     assert.ok(await page.evaluate(() => document.activeElement.matches('#b-screen .b-go')), 'the keyboard is on the decision')
     await page.keyboard.press('Enter'); await page.waitForSelector('#b-screen .b-budget', { timeout: WAIT }); await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.type), 'checkbox', 'Tab reaches the first choice')
     for (const o of OPTIONS.filter(o => ['keys', 'backup', 'pay'].includes(o.id))) await page.check(`input[value=${o.id}]`)
-    await page.locator('#b-screen .b-budget button').click(); await page.waitForSelector('#b-screen .b-end a.b-go', { timeout: WAIT }); assert.deepEqual(v.faults, [])
+    await page.locator('#b-screen .b-budget button').click(); const link = page.locator('#b-screen .b-end a.b-go'); await link.waitFor({ timeout: WAIT }); assert.equal(await link.getAttribute('href'), lang + '/use-cases/write-to-each-other/')
+    await link.focus(); await page.keyboard.press('Enter'); await page.waitForURL('**' + lang + '/use-cases/write-to-each-other/', { timeout: WAIT }); assert.equal((await page.evaluate(() => document.documentElement.lang)).slice(0, 2), lang ? 'pt' : 'en'); assert.deepEqual(v.faults, [])
 })
 
 test('every word of the story is there in Portuguese too, and what Rui reads stays as it is (issue 581)', () => {

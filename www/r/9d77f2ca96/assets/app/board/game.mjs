@@ -148,10 +148,11 @@ const PLAY = [
     }
   },
 ];
+const AT_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? '';          // '/pt' on /pt/use-cases/brief-a-board/: the guide in the language of this page, whatever the browser's (#625)
 function end() {
   dots(); say('The board has decided.', 'good'); const n = stars.reduce((a, b) => a + b, 0);
   $('b-screen').replaceChildren(el('div', { className: 'b-end' }, el('p', { className: 'b-big' }, `£250,000 spent, about £1 million a year less to lose.`), el('p', { className: 'b-stars' }, `${n} of 15 stars`), el('p', {}, 'If you worry about cybersecurity, begin with how you receive information. You can swap cards and write to each other for real, today. Send is a beta, so begin with something small.'),
-    el('p', { className: 'b-row' }, el('a', { className: 'b-go', href: '/use-cases/write-to-each-other/' }, 'Swap cards with a real person'), el('a', { href: 'https://newsroom.sgit.ai/articles/if-i-were-a-ciso-today.html' }, 'Read: If I were a CISO today'))));
+    el('p', { className: 'b-row' }, el('a', { className: 'b-go', href: `${AT_LANG}/use-cases/write-to-each-other/` }, 'Swap cards with a real person'), el('a', { href: 'https://newsroom.sgit.ai/articles/if-i-were-a-ciso-today.html' }, 'Read: If I were a CISO today'))));
   done(LEVELS[4].learn); $('b-screen').scrollIntoView({ block: 'nearest' });
 }
 const made = {}; const sealed = (id) => (made[id] ??= people.sealFor(me, folk[id], BRIEFINGS[id], 'saturn'));
