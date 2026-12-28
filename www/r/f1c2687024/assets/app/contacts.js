@@ -16,7 +16,7 @@ const ours = (async () => {
     try {
         const there = new Set((await indexedDB.databases()).map(d => d.name))
         for (const name of ['send.sgit.ai.keys', ...identities().map(a => 'send.sgit.ai.keys.' + a.id)]) if (there.has(name)) {
-            const db = await new Promise((ok, no) => { const r = indexedDB.open(name); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error) })
+            const db = await new Promise((ok, no) => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onsuccess = () => ok(r.result); r.onerror = r.onblocked = () => no(r.error) })
             try { if (db.objectStoreNames.contains('mine')) for (const k of await new Promise((ok, no) => { const r = db.transaction('mine').objectStore('mine').getAllKeys(); r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error) })) all.add(k) } finally { db.close() }
         }
     } catch { /* a browser that does not say it: then the line stands there */ }
