@@ -151,7 +151,7 @@ export async function identityFiles() {
 /** Its text and the revision that was read. A file that is not an identity of Send is refused before its bytes are fetched. */
 export async function readIdentity(fileId) {
     const meta = await (await call(file(fileId) + '?fields=headRevisionId,appProperties')).json()
-    if (meta.appProperties?.kind !== IDENTITY) fail('kind', 'This file in your Drive is not an identity of Send.')
+    if (meta.appProperties?.kind !== IDENTITY) fail('kind', 'This file in your Drive is not a persona of Send.')
     return { text: await (await call(file(fileId) + '?alt=media')).text(), revision: meta.headRevisionId }
 }
 const content = async (fileId, text) => (await (await call(`${GOOGLE.upload}/files/${file(fileId).split('/files/')[1]}?uploadType=media&fields=headRevisionId`, { method: 'PATCH', headers: { 'Content-Type': 'text/plain; charset=utf-8' }, body: text })).json()).headRevisionId
@@ -168,7 +168,7 @@ export async function deleteIdentity(fileId) { try { await call(file(fileId), { 
 /** Writes only if the file is still at the revision that was read: else GoogleError 'changed', and the caller reads and merges again. Gives the new revision. */
 export async function writeIdentity(fileId, text, revision) {
     const now = (await (await call(file(fileId) + '?fields=headRevisionId')).json()).headRevisionId
-    if (now !== revision) fail('changed', 'Your identity in Google Drive was changed on another device in the meantime.')
+    if (now !== revision) fail('changed', 'Your persona in Google Drive was changed on another device in the meantime.')
     return content(fileId, text)
 }
 

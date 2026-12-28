@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.42",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "Personas: change who you are from every page, and each has its own look",
+      "notes": "Who you are is a persona now, and each has its own look: the name at the top right opens a menu to change who you are, on this page or in a new tab, to make a new one, or to bring one in from a file (issue 665). A page tells an agent, or anybody who has only a picture of ours, how to read it, with 21 pictures and their answers (issue 683). The page for people who hand over logins says why not in clear text, and shows a login in two halves (issue 229). The home page and Prices give the same three limits for a file: 20 MB in a picture, 100 MB in your own Google Drive, under 4 MB through our server (issues 682 and 687). The five short answers and the page for MSPs are in Portuguese (issue 581). The programs for agents show the message of a signed secret alone, and say that a letter is a letter."
+    },
+    {
       "version": "v0.2.41",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "The user area, new: your name, and what you can do",

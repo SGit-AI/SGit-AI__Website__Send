@@ -2,7 +2,7 @@
 
 > One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
 
-*Source: <https://send.sgit.ai/login/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/login/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -10,6 +10,6 @@
 
 One place for what you send and keep. Sending and opening a file still ask for nothing.
 
-This page needs JavaScript, because your identity is kept only in your browser.
+This page needs JavaScript, because your persona is kept only in your browser.
 
 Looking in this browser…

@@ -10,7 +10,7 @@ const A = await import(path.join(import.meta.dirname, '../website/assets/app/acc
 
 class Store { constructor(o = {}) { this.m = new Map(Object.entries(o)) } get length() { return this.m.size } key(i) { return [...this.m.keys()][i] ?? null } getItem(k) { return this.m.has(k) ? this.m.get(k) : null } setItem(k, v) { this.m.set(k, String(v)) } removeItem(k) { this.m.delete(k) } }
 const idb = () => ({ deleted: [], deleteDatabase(n) { this.deleted.push(n) } })
-/** The two databases of an identity: its keys, and the key of its sign-in with Google (#658). */
+/** The two databases of a persona: its keys, and the key of its sign-in with Google (#658). */
 const both = id => ['send.sgit.ai.keys.' + id, 'send.sgit.ai.google.' + id]
 const BEFORE = { 'send.sgit.ai.keyring.v1': '{"version":1,"entries":[{"id":"old","label":"from before"}]}', 'sgit.send.ui.theme': 'night' }
 const T0 = Date.parse('2026-12-26T13:00:00Z')
@@ -20,7 +20,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(BEFORE), session = new Store()
         assert.equal(A.current({ local, session, now: T0, idb: idb() }), null); assert.deepEqual([...local.m.keys()], Object.keys(BEFORE))
     })
-    test('an account until removed: its things under its own names; this browser from before untouched; a second identity in another tab leaves this one (605)', () => {
+    test('an account until removed: its things under its own names; this browser from before untouched; a second persona in another tab leaves this one (605)', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { local, session, now: T0 })
         const c = A.current({ local, session, now: T0 + 1e9, idb: db }); assert.equal(c.id, a.id); assert.equal(c.keys, 'send.sgit.ai.keys.' + a.id)
         c.storage.setItem('send.sgit.ai.keyring.v1', '{"mine":true}'); assert.equal(local.getItem(A.prefix(a.id) + 'send.sgit.ai.keyring.v1'), '{"mine":true}')
@@ -28,6 +28,15 @@ describe('accounts: which one, where its things are, and its end', () => {
         const other = new Store(), b = A.start('day', { local, session: other, now: T0 }); assert.equal(A.current({ local, session, now: T0, idb: db }).id, a.id, 'this tab keeps its own'); assert.equal(A.current({ local, session: other, now: T0, idb: db }).id, b.id); A.end(b.id, { local, session: other, idb: db })
         A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
         assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, [...both(b.id), ...both(a.id)])
+    })
+    test('the look of a persona: in its entry, and a copy for the first paint with no name in it; a tab keeps its own in the tab; ending removes both (#665)', () => {
+        const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { name: 'Made-Up Owl', local, session, now: T0 }), look = { colour: 'amber', mode: 'night', band: 'stars', tab: '' }
+        assert.deepEqual(A.setLook(a.id, look, 'MO', { local, session }), look); assert.deepEqual(A.current({ local, session, now: T0, idb: db }).look, look)
+        assert.deepEqual(JSON.parse(local.getItem(A.prefix(a.id) + A.LOOK)), { colour: 'amber', mode: 'night', letters: 'MO', tab: '' }, 'colour, mode, letters and tab only: no name, no band')
+        const tab = new Store(), t = A.start('tab', { name: 'Made-Up Wren', local, session: tab, now: T0 }); A.setLook(t.id, { ...look, colour: 'rose' }, 'MW', { local, session: tab })
+        assert.equal(A.current({ local, session: tab, now: T0, idb: db }).look.colour, 'rose'); assert.equal(JSON.parse(tab.getItem(A.prefix(t.id) + A.LOOK)).colour, 'rose'); assert.equal(local.getItem(A.prefix(t.id) + A.LOOK), null, 'a tab\'s look stays in the tab')
+        assert.throws(() => A.setLook('nobody', look, 'N', { local, session }), { code: 'ENONE' })
+        A.end(a.id, { local, session, idb: db }); assert.equal(local.getItem(A.prefix(a.id) + A.LOOK), null, 'ending takes its look too')
     })
     test('a day: there before its end; after it, current() ends it before it returns, says so once, and leaves the rest alone', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('day', { local, session, now: T0 })
@@ -81,7 +90,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         const broken = { getItem() { throw new Error('no') }, setItem() { throw new Error('no') }, length: 0, key: () => null }
         assert.equal(A.current({ local: broken, session: broken, now: T0, idb: idb() }), null); assert.throws(() => A.start('x', { local: new Store(), session: new Store() }), TypeError)
     })
-    test('identities side by side: a name, renamed in place; sign out in one tab leaves the other tab and keeps the identity; use one again (605)', () => {
+    test('personas side by side: a name, renamed in place; sign out in one tab leaves the other tab and keeps the persona; use one again (605)', () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb(), a = A.start('never', { local, session: one, now: T0, name: 'Made-Up Owl' })
         assert.equal(A.current({ local, session: one, now: T0, idb: db }).name, 'Made-Up Owl'); assert.equal(A.rename(a.id, '  Made-Up Lark ', { local, session: one }), 'Made-Up Lark'); assert.equal(A.list(local)[0].name, 'Made-Up Lark')
         for (const [typed, kept] of [['A\u202eB\tC', 'AB C'], ['e\u0301va', '\u00e9va'], ['\u{1f989}'.repeat(30), '\u{1f989}'.repeat(16)], ['x'.repeat(80), 'x'.repeat(40)]]) assert.equal(A.rename(a.id, typed, { local, session: one }), kept, 'a name that a card takes'); assert.throws(() => A.rename(a.id, '\u202e', { local, session: one }), e => e.code === 'ENAME')
@@ -90,7 +99,7 @@ describe('accounts: which one, where its things are, and its end', () => {
         A.leave(b.id, { local, session: two, idb: db }); assert.equal(A.current({ local, session: two, now: T0, idb: db }), null, 'this tab signed out'); assert.equal(A.current({ local, session: one, now: T0, idb: db }).id, a.id, 'the other tab keeps its own')
         assert.deepEqual(A.list(local).map(x => x.id), [a.id, b.id], 'signing out deletes nothing'); assert.deepEqual(db.deleted, ['send.sgit.ai.google.' + b.id], 'its keys stay: only the key of its sign-in with Google goes (#658)')
         A.use(b.id, { local, session: two }); assert.equal(A.current({ local, session: two, now: T0, idb: db }).id, b.id); assert.throws(() => A.use('nobody', { local, session: two }), e => e.code === 'ENONE')
-        const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab identity is not in the list of this browser')
+        const t = A.start('tab', { local, session: new Store(), now: T0 }); assert.equal(A.list(local).some(x => x.id === t.id), false, 'a tab persona is not in the list of this browser')
     })
     test('one rule for a name: accounts.mjs gives what key-card.mjs takes, from the same module (security round 233)', async () => {
         const R = await import(path.join(import.meta.dirname, '../website/assets/secret/name-rule.mjs')); assert.equal(A.fits, R.fits, 'the same function')
@@ -98,10 +107,10 @@ describe('accounts: which one, where its things are, and its end', () => {
         let seed = 7; const next = () => (seed = (seed * 48271) % 2147483647) / 2147483647
         for (let i = 0; i < 2000; i++) { const t = Array.from({ length: 1 + Math.floor(next() * 70) }, () => parts[Math.floor(next() * parts.length)]).join(''), n = R.fits(t); assert.ok(n === '' || R.nameOk(n), JSON.stringify(t)) }
     })
-    test('what a closed tab left is swept by age; an open tab keeps its own; ending a tab identity removes its database (security round 235)', () => {
+    test('what a closed tab left is swept by age; an open tab keeps its own; ending a tab persona removes its database (security round 235)', () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb()
         const a = A.start('tab', { local, session: one, now: T0, idb: db }), b = A.start('tab', { local, session: two, now: T0, idb: db })
-        assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google', 'send.sgit.ai.google'], 'each start drops only a sign-in with Google from before an identity (#658)')
+        assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google', 'send.sgit.ai.google'], 'each start drops only a sign-in with Google from before a persona (#658)')
         assert.equal(A.current({ local, session: one, now: T0, idb: db }).keys, `send.sgit.ai.keys.${a.id}`); A.current({ local, session: two, now: T0, idb: db })
         A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, both(b.id).reverse(), 'the tab not seen for two days, not this one')
         assert.deepEqual(Object.keys(JSON.parse(local.getItem(A.TABS))), [a.id])
@@ -114,13 +123,13 @@ describe('accounts: which one, where its things are, and its end', () => {
         held.clear(); A.sweep({ local, session: two, now: T0 + A.TAB_AGE - 1000, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'not yet old enough')
         A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, both(a.id).reverse()); assert.equal(local.getItem(A.TABS), '{}')
     })
-    test('a tab whose identity was swept while it slept is in no identity, and says so once (security round 235, 7)', () => {
+    test('a tab whose persona was swept while it slept is in no persona, and says so once (security round 235, 7)', () => {
         const local = new Store(), one = new Store(), a = A.start('tab', { local, session: one, now: T0, idb: idb() }); local.setItem(A.TABS, '{}')
         assert.equal(A.current({ local, session: one, now: T0, idb: idb() }), null); assert.equal(one.getItem(A.TAB), null); assert.equal(A.sweptBefore(one), '1'); assert.equal(A.sweptBefore(one), ''); assert.ok(a.id)
     })
 })
 
-test('principle 1: no page and no line of the site says "your account" for an identity of this browser (issue 605)', () => {
+test('principle 1: no page and no line of the site says "your account" for a persona of this browser (issue 605)', () => {
     const root = path.join(import.meta.dirname, '..', 'website'), files = d => readdirSync(path.join(root, d), { recursive: true }).filter(f => /\.(js|mjs|html|md)$/.test(f) && !/^(designs|versions|about|admin|articles)\//.test(f)).map(f => path.join(root, d, f))
     const bare = (f, t) => /\.m?js$/.test(f) ? t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/ .*$/gm, '$1') : t, wrong = /\b(?:your|my|this|an|the) accounts?\b(?! (?:key|id)\b)[^.'"<`]*/gi, ours = /^an account\?|^the account is (?:now yours|kept nowhere)|^the same account/i          // an account at a service, or none needed
     const found = [...files('assets/app'), ...files('assets/feedback'), ...files('pages'), ...files('parts')].flatMap(f => (bare(f, readFileSync(f, 'utf8')).match(wrong) ?? []).filter(x => !ours.test(x)).map(x => path.relative(root, f) + ': ' + x)); assert.deepEqual(found, [])

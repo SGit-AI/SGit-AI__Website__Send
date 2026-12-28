@@ -96,7 +96,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await says(b.page, '#trial-says', /One file that Send made in this Drive\./); assert.match(await b.page.innerText('#trial-files'), new RegExp(made.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
         assert.deepEqual(elsewhere(b).filter(o => o !== new URL(g.base).origin), [], 'it reaches Google only'); await a.context.close(); await b.context.close()
     })
-    test('piece E behind the stand-in: an identity kept in Drive; another device adds to it; a race is read and merged again; a stranger\'s change is refused and nothing is written', async () => {
+    test('piece E behind the stand-in: a persona kept in Drive; another device adds to it; a race is read and merged again; a stranger\'s change is refused and nothing is written', async () => {
         const g = await pretendGoogle({}), b = await visitor(g), { page } = b
         await page.goto(origin + '/admin/drive-check/'); const p = await popup(b, '#trial-sign-in'); await p.click('#yes'); await says(page, '#trial-says', /Send made in this Drive|No file that Send made/)
         await page.evaluate(async () => {          // the modules of the page itself: the token of google.js is in its memory
@@ -108,7 +108,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
             window.T = { google, F, D, send, k, keyOf, entry, mine, ...await D.keepInDrive({ send, google, mine, name: 'send-identity-Made-Up.txt' }) }
         })
         g.o.noContent = true; assert.match(await page.evaluate(async () => { try { await T.D.keepInDrive({ send: T.send, google: T.google, mine: T.mine, name: 'send-identity-Made-Up-2.txt' }); return 'kept' } catch (e) { return e.message } }), /./)
-        assert.equal(g.files.size, 1, 'an upload that failed leaves no empty identity file behind (security round 250)')
+        assert.equal(g.files.size, 1, 'an upload that failed leaves no empty persona file behind (security round 250)')
         assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.deepEqual(Object.keys(f.appProperties).sort(), ['id', 'kind', 'v']); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(String(f.data), /^This file is a Send identity with its private keys\./)
         const run = code => page.evaluate(code)
         // another device adds a file sent; this one syncs and has both, and so has Drive
@@ -148,7 +148,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         await b.page.goto(origin + '/login/'); await b.page.waitForSelector('#from-drive'); await b.page.click('#from-drive'); await b.page.waitForSelector('#from-drive', { timeout: 10000 })
         const pb = await popup(b, '#from-drive'); await pb.click('#yes'); await b.page.waitForSelector('[data-drive-file]'); await b.page.click('[data-drive-file]'); await says(b.page, '#drive-says', /from your Google Drive/)
         const print = async p => { await p.goto(origin + '/keys/'); await p.waitForSelector('#my-key [data-key]', { timeout: 10000 }); return p.getAttribute('#my-key [data-key]', 'data-key') }
-        assert.equal(await print(b.page), await print(a.page), 'the same identity, the same key, on both')
+        assert.equal(await print(b.page), await print(a.page), 'the same persona, the same key, on both')
         await b.page.evaluate(() => { const id = JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].id, k = `send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, r = JSON.parse(localStorage.getItem(k) ?? '{"version":1,"entries":[]}'); r.entries.push({ id: 'from-b', kind: 'send-transfer', label: 'from-b.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(r)) })
         for (const v of [b, a]) { await v.page.goto(origin + '/login/drive/'); if (v === b) { const p = await popup(v, '#drive-sync'); await p.click('#yes') } else await v.page.click('#drive-sync')          // b signed in before it had this identity, a in it: its sign-in is kept (#658)
             await says(v.page, '#drive-says', /In step with your Google Drive/) }
@@ -159,7 +159,7 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         for (const v of [a, b]) assert.ok(!JSON.stringify(await kept(v)).includes(g.token), 'no token in any storage')
         await a.context.close(); await b.context.close()
     })
-    test('piece E, the keys in Drive are not these: the person chooses, either Drive\'s as another identity or this one written over Drive\'s (conductor)', async () => {
+    test('piece E, the keys in Drive are not these: the person chooses, either Drive\'s as another persona or this one written over Drive\'s (conductor)', async () => {
         const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }, people = []
         const keep = async () => { const v = await visitor(on, { accept: true }); people.push(v); await v.page.goto(origin + '/login/'); await v.page.click('#start'); await v.page.waitForSelector('#to-drive-page', { timeout: 10000 }); await v.page.click('#to-drive-page'); await v.page.waitForSelector('#to-drive', { timeout: 10000 }); const p = await popup(v, '#to-drive'); await p.click('#yes'); await says(v.page, '#drive-says', /Kept in your Google Drive too/); return [v, [...g.files.values()].at(-1)] }
         const [a, fa] = await keep(), [b, fb] = await keep(), [c, fc] = await keep()
@@ -168,8 +168,8 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
         const clash = async v => { await v.page.goto(origin + '/login/drive/'); v.page.once('popup', () => assert.fail('signed in already (#658)')); await v.page.click('#drive-sync'); await says(v.page, '#drive-says', /other keys in your Google Drive than in this browser/); await v.page.waitForSelector('#keys-choice') }
         fa.data = Buffer.from(fb.data); await clash(a); await a.page.click('#keys-theirs'); await says(a.page, '#drive-says', /from your Google Drive/)
         assert.equal(await a.page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).length), 2, 'the one in Drive comes in beside this one'); assert.equal(await print(a.page), pb, 'and it is the one with the keys from Drive')
-        fc.data = Buffer.from(fb.data); await clash(c); await c.page.click('#keys-mine'); await says(c.page, '#drive-says', /Your Google Drive has this browser's identity now/)
-        assert.ok(String(fc.data).includes(pc) && !String(fc.data).includes(pb), 'this browser\'s identity is in Drive now')
+        fc.data = Buffer.from(fb.data); await clash(c); await c.page.click('#keys-mine'); await says(c.page, '#drive-says', /Your Google Drive has this browser's persona now/)
+        assert.ok(String(fc.data).includes(pc) && !String(fc.data).includes(pb), 'this browser\'s persona is in Drive now')
         for (const v of people) await v.context.close()
     })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {

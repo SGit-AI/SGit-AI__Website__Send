@@ -49,8 +49,15 @@
   "/for/": ["every-*", "for-list", "for-every"],
   "/for/handing-over-logins/": ["every-*", "for-logins", "for-every"],
   "/for/ai-agents/": ["every-*", "for-agents", "for-every"],
+  "/answers/": ["every-*", "answers"],
+  "/answers/password-on-whatsapp/": ["every-*", "answers-whatsapp", "answers"],
+  "/answers/photos-without-losing-quality/": ["every-*", "answers-photos", "answers"],
+  "/answers/can-google-read-my-drive/": ["every-*", "answers-drive", "answers"],
+  "/answers/send-an-api-key/": ["every-*", "answers-api-key", "answers"],
+  "/answers/photo-location/": ["every-*", "answers-location", "answers"],
+  "/for/msps/": ["every-*", "for-msps", "for-every"],
   "/examples/": ["every-*", "examples", "vault-files"]
  },
- "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/send-a-film/", "/use-cases/send-pictures/", "/use-cases/send-something-to-read/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/", "/tools/photo-data/", "/tools/cards/", "/login/", "/login/drive/", "/use/", "/use/pricing/", "/use/phone/", "/use/embed/", "/for/", "/for/handing-over-logins/", "/for/ai-agents/"],
+ "whole": ["/", "/send/", "/sent/", "/keys/", "/contacts/", "/settings/", "/vaults/", "/learn/start/", "/learn/problems/", "/learn/problems/letter/", "/learn/what-a-letter-proves/", "/learn/", "/learn/security/", "/learn/security/bounty/", "/learn/from-sgraph/", "/learn/letters/", "/learn/qr-codes/", "/learn/vaults-and-keys/", "/examples/", "/use-cases/", "/use-cases/send-a-password/", "/use-cases/for-one-person/", "/use-cases/send-a-film/", "/use-cases/send-pictures/", "/use-cases/send-something-to-read/", "/use-cases/ask-for-a-secret/", "/use-cases/between-agents/", "/use-cases/write-to-each-other/", "/use-cases/brief-a-board/", "/tools/", "/tools/password/", "/tools/passphrase/", "/tools/uuid/", "/tools/read-a-key/", "/tools/key-pair/", "/tools/photo-data/", "/tools/cards/", "/login/", "/login/drive/", "/use/", "/use/pricing/", "/use/phone/", "/use/embed/", "/for/", "/for/handing-over-logins/", "/for/ai-agents/", "/answers/", "/answers/password-on-whatsapp/", "/answers/photos-without-losing-quality/", "/answers/can-google-read-my-drive/", "/answers/send-an-api-key/", "/answers/photo-location/", "/for/msps/"],
  "same": ["CC BY 4.0", "RiskMandate", "SGit", "Send", "llms.txt"]
 }

@@ -30,20 +30,20 @@ describe('Your Send: accounts of just this browser', () => {
         const said = /said: `(Kept in your Google Drive too\.[^`]*)`/.exec(code)[1].replace('${TO_DRIVE}', TO_DRIVE), there = lang === 'en' ? said : JSON.parse(await readFile(new URL('../website/lang/pt/login-drive.json', import.meta.url), 'utf8'))[said]
         assert.equal(/"([^"]+)"/.exec(there)?.[1], heading); clean(v)
     })
-    test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
+    test('an empty browser: two ways in; three ends to choose; one press makes the persona with a made-up name; kept under its own names; nothing is sent', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Keep it in this browser/)
         assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); assert.equal(await page.locator('#google').isDisabled(), true)
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
-        assert.match(await page.textContent('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
-        assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
+        assert.match(await page.textContent('#ends-says'), /only what was made in the persona goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
+        assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your persona can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
         assert.equal(await page.locator('#what-can-go-wrong[open]').count(), 0, 'the risks wait behind one summary'); await page.click('#what-can-go-wrong summary')
         const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
-        await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your identity is ready/)
+        await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your persona is ready/)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
         assert.equal(await page.getAttribute('#send-first', 'href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['People', 'Sent', 'Keys', 'Where this is kept'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
         assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
-        assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
+        assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this persona in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this persona.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
         await page.reload(); await says(page, '#mine', new RegExp(a.name)); await page.click('#stays summary'); assert.match(await page.innerText('#safari'), /seven days/)
         assert.deepEqual(v.sent.filter(s => !s.split(' ')[1].startsWith(M.origin)), [], 'nothing went anywhere'); await page.evaluate(() => scrollTo(0, document.body.scrollHeight)); await look(page, 'login-area-390-scrolled'); clean(v); await v.context.close()
     })
@@ -51,7 +51,7 @@ describe('Your Send: accounts of just this browser', () => {
         const v = await visitor({ token: true }), { page } = v; await go(page, '/login/'); await page.click('#start')
         await says(page, '#login', /one key of a vault or a server/); await page.click('#bring-in'); await says(page, '#progress', /Brought in/)          // the access key of this browser, into the account
         await M.toSend(page); await page.setInputFiles('#file', { name: 'made-up plan.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); await page.click('#go'); await page.waitForSelector('#sent-note', { timeout: WAIT })
-        await go(page, '/login/'); await says(page, '#last', /made-up plan\.txt/); await go(page, '/sent/'); await says(page, '#sent', /made-up plan\.txt/); assert.match(await page.innerText('.sg-lead'), /^The files that you sent from this identity\./)
+        await go(page, '/login/'); await says(page, '#last', /made-up plan\.txt/); await go(page, '/sent/'); await says(page, '#sent', /made-up plan\.txt/); assert.match(await page.innerText('.sg-lead'), /^The files that you sent from this persona\./)
         const [a] = await accounts(page), kept = await page.evaluate(id => [localStorage.getItem('send.sgit.ai.keyring.v1'), localStorage.getItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`)], a.id)
         assert.ok(!kept[0] || !kept[0].includes('made-up plan'), 'not in the storage of this browser from before'); assert.match(kept[1], /made-up plan\.txt/); clean(v); await v.context.close()
     })
@@ -83,7 +83,7 @@ describe('Your Send: accounts of just this browser', () => {
         const [a] = await accounts(page)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), null, 'moved, not copied'); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), [], 'the contact moved too')
         assert.deepEqual(await contactsIn(page, `send.sgit.ai.keys.${a.id}`), ['Jo Example'])
-        await page.click('#remove'); await says(page, '#end', /Delete this identity/); const file = await M.saved(page, () => page.click('#take'))
+        await page.click('#remove'); await says(page, '#end', /Delete this persona/); const file = await M.saved(page, () => page.click('#take'))
         const body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1)); assert.match(body, /^This file is a Send identity with its private keys\./); assert.equal(f.format, 'send.sgit.ai identity'); assert.deepEqual([...f.sent, ...f.other].map(e => e.label), ['from-before.txt']); assert.deepEqual(f.contacts, [], 'its made-up key is no key: the reader would refuse it, so it was left out, on yes')
         assert.match(await page.innerText('#take-says'), /not encrypted/); await page.click('#end-now'); await says(page, '#progress', /Deleted\./)
         assert.equal((await keysOf(page)).some(k => k.includes(a.id)), false, 'nothing of the account is left'); assert.deepEqual(await accounts(page), []); clean(v); await v.context.close()
@@ -97,7 +97,7 @@ describe('Your Send: accounts of just this browser', () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#start'); await says(page, '#progress', /ready/)
         const was = await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1'))
         await page.route('**/accounts.mjs', r => r.abort()); await go(page, '/sent/')
-        await says(page, 'main [role=alert]', /Your identity did not load\. Load the page again\./); assert.equal(await page.locator('#sent li').count(), 0)
+        await says(page, 'main [role=alert]', /Your persona did not load\. Load the page again\./); assert.equal(await page.locator('#sent li').count(), 0)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), was, 'nothing written outside the account'); v.faults.length = 0; await v.context.close()
     })
 })
@@ -114,20 +114,20 @@ test('the ways in fit a phone at double text, in English and Portuguese, and sta
     clean(v); await v.context.close()
 })
 
-test('with the keyboard, in English and Portuguese: after the name is saved it is on the new name, and Keep this identity takes it back to the button that asked (#641)', async () => {
+test('with the keyboard, in English and Portuguese: after the name is saved it is on the new name, and Keep this persona takes it back to the button that asked (#641)', async () => {
     for (const lang of ['', '/pt']) {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, on = () => page.evaluate(() => document.activeElement.id)
         await go(page, `${lang}/login/`); await page.locator('#start').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
         await page.locator('#rename').press('Enter'); await page.fill('#identity-name', 'Pebble 42'); await page.locator('#save-name').press('Enter'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Pebble 42', null, { timeout: WAIT }); assert.equal(await on(), 'mine', `${lang}: on the new name`)
         for (const opener of ['remove']) {
             await page.locator('#' + opener).press('Enter'); await page.waitForSelector('#keep', { timeout: WAIT }); await page.locator('#keep').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
-            assert.equal(await on(), opener, `${lang}: back on ${opener}`); assert.equal(await page.innerText('#mine'), 'Pebble 42', 'the identity is kept'); assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')), 'and the focus is seen')
+            assert.equal(await on(), opener, `${lang}: back on ${opener}`); assert.equal(await page.innerText('#mine'), 'Pebble 42', 'the persona is kept'); assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')), 'and the focus is seen')
         }
         clean(v); await v.context.close()
     }
 })
 
-for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture of the public key says whose it is, in its words for people who cannot see it and in the name of its file; two identities, two names; a key with no name says "A public key" (#646)`, async () => {
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture of the public key says whose it is, in its words for people who cannot see it and in the name of its file; two personas, two names; a key with no name says "A public key" (#646)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
     const picture = async () => { await go(page, `${lang}/keys/`); await page.waitForSelector('#make-key, #public-picture', { timeout: WAIT }); if (await page.locator('#make-key:visible').count()) await page.click('#make-key'); const c = page.locator('#public-picture canvas'); await c.waitFor({ timeout: WAIT }); const alt = await c.getAttribute('aria-label'); const { name } = await M.saved(page, () => page.click('#save-public-picture')); return { alt, name } }
     const named = async who => { await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', who); await page.click('#save-name'); await page.waitForFunction(w => document.querySelector('#mine').textContent === w, who, { timeout: WAIT }) }
@@ -140,7 +140,21 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
     clean(v); await v.context.close()
 })
 
-for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first screen of an identity is its name, then the five things one can do, and nothing about storage or keys above them (#605 B)`, async () => {
+test('#665: each new persona gets a colour that none of the others has; its letters follow a new name; its look goes out in its file and comes back, tidied', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.look?.colour))
+    const paint = id => page.evaluate(id => JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${id}/look`)), id), ids = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id))
+    for (let i = 0; i < 3; i++) { await go(page, '/login/'); if (await page.locator('#sign-out').count()) { await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: WAIT }) } await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }) }
+    const three = await looks(); assert.equal(three.length, 3); assert.equal(new Set(three).size, 3, `three colours: ${three}`)
+    const [id] = (await ids()).slice(-1); await page.click('#rename'); await page.fill('#identity-name', 'Maren Harbour'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren Harbour', null, { timeout: WAIT })
+    assert.deepEqual(Object.keys(await paint(id)).sort(), ['colour', 'letters', 'mode', 'tab']); assert.equal((await paint(id)).letters, 'MH'); assert.equal((await paint(id)).colour, three[2], 'a new name keeps the colour')
+    const { body } = await M.saved(page, () => page.click('#take-file')), file = JSON.parse(body.toString('utf8').replace(/^[^{]*/, '')); assert.deepEqual(file.identity.look, { colour: three[2], mode: '', band: 'hills', tab: '' })
+    file.identity.look = { colour: 'url(https://example.invalid/x)', mode: 'night', band: 'stars', tab: 'ABCDEFG' }; await page.click('#sign-out'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
+    await page.evaluate(() => { window.confirm = () => true }); await page.setInputFiles('#from-file-input', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(JSON.stringify(file)) }); await page.waitForSelector('#mine', { timeout: WAIT })
+    const [back] = (await ids()).slice(-1); assert.deepEqual((await page.evaluate(id => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).find(a => a.id === id).look, back)), { colour: 'teal', mode: 'night', band: 'stars', tab: 'AB' }, 'what is not on the lists becomes the usual one')
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first screen of a persona is its name, then the five things one can do, and nothing about storage or keys above them (#605 B)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
     await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
     const tiles = page.locator('.login-do a'); assert.equal(await tiles.count(), 5); assert.deepEqual(await tiles.evaluateAll(l => l.map(a => new URL(a.href).pathname)), [`${lang}/send/`, '/secret/', `${lang}/use-cases/write-to-each-other/`, `${lang}/tools/cards/`, '/open/'])

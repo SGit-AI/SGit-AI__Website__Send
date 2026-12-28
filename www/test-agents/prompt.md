@@ -127,7 +127,8 @@ def label(m):  # version and type, end date, limit, and whose key
   if m[0] not in (0x11, 0x12, 0x13) or m[4]: raise ValueError('a kind of message that this program does not know')
   return m[0] & 15, int.from_bytes(m[1:4], 'big') * 900, 'sha256:' + m[5:13].hex()
 
-def open_message(m, key=None, passphrase=None):
+SIGNED = 'A signature came with this message. This program did not check it, so it does not say who sent it.'
+def open_message(m, key=None, passphrase=None):  # the text, and whether a signature came with it
   kind, end, whose = label(m)
   if end and time.time() >= end: raise ValueError('This message has ended.')
   n = 5 + {1: 32, 2: 16, 3: 520}[kind]; opener = m[5:n]  # the key itself, a salt, or whose key and a key locked to it
@@ -140,9 +141,14 @@ def open_message(m, key=None, passphrase=None):
     opener = PBKDF2HMAC(SHA, 32, b64(opener).encode(), 600000).derive(words.encode())
   try: inside = AESGCM(opener).decrypt(m[n:n + 12], m[n + 12:-2], m[:n] if kind == 3 else m[:5])
   except InvalidTag: raise ValueError('It did not open. The passphrase is another one, or the message was changed on the way.') from None
-  if inside[1:11] == b'access-key': raise ValueError('This is an access key, not a message.')
-  if inside[1:1 + inside[0]] == b'key': raise ValueError('This is the key of a file, and the file is on a server.')
-  return inside[1 + inside[0]:].decode()
+  name, text = inside[1:1 + inside[0]].decode(), inside[1 + inside[0]:].decode(); signed = name == 'signed'
+  if signed:  # its record, the name of what is inside, and the message
+    _, name, *rest = text.split('\n', 2) + ['']
+    if len(rest) < 2 or name == 'signed': raise ValueError('damaged or incomplete')  # cut, or signed twice
+    text = rest[0]
+  if name.startswith('access-key'): raise ValueError('This is an access key, not a message.')
+  if name == 'key': raise ValueError('This is the key of a file, and the file is on a server.')
+  return text, signed
 
 def lock(public, text):
   key, iv = os.urandom(32), os.urandom(12)
@@ -344,8 +350,10 @@ def main(do, thing, more='', *rest):
     try: which, key = read(more)
     except ValueError: which, key = '', None
     if which not in ('', 'private'): raise ValueError(f'That is a {which} key. A message opens with a private key.')
-    text = open_message(it, key) if key else open_message(it, passphrase=text_of(path) if path else more)
-    return framed(text) if do == 'open' else run(text, *rest)
+    text, signed = open_message(it, key) if key else open_message(it, passphrase=text_of(path) if path else more)
+    if do == 'open': return framed(text) + f'\n{SIGNED}' * signed
+    if signed: print(SIGNED, file=sys.stderr, flush=True)
+    run(text, *rest)
   raise ValueError(f'That is a {kind}{"" if kind == "message" else " key"}. To {do}, give {"a public key" if do == "lock" else "a message"} first.')
 
 if __name__ == '__main__':

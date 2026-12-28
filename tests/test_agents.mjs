@@ -114,6 +114,16 @@ describe('test agents', { concurrency: 3 }, () => {
             assert.equal(await opened(node, await file(Buffer.from(png, 'base64'), name + '.png'), crumb.privateKey), 'w'.repeat(1500))
         }
     })
+    test('a secret with a signature inside: both programs show the message alone, and say that nobody checked the signature; a signed access key is still refused', async () => {
+        const NOTE = 'A signature came with this message. This program did not check it, so it does not say who sent it.', text = 'Signed inside, and made up.', v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const jpg = await readFile(path.join(ROOT, 'tests/small-pictures/signed.jpg'))          // p21 of cl-1.send.skill
+        const png = await page.evaluate(async b => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1] }, jpg.toString('base64'))
+        const to = await publicOf(lamp), seal = async (text, template) => answer(secret.toText(await secret.seal({ text, template, opens: 'person', to, endsAt: null }))), two = await seal('cmVjb3Jk\n\nOne line,\n\nand more', 'signed'), key = await seal('cmVjb3Jk\naccess-key\n1\nhttps://send.example\nmade-up', 'signed'), cut = await seal('cmVjb3Jk\nno message', 'signed'), bare = await seal('cmVjb3Jk', 'signed'), twice = await seal('cmVjb3Jk\nsigned\ncmVjb3Jk\naccess-key\n1\nhttps://send.example\nmade-up', 'signed'), usual = await seal(text, '')
+        for (const [program, f] of [[python, await file(jpg, 'signed.jpg')], [node, await file(Buffer.from(png, 'base64'), 'signed.png')]]) {
+            const shown = async f => { const out = await program('open', f, lamp.privateKey), at = out.lastIndexOf('\n'); assert.equal(out.slice(at + 1), NOTE); return inside(out.slice(0, at)) }
+            assert.equal(await shown(f), text); assert.equal(await shown(two), 'One line,\n\nand more'); assert.match(await program('open', key, lamp.privateKey), /This is an access key, not a message/); for (const bad of [cut, bare, twice]) { const out = await program('open', bad, lamp.privateKey); assert.match(out, /damaged or incomplete/); assert.doesNotMatch(out, /made-up|send\.example/) } assert.equal(await opened(program, usual, lamp.privateKey), text)
+            const ran = await run(program === python ? 'python3' : 'node', [...(program === python ? ['-B', PY] : [JS]), 'run', f, lamp.privateKey, 'SEND_X', '--', 'sh', '-c', 'printf %s "$SEND_X" | wc -c'], { cwd: folder }); assert.equal(ran.stdout.trim(), String(text.length)); assert.equal(ran.stderr.trim(), NOTE)
+        }
+    })
     test('both programs read every drawing in every colour, as the page makes it, and a picture from before; and a card with a painted ring, or noise, says that nothing was read', async () => {
         const v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const text = 'Made up. é🙂', message = [...await secret.seal({ text, opens: 'person', to: await publicOf(lamp), endsAt: null })]
         const made = await page.evaluate(async bytes => {

@@ -135,7 +135,8 @@ def main(picture, key_file, *more):
     if b.startswith((b'card.', b'answer.')): raise ValueError('This is the picture of a key card, not a letter. letters.mjs takes it: node letters.mjs who PICTURE')
     kind, m = agent.sort(*agent.mark(b))
     if kind != 'message': raise ValueError(f'That is a {kind} key, not a letter.')
-    return 'A secret for your key. Not signed: it does not say who sent it, and it cannot be answered with a letter.\n' + framed(agent.open_message(m, read_key_file(agent.file(key_file))[1]))
+    text, signed = agent.open_message(m, read_key_file(agent.file(key_file))[1])
+    return f'A secret for your key. {agent.SIGNED if signed else "Not signed: it does not say who sent it."} It cannot be answered with a letter.\n' + framed(text)
 
 if __name__ == '__main__':
     try: print(main(*sys.argv[1:]))

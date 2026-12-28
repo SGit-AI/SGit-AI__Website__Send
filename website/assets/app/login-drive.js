@@ -34,30 +34,30 @@ async function drivePart(account) {
     const toDrive = async () => { try {
         tell('Putting it in your Google Drive…', 'ok'); const t = await driveTools(), mine = await mineNow(t, account)
         const name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
-        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your identity.` })
+        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your persona.` })
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
         await keepFromDrive(t, account, r.file); setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: 'In step with your Google Drive.' })
     } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose()) } }
     /** The keys in Drive are not this browser's: never merged, so the person chooses, and both ways say what they cost (conductor, after security). */
-    const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The identity in your Google Drive has other keys than this one. Choose which to keep:'),
-        h('p', { class: 'row-actions' }, button("Put this browser's identity in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another identity', theirsToo, 'secondary', { id: 'keys-theirs' })))
+    const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The persona in your Google Drive has other keys than this one. Choose which to keep:'),
+        h('p', { class: 'row-actions' }, button("Put this browser's persona in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another persona', theirsToo, 'secondary', { id: 'keys-theirs' })))
     const mineWins = async () => { try {
-        if (!sure("Write this browser's identity over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
+        if (!sure("Write this browser's persona over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here. The one in your Drive stays in its version history for a while.")) return          // Drive keeps earlier revisions of a file (security round 255)
         const t = await driveTools(), r = await t.D.overwrite({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
-        setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: "Your Google Drive has this browser's identity now." })
+        setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: "Your Google Drive has this browser's persona now." })
     } catch (e) { tell(e.message) } }
     const theirsToo = async () => { try {
         const t = await driveTools(), { text, revision } = await t.google.readIdentity(account.drive.fileId), fileId = account.drive.fileId
         if (await bring(t, text, tell, { fileId, revision })) setDrive(account.id, null)          // only once the one in Drive is in, beside it: this one stays in this browser only (security round 255)
     } catch (e) { tell(e.message) } }
     const offDrive = async () => { try {
-        if (!sure('Delete this identity from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.')) return
+        if (!sure('Delete this persona from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.')) return
         const t = await driveTools(); await t.google.deleteIdentity(account.drive.fileId); setDrive(account.id, null); await draw({ said: 'Deleted from your Google Drive. It is kept only in this browser now.' })
     } catch (e) { tell(e.message) } }
     return h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'),
-        account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this identity in your own Google Drive too, to use it on your other devices.'),
+        account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this persona in your own Google Drive too, to use it on your other devices.'),
         h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
         h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button(TO_DRIVE, toDrive, 'secondary', { id: 'to-drive' })])), says)
 }
@@ -66,8 +66,8 @@ async function fromDrive() {
     const says = box.querySelector('#drive-says'), tell = (t, kind = 'error') => status(says, t, kind), place = box.querySelector('#drive-files')
     try {
         tell('Looking in your Google Drive…', 'ok'); const t = await driveTools(), files = await t.google.identityFiles()
-        if (!files.length) return tell('There is no identity of Send in this Google Drive yet. Start one in this browser, then keep it in your Google Drive.', 'ok')
-        tell(files.length === 1 ? 'One identity in your Google Drive.' : `${files.length} identities in your Google Drive.`, 'ok')
+        if (!files.length) return tell('There is no persona of Send in this Google Drive yet. Start one in this browser, then keep it in your Google Drive.', 'ok')
+        tell(files.length === 1 ? 'One persona in your Google Drive.' : `${files.length} personas in your Google Drive.`, 'ok')
         place.replaceChildren(...files.map(f => h('li', {}, h('span', { translate: 'no' }, f.name), ' ', button('Use this one', async () => { try { const { text, revision } = await t.google.readIdentity(f.id); await bring(t, text, tell, { fileId: f.id, revision }) } catch (e) { tell(e.message) } }, 'secondary', { 'data-drive-file': f.id }))))
     } catch (e) { tell(e.message) }
 }
@@ -77,27 +77,27 @@ async function fromDrive() {
 /** A file from Drive, kept as a new identity of this browser that remembers its file. */
 async function bring(t, text, tell, drive) {
     const got = await t.F.read({ send: t.send, text }), twice = await alreadyHere(got.keys.map(k => k.fingerprint))
-    if (twice && !sure(`A key in this identity is already in this browser, in ${twice}. Keep a second copy of it, in a new identity?`)) { tell('Nothing was kept.', 'ok'); return false }
+    if (twice && !sure(`A key in this persona is already in this browser, in ${twice}. Keep a second copy of it, in a new persona?`)) { tell('Nothing was kept.', 'ok'); return false }
     await keepNew(got, { drive })
     await draw({ said: [{ name: got.identity.name }, ' ', 'is here, from your Google Drive:', ' ', ...whatCame(got), 'It stays in step with Drive when you press Bring it in step now.'] })
     return true
 }
 /** Both at once: the file in Drive for good, then this browser's copy. If Drive cannot be reached, nothing is deleted, and the page says so. */
 async function bothGone(account, tell) {
-    if (!sure('Delete this identity here and in your Google Drive? Nothing of it can be brought back. Copies already synced to a disk, or shared, stay.')) return
+    if (!sure('Delete this persona here and in your Google Drive? Nothing of it can be brought back. Copies already synced to a disk, or shared, stay.')) return
     try { const t = await driveTools(); await t.google.deleteIdentity(account.drive.fileId) } catch (e) { return tell(`Nothing was deleted: ${e.message}`) }
     end(account.id); await draw({ said: 'Deleted, here and in your Google Drive. Copies already synced to a disk, or shared, stay.' })
 }
 
 async function draw({ said = '' } = {}) {
     const on = await driveOn(), account = current(), says = h('p', { class: 'progress', role: 'status', id: 'drive-says' })
-    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping an identity in Google Drive is not switched on yet.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your identity')))
+    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping a persona in Google Drive is not switched on yet.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
     const part = account && account.ends !== 'tab' ? await drivePart(account) : null
     box.replaceChildren(
-        part || h('section', { id: 'from-drive-part' }, h('h2', {}, 'Bring in your identity from Google Drive'), h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
+        part || h('section', { id: 'from-drive-part' }, h('h2', {}, 'Bring in your persona from Google Drive'), h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
             h('p', { class: 'row-actions' }, button('Look in my Google Drive', fromDrive, '', { id: 'from-drive' })), h('ul', { id: 'drive-files' })),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
-        part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your identity')))
+        part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your persona')))
     const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
 }
 draw()

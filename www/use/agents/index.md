@@ -2,7 +2,7 @@
 
 > How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
 
-*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/agents/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -25,6 +25,10 @@ Bundle for a reader who is an agent: a `manifest.json` saying what each file is 
 ## A secret as a picture
 
 A password can go to a person or another agent as a picture, with nobody clicking, and without a trace in your log. [Pass a password as a picture](/use/agents/picture/) has the steps.
+
+## Reading a picture of ours
+
+Somebody gives you a picture of Send and asks what it says. [What does this picture say?](/agents/read/) tells you what you have from its first bytes, what to tell the person when you cannot open it, and every format, for a reader in any language. [Pictures to test with](/agents/read/answers/) come with their answers.
 
 ## A file in a picture, with no access key {#file-in-a-picture}
 

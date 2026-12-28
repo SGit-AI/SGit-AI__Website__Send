@@ -2,7 +2,7 @@
 
 > send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -54,7 +54,7 @@ Each note is sealed in your browser to our key before it leaves, and dropped int
 
 Your browser talks to Google itself. We get no sign-in, no file, no file name, and nothing about your Google account.
 
-- **Your sign-in** is kept in this browser, encrypted, for up to an hour. It is deleted when you disconnect, when you sign out of your identity or delete it, and when you remove everything of Send from this browser. When its hour is over it is of no use, and the next page of that identity that needs Google deletes it.
+- **Your sign-in** is kept in this browser, encrypted, for up to an hour. It is deleted when you disconnect, when you sign out of your persona or delete it, and when you remove everything of Send from this browser. When its hour is over it is of no use, and the next page of that persona that needs Google deletes it.
 
 - **Your name, email address and photo** come from Google, so that you see which account you use. They stay in the page, and are gone when it closes.
 

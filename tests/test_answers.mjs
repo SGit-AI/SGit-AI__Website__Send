@@ -28,6 +28,24 @@ describe('short answers', { concurrency: 3 }, () => {
         }
         for (const p of pages) assert.ok(Object.values(seen).includes(`/answers/${p}/`), p)
     })
+    test('each short answer gives search engines the visible path, in order', async () => {
+        for (const p of pages) {
+            const html = await readFile(path.join(WWW, 'answers', p, 'index.html'), 'utf8')
+            const nav = /<nav class="sg-crumbs"[^>]*>(.*?)<\/nav>/s.exec(html)
+            assert.ok(nav, p)
+            assert.match(nav[0], /itemscope itemtype="https:\/\/schema\.org\/BreadcrumbList"/, p)
+            const items = nav[1].split(' / ')
+            assert.equal(items.length, 3, p)
+            for (const [i, item] of items.slice(0, 2).entries()) {
+                assert.match(item, /itemprop="itemListElement" itemscope itemtype="https:\/\/schema\.org\/ListItem"/, p)
+                assert.ok(item.includes(`itemprop="position" content="${i + 1}"`), p)
+                assert.match(item, /itemprop="name">[^<]+<\/span>/, p)
+            }
+            assert.ok(items[0].includes('itemprop="item" href="/"'), p)
+            assert.ok(items[1].includes('itemprop="item" href="/answers/"'), p)
+            assert.doesNotMatch(items[2], /<|itemprop/, p)
+        }
+    })
     for (const width of [320, 1280]) test(`${width} px: they can be read, also with double text`, async () => {
         for (const p of ['', ...pages]) { const v = await visitor({ viewport: { width, height: 844 } }), { page } = v; await go(page, `/answers/${p && p + '/'}`); await look(page, `answers-${p || 'list'}-${width}`); await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), p); assert.deepEqual(v.faults, []); await v.context.close() }
     })

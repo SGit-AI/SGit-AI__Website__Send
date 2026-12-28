@@ -11,17 +11,17 @@ before(M.start); after(M.end)
 const home = async page => { await go(page, '/'); await page.waitForSelector('#paste-button:not(.waits)', { timeout: WAIT }) }
 /** Who this tab is, as its bar says it on every page. */
 const bar = async page => (await page.locator('nav.site [data-identity]').getAttribute('aria-label', { timeout: WAIT })).replace('User area: ', '')
-/** A new identity in this tab: a tab begins with the one used last, so it signs out of that first. Gives its name. */
+/** A new persona in this tab: a tab begins with the one used last, so it signs out of that first. Gives its name. */
 async function identity(page) {
     await go(page, '/login/'); await page.waitForSelector('#sign-out, #new-identity, #start', { timeout: WAIT })
     if (await page.isVisible('#sign-out')) { await Promise.all([page.waitForEvent('load'), page.click('#sign-out')]); await page.waitForSelector('#new-identity, #start', { timeout: WAIT }) }
     await page.locator('#new-identity, #start').first().click(); await page.waitForSelector('#sign-out', { timeout: WAIT }); return page.innerText('#mine')
 }
-/** Its card, for the other one to have. In an identity the page asks nothing: the card says the name of the identity (#605, principles 2 and 4). */
+/** Its card, for the other one to have. In a persona the page asks nothing: the card says the name of the persona (#605, principles 2 and 4). */
 async function card(page) {
     const name = await bar(page); await home(page); await page.click('#swap-keys'); await page.waitForSelector('#swap-first-name, #swap-picture img', { timeout: WAIT })
-    assert.equal(await page.locator('#swap-first-name, #swap-make').count(), 0, 'no question and no Make my key in an identity'); await page.waitForSelector('#swap-id-name', { timeout: WAIT })
-    assert.match(await page.innerText('#swap-id-name'), /Your card has the name of this identity/); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
+    assert.equal(await page.locator('#swap-first-name, #swap-make').count(), 0, 'no question and no Make my key in a persona'); await page.waitForSelector('#swap-id-name', { timeout: WAIT })
+    assert.match(await page.innerText('#swap-id-name'), /Your card has the name of this persona/); await page.waitForSelector(`#swap-picture img[alt*="${name}"]`, { timeout: WAIT })
     await page.waitForSelector('#swap-picture img', { timeout: WAIT }); return M.picture((await M.saved(page, () => page.click('#save-card'))).body, 'card.png')
 }
 const give = async (page, picture) => { await home(page); await page.setInputFiles('#file', picture) }
@@ -32,13 +32,13 @@ async function write(page, text) {
 }
 const contacts = async page => { await go(page, '/contacts/'); await page.waitForLoadState('networkidle'); return page.evaluate(async () => (await (await import('/assets/app/keystore.js')).contacts.list()).map(c => c.name)) }
 
-describe('two identities of one person, in two tabs of one browser', () => {
+describe('two personas of one person, in two tabs of one browser', () => {
     let v, one, two, first, second, letter
     before(async () => { v = await M.visitor(); one = v.page; two = await v.context.newPage() })
-    test('each tab makes its identity with one press and no other question; the bar of each tab names its own, on every page', async () => {
+    test('each tab makes its persona with one press and no other question; the bar of each tab names its own, on every page', async () => {
         first = await identity(one); second = await identity(two); assert.ok(first && second); assert.notEqual(first, second)
         for (const at of ['/', '/open/', '/contacts/', '/keys/', '/login/']) for (const [page, name] of [[one, first], [two, second]]) { await go(page, at); assert.equal(await bar(page), name, at) }
-        await go(one, '/keys/'); await one.click('#about-my-key summary', { timeout: WAIT }); await one.waitForSelector('dl.kv', { timeout: WAIT }); assert.doesNotMatch(await one.innerText('main'), /cannot get one any more|make a new key here/, 'no advice that is for a key outside an identity')
+        await go(one, '/keys/'); await one.click('#about-my-key summary', { timeout: WAIT }); await one.waitForSelector('dl.kv', { timeout: WAIT }); assert.doesNotMatch(await one.innerText('main'), /cannot get one any more|make a new key here/, 'no advice that is for a key outside a persona')
     })
     test('Keys in one window and Contacts in the other: the picture with the name on it is dragged over, or copied and pasted, and one press keeps it (issue 649)', async () => {
         await go(one, '/keys/'); await one.waitForSelector(`#named-picture img[alt*="${first}"]`, { timeout: WAIT }); await go(two, '/contacts/'); await two.waitForSelector('#people > *', { timeout: WAIT })
@@ -46,7 +46,7 @@ describe('two identities of one person, in two tabs of one browser', () => {
         const html = await one.evaluate(() => { const d = new DataTransfer(); document.querySelector('#named-picture img').dispatchEvent(new DragEvent('dragstart', { dataTransfer: d, bubbles: true, cancelable: true })); return d.getData('text/html') })
         const drop = (page, html) => page.evaluate(html => { const d = new DataTransfer(); d.setData('text/html', html); document.querySelector('#key-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, html)
         await drop(two, html); await two.waitForFunction(n => document.querySelector('#new-name')?.value === n, first, { timeout: WAIT }); assert.equal(await two.innerText('#new-title'), `This is the key of ${first}`); assert.match(await two.innerText('#people'), /Nobody yet/, 'nothing is kept before the press')
-        await two.fill('#new-name', 'Me, on the other laptop'); await two.click('#keep'); await two.waitForSelector('.person .calls', { timeout: WAIT }); assert.equal(await two.innerText('.person h3'), 'Me, on the other laptop'); assert.equal(await two.innerText('.person .calls'), `They call themselves ${first}.`); assert.ok(await two.isVisible('.person button:text("Write a letter")'), 'the key that signs came along'); assert.equal(await two.locator('.quiet-line').count(), 0, 'another identity of this browser needs no call')
+        await two.fill('#new-name', 'Me, on the other laptop'); await two.click('#keep'); await two.waitForSelector('.person .calls', { timeout: WAIT }); assert.equal(await two.innerText('.person h3'), 'Me, on the other laptop'); assert.equal(await two.innerText('.person .calls'), `They call themselves ${first}.`); assert.ok(await two.isVisible('.person button:text("Write a letter")'), 'the key that signs came along'); assert.equal(await two.locator('.quiet-line').count(), 0, 'another persona of this browser needs no call')
         await two.click('.person button:text("Remove")'); await two.waitForFunction(() => /Nobody yet/.test(document.querySelector('#people').innerText)); assert.deepEqual(await contacts(two), [])
         await v.context.grantPermissions(['clipboard-read', 'clipboard-write']); await one.bringToFront(); await one.click('#copy-card'); await one.waitForFunction(() => /copied/.test(document.querySelector('#my-key').innerText), null, { timeout: WAIT })
         await two.bringToFront(); await two.click('#key-paste'); await two.waitForFunction(n => document.querySelector('#new-name')?.value === n, first, { timeout: WAIT }); await go(two, '/contacts/')

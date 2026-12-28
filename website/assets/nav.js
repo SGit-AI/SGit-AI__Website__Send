@@ -60,14 +60,22 @@ if (/; wv\)|FBA[NV]|Instagram|iP(hone|ad|od)(?!.*Safari\/)/.test(navigator.userA
     import('/assets/app/inside.js')
 }
 try { if (localStorage.getItem('send.sgit.ai.feedback-on')) import('/assets/feedback/button.mjs').catch(function () {}) } catch (e) { /* no storage: no button */ }          // feedback, where it is set up (Issues__Send #228)
-/* #605: the bar of each tab names the identity of that tab (accounts.mjs: the tab's own, the one chosen in this tab, or the one used last, unless this tab signed out). */
+/* #605, #665: the bar names the persona of this tab (accounts.mjs), and the press opens the menu (app/persona-switch.mjs). */
 try {
     var idTab = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab') || 'null'), idChosen = sessionStorage.getItem('send.sgit.ai.acct.chosen') || (sessionStorage.getItem('send.sgit.ai.acct.out') ? null : localStorage.getItem('send.sgit.ai.acct.here'))
     var idNow = idTab || (idChosen && (JSON.parse(localStorage.getItem('send.sgit.ai.accts') || '[]').filter(function (a) { return a.id === idChosen })[0]))
-    var idLink = document.querySelector('a.nl.sign')
+    var idLink = document.querySelector('a.nl.sign'), idMenu = function () { return idLink.hasAttribute('data-identity') }
     if (idNow && !idTab && !sessionStorage.getItem('send.sgit.ai.acct.chosen')) sessionStorage.setItem('send.sgit.ai.acct.chosen', idNow.id)          // this tab keeps it
-    if (idNow && idLink) {          // on a phone the bar has room for the name alone, and shortens it: site.css
-        var idPt = /^pt/.test(document.documentElement.lang), idArea = idPt ? 'Identidade: ' : 'User area: ', idName = idNow.name || (idPt ? 'a tua identidade' : 'your identity'), idPre = document.createElement('i'), idAll = document.createElement('span')
-        idPre.textContent = idArea; idAll.setAttribute('translate', 'no'); idAll.append(idPre, document.createElement('wbr'), idName); idLink.replaceChildren(idAll); idLink.setAttribute('aria-label', idArea + idName); idLink.setAttribute('data-identity', '')
+    window.sendBar = function (name) {          // null: nobody
+        var pt = /^pt/.test(document.documentElement.lang), area = pt ? 'Persona' : 'User area', all = document.createElement('span'), says = name || (pt ? 'a tua persona' : 'your persona')
+        all.setAttribute('translate', 'no'); all.textContent = says; idLink.replaceChildren(name === null ? area : all)
+        var set = { 'aria-label': area + ': ' + says, role: 'button', 'aria-haspopup': 'dialog', 'aria-expanded': 'false', 'data-identity': '', 'data-letters': (name || '?').trim().split(/\s+/).slice(0, 2).map(function (w) { return Array.from(w)[0].toUpperCase() }).join('') }
+        for (var k in set) if (name === null) idLink.removeAttribute(k); else idLink.setAttribute(k, set[k])
     }
+    if (idNow) sendBar(idNow.name || '')
+    idLink.addEventListener('click', function (e) {
+        if (!idMenu() || e.ctrlKey || e.metaKey || e.shiftKey) return
+        e.preventDefault(); import('/assets/app/persona-switch.mjs').then(function (m) { return m.press(idLink) }).catch(function () { location.href = idLink.href })
+    })
+    idLink.addEventListener('keydown', function (e) { if (e.key === ' ' && idMenu()) { e.preventDefault(); idLink.click() } })
 } catch (e) { /* no storage: no identity */ }

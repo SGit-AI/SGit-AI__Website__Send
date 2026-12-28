@@ -14,7 +14,7 @@ after(async () => { for (const f of cleanup) f(); await end() })
 const says = (page, words) => page.waitForFunction(w => new RegExp(w).test(document.querySelector('#trial-says')?.textContent), words.source, T)
 const put = (g, n, name, more = {}) => g.files.set(id(n), { id: id(n), name, data: Buffer.alloc(more.size ?? 2048), permissions: [{ id: 'owner1', type: 'user' }, ...more.shared === false ? [] : [{ id: 'anyoneWithLink', type: 'anyone' }]], trashed: false, createdTime: `2026-12-${String(more.day ?? 10).padStart(2, '0')}T10:00:00.000Z`, ...(more.kind && { appProperties: { kind: more.kind, v: '1' } }) })
 const entry = (n, label, more = {}) => ({ id: 'e' + n, kind: 'send-transfer', label: `${label} (in your Google Drive)`, value: `g.${id(n)}/${KEY}`, where: 'google-drive', fileId: id(n), link: `https://send.sgit.ai/open/#g.${id(n)}`, endpoint: 'https://send.sgraph.ai', created: `2026-12-${String(n).padStart(2, '0')}T10:00:00.000Z`, ...more })
-/** A Drive with a file of each sort, and an identity that knows two of them and one that is not there. */
+/** A Drive with a file of each sort, and a persona that knows two of them and one that is not there. */
 async function full(o = {}) {
     const g = await pretend(o, { origin, cleanup })
     put(g, 1, 'Send, encrypted file, 2026-12-11', { kind: 'send-file', day: 11 }); put(g, 2, 'Send, encrypted file, 2026-12-12', { day: 12, shared: false }); put(g, 3, 'Send, encrypted file, 2026-12-13', { kind: 'send-file', day: 13 })
@@ -29,19 +29,20 @@ async function visit(g, { ring = RING, width = 1280, ...more } = {}) {
 }
 
 describe('drive_list: the files of one Google Drive (#657)', { concurrency: 4, skip: parts('all').skip('all') }, () => {
-    test('the two lists as one: by the id alone, the mark, the name as a sign, an identity, a file of somebody else, and what is not there', () => {
+    test('the two lists as one: by the id alone, the mark, the name as a sign, a persona, a file of somebody else, and what is not there', () => {
         const file = (n, more) => ({ id: id(n), name: 'Send, encrypted file, 2026-12-11', createdTime: '2026-12-11T10:00:00.000Z', shared: true, ...more })
         const { ours, others, identities, missing } = join([file(1), file(2, { appProperties: { kind: 'send-file' } }), file(3), file(4, { name: 'other.json' }), file(5, { appProperties: { kind: 'send-identity' } }), file(6, { appProperties: { kind: 'something' } })], [entry(1, 'a.txt'), entry(9, 'b.txt'), { ...entry(4, 'not in Drive'), where: undefined }])
         assert.deepEqual(ours.map(x => [x.file.id, realName(x), x.sure]), [[id(1), 'a.txt', true], [id(2), null, true], [id(3), null, false]]); assert.deepEqual(others.map(f => f.id), [id(4), id(6)], 'a file with the mark of another site is not ours, whatever its name'); assert.equal(identities, 1); assert.deepEqual(missing.map(e => e.fileId), [id(9)])
         const x = { file: file(1), entry: entry(1, 'a') }; assert.equal(canOpen(x), true)
         for (const no of [{ entry: null }, { file: file(1, { shared: false }) }, { entry: entry(1, 'a', { revoked: 'x' }) }, { entry: entry(1, 'a', { value: `g.${id(1)}/p.${KEY}` }) }, { entry: entry(1, 'a', { value: `g.${id(2)}/${KEY}` }) }]) assert.equal(canOpen({ ...x, ...no }), false, JSON.stringify(no))
+        const odd = '.'.repeat(33); assert.equal(canOpen({ file: file(1, { id: odd }), entry: entry(1, 'a') }), false, 'an id is text, and no pattern: dots do not stand for any letter'); assert.equal(canOpen({ file: file(1, { id: '(' }), entry: entry(1, 'a') }), false)
     })
-    test('on the page: the real names that this identity knows, the newest first; a file without its key says so; others are apart, with no button; nothing in Drive changes', async () => {
+    test('on the page: the real names that this persona knows, the newest first; a file without its key says so; others are apart, with no button; nothing in Drive changes', async () => {
         const g = await full(), v = await visit(g), { page } = v; await says(page, /^4 files that Send made in this Drive\.$/)
         assert.deepEqual(await page.locator('#trial-ours h3').allInnerTexts(), ['An encrypted file', 'made-up <b>plan</b>.txt', 'made-up tulips.pdf', 'An encrypted file'])
-        const rows = await page.locator('#trial-ours > li').allInnerTexts(); assert.match(rows[0], /no key for it\. Another identity or another device sent it/); assert.match(rows[1], /Not shared/); assert.match(rows[2], /Whoever has its picture or link can open it/); assert.match(rows[3], /looks like a file of Send/); assert.match(rows[2], /2\.0 KB|2 KB/)
+        const rows = await page.locator('#trial-ours > li').allInnerTexts(); assert.match(rows[0], /no key for it\. Another persona or another device sent it/); assert.match(rows[1], /Not shared/); assert.match(rows[2], /Whoever has its picture or link can open it/); assert.match(rows[3], /looks like a file of Send/); assert.match(rows[2], /2\.0 KB|2 KB/)
         assert.deepEqual(await page.locator('[data-open]').evaluateAll(l => l.map(b => b.dataset.open)), [id(1)], 'Open only where it is shared and its key is here')
-        assert.match(await page.textContent('#trial-identities'), /^One identity of Send is kept/); assert.match(await page.textContent('#trial-missing'), /made-up gone\.txt/); assert.doesNotMatch(await page.textContent('#trial-files'), /stopped\.txt/)
+        assert.match(await page.textContent('#trial-identities'), /^One persona of Send is kept/); assert.match(await page.textContent('#trial-missing'), /made-up gone\.txt/); assert.doesNotMatch(await page.textContent('#trial-files'), /stopped\.txt/)
         assert.equal(await page.locator('#trial-others').evaluate(d => d.open), false); assert.match(await page.textContent('#trial-others'), /made-up-rowing-plan\.json/); assert.equal(await page.locator('#trial-others button, #trial-others a').count(), 0)
         assert.deepEqual([...new Set(g.log.filter(r => r.url.startsWith('/drive') || r.url.startsWith('/upload')).filter(r => r.method !== 'OPTIONS').map(r => r.method))], ['GET']); assert.equal(g.log.filter(r => r.method === 'GET' && r.url.startsWith('/drive/files')).length, 1, 'one request for the whole list')
         for (const secret of [KEY, 'tulips', 'rowing']) for (const s of [...v.sent, ...g.log.map(r => r.url + r.body)]) assert.ok(!s.includes(secret), secret); assert.deepEqual(v.faults, [])

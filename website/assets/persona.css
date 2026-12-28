@@ -1,0 +1,73 @@
+/* persona.css: the menu that says who one is in this tab, and the box of its colour and look (Issues__Send #665). The colours are in themes.css. */
+.persona-mark { --size: 38px; align-items: center; background: var(--sg-persona-teal); border-radius: 28%; color: white; display: inline-flex; flex: none; font-size: calc(var(--size) * .4); font-weight: 750; height: var(--size); justify-content: center; line-height: 1; overflow: hidden; width: var(--size); }
+.persona-mark[data-colour="amber"] { background: var(--sg-persona-amber); }
+.persona-mark[data-colour="violet"] { background: var(--sg-persona-violet); }
+.persona-mark[data-colour="blue"] { background: var(--sg-persona-blue); }
+.persona-mark[data-colour="rose"] { background: var(--sg-persona-rose); }
+.persona-mark[data-colour="green"] { background: var(--sg-persona-green); }
+.persona-mark[data-colour="slate"] { background: var(--sg-persona-slate); }
+
+.persona-box { background: var(--sg-panel, var(--sg-bg)); border: 1px solid var(--sg-border); box-shadow: var(--sg-lift, var(--sg-shadow)); color: var(--sg-text); overflow: auto; padding: 0; }
+.persona-box::backdrop { background: rgba(4, 16, 28, .66); }
+.persona-in { display: grid; gap: 6px; grid-template-columns: minmax(0, 1fr); padding: 14px 10px 10px; }
+.persona-box h2 { border: 0; color: var(--sg-text-heading); font-size: 1.05rem; letter-spacing: 0; line-height: 1.3; margin: 0; padding: 0 10px; }
+.persona-box p { margin: 0; overflow-wrap: anywhere; padding: 0 10px; }
+.persona-box p:empty { display: none; }
+.persona-box ul { display: grid; gap: 2px; grid-template-columns: minmax(0, 1fr); list-style: none; margin: 0; padding: 0; }
+.persona-box li { border-radius: 14px; display: flex; margin: 0; }
+.persona-box li:hover, .persona-box li.here { background: var(--sg-tint, var(--sg-accent-subtle)); }
+.persona-does { border-top: 1px solid var(--sg-border); }
+.persona-box .persona-does { padding-top: 6px; }
+.persona-one, .persona-do { align-items: center; background: none; border: 0; border-radius: 14px; color: var(--sg-text-heading); cursor: pointer; display: flex; flex: 1; font: inherit; gap: 12px; min-height: 52px; min-width: 0; padding: 7px 10px; text-align: left; text-decoration: none; }
+.persona-one > span:nth-child(2) { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.persona-one :is(b, small) { display: block; line-height: 1.25; }
+.persona-one small { color: var(--sg-text-muted); font-size: .9rem; }
+.persona-do { font-weight: 600; min-height: 46px; }
+.persona-do:hover { color: var(--sg-text-heading); }
+.persona-do .icon { margin: 0 8px; }
+.persona-box .icon { color: var(--sg-accent); fill: none; flex: none; height: 22px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; width: 22px; }
+.persona-box .icon .mark { fill: var(--sg-amber, currentColor); stroke: none; }
+.persona-tab, .persona-close { align-items: center; background: none; border: 0; border-radius: 14px; cursor: pointer; display: flex; flex: none; justify-content: center; min-height: 44px; min-width: 48px; }
+.persona-tab:hover, .persona-close:hover { background: var(--sg-bg-surface-strong); }
+.persona-box :focus-visible { outline: 3px solid var(--sg-accent); outline-offset: -3px; }
+.persona-find { align-items: center; border: 1.5px solid var(--sg-control-border); border-radius: 14px; display: flex; gap: 10px; margin: 2px 4px; padding: 0 12px; }
+.persona-find input { background: none; border: 0; color: var(--sg-text-heading); flex: 1; font: inherit; min-height: 48px; min-width: 0; }
+.persona-find:focus-within { border-color: var(--sg-accent); outline: 2px solid var(--sg-accent); }
+.persona-find input:focus-visible { outline: 0; }
+.persona-ways { display: grid; gap: 10px; padding: 8px 10px 6px; }
+.persona-ways .btn { overflow-wrap: anywhere; width: 100%; }
+.persona-ways .btn:focus-visible { outline-offset: 3px; }
+
+.persona-top { align-items: center; display: flex; justify-content: space-between; }
+.persona-look .persona-in { gap: 14px; padding: 14px 12px 18px; }
+.persona-look h2 { font-size: 1.3rem; }
+.persona-who { align-items: center; display: flex; gap: 12px; }
+.persona-look fieldset { border: 0; margin: 0; min-width: 0; padding: 0 10px; }
+.persona-look legend { color: var(--sg-text-heading); font-weight: 650; margin-bottom: 8px; padding: 0; }
+.persona-look fieldset > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.persona-look fieldset button { align-items: center; background: none; border: 2px solid var(--sg-control-border); border-radius: 99px; color: var(--sg-text-heading); cursor: pointer; display: flex; font: inherit; font-weight: 600; gap: 9px; min-height: 46px; padding: 5px 15px 5px 7px; }
+.persona-look fieldset button:not(:has(.persona-mark)) { padding-left: 15px; }
+.persona-look fieldset button[aria-pressed="true"] { background: var(--sg-tint, var(--sg-accent-subtle)); border-color: var(--sg-accent); box-shadow: 0 0 0 1px var(--sg-accent); }
+.persona-look fieldset .persona-mark { --size: 30px; border-radius: 50%; }
+.persona-look fieldset button:focus-visible { outline-offset: 3px; }
+.persona-letters { padding: 0 10px; }
+.persona-letters label { color: var(--sg-text-heading); display: block; font-weight: 650; margin-bottom: 8px; }
+.persona-letters input { background: var(--sg-bg); border: 2px solid var(--sg-control-border); border-radius: 12px; color: var(--sg-text-heading); font: inherit; min-height: 48px; padding: 6px 12px; width: 5.5em; }
+.persona-letters .persona-note { margin-top: 8px; padding: 0; }
+.persona-note { color: var(--sg-text-muted); font-size: .95rem; }
+
+/* the picture on the band: put class persona-band and data-band on it */
+.persona-band[data-band="hills"] { background: radial-gradient(70% 62% at 16% 118%, var(--sg-stage-far) 99%, transparent), radial-gradient(64% 74% at 84% 122%, var(--sg-stage-near) 99%, transparent), linear-gradient(var(--sg-stage), var(--sg-stage-near)); }
+.persona-band[data-band="stars"] { background: radial-gradient(1.6px 1.6px at 12% 30%, white, transparent), radial-gradient(1.3px 1.3px at 28% 64%, white, transparent), radial-gradient(2px 2px at 47% 22%, white, transparent), radial-gradient(1.3px 1.3px at 61% 52%, white, transparent), radial-gradient(1.8px 1.8px at 74% 18%, white, transparent), radial-gradient(1.4px 1.4px at 88% 44%, white, transparent), radial-gradient(1.5px 1.5px at 95% 14%, white, transparent), linear-gradient(var(--sg-stage), var(--sg-stage-near)); }
+.persona-band[data-band="plain"] { background: linear-gradient(var(--sg-stage), var(--sg-stage-near)); }
+
+@media (min-width: 800px) {
+    .persona-box { border-radius: 20px; }
+    .persona-menu { inset: var(--persona-top, 72px) var(--persona-right, 12px) auto auto; margin: 0; max-height: calc(100dvh - var(--persona-top, 72px) - 16px); width: 372px; }
+    .persona-menu::backdrop { background: transparent; }
+    .persona-look { max-height: 90dvh; max-width: 480px; }
+}
+@media (max-width: 799.9px) {          /* a phone: from below, over the full width */
+    .persona-box { border-radius: 24px 24px 0 0; border-width: 1px 0 0; margin: auto 0 0; max-height: 88dvh; max-width: none; padding-bottom: env(safe-area-inset-bottom); width: 100%; }
+}
+@media (prefers-reduced-motion: no-preference) { .persona-box[open] { animation: persona-up .16s ease-out; } @keyframes persona-up { from { opacity: 0; transform: translateY(8px); } } }

@@ -116,4 +116,5 @@
 .t-route { align-items: center; display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; margin-bottom: 1rem; }
 .t-route h3 { margin: 0; }
 #hand-on > :not(:first-child), #tool-on > .h-btns { margin-top: 12px; }
+#hand-on input[type="file"] { max-width: 100%; min-width: 0; width: 100%; }          /* its own width follows the letters of the system, and is wider than a small phone */
 #routes[hidden], #hand-on [hidden] { display: none; }

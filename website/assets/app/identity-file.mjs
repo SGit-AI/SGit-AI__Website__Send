@@ -42,12 +42,12 @@ const same = (a, b) => a.length === b.length && a.every((x, i) => x === b[i])
 const pem = der => `-----BEGIN PRIVATE KEY-----\n${btoa(String.fromCharCode(...der)).match(/.{1,64}/g).join('\n')}\n-----END PRIVATE KEY-----\n`          // the form importPrivateKey reads; built here, never kept (tools/check.py EXCEPTIONS names this line)
 
 const SAYS = {
-    EJSON: 'This is not a file of an identity: it cannot be read as one.',
-    EDAMAGED: 'This file of an identity is damaged: it is not what was saved. Nothing was kept.',
-    EFORMAT: 'This is not a file of an identity of Send.',
+    EJSON: 'This is not a file of a persona: it cannot be read as one.',
+    EDAMAGED: 'This file of a persona is damaged: it is not what was saved. Nothing was kept.',
+    EFORMAT: 'This is not a file of a persona of Send.',
     ENEWER: 'This file was made by a newer page of Send. Load this page again, and try once more.',
-    EBIG: 'This file is too large to be the file of an identity.',
-    EFIELD: 'This file of an identity is damaged: something in it is not what it should be.',
+    EBIG: 'This file is too large to be the file of a persona.',
+    EFIELD: 'This file of a persona is damaged: something in it is not what it should be.',
     ENAME: 'The name in this file is not one that a card can hold.',
     ETWICE: 'This file holds the same key twice.',
     EPAIR: 'A key in this file does not match its own public half. Nothing was kept.',
@@ -63,6 +63,8 @@ const need = ok => { if (!ok) throw fault('EFIELD') }
 /** Which part of the file a refusal is about: { list: 'keys' | 'contacts' | 'sent' | 'other', index }, so that the page can name it. */
 const at = (e, list, index) => Object.assign(e, { at: e.at ?? { list, index } })
 
+/** The look of an identity (#665), as short strings only. The page puts it through tidyLook() before it is used: a file can be made by anybody. */
+const lookOf = l => Object.fromEntries(['colour', 'mode', 'band', 'tab'].map(k => [k, typeof l[k] === 'string' ? l[k].slice(0, 40) : '']))
 /** The file of the identity of this page. keys and contacts: as keystore.js lists them; ring: the keyring of the identity ({ entries }). */
 export async function write({ send, account, keys, contacts, ring, removed = [], now = Date.now() }) {          // removed: the markers of what was removed, for a Drive identity (piece E)
     const out = []
@@ -76,7 +78,7 @@ export async function write({ send, account, keys, contacts, ring, removed = [],
     const people = contacts.map(c => ({ name: c.name, fingerprint: c.fingerprint, publicText: c.publicText, card: c.card ?? null, compared: typeof c.compared === 'string' ? c.compared : null, comparedCard: c.comparedCard ?? null, mineCard: c.mineCard ?? null, created: typeof c.created === 'string' ? c.created : null }))          // a contact kept long ago has compared: false
     const entries = ring?.entries ?? []
     return { about: FIRST, format: FORMAT, version: VERSION, made: new Date(now).toISOString(),          // about: the line a person sees in the JSON too; read() ignores it (security round 239)
-        identity: { name: fits(account.name) || 'Without a name', ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null },
+        identity: { name: fits(account.name) || 'Without a name', ends: account.ends === 'day' ? 'day' : 'never', until: account.until ?? null, ...(account.look ? { look: lookOf(account.look) } : {}) },          // its look goes along (#665)
         keys: out, contacts: people, sent: entries.filter(e => e.kind === 'send-transfer'), other: entries.filter(e => e.kind !== 'send-transfer'), removed }
 }
 
@@ -129,5 +131,5 @@ export async function read({ send, text: given }) {
     const hosts = ENDPOINTS.map(x => x.endpoint)
     for (const [list, all] of [['sent', f.sent ?? []], ['other', f.other ?? []]]) for (const [i, e] of all.entries()) { try { need(e && typeof e === 'object' && text(e.kind, 100) && text(e.id ?? '', 200)); if (e.endpoint !== undefined && !hosts.includes(e.endpoint)) throw fault('EHOST') } catch (x) { throw at(x, list, i) } }          // a file given to somebody else cannot point What you sent at another host (security round 239)
     const removed = f.removed ?? []; need(Array.isArray(removed) && removed.length <= 20000 && removed.every(r => r && ['contacts', 'sent', 'other'].includes(r.list) && text(r.id, 200) && iso(r.at) && r.at !== null))          // the markers of what was removed (piece E): a removal travels
-    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
+    return { identity: { name: id.name, ends: id.ends, until: id.until ?? null, look: id.look && typeof id.look === 'object' ? lookOf(id.look) : null }, keys, contacts, sent: f.sent ?? [], other: f.other ?? [], removed }
 }

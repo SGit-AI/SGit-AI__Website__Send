@@ -21,7 +21,7 @@ describe('the sealed key of an account', () => {
         const all = everything(storage); for (const secret of [words, recovery, recovery.replace(/-/g, '')]) assert.ok(!all.includes(secret), 'not stored: ' + secret.slice(0, 9))
         assert.deepEqual(S.publicParts(storage).map(p => p.fingerprint), [key.fingerprint]); assert.ok(!all.includes('PRIVATE KEY'))
         const [again] = await S.unlock({ storage, secret: { kind: 'words', words } }); assert.equal(again.fingerprint, key.fingerprint); assert.equal(again.privateKey.extractable, false); assert.equal(S.checked(key.fingerprint), true)
-        const [moving] = await S.unlock({ storage, secret: { kind: 'words', words }, extractable: true }); assert.equal(moving.privateKey.extractable, true, 'moved into an identity, it can leave as a file (605)')
+        const [moving] = await S.unlock({ storage, secret: { kind: 'words', words }, extractable: true }); assert.equal(moving.privateKey.extractable, true, 'moved into a persona, it can leave as a file (605)')
         const recipient = await send.keys.readPublicKey(key.publicText), sealed = await globalThis.crypto.subtle.encrypt({ name: 'RSA-OAEP' }, recipient.publicKey, new TextEncoder().encode('made-up secret'))
         assert.equal(new TextDecoder().decode(await globalThis.crypto.subtle.decrypt({ name: 'RSA-OAEP' }, again.privateKey, sealed)), 'made-up secret')
         const [byCode] = await S.unlock({ storage, secret: { kind: 'recovery', code: recovery } }); assert.equal(byCode.fingerprint, key.fingerprint)

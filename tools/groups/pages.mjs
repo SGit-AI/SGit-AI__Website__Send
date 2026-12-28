@@ -8,7 +8,7 @@
 import { readFileSync, writeFileSync, existsSync, mkdirSync, rmSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { STEPS, BRANDS, tree, brandCard, secretCard, reportCard, handOver, trayCard } from './draw.mjs';
+import { STEPS, BRANDS, tree, brandCard, secretCard, halfCard, reportCard, handOver, trayCard } from './draw.mjs';
 const here = dirname(fileURLToPath(import.meta.url)), root = join(here, '..', '..');
 const rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, features, contact } = JSON.parse(rd('website', 'data', 'groups.json'));
@@ -34,21 +34,21 @@ const btn = (g) => `<a class="btn" href="${href(g)}">${esc(g.button.text)}</a>` 
 /** For a visitor who is on the wrong one of two pages that look alike. A page that is not live gets no link. */
 const instead = (g) => { const o = g.instead && live.find((x) => x.id === g.instead.group); return o ? `<p class="note">${esc(g.instead.question)} <a href="${o.address}">${esc(g.instead.text)}</a></p>` : ''; };
 const brandbox = (first) => `<div class="brandbox" data-brand="${first}">${brandCard().replace('>Marram<', `>${BRANDS[first].name}<`)}
-<div class="try"><fieldset><legend>See it in another brand</legend>${['marram', 'ferncombe', 'send'].map((b) => `<label><input type="radio" name="brand" value="${b}"${b === first ? ' checked' : ''}> ${BRANDS[b].name}</label>`).join('')}</fieldset>
+<div class="try"><fieldset><legend>See it in another brand</legend>${['marram', 'ferncombe', 'send'].map((b) => `<label><input type="radio" name="brand" value="${b}"${b === first ? ' checked' : ''}> <span translate="no">${BRANDS[b].name}</span></label>`).join('')}</fieldset>
 <label class="nm" for="co">Or type your company's name</label><input type="text" id="co" maxlength="18" autocomplete="off">
 <p><b>Preview your colours here. In your own copy you change them in the code.</b> What you type stays on this page. Marram and Ferncombe are made up.</p></div></div>`;
 const HERO = {
   msps: () => brandbox('marram'), 'own-version': () => brandbox('ferncombe'),
   consultancies: reportCard, agents: handOver, professionals: trayCard,
-  logins: () => `<div>${secretCard()}<div class="say">And say this on a call: <b>maple river candle orbit velvet stone</b></div></div>`,
+  logins: () => `<div class="halves">${halfCard('data')}${halfCard('key')}</div>`,
 };
 const section = (block, title, lead, body) => `<section class="sec sec--soft"><div class="wrap"><div class="sec__head"><h2>${title}</h2><p class="lead">${lead}</p></div>${body}</div></section>`;
 const EXTRA = {
   msps: () => `<section class="sec sec--soft" data-block="send-pair"><div class="wrap pair">${tree()}<div class="pair__w"><h2>You look after the customers. This goes with it</h2><p class="lead">You put it in place once. Each customer uses it with its own clients, and everybody sees your name.</p>
 <h3>Who looks after it? You choose</h3><ul class="fork"><li><b>You do</b>You have the code, and you run it. You owe us nothing, not even a message.</li><li><b>We do it with you</b>Tell us what your customers need, and we look at it together.</li></ul></div></div></section>`,
-  logins: () => `<section class="sec sec--soft" data-block="send-chats"><div class="wrap"><div class="sec__head"><h2>The same chat, twice</h2><p class="lead">A made-up client, a made-up login. This is how it works on send.sgit.ai. Look at what is still there three months later.</p></div><div class="chats">
-<div class="chat"><h3>The password in the chat</h3><time datetime="2026-09-21">Monday, 21 September</time><p class="msg msg--me msg--open">Your new site is ready! Here is the login: <code>maren</code><code>Harbour-Blue-42</code></p><p class="msg">Lovely, thank you</p><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>It is still there.</b> Anyone who opens this chat can read it: on a lost phone, on a shared computer, in a backup.</p></div>
-<div class="chat"><h3>The password in a picture</h3><time datetime="2026-09-21">Monday, 21 September</time><div class="msg msg--me">${secretCard('')}Your new site is ready! Open this picture at send.sgit.ai. I will call you with the words.</div><p class="call"><b>On the phone</b>"maple river candle orbit velvet stone"</p><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>A picture is still there.</b> Without the words, it does not show the login. After the end date, our page refuses to open it at all.</p></div>
+  logins: () => `<section class="sec sec--soft" data-block="send-chats"><div class="wrap"><div class="sec__head"><h2>The same login, twice</h2><p class="lead">A made-up client, a made-up login. This is how it works on send.sgit.ai. Look at what is still there three months later.</p></div><div class="chats">
+<div class="chat"><h3>In clear text</h3><time datetime="2026-09-21">Monday, 21 September</time><p class="msg msg--me msg--open">Your new site is ready! Here is the login: <code>maren</code><code>Harbour-Blue-42</code></p><p class="msg">Lovely, thank you</p><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>It is still there, in clear text.</b> Anyone who opens this chat can read it: on a lost phone, on a shared computer, in a backup.</p></div>
+<div class="chat"><h3>Encrypted, in two halves</h3><time datetime="2026-09-21">Monday, 21 September</time><div class="msg msg--me">${halfCard('data')}Your new site is ready! Here is one half of the login. The other half is in your email. Open both at send.sgit.ai/open/</div><div class="call"><b>In an email, the key</b>${halfCard('key')}</div><time datetime="2026-12-21">Monday, 21 December</time><p class="after"><b>One half is still there.</b> Alone, it opens nothing. After the end date, our page refuses to open the pair at all.</p></div>
 </div><p class="checked"><b>One habit to keep:</b> ask your client to change the password after the first login. Then the old one is worth nothing, wherever it is.</p></div></section>`,
   consultancies: () => section('send-check', 'What we say, and where you can check it', 'Do not take our word for it. Here is where to look.', `<ul class="claims">${[
     ['The server never gets the key', 'It is in the part of the link after the #, or it goes by another road. The server stores what your browser encrypted.', 'What the server sees', 'https://send.sgit.ai/learn/security/'],

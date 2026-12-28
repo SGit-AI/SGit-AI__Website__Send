@@ -2,7 +2,7 @@
 
 > Opening is free, and so is a secret as a picture. A file goes inside a picture or through your own Google Drive for free, or through our server with an access key. This page says how to get one. What we plan is further down.
 
-*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use/pricing/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -12,7 +12,7 @@
 - **Sending a secret is free,** as [a picture with a drawing](/secret/share/), or [for one person](/use-cases/for-one-person/). You need no access key.
 - **Sending a file inside a picture is free,** up to 20 MB: no account, no server. [Send a file](/send/).
 - **Sending a file through your own Google Drive is free,** up to 100 MB: no access key.
-- **Sending a file through our server needs an access key.**
+- **Sending a file under 4 MB through our server needs an access key.**
 
 ## How to get an access key {#get-a-key}
 

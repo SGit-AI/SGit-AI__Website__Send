@@ -1,7 +1,12 @@
 {
+ ": Files with an end": ": Ficheiros com um fim",
  ": Nobody has to join": ": Ninguém tem de se inscrever",
+ ": Send a file, encrypted first": ": Enviar um ficheiro, encriptado primeiro",
  "A drawing: a dark card with the planet Saturn and the words A secret for you. Its wide ring is made of small coloured marks, and they are the encrypted secret.": "Um desenho: um cartão escuro com o planeta Saturno e as palavras Um segredo para ti. O anel largo é feito de pequenas marcas coloridas, e são elas o segredo encriptado.",
+ "A drawing: one MSP at the top, three of its customers below, and nine people who receive files from them at the bottom.": "Um desenho: um MSP em cima, três dos seus clientes no meio, e em baixo nove pessoas que recebem ficheiros deles.",
  "A drawing: one small robot gives an encrypted file to another, and a person opens the same link.": "Um desenho: um pequeno robô dá um ficheiro encriptado a outro, e uma pessoa abre o mesmo link.",
+ "Choose 1, 7 or 30 days, or a number of downloads. You can stop a file from the device that sent it.": "Escolhe 1, 7 ou 30 dias, ou um número de descargas. Podes parar um ficheiro a partir do aparelho que o enviou.",
+ "Files with an end": "Ficheiros com um fim",
  "Get a report from your agent, without pasting it into a chat": "Recebe um relatório do teu agente, sem o colar num chat",
  "MSPs": "Empresas que tratam da informática de outras (MSP)",
  "More:": "Mais:",
@@ -11,8 +16,14 @@
  "People who work with AI agents": "Quem trabalha com agentes de IA",
  "Questions you may have": "Perguntas que podes ter",
  "See it": "Ver",
+ "Send a file, encrypted first": "Enviar um ficheiro, encriptado primeiro",
  "Stop leaving passwords in chats": "Deixa de pôr palavras-passe em chats",
+ "Stop sending passwords in clear text": "Deixa de enviar palavras-passe sem encriptação",
+ "The people they send files to": "As pessoas a quem enviam ficheiros",
  "The person who gets a file needs no account and pays nothing.": "Quem recebe um ficheiro não precisa de conta e não paga nada.",
+ "Under 4 MB with a link, or a code to scan. Through our server, sending needs an access key, which we make by hand.": "Até 4 MB com um link, ou um código para ler com a câmara. Pelo nosso servidor, enviar precisa de uma chave de acesso, que fazemos à mão.",
+ "You": "Tu",
+ "Your customers": "Os teus clientes",
  "and you, with the same link": "e tu, com o mesmo link",
  "the list of what exists": "lista do que já existe"
 }

@@ -80,7 +80,7 @@ export const RING = 'send.sgit.ai.keyring.v1'
  * look, and after it the old place holds nothing of it (security). Entries that are there already, by id, are not doubled. */
 export function bringIn(id, { local = globalThis.localStorage } = {}) {
     const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
-    if (a?.ends !== 'never') throw Object.assign(new Error('Only an identity that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
+    if (a?.ends !== 'never') throw Object.assign(new Error('Only a persona that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
     if (!a.bringing) { a.bringing = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
     const old = read(local, RING, null), mine = read(local, prefix(id) + RING, null) ?? { version: 1, entries: [] }
     if (old?.entries?.length) {
@@ -107,7 +107,7 @@ export function current({ local = globalThis.localStorage, session = globalThis.
         return { ...tab, storage: under(session, tab.id), keys: 'send.sgit.ai.keys.' + tab.id }          // its keys last as long as the tab, across its pages (security round 235)
     }          // its keys last as long as the tab, across its pages (security round 235)
     const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
-    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of identities cannot be read.'), { code: 'EACCOUNTS' })
+    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of personas cannot be read.'), { code: 'EACCOUNTS' })
     if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
@@ -125,7 +125,7 @@ export function start(ends = 'never', { name = '', local = globalThis.localStora
 export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
 /** This tab takes this identity, and a new tab begins with it. */
 export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
-    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
+    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
     before(local, idb); session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
 }
 /** Sign out: this tab leaves its identity, which stays in this browser; another tab keeps the one it has. A tab identity has nowhere to stay, so it ends. */
@@ -145,6 +145,21 @@ export const REMOVED = 'send.sgit.ai.removed'
 export function removed(storage, list, id, now = Date.now()) {
     if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
     storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id)), { list, id: String(id), at: new Date(now).toISOString() }]))
+}
+/** #665: the look of an identity, kept in its entry, and a small copy for the first paint under its own names, LOOK: { colour, mode, letters, tab }
+ *  and nothing more, so that persona-paint.js reads no name and no list (security, plan of #665). look comes from tidyLook() of persona-look.mjs;
+ *  letters are the first letters of the name, which the caller makes again after a rename. Ending the identity removes both with its other names. */
+export const LOOK = 'look'
+export function setLook(id, { colour, mode, band, tab }, letters, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+    const look = { colour, mode, band, tab }, paint = JSON.stringify({ colour, mode, letters, tab }), here = read(session, TAB, null)
+    if (here?.id === id) { session.setItem(TAB, JSON.stringify({ ...here, look })); session.setItem(prefix(id) + LOOK, paint); return look }
+    const all = read(local, ACCOUNTS, []); if (!all.some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
+    local.setItem(ACCOUNTS, JSON.stringify(all.map(a => a.id === id ? { ...a, look } : a))); local.setItem(prefix(id) + LOOK, paint); return look
+}
+/** #665: a new tab begins with this identity, and this tab stays who it is. Every later new tab begins with it too, as with the one used last: the menu says so. */
+export function startNext(id, { local = globalThis.localStorage } = {}) {
+    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such persona in this browser.'), { code: 'ENONE' })
+    local.setItem(HERE, id)
 }
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {

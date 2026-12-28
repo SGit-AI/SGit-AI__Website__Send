@@ -233,7 +233,7 @@ describe('who can open it', { concurrency: 4 }, () => {
 })
 
 describe('your key, on /keys/', { concurrency: 4 }, () => {
-    test('outside an identity, the private half is kept in a form that nothing can take out (in one it can leave as a file: test_sealed_page), the backup is encrypted, and nothing was sent', async () => {
+    test('outside a persona, the private half is kept in a form that nothing can take out (in one it can leave as a file: test_sealed_page), the backup is encrypted, and nothing was sent', async () => {
         const { page } = owner
         assert.match(mine.name, /^send-key-backup-[0-9a-f]{16}\.txt$/); assert.equal(await page.locator('#my-key a[href*="#"], #my-key .qr').count(), 0)
         assert.equal((await send.keys.readPublicKey(mine.link)).fingerprint, mine.print); assert.ok((await page.innerText('#my-key')).includes(mine.print))

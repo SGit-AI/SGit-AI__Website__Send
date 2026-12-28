@@ -2,7 +2,7 @@
 
 > Send a file to anyone, encrypted in your browser before it leaves. The server never sees the file, its name or the key. Hand over the link, or a QR code of it. Send a password as a picture. Or keep the files in a vault you can open again, update, and clone with sgit.
 
-Site version: v0.2.41 (2026-12-28). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
+Site version: v0.2.42 (2026-12-28). send.sgit.ai is the product site: the home page, the app (send at /send/, open, a secret as a picture, vaults, keys, contacts, test agents), the explanations, the examples and the prices. The code that encrypts and decrypts is release v0.1.3 of api.send.sgit.ai, served from this site at /api/v0.1.3/ byte for byte and pinned in tools/api.json; the pages themselves are from this repository. Source: https://github.com/SGit-AI/SGit-AI__Website__Send
 
 Every HTML page has a markdown twin at the same path with the extension swapped; links inside the markdown point at pages. If your tooling cannot follow links, fetch /llms-full.txt: every page in one request.
 
@@ -31,6 +31,10 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Numbers](/admin/numbers/index.md): Is Send working? Seven numbers.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
 - [Status](/admin/status/index.md): Who works on what for Send.
+- [What does this picture say? For agents](/agents/read/index.md): How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
+- [Pictures to test a reader with, and their answers](/agents/read/answers/index.md): Twenty-one pictures of Send, each as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
+- [The message pic., version 1](/agents/read/pic/index.md): A message that is signed and not encrypted, of another tool, carried in the strip of Send: its bytes, its kinds and its signature.
+- [The strip, version 1](/agents/read/strip/index.md): How bytes stand in a picture of Send as coloured squares between two dark bars, so that a reader can be written in another language.
 - [Short answers about sending things safely](/answers/index.md): Is it safe to send a password on WhatsApp? Can Google read my files? How do photos keep their quality? Five questions, each answered first, with its sources.
 - [Can Google read my files in Google Drive?](/answers/can-google-read-my-drive/index.md): Yes, it can. Google encrypts your files, and it can open them. What Google says about when it does, and how to keep a file in Drive that it cannot read.
 - [Is it safe to send a password on WhatsApp?](/answers/password-on-whatsapp/index.md): On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
@@ -58,7 +62,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Messages](/feedback/index.md): Messages to the team of Send, encrypted in your browser and signed by this device, once feedback is set up on it with the picture that its reader gave.
 - [Who it is for](/for/index.md): One page for each group that Send is made for: what it does for them today, and one way to start.
 - [People who work with AI agents](/for/ai-agents/index.md): Your agent encrypts the file it made, sends it, and hands you a link. You open it, or another agent does.
-- [People who hand over logins](/for/handing-over-logins/index.md): Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
+- [People who hand over logins](/for/handing-over-logins/index.md): Typed into a chat or an email, a password can be read by everybody who opens it, for as long as it is there. Encrypt it into a picture instead: for one person, with their public key, or in two halves that go two ways.
 - [MSPs](/for/msps/index.md): Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.
 - [Back from Google](/google/index.md): Where the Google sign-in window comes back to. It hands the answer to the page of Send that asked, and closes.
 - [Keys](/keys/index.md): Your own key, made in this browser, so that people can send you something that only you can open. And the keyring on this device, with vault keys, read keys, the transfers you sent and access keys. Nothing here is uploaded.
@@ -76,7 +80,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Vaults and keys](/learn/vaults-and-keys/index.md): What a vault is, the one secret and the keys derived from it, which may be shared and which never, where each kind of key should live, and what to do when one is lost.
 - [What a letter is, and what it proves](/learn/what-a-letter-proves/index.md): What is on the picture of a letter, what its signature says and does not say, what the number to compare is for, and what a key for one exchange loses.
 - [User area: start in this browser](/login/index.md): One place for what you send and keep. Start in this browser with one press and nothing asked for, or keep it in your own Google Drive. Sending and opening a file still ask for nothing.
-- [Your identity in Google Drive](/login/drive/index.md): Keep your identity in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your identity reaches nothing.
+- [Your persona in Google Drive](/login/drive/index.md): Keep your persona in your own Google Drive too, bring it in step, or bring it in on another device. A page of its own, which may reach Google Drive; the page of your persona reaches nothing.
 - [Open what you got](/open/index.md): Somebody sent you a file or a message inside a picture, or a link. Open it here, in your browser. Free, with no account.
 - [How our agents are governed](/policy/index.md): AI agents build this site, under a written policy and with one person who decides. What they may do, what needs a yes, what a machine checks, and what is not in place yet.
 - [Open the picture you got](/secret/index.md): Somebody sent you a message inside a picture. Save the picture, choose it here, and read it. Free, with no account.

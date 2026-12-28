@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.41 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.42 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -121,6 +121,8 @@ Each one reads a key from a picture or from text, opens a message, and encrypts 
 - [agent.py](/test-agents/agent.py), for Python. It needs the package `cryptography`, and `pillow` for pictures.
 
 - [agent.mjs](/test-agents/agent.mjs), for Node 20 or newer, with no packages. It reads pictures only as PNG.
+
+To write a reader of your own, in any language: [What does this picture say?](/agents/read/) has every format, and [pictures to test with, and their answers](/agents/read/answers/).
 
 `python3 agent.py who  crumb-PRIVATE-key-for-testing.png
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png

@@ -46,6 +46,13 @@ test('letter.py opens a letter with the key.json of letters.mjs, checks it as th
         assert.match(py('agent', 'open', 'l.png', 'ben/key.json'), /This is a letter\. letter\.py of send\.sgit\.ai\/test-agents\/ opens it: python3 letter\.py LETTER KEY\.json/); assert.match(py('l.png', 'ana/key.json'), /This letter is for another key, not for yours\. Nothing was opened\./)
         assert.match(py('l.png', 'ben/my-key.png'), /Say it like this: python3 letter\.py LETTER FOLDER\/key\.json/); assert.match(py('ben/my-key.png', 'ben/key.json'), /This is the picture of a key card, not a letter\./)
         writeFileSync(path.join(dir, 'n.txt'), 'Made-up: guess who'); run('note', 'ben/my-key.png', 'n.txt', 'note.png'); assert.match(py('note.png', 'ben/key.json'), /^A secret for your key\. Not signed: it does not say who sent it[\s\S]*Made-up: guess who/)
+        const js = (() => { try { return execFileSync('node', [AGENT.replace(/py$/, 'mjs'), 'open', 'l.png', 'ben/key.json'], { cwd: dir, encoding: 'utf8', env, stdio: ['ignore', 'pipe', 'pipe'] }) } catch (e) { return String(e.stderr) } })(); assert.match(js, /This is a letter\. letter\.py of send\.sgit\.ai\/test-agents\/ opens it/)
+        const signed = execFileSync('python3', ['-B', '-c', `
+import sys, os; sys.path.insert(0, os.path.dirname(sys.argv[1])); import letter as a, agent
+me, private = a.read_key_file('ben/key.json'); pub = private.public_key(); key, iv = os.urandom(32), os.urandom(12)
+head = b'\\x13\\0\\0\\0\\0' + agent.digest(agent.der(pub))[:8] + pub.encrypt(key, agent.OAEP); m = head + iv + agent.AESGCM(key).encrypt(iv, b'\\x06signedcmVj\\n\\nMade-up and signed', head)
+agent.strip = lambda path: m + agent.crc_hqx(m, 0xffff).to_bytes(2, 'big'); print(a.main('l.png', 'ben/key.json'))`, PY], { cwd: dir, encoding: 'utf8', env })
+        assert.match(signed, /^A secret for your key\. A signature came with this message\. This program did not check it, so it does not say who sent it\. It cannot be answered with a letter\.\n===== \w+: [^\n]*\nMade-up and signed\n=====/)
         const bad = execFileSync('python3', ['-B', '-c', `
 import sys, os; sys.path.insert(0, os.path.dirname(sys.argv[1])); import letter as a, agent
 me, private = a.read_key_file('ben/key.json'); b = agent.strip('l.png')[7:]

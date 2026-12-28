@@ -103,14 +103,14 @@ function browserNotes(counted, identity, tabOnly) {
         ['sgit.send.ui.theme', 'Page colours'],
         ['send.sgit.ai.lang', 'Language of the pages'],
         ['sgit.send.ui.design', 'Home page design'],
-        ['send.sgit.ai.accts', 'Identities saved in this browser'],
-        ['send.sgit.ai.acct.here', 'Default identity for new tabs'],
-        ['send.sgit.ai.acct.tabs', 'When temporary identities were last used'],
-        ['send.sgit.ai.acct.ended', 'Notice that an identity expired'],
-        ['send.sgit.ai.acct.tab', 'Temporary identity for this tab only'],
-        ['send.sgit.ai.acct.chosen', 'Saved identity chosen for this tab'],
+        ['send.sgit.ai.accts', 'Personas saved in this browser'],
+        ['send.sgit.ai.acct.here', 'Default persona for new tabs'],
+        ['send.sgit.ai.acct.tabs', 'When temporary personas were last used'],
+        ['send.sgit.ai.acct.ended', 'Notice that a persona expired'],
+        ['send.sgit.ai.acct.tab', 'Temporary persona for this tab only'],
+        ['send.sgit.ai.acct.chosen', 'Saved persona chosen for this tab'],
         ['send.sgit.ai.acct.out', 'Keep this tab signed out'],
-        ['send.sgit.ai.acct.swept', 'Notice that a temporary identity was removed'],
+        ['send.sgit.ai.acct.swept', 'Notice that a temporary persona was removed'],
         ['send.sgit.ai.pass-on', 'Note for the next page'],
         ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
         ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
@@ -125,8 +125,8 @@ function browserNotes(counted, identity, tabOnly) {
     // Only fixed names get a disclosure. For identity entries show the purpose alone.
     function label(key) {
         const scoped = /^send\.sgit\.ai\.acct\.[A-Za-z0-9_-]{22}\/(.+)$/.exec(key)
-        if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one identity'
-        if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one identity'
+        if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one persona'
+        if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one persona'
         return known.get(key) ?? 'Other entry'
     }
     function list(get) {
@@ -171,7 +171,7 @@ function browserNotes(counted, identity, tabOnly) {
 /** Count records without loading names or key material. The store follows this tab’s identity.
  * Each refresh has its own nodes, so a late answer cannot replace a newer count. */
 function keyCounts(counted, identity, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this tab' : identity ? 'Keys and contacts of this identity' : 'Keys and contacts in this browser'
+    const title = tabOnly ? 'Keys and contacts in this tab' : identity ? 'Keys and contacts of this persona' : 'Keys and contacts in this browser'
     const line = (label, read, report) => {
         const value = h('strong', {}, '…')
         Promise.resolve().then(read).catch(() => undefined).then(n => {

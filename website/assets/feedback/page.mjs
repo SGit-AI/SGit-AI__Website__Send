@@ -40,14 +40,14 @@ async function offer(setup) {
         h('p', { class: 'row-actions' }, button('Set it up', async () => {
             try {
                 let account = current()
-                if (account && !account.keys) return status(says, 'An identity of this tab cannot keep the key of this device. Start an identity that stays, in the User area, and give the picture again.', 'error')
+                if (account && !account.keys) return status(says, 'A persona of this tab cannot keep the key of this device. Start a persona that stays, in the User area, and give the picture again.', 'error')
                 const fresh = !account; if (fresh) { start('never', { name: (await import('../app/swap.js')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
                 await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
             } catch (e) { status(says, e.message, 'error') }
         }, '', { id: 'fb-yes' }), ' ', button('No', () => { box.replaceChildren(h('p', {}, 'Nothing was kept.')) }, 'secondary', { id: 'fb-no' })), says,
-        h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in an identity of this browser.' : 'This starts an identity of this browser, with one press, and keeps it there.'),
+        h('details', { class: 'under' }, h('summary', {}, 'About this'), h('p', {}, current() ? 'It is kept in a persona of this browser.' : 'This starts a persona of this browser, with one press, and keeps it there.'),
             h('p', {}, `The key of ${who}: `, h('code', { id: 'fb-key' }, setup.to.fingerprint))))
 }
 
