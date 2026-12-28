@@ -1,0 +1,143 @@
+/* app/device.js, with its comments: website/assets/app/device.js of github.com/SGit-AI/SGit-AI__Website__Send */
+import { h, button, row, saveAs, errorText } from './ui.js'
+import { myKeys, contacts, keepNoMore } from './keystore.js'
+import { exportContacts } from './people.js'
+import { kept } from './badge-keep.js'
+
+const quiet = f => { try { return f() } catch { return undefined } }        // a browser that lets us keep nothing has nothing to remove
+const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
+
+export async function left() {
+    const all = []
+    for (const [name, place] of [['localStorage', () => localStorage], ['sessionStorage', () => sessionStorage]]) quiet(() => { for (let i = 0; i < place().length; i++) all.push(`${name}: ${place().key(i)}`) })
+    for (const d of await quiet(() => indexedDB.databases())?.catch(() => []) ?? []) all.push('IndexedDB: ' + d.name)
+    for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) all.push('Cache: ' + c)
+    for (const c of document.cookie.split('; ').filter(Boolean)) all.push('Cookie: ' + c.split('=')[0])
+    return all
+}
+const databases = async () => new Set(['send.sgit.ai.keys', ...(await quiet(() => indexedDB.databases())?.catch(() => []) ?? []).map(d => d.name)])
+const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteDatabase(name)); if (!r) return ok(); r.onsuccess = r.onerror = ok; r.onblocked = () => setTimeout(ok, 1500) })
+
+export async function removeAll() {
+    keepNoMore()
+    quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
+    for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
+    for (const name of await databases()) await drop(name)
+    for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) await caches.delete(c).catch(() => {})
+    for (const c of document.cookie.split('; ').filter(Boolean)) document.cookie = `${c.split('=')[0]}=; path=/; max-age=0`
+    for (let again = 0; again < 8 && (await left()).some(x => x.startsWith('IndexedDB: ')); again++) { await new Promise(ok => setTimeout(ok, 250)); for (const name of await databases()) await drop(name) }
+    return left()
+}
+
+export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
+    const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
+    const paused = () => { try { return localStorage.getItem('sg.obs.off') === '1' } catch { return false } }      // the pause of assets/obs/sg-obs.js goes with everything else (Issues__Send #206)
+    async function facts() {
+        const there = await left(), all = ring.list(), own = await myKeys.list().catch(() => []), people = await contacts.list().catch(() => []), n = kind => all.filter(e => e.kind === kind).length, vaults = all.length - n(ACCESS_TOKEN) - n(TRANSFER), badges = Object.keys(kept()?.earned ?? {}).length
+        return { own: own.length, people: people.length, ring: all.length, any: own.length + people.length > 0 || there.some(x => x !== 'IndexedDB: send.sgit.ai.keys'), lines: [
+            own.length && ['Your own key.', ' What was encrypted for it opens again only with the backup file and its words.'],
+            vaults && [`${count(vaults, 'key', 'keys')} of vaults.`, ' A vault key that is not written down somewhere else is a vault that is lost.'],
+            n(TRANSFER) && [`The list of ${count(n(TRANSFER), 'file', 'files')} that you sent.`, ' The links go on working. After this you cannot stop them any more.'],
+            n(ACCESS_TOKEN) && [n(ACCESS_TOKEN) > 1 ? `Your ${n(ACCESS_TOKEN)} access keys.` : 'Your access key.', ' Without it you can send only what is free. If you got it as a picture, that picture brings it back, until its end date.'],
+            people.length && [`${count(people.length, 'contact', 'contacts')}.`, ''],
+            badges && [`${count(badges, 'badge', 'badges')}.`, ''],
+            paused() && ['The pause of the counting.', ' Pages count again, until you pause it once more on What this site counts (/about/privacy/).'],
+            ['Settings:', ' the server, the colours of the page, the design that you chose for the home page, and small notes of ours.'],
+        ].filter(Boolean) }
+    }
+    const says = h('p', { class: 'progress', role: 'status', id: 'device-says' }), place = h('div', { id: 'device-ask' })
+    const start = button('Remove everything from this browser', async () => { start.disabled = true; try { await ask() } finally { start.disabled = false } }, 'danger', { id: 'remove-all' })
+
+    async function ask() {
+        const f = await facts(), day = new Date().toISOString().slice(0, 10), title = h('h3', { tabindex: '-1' }, f.any ? 'This will be gone' : 'There is nothing to remove')
+        if (!f.any) { place.replaceChildren(h('div', { class: 'card' }, title, h('p', {}, 'This browser keeps nothing of Send.'))); return title.focus() }
+        const yes = button('Yes, remove all of it', async () => {
+            yes.disabled = no.disabled = true; yes.textContent = 'Removing…'
+            done(await removeAll())
+        }, 'danger', { id: 'remove-yes' }), no = button('Keep it', () => { place.replaceChildren(); start.focus() }, 'secondary', { id: 'remove-no' })
+        place.replaceChildren(h('div', { class: 'card' }, title,
+            h('ul', {}, f.lines.map(([what, then]) => h('li', {}, h('strong', {}, what), then))),
+            (f.ring > 0 || f.people > 0) && [h('p', {}, h('strong', {}, 'Save a copy first?'), ' Not on this computer, if you do not trust it.'),
+                row(f.ring > 0 && button('Save the keyring', () => saveAs(new TextEncoder().encode(ring.exportJson()), `send.sgit.ai-keys-${day}.json`, 'application/json'), 'secondary', { id: 'save-ring' }),
+                    f.people > 0 && button('Save the contacts', async () => { try { saveAs(new TextEncoder().encode(await exportContacts()), `send.sgit.ai-contacts-${day}.json`, 'application/json') } catch (e) { says.textContent = errorText(e) } }, 'secondary', { id: 'save-contacts' }))],
+            f.own > 0 && h('p', {}, 'Your own key cannot be saved here again. You saved its backup when you made it.'),
+            h('p', {}, 'Nobody can bring it back, and we cannot either: we have no copy.'), row(yes, no)))
+        title.focus({ preventScroll: true }); place.scrollIntoView({ block: 'nearest' })
+    }
+    function done(rest) {
+        const title = h('h1', { tabindex: '-1' }, rest.length ? 'Something is left' : 'Everything is removed'), main = box.closest('main') ?? document.body
+        main.replaceChildren(h('div', { id: 'removed' }, title,
+            rest.length ? [h('p', { class: 'sg-danger' }, 'This browser did not let us remove all of it. Close every other tab of Send, load this page again, and try once more.'), h('ul', {}, rest.map(r => h('li', { class: 'mono' }, r)))]
+                : h('p', { class: 'sg-lead' }, 'This browser keeps nothing of Send any more. We looked again to be sure.'),
+            h('h2', {}, 'What we cannot remove'),
+            h('ul', {}, h('li', {}, 'Files and pictures that you saved: look in the folder for downloads.'),
+                h('li', {}, h('strong', {}, 'The history of this browser.'), ' A link to a file has its key in the address. Clear the history too, if somebody else can use this computer.'),
+                h('li', {}, 'What you copied: copy something else now.')),
+            h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
+        title.focus(); scrollTo(0, 0)
+    }
+    box.replaceChildren(browserNotes(accountKeys, tabOnly), row(start), says, place)
+}
+
+function browserNotes(accountKeys, tabOnly) {
+    const known = new Map([
+        ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
+        ['send.sgit.ai.badges', 'Progress towards badges'],
+        ['send.sgit.ai.endpoint', 'Server for transfers'],
+        ['sgit.send.ui.theme', 'Page colours'],
+        ['send.sgit.ai.lang', 'Language of the pages'],
+        ['sgit.send.ui.design', 'Home page design'],
+        ['send.sgit.ai.acct.here', 'Account to use in this browser'],
+        ['send.sgit.ai.acct.tab', 'Account to use in this tab'],
+        ['send.sgit.ai.pass-on', 'Note for the next page'],
+        ['send.sgit.ai.api-base', 'Alternative source for the Send API'],
+        ['send.sgit.ai.acct.moving-contacts', 'Reminder to finish moving contacts'],
+        ['send.sgit.ai.contact', 'Contact chosen for the next send'],
+        ['send.sgit.ai.for', 'Public key chosen for the next send'],
+        ['send.sgit.ai.try-drive', 'Google Drive trial in this tab'],
+        ['send.secret.done', 'Step to count after making or opening a secret'],
+        ['sg.obs.off', 'Pause for counting visits'],
+        ['sg.obs.vid', 'Browser number for counting visits'],
+        ['sg.obs.who', 'Choice about counting signed-in visits']
+    ])
+    function list(get) {
+        try {
+            const store = get(), entries = [], encoder = new TextEncoder()
+            for (let i = 0; i < store.length; i++) {
+                const key = store.key(i)
+                if (key === null) continue
+                const value = store.getItem(key)
+                if (value === null) continue
+                const size = encoder.encode(value).length
+                entries.push(h('li', {}, h('strong', {}, known.get(key) ?? 'Other entry'), ' ', h('span', { class: 'muted' }, size + ' B'),
+                    known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
+            }
+            return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
+        } catch { return h('p', {}, 'This browser did not allow a check here.') }
+    }
+    const content = h('div', {}), panel = h('details', { id: 'browser-notes', class: 'card' }, h('summary', {}, 'See what this browser keeps'), content)
+    panel.addEventListener('toggle', () => {
+        if (!panel.open) return content.replaceChildren()
+        content.replaceChildren(
+            keyCounts(accountKeys, tabOnly),
+            h('h3', {}, 'In this browser'), list(() => localStorage),
+            h('h3', {}, 'In this tab'), list(() => sessionStorage),
+            h('p', { class: 'muted' }, 'Sizes apply to settings and notes only, in UTF-8 bytes. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
+    })
+    return panel
+}
+
+function keyCounts(accountKeys, tabOnly) {
+    const title = tabOnly ? 'Keys and contacts in this page only' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const line = (label, read) => {
+        const value = h('strong', {}, '…')
+        Promise.resolve().then(read).then(n => {
+            value.textContent = Number.isInteger(n) ? String(n) : 'Count unavailable'
+        }, () => { value.textContent = 'Count unavailable' })
+        return h('li', {}, h('span', {}, label), value)
+    }
+    return h('div', { id: 'key-counts' }, h('h3', {}, title),
+        h('div', { role: 'status', 'aria-atomic': 'true' }, h('ul', { class: 'list' },
+            line('Your keys for opening messages', accountKeys ?? myKeys.count),
+            line('Contacts you can send to', contacts.count))))
+}
