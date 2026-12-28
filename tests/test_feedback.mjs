@@ -86,7 +86,7 @@ describe('feedback: the tool that empties the lane, against a made-up lane', () 
             const pending = [...files.keys()].filter(id => !marked.includes(id)).sort(), at = body.after_file_id ? pending.indexOf(body.after_file_id) + 1 : 0
             r.writeHead(200, { 'content-type': 'application/json' })
             if (m[1] === 'list') { const page = pending.slice(at, at + 2); return r.end(JSON.stringify({ status: 'ok', entries: page.map(file_id => ({ inbox: TOKEN, file_id, received: 1 })), truncated: at + 2 < pending.length })) }
-            if (m[1] === 'fetch') { const [first, ...rest] = body.file_ids; return r.end(JSON.stringify({ entries: [first, ...rest.slice(0, 1)].filter(Boolean).map(file_id => ({ file_id, size: files.get(file_id).length, content: files.get(file_id) })), deferred: rest.slice(1) })) }
+            if (m[1] === 'fetch') { const [first, ...rest] = body.file_ids; return r.end(JSON.stringify({ files: [first, ...rest.slice(0, 1)].filter(Boolean).map(file_id => ({ file_id, size: files.get(file_id).length, content: files.get(file_id) })), deferred: rest.slice(1) })) }
             marked.push(...body.file_ids); r.end(JSON.stringify({ status: 'ok' }))
         }) }).listen(0, '127.0.0.1'); await new Promise(ok => lane.on('listening', ok)); base = `http://127.0.0.1:${lane.address().port}`
         const one = made(), twice = await E.seal({ send, record: one, signer: device, to: { encryptKey: reader.publicKey } })
