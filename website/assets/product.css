@@ -19,6 +19,7 @@
 .h-btns{display:flex;flex-wrap:wrap;gap:12px}
 .h-lead{font-size:clamp(1.12rem,1.05rem + .4vw,1.3rem);color:var(--sg-text-muted);max-width:38em}
 .h-sec{padding:clamp(64px,9vw,116px) 0}.h-sec--soft{background:var(--sg-bg-secondary)}
+#safe .h-sec__head{overflow-wrap:anywhere}
 .h-sec__head{display:grid;gap:16px;align-content:start;margin-bottom:clamp(32px,5vw,56px)}
 .h-stage{position:relative;isolation:isolate;overflow:hidden;background:var(--sg-stage);color:var(--sg-on-stage)}
 .h-stage :focus-visible{outline-color:#fff}
@@ -69,10 +70,11 @@
 @media(min-width:800px){.h-two,.h-facts{grid-template-columns:1fr 1fr}.h-two{gap:0}.h-two>div{padding:40px}.h-you{border-radius:22px 0 0 22px}.h-we{border-radius:0 22px 22px 0}}
 .h-proof{display:grid;gap:16px;margin-top:44px}.h-proof li{background:var(--sg-tint);border-radius:18px;padding:22px 24px}.h-proof b{display:block;color:var(--sg-text-heading);font-size:1.15rem}
 @media(min-width:800px){.h-proof{grid-template-columns:repeat(3,1fr)}}
-.h-price{display:grid;gap:18px}.h-price>div{background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:22px;padding:30px;display:grid;gap:14px;align-content:start;justify-items:start}
+.h-price{container-type:inline-size;display:grid;gap:18px}.h-price>div{background:var(--sg-panel);border:1px solid var(--sg-border);border-radius:22px;padding:30px;display:grid;gap:14px;align-content:start;justify-items:start}
 .h-price strong{font-size:2.7rem;line-height:1;letter-spacing:-.04em;color:var(--sg-text-heading)}.h-price p{color:var(--sg-text-muted)}.h-price .h-btn{margin-top:auto}
 .h-price .h-best{border:2px solid var(--sg-accent);box-shadow:var(--sg-lift)}
 @media(min-width:760px){.h-price{grid-template-columns:repeat(3,1fr)}.h-price>div{grid-template-rows:auto auto 1fr auto}}
+@container (width < 32rem){.h-price>div{grid-column:1/-1;grid-template-rows:auto}}
 .h-help{display:grid;grid-template-columns:minmax(0,1fr);gap:36px}.h-help details{border-top:1px solid var(--sg-border)}.h-help details:last-of-type{border-bottom:1px solid var(--sg-border)}
 .h-help summary{cursor:pointer;font-weight:700;color:var(--sg-text-heading);font-size:1.12rem;padding:18px 36px 18px 0;list-style:none;position:relative}.h-help summary::-webkit-details-marker{display:none}
 .h-help summary::after{content:"+";position:absolute;right:6px;color:var(--sg-accent);font-size:1.5rem;line-height:1.1}.h-help details[open] summary::after{content:"\2212"}
