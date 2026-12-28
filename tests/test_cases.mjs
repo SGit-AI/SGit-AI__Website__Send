@@ -129,9 +129,9 @@ describe('each job, from its page alone', { concurrency: 3, skip: skip('jobs') }
 
 describe('looks', { concurrency: 2, skip: skip('looks') }, () => {
     test('the product is in the first screen of a phone, also of a small one and with a wide letter', async () => {
-        const { page } = await visitor(); for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) for (const [id, first] of [['send-a-password', '#secret'], ['for-one-person', '#secret-text'], ['ask-for-a-secret', '#make-key'], ['between-agents', '.u-panel h2']]) for (const font of ['', '"DejaVu Sans"']) {
+        const { page } = await visitor(); for (const [width, height] of [[320, 640], [390, 844], [1280, 800]]) for (const [id, first] of [['send-a-password', '#secret'], ['for-one-person', '#secret-text'], ['ask-for-a-secret', '#make-key'], ['between-agents', '#secret-text'], ['pt/use-cases/between-agents', '#secret-text']]) for (const font of ['', '"DejaVu Sans"']) {      // the field itself, in both languages (issue 620)
             if (font && width === 320) continue
-            await page.setViewportSize({ width, height }); await go(page, at(id)); await page.waitForSelector(first, { timeout: WAIT }); await page.evaluate(f => { document.body.style.fontFamily = f }, font); const b = await page.locator(first).boundingBox(); assert.ok(b.y + Math.min(b.height, 44) <= height, `${id} ${width} ${font}: ${Math.round(b.y)}`)
+            await page.setViewportSize({ width, height }); await go(page, id.startsWith('pt/') ? `/${id}/` : at(id)); await page.waitForSelector(first, { timeout: WAIT }); await page.evaluate(f => { document.body.style.fontFamily = f }, font); const b = await page.locator(first).boundingBox(); assert.ok(b.y + Math.min(b.height, 44) <= height, `${id} ${width} ${font}: ${Math.round(b.y)}`)
         }
     })
     for (const colorScheme of ['light', 'dark']) for (const width of [320, 390, 768, 1280]) test(`${colorScheme}, ${width} px: each page and each step, normal and double text, no sideways scroll, axe clean`, async () => {

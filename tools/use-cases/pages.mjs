@@ -26,7 +26,7 @@ const PRODUCTS = {
   ask: { front: FREE, script: '/assets/app/ask.js', html: () => `<div class="job" data-page="/use-cases/for-one-person/" data-message="Please send me the password, so that only I can open it.">\n<h2>Your public key to ask with</h2>\n${NO_SCRIPT}\n<!-- part: key level=2 text=ask-for-a-secret -->\n</div>` },
   letter: { front: FREE + 'pictures: own\n', script: '/assets/app/letter-case.js', html: () => `<div class="job" id="letter-case">\n${NO_SCRIPT}\n<h2>Start with your card</h2>\n<p>Make it once, and send its picture to the person you want to write to. Did you get a letter? Open it.</p>\n<p class="row-actions"><button type="button" class="btn" id="letter-start">Make my card</button> <a class="btn secondary" id="letter-open" href="/open/">Open a letter</a></p>\n<p class="muted">Your card is the picture of your key: the next screens call it your key. The page asks you for a name first.</p>\n</div>` },          // #576 P1, #601: the swap of the home page (swap.js), and a way to open a letter
   agents: { front: FREE + 'pictures: own\n', script: '/assets/app/send.js', html: () => `<h2>Try it with a test agent</h2>
-<p>You are the first agent. Crumb is the second. Encrypt something made up for Crumb, and then open it as Crumb.</p>
+<p>Encrypt something made up for Crumb, the test agent, and then open it as Crumb.</p>
 <div class="job" data-what="secret" data-who="person" data-to="${crumb.publicKey}" data-text="A made-up key: tulip-ladder-42" data-decided="what who to">\n${NO_SCRIPT}\n<!-- part: send level=2 text=between-agents -->\n</div>
 <p class="u-second"><a href="/test-agents/">The test agents</a> have a prompt too, so that your own AI can play Crumb.</p>` },
 };
@@ -59,19 +59,20 @@ const chat = ({ picture: kind, message, call, answer }) => {
   return `<div class="g-chat"><h3>In the chat</h3><div class="g-msg g-msg--me u-link">${pic(kind)}${say(message)}</div>${answer ? `<div class="g-msg u-link">${pic(answer.picture)}${say(answer.message)}</div>` : ''}${call ? `<p class="g-call"><b>On a call</b>"${esc(call)}"</p>` : ''}</div>`;
 };
 
+/** A page with a "when" (issue 362) keeps that sentence near the top and gives its lead to the steps, so that the field of the product stays in the first screen of a phone (issue 620). */
 function page(c) {
   const g = c.page, product = PRODUCTS[g.product], next = cases.find((x) => x.id === g.next), pics = STEPS[c.id](g.steps.map((s) => esc(s[2])));
   const [href, title, text] = g.more;
   let n = 0;                                                    // every second part has the other ground
   return `---\ntitle: ${g.title}\ndescription: ${g.description}\n${LOOK}${product.front}head: ${CSS}${product.css ?? ''}\n---\n${DEFS}
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
-<div class="u-words"><h1>${esc(g.h1)}</h1><p class="h-lead">${esc(g.lead)}</p><p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
+<div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
 ${product.html()}
 </div>
 <p class="u-more">${esc(g.note)}</p></div>
 </div></section>
-<section class="h-sec" id="how"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.steps_title)}</h2></div>
+<section class="h-sec" id="how"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.steps_title)}</h2>${g.when ? `<p class="h-lead">${esc(g.lead)}</p>` : ''}</div>
 <ol class="h-steps">${g.steps.map(([t, p], i) => `<li>${pics[i]}<h3><span>${i + 1}</span> ${esc(t)}</h3><p>${esc(p)}</p></li>`).join('\n')}</ol></div></section>
 ${g.extra ? EXTRA[g.extra]() : ''}
 ${g.chat ? `<section class="h-sec"><div class="h-wrap"><div class="h-sec__head"><h2>${esc(g.other_title)}</h2><p class="h-lead">${esc(g.other_lead)}</p></div>

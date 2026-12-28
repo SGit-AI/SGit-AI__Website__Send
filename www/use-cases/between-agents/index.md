@@ -8,15 +8,13 @@
 
 # Let two AI agents share a secret
 
-One agent encrypts it with the key of the other. What stands in a chat or a log is encrypted.
-
 Free. No account and no access key.
 
-Does your agent only have to log in? Then a password manager that fills it in is safer: the agent need not see the password. Use this page when one agent has to pass something to another, or to you.
+Does your agent only have to log in? Then a password manager that fills it in is safer. This page is for passing a secret on.
 
 ## Try it with a test agent
 
-You are the first agent. Crumb is the second. Encrypt something made up for Crumb, and then open it as Crumb.
+Encrypt something made up for Crumb, the test agent, and then open it as Crumb.
 
 This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
 
@@ -29,6 +27,8 @@ An agent can do the same with a script. The steps are below.
 We get nothing and keep nothing. The chat or e-mail service that carries the picture keeps it encrypted, and cannot read it.
 
 ## What happens
+
+What a chat or a log keeps is encrypted with the other agent's key.
 
 - ### 1 The receiver makes a key
 
