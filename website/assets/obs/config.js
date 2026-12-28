@@ -33,6 +33,8 @@ window.SG_OBS_CONFIG = {
  "visitor": true,
  "visitor_days": 30,
  "identity": "off",
+ "retain": "forever",
+ "retain_kept_from": "2026-12-29T00:00Z",
  "about_url": "/about/privacy/",
  "privacy_url": "/about/privacy/"
 }

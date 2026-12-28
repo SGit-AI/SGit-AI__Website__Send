@@ -119,3 +119,16 @@ test('with the keyboard, in English and Portuguese: after the name is saved it i
         clean(v); await v.context.close()
     }
 })
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture of the public key says whose it is, in its words for people who cannot see it and in the name of its file; two identities, two names; a key with no name says "A public key" (#646)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    const picture = async () => { await go(page, `${lang}/keys/`); await page.waitForSelector('#make-key, #public-picture', { timeout: WAIT }); if (await page.locator('#make-key:visible').count()) await page.click('#make-key'); const c = page.locator('#public-picture canvas'); await c.waitFor({ timeout: WAIT }); const alt = await c.getAttribute('aria-label'); const { name } = await M.saved(page, () => page.click('#save-public-picture')); return { alt, name } }
+    const named = async who => { await go(page, `${lang}/login/`); if (!await page.locator('#start').count()) await page.click('#new-identity'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.fill('#identity-name', who); await page.click('#save-name'); await page.waitForFunction(w => document.querySelector('#mine').textContent === w, who, { timeout: WAIT }) }
+    const outside = await picture(); assert.match(outside.alt, /It says: A public key\./); assert.match(outside.name, /^my-public-key-[0-9a-f]{16}\.png$/)
+    // in an identity it is the card, with the name signed into it (#649)
+    const card = async () => { await go(page, `${lang}/keys/`); const c = page.locator('#named-picture img'); await c.waitFor({ timeout: WAIT }); assert.equal(await page.locator('#public-picture').count(), 0, 'one picture to give away'); const alt = await c.getAttribute('alt'); const { name } = await M.saved(page, () => page.click('#save-card')); return { alt, name } }
+    await named('Maren Harbour'); const one = await card(); assert.match(one.alt, /(It says|em inglês): Maren Harbour\./); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)
+    const long = 'Bartholomew Quillfeather Ashdown Pembury'; assert.equal(long.length, 40)
+    await go(page, `${lang}/login/`); await page.click('#sign-out'); await named(long); const two = await card(); assert.ok(two.alt.includes(`: ${long}.`), 'a name of 40 letters fits'); assert.match(two.name, /^public-key-of-bartholomew-quillfeather-ashdown-pembury-[0-9a-f]{16}\.png$/)
+    clean(v); await v.context.close()
+})

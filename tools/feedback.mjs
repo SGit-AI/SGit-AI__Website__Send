@@ -52,7 +52,7 @@ export async function empty({ send, endpoint, vault, token, readKey, privateKey,
         for (let i = 0; i < todo.length; i += 100) {
             const r = await call(endpoint, 'fetch', vault, readKey, { inbox: token, file_ids: todo.slice(i, i + 100) }, fetchImpl)
             next.push(...(r.deferred ?? []))
-            for (const e of r.entries ?? []) {
+            for (const e of r.files ?? []) {          // the list says "entries", and fetch says "files"
                 try {
                     const got = await E.open({ send, payload: e.content, privateKey, me, signers, now })
                     if (seen.has(got.record.id)) again.push(e.file_id); else { seen.add(got.record.id); good.push({ file: e.file_id, ...got, card: undefined }) }

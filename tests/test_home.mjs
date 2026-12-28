@@ -342,6 +342,22 @@ describe('size: twice the text, and everything still fits', { concurrency: 3, sk
         }
         assert.deepEqual(bad, [])
     })
+    test('on the smallest phone the home page fits with double text (issue 645)', async () => {
+        const { page } = await visitor({ viewport: { width: 320, height: 640 } }), bad = []
+        for (const p of ['/', '/pt/']) { await page.goto(origin + p); for (const letters of LETTERS) { await twice(page); await page.evaluate(l => { document.body.style.fontFamily = l }, letters); const wide = await page.evaluate(() => document.documentElement.scrollWidth); if (wide > 320) bad.push(`${p} ${letters}: ${wide}`) } }
+        assert.deepEqual(bad, [])
+    })
+    test('the link to the other language never lies over the heading of /secret/ and /secret/share/, however large the letters (issue 645)', async () => {
+        const bad = []; let looked = 0
+        for (const width of [320, 390, 1280]) { const { page, context } = await visitor({ viewport: { width, height: 800 } })
+            for (const p of ['/secret/', '/secret/share/', '/secret/?lang=pt', '/secret/share/?lang=pt']) { await page.goto(origin + p); await page.waitForFunction(() => [...document.querySelectorAll('.stage h1')].some(h => h.getClientRects().length))
+                for (const size of [100, 150, 200]) for (const letters of LETTERS) {
+                    const over = await page.evaluate(([s, l]) => { document.documentElement.style.fontSize = s + '%'; document.body.style.fontFamily = l; const words = document.createRange(); words.selectNodeContents([...document.querySelectorAll('.stage h1')].find(h => h.getClientRects().length)); const a = document.querySelector('.doors a[data-lang]').getBoundingClientRect(); return [...words.getClientRects()].some(r => r.left < a.right && r.right > a.left && r.top < a.bottom && r.bottom > a.top) }, [size, letters]); looked++
+                    if (over) bad.push(`${p} ${width} ${size} ${letters}`)
+                } }
+            await context.close() }
+        assert.equal(looked, 72); assert.deepEqual(bad, [])
+    })
     test('on a computer with double text the menu button takes over from the row, and the keyboard reaches and opens Admin and Theme', async () => {
         for (const [p, theme] of [['/', true], ['/open/', true], ['/secret/', false]]) {
             const { page } = await visitor({ viewport: { width: 1280, height: 800 } }), press = k => page.keyboard.press(k); await page.goto(origin + p); assert.ok(await page.isHidden('.nav-toggle')); await twice(page); await page.waitForSelector('.nav-toggle'); await page.waitForFunction(() => document.querySelector('nav.site .ni-has > .nl').getAttribute('aria-expanded') === 'false', null, { timeout: 5000 }); assert.ok(await page.isHidden('.nav-items'))          // nav.js hears of the new size a frame later, and closes the menu then
