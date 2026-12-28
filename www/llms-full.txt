@@ -5933,6 +5933,10 @@ You got a link or a text? Paste it here
 
 Open
 
+Nothing to open? [Make a card and send it](/tools/cards/)
+
+[Send them something back](/send/)
+
 Open it
 
 Open something else
