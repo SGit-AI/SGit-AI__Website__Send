@@ -23,6 +23,8 @@ async function page({ on = '/tools/', ...options } = {}) {
 }
 const open = (page, set = {}) => page.evaluate(s => window.menu(s), { personas: THREE, current: 'a', ...set }), did = page => page.evaluate(() => did.splice(0))
 const gone = async page => assert.equal(await page.locator('dialog').count(), 0, 'nothing of the list stays on the page')
+/** Escape: the browser closes the box at once, and says "close" a moment later. Only then does the box leave the page. */
+const escape = async page => { await page.keyboard.press('Escape'); await page.waitForSelector('dialog', { state: 'detached', timeout: 5000 }) }
 const at = page => page.evaluate(() => document.activeElement.dataset.personaId ?? document.activeElement.id)
 
 test('the menu: the one of this tab first and marked, one press changes, a button beside each opens a new tab, and it leaves nothing behind', async () => {
@@ -39,8 +41,8 @@ test('the menu: the one of this tab first and marked, one press changes, a butto
 
 test('a quiet line says who a new tab starts as, only when there is a choice; a persona with no name is said in the language of the page', async () => {
     const { page: p, context } = await page({ on: '/pt/login/', locale: 'pt-PT' }), line = pt('A new tab starts as the persona you used last.')
-    await open(p, { personas: [{ ...THREE[0], name: 'Without a name' }, THREE[1]] }); assert.equal(await p.innerText('#persona-next'), line); assert.ok((await p.locator('.persona-one b').allInnerTexts()).includes(pt('Without a name'))); await p.keyboard.press('Escape')
-    for (const personas of [[THREE[0]], [], [THREE[2]]]) { await open(p, { personas, current: personas[0]?.id ?? null }); assert.equal(await p.locator('#persona-next').count(), 0); await p.keyboard.press('Escape') }
+    await open(p, { personas: [{ ...THREE[0], name: 'Without a name' }, THREE[1]] }); assert.equal(await p.innerText('#persona-next'), line); assert.ok((await p.locator('.persona-one b').allInnerTexts()).includes(pt('Without a name'))); await escape(p)
+    for (const personas of [[THREE[0]], [], [THREE[2]]]) { await open(p, { personas, current: personas[0]?.id ?? null }); assert.equal(await p.locator('#persona-next').count(), 0); await escape(p) }
     await context.close()
 })
 
@@ -48,7 +50,7 @@ test('the keyboard: the arrows go round, Escape closes, and the focus goes back 
     const { page: p, context } = await page()
     await open(p); assert.equal(await at(p), 'a'); await p.keyboard.press('ArrowDown'); assert.equal(await at(p), 'b'); await p.keyboard.press('Tab'); await p.keyboard.press('ArrowDown'); assert.equal(await at(p), 'c')
     await p.keyboard.press('End'); assert.equal(await at(p), 'persona-out'); await p.keyboard.press('ArrowDown'); assert.equal(await at(p), 'a'); await p.keyboard.press('ArrowUp'); assert.equal(await at(p), 'persona-out')
-    await p.keyboard.press('Escape'); await gone(p); assert.equal(await at(p), 'who'); await context.close()
+    await escape(p); await gone(p); assert.equal(await at(p), 'who'); await context.close()
 })
 
 test('something half done: nothing changes before the person says so, and the first button loses nothing', async () => {
@@ -57,13 +59,13 @@ test('something half done: nothing changes before the person says so, and the fi
     await p.keyboard.press('Enter'); assert.deepEqual(await did(p), [['newTab', 'b', false]])
     await open(p, { half }); await p.click('[data-persona-id=b]'); await p.click('#persona-let-go'); assert.deepEqual(await did(p), [['change', 'b', false]])
     await open(p, { half }); await p.click('[data-persona-id=b]'); await p.click('#persona-stay'); assert.deepEqual(await did(p), []); await gone(p)
-    for (const id of ['persona-fresh', 'persona-file', 'persona-out']) { await open(p, { half }); await p.click('#' + id); assert.deepEqual(await did(p), [], id); assert.equal(await at(p), 'persona-stay'); await p.keyboard.press('Escape') }
+    for (const id of ['persona-fresh', 'persona-file', 'persona-out']) { await open(p, { half }); await p.click('#' + id); assert.deepEqual(await did(p), [], id); assert.equal(await at(p), 'persona-stay'); await escape(p) }
     await open(p, { half }); await p.click('[data-persona-id=c]'); assert.equal(await p.locator('#persona-new-tab').count(), 0, 'it cannot be in another tab'); await context.close()
 })
 
 test('nobody yet, and many: only what one can start, and a field to find one', async () => {
     const { page: p, context } = await page()
-    await open(p, { personas: [], current: null }); assert.match(await p.innerText('dialog'), /^No persona in this browser yet/); assert.equal(await p.locator('.persona-do').count(), 2); assert.equal(await at(p), 'persona-fresh'); await p.keyboard.press('Escape')
+    await open(p, { personas: [], current: null }); assert.match(await p.innerText('dialog'), /^No persona in this browser yet/); assert.equal(await p.locator('.persona-do').count(), 2); assert.equal(await at(p), 'persona-fresh'); await escape(p)
     await open(p, { personas: Array.from({ length: 12 }, (_, i) => ({ id: `n${i}`, name: `Made up ${i}`, look: {}, kept: 'Here' })), current: 'n3' }); await p.fill('.persona-find input', 'UP 1'); assert.deepEqual(await p.locator('.persona-one b').allInnerTexts(), ['Made up 1', 'Made up 10', 'Made up 11'])
     await p.fill('.persona-find input', 'zzz'); assert.match(await p.innerText('dialog'), /None with that name\./); await context.close()
 })
@@ -101,8 +103,8 @@ for (const [width, colorScheme] of [[390, 'light'], [320, 'dark'], [1280, 'dark'
     const { page: p, context } = await page({ viewport: { width, height: 844 }, colorScheme }), fits = n => p.evaluate(() => { const d = document.querySelector('dialog'), r = d.getBoundingClientRect(); return d.scrollWidth <= d.clientWidth && r.left >= 0 && r.right <= innerWidth && r.top >= 0 && r.bottom <= innerHeight + 1 }).then(ok => assert.ok(ok, n))
     for (const size of ['', '200%']) {
         await p.evaluate(s => { document.documentElement.style.fontSize = s; document.querySelector('#who').hidden = false }, size)
-        await open(p, { half: 'A letter is begun.' }); await fits('menu'); if (!size) await look(p, `persona-menu-${width}`); await p.click('[data-persona-id=b]'); await fits('half done'); if (!size) await look(p, `persona-half-${width}`); await p.keyboard.press('Escape')
-        await p.evaluate(async () => { const m = await import('/assets/app/persona-look.mjs'); m.openLook({ persona: { name: 'Bartholomew Quillfeather Ashdown Pembury', look: { colour: 'rose' } }, change: m.wear }); await new Promise(ok => setTimeout(ok, 220)) }); await fits('look'); if (!size) await look(p, `persona-look-${width}`); await p.keyboard.press('Escape')
+        await open(p, { half: 'A letter is begun.' }); await fits('menu'); if (!size) await look(p, `persona-menu-${width}`); await p.click('[data-persona-id=b]'); await fits('half done'); if (!size) await look(p, `persona-half-${width}`); await escape(p)
+        await p.evaluate(async () => { const m = await import('/assets/app/persona-look.mjs'); m.openLook({ persona: { name: 'Bartholomew Quillfeather Ashdown Pembury', look: { colour: 'rose' } }, change: m.wear }); await new Promise(ok => setTimeout(ok, 220)) }); await fits('look'); if (!size) await look(p, `persona-look-${width}`); await escape(p)
     }
     await context.close()
 })
@@ -110,8 +112,8 @@ for (const [width, colorScheme] of [[390, 'light'], [320, 'dark'], [1280, 'dark'
 test('in Portuguese every word of the menu and of the box is Portuguese, and the names stay as they are', async () => {
     const { page: p, context } = await page({ on: '/pt/login/', locale: 'pt-PT' }), words = () => p.evaluate(() => { const d = document.querySelector('dialog').cloneNode(true); for (const e of d.querySelectorAll('[translate=no]')) e.textContent = ''; return [d.textContent, ...[...d.querySelectorAll('[aria-label], [placeholder], [title]')].flatMap(e => ['aria-label', 'placeholder', 'title'].map(a => e.getAttribute(a) ?? ''))].join(' | ').replaceAll('Quiet Heron', '').replaceAll('Work', '') })
     const english = /\b(the|you|your|this|open|new|look|colour|dark|light|tab|sign|find|none|bring|stay|here|letters|only|half|done|close)\b/i, set = { personas: THREE.map(t => ({ ...t, kept: '' })), current: 'a' }
-    await open(p, set); assert.ok((await words()).includes(pt('Who are you in this tab?'))); assert.doesNotMatch(await words(), english); assert.equal(await p.locator('.persona-tab').first().getAttribute('aria-label'), pt('Open {} in a new tab', 'Quiet Heron')); await p.keyboard.press('Escape')
-    await open(p, { ...set, half: '-' }); await p.click('[data-persona-id=b]'); assert.equal((await p.innerText('#persona-new-tab')).trim(), pt('Open {} in a new tab', 'Work')); assert.equal((await p.innerText('#persona-let-go')).trim(), pt('Be {} here, and let go of it', 'Work')); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
-    await open(p, { personas: [], current: null }); assert.ok((await words()).includes(pt('A new persona'))); assert.doesNotMatch(await words(), english); await p.keyboard.press('Escape')
+    await open(p, set); assert.ok((await words()).includes(pt('Who are you in this tab?'))); assert.doesNotMatch(await words(), english); assert.equal(await p.locator('.persona-tab').first().getAttribute('aria-label'), pt('Open {} in a new tab', 'Quiet Heron')); await escape(p)
+    await open(p, { ...set, half: '-' }); await p.click('[data-persona-id=b]'); assert.equal((await p.innerText('#persona-new-tab')).trim(), pt('Open {} in a new tab', 'Work')); assert.equal((await p.innerText('#persona-let-go')).trim(), pt('Be {} here, and let go of it', 'Work')); assert.doesNotMatch(await words(), english); await escape(p)
+    await open(p, { personas: [], current: null }); assert.ok((await words()).includes(pt('A new persona'))); assert.doesNotMatch(await words(), english); await escape(p)
     await p.evaluate(async () => { const m = await import('/assets/app/persona-look.mjs'); m.openLook({ persona: { name: 'Quiet Heron', look: {} }, change() {} }); await new Promise(ok => setTimeout(ok, 220)) }); assert.ok((await words()).includes(pt('Colour and look'))); assert.doesNotMatch(await words(), english); await context.close()
 })

@@ -26,7 +26,9 @@ From left to right, with R rows:
 | 8 | the end mark: the start mark in a mirror. Light 1, dark 1, light 1, dark 1, light 1, dark 3 |
 | 2 | border |
 
-R is 8 to 160. Neither R nor D is written anywhere: measure the cells from the marks, and R from the height of the bars.
+R is 8 to 160. **The last light column of the start mark has no end that you can see,** because the data can begin with light cells. So measure the cell from the five bars, dark 3, light 1, dark 1, light 1, dark 1, which are 7 columns, and the same at the end mark. The strip goes from the left edge of the one thick bar to the right edge of the other: that is D + 16 columns.
+
+Neither R nor D is written anywhere: measure the cells from the marks, and R from the height of the bars.
 
 **To find it,** our reader does this:
 
@@ -55,11 +57,11 @@ We draw with 0 `#0b1f33` (dark), 1 `#14b8a6`, 2 `#f59e0b`, 3 `#f6f2e9` (light).
 
 **2. Blocks.** B = max(1, ceil(T / 255)) blocks of L = floor(T / B) bytes. They take turns: byte i of block b is coded byte i x B + b. What is left after B x L bytes is nothing.
 
-**3. Repair.** Each block is Reed-Solomon over GF(256) with the polynomial 0x11d. The first L - 64 bytes are the message, highest power first, and the last 64 are the repair bytes. The generator is the product of (x - a^i) for i = 0 to 63, with a = 2. Up to 32 wrong bytes in a block can be repaired. In a clean PNG of a strip nothing has to be. In a drawing it has to, also in a clean PNG.
+**3. Repair.** Each block is Reed-Solomon over GF(256) with the polynomial 0x11d. The first L - 64 bytes are the message, highest power first, and the last 64 are the repair bytes. The generator is the product of (x - a^i) for i = 0 to 63, with a = 2. Up to 32 wrong bytes in a block can be repaired. In a clean PNG of a strip nothing has to be. In a drawing it can be needed, also in a clean PNG.
 
 **4. The envelope.** The messages of the blocks, one after the other: 2 bytes n, 4 bytes checksum, n bytes of data, and then zeros, which our reader does not check. Big-endian. n is at least 1, and fits in what is there. The checksum is the usual CRC-32 (as in PNG and zip) over the byte 1 (the version), the two bytes of n, and the data. **If it does not fit, there is no data, not even a part.**
 
-The data begins with a mark that says what it is: `pic.` is in [message-1.md](/agents/read/pic/), and `card.` is the key card of SGit Send.
+The first bytes of the data say what it is. The whole table is on [the page for readers](/agents/read/), section 1: a secret begins with byte 17, 18 or 19, and everything else with a mark in letters, such as `card.` or `pic.` ([its format](/agents/read/pic/)).
 
 ## Limits for a reader
 

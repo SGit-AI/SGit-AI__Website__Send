@@ -41,6 +41,10 @@ export const STEPS = {
     (l) => step(l, film(96, 44)),
     (l) => step(l, `${film(66, 44, .86)}${lock(222, 92, 1.3)}`),
     (l) => step(l, `${screen}${play(180, 84)}<path d="M108 126h144" stroke="${P}" stroke-width="5" stroke-linecap="round" opacity=".4"/><path d="M108 126h58" stroke="${G}" stroke-width="5" stroke-linecap="round"/>${person(180, 214, G, 1.7)}`)),
+  'several-files': (s) => says3(s,
+    (l) => step(l, `${sheet(56, 52, -8, 1)}${sheet(146, 36, 5, 1)}${photo(208, 84, 8, 1)}`),
+    (l) => step(l, `<g transform="translate(-22 50) scale(.68)">${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}</g>${arrow(180, 116, 26)}${card(234, 32, 4, .66, BRANDS.send, 'A file for you')}`),
+    (l) => step(l, `<path d="M96 180v44l40-24z" fill="${P}"/><rect x="86" y="16" width="204" height="190" rx="18" fill="${P}"/>${card(108, 38, 0, .7, BRANDS.send, 'A file for you')}<path d="M250 142V70a11 11 0 0 1 22 0v80a19 19 0 0 1-38 0V84" fill="none" stroke="${N}" stroke-width="7" stroke-linecap="round"/>`)),
   'send-pictures': (s) => says3(s,
     (l) => step(l, `${photo(76, 58, -10)}${photo(136, 46, 3)}${photo(196, 60, 12)}`),
     (l) => step(l, `${photo(60, 62, -8)}${photo(116, 56, 6)}${lock(224, 92, 1.3)}`),
@@ -74,7 +78,7 @@ export const SMALL = {
   'file-for-one-person': (l) => step(l, `${sheet(58, 46, -5, 1.05)}${lock(126, 108, 1.1)}<path d="M184 116h42" stroke="${P}" stroke-width="4" stroke-dasharray="2 10" stroke-linecap="round"/>${person(284, 172, P, 2.4)}${key(222, 146, .75)}`),
   'security-report': (l) => step(l, `${report(76, 34, -4, .98)}${cells(196, 46, 9, 10, 12, 9, SQ, .1)}${lock(228, 82, 1.2)}`),
   'give-access': (l) => step(l, `<g transform="rotate(-4 130 100)"><path fill="#0B2836" d="M62 34h136a10 10 0 0 1 10 10v22a9 9 0 0 0 0 18v62a10 10 0 0 1-10 10H62a10 10 0 0 1-10-10V84a9 9 0 0 0 0-18V44a10 10 0 0 1 10-10z"/><path d="M66 75h128" stroke="${P}" stroke-width="2" stroke-dasharray="5 6" opacity=".6"/><text x="68" y="60" font-size="15" font-weight="800" fill="${P}">Access key</text>${key(72, 98, 1.75)}</g>${arrow(224, 104, 24)}${person(300, 180, P, 2.2)}`),
-  'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('One vault')}`),
+  'several-files': (l) => step(l, `${sheet(92, 20, -12, .8)}${sheet(156, 8, 5, .8)}${sheet(222, 26, 14, .8)}${tray('ZIP')}`),
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');

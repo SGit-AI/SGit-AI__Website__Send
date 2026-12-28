@@ -53,7 +53,7 @@ describe('a letter, opened where a key is', () => {
     })
     test('Write back: Ben answers under the letter, the picture carries the number of hers, and her key opens it', async () => {
         const { page } = ben; await M.go(page, '/open/'); await page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png')); await page.waitForSelector('#letter-back', { timeout: WAIT })
-        await page.click('#letter-back'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.match(await page.textContent('#letter-signed'), /can show others that your key signed it/); assert.match(await page.textContent('#letter-not-compared'), /^Not compared yet: only the key on this card opens it, and you have not checked with Ana Made-Up that it is theirs\.$/)
+        await page.click('#letter-back'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.match(await page.textContent('#letter-signed'), /can show others that your key signed it/); assert.match(await page.textContent('#letter-not-compared'), /^Not compared yet: only the key on this card opens it, and you have not checked with Ana Made-Up that it is theirs\. If it matters, read the number together on a call\. How to compare$/)
         assert.ok(await page.isHidden('#letter-names-note')); await page.check('#letter-names'); assert.match(await page.textContent('#letter-names-note'), /^Your name, their name and your stamp are shown on the picture\. Anyone who sees two of your letters can tell they come from the same key\.$/)
         await page.fill('#letter-write', 'Made-up answer: Friday works.'); await page.click('#letter-make'); await page.waitForSelector('#letter-picture', { timeout: WAIT })
         const { body } = await M.saved(page, () => page.click('#letter-save'))
@@ -82,11 +82,12 @@ describe('a letter, opened where a key is', () => {
         const mal = await M.visitor(); await keyOf(mal.page, 'Mal Made-Up'); await M.go(mal.page, '/open/'); await mal.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
         await mal.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.equal(await mal.page.textContent('#letter-wrong'), L.SAY.forOther); assert.equal(await mal.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#other'); assert.equal(await mal.page.locator('#letter-text').count(), 0)
         const nobody = await M.visitor(); await M.go(nobody.page, '/open/'); await nobody.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
-        await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/); assert.equal(await nobody.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#browser')
+        await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/); assert.equal(await nobody.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#browser'); assert.match(await nobody.page.innerText('#letter-no-backup'), /Without one, nobody can open this letter\.$/)
         const messages = [await nobody.page.innerText('#letter-wrong'), await mal.page.innerText('#letter-wrong'), L.SAY.damaged, L.SAY.changed, L.SAY.broken]
         await M.go(nobody.page, '/learn/problems/letter/')
         const help = await nobody.page.innerText('main')
         for (const message of messages) assert.ok(help.includes(message), message)
+        await M.go(nobody.page, '/keys/?backup'); await nobody.page.waitForSelector('#backup[open] #backup-file', { timeout: WAIT })          // the way back is open at once (#577)
         await mal.context.close(); await nobody.context.close()
     })
     test('on /secret/: a letter is no secret, and the page says where it opens', async () => {

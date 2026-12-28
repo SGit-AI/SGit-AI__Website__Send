@@ -76,6 +76,7 @@
 /* swap keys (Issues__Send #410): where one is, the picture with its buttons first, then the name; the distances of the page after a file */
 .swap-here .swap-steps { color: var(--sg-text-muted); display: flex; flex-wrap: wrap; font-size: var(--sg-fs-small); gap: 0 var(--sg-sp-4); list-style: none; margin: 0 0 var(--sg-sp-3); padding: 0; }
 .swap-here .swap-steps .now { color: var(--sg-text-heading); font-weight: 600; }
+.swap-here .swap-steps button { background: none; border: 0; color: var(--sg-accent); cursor: pointer; font: inherit; line-height: inherit; margin: -4px 0; padding: 4px 0; text-decoration: underline; }
 .swap-here .swap-intro { margin: 0 0 var(--sg-sp-4); }
 .swap-here .swap-two { margin-top: var(--sg-sp-3); }
 .swap-here .swap-side { display: flex; flex-direction: column; gap: var(--sg-sp-3); }
@@ -158,4 +159,6 @@
 .letter-stamp-box { align-items: center; display: flex; gap: 12px; margin: var(--sg-sp-2) 0; }
 .letter-stamp { border-radius: 6px; flex: none; height: 64px; width: 64px; }
 .letter-picture canvas { display: block; height: auto; max-width: min(100%, 420px); }
-.letter-write-box textarea { box-sizing: border-box; width: 100%; }
+#swap-only-key .row-actions { margin-top: var(--sg-sp-3); }
+.letter-write-box textarea { box-sizing: border-box; font-family: inherit; font-size: 1rem; width: 100%; }          /* a letter, and not code */
+.letter-write-box label[for="letter-write"] { display: block; margin-bottom: 8px; }          /* the ring of the box lay over it */

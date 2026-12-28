@@ -38,7 +38,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
-- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/send/)
+- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/use-cases/several-files/)
 
 ## Work with AI agents
 

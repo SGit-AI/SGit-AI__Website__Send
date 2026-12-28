@@ -79,6 +79,9 @@ PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '7b5fe55b9bd4ff8c3d9c29aa01c4e2799267c5cfebce49395fd8548a26172521',
             'c56568597da6f708f3773841eb86cac06ad55296d2223bcab9044070339b49fb',
             'b748542d425a5b3c1860d9b7e5bef7f6da8184c939eaf1e839366c6b3dd3a59f',
+            # two test pictures of /agents/read/, opened by cl-1.send.conductor: a made-up sentence in letters (p22), and a made-up note.txt (p23)
+            '05c1b0d557373061bcf98e8080d5058c9921c04b0edc525156314b51f6005925',
+            '973a349aaccfa0a57d616b70224ae5fd843a54d25f41f0efeaab5fe7efcc84d7',
             # the icon for a phone, 180, 192 and 512 pixels, and one that a phone may cut to a circle: node tools/icons.mjs
             '0089c71a115b4baefb42ae7f7f95bb89e2d056627db6b89bab873d9d9dcf0bb7',
             '11b847cc01b379033f5674988f0a43aedb2830dd4249ab52e54e6d67958b3279',

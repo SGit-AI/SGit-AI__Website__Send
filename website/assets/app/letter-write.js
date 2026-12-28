@@ -18,13 +18,14 @@ export async function writeBox({ send, place, contact, name = '' }) {
     text.addEventListener('input', count)
     { const before = globalThis.sendHalf; globalThis.sendHalf = () => (text.isConnected && text.value.trim() && !document.querySelector('#letter-done') ? 'A letter is begun, and not made yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
     let first = (await myKeys.list().catch(() => [])).length ? null : firstKey(says, name || undefined, 'letter')          // no key in this browser yet: the name and how long, as Swap keys asks, before it is made (cl-1.send.crm, live)
+    const keyTitle = h('h4', {}, 'Your key, made now for this letter')
     const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
     shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
     async function make() {
         go.disabled = true; status(says, 'Making your letter, in this browser…')
         try {
             const r = first ? first.read() : {}; if (!r) { go.disabled = false; return }
-            const k = await mine(send, r.name, r.once); if (first) { first.nodes.forEach(n => n.remove()); first = null }
+            const k = await mine(send, r.name, r.once); if (first) { first.nodes.forEach(n => n.remove()); keyTitle.remove(); first = null }
             const me = await kc.readCard(fromB64(k.card)), now = await contacts.get(contact.fingerprint) ?? contact, to = await kc.readCard(fromB64(now.card))
             const echo = now.echo && now.mineCard === hexOf(me.id) ? fromB64(now.echo) : null
             const { bytes, ask } = await L.writeLetter({ send, kc, mine: { card: fromB64(k.card), signingKey: k.signingKey }, to, text: text.value, echo })
@@ -36,17 +37,17 @@ export async function writeBox({ send, place, contact, name = '' }) {
             const ways = [navigator.canShare?.({ files: [file] }) && button('Share the picture', async () => { try { await navigator.share({ files: [file] }); status(done, 'Shared.') } catch (e) { if (e.name !== 'AbortError') status(done, 'That did not work here. Save the picture.') } }, '', { id: 'letter-share' }),
                 globalThis.ClipboardItem && navigator.clipboard?.write && button('Copy the picture', async () => { try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })]); status(done, 'Copied. Paste it in your chat.') } catch { status(done, 'Not copied. Save the picture.') } }, 'secondary', { id: 'letter-copy' }),
                 button('Save the picture', async () => { saveAs(new Uint8Array(await blob.arrayBuffer()), 'a-letter.png', 'image/png'); status(done, 'Saved as a-letter.png.') }, 'secondary', { id: 'letter-save' })].filter(Boolean)
-            status(says, ''); out.replaceChildren(h('h3', {}, 'Your letter is ready'), h('p', {}, 'Send this picture in your chat. It has your message, your public key and your signature. Only their key opens it.'), h('div', { class: 'letter-picture' }, canvas), row(...ways), done)
+            status(says, ''); out.replaceChildren(h('h3', {}, 'Your letter is ready'), h('p', {}, 'Send this picture in your chat. It has your message, your public key and your signature. Only their key opens it.'), h('p', { id: 'letter-answer-here' }, 'Their answer opens in this browser, where your key is.'), h('div', { class: 'letter-picture' }, canvas), row(...ways), done)
         } catch (e) { status(says, e.message, 'error') }
         go.disabled = false
     }
     place.replaceChildren(h('div', { class: 'letter-write-box', id: 'letter-write-box' },
-        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs.`),
-        ...(first ? [h('h4', {}, 'Your key, made now for this letter'), ...first.nodes] : []),
+        h('h3', {}, `A letter to ${contact.name}`), compared ? '' : h('p', { class: 'sg-warn', id: 'letter-not-compared' }, `Not compared yet: only the key on this card opens it, and you have not checked with ${contact.name} that it is theirs. `, h('span', {}, 'If it matters, read the number together on a call.'), ' ', h('a', { href: '/learn/what-a-letter-proves/', target: '_blank', rel: 'noopener', id: 'letter-how-compare' }, 'How to compare')),
+        ...(first ? [keyTitle, ...first.nodes] : []),
         h('label', { for: 'letter-write' }, `Your message to ${contact.name}`), text, left,
         h('p', { class: 'check' }, shown, h('label', { for: 'letter-names' }, ' Show the names and your stamp on the picture')),
         stampNote,
-        h('p', { class: 'muted', id: 'letter-signed' }, 'Your signature goes with it: whoever gets this letter can show others that your key signed it.'),
+        h('p', { class: 'muted', id: 'letter-signed' }, `Your signature goes with it, so that ${contact.name} can be sure that it is from your key. Whoever gets this letter can show others that your key signed it.`),
         row(go), says, out))
     text.focus()
 }

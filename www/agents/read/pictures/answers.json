@@ -125,6 +125,20 @@
    "to": "sha256:f83654de98b396f7",
    "signed": "by a key whose card is not in this set",
    "text": "Signed inside, and made up."
+  },
+  {
+   "picture": "p22",
+   "is": "secret",
+   "opens": "open",
+   "text": "In the letters, and made up."
+  },
+  {
+   "picture": "p23",
+   "is": "file-picture",
+   "opens": "open",
+   "name": "note.txt",
+   "text": "A file in a picture, and made up.",
+   "png_only": true
   }
  ]
 }
