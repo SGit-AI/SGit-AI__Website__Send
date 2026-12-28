@@ -1,7 +1,7 @@
 /* app/login.js, with its comments: website/assets/app/login.js of github.com/SGit-AI/SGit-AI__Website__Send */
 import { h, button, status, saveAs, sure } from './ui.js'
 import { icon } from './icons.mjs'
-import { OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
+import { TO_DRIVE, OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { GOOGLE } from './google-config.js'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
@@ -24,23 +24,27 @@ function ways(said = '') {
         h('label', {}, h('input', { type: 'radio', name: 'ends', value, checked: value === 'never' }), words)))
     const kept = list().filter(a => a.ends !== 'tab')
     box.replaceChildren(
+        h('div', { class: 'login-stage login-hello' }, h('h1', { id: 'hello' }, 'A new identity, in one press'), h('p', {}, 'A name, with its own keys, people and files. Have as many as you like: one for work, one for the family, one for tonight.')),
         said && h('p', { class: 'sg-warn', id: 'ended' }, said) || '',
         kept.length ? h('section', { id: 'identities', 'aria-labelledby': 'h-ids' }, h('h2', { id: 'h-ids' }, 'Identities in this browser'),
-            h('ul', {}, kept.map(a => h('li', {}, h('strong', a.name ? { translate: 'no' } : {}, a.name || 'Without a name'), ' ', `made on ${day(a.made)}`, ' ', button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id })))), button('New identity', start, '', { id: 'new-identity' })) : '',
-        h('div', { class: 'login-ways' },
-            h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, 'Just this browser'),
-                h('p', {}, 'Nothing to sign in to. One press, and this browser keeps your identity. It is not on your other devices.'),
-                choice, h('p', { id: 'leaves-says' }, LEAVES), h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the identity goes. What this browser kept before stays as it is. The key of a closed tab goes after 14 days: to delete it at once, sign out.'),
-                button('Start in this browser', start, '', { id: 'start' }), wrong()),
-            h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, 'With your Google account'),
-                h('p', {}, 'An identity kept in your own Google Drive, on every device where you sign in.'),
-                h('p', { class: 'muted' }, 'Good for every day.'),
+            h('ul', {}, kept.map(a => h('li', {}, h('strong', a.name ? { translate: 'no' } : {}, a.name || 'Without a name'), ' ', `made on ${day(a.made)}`, ' ', button('Use this one', () => { use(a.id); location.reload() }, 'secondary', { 'data-use': a.id }))))) : '',          // a new one: Start, below (#605 B)
+        h('div', { class: 'login-ways' },          // the first visit: two cards side by side, one large Start; the rest folded or quiet under them (#605 B, piece 2)
+            h('section', { 'aria-labelledby': 'way-browser' }, h('h2', { id: 'way-browser' }, h('span', { class: 'login-icon' }, icon('browser')), 'Keep it in this browser'),
+                h('p', {}, 'Only on this device. Clearing this browser loses it, for good.'),
+                button('Start', start, 'big', { id: 'start' }),
+                h('details', { id: 'how-long' }, h('summary', {}, 'How long it stays'), choice, h('p', { class: 'muted', id: 'ends-says' }, 'After a day or with the tab, only what was made in the identity goes. What this browser kept before stays as it is. The key of a closed tab goes after 14 days: to delete it at once, sign out.')),
+                h('p', { class: 'muted', id: 'leaves-says' }, LEAVES)),
+            h('section', { 'aria-labelledby': 'way-google' }, h('h2', { id: 'way-google' }, h('span', { class: 'login-icon' }, icon('drive')), TO_DRIVE),
+                h('p', {}, 'On every device where you sign in. Google can read it, and so can whoever gets into your Google account.'),
                 button('Not ready yet', () => {}, 'secondary', { id: 'google', disabled: true }),
                 h('p', { class: 'muted', id: 'google-says' }, 'It comes next.'), h('ul', { id: 'drive-files' }))),
-        h('section', { id: 'from-file', 'aria-labelledby': 'h-from-file' }, h('h2', { id: 'h-from-file' }, 'From a file'),
-            h('p', {}, 'The file of an identity, saved with Take it with you, here or in another browser. It comes in as a new identity of this browser.'),
-            h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.txt,.json,text/plain,application/json', onchange: e => fromFile(e.target) })),
-            h('p', { class: 'progress', role: 'status', id: 'from-file-says' })),
+        h('div', { class: 'login-foot' },
+            h('details', { id: 'from-file' }, h('summary', {}, 'I have one, as a file'),
+                h('p', {}, 'The file of an identity, saved with Take it with you, here or in another browser. It comes in as a new identity of this browser.'),
+                h('p', {}, h('label', { for: 'from-file-input' }, 'Choose the file'), ' ', h('input', { type: 'file', id: 'from-file-input', accept: '.txt,.json,text/plain,application/json', onchange: e => fromFile(e.target) }))),
+            h('p', { class: 'progress', role: 'status', id: 'from-file-says' }),
+            wrong(),
+            h('p', {}, h('a', { href: at('/send/'), id: 'only-send' }, 'I only want to send something'))),
         h('p', { class: 'muted', id: 'no-list' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.'),
         h('p', { class: 'muted', id: 'key-line' }, h('a', { href: '/settings/' }, 'I have an access key'), ': it is for our server, and it stays in Settings.'))
     driveOn().then(on => { const go = on && box.querySelector('#google'); if (go) go.replaceWith(h('a', { class: 'btn secondary', href: `${HERE_LANG}/login/drive/`, id: 'from-drive' }, 'Bring in my identity from Google Drive')) }).catch(() => {})          // piece E is on a page of its own, which may reach Google Drive; this one reaches nothing (security round 252)
@@ -127,7 +131,7 @@ async function area({ fresh = false, said = '' } = {}) {
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
             [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
             drive || [h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })],
-            h('p', {}, 'What is in your identity goes with it. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'), h('p', {}, button('Delete this identity', ending, 'danger', { id: 'remove' }))),          // once, here
+            h('p', {}, 'If you delete this identity, everything in it goes too. What this browser kept before your identity, if you left it out, stays. You can take it with you first.'), h('p', {}, button('Delete this identity', ending, 'danger', { id: 'remove' }))),          // once, here
         h('div', { class: 'login-out', id: 'who-actions' }, button('Sign out', () => { leave(account.id); location.reload() }, 'secondary', { id: 'sign-out' }),          // alone and quiet at the end (#605 B)
             h('p', { class: 'muted', id: 'sign-out-says' }, account.ends === 'tab' ? 'Signing out ends this tab\'s identity and its key, for good.' : 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.')),
         h('p', { class: 'muted' }, 'We keep no list of identities. Nobody at Send can see that you have one, or bring it back.')))

@@ -4,6 +4,8 @@
  * stores of this browser, never by an address. */
 import { list, current, start as startAccount, end, setDrive, RING, REMOVED } from './accounts.mjs'
 
+/** The heading of the way to Google Drive on the first page of an identity. /login/drive/ sends people to it by these words, so they stand here once. */
+export const TO_DRIVE = 'Keep it in my Google Drive'
 export const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
 export const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
 export const done = t => new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) })

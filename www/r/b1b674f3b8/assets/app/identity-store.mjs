@@ -1,6 +1,7 @@
 /* app/identity-store.mjs, with its comments: website/assets/app/identity-store.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
 import { list, current, start as startAccount, end, setDrive, RING, REMOVED } from './accounts.mjs'
 
+export const TO_DRIVE = 'Keep it in my Google Drive'
 export const OLD = 'send.sgit.ai.keys', STORES = ['mine', 'contacts']
 export const ask = q => new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error) })
 export const done = t => new Promise((ok, no) => { t.oncomplete = ok; t.onerror = t.onabort = () => no(t.error) })

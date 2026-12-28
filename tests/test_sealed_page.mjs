@@ -16,7 +16,7 @@ const stored = page => page.evaluate(async () => {
     for (const d of await indexedDB.databases()) await new Promise(ok => { const r = indexedDB.open(d.name); r.onsuccess = async () => { const db = r.result; for (const s of db.objectStoreNames) { const all = await new Promise(k => { const q = db.transaction(s).objectStore(s).getAll(); q.onsuccess = () => k(q.result) }); for (const x of all) { out.push(JSON.stringify(x)); for (const v of Object.values(x)) if (v instanceof CryptoKey) keys++ } } db.close(); ok() }; r.onerror = ok })
     return { text: out.join('\n'), keys }
 })
-async function inAccount(page, ends = 'never') { await go(page, '/login/'); await page.check(`input[name=ends][value=${ends}]`); await page.click('#start'); await page.waitForSelector('#mine') }
+async function inAccount(page, ends = 'never') { await go(page, '/login/'); await page.click('#how-long summary'); await page.check(`input[name=ends][value=${ends}]`); await page.click('#start'); await page.waitForSelector('#mine') }
 
 /** In this page's identity: an old key sealed with words, as accounts had before #605. Gives its fingerprint. */
 const sealOld = (page, words) => page.evaluate(async words => {
@@ -124,7 +124,7 @@ describe('the key on /keys/, in an identity (605)', () => {
     test('a tab keeps its identity: tab 2 took the one used last; tab 1 signs out and starts another; tab 2, loaded again, has the first still (605)', async () => {
         const v = await visitor(), one = v.page; await inAccount(one); const a = await one.innerText('#mine')
         const two = await v.context.newPage(); await go(two, '/keys/'); await two.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await two.innerText('a.nl.sign'), 'User area: ' + a)
-        await go(one, '/login/'); await one.click('#sign-out'); await one.waitForSelector('#new-identity', { timeout: M.WAIT }); await one.click('#new-identity'); await one.waitForSelector('#mine', { timeout: M.WAIT })
+        await go(one, '/login/'); await one.click('#sign-out'); await one.waitForSelector('#identities', { timeout: M.WAIT }); await one.click('#start'); await one.waitForSelector('#mine', { timeout: M.WAIT })
         const b = await one.innerText('#mine'); assert.notEqual(a, b); assert.equal(await one.innerText('a.nl.sign'), 'User area: ' + b, 'the bar names it at once')
         await two.reload(); await two.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await two.innerText('a.nl.sign'), 'User area: ' + a); await go(two, '/login/'); await says(two, '#mine', new RegExp(a)); clean(v); await v.context.close()
     })

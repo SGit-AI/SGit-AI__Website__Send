@@ -2,7 +2,7 @@
 import { h, button, status, sure } from './ui.js'
 import { GOOGLE } from './google-config.js'
 import { current, end, setDrive, RING, REMOVED } from './accounts.mjs'
-import { db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
+import { TO_DRIVE, db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
 const box = document.getElementById('drive-page')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/drive/: the way back stays in the language of this page (#637)
@@ -28,7 +28,7 @@ async function drivePart(account) {
     const toDrive = async () => { try {
         tell('Putting it in your Google Drive…', 'ok'); const t = await driveTools(), mine = await mineNow(t, account)
         const name = `send-identity-${(account.name || 'identity').replace(/[^\p{L}\p{N}]+/gu, '-').replace(/^-|-$/g, '') || 'identity'}-${mine.made.slice(0, 10)}.txt`
-        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: 'Kept in your Google Drive too. On another device, choose With your Google account on the first page of your identity.' })
+        setDrive(account.id, await t.D.keepInDrive({ send: t.send, google: t.google, mine, name })); await draw({ said: `Kept in your Google Drive too. On another device, choose "${TO_DRIVE}" on the first page of your identity.` })
     } catch (e) { tell(e.message) } }
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
@@ -52,7 +52,7 @@ async function drivePart(account) {
     return h('section', { id: 'drive', 'aria-labelledby': 'h-drive' }, h('h3', { id: 'h-drive' }, 'Google Drive'),
         account.drive ? h('p', { id: 'drive-kept' }, 'Kept in your Google Drive too.') : h('p', {}, 'Keep this identity in your own Google Drive too, to use it on your other devices.'),
         h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
-        h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button('Keep it in my Google Drive', toDrive, 'secondary', { id: 'to-drive' })])), says)
+        h('p', { class: 'row-actions' }, ...(account.drive ? [button('Bring it in step now', inStep, 'secondary', { id: 'drive-sync' }), button('Keep it only in this browser', offDrive, 'secondary', { id: 'off-drive' })] : [button(TO_DRIVE, toDrive, 'secondary', { id: 'to-drive' })])), says)
 }
 async function fromDrive() {
     const says = box.querySelector('#drive-says'), tell = (t, kind = 'error') => status(says, t, kind), place = box.querySelector('#drive-files')

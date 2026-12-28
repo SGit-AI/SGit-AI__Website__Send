@@ -210,7 +210,7 @@ for (const prefix of ['', '/pt']) for (const ends of ['never', 'tab']) test(pref
         await page.waitForSelector('#make-key', { timeout: WAIT })
         await seed(page)
         await go(page, prefix + '/login/')
-        await page.check('input[name=ends][value=' + ends + ']')
+        await page.click('#how-long summary'); await page.check('input[name=ends][value=' + ends + ']')
         await page.click('#start')
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })
         await page.waitForSelector('#line', { timeout: WAIT })
