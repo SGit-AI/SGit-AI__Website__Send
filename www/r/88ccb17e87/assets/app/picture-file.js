@@ -12,6 +12,7 @@ export const MOST = LIMITS.file, NAME = 'a-file-for-you.png'
 const short = n => n < 1024 ? `${n} bytes` : n < 1000 * 1024 ? `${Math.ceil(n / 1024)} KB` : `${n < 10 * 1048576 ? (n / 1048576).toFixed(1).replace(/\.0$/, '') : Math.round(n / 1048576)} MB`
 
 export async function make({ send, file, how, view }) {
+    if (how.opens === 'pair') throw new TypeError('pair')          // two pictures for a file in a picture are step b of #522; send.js does not offer it
     if (file.size > MOST) throw Object.assign(new Error(`This file is ${bytesLabel(file.size)}. A picture takes up to ${bytesLabel(MOST)}.`), { code: 'ELARGE' })
     const title = document.querySelector('#stage-title'); if (title) title.textContent = 'Making the picture'          // nothing is sent: watch() of send.js says "Sending"
     const locked = await orStop(view.signal, lockFile(send, file, how, { onProgress: view.step })), size = short(file.size)

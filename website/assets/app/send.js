@@ -248,8 +248,7 @@ function draw() {
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted || e.detail) whoChosen = true }))          // detail: photo-in.js
-const FIRST = { file: 'open', secret: 'passphrase' }
-const byDefault = () => { const pair = $('input[name=who][value=pair]'); pair.closest('label').hidden = what() === 'secret'; if (what() === 'secret' && pair.checked) who.start(FIRST.secret); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(FIRST[what() === 'secret' ? 'secret' : 'file']) }
+const byDefault = () => { const pair = $('input[name=who][value=pair]'), noPair = what() === 'secret' || pictureWay.checked; pair.closest('label').classList.toggle('hidden', noPair); if (noPair && pair.checked) who.start('passphrase'); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }          // a file in a picture carries its key part whole (#522 b): a choice of two pictures becomes the six words, never fewer locks
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what' || r.name === 'where') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
 /** What is encrypted goes on to the page that opens it as a note in this tab, read once and for a minute: never the words or a key (issue 385). */
