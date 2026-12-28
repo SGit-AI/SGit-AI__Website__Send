@@ -248,7 +248,8 @@ function draw() {
     if (noKey) $('#goes').replaceChildren(noKey, ' ', h('a', { href: '/settings/' }, 'Put it in Settings'))
 }
 $$('input[name=who]').forEach(r => r.addEventListener('change', e => { if (e.isTrusted || e.detail) whoChosen = true }))          // detail: photo-in.js
-const byDefault = () => { if (!job.who && !whoChosen && who.opens() !== 'person') who.start(what() === 'secret' || pictureWay.checked ? 'passphrase' : 'open') }
+const FIRST = { file: 'open', secret: 'passphrase' }
+const byDefault = () => { const pair = $('input[name=who][value=pair]'); pair.closest('label').hidden = what() === 'secret'; if (what() === 'secret' && pair.checked) who.start(FIRST.secret); if (!job.who && !whoChosen && who.opens() !== 'person') who.start(FIRST[what() === 'secret' ? 'secret' : 'file']) }
 $$('input[name=what], input[name=where], #expires, #secret-days').forEach(r => r.addEventListener('change', () => { if (r.name === 'what' || r.name === 'where') byDefault(); draw() }))
 const LINK = /^https:\/\/send\.sgit\.ai\/[\w\/.-]*#\S+$/, LOCKED = /^s\.[\w-]{40,}$/
 /** What is encrypted goes on to the page that opens it as a note in this tab, read once and for a minute: never the words or a key (issue 385). */
@@ -539,7 +540,7 @@ async function sendTransfer(file, how, view) {
     tally('file.sent', sizeBand(file.size))
     status(el.prog, `Sent: ${bytesLabel(all)} of ciphertext. The server has the bytes, not the name, not the key.`, 'ok')
     // The keyring is plain text. For a locked key it holds what was handed over, and never the bare key: hand-over.js changes it when the person chooses another way.
-    const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size, ends: expiresAt, most: Number($('#downloads').value) })
+    const label = how => file.name + lockedHow(how), entry = cfg.ring.add({ kind: send.KEYRING_KINDS.TRANSFER, label: label(how), value: `${id}/${locked.keyPart ?? ""}`, transferId: id, link: send.link.transferLink({ openUrl: openUrl(), transferId: id }), deleteSecret, endpoint: cfg.endpoint, size: file.size, ends: expiresAt, most: Number($('#downloads').value) })
     return { address: id, place: 'send', until: untilLine(expiresAt || null).replace(/^Our page opens it/, 'It works'), note: days ? `It works for ${days} day${days > 1 ? 's' : ''}.` : 'It has no end date.', locked, entry, label,
         back: h('p', { class: 'muted' }, 'It is in ', h('a', { href: '/sent/' }, 'your list'), free ? ' on this device. To stop it before it ends, you need an access key of your own.' : ' on this device. You can stop it there.') }
 }

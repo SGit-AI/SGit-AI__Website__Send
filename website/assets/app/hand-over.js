@@ -19,7 +19,7 @@ import { demoFile } from './as-agent.js'
 import { openUrl } from './api.js'
 import { googleLink } from './google.js'
 import { styled } from './send-look.js'
-import { keepCard } from '../secret/live.mjs'
+import { keepCard, makePair } from '../secret/live.mjs'
 import { pack, belongs, cardFor, TEMPLATE } from '../secret/file-card.mjs'
 
 const SAYS = { example: 'Making it', making: 'Making it', long: 'There is no picture', words: 'Choose better words for the passphrase', person: 'Choose the person first', error: 'This browser changes pictures, so there is none. Use the link under "More choices"' }
@@ -35,7 +35,7 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const part = await belongs(address), touch = matchMedia('(pointer: coarse)').matches, canCopy = !!(navigator.clipboard?.write && window.ClipboardItem), size = short(file.size)
     const payload = locked.payload.length < DEMO || how.opens === 'person' && testAgent(how.to.fingerprint) ? locked.payload : null
     let keyString = locked.keyString, way = 'one', old = false, art = () => ({ drawing: 0, mood: 0 })
-    const choiceOf = x => !x ? '' : x.opens === 'person' ? x.to.fingerprint : x.opens === 'passphrase' ? `words ${x.passphrase}` : 'open'
+    const choiceOf = x => !x ? '' : x.opens === 'person' ? x.to.fingerprint : x.opens === 'passphrase' ? `words ${x.passphrase}` : x.opens === 'pair' ? 'pair' : 'open'
     let held = { id: choiceOf(how), keyPart: locked.keyPart, how }          // the key as it stands in the keyring now
 
     // ---------- the picture ----------
@@ -51,8 +51,31 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         recordFor = print; record = null; live.clear(); if (!print) return void (finding = null)          // the picture for the person before goes at once
         const now = finding = import('./signed.js').then(m => m.fileRecord(send, print, { stored: locked.payload, name: file.name, kind: file.type })).then(r => r, e => { status(did, e.code === 'EUNSIGNED' ? e.message : 'This one goes out without your signature.', 'error'); return null }).then(r => { if (finding === now) { finding = null; record = r; feed(true) } })          // null with no word: they have no card, or this browser no key that signs
     }
+    // ---------- two pictures, for two chats (#522 step two) ----------
+    /** The key of the file in two pictures: the data half (the address and the sealed key, without its 32 bytes) and the key half. Nothing on this page holds
+     *  both: in this way there is no link with the key, no QR code and no key as text (security, #522). Made once for this key, this record and this drawing. */
+    const pairBox = h('div', { id: 'pair-pictures', class: 'pair-out hidden' }), pairSays = h('p', { class: 'muted', id: 'pair-kept' }, 'This browser does not keep the key picture. Without it, nobody can open the file, not you either.')
+    let pairMade = null, pairFor = '', pairTurn = 0
+    const isPair = () => (who.how()?.opens ?? who.opens()) === 'pair'
+    async function feedPair() {
+        const want = JSON.stringify([keyString, record, art()]); if (want === pairFor) return
+        pairFor = want; pairMade = null; const turn = ++pairTurn; pairBox.replaceChildren(h('p', { class: 'progress', role: 'status' }, 'Making the two pictures…'))
+        try {
+            const made = await makePair({ text: pack({ where: address, key: keyString, record }), template: { id: TEMPLATE }, days: 0, kind: { id: 'drawn', shape: 'drawn' }, artwork: art() }, () => turn === pairTurn && isPair(), 'file.')
+            if (!made || turn !== pairTurn) return
+            pairMade = made; drawPair(); keep().catch(() => {})
+        } catch (e) { if (turn === pairTurn) { pairFor = ''; pairBox.replaceChildren(h('p', { class: 'sg-warn' }, SAYS[e?.code] ?? 'There are no pictures: this browser changes pictures. Try another browser.')) } }
+    }
+    function drawPair() {
+        const one = (half, title, words) => { const p = pairMade[half], url = URL.createObjectURL(p.file)
+            return h('figure', { class: 'pair-one', id: `pair-${half}` }, h('img', { src: url, alt: p.alt ?? '', width: '600', height: '750' }), h('figcaption', {}, h('b', {}, title), ' ', words),
+                row(button(`Save the ${half === 'part' ? 'picture with the file' : 'key picture'}`, () => { saveAs(p.file, p.file.name, 'image/png'); gone(`pair ${half}`, false) }, half === 'part' ? '' : 'secondary', { id: `save-pair-${half}` }))) }
+        pairBox.replaceChildren(one('part', '1. In one chat:', 'the picture with the file. Send it as a document or a file, not as a photo: a photo changes it.'), one('key', '2. In another chat:', 'the key picture.'), pairSays)
+    }
+
     function feed(soon) {
         if (!keyString) return
+        if (isPair()) { live.clear(); signFor(); if (!finding) feedPair(); draw(); return }
         signFor(); if (finding) return
         const two = way === 'two', name = two ? 'send-key.png' : 'send-file.png'
         live.set({ text: pack({ where: two ? part : address, key: keyString, record }), days: 0, template: { id: TEMPLATE }, kind: { id: 'drawn', shape: 'drawn' }, artwork: art(), as: cardFor({ name, size, place, until, part: two }), ...who.now() }, { soon })          // the key picture of way B carries the record too: /open/ checks it once it has the link
@@ -61,7 +84,8 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     /** The keyring follows the picture. Never the bare key when a passphrase or a person was chosen, and never the words. */
     async function keep() {
         const now = who.how(), id = choiceOf(now); if (!now || !keyString || id === held.id && held.keyPart) return
-        const mine = held = { id, keyPart: null, how: now }, keyPart = await lockKey(send, keyString, now)
+        if (now.opens === 'pair' && !pairMade) return          // the data half comes with the two pictures
+        const mine = held = { id, keyPart: null, how: now }, keyPart = now.opens === 'pair' ? send.secret.toText(pairMade.data) : await lockKey(send, keyString, now)          // pair: the keyring keeps the data half, which opens nothing alone and lets the sender take the file back; never the 32 bytes of the key half (security, #522)
         if (mine !== held || !keyString || cfg.ring.get(entry.id)?.revoked) return
         held.keyPart = keyPart; cfg.ring.update(entry.id, { label: label(now), value: `${address}/${keyPart}`, link: old ? linkTo(send, address, keyPart) : linkTo(send, address) }); drawKept()
     }
@@ -93,13 +117,14 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
     const intro = h('p', { id: 'give-intro' }), heading = h('h2', { tabindex: '-1' })
     let agent = ''
     function draw() {
-        const now = who.how(), two = way === 'two', opens = now?.opens ?? who.opens()
-        twoLink.classList.toggle('hidden', !two)
-        heading.textContent = `${address.startsWith('g.') ? 'Saved in your Drive' : 'Saved on the server'}. ${two ? 'Now share a link and a picture' : 'Now share this picture'}`          // nobody was told: "sent" sounded as if it was done (issue 448)
-        intro.textContent = two ? 'Nobody knows of it yet. Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'Nobody knows of it yet. The picture holds the address of the encrypted file and its key.'
-        whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
+        const now = who.how(), pair = (now?.opens ?? who.opens()) === 'pair', two = way === 'two' && !pair, opens = now?.opens ?? who.opens()
+        twoLink.classList.toggle('hidden', !two); pairBox.classList.toggle('hidden', !pair); handWays.classList.toggle('hidden', pair); oldLink.classList.toggle('hidden', pair); liveBox.classList.toggle('hidden', pair)
+        heading.textContent = `${address.startsWith('g.') ? 'Saved in your Drive' : 'Saved on the server'}. ${pair ? 'Now share two pictures' : two ? 'Now share a link and a picture' : 'Now share this picture'}`          // nobody was told: "sent" sounded as if it was done (issue 448)
+        buttons.hidden = pair
+        intro.textContent = pair ? 'Nobody knows of it yet. Send one picture in one chat and the other in another chat. Only somebody who has both can open the file. In one chat, two pictures protect no more than one.' : two ? 'Nobody knows of it yet. Send the link in one chat and the picture in another. Only somebody who has both can open the file.' : 'Nobody knows of it yet. The picture holds the address of the encrypted file and its key.'
+        whoNow.textContent = `Who can open it: ${opens === 'person' ? 'one person, with their key' : `whoever has ${pair ? 'both pictures' : two ? 'both' : 'the picture'}${opens === 'passphrase' ? ', and the passphrase' : ''}`}`
         drawGave()
-        const say = forFriend(`${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`)          // a line to go with it, as a secret has (#280)
+        const say = forFriend(pair ? `I send you two pictures, in two different chats. Save both, and drop them at ${location.host}/open/.` : `${two ? 'Click the link that I send you, and drop this picture there.' : `Save this picture, and open it at ${location.host}.`} ${opens === 'passphrase' ? 'I tell you the words another way.' : opens === 'person' ? 'Only your key opens it.' : 'Please do not pass it on.'}`)          // a line to go with it, as a secret has (#280)
         withIt.replaceChildren(h('p', {}, say), row(copyButton(say, 'Copy the message', 'secondary', { id: 'copy-file-message' })))
         line.replaceChildren(!now || now.opens === 'open' ? h('p', { class: 'muted' }, now ? two ? 'Whoever has both can open the file. Give them only to the right person.' : 'Whoever has this picture can open the file. Give it only to the right person.' : '') : whoLine(now, 'picture'))
     }
@@ -129,9 +154,10 @@ export async function handOver({ send, cfg, who, whoBox, file, look, how, box, s
         try { art = (await import('../secret/drawn/pick.mjs')).mountPicker(arts); arts.addEventListener('change', () => feed(true)) } catch { delete arts.dataset.on; drawings.open = false; status(did, 'The drawings did not load. The picture is good as it is.', 'error') }
     })
 
-    main.append(h('fieldset', { class: 'cards', id: 'hand-ways' }, h('legend', {}, 'How do you give it to them?'), wayOf('one', 'One picture', 'it opens the file'), wayOf('two', 'A link and a picture', 'in two chats: only both together open it')))      // the picture and its button come first, also on a phone
+    const liveBox = h('div', { class: 'live', id: 'file-live' }, image, says)
+    const handWays = h('fieldset', { class: 'cards', id: 'hand-ways' }, h('legend', {}, 'How do you give it to them?'), wayOf('one', 'One picture', 'it opens the file'), wayOf('two', 'A link and a picture', 'in two chats: only both together open it')); main.append(handWays)      // the picture and its button come first, also on a phone
     box.replaceChildren(h('div', { class: 'sent-top' }, look || '', h('div', {}, heading, h('p', { id: 'sent-name' }, h('strong', {}, file.name), ' ', h('span', { class: 'muted' }, bytesLabel(file.size))))), intro,
-            twoLink, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, h('div', { class: 'live', id: 'file-live' }, image, says)), main),
+            twoLink, h('div', { class: 'two hand-out' }, h('div', { class: 'as-picture' }, liveBox), main), pairBox,
             sides,
             h('p', { class: 'muted', id: 'sent-note' }, note, ' It is in ', h('a', { href: '/sent/' }, 'the list of what you sent'), ', on this device.'),
             h('details', { class: 'more', id: 'more-ways' }, h('summary', {}, 'More choices'), h('div', {}, drawings, oldLink)),

@@ -209,6 +209,8 @@ It becomes a picture, and your browser makes it. The picture has room for 1,500 
 
 Whoever has the picture the simplest way. Phones often keep pictures from a chat in the gallery and its backup
 
+Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
+
 Whoever has the picture and a passphrase you tell them the words another way
 
 One person, with their key nobody else can open it, not even you
@@ -7246,6 +7248,8 @@ It becomes a picture, and your browser makes it. The picture has room for 1,500 
     Who can open it?
 
 Whoever has the picture the simplest way. Phones often keep pictures from a chat in the gallery and its backup
+
+Two pictures, for two different chats one with the file, one with its key. In one chat, two pictures protect no more than one
 
 Whoever has the picture and a passphrase you tell them the words another way
 

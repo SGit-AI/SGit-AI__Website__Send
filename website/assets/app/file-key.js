@@ -7,9 +7,9 @@ import { unpack, belongs } from '../secret/file-card.mjs'
 
 /** sealed: the text of what is in the picture. box: a place to ask for the passphrase, or to say whose key it needs. want: the address of the link that waits for a key, or nothing.
  *  { address, key, as }: the file can be opened. { part, key, as }: the key alone, and its link is missing. { wrong }: a sentence. as: the test agent whose key opened the picture. */
-export async function readKey({ send, box, sealed, want }) {
+export async function readKey({ send, box, sealed, want, mark = null }) {          // mark: the two halves of a pair were joined (#522), and the template ends in it
     try {
-        const { got: opened, as } = await unlockSecret({ send, box, sealed, noun: 'file' }), got = unpack(opened)
+        const { got: opened, as } = await unlockSecret({ send, box, sealed, noun: 'file' }), got = unpack(mark ? { ...opened, template: (await import('../secret/pair.mjs')).checked(opened, mark) } : opened)
         if (got.address || !want) return { ...got, as }
         return await belongs(want) === got.part ? { address: want, key: got.key, as, record: got.record } : { wrong: 'This picture is the key of another file. Look for the one that belongs to this link.' }
     } catch (e) {

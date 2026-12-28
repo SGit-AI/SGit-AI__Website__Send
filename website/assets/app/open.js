@@ -164,7 +164,7 @@ async function pairHere(bytes, file, want) {
     }
     try { P.checked(await send.secret.open(sealed), mark) } catch (e) { return status(el.prog, e instanceof P.PairError ? e.message : P.SAY.other, 'error') }
     const text = send.secret.toText(sealed)
-    if (inner === 'file.') return fileKey(text, file, want)
+    if (inner === 'file.') return fileKey(text, file, want, mark)
     return (await import('./access-take.js')).takeAccess({ send, box: el.box, sealed, current: () => true }).catch(e => failed(el.prog, e))          // 'access.'
 }
 
@@ -184,12 +184,12 @@ async function swapHere(found) {
 }
 
 /** The key of a file, out of one of our pictures (issue 418): file-key.js. want: the address of the link that waits for a key. */
-async function fileKey(sealed, file, want) {
+async function fileKey(sealed, file, want, mark = null) {
     const mine = ++round, kept = want ? location.hash : ''
     forget(); about1(true); showGiven(file); newBadges(); status(el.prog, ''); head('Somebody sent you a file', ''); const place = h('div', { id: 'unlock' }); el.box.replaceChildren(place)
     /** The page as it was before this picture, with what was wrong. */
     const back = text => { if (kept) run(kept); else { about1(false); el.box.replaceChildren() } status(el.prog, text, 'error') }
-    const { readKey } = await import('./file-key.js'), current = () => mine === round, got = await readKey({ send, box: place, sealed, want }); if (!current()) return
+    const { readKey } = await import('./file-key.js'), current = () => mine === round, got = await readKey({ send, box: place, sealed, want, mark }); if (!current()) return
     if (got.wrong) return back(got.wrong)
     if (got.address) { if (want && want !== got.address) history.replaceState(null, '', location.pathname); record = got.record; return run(`#${got.address}/${got.key}`, 'file', got.as) }
     half = { ...got, file }; about1(false); el.form.classList.add('o-half')
