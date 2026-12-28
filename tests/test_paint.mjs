@@ -72,6 +72,14 @@ test('when the persona of a tab goes, the page takes the look of the browser aga
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
+test('the icon of the tab is the colour of the persona, one file of this site for each colour, with no letters; without a persona it is the usual one', async () => {
+    const v = await M.visitor(), p = await page(v, { colour: 'rose', letters: 'MO', tab: 'MO' }, { at: '/' })
+    assert.equal(await p.getAttribute('link[rel="icon"]', 'href'), '/assets/persona/icon-rose.svg'); assert.equal((await p.request.get(new URL('/assets/persona/icon-rose.svg', p.url()).href)).status(), 200)
+    assert.doesNotMatch(await (await p.request.get(new URL('/assets/persona/icon-rose.svg', p.url()).href)).text(), /MO/)
+    await p.evaluate(() => { sessionStorage.setItem('send.sgit.ai.acct.out', '1'); sessionStorage.removeItem('send.sgit.ai.acct.chosen'); dispatchEvent(new StorageEvent('storage')) })
+    assert.equal(await p.getAttribute('link[rel="icon"]', 'href'), '/assets/icon.svg'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+
 test('two tabs, two personas, two colours at once; a persona of one tab keeps its look in the tab', async () => {
     const v = await M.visitor(), a = await page(v, { colour: 'violet', mode: 'day', letters: 'MO' }, { at: '/' }), b = await page(v, { colour: 'green', mode: 'night', letters: 'MW' }, { tab: true, at: '/' })
     assert.equal(await b.getAttribute('html', 'data-persona'), 'green'); assert.equal(await a.getAttribute('html', 'data-persona'), 'violet', 'the other tab stays as it is')

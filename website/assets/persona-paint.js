@@ -32,7 +32,14 @@
         root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
     }
     function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
+    /** The icon of the tab in the colour of the persona: one of seven files of this site, chosen by the name from COLOURS, with no letters (security). */
+    var icon = null, plain = null
+    function tabIcon() {
+        icon = icon || document.querySelector('link[rel="icon"]'); if (!icon) return
+        if (plain === null) plain = icon.getAttribute('href')
+        icon.setAttribute('href', now ? '/assets/persona/icon-' + now.colour + '.svg' : plain)
+    }
     wear()
-    document.addEventListener('DOMContentLoaded', function () { wear(); letters() })          // after theme.js has put the look of the browser back
-    window.addEventListener('storage', function () { wear(); letters() })          // a look changed in another tab, or a theme chosen there
+    document.addEventListener('DOMContentLoaded', function () { wear(); letters(); tabIcon() })          // after theme.js has put the look of the browser back
+    window.addEventListener('storage', function () { wear(); letters(); tabIcon() })          // a look changed in another tab, or a theme chosen there
 }())
