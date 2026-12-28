@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.36",
+      "version": "v0.2.37",
+      "date": "2026-12-28",
+      "kind": "fix",
+      "title": "An identity in Portuguese, and it is never called an account",
+      "notes": "/pt/login/ is whole in Portuguese, and so are the photo tool and the card maker: every tool is (issue 581). An identity is called an identity on every page, and a test stops \"your account\" from coming back (issue 605). The UUID tool keeps the same IDs when only their form changes, the card maker keeps a title that you typed, and the row of tools works with text twice as large (issues 415, 525, 581). What you sent keeps the keyboard on the same file when another tab changes the list (issue 487). Keys names two more kinds of notes that this browser keeps (issue 509)."
+    },
+    {
+      "version": "v0.2.36", "released": true,
       "date": "2026-12-28",
       "kind": "fix",
       "title": "Use cases, a game and tools in Portuguese, and small pictures for agents",

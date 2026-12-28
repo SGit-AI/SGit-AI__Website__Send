@@ -2,7 +2,7 @@
 
 > The first line of versions of send.sgit.ai, from the first page to the first release, with the code of each one on GitHub.
 
-*Source: <https://send.sgit.ai/versions/0.1/> · send.sgit.ai v0.2.36 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/versions/0.1/> · send.sgit.ai v0.2.37 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 

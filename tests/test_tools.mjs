@@ -217,6 +217,13 @@ describe('cards: /tools/cards/ (#525)', { skip: skip('cards') }, () => {
         const b = await visitor(); await go(b.page, '/open/'); await b.page.setInputFiles('#open-picture', { name: 'card.png', mimeType: 'image/png', buffer: file.body }); await b.page.waitForSelector('#read:not([hidden])', { timeout: WAIT }); assert.equal(await text(b.page, 'read-text'), 'A slice of cake \u{1F382} for you, Maren.')
         assert.equal(await text(b.page, 'read-label'), 'A message for you'); assert.equal(await b.page.getAttribute('#steps a', 'href'), '/tools/cards/'); assert.doesNotMatch(await b.page.innerText('#read'), /keep passwords|Plain secret/); await b.context.close()
     })
+    for (const at of ['/tools/cards/', '/pt/tools/cards/']) test(`${at}: a title that was typed stays when the occasion changes and comes back; one that was not follows the occasion (#632)`, async () => {
+        const v = await visitor(), { page } = v, mine = { title: 'Harbour 42', text: 'Two boats', line: 'Blue sails' }, press = async i => { await page.focus(`input[name=event][value="${i}"]`); await page.keyboard.press('Space') }, done = () => page.waitForFunction(() => !document.querySelector('#save').disabled, null, { timeout: WAIT })          // in either language
+        await go(page, at); await done(); const given = await page.inputValue('#title'); await press(1); const next = await page.inputValue('#title'); assert.notEqual(next, given, 'an untouched title follows the occasion'); await press(0); assert.equal(await page.inputValue('#title'), given)
+        for (const [id, value] of Object.entries(mine)) await page.fill('#' + id, value)
+        await press(1); await press(0); for (const [id, value] of Object.entries(mine)) assert.equal(await page.inputValue('#' + id), value, id)
+        await page.waitForTimeout(500); await done(); assert.match(await page.getAttribute('#card', 'alt'), /Harbour 42/, 'and the card has it'); assert.deepEqual(v.faults, []); await v.context.close()
+    })
     test('a card in Portuguese: its occasions, the line and every word on the picture; what a person wrote stays; it opens as every other card, in all seven drawings; and a browser in Portuguese begins with it', async () => {
         const PT = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pt/card.json'), 'utf8')), v = await tool('cards'), { page } = v, pt = 'input[name=language][value="1"]', alt = () => page.getAttribute('#card', 'alt'); await ready(page); assert.equal(await page.inputValue('#title'), 'Happy New Year!'); assert.ok(!v.sent.some(s => /lang\/pt/.test(s)), 'it loads only when it is chosen')
         await page.check(pt); await page.waitForFunction(() => document.querySelector('#title').value === 'Feliz Ano Novo!', null, { timeout: WAIT }); await page.waitForTimeout(100); await ready(page); assert.match(await page.inputValue('#line'), /^Feliz Ano Novo! Há uma mensagem dentro desta imagem\. .*https:\/\/send\.sgit\.ai\/open\/$/); for (const w of Object.values(PT.words)) assert.ok((await alt()).includes(w), w)
@@ -281,6 +288,22 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
         await page.fill('#count', '2'); await page.check('#braces'); await page.check('#capitals'); await page.uncheck('#dashes'); assert.ok((await text(page, 'made')).split('\n').every(u => /^\{[0-9A-F]{32}\}$/.test(u)))
         await quiet(v, all[0], seven[0]); await v.context.close()
     })
+})
+for (const at of ['/tools/uuid/', '/pt/tools/uuid/']) test(`uuid, ${at}: a form only changes how the same UUIDs are written; Make others, a new version and more of them do what they say (#628)`, { skip: skip('uuid') }, async () => {
+    const v = await visitor(), { page } = v, lines = async () => (await text(page, 'made')).split('\n'), bare = u => u.replace(/[{}-]/g, '').toLowerCase()
+    await go(page, at); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.fill('#count', '2'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 2)
+    for (const version of ['4', '7']) {
+        await page.check(`input[name=version][value="${version}"]`); const first = await lines()
+        for (const box of ['#capitals', '#dashes', '#braces']) {
+            await page.focus(box); await page.keyboard.press('Space'); const now = await lines(); assert.notDeepEqual(now, first, box); assert.deepEqual(now.map(bare), first.map(bare), `${box}, version ${version}: the same UUIDs, in the same order`)
+            const file = await saved(page, () => page.click('#save')); assert.equal(file.body.toString(), now.join('\n') + '\n', 'what is saved is what is shown')
+            await page.focus(box); await page.keyboard.press('Space'); assert.deepEqual(await lines(), first, `${box} back: the very same text`)
+        }
+        await page.fill('#count', '3'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 3); const three = await lines(); assert.deepEqual(three.slice(0, 2), first, 'more of them: the ones there stay'); assert.equal(new Set(three).size, 3)
+        await page.fill('#count', '2'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 2); assert.deepEqual(await lines(), first)
+        await page.click('#another'); const fresh = await lines(); assert.equal(fresh.length, 2); assert.ok(fresh.every(u => !first.includes(u)), 'Make others makes others')
+    }
+    await page.check('input[name=version][value="4"]'); assert.ok((await lines()).every(u => /^[0-9a-f]{8}-[0-9a-f]{4}-4/.test(u)), 'another version makes that version'); assert.deepEqual(v.faults, []); await v.context.close()
 })
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
     const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
@@ -374,6 +397,16 @@ describe('hand on: what a tool made goes on, and the tools still reach no server
     })
 })
 describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
+    test('the menu of the tools, in English and Portuguese, at 320, 390 and 1280 px, normal and double text: no sideways scroll, room for the list, every link seen whole with the keyboard, and one row where it fits (#633)', async () => {
+        const v = await visitor(), { page } = v
+        for (const lang of ['', '/pt']) for (const name of ['photo-data', 'cards', 'uuid']) for (const width of [320, 390, 1280]) for (const size of ['', '200%']) {
+            const at = `${lang}/tools/${name}/ ${width} ${size || '100%'}`; await page.setViewportSize({ width, height: 800 }); await go(page, `${lang}/tools/${name}/`); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
+            const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth, room: document.querySelector('.t-nav div').clientWidth, one: Math.abs(document.querySelector('.t-nav div').getBoundingClientRect().top - document.querySelector('.t-all').getBoundingClientRect().top) < 2 }))
+            assert.ok(!r.wide, `${at}: no sideways scroll`); assert.ok(r.room >= Math.min(200, width - 40), `${at}: room for the list, ${r.room} px`); if (width === 1280 && !size) assert.ok(r.one, `${at}: one row`)
+            await page.focus('.t-all'); for (let i = 0; i < 7; i++) { await page.keyboard.press('Tab'); const seen = await page.evaluate(() => { const a = document.activeElement, row = document.querySelector('.t-nav div'), b = a.getBoundingClientRect(), o = row.getBoundingClientRect(); return !row.contains(a) || b.left >= o.left - 1 && b.right <= o.right + 1 && b.width > 0 }); assert.ok(seen, `${at}: link ${i + 1} seen whole`) }
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
     const loaded = async (page, name) => { await go(page, `/tools/${name}`); if (name) await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }) }
     for (const colorScheme of ['light', 'dark']) test(`no page is wider than the screen, with normal and double text and wide letters, and the accessibility check finds nothing, ${colorScheme}`, async () => {
         const { page } = await visitor({ colorScheme }), pub = run('openssl', ['pkey', '-pubout'], run('openssl', ['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:4096'])).toString(), bad = []

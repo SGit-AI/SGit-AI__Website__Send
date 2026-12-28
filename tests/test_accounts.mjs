@@ -4,6 +4,7 @@
  *   node --test tests/test_accounts.mjs */
 import { describe, test } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFileSync, readdirSync } from 'node:fs'
 import path from 'node:path'
 const A = await import(path.join(import.meta.dirname, '../website/assets/app/accounts.mjs'))
 
@@ -114,4 +115,11 @@ describe('accounts: which one, where its things are, and its end', () => {
         const local = new Store(), one = new Store(), a = A.start('tab', { local, session: one, now: T0, idb: idb() }); local.setItem(A.TABS, '{}')
         assert.equal(A.current({ local, session: one, now: T0, idb: idb() }), null); assert.equal(one.getItem(A.TAB), null); assert.equal(A.sweptBefore(one), '1'); assert.equal(A.sweptBefore(one), ''); assert.ok(a.id)
     })
+})
+
+test('principle 1: no page and no line of the site says "your account" for an identity of this browser (issue 605)', () => {
+    const root = path.join(import.meta.dirname, '..', 'website'), files = d => readdirSync(path.join(root, d), { recursive: true }).filter(f => /\.(js|mjs|html|md)$/.test(f) && !/^(designs|versions|about|admin|articles)\//.test(f)).map(f => path.join(root, d, f))
+    const bare = (f, t) => /\.m?js$/.test(f) ? t.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|\s)\/\/ .*$/gm, '$1') : t, wrong = /\b(?:your|my|this|an|the) accounts?\b(?! (?:key|id)\b)[^.'"<`]*/gi, ours = /^an account\?|^the account is (?:now yours|kept nowhere)|^the same account/i          // an account at a service, or none needed
+    const found = [...files('assets/app'), ...files('assets/feedback'), ...files('pages'), ...files('parts')].flatMap(f => (bare(f, readFileSync(f, 'utf8')).match(wrong) ?? []).filter(x => !ours.test(x)).map(x => path.relative(root, f) + ': ' + x)); assert.deepEqual(found, [])
+    const pt = readdirSync(path.join(root, 'lang/pt')).filter(f => f !== 'terms.json').flatMap(f => (readFileSync(path.join(root, 'lang/pt', f), 'utf8').match(/\b(?:[tm]inha|tua|desta|nesta) conta\b(?! (?:Google|do trabalho|da escola))[^.]{0,30}/gi) ?? []).map(x => f + ': ' + x)); assert.deepEqual(pt, [])
 })

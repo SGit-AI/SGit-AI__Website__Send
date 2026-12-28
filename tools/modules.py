@@ -35,6 +35,7 @@ def needed(page, read):
         for to in imports(read(at)): todo.append(to if to.startswith(base) else to.lstrip('/') if to.startswith('/') else posixpath.normpath(posixpath.join(posixpath.dirname(at), to)))
         pre, key = re.match(r'(r/[0-9a-f]{10}/)?(.*)', at).groups()          # a page of this build loads r/<id>/assets/ (tools/versions.py)
         if key in STARTERS: todo.append((pre or '') + STARTERS[key](page))
+        if key == 'assets/tools/cards.mjs' and (code := re.search(r'<html lang="(\w\w)', page)) and code[1] != 'en': todo += [(pre or '') + f for f in ('assets/tools/card-lang.mjs', f'assets/lang/{code[1]}/card.mjs')]          # the card maker on a page in another language makes its cards in it from the start (#630)
         if key == API: todo.append(json.loads((HERE / 'api.json').read_text(encoding='utf-8'))['entry'])
     return [a if a.startswith(base) else '/' + a for a in seen]
 

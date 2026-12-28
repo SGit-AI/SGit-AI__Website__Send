@@ -1,5 +1,5 @@
 /* sealed-form.js: the form that opens the sealed key of an account, in the page that needs it (Issues__Send #507, security's plan C): with the
- * passkey of this device, the eight words, or the recovery code. Used by /keys/ (mykey-sealed.js) and by what opens something sent to that key
+ * passkey of this device, the eight words, or the recovery code. Used by /keys/ (mykey-legacy.js) and by what opens something sent to that key
  * (unlock.js). The fields are cleared after each try; a key whose clear copy differs from the sealed one is refused (sealed-key.mjs). */
 import { h } from './ui.js'
 import * as S from './sealed-key.mjs'

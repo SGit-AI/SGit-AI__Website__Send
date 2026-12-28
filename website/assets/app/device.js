@@ -122,6 +122,13 @@ function browserNotes(accountKeys, tabOnly) {
         ['sg.obs.vid', 'Browser number for counting visits'],
         ['sg.obs.who', 'Choice about counting signed-in visits']
     ])
+    // Only fixed names get a disclosure. For identity entries show the purpose alone.
+    function label(key) {
+        const scoped = /^send\.sgit\.ai\.acct\.[A-Za-z0-9_-]{22}\/(.+)$/.exec(key)
+        if (scoped?.[1] === 'send.sgit.ai.keyring.v1') return 'Keyring for one identity'
+        if (scoped?.[1] === 'send.sgit.ai.removed') return 'Record of items removed from one identity'
+        return known.get(key) ?? 'Other entry'
+    }
     function list(get) {
         try {
             const store = get(), entries = [], encoder = new TextEncoder()
@@ -131,7 +138,7 @@ function browserNotes(accountKeys, tabOnly) {
                 const value = store.getItem(key)
                 if (value === null) continue
                 const size = encoder.encode(value).length
-                entries.push(h('li', {}, h('strong', {}, known.get(key) ?? 'Other entry'), ' ', h('span', { class: 'muted' }, size + ' B'),
+                entries.push(h('li', {}, h('strong', {}, label(key)), ' ', h('span', { class: 'muted' }, size + ' B'),
                     known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
             }
             return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
@@ -163,7 +170,7 @@ function browserNotes(accountKeys, tabOnly) {
 /** Count records without loading names or key material. An account already counts its own key on this page.
  * Each opening has its own nodes, so a late answer cannot replace a newer count. */
 function keyCounts(accountKeys, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts of this identity' : 'Keys and contacts in this browser'
     const line = (label, read) => {
         const value = h('strong', {}, '…')
         Promise.resolve().then(read).then(n => {
