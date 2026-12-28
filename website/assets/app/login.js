@@ -101,7 +101,7 @@ async function bring() {
 async function people() { return { contacts: (await contactsIn(current()?.keys).catch(() => [])).length, keys: 0 } }          // a tab account keeps its contacts in each page's memory
 
 /** The area: what one has first (files, secrets, people, keys), how long it stays in one line with more behind it, and ending it last. */
-const bar = name => { const a = document.querySelector('a.nl.sign'), area = document.documentElement.lang.startsWith('pt') ? 'Identidade' : 'User area'; if (!a) return; a.replaceChildren(name ? h('span', { translate: 'no' }, h('i', {}, area + ': '), name) : area); a.toggleAttribute('data-identity', !!name); if (name) a.setAttribute('aria-label', `${area}: ${name}`); else a.removeAttribute('aria-label') }          // the bar names the identity at once, as nav.js does on every page (#605)
+const bar = name => { const a = document.querySelector('a.nl.sign'), area = document.documentElement.lang.startsWith('pt') ? 'Identidade' : 'User area'; if (!a) return; a.replaceChildren(name ? h('span', { translate: 'no' }, h('i', {}, area + ': '), h('wbr'), name) : area); a.toggleAttribute('data-identity', !!name); if (name) a.setAttribute('aria-label', `${area}: ${name}`); else a.removeAttribute('aria-label') }          // the bar names the identity at once, as nav.js does on every page (#605)
 async function area({ fresh = false, said = '' } = {}) {
     const account = current()
     if (!account) { bar(''); return ways() }

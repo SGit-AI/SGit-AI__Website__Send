@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<script type="importmap">{"imports":{"/assets/":"/r/cf8911912a/assets/"}}</script>
+<script type="importmap">{"imports":{"/assets/":"/r/4f1d118e0d/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Two kinds of API: a server is service.api.sgit.ai, a site&#x27;s client code is api.site.sgit.ai, and the split of SG/Send into send and vault is where the rule starts, send.sgit.ai</title>
 <meta name="description" content="After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called &quot;the API&quot;. One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site&#x27;s client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service&#x27;s HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.">
@@ -27,16 +27,16 @@
 <meta name="twitter:description" content="After the first deploy Dinis Cruz pointed at a contradiction on these two sites. There are two things both called &quot;the API&quot;. One is api.send.sgit.ai, the JavaScript a page runs, released as files and pinned by address. The other is the backend at send.sgraph.ai and dev.send.sgraph.ai, which is not changing for now, and which can be deployed anywhere: a Lambda, a container, a laptop, the in-memory server the tests use. He asked whether to name them by language, a JS API and a Python API, or to keep api.send.sgit.ai as the JavaScript layer and treat the server as the deployment. My recommendation, which he accepted, is to name by role and never by language: the distinction that matters is contract versus deployment. A site&#x27;s client API stays at api.site.sgit.ai, files that are never edited. A server is one deployment of a service&#x27;s HTTP contract and lives at service.api.sgit.ai, with the environment leftmost. The first services are the two the current server already separates by path, send for transfers and vault for the sgit vault logic, so vault.api.sgit.ai and send.api.sgit.ai, with send.sgraph.ai becoming a router by prefix in front of both. New hosts, old paths: no client changes anything but an endpoint string. This is a decision, not a deployment; nothing on the two live sites changes until the first vault.api.sgit.ai exists, and the reality files say so.">
 <meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
 <meta name="twitter:image:alt" content="Send a file or a secret, encrypted before it leaves you. An evening in the hills, and two pictures with a secret encrypted in them: Saturn, whose ring is the message, and a butterfly.">
-<script src="/r/cf8911912a/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
-<script src="/r/cf8911912a/assets/theme.js"></script>
+<script src="/r/4f1d118e0d/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/4f1d118e0d/assets/theme.js"></script>
 
-<link rel="stylesheet" href="/r/cf8911912a/assets/themes.css">
-<link rel="stylesheet" href="/r/cf8911912a/assets/site.css">
-<script src="/r/cf8911912a/assets/nav.js" defer></script>
-<script src="/r/cf8911912a/assets/obs/config.js" defer></script>
-<script src="/r/cf8911912a/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/4f1d118e0d/assets/themes.css">
+<link rel="stylesheet" href="/r/4f1d118e0d/assets/site.css">
+<script src="/r/4f1d118e0d/assets/nav.js" defer></script>
+<script src="/r/4f1d118e0d/assets/obs/config.js" defer></script>
+<script src="/r/4f1d118e0d/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/cf8911912a/assets/wide.js" defer></script>
+<script src="/r/4f1d118e0d/assets/wide.js" defer></script>
 
 </head>
 <body data-page="/articles/two-kinds-of-api.html">

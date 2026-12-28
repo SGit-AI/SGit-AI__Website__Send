@@ -130,12 +130,21 @@ test('the tool for a translator: a new sentence is found, with its file, and put
     } finally { await rm(at, { recursive: true, force: true }) }
 })
 const PAGES = JSON.parse(await readFile(path.join(ROOT, 'website/lang/pages.json'), 'utf8')), WHOLE = PAGES.whole.map(at => '/pt' + at)
+/** The bar at the top is one line at every width, with a name of an identity too, and one sees the start of the name. */
+const oneLine = async (page, at, name) => { for (const width of [320, 390, 520, 559, 560, 600, 760, 1159, 1160, 1280, 1300, 1440]) {
+    await page.setViewportSize({ width, height: 800 }); assert.ok((await page.locator('nav.site').boundingBox()).height < 80, `${at}: the bar at the top is one line, at ${width}${name ? ', with ' + name : ''}`)
+    if (name) assert.ok(await page.evaluate(() => { const a = document.querySelector('nav.site .sign'), r = document.createRange(), t = a.querySelector('span').lastChild, b = a.getBoundingClientRect(); r.setStart(t, 0); r.setEnd(t, 3); const n = r.getBoundingClientRect(); return n.width > 5 && n.left >= b.left - 1 && n.right <= b.right + 1 && n.top >= b.top - 1 && n.bottom <= b.bottom + 1 && b.right <= innerWidth }), `${at}: one sees the name ${name} at ${width}`)
+} }
 test('a page with an address of its own: whole without JavaScript too, its links stay in the language, and a search engine finds both', { skip: skip('list') }, async () => {
     for (const at of WHOLE) {
         const w = await visitor({ javaScriptEnabled: false }); await w.page.goto(origin + at); const html = await w.page.content(), first = await readFile(path.join(ROOT, 'www', at.slice(3), 'index.html'), 'utf8')
         assert.match(html, /<html[^>]* lang="pt-PT"/); assert.match(html, new RegExp(`rel="canonical" href="[^"]*${at}"`)); for (const [t, me] of [[html, at], [first, at.slice(3)]]) { assert.match(t, new RegExp(`rel="canonical" href="[^"]*\\.ai${me}"`)); for (const [c, to] of [['en', at.slice(3)], ['pt', at]]) assert.match(t, new RegExp(`hreflang="${c}" href="[^"]*\\.ai${to}"`)) }
         assert.deepEqual(await english(w.page), [], at + ' without JavaScript'); assert.ok(await w.page.locator('main a').count() > 0 || !/<main[^]*?<a [^]*?<\/main>/.test(first)); for (const a of await w.page.locator('a').evaluateAll(l => l.map(x => x.getAttribute('href')))) { const to = a.split(/[?#]/)[0]; assert.ok(!PAGES.whole.includes(to) || /lang=en/.test(a), a); if (to in PAGES.pages && !PAGES.whole.includes(to)) assert.match(a, /[?&]lang=pt/) } await w.context.close()
-        const v = await visitor({ ...PT, locale: 'en-GB' }), { page } = v; await go(page, at); await page.waitForLoadState('networkidle'); assert.deepEqual(await english(page), [], at + ' in a browser in English'); assert.equal(new URL(page.url()).pathname, at); for (const width of [1160, 1280, 1440]) { await page.setViewportSize({ width, height: 800 }); assert.ok((await page.locator('nav.site').boundingBox()).height < 80, `${at}: the bar at the top is one line, at ${width}`) } assert.deepEqual(v.faults, []); await v.context.close()
+        const v = await visitor({ ...PT, locale: 'en-GB' }), { page } = v; await go(page, at); await page.waitForLoadState('networkidle'); assert.deepEqual(await english(page), [], at + ' in a browser in English'); assert.equal(new URL(page.url()).pathname, at); await oneLine(page, at); assert.deepEqual(v.faults, []); await v.context.close()
+    }
+    for (const at of ['/', '/pt/']) for (const name of [null, 'Golden Puffin', 'Maria Constança de Albuquerque Vasconcel']) {          // the English bar too, and with a name: up to 40 characters
+        const e = await visitor(at === '/' ? { locale: 'en-GB' } : PT); if (name) await e.context.addInitScript(name => sessionStorage.setItem('send.sgit.ai.acct.tab', JSON.stringify({ id: 'made-up', name, ends: 'tab' })), name)
+        await go(e.page, at); await oneLine(e.page, at, name); await e.context.close()
     }
 })
 test('who has a browser in Portuguese is led to the Portuguese page, everybody else stays, and a choice is kept', { skip: skip('way') }, async () => {
