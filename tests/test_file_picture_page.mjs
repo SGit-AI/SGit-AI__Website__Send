@@ -133,9 +133,19 @@ describe('sizes, Cancel and looks', () => {
             const raw = x => Uint8Array.from(atob(x), c => c.charCodeAt(0)), [{ readPicture }, P, { loadPicture }, K, { loadApi }] = await Promise.all(['/assets/secret/file-picture.mjs', '/assets/secret/pair.mjs', '/assets/secret/picture.mjs', '/assets/secret/kinds/index.mjs', '/assets/app/api.js'].map(f => import(f)))
             const send = await loadApi(), inside = await readPicture(raw(a)), part = P.which(send.secret.fromText(inside.keyPart)), pic = await loadPicture(new File([raw(b)], 'k.png', { type: 'image/png' })), half = P.which(await K.readPicture(pic))
             const { sealed } = P.rejoin(part, half), opened = await send.secret.open(sealed), name = P.checked(opened, part.mark), file = await send.openFile(inside.payload, opened.text)
-            return { part: part.kind, inner: part.inner, half: half.kind, name, long: opened.text.length, file: btoa(String.fromCharCode(...file.bytes)), filename: file.filename }
+            return { part: part.kind, inner: part.inner, half: half.kind, name, long: opened.text.length, key: opened.text, file: btoa(String.fromCharCode(...file.bytes)), filename: file.filename }
         }, [big.body.toString('base64'), key.body.toString('base64')])
         assert.deepEqual([got.part, got.inner, got.half, got.name, got.long, got.filename], ['part', '', 'key', 'key', 43, NAME]); assert.ok(Buffer.from(got.file, 'base64').equals(bytes), 'byte for byte')
+        const png = x => ({ name: x.name, mimeType: 'image/png', buffer: x.body })
+        for (const [first, second, says] of [[big, key, /one half of a pair: the picture with the data/], [key, big, /key picture of a pair\. It opens nothing alone/]]) {          // /open/ in both orders (#522 c)
+            const o = await visitor(), q = o.page; await q.goto(origin + '/open/'); await q.setInputFiles('#open-picture', png(first))
+            await q.waitForSelector('#pair-next', { timeout: WAIT }); assert.match(await q.innerText('body'), says, 'one alone opens nothing, and says what is missing')
+            await q.setInputFiles('#open-picture', png(second)); await q.waitForSelector('#got', { timeout: WAIT }); assert.match(await q.innerText('#got'), new RegExp(NAME.replace('.', '\\.')))
+            const [d] = await Promise.all([q.waitForEvent('download'), q.click('#save-file')]); assert.ok((await readFile(await d.path())).equals(bytes), 'it opens on /open/, byte for byte')
+            assert.ok(!(await q.content()).includes(got.key ?? '-'), 'the key is not on the page'); assert.deepEqual(o.faults, []); await o.context.close()
+        }
+        const home = await visitor(), hq = home.page; await hq.goto(origin + '/'); await hq.setInputFiles('#file', png(big)); await hq.waitForFunction(() => /one half of a pair[^]*Open both at send\.sgit\.ai\/open\//.test(document.body.innerText), null, { timeout: WAIT })          // the home box says to open both on /open/
+        await home.context.close()
         assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('a small picture that claims a huge size is not decoded to see if it was one of ours (security, round 55)', async () => {

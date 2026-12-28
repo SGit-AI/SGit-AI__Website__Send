@@ -410,7 +410,7 @@ async function openNow(options) {
     try { got = await open(sealed); if (m && got.template !== m && !String(got.template ?? '').endsWith('-' + m)) error = { code: 'EPAIR' } } catch (e) { error = e }
     if (turn !== round) return
     if (error?.code === 'EOPEN') { go('ask', options); return say('ask-error', `It did not open. The ${noun} was changed on the way. Ask for a new one.`) }
-    if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
+    { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
     if (got.template === 'feedback' && got.text.startsWith('feedback.') && leaveNote(got.text, 'feedback')) { location.href = '/feedback/'; return }          // the picture that sets feedback up: /feedback/ asks first (Issues__Send #228)
     go('read', options); held.text = got.text; drawSecret(got, false, m ? 'pair' : noun)          // a pair: it says both pictures
@@ -439,7 +439,7 @@ async function openIt(event) {
         say('ask-button', 'Try again')
         return wrong('phrase', 'ask-error', 'It did not open. Check each word, and the order, with the sender. If the sender made up their own passphrase, capitals and signs count too. If all of it is right, ask for a new picture.')
     }
-    if (['access-key', 'file'].includes(got?.template)) error = { code: got.template === 'file' ? 'EFILECARD' : 'ECARD' }
+    { const named = String(got?.template ?? '').replace(/-[a-hj-km-np-z2-9]{4}$/, ''); if (['access-key', 'file', 'key'].includes(named)) error = { code: named === 'access-key' ? 'ECARD' : 'EFILECARD' } }          // a key is never shown as a message, whatever mark its name ends in (security, #522 b)
     if (error) return refuse(error, noun)
     go('read'); held.text = got.text
     drawSecret(got, true, noun)

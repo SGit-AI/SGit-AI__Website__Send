@@ -129,7 +129,7 @@ async function picture(files) {
         let got = null
         try { got = await way.read(files[0]) } catch (e) { tally('picture.unread'); return mine === round && tell(e.message) }
         if (mine !== round) return
-        if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: { send, el, head, current: () => mine === round, keep: f => { forget = f }, opened: () => (tally('share.opened', 'file'), nextBack(true)), pressed: true } }).catch(e => { if (mine === round) failed(el.prog, e) }) }
+        if (got) { tally('secret.read'); status(el.prog, ''); about1(true); return way.show({ send, got, card: fileCard(() => mine === round) }).catch(e => { if (mine === round) failed(el.prog, e) }) }
     }
     let found
     try { found = await inPicture(files[0]) } catch (e) { tally('picture.unread'); const gone = way && !want && await way.lost(files[0]); if (mine === round && !want) showGiven(); if (gone) return mine === round && tell(way.LOST); return mine === round && tell(`${unread(e)} Is it the right one? Open it large in your chat, save it, and choose the saved one. If that does not help, ask for it again, as a file or as text.`, 'picture') }
@@ -146,17 +146,22 @@ async function picture(files) {
     run(send.secret.toText(found.bytes), 'picture')
 }
 
+/** The next thing to do is the other picture of a pair: one large button for it, and paste and drop still work (the conductor, 26 Dec). */
+function waitFor(r) {
+    status(el.prog, r.waiting)
+    const next = h('button', { type: 'button', class: 'btn', id: 'pair-next' }, `Choose the picture with the ${r.next}`); next.addEventListener('click', () => document.getElementById('open-picture').click())
+    el.box.replaceChildren(h('p', {}, next))
+}
+/** What open-file.js needs for a file in a picture. */
+const fileCard = current => ({ send, el, head, current, keep: f => { forget = f }, opened: () => (tally('share.opened', 'file'), nextBack(true)), pressed: true, wait: waitFor })
 /** A half of a pair (#522): it waits in this page's memory for the other half. A file key or an access key in two pictures is opened once here to
  *  check that both are of one pair, and goes on as one in one picture. A secret to read is never opened here: it goes to /secret/ with its mark,
  *  and is checked there after opening (security round 174). */
 async function pairHere(bytes, file, want) {
     const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')]); let r
     try { r = hold.give(P.which(bytes)) } catch (e) { return status(el.prog, e.message, 'error') }
-    if (r.waiting) {          // the next thing to do is the other picture: one large button for it, and paste and drop still work (the conductor, 26 Dec)
-        status(el.prog, r.waiting)
-        const next = h('button', { type: 'button', class: 'btn', id: 'pair-next' }, `Choose the picture with the ${r.next}`); next.addEventListener('click', () => document.getElementById('open-picture').click())
-        el.box.replaceChildren(h('p', {}, next)); return
-    }
+    if (r.waiting) return waitFor(r)
+    if (r.joined.picture) return (await import('./picture-file-look.js')).show({ send, got: r.joined.picture, joined: r.joined, card: fileCard(() => true) }).catch(e => failed(el.prog, e))          // the key picture of a file picture (#522 b)
     const { sealed, inner, mark } = r.joined
     if (!inner) {
         if (!leaveNote(send.secret.toText(sealed), 'picture', undefined, mark)) return status(el.prog, 'Your browser keeps no notes for us, so this page cannot pass the secret on. Open both pictures on the page Open a picture you got (/secret/).', 'error')

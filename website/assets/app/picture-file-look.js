@@ -44,10 +44,29 @@ export async function lost(file) {
 }
 
 /** card: what open-file.js needs, { send, el, head, current, keep, opened, pressed }. got: what read() gave. */
-export async function show({ send, got, card }) {
+export async function show({ send, got, card, joined = null, alone = false }) {
+    let keyPart = got.keyPart
+    const half = joined ? null : dataHalf(send, keyPart)
+    if (half) {          // the big picture of two (#522 b): its key part is the data half. It waits in this page's memory for the key picture, or opens with it
+        const [P, hold] = await Promise.all([import('../secret/pair.mjs'), import('../secret/pair-hold.mjs')])
+        if (alone) throw new Error(`${P.SAY.half} Open both at send.sgit.ai/open/.`)
+        const r = hold.give({ ...P.which(half), picture: got })
+        if (r.waiting) return card.wait(r)
+        joined = r.joined
+    }
+    if (joined) keyPart = await keyOf(send, joined)
     const { openFile } = await import('./open-file.js')
-    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
+    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
         get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
+}
+
+/** The bytes of the data half, when the key part of a file picture is one (#522 b), else null. */
+const dataHalf = (send, keyPart) => { if (!keyPart?.startsWith('s.')) return null; try { const b = send.secret.fromText(keyPart); return String.fromCharCode(...b.subarray(0, 5)) === 'part.' ? b : null } catch { return null } }
+/** The 43 characters from the two halves, put together: the secret inside has to be named key and end in the same mark. They go to the file and are shown nowhere (security, #522 b). */
+export async function keyOf(send, joined) {
+    const P = await import('../secret/pair.mjs'), opened = await send.secret.open(joined.sealed)
+    if (joined.inner || P.checked(opened, joined.mark) !== 'key' || !/^[A-Za-z0-9_-]{43}$/.test(opened.text)) throw new P.PairError('kind')
+    return opened.text
 }
 
 /** What a file looks like when it is open, ../viewers.css. /open/ has it from the start. */
@@ -66,6 +85,6 @@ export async function inBox({ send, file, current, box: under, place, open, hold
     await looks(); if (!current()) return false
     open(); under.replaceChildren(); place.classList.remove('hidden'); const h = (tag, more) => Object.assign(document.createElement(tag), more), title = h('h2', { tabIndex: -1, id: 'open-title' }), words = h('p', { id: 'open-words' }), box = h('div', { id: 'open-file' }), prog = h('p', { className: 'progress', role: 'status', id: 'open-says' })
     place.replaceChildren(title, words, prog, box)
-    show({ send, got, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
+    show({ send, got, alone: true, card: { send, el: { box, prog }, head: (t, w) => { title.textContent = t; words.textContent = w; words.hidden = !w; return title }, current, pressed: true } }).catch(e => { if (current()) prog.textContent = e.message })
     return true
 }

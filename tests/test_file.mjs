@@ -271,6 +271,7 @@ if (part('strangers')) {
         await go(page, '/open/'); await page.waitForLoadState('networkidle'); await give(page, 'drop', newer, 'main'); await says(page, '#progress', /newer version of our page/)
         // the same inside a plain secret, with no mark: it is refused, and not shown as a secret
         const plain = await forge(page, `1\nabcdef123456\n${K}`, { mark: '' }); await go(page, '/secret/'); await page.waitForLoadState('networkidle'); await give(page, 'drop', plain, 'main'); await says(page, '#unknown-why', /It holds the key of a file, but it did not come in one of our pictures/)
+        for (const template of ['key', 'key-abcd', 'file-wx23']) { const bare = await forge(page, K, { template, mark: '' }); await go(page, '/secret/'); await page.waitForLoadState('networkidle'); await give(page, 'drop', bare, 'main'); await says(page, '#unknown-why', /It holds the key of a file, but it did not come in one of our pictures/); assert.ok(!(await page.content()).includes(K), `${template}: a key is never shown as a message (security, #522 b)`) }
         const secret = await forge(page, 'a made-up secret', { template: '' }); await go(page, '/open/'); await page.waitForLoadState('networkidle'); await give(page, 'drop', secret, 'main'); await says(page, '#progress', /not the key of a file that our pages make/); assert.deepEqual(v.faults, [])
     })
     test('every page that looks at a picture says the right thing about this one', { timeout: 200000 }, async () => {

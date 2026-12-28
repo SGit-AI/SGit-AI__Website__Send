@@ -2,8 +2,8 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-9nNXRXMvPZRswaEQXQ66i3IL+iJpNRY7FaXobFB98fI=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
-<script type="importmap">{"imports":{"/assets/":"/r/e48e9de1fe/assets/"}}</script>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'sha256-Hs2llrSvGoIG19L6BAvEMkMszD9DrcpZ/rgcpj49MTs=' 'sha256-iaw2zRZ/xduqj9TmDVgM478JnhZNjwHd0XslSPW9TQI='; style-src 'self'; img-src 'self'; manifest-src 'self'; connect-src https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types 'none'">
+<script type="importmap">{"imports":{"/assets/":"/r/b8a0b855ad/assets/"}}</script>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Test agents, send.sgit.ai</title>
 <meta name="description" content="Three made-up agents with keys that we publish on purpose, a prompt that turns any AI into one of them, and two small programs. Try sending something that only one key opens, from end to end. Never a real secret.">
@@ -152,16 +152,16 @@
 ;
 </script>
 
-<link rel="stylesheet" href="/r/e48e9de1fe/assets/themes.css">
-<link rel="stylesheet" href="/r/e48e9de1fe/assets/site.css">
-<script src="/r/e48e9de1fe/assets/nav.js" defer></script>
-<script src="/r/e48e9de1fe/assets/obs/config.js" defer></script>
-<script src="/r/e48e9de1fe/assets/obs/sg-obs.js" defer></script>
+<link rel="stylesheet" href="/r/b8a0b855ad/assets/themes.css">
+<link rel="stylesheet" href="/r/b8a0b855ad/assets/site.css">
+<script src="/r/b8a0b855ad/assets/nav.js" defer></script>
+<script src="/r/b8a0b855ad/assets/obs/config.js" defer></script>
+<script src="/r/b8a0b855ad/assets/obs/sg-obs.js" defer></script>
 
-<script src="/r/e48e9de1fe/assets/wide.js" defer></script>
+<script src="/r/b8a0b855ad/assets/wide.js" defer></script>
 
-<link rel="modulepreload" href="/r/e48e9de1fe/assets/copy-text.js">
-<link rel="modulepreload" href="/r/e48e9de1fe/assets/for.js">
+<link rel="modulepreload" href="/r/b8a0b855ad/assets/copy-text.js">
+<link rel="modulepreload" href="/r/b8a0b855ad/assets/for.js">
 </head>
 <body data-page="/test-agents/">
 <a class="sg-skip" href="#main">Skip to the page</a>
@@ -443,7 +443,7 @@ def open_message(m, key=None, passphrase=None):  # the text, and whether a signa
     if len(rest) &lt; 2 or name == &#x27;signed&#x27;: raise ValueError(&#x27;damaged or incomplete&#x27;)  # cut, or signed twice
     text = rest[0]
   if name.startswith(&#x27;access-key&#x27;): raise ValueError(&#x27;This is an access key, not a message.&#x27;)
-  if name == &#x27;key&#x27;: raise ValueError(&#x27;This is the key of a file, and the file is on a server.&#x27;)
+  if re.fullmatch(r&#x27;(key|file)(-[a-hj-km-np-z2-9]{4})?&#x27;, name): raise ValueError(&#x27;This is the key of a file, not a message. It is not printed.&#x27;)  # also from two pictures, whose name ends in their four letters
   return text, signed
 
 def lock(public, text):
@@ -692,8 +692,8 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <h2 id="others">Real people</h2>
 <p>For a person you know, make <a href="/keys/">your own key</a>, and keep theirs in <a href="/contacts/">your contacts</a>. Their private key stays with them.</p>
 <p>All of this as data: <a href="/test-agents/agents.json">agents.json</a>.</p>
-<script type="module" src="/r/e48e9de1fe/assets/copy-text.js"></script>
-<script type="module" src="/r/e48e9de1fe/assets/for.js"></script>
+<script type="module" src="/r/b8a0b855ad/assets/copy-text.js"></script>
+<script type="module" src="/r/b8a0b855ad/assets/for.js"></script>
 
 </main>
 
