@@ -55,14 +55,14 @@ export function openLook({ persona, change }) {
     return show(box)
 }
 
-/** Opens a box of ours over the page. A press beside it closes it, as Escape does; it leaves nothing behind, and the keyboard goes back to where it was. */
+/** Opens a box of ours over the page. A press beside it closes it, as Escape does; it leaves nothing behind, and the keyboard goes back to where it was. gone: called when it is closed, whichever way. */
 const backTo = new WeakMap()
-export function show(box) {
-    backTo.set(box, document.activeElement); box.addEventListener('click', e => { if (e.target === box) shut(box) }); box.addEventListener('close', () => shut(box))
+export function show(box, gone = () => {}) {
+    backTo.set(box, { back: document.activeElement, gone }); box.addEventListener('click', e => { if (e.target === box) shut(box) }); box.addEventListener('close', () => shut(box))
     document.body.append(box); box.showModal(); return box
 }
 /** Closes it now. The browser says "close" only a moment later, and by then the next box may be open: that one must keep the keyboard. */
 export function shut(box) {
-    const back = backTo.get(box); if (!backTo.delete(box)) return
-    box.close(); box.remove(); if (back?.isConnected) back.focus()
+    const { back, gone } = backTo.get(box) ?? {}; if (!backTo.delete(box)) return
+    box.close(); box.remove(); gone(); if (back?.isConnected) back.focus()
 }
