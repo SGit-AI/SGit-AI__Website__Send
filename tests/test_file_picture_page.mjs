@@ -125,6 +125,7 @@ describe('sizes, Cancel and looks', () => {
         assert.equal(await page.isVisible(pair), false)
         await page.check('input[name=via][value=google]'); await page.evaluate(() => { document.querySelector('#more').open = true }); await page.check(pair)
         await page.check('input[name=via][value=picture]'); assert.equal(await page.isVisible(pair), false); assert.equal(await page.inputValue('input[name=who]:checked'), 'passphrase')
+        await page.click('#go'); await page.waitForSelector('#file-picture', { timeout: WAIT }); assert.equal((await page.innerText('#result .words')).trim().split(/\s+/).length, 6, 'the picture comes out with the six words (security)'); assert.equal(await page.$('#anyone'), null, 'and never as whoever has it')
         assert.deepEqual(w.faults, []); await w.context.close()
     })
     test('a small picture that claims a huge size is not decoded to see if it was one of ours (security, round 55)', async () => {
