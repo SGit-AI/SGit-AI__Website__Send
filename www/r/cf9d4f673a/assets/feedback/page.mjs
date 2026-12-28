@@ -5,7 +5,7 @@ import { current, start } from '../app/accounts.mjs'
 import { myKeys } from '../app/keystore.js'
 import { firstKey } from '../app/mykey.js'
 import { takeNote } from '../secret/pass-on.mjs'
-import { given, filesIn, mayHold } from '../secret/given.mjs'
+import { given, filesIn, mayHold, fromData } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 
@@ -67,6 +67,10 @@ async function small(image) {
     c.width = Math.max(1, Math.round(map.width * k)); c.height = Math.max(1, Math.round(map.height * k)); const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(map, 0, 0, c.width, c.height); map.close(); return c.toDataURL('image/jpeg', .6)
 }
 
+const made = { log: [], next: [] }
+const fresh = where => { for (const u of made[where]) URL.revokeObjectURL(u); made[where] = [] }
+function shownFrom(where, text) { const u = URL.createObjectURL(fromData(text) ?? new Blob()); made[where].push(u); return u }
+
 const STATE = { sending: 'Sending\u2026', failed: 'Not sent. It is still here', server: 'On the server' }
 async function write(account) {
     const kept = keptOf(account), me = kept && await signer(account)
@@ -82,7 +86,7 @@ async function write(account) {
 
     let pictures = []; const thumbs = h('ul', { class: 'fb-pictures', id: 'fb-pictures', 'aria-label': 'Your pictures' })
     const input = h('input', { type: 'file', id: 'fb-picture', accept: 'image/*', multiple: true, class: 'fb-file', tabindex: '-1', 'aria-label': 'Add pictures' })
-    const drawPictures = () => thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, h('img', { src: p.thumb, alt: `Picture ${i + 1}` }), button('Remove', () => { pictures = pictures.filter(x => x !== p); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` }))))
+    const drawPictures = () => { fresh('next'); thumbs.replaceChildren(...pictures.map((p, i) => h('li', {}, h('img', { src: shownFrom('next', p.thumb), alt: `Picture ${i + 1}` }), button('Remove', () => { pictures = pictures.filter(x => x !== p); drawPictures(); add.focus() }, 'secondary', { 'aria-label': `Remove picture ${i + 1}` })))) }
     async function take(files) {
         status(says, '')
         for (const f of files) {
@@ -107,14 +111,14 @@ async function write(account) {
     }
     function bubble(m) {
         const copyIt = button('Copy the words', () => copy(m.text, copyIt), 'fb-link'), open = shown.has(m.id)
-        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, `About ${m.on}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => h('img', { src: t, alt: `Picture ${i + 1} that you sent` }))) : ''),
+        return h('article', { class: 'fb-message', 'data-id': m.id, 'data-state': m.state }, h('div', { class: 'fb-bubble' }, h('p', { class: 'fb-on' }, `About ${m.on}`), h('p', { class: 'fb-words' }, m.text), m.thumbs?.length ? h('div', { class: 'fb-thumbs' }, m.thumbs.map((t, i) => h('img', { src: shownFrom('log', t), alt: `Picture ${i + 1} that you sent` }))) : ''),
             h('p', { class: 'fb-state' }, h('span', {}, time(m.at)), h('strong', {}, STATE[m.state]), m.state === 'failed' ? button('Send again', () => post(m), 'fb-link fb-again') : '',
                 h('button', { type: 'button', class: 'fb-link', 'aria-expanded': String(open), onclick: () => { open ? shown.delete(m.id) : shown.set(m.id, 'steps'); draw(m.id) } }, open ? 'Hide details' : 'Details')),
             m.state === 'failed' && m.why ? h('p', { class: 'fb-why' }, m.why) : '',
             open ? [details(m), h('p', { class: 'fb-state' }, copyIt, m.state === 'sending' ? '' : button('Forget it here', () => { whole.delete(m.id); mem.save({ sent: mem.has.sent.filter(x => x !== m) }); draw() }, 'fb-link'))] : '')
     }
     function draw(stay) {
-        const y = log.scrollTop, list = [...mem.has.sent].reverse(); let last = ''
+        const y = log.scrollTop, list = [...mem.has.sent].reverse(); let last = ''; fresh('log')
         log.replaceChildren(...!list.length ? [h('p', { class: 'fb-empty muted' }, mem.lost ? 'What you wrote before was encrypted with a key that is no longer here.' : `Tell ${who} what you saw. It is encrypted for them alone, and you keep it here, encrypted with your key.`)]
             : list.flatMap(m => { const d = day(m.at), new_ = d !== last; last = d; return [new_ && h('p', { class: 'fb-day muted' }, d), bubble(m)].filter(Boolean) }))
         log.scrollTop = stay ? y : log.scrollHeight
