@@ -79,7 +79,7 @@ In your own Google Drive, yes: stop sharing the file there, or delete it. Whoeve
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.](/use-cases/several-files/)
 
 - **More choices**
 Notes, a table and a folder, each inside a picture, as your friend would get them.

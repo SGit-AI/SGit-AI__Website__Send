@@ -482,7 +482,7 @@
      "Open an example",
      "Notes, a table and a folder, each inside a picture, as your friend would get them."
     ],
-    "next": "send-a-password"
+    "next": "several-files"
    }
   },
   {
@@ -501,9 +501,95 @@
    "text": "It goes as a picture, encrypted. They give it to our page, say yes, and choose a file."
   },
   {
-   "id": "several-files", "group": "file", "entry": ["vaults"], "free": true, "href": "/send/",
+   "id": "several-files", "group": "file", "entry": ["send-file", "folder-zip"], "free": true,
    "name": "Send several files together",
-   "text": "Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery."
+   "text": "Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.",
+   "page": {
+    "title": "Send several files or a folder as one zip",
+    "description": "Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.",
+    "h1": "Send several files together",
+    "lead": "Select the files together or drop a folder here. Your browser makes one zip.",
+    "free": "Free. Anyone with the picture can open it by default.",
+    "product": "file",
+    "box": "Choose files or a folder",
+    "sizes": [
+     [
+      "Zip up to 20 MB",
+      "Send the picture as a document in your chat. No account needed."
+     ],
+     [
+      "Zip up to 100 MB",
+      "Sign in to your own Google Drive. The picture opens the file there."
+     ]
+    ],
+    "note": "Check the list before you send. To limit who can open the zip, choose one person under More choices.",
+    "steps_title": "What happens",
+    "steps": [
+     [
+      "Check the files",
+      "Open the list under the zip name. If something is missing, choose the files again in one go.",
+      "two documents and a photo"
+     ],
+     [
+      "Make one picture",
+      "Your browser encrypts the zip. Save the picture that Send gives you.",
+      "the files in a box marked ZIP, and one picture made of them"
+     ],
+     [
+      "Attach it as a document",
+      "A chat can shrink a photo and lose the files inside. Keep the original picture.",
+      "the picture in a message, with a paper clip"
+     ]
+    ],
+    "other_title": "What the other person does",
+    "other_lead": "They get your picture, and a line such as this one.",
+    "chat": {
+     "picture": "file",
+     "message": "Here are the files. Save the picture and open it here: https://send.sgit.ai/open/"
+    },
+    "does": [
+     [
+      "They give the picture to our page",
+      "They choose it, drop it or paste it. They need no account and no app."
+     ],
+     [
+      "They see the files",
+      "The list keeps the folders. Photos can also open as a gallery."
+     ],
+     [
+      "They choose what to save",
+      "Save one file or the whole zip."
+     ]
+    ],
+    "questions": [
+     [
+      "Can I send a folder from my phone?",
+      "If the folder button is unavailable, select several files at once in the file picker."
+     ],
+     [
+      "How many files can go together?",
+      "Up to 2,000 files. The list shows the first 200 names. Send smaller batches if you want to check every name."
+     ],
+     [
+      "Which size counts?",
+      "The size of the finished zip. If it is too large, send fewer files at a time."
+     ],
+     [
+      "What if the picture will not open?",
+      "Ask for the original picture as a document. A screenshot or a chat preview may lose part of the zip."
+     ],
+     [
+      "Can I take it back?",
+      "A zip inside a picture stays with whoever has it. In Drive you can stop sharing, but copies already saved still work."
+     ]
+    ],
+    "more": [
+     "/examples/#x-folder",
+     "Open an example",
+     "See how a folder opens before sending your own."
+    ],
+    "next": "send-a-password"
+   }
   },
   {
    "id": "between-agents", "group": "agent", "entry": ["agent-secrets", "my-key", "secret-picture", "test-agents"], "free": true,

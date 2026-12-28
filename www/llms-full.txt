@@ -120,6 +120,7 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
 - [Send notes or a report that only they can read, as a page](/use-cases/send-something-to-read/index.md): Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
+- [Send several files or a folder as one zip](/use-cases/several-files/index.md): Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
 - [Write to each other in pictures that only the other person can read](/use-cases/write-to-each-other/index.md): Swap a card once, then send short letters as pictures in any chat. Each one opens only for the person it was written for, and shows that nobody changed it. Free, no account.
 - [Examples, a page and a server of your own](/use/index.md): Send an encrypted file from your own web page with our released code, from a script with curl, Python or JavaScript, and try all of it on a laptop with the server in memory.
 - [For agents](/use/agents/index.md): How an agent sends a result to a person or to another agent with these formats, what to put in the bundle, which secrets go where, and the pages to read first.
@@ -8915,7 +8916,7 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
-- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/send/)
+- [**Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.*Free*](/use-cases/several-files/)
 
 ## Work with AI agents
 
@@ -9714,11 +9715,106 @@ In your own Google Drive, yes: stop sharing the file there, or delete it. Whoeve
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send several files together**Several files, or a folder, go as one zip that your browser makes. The other person sees them as a list, and photos as a gallery.](/use-cases/several-files/)
 
 - **More choices**
 Notes, a table and a folder, each inside a picture, as your friend would get them.
 [Open an example](/examples/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Send several files or a folder as one zip
+
+> Choose several files here. Send makes one zip in your browser. Share it in a picture up to 20 MB or through Google Drive up to 100 MB.
+
+*Source: <https://send.sgit.ai/use-cases/several-files/> · send.sgit.ai v0.2.42 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send several files together
+
+Select the files together or drop a folder here. Your browser makes one zip.
+
+Free. Anyone with the picture can open it by default.
+
+## Choose files or a folder
+
+- **Zip up to 20 MB** Send the picture as a document in your chat. No account needed.
+- **Zip up to 100 MB** Sign in to your own Google Drive. The picture opens the file there.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Press `Choose a file` and select several files at once. For a folder, use `or a folder` where available. You can also drop the files together.
+2. Your browser makes one zip. Open `What is in it` to check the first 200 names. You can send up to 2,000 files together. If you missed a file, use `Change` and choose the full set again.
+3. The limit applies to the finished zip. Choose `In a picture` for up to 20 MB without an account. For up to 100 MB you can use your own Google Drive after signing in. If the zip is larger, send fewer files at a time.
+4. Anyone with the picture can open it by default. To send to one person, choose that option under `More choices` before sending.
+5. For the route without an account, press `Make the picture`. Save the original picture. In the chat, attach it as a document so the chat does not shrink it.
+
+The other person gives the picture to [Open](/open/) and can save individual files or the whole zip. [See a folder first](/examples/#x-folder).
+
+Check the list before you send. To limit who can open the zip, choose one person under More choices.
+
+## What happens
+
+- ### 1 Check the files
+
+Open the list under the zip name. If something is missing, choose the files again in one go.
+
+- ### 2 Make one picture
+
+Your browser encrypts the zip. Save the picture that Send gives you.
+
+- ### 3 Attach it as a document
+
+A chat can shrink a photo and lose the files inside. Keep the original picture.
+
+## What the other person does
+
+They get your picture, and a line such as this one.
+
+### In the chat
+
+Here are the files. Save the picture and open it here: [https://send.sgit.ai/open/](/open/)
+
+- 1
+**They give the picture to our page**
+They choose it, drop it or paste it. They need no account and no app.
+
+- 2
+**They see the files**
+The list keeps the folders. Photos can also open as a gallery.
+
+- 3
+**They choose what to save**
+Save one file or the whole zip.
+
+## Questions
+
+Can I send a folder from my phone?
+If the folder button is unavailable, select several files at once in the file picker.
+How many files can go together?
+Up to 2,000 files. The list shows the first 200 names. Send smaller batches if you want to check every name.
+Which size counts?
+The size of the finished zip. If it is too large, send fewer files at a time.
+What if the picture will not open?
+Ask for the original picture as a document. A screenshot or a chat preview may lose part of the zip.
+Can I take it back?
+A zip inside a picture stays with whoever has it. In Drive you can stop sharing, but copies already saved still work.
+
+## What next?
+
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+
+- **More choices**
+See how a folder opens before sending your own.
+[Open an example](/examples/#x-folder)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)
