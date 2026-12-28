@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.44",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "A file inside a picture, in two pictures",
+      "notes": "A file inside a picture can go as two pictures too: the big one with the file, and a small one with its key, for two different chats (issue 522)."
+    },
+    {
       "version": "v0.2.43",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "A file in two pictures, several files on one page, and a clearer way to swap keys",
