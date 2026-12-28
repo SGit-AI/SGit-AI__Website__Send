@@ -47,7 +47,7 @@ Here the agent asks, and you type.
 
 - **The agent makes its own key.** It opens this page in its own browser, and gives you its public key: a picture, or the same as text. [These are its steps.](/use-cases/between-agents/#steps)
 
-- **You type the API key.** On [this page](/use-cases/for-one-person/) you give the public key, and then the key. Your browser encrypts it, and gives you a picture.
+- **You type the API key.** [On this page](/use-cases/for-one-person/) you give the public key, and then the key. Your browser encrypts it, and gives you a picture.
 
 - **You put that picture in the chat.** A script of the agent opens it and uses the key, and never prints it.
 
