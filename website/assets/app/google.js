@@ -172,10 +172,15 @@ export async function writeIdentity(fileId, text, revision) {
     return content(fileId, text)
 }
 
-/** The files that Send made in this Drive, newest first: { id, name, createdTime }. drive.file shows only those (the trial of #605, /admin/drive-check/). */
+/** Every file in this Drive that was made with this sign-in, the newest first, all pages of it: { id, name, size, createdTime, shared, appProperties }. drive.file shows only those, and also those of
+ *  other sites of ours that share the sign-in: which are of Send is for drive-list.mjs to say (#657). */
 export async function listMine() {
-    const r = await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'files(id,name,createdTime)', orderBy: 'createdTime desc', pageSize: '100' }))
-    return ((await r.json()).files ?? []).filter(f => isFileId(f.id))
+    const all = []; let page = ''
+    do {
+        const r = await (await call(`${GOOGLE.drive}/files?` + new URLSearchParams({ q: 'trashed = false', fields: 'nextPageToken,files(id,name,size,createdTime,shared,appProperties)', orderBy: 'createdTime desc', pageSize: '1000', ...page && { pageToken: page } }))).json()
+        all.push(...r.files ?? []); page = r.nextPageToken ?? ''
+    } while (page)
+    return all.filter(f => isFileId(f.id))
 }
 /** Who is signed in (issue 385): { name, email, photo }. Drive's about.get needs no more than drive.file. It stays in this module's memory, as the
  *  token does: never in storage, a log or an address. */

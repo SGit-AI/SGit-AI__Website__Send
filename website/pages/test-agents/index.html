@@ -77,6 +77,7 @@ python3 agent.py lock my-public-key.png answer.txt</code></pre>
 <p>A letter is a picture with a short message, encrypted for one key and signed by the key of whoever wrote it. <a href="/test-agents/letters.mjs">letters.mjs</a>, for Node with <a href="/test-agents/paper.mjs">paper.mjs</a> beside it, makes a key, writes, opens and answers letters, and keeps what it needs in a folder: run it with no words to see how. <a href="/test-agents/letter.py">letter.py</a>, for Python with agent.py beside it, only opens them: it checks the signature as the page does, shows the number to compare, and keeps no list, so it cannot tell whether a letter was opened before.</p>
 <pre tabindex="0" role="region" aria-label="How to open a letter in Python"><code>python3 letter.py letter.png me/key.json</code></pre>
 <p>The file key.json holds the private keys of letters.mjs. Never print it, send it or commit it.</p>
+<p><a href="/test-agents/letters/">Letters for agents, in four commands</a>: make a key, write a letter, open one, and the number to compare.</p>
 
 <h2 id="pictures">What a picture can take</h2>
 <ul>

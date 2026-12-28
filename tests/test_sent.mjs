@@ -26,6 +26,44 @@ async function have(page, list) {
     await page.reload(); await page.waitForSelector('#sent li')
 }
 
+// #487. Hold the first simulated response until the keyboard has moved on.
+for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep keyboard focus during a slow status check', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    let release, calls = 0
+    const hold = new Promise(resolve => { release = resolve })
+    try {
+        await have(page, ['fern', 'reed'].map(id => ({ label: id + '.txt', value: id + '/' + A, transferId: id })))
+        await go(page, path)
+        const url = M.api.base + '/api/transfers/info/**'
+        await page.route(url, async route => {
+            calls++
+            await hold
+            await route.fulfill({ json: { status: 'completed', download_count: 0 } })
+        })
+        const check = page.locator('#ask-all')
+        await check.waitFor({ state: 'visible', timeout: WAIT })
+        const first = page.waitForRequest(url, { timeout: WAIT })
+        await check.press('Enter')
+        await first
+        assert.equal(await page.locator('#ask-all:focus').count(), 1)
+        assert.equal(await check.getAttribute('aria-disabled'), 'true')
+        await page.keyboard.press('Space')
+        await page.keyboard.press('Tab')
+        assert.equal(await page.locator('#find-text:focus').count(), 1)
+        await page.keyboard.type('fern')
+        release()
+        await says(page, '#progress', path === '/sent/' ? /^2 work\./ : /^2 funcionam\./)
+        assert.equal(calls, 2)
+        assert.equal(await page.locator('#find-text:focus').count(), 1)
+        assert.deepEqual(await page.locator('#sent li h3').allInnerTexts(), ['fern.txt'])
+        await check.press('Space')
+        await page.waitForSelector('#ask-all:not([aria-disabled])', { timeout: WAIT })
+        assert.equal(calls, 4)
+        assert.equal(await page.locator('#ask-all:focus').count(), 1)
+        clean(v)
+    } finally { release(); await v.context.close() }
+})
+
 /* #487 and #605 F. Local simulation, two independent browser contexts.
  * Use the recognised local address in the identity file. Route only that address
  * to the in-memory API on its temporary port. No Drive and no external service. */
@@ -471,7 +509,7 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' names stay local when 
         assert.deepEqual(await page.locator('#sent li h3').allInnerTexts(), [names[1]])
         assert.equal(toServer(v).length, 0)
         await page.locator('#ask-all').press('Enter')
-        await page.waitForSelector('#ask-all:enabled', { timeout: WAIT })
+        await page.waitForSelector('#ask-all:not([aria-disabled])', { timeout: WAIT })
         assert.equal(calls('GET', 'info'), 3)
         v.accept = false
         await stop.press('Enter')

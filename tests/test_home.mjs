@@ -212,8 +212,8 @@ describe('home: what you give to the home page, and where it sends you', { concu
         }
         assert.deepEqual(bad, [])
     })
-    test('/admin/: every link of the data file is on the page, it is not in the site map, and search engines are asked not to list it', async () => {
-        const { page } = await visitor(); await page.goto(origin + '/admin/'); const links = admin.sections.flatMap(s => s.links); assert.ok(links.length >= 16)
+    test('/admin/links/: every link of the data file is on the page, Admin is not in the site map, and search engines are asked not to list it', async () => {
+        const { page } = await visitor(); await page.goto(origin + '/admin/links/'); const links = admin.sections.flatMap(s => s.links); assert.ok(links.length >= 16)
         assert.deepEqual(await page.locator('main .h-links a').evaluateAll(a => a.map(x => [x.getAttribute('href'), x.querySelector('b').textContent])), links.map(l => [l.href, l.title]))
         assert.equal(await page.getAttribute('meta[name=robots]', 'content'), 'noindex'); const map = await readFile(path.join(WWW, 'sitemap.xml'), 'utf8'); assert.ok(!map.includes('/admin/')); assert.ok(map.includes('https://send.sgit.ai/send/'))
         await page.goto(origin + '/'); assert.equal(await page.locator('meta[name=robots]').count(), 0); assert.equal(await page.locator('footer').getByRole('link', { name: 'Admin' }).getAttribute('href'), '/admin/'); await page.getByRole('navigation').getByRole('link', { name: 'Admin' }).click(); assert.equal(page.url(), origin + '/admin/')
@@ -310,6 +310,18 @@ describe('look: the menu, no sideways scroll, axe clean', { concurrency: 4, skip
             assert.ok(!f.inMenu && !f.open && f.subs === 0, at + ' ' + JSON.stringify(f)); assert.equal(await page.getAttribute('.nav-toggle', 'aria-expanded'), 'false'); assert.equal(await page.locator('.nl[aria-expanded=true]').count(), 0)
             await page.focus('.nav-toggle'); await press('Enter'); await press('Shift+Tab'); f = await focus(page); assert.ok(!f.open && f.seen, `${at}: the other way out ${JSON.stringify(f)}`)
             await page.focus('.nav-toggle'); await press('Enter'); await press('Tab'); await press('Escape'); f = await focus(page); assert.ok(!f.open && f.what === 'Menu' && f.seen, `${at}: Escape ${JSON.stringify(f)}`)
+        }
+    })
+    test('the home page with large letters: the last step, the prices and the heading of "We cannot read it" stay inside their place, where the columns begin too (issue 670, found by cg-1.send.design)', async () => {
+        for (const p of ['/', '/pt/']) {
+            const { page, context } = await visitor({ viewport: { width: 881, height: 840 } }); await page.goto(origin + p); assert.equal(await page.locator('.h-ts > :last-child p b').first().textContent(), 'send.sgit.ai/open/', 'the address is said whole')
+            for (const width of [320, 375, 768, 881, 1024, 1280]) for (const size of [100, 150, 200]) {
+                await page.setViewportSize({ width, height: 840 }); const out = await page.evaluate(s => {
+                    document.documentElement.style.fontSize = s + '%'; const right = e => e.getBoundingClientRect().right, over = [], see = (name, e, all) => { if (all.some(x => right(x) > right(e) + 1 || x.scrollWidth > x.clientWidth + 1)) over.push(name) }
+                    for (const name of ['.h-ts', '.h-price']) { const e = document.querySelector(name); see(name, e, [...e.children]) } see('#safe', document.querySelector('#safe'), [document.querySelector('#safe .h-sec__head')]); if (document.documentElement.scrollWidth > innerWidth) over.push('the page'); return over
+                }, size); assert.deepEqual(out, [], `${p} ${width} px, ${size}%`)
+            }
+            await context.close()
         }
     })
     test('with text twice as large the menu closes in the same way, and a press in the page closes it without a jump', async () => {

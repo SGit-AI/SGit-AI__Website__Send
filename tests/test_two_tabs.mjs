@@ -38,7 +38,19 @@ describe('two identities of one person, in two tabs of one browser', () => {
     test('each tab makes its identity with one press and no other question; the bar of each tab names its own, on every page', async () => {
         first = await identity(one); second = await identity(two); assert.ok(first && second); assert.notEqual(first, second)
         for (const at of ['/', '/open/', '/contacts/', '/keys/', '/login/']) for (const [page, name] of [[one, first], [two, second]]) { await go(page, at); assert.equal(await bar(page), name, at) }
-        await go(one, '/keys/'); await one.waitForSelector('dl.kv', { timeout: WAIT }); assert.doesNotMatch(await one.innerText('main'), /cannot get one any more|make a new key here/, 'no advice that is for a key outside an identity')
+        await go(one, '/keys/'); await one.click('#about-my-key summary', { timeout: WAIT }); await one.waitForSelector('dl.kv', { timeout: WAIT }); assert.doesNotMatch(await one.innerText('main'), /cannot get one any more|make a new key here/, 'no advice that is for a key outside an identity')
+    })
+    test('Keys in one window and Contacts in the other: the picture with the name on it is dragged over, or copied and pasted, and one press keeps it (issue 649)', async () => {
+        await go(one, '/keys/'); await one.waitForSelector(`#named-picture img[alt*="${first}"]`, { timeout: WAIT }); await go(two, '/contacts/'); await two.waitForSelector('#people > *', { timeout: WAIT })
+        // what a browser gives to another window: the words and the HTML that the page put in, and no file
+        const html = await one.evaluate(() => { const d = new DataTransfer(); document.querySelector('#named-picture img').dispatchEvent(new DragEvent('dragstart', { dataTransfer: d, bubbles: true, cancelable: true })); return d.getData('text/html') })
+        const drop = (page, html) => page.evaluate(html => { const d = new DataTransfer(); d.setData('text/html', html); document.querySelector('#key-drop').dispatchEvent(new DragEvent('drop', { dataTransfer: d, bubbles: true, cancelable: true })) }, html)
+        await drop(two, html); await two.waitForFunction(n => document.querySelector('#new-name')?.value === n, first, { timeout: WAIT }); assert.equal(await two.innerText('#new-title'), `This is the key of ${first}`); assert.match(await two.innerText('#people'), /Nobody yet/, 'nothing is kept before the press')
+        await two.fill('#new-name', 'Me, on the other laptop'); await two.click('#keep'); await two.waitForSelector('.person .calls', { timeout: WAIT }); assert.equal(await two.innerText('.person h3'), 'Me, on the other laptop'); assert.equal(await two.innerText('.person .calls'), `They call themselves ${first}.`); assert.ok(await two.isVisible('.person button:text("Write a letter")'), 'the key that signs came along'); assert.equal(await two.locator('.quiet-line').count(), 0, 'another identity of this browser needs no call')
+        await two.click('.person button:text("Remove")'); await two.waitForFunction(() => /Nobody yet/.test(document.querySelector('#people').innerText)); assert.deepEqual(await contacts(two), [])
+        await v.context.grantPermissions(['clipboard-read', 'clipboard-write']); await one.bringToFront(); await one.click('#copy-card'); await one.waitForFunction(() => /copied/.test(document.querySelector('#my-key').innerText), null, { timeout: WAIT })
+        await two.bringToFront(); await two.click('#key-paste'); await two.waitForFunction(n => document.querySelector('#new-name')?.value === n, first, { timeout: WAIT }); await go(two, '/contacts/')
+        await go(one, '/contacts/'); await one.waitForSelector('#people > *', { timeout: WAIT }); await drop(one, html); await one.waitForFunction(() => /This is your own key/.test(document.querySelector('#add-says').textContent), null, { timeout: WAIT }); assert.ok(await one.isHidden('#new-one'))
     })
     test('they swap keys: the card of each one, given in the tab of the other, is a contact there, and only there', async () => {
         const cards = [await card(one), await card(two)]; await give(two, cards[0]); await two.waitForSelector('#swap-kept-now', { timeout: WAIT }); await give(one, cards[1]); await one.waitForSelector('#swap-kept-now', { timeout: WAIT })
@@ -59,4 +71,13 @@ describe('two identities of one person, in two tabs of one browser', () => {
         await one.locator('#identities li', { hasText: first }).getByRole('button', { name: 'Use this one' }).click(); await one.waitForSelector('#sign-out', { timeout: WAIT }); assert.equal(await one.innerText('#mine'), first); assert.deepEqual(await contacts(one), [second], 'it has its contacts again'); assert.equal(await bar(two), second)
     })
     test('no server had a part in it, and no page had a fault', async () => { assert.deepEqual(v.sent.filter(s => s.includes(M.api.base)), []); assert.deepEqual(v.faults, []); await v.context.close() })
+})
+
+test('with a name in the bar the number of the version stays, and the name stands alone (Dinis, 28 December 2026)', async () => {
+    const { page, context } = await M.visitor({ viewport: { width: 1324, height: 800 } }); await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#sign-out', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', 'Maren on Laptop 1'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren on Laptop 1', null, { timeout: WAIT })
+    for (const width of [1300, 1324, 1600]) {
+        await page.setViewportSize({ width, height: 800 }); await go(page, '/keys/'); const badge = page.locator('.sg-badge'); assert.ok(await badge.evaluate(b => parseFloat(getComputedStyle(b).fontSize)) >= 10, `the number can be read at ${width}`); assert.match(await badge.innerText(), /^v\d+\.\d+\.\d+ beta$/)
+        assert.equal(await page.innerText('nav.site .sign'), 'Maren on Laptop 1'); assert.ok(await page.locator('nav.site .sign span').evaluate(x => x.scrollWidth <= x.clientWidth), `the whole name at ${width}`); assert.ok((await page.locator('nav.site').boundingBox()).height < 80)
+    }
+    await context.close()
 })

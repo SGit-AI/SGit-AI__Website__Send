@@ -66,6 +66,7 @@ TRIPWIRE = [
 # scan. Any other key text in the same file, or the same line anywhere else, still fails (cl-1.security.semgrep rounds 239 to 241; the
 # conductor's decision of 27 December 2026). identity-file.mjs writes the first line of a PEM block, so that importPrivateKey reads the key.
 EXCEPTIONS = {'assets/app/identity-file.mjs': '68ddb5714dcad2f804a7fe8da1cfec470cf523a72db7b3338452a1454ab8d12d'}          # the SHA-256 of the line, so that this file holds no key text itself
+ADMIN_READS = {f'admin/{p}index.html' for p in ('', 'decisions/', 'status/', 'agents/', 'numbers/')}          # the only pages that may read what cl-1.send.conductor keeps on conductor.agents.sovereignweb.site
 PUBLISHED = {'sha256:f83654de98b396f7', 'sha256:0f9ca791331dd922', 'sha256:f32052a8fbab5c7f'}
 # The six pictures of their keys, by SHA-256. A picture can carry a key that no text search finds, so no other PNG is accepted.
 PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
@@ -286,6 +287,7 @@ class Gate:
             only = ['https:']
             notes = rule.get('connect-src') == ['https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'] and 'src="/assets/obs/sg-obs.js"' in text   # a counted page may reach the note address, and nothing else (Issues__Send #206)
             notes = notes or (rel.as_posix() == 'feedback/index.html' and set(rule.get('connect-src', [])) <= {'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'})          # /feedback/ writes to its lane, and to nothing else (Issues__Send #228)
+            notes = notes or (rel.as_posix() in ADMIN_READS and rule.get('connect-src') == ['https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/', 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'])          # five pages of Admin read the files of one folder, and reach nothing else (Issues__Send #521)
             if rule['default-src'] != ["'none'"] or (rule.get('connect-src', only) != only and not notes) or 'require-trusted-types-for' not in rule: self.fail(f'{rel}: the policy is wider than it should be')
             if not notes and ('connect-src' in rule) != ('assets/policy.js' in ours): self.fail(f'{rel}: a page that talks to a server needs assets/policy.js, and only such a page')
             if re.search(r'localhost|127\.0\.0\.1', policy + ''.join(re.findall(r'data-connect="[^"]*"', text))): self.fail(f'{rel}: the live policy allows this machine')
@@ -435,10 +437,10 @@ class Gate:
     NOTE = 'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp'   # the one address a counted page may send to: the write-only box of assets/obs/config.js, not the host
 
     def obs_pin(self):
-        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.1, byte for byte. Pages that hold keys or secrets, and
+        """Counting (Issues__Send #206): sg-obs.js is the reviewed v1.6.2, byte for byte. Pages that hold keys or secrets, and
         strict ones, load nothing of it; a counted page with a policy names the note address in it."""
         print('== the counting client: assets/obs/sg-obs.js pinned; quiet pages silent; counted pages allowed to reach the note address only')
-        want = 'b1f0595f092c034a72d735a65da6c5da95b98c4a881c0ab1cf052254e380a965'   # Site__Template__Observability client/SHA256SUMS, v1.6.1 (dev a51b519)
+        want = 'e474f9660905a7c927eef07460e454dba639f933ccfb17106d2c5abaaba5be89'   # Site__Template__Observability client/v1.6.2/sg-obs.js (dev 2b39c44), Issues__Send #648
         got = hashlib.sha256((ROOT / 'website' / 'assets' / 'obs' / 'sg-obs.js').read_bytes()).hexdigest()
         conf = (ROOT / 'website' / 'assets' / 'obs' / 'config.js').read_text(encoding='utf-8')
         about = (ROOT / 'website' / 'pages' / 'about' / 'privacy' / 'index.html').read_text(encoding='utf-8')
@@ -453,7 +455,7 @@ class Gate:
         if not forever_ok: self.fail('how long the notes are kept: assets/obs/config.js (retain) and /about/privacy/ do not say the same')
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
-        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.1 ({got[:16]})')
+        if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.2 ({got[:16]})')
         import ast
         closed = re.search(r'QUIET = (\([^)]*\))', (ROOT / 'tools/sitekit.py').read_text(encoding='utf-8'))          # one list, in sitekit.py, so that the two cannot differ (security round 230)
         quiet = tuple(u.strip('/') + '/' for u in ast.literal_eval(closed[1]))   # the closed pages (group B)

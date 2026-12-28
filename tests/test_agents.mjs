@@ -103,6 +103,17 @@ describe('test agents', { concurrency: 3 }, () => {
         for (const [i, g] of got.entries()) { assert.ok(g.ok, `the site: ${name(i)}`); assert.match(await python('who', await file(Buffer.from(g.file, 'base64'), 'x.jpg')), /^A message for the key/, `the program: ${name(i)}`) }
         clean(v)
     })
+    test('two pictures that were hard to read: both programs find the drawing at once, and do not take a mark of the message for a corner', async () => {
+        // Kept from 840 random ones, 800 pixels and JPEG 0.5. In the balloon the right guess of drawing and size stood at place 106: agent.py ran out of its 9 seconds on a busy machine, and a deploy stopped. In the alpine more than 24 marks of the message look like larger corners than the real ones: it was never read.
+        // The guesses are counted and not the seconds, so that no machine decides.
+        const COUNT = `import sys; sys.path.insert(0, sys.argv[1]); import agent\nn = [0]; was = agent.decode\ndef count(*a): n[0] += 1; return was(*a)\nagent.decode = count; got = agent.strip(sys.argv[2]); print(n[0], len(got))`, v = await visitor(), { page } = v; await page.goto(origin + '/404.html')
+        for (const name of ['balloon', 'alpine']) {
+            const jpg = await readFile(path.join(ROOT, 'tests/small-pictures', name + '.jpg')), f = await file(jpg, name + '.jpg'), [guesses, bytes] = (await run('python3', ['-B', '-c', COUNT, path.dirname(PY), f], { cwd: folder })).stdout.trim().split(' ').map(Number)
+            assert.ok(guesses <= 3 && bytes > 1500, `${name}: ${guesses} guesses, ${bytes} bytes`); assert.equal(await opened(python, f, crumb.privateKey), 'w'.repeat(1500))
+            const png = await page.evaluate(async b => { const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), c = document.createElement('canvas'); c.width = i.width; c.height = i.height; c.getContext('2d').drawImage(i, 0, 0); return c.toDataURL('image/png').split(',')[1] }, jpg.toString('base64'))
+            assert.equal(await opened(node, await file(Buffer.from(png, 'base64'), name + '.png'), crumb.privateKey), 'w'.repeat(1500))
+        }
+    })
     test('both programs read every drawing in every colour, as the page makes it, and a picture from before; and a card with a painted ring, or noise, says that nothing was read', async () => {
         const v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const text = 'Made up. é🙂', message = [...await secret.seal({ text, opens: 'person', to: await publicOf(lamp), endsAt: null })]
         const made = await page.evaluate(async bytes => {

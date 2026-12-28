@@ -1,4 +1,9 @@
 /* login.css: /login/ (Issues__Send #507). The plainest look, for #491 to dress later. */
+.login-page { padding-bottom: 64px; padding-top: 28px; }          /* the wide look (product.css) takes the space around words away: here it is given back */
+.login-page p, .login-page ul { margin: 0 0 var(--sg-sp-3); }
+.login-page > h1 { margin: 0 0 var(--sg-sp-3); }
+.login-page h2 { font-size: 1.45rem; margin: 0 0 var(--sg-sp-3); }
+.login-page h3 { margin: 0 0 var(--sg-sp-2); }
 .login-ways { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin: var(--sg-sp-4) 0; }          /* side by side where there is room, and never wider than the page (#638) */
 .login-ways > section { padding: var(--sg-sp-4); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); min-width: 0; overflow-wrap: anywhere; }
 .login-ways h2, .login-area h2 { margin-top: 0; }
@@ -10,3 +15,79 @@
 .login-area section { margin: var(--sg-sp-4) 0; padding-top: var(--sg-sp-3); border-top: 1px solid var(--sg-border); }
 .login-area ul { padding-left: var(--sg-sp-4); }
 .login-area li { overflow-wrap: anywhere; }
+/* the first screen of an identity: its name on a band, then what one can do (#605 B, the design of cl-2.send.conductor in Issues__Send #606 that Dinis chose) */
+.login-page:has(.login-stage) > :is(h1, .sg-lead) { display: none; }          /* with an identity, its name is the title of the page */
+.login-page:has(.login-stage) > .progress { margin: 0 0 var(--sg-sp-3); }
+.login-page:has(.login-stage) > .progress:empty { display: none; }
+.login-stage { background: radial-gradient(120% 90% at 82% 118%, var(--sg-accent-hover), transparent 62%), var(--sg-stage); border-radius: 22px; color: var(--sg-on-stage-muted); padding: 22px 20px 74px; }
+.login-stage :focus-visible { outline: 3px solid var(--sg-on-stage); outline-offset: 3px; }
+.login-name { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.login-name h1 { color: var(--sg-on-stage); font-size: min(clamp(1.8rem, 7vw, 2.8rem), 13vw); line-height: 1.12; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.login-area .login-name button { background: transparent; border: 1.5px solid var(--sg-stage-line); border-radius: 50%; color: var(--sg-on-stage); cursor: pointer; display: grid; flex: none; height: 44px; padding: 0; place-items: center; width: 44px; }
+.login-area .login-name button:hover { border-color: var(--sg-glow); }
+.login-stage .icon { height: 20px; width: 20px; }
+#to-where { align-items: center; color: var(--sg-on-stage-muted); display: inline-flex; gap: 8px; margin-top: 4px; min-height: 44px; }
+.icon { fill: none; flex: none; height: 28px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; width: 28px; }
+.icon .mark { fill: var(--sg-amber); stroke: none; }
+.login-do { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); margin: -56px 12px var(--sg-sp-5); position: relative; }
+.login-tile { background: var(--sg-bg); border: 1.5px solid var(--sg-border); border-radius: 20px; box-shadow: var(--sg-lift); color: var(--sg-text); display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; padding: 14px; text-decoration: none; }
+.login-tile b { color: var(--sg-text-heading); display: block; font-size: 1.08rem; line-height: 1.2; }
+.login-tile small { color: var(--sg-text-muted); display: block; font-size: .95rem; line-height: 1.35; margin-top: 3px; }
+.login-tile:hover { border-color: var(--sg-accent); color: var(--sg-text); }
+.login-icon { background: var(--sg-accent-subtle); border-radius: 13px; color: var(--sg-accent); display: grid; flex: none; height: 44px; place-items: center; width: 44px; }
+.login-tile:first-child { align-items: center; background: var(--sg-accent); border-color: var(--sg-accent); flex-direction: row; gap: 14px; grid-column: 1 / -1; }          /* the first thing to do, across the row */
+.login-tile:first-child :is(b, small) { color: var(--sg-on-accent); }
+.login-tile:first-child .login-icon { background: var(--sg-stage); color: var(--sg-on-stage); }
+.login-tile:first-child:hover { background: var(--sg-accent-hover); }
+@media (min-width: 40rem) { .login-do { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {          /* five in one row, the first one wider */
+    .login-stage { padding: 34px 32px 104px; }
+    .login-do { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); margin-inline: 32px; margin-top: -76px; }
+    .login-tile { padding: 18px; }
+    .login-tile:first-child { align-items: flex-start; flex-direction: column; gap: 8px; grid-column: auto; }
+}
+#name-edit { margin: 12px 0 4px; }
+#name-edit .identity-name { display: flex; flex-wrap: wrap; gap: 10px; }
+#name-edit input { background: var(--sg-bg); border: 2px solid var(--sg-stage-line); border-radius: 12px; color: var(--sg-text-heading); flex: 1 1 14rem; font: inherit; font-size: 1.1rem; max-width: 26rem; min-height: 50px; min-width: 0; padding: 8px 14px; }
+.login-page #name-edit .btn { background: var(--sg-glow); border-color: var(--sg-glow); color: var(--sg-on-glow); min-height: 50px; }          /* on the band, dark by day and by night */
+.login-page #name-edit .btn:hover { background: var(--sg-glow-hover); border-color: var(--sg-glow-hover); }
+.login-stage #name-says { color: var(--sg-on-stage); margin: 8px 0 0; }
+.login-stage #name-says:empty { display: none; }
+.login-have { display: grid; gap: 12px; grid-template-columns: minmax(0, 1fr); margin: var(--sg-sp-2) 0 var(--sg-sp-5); }          /* People, Sent, Keys: three boxes */
+@media (min-width: 44rem) {          /* People over Sent, and Keys, which says the most, as high as the two beside them */
+    .login-have { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .login-have > :last-child { grid-column: 2; grid-row: 1 / span 2; }
+}
+.login-have .login-box { align-content: start; background: var(--sg-panel); border: 1.5px solid var(--sg-border); border-radius: 20px; box-shadow: var(--sg-lift); display: grid; gap: 10px 12px; grid-template-columns: auto minmax(0, 1fr) auto; margin: 0; min-width: 0; overflow-wrap: anywhere; padding: 16px; }
+.login-box h3 { align-self: center; margin: 0; }
+.login-box > :not(.login-icon, h3, .login-count) { grid-column: 1 / -1; margin: 0; }
+.login-box .login-count { align-self: center; color: var(--sg-text-heading); font-size: 1.6rem; font-weight: 700; line-height: 1; margin: 0; }
+.login-page summary { cursor: pointer; min-height: 44px; padding: 10px 0; }
+.login-page details { margin: 0 0 var(--sg-sp-2); }
+.login-page #remove, .login-page #end-now { background: transparent; border-color: var(--sg-danger); color: var(--sg-danger); }          /* what cannot be undone is never the strongest button */
+.login-page :is(#remove, #end-now):hover { background: var(--sg-danger-subtle); }
+#where > * { max-width: 44rem; }
+#where .btn { margin: var(--sg-sp-1) 0 var(--sg-sp-2); }
+.login-out { border-top: 1px solid var(--sg-border); margin-top: var(--sg-sp-5); padding-top: var(--sg-sp-4); }
+.login-out .btn { margin-bottom: var(--sg-sp-3); }
+/* the first visit: the band says what it is, and the ways in stand on its edge (#605 B, piece 2) */
+.login-hello p { font-size: 1.1rem; margin: 10px 0 0; max-width: 36em; }
+.login-hello h1 { color: var(--sg-on-stage); font-size: min(clamp(1.8rem, 6.4vw, 2.8rem), 12vw); line-height: 1.12; margin: 0; overflow-wrap: anywhere; }
+.login-hello:not(:has(+ .login-ways)) { padding-bottom: 26px; }          /* nothing stands on its edge */
+.login-hello + .login-ways { margin-top: -52px; }
+.login-ways { gap: 14px; margin-inline: 12px; position: relative; }
+.login-ways > section { background: var(--sg-panel); border: 1.5px solid var(--sg-border); border-radius: 20px; box-shadow: var(--sg-lift); padding: 18px; }
+.login-ways h2 { align-items: center; display: flex; font-size: 1.3rem; gap: 12px; line-height: 1.2; }          /* a drawing beside each way */
+.login-ways section > .btn { margin: 0 0 var(--sg-sp-2); width: 100%; }
+.login-ways #start { font-size: 1.15rem; min-height: 60px; }
+.login-ways section > p:last-of-type { margin-bottom: 0; }
+#drive-files:empty { display: none; }
+.login-page :is(#ends-says, #leaves-says) { font-size: .95rem; }
+#identities { margin: var(--sg-sp-4) 0; }
+#identities ul { display: grid; gap: 8px; list-style: none; padding: 0; }
+#identities li { align-items: center; background: var(--sg-panel); border: 1.5px solid var(--sg-border); border-radius: 16px; display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; padding: 10px 14px; }
+#identities li .btn { margin-left: auto; min-height: 44px; padding: 6px 16px; }
+.login-foot { display: grid; margin: var(--sg-sp-3) 0 var(--sg-sp-4); }
+.login-foot > :is(p, details) { margin: 0; }
+.login-foot > p > a { align-items: center; display: inline-flex; min-height: 44px; }
+.login-foot > .progress:empty { display: none; }

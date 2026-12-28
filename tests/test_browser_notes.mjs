@@ -70,7 +70,7 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' refresh both note list
             localStorage.setItem('sgit.send.ui.theme', 'sample-colour')
             sessionStorage.setItem('future-note', 'maré')
         })
-        assert.equal(await refresh.innerText(), tr('Refresh settings and notes'))
+        assert.equal(await refresh.innerText(), tr('Refresh counts and lists'))
         await refresh.press('Space')
         assert.equal(await page.evaluate(() => document.activeElement.id), 'refresh-notes')
         const status = panel.locator(':scope > div > [role=status]')
@@ -210,7 +210,7 @@ for (const prefix of ['', '/pt']) for (const ends of ['never', 'tab']) test(pref
         await page.waitForSelector('#make-key', { timeout: WAIT })
         await seed(page)
         await go(page, prefix + '/login/')
-        await page.check('input[name=ends][value=' + ends + ']')
+        await page.click('#how-long summary'); await page.check('input[name=ends][value=' + ends + ']')
         await page.click('#start')
         if (ends === 'never') await page.click('#leave', { timeout: WAIT })
         await page.waitForSelector('#line', { timeout: WAIT })
@@ -222,6 +222,8 @@ for (const prefix of ['', '/pt']) for (const ends of ['never', 'tab']) test(pref
         assert.ok((await panel.innerText()).includes(tr(expected)))
         const heading = ends === 'tab' ? 'Keys and contacts in this tab' : 'Keys and contacts of this identity'
         assert.equal(await page.innerText('#key-counts h3'), tr(heading))
+        await page.locator('#refresh-notes').press('Enter')
+        await page.waitForFunction(() => [...document.querySelectorAll('#key-counts strong')].map(e => e.textContent).join() === '1,0', null, { timeout: WAIT })
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
@@ -298,6 +300,45 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' describe identity reco
         assert.equal(await rows(lists.last(), 'Record of items removed from one identity').count(), 0)
         assert.ok(await rows(lists.last(), 'Other entry').count() >= 2)
         assert.ok(!/fictional-|sample-|acct\.short|removed\.extra/.test(await panel.innerHTML()))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        assert.equal(v.sent.length, 0)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
+
+// A second tab updates the browser's database while this panel stays open.
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' refresh the counts without closing the panel', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForSelector('#make-key', { timeout: WAIT })
+        const other = await v.context.newPage()
+        await go(other, path)
+        await other.waitForSelector('#make-key', { timeout: WAIT })
+        await Promise.all([page, other].map(p => p.waitForLoadState('networkidle')))
+        assert.deepEqual(await totals(page), ['0', '0'])
+        await seed(other)
+        v.sent.length = 0
+        const refresh = page.locator('#refresh-notes')
+        const check = async expected => {
+            await refresh.press('Space')
+            await page.waitForFunction(values => {
+                const cells = document.querySelectorAll('#key-counts strong')
+                return cells.length === 2 && values.every((v, i) => cells[i].textContent === v)
+            }, expected, { timeout: WAIT })
+            assert.equal(await page.locator('#refresh-notes:focus').count(), 1)
+        }
+        await check(['1', '2'])
+        assert.ok(await page.locator('#kept').isHidden())
+        await page.evaluate(() => {
+            const count = IDBObjectStore.prototype.count
+            IDBObjectStore.prototype.count = function () {
+                if (this.name === 'contacts') throw new Error('unavailable')
+                return count.call(this)
+            }
+        })
+        await check(['1', path === '/keys/' ? 'Count unavailable' : pt('Count unavailable')])
+        assert.doesNotMatch(await page.innerHTML('#browser-notes'), /sample-|Blue boat/)
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
         assert.equal(v.sent.length, 0)
         assert.equal(v.faults.length, 0)

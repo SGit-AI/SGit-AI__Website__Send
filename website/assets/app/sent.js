@@ -165,10 +165,14 @@ async function ask(e) {
 }
 
 el.ask.addEventListener('click', async () => {
+    // Keep the button in the tab order. Ignore repeat presses while requests are pending.
+    if (el.ask.hasAttribute('aria-disabled')) return
     const all = files().filter(e => reachable(e) && !e.revoked), n = { works: 0, over: 0, silent: 0 }
-    el.ask.disabled = true; status(el.prog, 'Asking the server…')
-    for (const e of all) { const s = await ask(e); told.set(e.id, s); n[s.works ? 'works' : s.silent ? 'silent' : 'over']++ }
-    refreshList(); el.ask.disabled = false
+    el.ask.setAttribute('aria-disabled', 'true'); status(el.prog, 'Asking the server…')
+    try {
+        for (const e of all) { const s = await ask(e); told.set(e.id, s); n[s.works ? 'works' : s.silent ? 'silent' : 'over']++ }
+    } finally { el.ask.removeAttribute('aria-disabled') }
+    refreshList()
     status(el.prog, [`${n.works} ${n.works === 1 ? 'works' : 'work'}.`, n.over && `${n.over} ${n.over === 1 ? 'does' : 'do'} not work any more.`, n.silent && `For ${n.silent} the server did not answer.`].filter(Boolean).join(' '), n.silent ? 'error' : 'ok')
 })
 /** The names in the question: a file that was chosen may be off the screen after a search (security, round 129). */

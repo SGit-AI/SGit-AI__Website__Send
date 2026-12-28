@@ -7,7 +7,15 @@
   },
   "versions": [
     {
+      "version": "v0.2.41",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "The user area, new: your name, and what you can do",
+      "notes": "The user area begins with your name and what you can do: three boxes, the name behind a pencil, and Sign out at the end (issue 605). The ways in are two cards: keep it in this browser, with one press, or in your own Google Drive. Swapping keys is easier: one window to choose, paste or drop, and the name on each key (issue 649). Messages: a conversation with the team, also beside every page, for a device that is set up for it (issue 654). Three more use cases, in English and Portuguese: a film, a set of pictures, and something to read (issue 303); nobody is asked for words there. Five short answers to what people search for (issue 224), and a page for agents about letters (issue 576). A page for MSPs, who offer Send to their customers under their own name (issue 229). Admin has one menu and an overview (issue 521), and lists the files of a Google Drive (issue 657). The number of the version stays beside a name (issue 676), the home page fits with large letters (issue 670), the keyboard stays on Pause and Resume (issue 648), and our pictures are read faster."
+    },
+    {
       "version": "v0.2.40",
+      "released": true,
       "date": "2026-12-28",
       "kind": "feature",
       "title": "Stay signed in to Google, and a card that stands still while you type",

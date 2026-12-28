@@ -2,7 +2,7 @@
 
 > Put the password inside a picture. Send the picture in the chat you already use, and say the words that open it on a call.
 
-*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/for/handing-over-logins/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -103,4 +103,4 @@ Type one, and send it to somebody you work with.
 
 [Put a login in a picture](/secret/share/)
 
-More: [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)
+More: [MSPs](/for/msps/) · [People who work with AI agents](/for/ai-agents/) · [Who it is for](/for/)

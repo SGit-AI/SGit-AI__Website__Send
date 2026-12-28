@@ -58,7 +58,7 @@ print(bounty.put(open('website/pages/learn/security/found/index.html').read()));
         }
     })
     test('the security page, the foot and Admin lead there', async () => {
-        const { page } = await visitor(); for (const [from, at] of [['/learn/security/', 'main'], ['/', 'footer'], ['/admin/', 'main']]) { await go(page, from); await page.locator(`${at} a[href="${BOUNTY}"]`).first().click(); await page.waitForURL('**' + BOUNTY) }
+        const { page } = await visitor(); for (const [from, at] of [['/learn/security/', 'main'], ['/', 'footer'], ['/admin/links/', 'main']]) { await go(page, from); await page.locator(`${at} a[href="${BOUNTY}"]`).first().click(); await page.waitForURL('**' + BOUNTY) }
         await page.locator('main a[href="' + FOUND + '"]').first().click(); await page.waitForURL('**' + FOUND); await page.locator('.b-empty a').click(); await page.waitForURL('**' + BOUNTY)
     })
     test('the page does not promise that an agent opens what is encrypted for it: none has shown that it can', async () => {

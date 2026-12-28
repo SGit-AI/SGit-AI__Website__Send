@@ -50,7 +50,7 @@ describe('letters, the whole way, as try.cjs went it', () => {
     test('5. Ana writes back with the same key, and it opens for Heron', async () => { await ana.page.click('#letter-back'); await write(ana.page, 'Yes!', 'l2.png'); await open(heron.page, 'l2.png'); assert.equal(await text(heron.page), 'Yes!') })
     test('6. the number came back: it answers his letter', async () => { assert.ok((await ticks(heron.page)).includes('It answers your last letter: your number came back.')) })
     test('6b. both see the same number to compare, on their contacts', async () => {
-        const number = async (page, name) => { await page.goto(M.origin + '/contacts/'); return (await page.locator('.person', { hasText: name }).locator('.compare').first().innerText()).replace(/\s+/g, ' ') }
+        const number = async (page, name) => { await page.goto(M.origin + '/contacts/'); await page.locator('.person', { hasText: name }).locator('.about-key summary').click(); return (await page.locator('.person', { hasText: name }).locator('.compare').first().innerText()).replace(/\s+/g, ' ') }
         const fromAna = await number(ana.page, 'Lucky Heron'); assert.ok(/\d/.test(fromAna)); assert.equal(await number(heron.page, 'Ana Made-Up'), fromAna)
     })
     test('6c. under the letter: what a letter proves, and the page says what the number is for (576)', async () => {
@@ -93,7 +93,7 @@ describe('letters, the whole way, as try.cjs went it', () => {
     test('23. under a letter not compared yet: the number for both keys, the same as theirs, and We compared it', async () => {
         await open(heron.page, 'l8.png'); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from somebody who calls themselves Cleo Made-Up')
         const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.innerText('#swap-pair')); assert.equal(here.length, 40)
-        await cleo.page.goto(M.origin + '/contacts/'); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
+        await cleo.page.goto(M.origin + '/contacts/'); await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.about-key summary').click(); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
         await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared')
         await cleo.context.close()
     })

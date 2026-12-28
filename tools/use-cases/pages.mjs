@@ -6,7 +6,7 @@
 // set it up for the job; secret.mjs, send.js and ask.js say which there are.
 import { readFileSync, writeFileSync, existsSync, mkdirSync, readdirSync } from 'node:fs';
 import { dirname, join } from 'node:path';
-import { STEPS, SMALL, picture, message, lockCard, envelope } from './draw.mjs';
+import { STEPS, SMALL, picture, message, filePicture, lockCard, envelope } from './draw.mjs';
 const root = join(import.meta.dirname, '..', '..'), rd = (...p) => readFileSync(join(root, ...p), 'utf8');
 const { groups, cases } = JSON.parse(rd('website', 'data', 'use-cases.json')), crumb = JSON.parse(rd('website', 'data', 'agents.json')).agents.find((a) => a.id === 'crumb');
 const status = Object.fromEntries(JSON.parse(rd('website', 'data', 'features.json')).sections.flatMap((s) => s.features).filter((f) => f.id).map((f) => [f.id, f.status]));
@@ -38,6 +38,10 @@ PRODUCTS.board = { wide: true, front: FREE + 'pictures: own\n', css: '<link rel=
 <section id="b-table" aria-label="The people at the table"></section>
 <section class="b-panel" id="b-desk" aria-labelledby="b-desk-title"><h2 id="b-desk-title">Your desk</h2><div id="b-tray"></div></section>
 <p class="b-note">Thistlewood Retail, its people and the event of level 4 are invented. The figures come from <a href="https://newsroom.sgit.ai/articles/inside-the-thistlewood-twin.html">the Thistlewood twin</a>, a model of that company.</p></div>` };
+/** A file, both ways: in a picture, and in the person's own Google Drive. So this page can reach the servers that /send/ can, and no other of the use cases can. size: which way for which size, said before the choice. */
+PRODUCTS.file = { front: 'policy: [server, vault-files, drive, drive-sign-out, drive-photo]\npictures: blob\n', script: '/assets/app/send.js', html: (g, id) => `<h2>${esc(g.box)}</h2>
+<ul class="u-size">${g.sizes.map(([b, t]) => `<li><b>${esc(b)}</b> ${esc(t)}</li>`).join('')}</ul>
+<div class="job" data-who="open" data-decided="file">\n${NO_SCRIPT}\n<!-- part: send level=2 text=${id} -->\n</div>` };
 const EXTRA = {
   'no-key': () => `<section class="h-sec"><div class="h-wrap"><div class="u-text u-gap"><h2>They have no key yet?</h2><p class="h-lead">They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.</p></div></div></section>`,
   'agent-asks': () => `<section class="h-sec" id="ai-agent"><div class="h-wrap"><div class="u-text u-gap"><h2>Give an AI agent an API key without putting it in the chat</h2><p class="h-lead">Here the agent asks, and you type.</p>
@@ -51,8 +55,8 @@ const EXTRA = {
 <!-- part: agent-steps -->
 </div></div></section>`,
 };
-/** picture: 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
-const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
+/** picture: 'file' for a file, 'card' for the one of /secret/, 'message' for the one of /send/, 'lock' for a public key, and answer: { picture, message } from the other person. */
+const PIC = { envelope: [() => envelope(0, 10), 'A drawing: the picture of a letter, an envelope with a stamp and a red seal, and a row of small coloured marks that are the encrypted letter.'], lock: [lockCard, 'A drawing: the picture of a public key, a light card with an open lock that smiles. Its body is made of small coloured marks.'], file: [filePicture, 'A drawing: the picture, with the words A file for you.'], card: [picture, 'A drawing: the picture, a dark card with the planet Saturn and the words A secret for you. Its ring is made of small coloured marks.'], message: [message, 'A drawing: the picture, a dark card with the planet Saturn and the words An encrypted message, for one person. Its ring is made of small coloured marks.'] };
 const pic = (kind) => kind ? `<svg viewBox="0 0 200 232" role="img" aria-label="${PIC[kind][1]}">${PIC[kind][0]()}</svg>` : '';
 const chat = ({ picture: kind, message, call, answer }) => {
   const say = (t) => esc(t).replace(/https:\/\/send\.sgit\.ai(\/[\w\/-]+)/g, (u, p) => `<a href="${p}">${u}</a>`).replace(/\n/g, '<br>');          // an address with a page in an example is a link (#601); the bare address stays text, so that no page sends a person to the home page
@@ -68,7 +72,7 @@ function page(c) {
 <section class="h-stage u-top${product.wide ? ' u-wide' : ''}">${hills}<div class="h-wrap">
 <div class="u-words"><h1>${esc(g.h1)}</h1>${g.when ? '' : `<p class="h-lead">${esc(g.lead)}</p>`}<p class="u-free">${esc(g.free)}</p>${g.when ? `<p class="u-when">${esc(g.when)}</p>` : ''}</div>
 <div class="u-side"><div class="${product.wide ? 'u-play' : 'u-panel'}" id="try">
-${product.html()}
+${product.html(g, c.id)}
 </div>
 <p class="u-more">${esc(g.note)}</p></div>
 </div></section>

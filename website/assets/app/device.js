@@ -29,7 +29,7 @@ const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteD
 /** Takes everything out, and gives what is left: an empty list when all went well. */
 export async function removeAll() {
     keepNoMore()
-    try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1: this page sends no visitor number any more, and writes none again
+    try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1 and later: this page sends no visitor number any more, and writes none again
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
     for (const name of await databases()) await drop(name)
@@ -41,7 +41,7 @@ export async function removeAll() {
 }
 
 /** Puts the button on the page. ring: the keyring. */
-export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
+export function thisDevice({ send, ring, box, counted, identity, tabOnly }) {
     const { ACCESS_TOKEN, TRANSFER } = send.KEYRING_KINDS
     const paused = () => { try { return localStorage.getItem('sg.obs.off') === '1' } catch { return false } }      // the pause of assets/obs/sg-obs.js goes with everything else (Issues__Send #206)
     async function facts() {
@@ -91,11 +91,11 @@ export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
             h('p', {}, h('a', { href: '/' }, 'Go to the first page'))))
         title.focus(); scrollTo(0, 0)
     }
-    box.replaceChildren(browserNotes(accountKeys, tabOnly), row(start), says, place)
+    box.replaceChildren(browserNotes(counted, identity, tabOnly), row(start), says, place)
 }
 
 /** Read Web Storage only on request. Unknown names may contain user data. */
-function browserNotes(accountKeys, tabOnly) {
+function browserNotes(counted, identity, tabOnly) {
     const known = new Map([
         ['send.sgit.ai.keyring.v1', 'Keyring for files, vaults and access'],
         ['send.sgit.ai.badges', 'Progress towards badges'],
@@ -147,8 +147,9 @@ function browserNotes(accountKeys, tabOnly) {
     const content = h('div', {}), panel = h('details', { id: 'browser-notes', class: 'card' }, h('summary', {}, 'See what this browser keeps'), content)
     panel.addEventListener('toggle', () => {
         if (!panel.open) return content.replaceChildren()
-        const lists = h('div', {}), feedback = h('p', { role: 'status', class: 'muted' })
+        const counts = h('div', {}), lists = h('div', {}), feedback = h('p', { role: 'status', class: 'muted' })
         function refresh(announce) {
+            counts.replaceChildren(keyCounts(counted, identity, tabOnly))
             const browser = list(() => localStorage), tab = list(() => sessionStorage)
             const blocked = () => h('p', {}, 'This browser did not allow a check here.')
             lists.replaceChildren(h('h3', {}, 'In this browser'), browser ?? blocked(),
@@ -157,29 +158,31 @@ function browserNotes(accountKeys, tabOnly) {
         }
         refresh(false)
         content.replaceChildren(
-            keyCounts(accountKeys, tabOnly),
+            counts,
             h('details', {}, h('summary', {}, 'How Send reads settings and notes'),
                 h('p', {}, 'This page can read the stored text without asking you first. It measures the text in UTF-8 bytes. It does not open the files listed in it.'),
                 h('p', {}, 'The browser gives no date for when each setting or note was saved. Values and unfamiliar names stay hidden.')),
-            row(button('Refresh settings and notes', () => refresh(true), 'secondary', { id: 'refresh-notes' })),
+            row(button('Refresh counts and lists', () => refresh(true), 'secondary', { id: 'refresh-notes' })),
             feedback, lists)
     })
     return panel
 }
 
-/** Count records without loading names or key material. An account already counts its own key on this page.
- * Each opening has its own nodes, so a late answer cannot replace a newer count. */
-function keyCounts(accountKeys, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts of this identity' : 'Keys and contacts in this browser'
-    const line = (label, read) => {
+/** Count records without loading names or key material. The store follows this tab’s identity.
+ * Each refresh has its own nodes, so a late answer cannot replace a newer count. */
+function keyCounts(counted, identity, tabOnly) {
+    const title = tabOnly ? 'Keys and contacts in this tab' : identity ? 'Keys and contacts of this identity' : 'Keys and contacts in this browser'
+    const line = (label, read, report) => {
         const value = h('strong', {}, '…')
-        Promise.resolve().then(read).then(n => {
+        Promise.resolve().then(read).catch(() => undefined).then(n => {
+            if (!value.isConnected) return
             value.textContent = Number.isInteger(n) ? String(n) : 'Count unavailable'
-        }, () => { value.textContent = 'Count unavailable' })
+            report?.(n)
+        })
         return h('li', {}, h('span', {}, label), value)
     }
     return h('div', { id: 'key-counts' }, h('h3', {}, title),
         h('div', { role: 'status', 'aria-atomic': 'true' }, h('ul', { class: 'list' },
-            line('Your keys for opening messages', accountKeys ?? myKeys.count),
+            line('Your keys for opening messages', myKeys.count, counted),
             line('Contacts you can send to', contacts.count))))
 }

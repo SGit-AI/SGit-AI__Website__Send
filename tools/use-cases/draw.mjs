@@ -16,6 +16,13 @@ const only = (what, i) => (s) => OLD[what](Array(6).fill(s))[i];
 /** A letter (#576): an envelope with a stamp and a seal, and a row of small marks that are the encrypted letter. 200 wide, 200 high from y 50. */
 export const envelope = (x = 0, y = 0, k = 1) => { let m = ''; const C = [G, A, R, '#2F7F86']; for (let i = 0; i < 16; i++) m += `<rect x="${22 + i * 10}" y="184" width="7" height="7" rx="1.5" fill="${C[(i * 7 + 3) % 4]}"/>`;
   return `<g transform="translate(${x} ${y}) scale(${k})"><rect x="10" y="50" width="180" height="150" rx="12" fill="${P}" stroke="${N}" stroke-width="4"/><path d="M12 62l88 68 88-68" fill="none" stroke="${N}" stroke-width="5" stroke-linejoin="round"/><rect x="146" y="64" width="30" height="36" rx="3" fill="${A}" stroke="${N}" stroke-width="3"/><circle cx="100" cy="130" r="15" fill="${R}"/>${m}</g>`; };
+const play = (x, y, k = 1) => `<circle cx="${x}" cy="${y}" r="${26 * k}" fill="${G}"/><path d="M${x - 8 * k} ${y - 13 * k}l${22 * k} ${13 * k}-${22 * k} ${13 * k}z" fill="${N}"/>`;
+const film = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="168" height="112" rx="12" fill="${N}" stroke="${P}" stroke-width="4"/>${[0, 1, 2, 3, 4, 5].map((i) => `<rect x="${14 + i * 25}" y="9" width="14" height="10" rx="2" fill="${P}"/><rect x="${14 + i * 25}" y="93" width="14" height="10" rx="2" fill="${P}"/>`).join('')}${play(84, 56)}</g>`;
+const screen = `<rect x="82" y="22" width="196" height="122" rx="12" fill="#0B2836" stroke="${P}" stroke-width="4"/>`;
+/** A made-up photo: a sky, a sun and a hill. */
+const photo = (x, y, rot, k = 1, i = 0) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${k})"><rect width="88" height="76" rx="7" fill="#fff"/><rect x="6" y="6" width="76" height="64" rx="3" fill="${['#8CC7D9', '#F6C27A', '#5E9C93'][i % 3]}"/><circle cx="${[60, 24, 44][i % 3]}" cy="24" r="8" fill="#FFF3D6"/><path d="M6 58c18-18 30-4 42-10s22-10 34 0v19a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${[N, '#134454', R][i % 3]}"/></g>`;
+/** A page to read: a heading, lines, and two points of a list. */
+const leaf = (x, y, k = 1) => `<g transform="translate(${x} ${y}) scale(${k})"><rect width="112" height="140" rx="9" fill="${P}"/><path d="M16 26h58" stroke="${N}" stroke-width="9" stroke-linecap="round"/><g stroke="#9DB4BE" stroke-width="6" stroke-linecap="round"><path d="M16 48h80M16 62h70M36 86h56M36 102h44M16 122h66"/></g><circle cx="20" cy="86" r="5" fill="${A}"/><circle cx="20" cy="102" r="5" fill="${A}"/></g>`;
 export const STEPS = {
   'send-a-password': (s) => says3(s, only('logins', 0), only('logins', 2), only('logins', 3)),
   'for-one-person': (s) => says3(s,
@@ -30,6 +37,18 @@ export const STEPS = {
     (l) => step(l, `${[52, 136, 222, 308].map((x, i) => person(x, 186, [G, P, A, '#9DB4BE'][i], 1.7)).join('')}${says(92, 34, 176, 56, ['One truth, four people'], 14)}`),
     (l) => step(l, `${person(70, 184, '#9DB4BE', 2.2)}${box(128, 40)}${lock(204, 84, 1.05)}${cross(96, 96)}${person(300, 184, P, 2.2)}${key(262, 138, .75)}`),
     (l) => step(l, `<rect x="86" y="24" width="188" height="118" rx="10" fill="#0B2836" stroke="${P}" stroke-width="4"/>${cells(112, 44, 8, 8, 14, 8, SQ, .1)}${[60, 140, 220, 300].map((x, i) => person(x, 206, i % 2 ? '#9DB4BE' : G, 1.35)).join('')}${lock(160, 62, .95)}`)),
+  'send-a-film': (s) => says3(s,
+    (l) => step(l, film(96, 44)),
+    (l) => step(l, `${film(66, 44, .86)}${lock(222, 92, 1.3)}`),
+    (l) => step(l, `${screen}${play(180, 84)}<path d="M108 126h144" stroke="${P}" stroke-width="5" stroke-linecap="round" opacity=".4"/><path d="M108 126h58" stroke="${G}" stroke-width="5" stroke-linecap="round"/>${person(180, 214, G, 1.7)}`)),
+  'send-pictures': (s) => says3(s,
+    (l) => step(l, `${photo(76, 58, -10)}${photo(136, 46, 3)}${photo(196, 60, 12)}`),
+    (l) => step(l, `${photo(60, 62, -8)}${photo(116, 56, 6)}${lock(224, 92, 1.3)}`),
+    (l) => step(l, `${screen}${[0, 1, 2, 3, 4, 5].map((i) => photo(100 + i % 3 * 56, 36 + (i > 2 ? 52 : 0), 0, .56, i)).join('')}${person(180, 214, G, 1.7)}`)),
+  'send-something-to-read': (s) => says3(s,
+    (l) => step(l, `${leaf(68, 48, .9)}${leaf(182, 36, 1.05)}`),
+    (l) => step(l, `${leaf(92, 40)}${lock(224, 92, 1.3)}`),
+    (l) => step(l, `${screen}${leaf(138, 28, .78)}${person(180, 214, G, 1.7)}`)),
   'write-to-each-other': (s) => says3(s,          // #576 P1: cards swapped, a letter, the number read on a call
     (l) => step(l, `${person(66, 180, G, 2.2)}${person(296, 180, P, 2.2)}${open(110, 60, 1.05)}${open(222, 60, 1.05)}${arrow(146, 132, 64)}<path d="M214 160h-64m10-10l-11 10 11 10" fill="none" stroke="${P}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>`),
     (l) => step(l, `${paper(26, 72, 128, 78, 'Your letter', 'Hi Bo!')}${arrow(168, 112, 28)}${envelope(214, 30, .68)}`),
@@ -46,6 +65,9 @@ export const SMALL = {
   'ask-for-a-secret': (l) => STEPS['ask-for-a-secret'](['', '', ''])[0].replace('A drawing: .', l),
   'write-to-each-other': (l) => STEPS['write-to-each-other'](['', '', ''])[1].replace('A drawing: .', l),
   'brief-a-board': (l) => STEPS['brief-a-board'](['', '', ''])[2].replace('A drawing: .', l),
+  'send-a-film': (l) => STEPS['send-a-film'](['', '', ''])[2].replace('A drawing: .', l),
+  'send-something-to-read': (l) => STEPS['send-something-to-read'](['', '', ''])[0].replace('A drawing: .', l),
+  'send-pictures': (l) => STEPS['send-pictures'](['', '', ''])[2].replace('A drawing: .', l),
   'between-agents': (l) => step(l, `${bot(70, 128, G, 1.15)}${bot(290, 128, A, 1.15)}${box(128, 52)}${lock(204, 96, 1)}`),
   wifi: (l) => step(l, `<g fill="none" stroke="${G}" stroke-width="11" stroke-linecap="round"><path d="M40 92a66 66 0 0 1 92 0M58 112a40 40 0 0 1 56 0"/></g><circle cx="86" cy="136" r="9" fill="${G}"/>${paper(158, 62, 172, 82, 'For the guest', 'Seagull-Tea-7')}`),
   'login-for-a-client': only('logins', 3),
@@ -56,6 +78,8 @@ export const SMALL = {
   'report-from-an-agent': (l) => OLD.agents(['', '', '', l])[3],
 };
 export const picture = () => card(18, 10, -2, 1.1, BRANDS.send, 'A secret for you');
+/** The picture that holds or opens a file. It asks for no words. */
+export const filePicture = () => `<g translate="no">${card(18, 10, -2, 1.1, BRANDS.send)}</g>`;          // the words on it are the picture's own: Send is a name
 /** The other picture of ours: for one person. */
 export const message = () => `<clipPath id="msg"><rect width="160" height="200" rx="12"/></clipPath><g transform="rotate(-2 100 116) translate(14 9) scale(1.07)" clip-path="url(#msg)">${sealed('An encrypted message', 'For one person. Only their key opens it.', 'send.sgit.ai/open/')}</g>`;
 /** The picture of a public key, as /keys/ makes it: an open lock that smiles, and its body is the marks. */

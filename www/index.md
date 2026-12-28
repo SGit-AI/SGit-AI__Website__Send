@@ -2,7 +2,7 @@
 
 > Your browser encrypts the file before it leaves. Hand it over as a picture, or as a link and a picture. Opening is free and needs no account.
 
-*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -189,7 +189,7 @@ send.sgit.ai/open/
 
 **Cat.jpg** · 17.0 KBSave the file
 
-At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the file**.
 
 **Who can open it?** Whoever has the picture can open it.
 

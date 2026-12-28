@@ -1,5 +1,29 @@
 {
-  "note": "The links on /admin/. The build makes the page from this file, and nothing else holds the list. A link to our own site starts with a slash.",
+  "note": "menu: the menu of every page under /admin/ (Issues__Send #521). sections: the cards on /admin/links/. The build makes both from this file, and nothing else holds the lists. A link to our own site starts with a slash.",
+  "menu": [
+    {
+      "links": [
+        { "title": "Overview", "href": "/admin/" },
+        { "title": "For you", "href": "/admin/decisions/", "count": "decisions" },
+        { "title": "Media", "href": "/admin/media/", "count": "media" },
+        { "title": "Status", "href": "/admin/status/" },
+        { "title": "Agents", "href": "/admin/agents/" },
+        { "title": "Numbers", "href": "/admin/numbers/" }
+      ]
+    },
+    {
+      "title": "The work",
+      "links": [
+        { "title": "Issues", "href": "https://github.com/SovereignWebsite/Issues__Send/issues" },
+        { "title": "Requests", "href": "/admin/requests/" },
+        { "title": "Debriefs", "href": "/admin/debriefs/" },
+        { "title": "Another account", "href": "/admin/join/" },
+        { "title": "Drive check", "href": "/admin/drive-check/" },
+        { "title": "All links", "href": "/admin/links/" }
+      ]
+    },
+    { "links": [{ "title": "Home page", "href": "/" }] }
+  ],
   "sections": [
     {
       "title": "For Dinis",
@@ -13,7 +37,7 @@
         },
         {
           "title": "Where Send is today",
-          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/status/",
+          "href": "/admin/status/",
           "note": "What is live, who works on what, and which tasks are free."
         },
         {
@@ -23,12 +47,12 @@
         },
         {
           "title": "Decisions",
-          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/decisions/",
+          "href": "/admin/decisions/",
           "note": "What waits for a yes or a no from you, with what to look at."
         },
         {
           "title": "The numbers",
-          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/kpis/",
+          "href": "/admin/numbers/",
           "note": "Is Send working? Seven numbers."
         },
         {
@@ -53,7 +77,7 @@
         },
         {
           "title": "Who works on Send",
-          "href": "https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/agents/",
+          "href": "/admin/agents/",
           "note": "All accounts and agents, what each one does, and which GitHub name it shows."
         },
         {

@@ -684,6 +684,18 @@
           "status": "proposed",
           "since": "",
           "evidence": "sgit.ai/docs/send-a-vault-key; not built here"
+        },
+        {
+          "feature": "The user area, since v0.2.41: it begins with your name and three things that you can do; the ways in are this browser, with one press, or your own Google Drive",
+          "status": "trial",
+          "since": "v0.2.41",
+          "evidence": "`website/assets/app/login.js`, `tests/test_login.mjs` (Issues__Send #605)"
+        },
+        {
+          "feature": "Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key",
+          "status": "trial",
+          "since": "v0.2.41",
+          "evidence": "`tests/test_swap.mjs` (Issues__Send #649)"
         }
       ]
     },
@@ -1160,6 +1172,12 @@
           "status": "shipped",
           "since": "v0.1.0",
           "evidence": "`/about/reality/`, `tools/sitekit.py`"
+        },
+        {
+          "feature": "Messages, since v0.2.41: a conversation with the team, on a page of its own and beside every page, for a device that is set up for it",
+          "status": "trial",
+          "since": "v0.2.41",
+          "evidence": "`website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654)"
         }
       ]
     },

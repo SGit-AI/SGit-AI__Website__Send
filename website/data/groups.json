@@ -14,7 +14,7 @@
    "name": "MSPs",
    "who": "You run IT for other companies",
    "title": "Offer it to your customers, with your name on it",
-   "lead": "Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it. If you like, we do the changes for you.",
+   "lead": "Files that are encrypted before they leave, in your brand, for the companies you look after. The code is open: take it, change it, offer it.",
    "note": "You decide what you send. What has been reviewed is on our page about Security.",
    "instead": {
     "group": "own-version",
@@ -84,7 +84,7 @@
     "title": "Tell us what your customers ask you for",
     "lead": "One conversation is enough to see if this fits."
    },
-   "live": false,
+   "live": true,
    "talk_questions": [
     "How many companies do you look after?",
     "What do they send today, and how?",

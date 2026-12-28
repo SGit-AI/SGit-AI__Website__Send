@@ -1,0 +1,129 @@
+/* app/accounts.mjs, with its comments: website/assets/app/accounts.mjs of github.com/SGit-AI/SGit-AI__Website__Send */
+import { fits } from '../secret/name-rule.mjs'          // one rule for a name, with key-card.mjs (security round 233)
+
+export const ACCOUNTS = 'send.sgit.ai.accts', HERE = 'send.sgit.ai.acct.here', TAB = 'send.sgit.ai.acct.tab', ENDED = 'send.sgit.ai.acct.ended', DAY = 86400e3
+export const TABS = 'send.sgit.ai.acct.tabs', TAB_AGE = 14 * DAY, SWEPT = 'send.sgit.ai.acct.swept'
+const LOCK = id => `send.sgit.ai.tab.${id}`
+let held = null
+function hold(id, local) {
+    if (held === id) return; held = id
+    globalThis.navigator?.locks?.request(LOCK(id), () => new Promise(() => {})).catch(() => {})
+    const seen = () => { const t = read(local, TABS, {}); if (id in t) { t[id] = Date.now(); local.setItem(TABS, JSON.stringify(t)) } }
+    globalThis.document?.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') seen() })          // seen again when it is looked at
+    if (globalThis.document) setInterval(seen, 3600e3)          // and every hour while it is open (security round 243)
+}
+function drop(id, local, idb, locks) {
+    const gone = () => { const t = read(local, TABS, {}); delete t[id]; local.setItem(TABS, JSON.stringify(t)) }
+    const go = () => { unsign(id, idb); let r; try { r = idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { return } if (r && typeof r === 'object') r.onsuccess = gone; else gone() }
+    if (locks) locks.request(LOCK(id), { ifAvailable: true }, lock => { if (lock) go() }).catch(() => {}); else go()
+}
+export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
+export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
+const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
+const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
+export const prefix = id => `send.sgit.ai.acct.${id}/`
+const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
+const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+export const names = (base, id) => { const p = prefix(id), out = []; for (let i = 0; i < base.length; i++) { const k = base.key(i); if (k?.startsWith(p)) out.push(k) } return out }
+
+const under = (base, id) => ({ getItem: k => base.getItem(prefix(id) + k), setItem: (k, v) => base.setItem(prefix(id) + k, v), removeItem: k => base.removeItem(prefix(id) + k) })
+
+function finish(id, local, idb) {
+    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    if (a && !a.ending) { a.ending = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
+    for (const k of names(local, id)) local.removeItem(k)
+    try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb)
+    if (local.getItem(HERE) === id) local.removeItem(HERE)
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).filter(x => x.id !== id)))
+    told?.postMessage({ ended: id })          // other tabs drop what they hold of it, and let go of its database
+}
+const told = typeof BroadcastChannel === 'function' ? new BroadcastChannel('send.sgit.ai.acct') : null
+told?.unref?.()          // Node keeps a process alive for an open channel; a browser has no unref
+
+export function sweep({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB, locks = globalThis.navigator?.locks } = {}) {
+    const mine = read(session, TAB, null)?.id
+    for (const [id, seen] of Object.entries(read(local, TABS, {}))) if (id !== mine && !(seen > now - TAB_AGE)) drop(id, local, idb, locks)
+    for (const a of read(local, ACCOUNTS, [])) {
+        if (a.ending || (a.ends === 'day' && Date.parse(a.until) <= now)) { if (!a.ending) local.setItem(ENDED, a.until); finish(a.id, local, idb) }
+        else if (a.bringing) bringIn(a.id, { local })
+    }
+}
+
+export const RING = 'send.sgit.ai.keyring.v1'
+export function bringIn(id, { local = globalThis.localStorage } = {}) {
+    const list = read(local, ACCOUNTS, []), a = list.find(x => x.id === id)
+    if (a?.ends !== 'never') throw Object.assign(new Error('Only an identity that stays until it is removed can take in what was there before.'), { code: 'ENOTHERE' })
+    if (!a.bringing) { a.bringing = true; local.setItem(ACCOUNTS, JSON.stringify(list)) }
+    const old = read(local, RING, null), mine = read(local, prefix(id) + RING, null) ?? { version: 1, entries: [] }
+    if (old?.entries?.length) {
+        const have = new Set(mine.entries.map(e => e.id)), merged = { ...mine, version: mine.version ?? old.version ?? 1, entries: [...mine.entries, ...old.entries.filter(e => !have.has(e.id))] }
+        local.setItem(prefix(id) + RING, JSON.stringify(merged))
+        if (read(local, prefix(id) + RING, null)?.entries?.length !== merged.entries.length) throw Object.assign(new Error('The move could not be read back.'), { code: 'EMOVE' })
+    }
+    local.removeItem(RING)
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(x => x.id === id ? (({ bringing, ...rest }) => rest)(x) : x)))
+}
+
+export function current({ local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+    let pointed = false
+    try { pointed = !!(session.getItem(TAB) || session.getItem(CHOSEN) || (!session.getItem(OUT) && local.getItem(HERE))) } catch { return null }          // a browser that keeps nothing has no account
+    if (!pointed) { try { sweep({ local, session, now, idb }) } catch { /* nothing of an account here to protect */ } return null }
+    sweep({ local, session, now, idb })
+    const tab = read(session, TAB, null)
+    if (tab?.id) {
+        const tabs = read(local, TABS, {})
+        if (!(tab.id in tabs)) { for (const k of names(session, tab.id)) session.removeItem(k); session.removeItem(TAB); session.setItem(SWEPT, '1'); return null }          // swept while the tab slept: said once (sweptBefore), and nothing fails
+        local.setItem(TABS, JSON.stringify({ ...tabs, [tab.id]: now })); hold(tab.id, local)
+        return { ...tab, storage: under(session, tab.id), keys: 'send.sgit.ai.keys.' + tab.id }          // its keys last as long as the tab, across its pages (security round 235)
+    }          // its keys last as long as the tab, across its pages (security round 235)
+    const id = session.getItem(CHOSEN) || (session.getItem(OUT) ? null : local.getItem(HERE)), a = id && read(local, ACCOUNTS, []).find(x => x.id === id)
+    if (id && !a && read(local, ACCOUNTS, null) === null) throw Object.assign(new Error('The list of identities cannot be read.'), { code: 'EACCOUNTS' })
+    if (a && !session.getItem(CHOSEN)) session.setItem(CHOSEN, a.id)          // a tab keeps the identity it took, also when another tab changes the one used last (#605)
+    return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
+}
+
+export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
+    if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
+    const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
+    session.removeItem(OUT); before(local, idb)
+    if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
+    sweep({ local, now }); session.removeItem(TAB)
+    local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
+}
+export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
+export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
+    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
+    before(local, idb); session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
+}
+export function leave(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
+    if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })
+    under(local, id).removeItem(SIGNED); unsign(id, idb)          // and its sign-in with Google goes, in every tab (#658)
+    session.removeItem(CHOSEN); session.setItem(OUT, '1'); if (local.getItem(HERE) === id) local.removeItem(HERE)
+}
+export { fits }
+export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? '') } : undefined } : a)))
+}
+export const REMOVED = 'send.sgit.ai.removed'
+export function removed(storage, list, id, now = Date.now()) {
+    if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
+    storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id)), { list, id: String(id), at: new Date(now).toISOString() }]))
+}
+export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+    const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
+    const tab = read(session, TAB, null); if (tab?.id === id) { session.setItem(TAB, JSON.stringify({ ...tab, name: n })); return n }
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, name: n } : a))); return n
+}
+
+export function end(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
+    if (read(session, TAB, null)?.id === id) { for (const k of names(session, id)) session.removeItem(k); session.removeItem(TAB); try { idb?.deleteDatabase('send.sgit.ai.keys.' + id) } catch { /* nothing kept there */ } unsign(id, idb); const tabs = read(local, TABS, {}); delete tabs[id]; local.setItem(TABS, JSON.stringify(tabs)); return }
+    if (session.getItem(CHOSEN) === id) session.removeItem(CHOSEN)
+    finish(id, local, idb)
+}
+
+export function sweptBefore(session = globalThis.sessionStorage) { const was = session?.getItem(SWEPT); if (was) session.removeItem(SWEPT); return was || '' }          // '1': swept by age; 'gone': its database was removed under an open page
+export function endedBefore(local = globalThis.localStorage) { const at = local?.getItem(ENDED); if (at) local.removeItem(ENDED); return at ?? null }
+
+if (typeof addEventListener === 'function') addEventListener('pagehide', () => { try { sweep() } catch { /* nothing to end */ } })
+const mine = typeof location === 'object' ? (() => { try { return current()?.id } catch { return null } })() : null
+if (told && mine) told.onmessage = e => { if (e.data?.ended === mine) location.replace('/login/') }          // this tab's account ended in another tab: nothing of it stays in this page's memory

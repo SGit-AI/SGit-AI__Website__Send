@@ -289,7 +289,7 @@ class Site:
             if '<!-- media -->' in page['body']: page['body'] = page['body'].replace('<!-- media -->', media.page(*media.load(self.root)))          # website/data/media.json (Issues__Send #501)
             if '<!-- examples -->' in page['body']: page['body'] = page['body'].replace('<!-- examples -->', examples_page.page(examples_page.load(self.root)))          # website/data/examples.json (Issues__Send #493)
             if '<!-- letters -->' in page['body']: page['body'] = page['body'].replace('<!-- letters -->', letters_page.page(letters_page.load(self.root)))          # website/data/letters.json (Issues__Send #571)
-            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()), []
+            return bounty.put(page['body']).replace('<!-- languages -->', lang.links(self.root)).replace('<!-- logo -->', self.logo()).replace('<!-- admin -->', self.admin_html()).replace('<!-- media waiting -->', str(sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items']))).replace('<!-- version -->', self.version['version']), []
         body = self.expand(page['body'])
         h, headings = md_to_html(body)
         if page['url'].startswith(('/articles/', '/admin/debriefs/')) and page['meta'].get('date'):
@@ -313,8 +313,20 @@ class Site:
         fields = [f"| **{name}** | {f['description']} |" for name, f in api['components']['schemas']['Create']['properties'].items()]
         return ('| Address | What it does | Access key | Errors |\n|---|---|---|---|\n' + '\n'.join(rows), '| Field | What it is |\n|---|---|\n' + '\n'.join(fields))
 
+    def admin_menu(self, url):
+        """The menu beside every page of /admin/, from website/data/admin.json. On a phone it is behind one button (assets/admin-menu.js); with no script it is open. A link that leaves this site is marked."""
+        e, out = html.escape, []
+        waits = {'media': sum(i['state'] == 'waiting' for i in media.load(self.root)[0]['items'])}          # the other count, of decisions, comes with their file (assets/app/admin.js)
+        def one(l):
+            count = f' <span class="a-n" data-count="{l["count"]}"{"" if waits.get(l["count"]) else " hidden"}>{waits.get(l["count"], "")}</span>' if l.get('count') else ''
+            here = ' aria-current="page"' if l['href'] == url else ' aria-current="true"' if l['href'].count('/') > 2 and url.startswith(l['href']) else ''
+            return f'<li><a href="{e(l["href"])}"{here}{"" if l["href"].startswith("/") else " class=" + chr(34) + "a-out" + chr(34)}>{e(l["title"])}{count}</a></li>'
+        for g in json.loads((self.root / 'website' / 'data' / 'admin.json').read_text(encoding='utf-8'))['menu']:
+            out.append((f'<p>{e(g["title"])}</p>' if g.get('title') else '') + '<ul>' + ''.join(map(one, g['links'])) + '</ul>')
+        return '<nav class="a-nav" aria-label="Admin"><button type="button" class="a-menu" aria-expanded="false" aria-controls="a-list" hidden>Admin menu</button><div id="a-list">' + ''.join(out) + '</div></nav>'
+
     def admin_html(self):
-        """The cards of /admin/, from website/data/admin.json. A link to our own site starts with a slash."""
+        """The cards of /admin/links/, from website/data/admin.json. A link to our own site starts with a slash."""
         e, out = html.escape, []
         for sec in json.loads((self.root / 'website' / 'data' / 'admin.json').read_text(encoding='utf-8'))['sections']:
             links = ''.join(f'<li><a class="{"h-in" if l["href"].startswith("/") else "h-out"}" href="{e(l["href"])}"><b>{e(l["title"])}</b> <span>{e(l["note"])}</span></a></li>\n' for l in sec['links'])
@@ -506,6 +518,7 @@ class Site:
              'drive-photo':   'https://lh3.googleusercontent.com',  # the photo of whoever is signed in, fetched and drawn, never an <img> (Issues__Send #385)
              'vault-files':   'https://*.amazonaws.com',          # a Send server hands out addresses there for the large files of a vault
              'notes':         'https://dev.send.sgraph.ai/api/vault/append/write/ug9ljyzp',
+             'admin-data':    'https://conductor.agents.sovereignweb.site/factory/dinis-cruz/cl-1/send/',   # the files of what waits, who works and the numbers, to read, on five pages of Admin only (Issues__Send #521)
              'feedback':      'https://dev.send.sgraph.ai/api/vault/append/write/lryfuxhaazw6'}   # the feedback lane, exactly: only /feedback/ may write to it (Issues__Send #228)   # the write-only box of the counting, exactly (no slash at the end), on counted pages only: not the host, so that nothing else can be sent there (Issues__Send #206)
     QUIET = ('/secret/', '/contacts/', '/tools/', '/use-cases/ask-for-a-secret/', '/use-cases/between-agents/', '/use-cases/for-one-person/', '/use-cases/send-a-password/', '/use-cases/write-to-each-other/', '/use-cases/brief-a-board/')   # closed pages: their policy stays shut (Issues__Send #206, group B)
 
@@ -567,6 +580,10 @@ class Site:
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
+        elif server and not strict and page['url'] != '/feedback/':          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, only where the page may talk to any server already, so that it adds no reach (security round 277)
+            drawer, at = self.cfg['host'] + '/feedback/', next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
+            if at is None: rules.insert(-4, 'frame-src ' + drawer)
+            else: rules[at] += ' ' + drawer
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 
@@ -600,12 +617,14 @@ class Site:
         policy = self.policy(page)
         first = ('<script src="/assets/boot.js"></script>\n' if page['meta'].get('boot') == 'yes' else '') + (page['meta']['first'] + '\n' if page['meta'].get('first') else '')   # boot.js first: never a page dead in silence; a script that must run before anything else on the page
         robots = '<meta name="robots" content="noindex">\n' if page['meta'].get('index') == 'no' else ''
-        look = '<link rel="stylesheet" href="/assets/product.css">\n' if product else ''
+        look = '<link rel="stylesheet" href="/assets/product.css">\n' if product or page['url'].startswith('/admin/') else ''
         if page['url'].startswith('/tools/') and page['url'] != '/tools/':       # the tools have a menu of their own: back to all of them, and from one to the next
             each = ''.join(f'<a href="{s["href"]}"{" aria-current=" + chr(34) + "page" + chr(34) if s["href"] == page["url"] else ""}>{html.escape(s["title"])}</a>' for s in self.cfg['tools'])
             body_html = f'<nav class="t-nav" aria-label="Tools"><a class="t-all" href="/tools/">All tools</a><div>{each}</div></nav>\n{body_html}'
+        admin = page['url'].startswith('/admin/')               # the menu of Admin stays beside every page of it (Issues__Send #521)
         main = (f'<main id="main" class="h" tabindex="-1">\n{body_html}\n</main>' if product else
                 f'{crumbs}\n<div class="sg-page{" with-toc" if toc else ""}">\n<main id="main" tabindex="-1">\n{body_html}\n</main>\n{toc}\n</div>')
+        if admin: main = f'<div class="a-frame">\n{self.admin_menu(page["url"])}\n<div class="a-in">\n{main}\n</div>\n</div>'
         styles = '/assets/themes.css', f'/assets/designs/{design}.css' if design else '/assets/site.css'
         counting = ('<script src="/assets/obs/config.js" defer></script>\n<script src="/assets/obs/sg-obs.js" defer></script>\n' if self.counted(page) else
                     f'<script src="/assets/obs/frame.js" data-count="/count/{self.closed(page)}.htm" data-host="{self.cfg["host"].split("//")[1]}" defer></script>\n' if self.closed(page) else '')
@@ -614,7 +633,7 @@ class Site:
         wide = '\n<script src="/assets/wide.js" defer></script>' if re.search(r'<(table|pre)[ >]', body_html) and not page['url'].startswith(('/open/', '/secret/')) else ''          # a table or some code that is wider than the screen, with the keyboard. On those two what they have fits, and tests/test_pages.mjs says when it does not
         whole = f'<a class="d-skip" href="#main">Skip to the page</a>\n{self.designs_bar(design)}\n{body_html}\n<aside class="d-legal" aria-label="About this site"><p>{c["footer"]} <a href="{twin}">This page as markdown</a></p><p class="counts">{counts}</p></aside>' if design else ''
         page_html = f'''<!doctype html>
-<html lang="en-GB"{' class="product"' if product else f' class="d d{design}"' if design else ''}>
+<html lang="en-GB"{' class="product"' if product or admin else f' class="d d{design}"' if design else ''}>
 <head>
 <meta charset="utf-8">
 {policy or f'<script type="importmap">{self.import_map()}</script>' + chr(10)}{first}<meta name="viewport" content="width=device-width, initial-scale=1">
@@ -638,7 +657,7 @@ class Site:
 {'<link rel="stylesheet" href="/assets/designs/bar.css">' + chr(10) if design else ''}<link rel="stylesheet" href="{styles[1]}">
 {look}{'' if design else '<script src="/assets/nav.js" defer></script>'}
 {counting}{wide}
-{page['meta'].get('head', '')}
+{'<link rel="stylesheet" href="/assets/admin.css">' + chr(10) + '<script src="/assets/admin-menu.js" defer></script>' + chr(10) if admin else ''}{page['meta'].get('head', '')}
 {self.MODULES if '<script type="module"' in body_html else ''}</head>
 <body data-page="{html.escape(page['url'])}">
 {whole or self.frame(page, main, twin)}

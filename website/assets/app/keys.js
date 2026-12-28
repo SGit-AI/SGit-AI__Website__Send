@@ -13,21 +13,24 @@ const ring = ringOf(send)
 const K = send.KEYRING_KINDS
 const KIND = { [K.VAULT_KEY]: ['Vault keys', 'read and write; never share, never put in a page'], [K.READ_KEY]: ['Read keys', 'whoever has this can read everything in the vault, and change nothing'], [K.TRANSFER]: ['Transfers sent', 'where each one is, its key, and the secret that can delete it'], [K.ACCESS_TOKEN]: ['Access keys', 'who may upload, per server'] }
 const el = { box: $('#keys'), prog: $('#progress') }
-let mine                                                                    // how many keys of their own; not known until the browser said it
+let mine, emptyRing    // the number of opening keys and whether the displayed keyring is empty
 render()
 const imported = /^#imported-(\d+)$/.exec(location.hash)
 if (imported) { history.replaceState(null, '', location.pathname); status(el.prog, `Imported ${imported[1]} ${imported[1] === '1' ? 'entry' : 'entries'}.`, 'ok') }
 const newBadges = quietLine($('#my-key'), { shelf: '#badges' }), drawShelf = shelf($('#badge-shelf'), $('#badge-part'))
-const ownKey = () => myKey({ send, name: accountNow()?.name ?? '', identity: !!accountNow(), tabOnly: accountNow()?.ends === 'tab', given: accountNow() ? null : takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted: n => { mine = n; says() }, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
+const counted = n => { mine = n; says() }
+const ownKey = () => myKey({ send, name: accountNow()?.name ?? '', identity: !!accountNow(), tabOnly: accountNow()?.ends === 'tab', given: accountNow() ? null : takeNote(['backup'])?.sealed ?? null, box: $('#my-key'), counted, saved: () => { newBadges(earn('key-holder')); drawShelf() } })
 if (accountNow() && (await import('./sealed-key.mjs')).hasFile(accountNow().storage)) (await import('./mykey-legacy.js')).legacyKey({ send, box: $('#my-key'), account: accountNow(), done: ownKey })          // #605: a key sealed with words from before is opened once and moved, or replaced
 else ownKey()
 
-thisDevice({ send, ring, box: $('#this-device'), accountKeys: accountNow() ? () => mine : null, tabOnly: accountNow()?.ends === 'tab' })
+thisDevice({ send, ring, box: $('#this-device'), counted, identity: !!accountNow(), tabOnly: accountNow()?.ends === 'tab' })
 
 function render() {
     const all = ring.list()
+    emptyRing = !all.length
+    for (const id of ['#about-ring', '#export', '#clear']) $(id).classList.toggle('hidden', emptyRing)
     says()
-    if (!all.length) return el.box.replaceChildren(h('p', {}, 'The keyring is empty. When you send a file, make a vault or set an access key, the key goes here.'))
+    if (emptyRing) return el.box.replaceChildren(h('p', {}, 'The keyring is empty. When you send a file, make a vault or set an access key, the key goes here.'))
     el.box.replaceChildren(...Object.entries(KIND).flatMap(([kind, [title, note]]) => {
         const es = all.filter(e => e.kind === kind)
         return es.length === 0 ? [] : [h('h3', {}, `${title} `, h('span', { class: 'muted' }, `(${es.length})`)), h('p', { class: 'muted' }, note), h('ul', { class: 'list' }, es.map(entry))]
@@ -35,9 +38,7 @@ function render() {
 }
 /** Whoever has nothing here is told that first, and is not offered to save or forget it. */
 function says() {
-    const none = !ring.list().length
-    for (const id of ['#about-ring', '#export', '#clear']) $(id).classList.toggle('hidden', none)
-    $('#kept').textContent = none && mine === 0 ? 'This browser keeps no keys for you yet.' : ''
+    $('#kept').textContent = emptyRing && mine === 0 ? 'This browser keeps no keys for you yet.' : ''
     $('#kept').classList.toggle('hidden', !$('#kept').textContent)
 }
 
