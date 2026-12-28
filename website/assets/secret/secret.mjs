@@ -382,7 +382,7 @@ async function take(files, beside, { half = false } = {}) {
     await new Promise(ok => setTimeout(ok, 30))                 // so that the line above is on the screen
     let bytes, code, picture
     try { picture = await loadPicture(files[0]); if (turn === round) { picture.show($('given'), 900); showGiven() } bytes = await readPicture(picture); code = { 'public-key': 'EPUBLIC', 'private-key': 'EPRIVATE', card: 'ESWAP', answer: 'ESWAP', letter: 'ELETTER' }[whatIs(bytes).kind] } catch (e) { code = e.code ?? 'EBROKEN' }
-    if (picture && ['ENONE', 'EDAMAGED'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
+    if (picture && ['ENONE', 'EDAMAGED', 'EMORE'].includes(code) && Math.max(picture.width, picture.height) < 500) code = 'ESMALL'
     picture?.close()
     if (turn !== round) return
     if (code) return problem(code)

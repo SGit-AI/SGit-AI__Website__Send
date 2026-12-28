@@ -116,7 +116,9 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Ask a client for a password or an API key, securely](/use-cases/ask-for-a-secret/index.md): You need a password from a client, or your AI agent needs an API key? They type it on our page, it is encrypted in their browser, and only the one who asked can open it. Free, no account.
 - [Let two AI agents share a secret](/use-cases/between-agents/index.md): How one AI agent passes a password or an API key to another, encrypted with the other agent's public key, and without leaving it in a log. Try it with a test agent. Free.
 - [Brief a board on security, as a game with real encryption](/use-cases/brief-a-board/index.md): You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
+- [Send a file that only one person can open, with their public key](/use-cases/file-for-one-person/index.md): Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key.
 - [Encrypt a message with somebody's public key](/use-cases/for-one-person/index.md): Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
+- [Send a security test report that only your client can open](/use-cases/security-report/index.md): Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key. They open it with six words or with their own key.
 - [Send a film that only they can watch, up to 100 MB](/use-cases/send-a-film/index.md): Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.
 - [Send a password securely, to a client or anybody else](/use-cases/send-a-password/index.md): Send a password or a login to a client without leaving it in the e-mail, the ticket or the chat. It is encrypted in your browser and travels as a picture. Free, no account.
 - [Send many photos as a gallery that only they can open](/use-cases/send-pictures/index.md): Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.
@@ -2658,7 +2660,7 @@ git rev-parse HEAD:website/assets/secret HEAD:website/static/api HEAD:website/st
 It has to say exactly these three lines. If it does not, do not run the program:
 
 ```
-4d9611e8d2cfe777f512ee54604a2296396a562d
+fa196852d39f3decc4d83095b688b3d419d107b4
 f265c4016933457bd8bb570a0339884121a6a4ec
 095fc69dbfd9ee47c8d94c5c177c9d828d610e09
 ```
@@ -5017,7 +5019,7 @@ A design for issue 347, by account B. Not the page of today.
 
 Send makes a picture, and what you send is encrypted inside it.
 
-Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it. Every name, place and password here is made up.
+Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it, except the three at the end. Every name, place and password here is made up.
 
 ## A file, inside a picture
 
@@ -5181,6 +5183,34 @@ In a mountain lake.
 In the cloth of a balloon.
 
 [Open it here](/open/?example=balloon) [Download](/assets/examples/balloon.webp)
+
+## When it does not open
+
+These three stay closed. Try one, and see what the page says and what you can do.
+
+- [](/open/?example=for-one)
+
+### For somebody else
+
+Encrypted for one person. We threw their key away, so nobody can open it: not you, and not we.
+
+[Try to open it](/open/?example=for-one)
+
+- [](/open/?example=ended)
+
+### It has ended
+
+The sender chose a last day, and it is over. Ask them for a new one.
+
+[Try to open it](/open/?example=ended)
+
+- [](/open/?example=small)
+
+### Too small
+
+A chat may show only a small copy. Open it large there, and save that one.
+
+[Try to open it](/open/?example=small)
 
 ## Now one of yours
 
@@ -6087,7 +6117,7 @@ We cannot find the missing part for you. We do not have it.
 
 **You see** one of these:
 
-- "This is not one of our pictures: we found no secret in it."
+- "We found no secret in this picture. A part of it may be missing, or it is not one of ours."
 - "There may be a code in this picture, but we could not read it."
 - "This picture is very small, so we could not read it."
 - "There is no secret in this picture that we can find."
@@ -6367,7 +6397,7 @@ Links that you gave to people do not need your browser. Clearing it does not sto
 
 **Keep the original browser open.** If you used a private window, leave it open too. Do not clear the browser while you try these steps.
 
-A letter is a message written for your key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
+A letter is a message written for a particular key. A card with large letters that form a picture is a different kind of message. You can try either on [Open](/open/).
 
 - [You have no key in this browser](#browser)
 - [This letter is for another key](#other)
@@ -6379,9 +6409,9 @@ A letter is a message written for your key. A card with large letters that form 
 
 ## No key in this browser {#browser}
 
-“You have no key in this browser, so a letter for you cannot be opened here. Open it in the browser where you made your key.”
+“You have no key in this browser. This letter may be for somebody else. If it is for you, try the browser that holds the right key.”
 
-Open the letter where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
+If you are unsure who the letter is for, ask the writer first. If it is for you, open it where you made the key picture you gave the writer. Use the same device, browser and profile. A link in a chat can open a different browser.
 
 Save the letter picture from the chat. In the original browser, go to [Open](/open/). Select **Choose a picture or a file** and choose the saved picture.
 
@@ -7056,13 +7086,15 @@ Open
 
 Nothing to open? [Make a card and send it](/tools/cards/)
 
+The words printed on a picture can be wrong. What this page says comes from what is inside it.
+
 [Send them something back](/send/)
 
 Open it
 
 Open something else
 
- It opens in your browser. We cannot read it.
+ It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/
 
 Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
 
@@ -9066,9 +9098,9 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.*Free*](/use-cases/send-something-to-read/)
 
-- [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
+- [**Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.*Free*](/use-cases/file-for-one-person/)
 
-- [**Send the result of a security test**One report of up to 100 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*Free*](/send/)
+- [**Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
@@ -9406,6 +9438,117 @@ Who can open it, what a server gets, and what has been reviewed.
 
 ==============================================================================
 
+# Send a file that only one person can open, with their public key
+
+> Encrypt a file in your browser with somebody's public key. Only they can open it, and there are no words to tell them. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key.
+
+*Source: <https://send.sgit.ai/use-cases/file-for-one-person/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send a file that only one person can open
+
+Your browser encrypts the file with their public key. Only they can open it, and there are no words to tell them.
+
+Free in a picture or in your own Google Drive. Through our server you need an access key.
+
+## Choose the file
+
+- **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
+- **Up to 100 MB:** in your own Google Drive. You sign in with Google.
+- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Choose the file with `Choose a file`, or drop it on the box. A folder, or several files, become one zip in the browser.
+2. Give the page the picture with their public key: drop it, paste it or choose it. Their key as text goes under `Or their key as text`. Somebody in your contacts is under `Your contacts`.
+3. The page shows a short text after `Compare this: `. Ask the person to read theirs to you, on a call for example. If it is not the same, do not send.
+4. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. `Through Send`: under 4 MB, and only with an access key in [Settings](/settings/).
+5. Press the button. The page gives a picture. `Save the picture`, and send it as a file, not as a photo.
+
+They give the picture to [Open](/open/), in the browser that has their key. They type nothing. A PDF is not shown there: they save it.
+
+Is their key not in that browser? The page says so. They open the picture where they made the key, or bring the key back from its backup.
+
+Do they have no key yet? `Ask them for their key` has a message to copy. They make the key once, on [Keys](/keys/).
+
+Nobody else can open the file, not even you. If they lose their key and have no backup, nobody can open it. Send it again to their new key.
+
+We never get the file or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.
+
+## What happens
+
+- ### 1 They give you their public key
+
+A picture, or the same as text. They make their key once, in their own browser. It can only encrypt, so it is not secret.
+
+- ### 2 Your browser encrypts the file with it
+
+Compare the short text with them first, so that you know the key is theirs. For example, a made-up Mia sends a signed contract to a made-up Rui.
+
+- ### 3 Only they can open it
+
+They give the picture to our page, in the browser that has their key. They type nothing.
+
+## They have no key yet?
+
+They make one in their browser, once. Under "Ask them for their key", in the form above, is a message that you can copy and send. They answer with a picture, their public key, and you give it to the form.
+
+## What the other person sees
+
+They get your picture, and a line such as this one.
+
+### In the chat
+
+I sent you a file that only your key opens. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
+Use the browser that has your key.
+
+- 1
+**They save the picture**
+The file that came with the e-mail or the chat, and not a photo of it.
+
+- 2
+**They give it to our page**
+In the browser that has their key. It opens with no words, no account and no app.
+
+- 3
+**They look at the file, or save it**
+A photo, a film or a text is shown on the page. A PDF and most other files are not: they save it, and open it on their own computer.
+
+## Questions
+
+Who can open the file?
+Only the person whose key you chose. Not the chat or the e-mail service, not us, and not you.
+How do I know that the key is theirs?
+Call them on a number that you know, and read the short text to each other. If it is not the same, stop: somebody may have put another key in its place.
+What if their key is not in the browser that they use?
+Our page says that the file is for one person, and that their key is not in this browser. They open it in the browser, or on the device, where they made their key. Or they bring their key back into this browser, from its backup.
+What if they lose their key?
+Without a backup, nobody can open the file, and neither can we. They make a new key, and you send the file again.
+How large can the file be?
+Up to 20 MB in a picture, and up to 100 MB in your own Google Drive. Through our server it has to be under 4 MB, and you need an access key.
+What does your server get?
+From a file in a picture, nothing: it never comes to us. Through our server, only the encrypted file. Never its name, what is in it, or its key.
+Can I take it back?
+A file in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent, in the browser that sent it. Whoever saved the file keeps it.
+
+## What next?
+
+[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+
+- **More choices**
+Who can open it, where it is kept, how long it works and how often it can be downloaded.
+[Send a file with every choice](/send/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
 # Encrypt a message with somebody's public key
 
 > Encrypt a password or a short text with somebody's public key, in your browser. Only the owner of that key can open it. No passphrase to share. Free, no account.
@@ -9496,6 +9639,112 @@ Up to 1,500 bytes, about 1,500 plain letters. The page counts while you type. Fo
 - **More choices**
 A file or a secret, for whoever has it, with a passphrase, or for one person.
 [Send with every choice](/send/)
+- **All use cases**
+What people do with Send, one page for each job.
+[See them all](/use-cases/)
+- **What we can see**
+Who can open it, what a server gets, and what has been reviewed.
+[Read about security](/learn/security/)
+
+
+==============================================================================
+
+# Send a security test report that only your client can open
+
+> Send a pen test report to your client, encrypted in your browser. In a picture up to 20 MB with no account, in your own Google Drive up to 100 MB, or through our server with an access key. They open it with six words or with their own key.
+
+*Source: <https://send.sgit.ai/use-cases/security-report/> · send.sgit.ai v0.2.44 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+
+---
+
+# Send the result of a security test
+
+Your browser encrypts the report before it leaves your computer. Your client opens it with six words that you tell them, or with their own key.
+
+Free in a picture or in your own Google Drive. Through our server you need an access key.
+
+## Choose the report
+
+- **Up to 20 MB:** in a picture, with no account. Attach it to the e-mail or the chat as a file, not as a photo.
+- **Up to 100 MB:** in your own Google Drive. You sign in with Google.
+- **Under 4 MB:** through our server, with an access key. You choose when it ends, and how often it can be downloaded.
+
+This page needs JavaScript, because it encrypts in your browser. Switch it on and load the page again.
+
+1. Choose the report with `Choose a file`, or drop it on the box. A folder, or several files, become one zip in the browser.
+2. Choose how it goes. `In a picture`: up to 20 MB, no account, and nothing leaves the browser. `In your own Google Drive`: up to 100 MB, after `Sign in with Google and send`. `Through Send`: under 4 MB, and only with an access key in [Settings](/settings/).
+3. Under `More choices`, `Whoever has the picture and a passphrase` is the first choice here, and the page makes six words. For one client alone choose `One person, with their key`, and give the page their public key.
+4. Press the button. The page gives a picture. `Save the picture`, and send it as a file, not as a photo. Say the words on a call, never in the same chat or e-mail.
+
+The client gives the picture to [Open](/open/) and types the words. A PDF or a Word document is not shown there: they save it. Markdown up to 1 MB is shown as a page.
+
+Send does not take the names of the authors out of a PDF or a Word file. Nothing can bring back lost words: send the report again.
+
+We never get the report or its key. In a picture, nothing leaves this browser until you send it. In Google Drive or on our server, only the encrypted file is kept, with its name inside it.
+
+## What happens
+
+- ### 1 You choose the report
+
+A PDF, a Markdown file, or a folder of evidence as one zip. For example ferncombe-test-report.pdf, for a made-up client.
+
+- ### 2 Your browser encrypts it
+
+The page makes six words that open it. Under More choices you can choose one person, with their key, instead.
+
+- ### 3 Your client opens it
+
+They give the picture to our page and type the words. Then they save the report on their own computer.
+
+## What your client sees
+
+They get your picture and a line such as this one. The words come another way, on a call.
+
+### In the chat
+
+I sent you the report of the test. Save this picture, then open it here: [https://send.sgit.ai/open/](/open/)
+It asks for a passphrase. I will tell you that another way.
+
+**On a call**"maple river candle orbit velvet stone"
+
+- 1
+**They save the picture**
+The file that came with the e-mail or the chat, and not a photo of it.
+
+- 2
+**They open our page, and type the words**
+They need no account and no app. Wrong words open nothing.
+
+- 3
+**They save the report**
+A PDF is not shown on our page, so they save it and open it on their own computer. A Markdown report can be read on the page.
+
+## Questions
+
+Who can open the report?
+Whoever has the picture and the six words. So never put the words in the same e-mail or chat as the picture.
+Can only my client open it?
+Yes, with their public key. Choose One person, with their key, under More choices. Then nobody else can open it, not even you.
+How do I know that the key is my client's?
+Compare the short text that the page shows, on a call with them. A key says that it is the same key as before. It does not say who the person is.
+What does your server get?
+From a report in a picture, nothing: it never comes to us. Through our server, only the encrypted file. Never its name, what is in it, or its key.
+Can I take it back?
+A report in a picture cannot be taken back, and has no end date. In your own Google Drive, stop sharing it there, or delete it. Through our server, it ends when you chose, and you can stop it before that on What you sent (/sent/), in the browser that sent it. Whoever saved the report keeps it.
+Does Send take my name out of the PDF?
+No. A PDF or a Word file can hold the names of its authors, and Send does not clean them. Look at the file before you send it.
+What if they lose the words?
+Nobody can bring them back, and neither can we. Send the report again, with new words.
+Can we use it for a real report?
+You decide. Our page about security says what has been reviewed, and what was found.
+
+## What next?
+
+[*The next use case***Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.](/use-cases/file-for-one-person/)
+
+- **More choices**
+Who can open it, where it is kept, how long it works and how often it can be downloaded.
+[Send a file with every choice](/send/)
 - **All use cases**
 What people do with Send, one page for each job.
 [See them all](/use-cases/)
@@ -9966,7 +10215,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
 
 - **More choices**
 See how a folder opens before sending your own.

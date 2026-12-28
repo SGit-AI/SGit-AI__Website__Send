@@ -33,13 +33,15 @@ Open
 
 Nothing to open? [Make a card and send it](/tools/cards/)
 
+The words printed on a picture can be wrong. What this page says comes from what is inside it.
+
 [Send them something back](/send/)
 
 Open it
 
 Open something else
 
- It opens in your browser. We cannot read it.
+ It opens in your browser. We cannot read it. Open our pictures only at https://send.sgit.ai/
 
 Did you get only the address of a page? Look for a picture in the same chat. [When something goes wrong](/learn/problems/)
 

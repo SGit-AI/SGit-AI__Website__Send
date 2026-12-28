@@ -35,7 +35,7 @@ const zips = new Map(), zip = files => { const key = Symbol(); zips.set(key, fil
 const all = EXAMPLES({ jpg, zip, mp3: await readFile(at('tune.mp3')), mp4: !only.length || only.includes('film') ? await film() : Buffer.alloc(0) })
 for (const e of all) if (typeof e.bytes === 'symbol') { const made = await writeZip(zips.get(e.bytes).map(([name, b]) => ({ name, path: name, bytes: new Uint8Array(b), file: new File([b], name), size: b.length }))); e.bytes = Buffer.from(made instanceof Uint8Array ? made : await (made.blob ?? made).arrayBuffer()) }
 
-const { key, examples: list, messages: said = [] } = JSON.parse(await readFile(DATA, 'utf8')), done = Object.fromEntries([...list, ...said].map(e => [e.id, e])), skips = e => only.length && !only.includes(e.id)
+const { key, examples: list, messages: said = [], closed = [] } = JSON.parse(await readFile(DATA, 'utf8')), done = Object.fromEntries([...list, ...said].map(e => [e.id, e])), skips = e => only.length && !only.includes(e.id)
 /** Smaller, as WebP. */
 const webp = (from, to, width, quality) => execFileSync('python3', ['-c', 'import sys\nfrom PIL import Image\ni = Image.open(sys.argv[1]).convert("RGB"); w = int(sys.argv[3]); i.resize((w, round(i.height * w / i.width)), Image.LANCZOS).save(sys.argv[2], quality=int(sys.argv[4]), method=6)', from, to, String(width), String(quality)])
 for (const e of all) {
@@ -69,6 +69,6 @@ for (const e of MESSAGES) {
     await w.context.close(); done[e.id] = { id: e.id, title: e.title, says: e.says, drawing: DRAWINGS[n].name, picture: file.length }; console.log(e.id, '->', file.length)
 }
 const of = a => a.map(e => done[e.id]).filter(Boolean), now = of(all)
-await writeFile(DATA, JSON.stringify({ note: 'Made by tools/examples/make.mjs. Do not edit: change tools/examples/files.mjs.', key, examples: now, messages: of(MESSAGES) }, null, 1) + '\n')
-await writeFile(path.join(M.ROOT, 'website/assets/app/example-list.js'), `/* example-list.js: made by tools/examples/make.mjs. Do not edit. The public vault with the examples, and the SHA-256 of each picture. */\nexport const KEY = '${key}'\nexport const SUMS = {\n${now.map(e => `    ${e.id}: '${e.sha256}',`).join('\n')}\n}\n/** With a message: whole in the site, as assets/examples/<id>.webp. */\nexport const MESSAGES = ${JSON.stringify(MESSAGES.map(e => e.id)).replaceAll('"', "'").replaceAll(',', ', ')}\n`)
+await writeFile(DATA, JSON.stringify({ note: 'Made by tools/examples/make.mjs. Do not edit: change tools/examples/files.mjs.', key, examples: now, messages: of(MESSAGES), closed }, null, 1) + '\n')
+await writeFile(path.join(M.ROOT, 'website/assets/app/example-list.js'), `/* example-list.js: made by tools/examples/make.mjs. Do not edit. The public vault with the examples, and the SHA-256 of each picture. */\nexport const KEY = '${key}'\nexport const SUMS = {\n${now.map(e => `    ${e.id}: '${e.sha256}',`).join('\n')}\n}\n/** With a message: whole in the site, as assets/examples/<id>.webp. */\nexport const MESSAGES = ${JSON.stringify(MESSAGES.map(e => e.id)).replaceAll('"', "'").replaceAll(',', ', ')}\n/** Three that do not open, made by tools/examples/closed.mjs (#722). */\nexport const CLOSED = ${JSON.stringify(closed.map(e => e.id)).replaceAll('"', "'").replaceAll(',', ', ')}\n`)
 await M.end(); await rm(box, { recursive: true, force: true })

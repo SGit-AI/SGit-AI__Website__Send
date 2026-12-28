@@ -32,9 +32,9 @@ Choose one, and do it in your browser. To send a file through our server you nee
 
 - [**Send something to read**Notes in plain text or Markdown, which they read on our page. They save a PDF or a Word file, and open it on their own device.*Free*](/use-cases/send-something-to-read/)
 
-- [**Send a file that only one person can open**Up to 100 MB. Choose the file, and then "One person, with their key" under "More choices".*Free*](/send/)
+- [**Send a file that only one person can open**You encrypt it with their public key. Only the browser that has their key opens it, and there are no words to tell them.*Free*](/use-cases/file-for-one-person/)
 
-- [**Send the result of a security test**One report of up to 100 MB, with a passphrase or for one person. Our server gets neither its name nor its key.*Free*](/send/)
+- [**Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.*Free*](/use-cases/security-report/)
 
 - [**Give somebody an access key, so that they can send files**It goes as a picture, encrypted. They give it to our page, say yes, and choose a file.*With an access key*](/keys/access-card/)
 
