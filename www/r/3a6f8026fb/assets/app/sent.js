@@ -11,7 +11,7 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
 let shown = FIRST, text = '', show = 'all', names = new Map()          // names: contacts by the fingerprint of their key, to find a file by the person
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/d4fb2b8cb9/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/3a6f8026fb/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })
@@ -168,7 +168,13 @@ async function stopChosen() {
         } catch { not++ }
     }
     draw()
-    status(el.prog, [`Stopped for everybody: ${done === 1 ? 'one file' : `${done} files`}. The server deleted ${done === 1 ? 'it' : 'them'}.`, not && `${not === 1 ? 'One' : not} could not be stopped; ${not === 1 ? 'it is' : 'they are'} still chosen. Try again later.`].filter(Boolean).join(' '), not ? 'error' : 'ok')
+    const confirmed = done === 1 ? 'Stopped for everybody: one file. The server deleted it.'
+        : `Stopped for everybody: ${done} files. The server deleted them.`
+    const remaining = not === 1 ? 'One could not be stopped; it is still chosen. Try again later.'
+        : `${not} could not be stopped; they are still chosen. Try again later.`
+    const result = !done ? 'We could not confirm that sharing stopped. Check if the files still work before trying again.'
+        : not ? confirmed + ' ' + remaining : confirmed
+    status(el.prog, result, not ? 'error' : 'ok')
     el.prog.scrollIntoView({ block: 'nearest' })
     const retry = el.box.querySelector('#stop-chosen')
     if (retry) retry.focus({ preventScroll: true })
