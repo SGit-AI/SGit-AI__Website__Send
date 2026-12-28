@@ -1,3 +1,12 @@
+/* sg-obs v1.6.1: as v1.6.0, with SGObs.forget() for a site's "remove everything" (cl-1.send.dev found, 27 Dec 2026:
+ * after "Remove everything from this browser" on send.sgit.ai's /keys/, the page's last note wrote the visitor id again).
+ *
+ * Change from v1.6.0 (cl-1.observability@dinis): SGObs.forget() removes the stored visitor id and identity choice from
+ * this browser and, for the rest of this page load, sends no visitor id and writes none again. Notes still go (without an
+ * id) unless the person also pauses. Another tab, or a later visit, draws a new random id: a new visit, a new number.
+ *
+ * v1.6.0's header follows.
+ *
 /* sg-obs v1.6.0: as v1.5.0, with an identity choice the person makes knowingly (Dinis Cruz, 24 Dec 2026, in
  * cl-1.observability's session: "add an option for the user to choose to allow their actual email and their actual account
  * ID to be shared with us ... a conscious decision by the user ... especially ... for our debugging users and also for our
@@ -37,7 +46,7 @@
  */
 (function () {
   'use strict'
-  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.0' }
+  var api = { sent: function () { return [] }, event: function () { return false }, version: '1.6.1' }
   window.SGObs = api
   try {
     var el = document.getElementById('sg-obs-config')
@@ -70,8 +79,9 @@
     var DAYS = Math.max(1, Math.min(365, Math.round(Number(c.visitor_days) || 30)))
     var today = function () { return new Date().toISOString().slice(0, 10) }
     if (dnt) { try { localStorage.removeItem(VID) } catch (e) { } }   // Do Not Track or GPC: no stored id at all
+    var forgotten = false                                   // v1.6.1: SGObs.forget() was called on this page load
     var visitor = function () {                              // read or make the id, only when a note is really sent
-      if (c.visitor !== true || whyNot()) return ''
+      if (c.visitor !== true || forgotten || whyNot()) return ''
       try {
         var rec = null; try { rec = JSON.parse(localStorage.getItem(VID) || 'null') } catch (e) { rec = null }
         var ok = rec && typeof rec === 'object' && /^[0-9a-f]{16}$/.test(rec.id || '') && /^\d{4}-\d{2}-\d{2}$/.test(rec.made || '')
@@ -185,6 +195,7 @@
     if (document.readyState === 'complete') setTimeout(view, 0); else window.addEventListener('load', view)
 
     api.sent = function () { return JSON.parse(JSON.stringify(log)) }
+    api.forget = function () { forgotten = true; who.email = ''; who.account = ''; try { localStorage.removeItem(VID); localStorage.removeItem(WHO) } catch (e) { } return true }
     api.identify = function (o) {
       if (IDMODE === 'off' || !o || typeof o !== 'object') return false
       var em = typeof o.email === 'string' ? o.email.trim().toLowerCase() : '', ac = typeof o.account === 'string' ? o.account.trim() : ''

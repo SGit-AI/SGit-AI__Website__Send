@@ -30,7 +30,8 @@ async function quiet(v, ...hidden) {
 /** A key on the page that asks for a secret: the message to send, the words and the file of the backup. */
 async function makeKey(v) {
     const { page } = v; await go(page, at('ask-for-a-secret')); await page.click('#make-key', { timeout: WAIT }); await page.click('#backup-offer summary', { timeout: WAIT })
-    const words = await page.innerText('#backup-words'), backup = await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#ask-message', { timeout: WAIT })
+    const state = () => page.innerText('#my-key [data-backup]'); assert.match(await state(), /^None yet\. You can save one only now/); assert.match(await page.innerText('#my-key'), /Without a backup, clearing this browser loses the key/); assert.doesNotMatch(await page.innerText('#my-key'), /the backup brings it back/)          // what is true while the backup can still be saved
+    const words = await page.innerText('#backup-words'), backup = await saved(page, () => page.click('#save-backup')); await page.waitForSelector('#backup-saved', { timeout: WAIT }); assert.match(await state(), /^You saved one/); await page.waitForSelector('#ask-message', { timeout: WAIT })
     return { words, backup, message: await page.inputValue('#ask-message'), key: (await page.textContent('#receive-key')).trim(), lock: (await saved(page, () => page.click('#save-public-picture', { timeout: WAIT }))).body }
 }
 /** Makes the picture, and gives the locked text beside it. */

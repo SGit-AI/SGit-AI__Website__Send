@@ -28,6 +28,7 @@ async function load() {
         throw e
     }
     try { account = pointed() ? (await import('./accounts.mjs')).current() : null } catch (e) { stop('Your account did not load. Load the page again.'); throw e }
+    if (!account) { let tabs = null; try { tabs = localStorage.getItem('send.sgit.ai.acct.tabs') } catch { /* no storage */ } if (tabs && tabs !== '{}') import('./accounts.mjs').then(A => A.sweep()).catch(() => {}) }          // what closed tabs left goes from a page outside any identity too; accounts.mjs loads only when there is something to sweep
     return api
 }
 

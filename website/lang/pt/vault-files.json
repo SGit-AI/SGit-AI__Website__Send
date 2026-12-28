@@ -1,5 +1,6 @@
 {
  "It did not come: {}. Press again.": "Não veio: {}. Carrega outra vez.",
+ "We got no answer, so it did not come. Look if your internet works, and press again.": "Não tivemos resposta, por isso não veio. Vê se tens internet, e carrega outra vez.",
  "the file in the vault is not the one on our list, so it is not shown": "o ficheiro do cofre não é o da nossa lista, por isso não é mostrado",
  "these files are on {}, and Settings has another server": "estes ficheiros estão em {}, e as Definições têm outro servidor"
 }

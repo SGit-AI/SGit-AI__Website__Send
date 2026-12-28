@@ -1,6 +1,6 @@
 /* test_sealed_page.mjs: "Your key" on /keys/ inside an identity (Issues__Send #605, before that #507). No words any more: the key is made at once and
  * kept as one that can leave as a file (#605, PRINCIPLES.md 7), and the page says so; an old key sealed with words is opened once with them and kept the new way, refused when its clear copy was
- * changed, or removed and replaced with no words; a tab identity has its key at once, in the page only; two tabs keep two identities, and one tab's sign
+ * changed, or removed and replaced with no words; a tab identity has its key at once, for as long as the tab; two tabs keep two identities, and one tab's sign
  * out leaves the other's. Every word is made up or made by the page.
  *
  *   SEND_API=<checkout> node --test tests/test_sealed_page.mjs */
@@ -65,16 +65,54 @@ describe('the key on /keys/, in an identity (605)', () => {
         assert.deepEqual(await where(), ['out', 'out'], 'an identity can leave as one file')
         const names = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), A = await import('/assets/app/accounts.mjs'), { mine } = await import('/assets/app/swap.js'), a = A.current(), before = (await mine(send, 'Asked Name')).name; A.rename(a.id, 'Renamed Made-Up'); return [a.name, before] })
         await page.reload(); names.push(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name))
-        assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename'); clean(v); await v.context.close()
+        assert.deepEqual(names, [names[0], names[0], 'Renamed Made-Up'], 'the card says the name of the identity, and the new one after a rename')
+        await page.evaluate(() => { const all = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); all.forEach(a => { a.name = '\u0436'.repeat(40) + '\u202e' }); localStorage.setItem('send.sgit.ai.accts', JSON.stringify(all)) })          // named before the rule
+        await page.reload(); assert.equal(await page.evaluate(async () => (await (await import('/assets/app/swap.js')).mine(await (await import('/assets/app/api.js')).loadApi())).name), '\u0436'.repeat(32), 'a name from before the rule still gets a card'); clean(v); await v.context.close()
     })
     test('two that ask for the API at once: neither gets it before the identity is known', async () => {
         const v = await visitor(), { page } = v; await inAccount(page); await go(page, '/404.html')
         assert.deepEqual(await page.evaluate(async () => { const { loadApi, accountNow } = await import('/assets/app/api.js'), one = async () => { await loadApi(); try { return !!accountNow() } catch (e) { return e.message } }; const first = one(); const more = []; for (let i = 0; i < 200; i++) { more.push(one()); await new Promise(ok => setTimeout(ok, i % 10 ? 0 : 1)) } return [...new Set([await first, ...await Promise.all(more)])] }), [true]); clean(v); await v.context.close()
     })
-    test('an identity of one tab: its key is there at once, with no button, in this page only, and it can leave; after a reload it is another one (principle 4)', async () => {
+    test('an identity of one tab: its key is there at once and lasts as long as the tab, across its pages; it can leave; sign out removes it (security round 235)', async () => {
         const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await page.locator('#make-key').count(), 0)
-        const print = await page.getAttribute('#my-key [data-key]', 'data-key'); assert.equal(await out(page, print), 'out'); assert.equal((await stored(page)).keys, 0, 'nothing at rest'); assert.match(await page.innerText('#page-only'), /goes when you leave or reload the page/)
-        await page.reload(); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.notEqual(await page.getAttribute('#my-key [data-key]', 'data-key'), print); clean(v); await v.context.close()
+        const print = await page.getAttribute('#my-key [data-key]', 'data-key'); assert.equal(await out(page, print), 'out'); assert.match(await page.innerText('#tab-only'), /lasts as long as this tab, across its pages\. After you close the tab, it stays in this browser for 14 days, because a reopened tab can bring it back, .* To delete it now, sign out\. A copy of this tab is the same identity\./)
+        const where = await page.evaluate(() => { const t = JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')); return { id: t.id, tabs: Object.keys(JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs') ?? '{}')), text: Object.values(localStorage).concat(Object.values(sessionStorage)).join('') } })
+        assert.deepEqual(where.tabs, [where.id], 'only the id, with a time'); assert.ok(!/PRIVATE|pkcs8|"d":/.test(where.text), 'no key as text anywhere in storage')
+        await go(page, '/contacts/'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await page.getAttribute('#my-key [data-key]', 'data-key'), print, 'the same key on the next page')
+        await page.reload(); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT }); assert.equal(await page.getAttribute('#my-key [data-key]', 'data-key'), print, 'and after a reload')
+        await go(page, '/login/'); await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: M.WAIT })
+        assert.equal(await page.evaluate(async id => (await indexedDB.databases()).some(d => d.name === `send.sgit.ai.keys.${id}`), where.id), false, 'its database is gone'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.tabs')), '{}')
+        clean(v); await v.context.close()
+    })
+    test('two tabs and a clock set forward: an open tab keeps its keys however old; a new tab has no identity; a closed one is swept after 14 days (conductor; security round 235)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        const id = await page.evaluate(() => JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')).id), name = `send.sgit.ai.keys.${id}`
+        const other = await v.context.newPage(); await go(other, '/keys/'); assert.equal(await other.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.tab')), null, 'a new tab, not a copy, has no identity')
+        const sweepAt = async days => { await other.evaluate(([id, days]) => { const t = JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs')); t[id] = Date.now() - days * 86400e3; localStorage.setItem('send.sgit.ai.acct.tabs', JSON.stringify(t)) }, [id, days]); await go(other, '/keys/'); await other.waitForTimeout(500) }
+        const there = () => other.evaluate(async name => (await indexedDB.databases()).some(d => d.name === name), name)
+        await sweepAt(30); assert.equal(await there(), true, 'not seen for 30 days, but open: it holds its lock')
+        await page.close(); await sweepAt(13); assert.equal(await there(), true, 'closed, 13 days: a reopened tab could still bring it back')
+        await sweepAt(15);
+        for (let i = 0; i < 20 && await there(); i++) await other.waitForTimeout(100); assert.equal(await there(), false, 'closed and 15 days: swept')
+        assert.equal(await other.evaluate(id => id in JSON.parse(localStorage.getItem('send.sgit.ai.acct.tabs')), id), false); clean(v); await v.context.close()
+    })
+    test('a tab whose database is removed under its open page makes no new key: it says so on /login/ (security round 243)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        const id = await page.evaluate(() => JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')).id), other = await v.context.newPage(); await go(other, '/404.html')
+        await Promise.all([page.waitForURL(/\/login\//, { timeout: M.WAIT }), other.evaluate(name => new Promise(ok => { const r = indexedDB.deleteDatabase(name); r.onsuccess = r.onerror = ok }), `send.sgit.ai.keys.${id}`)])
+        await page.waitForSelector('#start', { timeout: M.WAIT }); assert.match(await page.innerText('#ended'), /removed in another page of it, so this page stopped/)
+        assert.equal(await other.evaluate(async name => (await indexedDB.databases()).some(d => d.name === name), `send.sgit.ai.keys.${id}`), false, 'no new key was made in its place'); clean(v); await v.context.close()
+    })
+    test('a key for one exchange in a tab identity never leaves: not extractable, and not in its file (security round 243)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await go(page, '/keys/'); await page.waitForSelector('#my-key [data-key]', { timeout: M.WAIT })
+        const once = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), { myKeys } = await import('/assets/app/keystore.js'); for (const k of await myKeys.list()) await myKeys.remove(k.fingerprint); const k = await (await import('/assets/app/swap.js')).mine(send, 'Made Up', true); return { print: k.fingerprint, out: await crypto.subtle.exportKey('pkcs8', k.privateKey).then(() => 'out', () => 'kept in') } })
+        assert.equal(once.out, 'kept in'); await go(page, '/login/'); await page.waitForSelector('#take-file', { timeout: M.WAIT })
+        const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body); assert.ok(!body.includes(once.print), 'not in the file'); clean(v); await v.context.close()
+    })
+    test('a tab whose identity was swept while it slept says so plainly, and nothing fails (security round 235, 7)', async () => {
+        const v = await visitor(), { page } = v; await inAccount(page, 'tab'); await page.evaluate(() => localStorage.setItem('send.sgit.ai.acct.tabs', '{}'))
+        await go(page, '/login/'); await page.waitForSelector('#start', { timeout: M.WAIT }); assert.match(await page.innerText('#ended'), /This tab's identity was removed after 14 days unused\./)
+        await page.reload(); await page.waitForSelector('#start', { timeout: M.WAIT }); assert.equal(await page.locator('#ended').count(), 0, 'said once'); clean(v); await v.context.close()
     })
     test('two tabs, two identities: each bar names its own; sign out in one leaves the other tab, its identity and its key', async () => {
         const v = await visitor(), one = v.page; await inAccount(one); const a = await one.innerText('#mine')

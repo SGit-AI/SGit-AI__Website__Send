@@ -21,7 +21,7 @@ permissions:
   contents: read
 jobs:
   gate:
-    runs-on: ubuntu-24.04   # the newest that Playwright 1.56.1 supports
+    runs-on: ubuntu-24.04   # one that Playwright 1.63.0 supports
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
@@ -55,19 +55,6 @@ jobs:
         run: node tests/run.mjs --list > /dev/null
       - name: The gate, exactly as it runs locally
         run: python3 tools/check.py
-      - name: No private key in what these commits add, also when a later commit takes it out again
-        env:
-          BEFORE: ${{ github.event.before }}
-        run: |
-          set -euo pipefail
-          git fetch --quiet origin dev
-          from=origin/dev
-          if [ "$GITHUB_REF" = refs/heads/dev ]; then
-            # dev itself: what this push brings. With no push, or a commit that is gone, the last commit.
-            from=HEAD~1
-            if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then from=$BEFORE; fi
-          fi
-          python3 tools/check.py --history "$from..HEAD"
       - name: What good means for Send (Issues__Send 133, by cl-2.send.conductor)
         run: python3 tools/good.py --self-test && python3 tools/good.py . --limits tools/limits.json
       - name: A release raises the middle number, and says what is in it (Issues__Send 59)
@@ -82,12 +69,28 @@ jobs:
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262   # v4.4.0
+        with:
+          fetch-depth: 0          # for the history, below
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020   # v4.4.0
         with:
           node-version: 22
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065   # v5.6.0
         with:
           python-version: '3.12'
+      # Here and not in the gate: it reads every file of every commit, one to three minutes, and the ten machines would wait for it. It stops a release all the same: deploy-pages.yml waits for every job (Issues__Send #534).
+      - name: No private key in what these commits add, also when a later commit takes it out again
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          set -euo pipefail
+          git fetch --quiet origin dev
+          from=origin/dev
+          if [ "$GITHUB_REF" = refs/heads/dev ]; then
+            # dev itself: what this push brings. With no push, or a commit that is gone, the last commit.
+            from=HEAD~1
+            if [ -n "$BEFORE" ] && git cat-file -e "$BEFORE^{commit}" 2>/dev/null; then from=$BEFORE; fi
+          fi
+          python3 tools/check.py --history "$from..HEAD"
       - id: pin
         name: Which API checkout the test runs against (tests/api.json)
         run: |
@@ -121,7 +124,7 @@ jobs:
           SEND_API: ${{ github.workspace }}/.api
         run: |
           set -euo pipefail
-          npm install --no-save --no-audit --no-fund playwright@1.56.1
+          npm install --no-save --no-audit --no-fund playwright@1.63.0
           npx playwright install chromium          # without --with-deps: see the job parts
           code=0; node tests/test_app.mjs | tee /tmp/app.log || code=$?
           if grep -q '^SKIP' /tmp/app.log; then echo "::error::the app test skipped: $(grep -m1 '^SKIP' /tmp/app.log)"; exit 1; fi
@@ -162,10 +165,11 @@ jobs:
           path: .api
       # Without --with-deps. GitHub's ubuntu-24.04 has every library that Chromium asks for, and the packages it added were nine of fonts, none of which draws a letter on our pages. They came from a server of
       # Ubuntu's that held up v0.2.15 and v0.2.24 (Issues__Send #534). If a library is missing one day, Chromium does not start and the tests are red. If the font changes, the last line is red.
+      # 1.63.0 and not 1.56.1: its Chromium 141 hung now and then when a canvas measured a text (measureText), 38 of 2,479 pictures, and Chromium 153 not once in 711 (Issues__Send #534).
       - name: Playwright and Chromium
         run: |
           set -euo pipefail
-          npm install --no-save --no-audit --no-fund playwright@1.56.1 axe-core@4.10.2
+          npm install --no-save --no-audit --no-fund playwright@1.63.0 axe-core@4.10.2
           npx playwright install chromium
           for f in sans-serif:DejaVuSans.ttf serif:DejaVuSerif.ttf monospace:DejaVuSansMono.ttf; do fc-match "${f%%:*}" | grep -q "^${f#*:}:" || { echo "::error::${f%%:*} is $(fc-match "${f%%:*}") and not ${f#*:}"; exit 1; }; done
       - name: The tests, in Chromium, with the accessibility check

@@ -11,6 +11,10 @@ const VERSION = 2, STORES = { mine: 'fingerprint', contacts: 'fingerprint' }    
 /** After "Remove everything" (device.js) this page keeps nothing any more: a part of it that is still busy would make the place again, and empty. */
 let ended = false
 export const keepNoMore = () => { ended = true }
+/** A tab identity whose database was deleted under this open page (swept, or signed out in a copy of this tab): this page makes no new key in its
+ *  place, which would leave its contacts with a dead card, and /login/ says what happened (security round 243). */
+function gone() { if (ended) return; ended = true;          // after Remove everything (keepNoMore) this page is ending anyway
+    try { sessionStorage.removeItem('send.sgit.ai.acct.tab'); sessionStorage.setItem('send.sgit.ai.acct.swept', 'gone') } catch { /* no storage */ } location.assign('/login/') }
 /** In an identity its keys can be taken out as a file, so that the identity can move (#605, security's way (a)); outside one, and for one exchange, they cannot. */
 export const leaves = () => !!acct()
 
@@ -24,7 +28,7 @@ export function place(name) {
         if (ended || !globalThis.indexedDB) return cannot()
         const r = indexedDB.open(acct()?.keys ?? 'send.sgit.ai.keys', VERSION)
         r.onupgradeneeded = () => { for (const [s, by] of Object.entries(STORES)) if (!r.result.objectStoreNames.contains(s)) r.result.createObjectStore(s, { keyPath: by }) }
-        r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = () => { r.result.close(); db = null }; ok(r.result) }
+        r.onsuccess = () => { if (ended) { r.result.close(); return cannot() } r.result.onversionchange = e => { r.result.close(); db = null; if (e.newVersion === null && acct()?.ends === 'tab') gone() }; ok(r.result) }
         r.onerror = r.onblocked = cannot
     })
     const work = async (mode, f) => {

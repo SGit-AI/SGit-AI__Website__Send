@@ -15,7 +15,7 @@ const count = (n, one, many) => `${n} ${n === 1 ? one : many}`
 /** The names of everything that is still kept at this address. */
 export async function left() {
     const all = []
-    for (const [name, place] of [['localStorage', () => localStorage], ['sessionStorage', () => sessionStorage]]) quiet(() => { for (let i = 0; i < place().length; i++) all.push(`${name}: ${place().key(i)}`) })
+    for (const [name, place] of [['localStorage', () => localStorage], ['sessionStorage', () => sessionStorage]]) quiet(() => { for (let i = 0; i < place().length; i++) if (!(name === 'localStorage' && place().key(i) === 'sg.obs.vid')) all.push(`${name}: ${place().key(i)}`) })          // a new random number for counting visits, drawn by another tab of Send, is no thing of the person's
     for (const d of await quiet(() => indexedDB.databases())?.catch(() => []) ?? []) all.push('IndexedDB: ' + d.name)
     for (const c of await quiet(() => caches.keys())?.catch(() => []) ?? []) all.push('Cache: ' + c)
     for (const c of document.cookie.split('; ').filter(Boolean)) all.push('Cookie: ' + c.split('=')[0])
@@ -29,6 +29,7 @@ const drop = name => new Promise(ok => { const r = quiet(() => indexedDB.deleteD
 /** Takes everything out, and gives what is left: an empty list when all went well. */
 export async function removeAll() {
     keepNoMore()
+    try { globalThis.SGObs?.forget?.() } catch { /* no counting on this page */ }          // sg-obs v1.6.1: this page sends no visitor number any more, and writes none again
     quiet(() => localStorage.setItem('send.sgit.ai.removed', 'now'))        // so that there is something to clear: the other tabs hear a clear, see theme.js
     for (const place of [() => localStorage, () => sessionStorage]) quiet(() => place().clear())
     for (const name of await databases()) await drop(name)
@@ -82,6 +83,7 @@ export function thisDevice({ send, ring, box, accountKeys, tabOnly }) {
         main.replaceChildren(h('div', { id: 'removed' }, title,
             rest.length ? [h('p', { class: 'sg-danger' }, 'This browser did not let us remove all of it. Close every other tab of Send, load this page again, and try once more.'), h('ul', {}, rest.map(r => h('li', { class: 'mono' }, r)))]
                 : h('p', { class: 'sg-lead' }, 'This browser keeps nothing of Send any more. We looked again to be sure.'),
+            h('p', { id: 'count-again' }, 'If you open a page of Send in this browser again, it gets a new random number for counting visits, and you can pause that on ', h('a', { href: '/about/privacy/' }, 'What this site counts'), '.'),
             h('h2', {}, 'What we cannot remove'),
             h('ul', {}, h('li', {}, 'Files and pictures that you saved: look in the folder for downloads.'),
                 h('li', {}, h('strong', {}, 'The history of this browser.'), ' A link to a file has its key in the address. Clear the history too, if somebody else can use this computer.'),
@@ -144,7 +146,7 @@ function browserNotes(accountKeys, tabOnly) {
 /** Count records without loading names or key material. An account already counts its own key on this page.
  * Each opening has its own nodes, so a late answer cannot replace a newer count. */
 function keyCounts(accountKeys, tabOnly) {
-    const title = tabOnly ? 'Keys and contacts in this page only' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
+    const title = tabOnly ? 'Keys and contacts in this tab' : accountKeys ? 'Keys and contacts in this account' : 'Keys and contacts in this browser'
     const line = (label, read) => {
         const value = h('strong', {}, '…')
         Promise.resolve().then(read).then(n => {
