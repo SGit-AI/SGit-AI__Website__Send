@@ -107,7 +107,7 @@ async function area({ fresh = false, said = '' } = {}) {
     box.replaceChildren(h('div', { class: 'login-area' },
         h('div', { class: 'login-stage' },          // the name is the title of the page: login.css puts "User area" away while it is here
             h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your identity'),
-                h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = false; ev.currentTarget.setAttribute('aria-expanded', 'true'); box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field (#605 B)
+                h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', 'aria-controls': 'name-edit', 'aria-expanded': 'false', onclick: ev => { const edit = box.querySelector('#name-edit'); edit.hidden = !edit.hidden; ev.currentTarget.setAttribute('aria-expanded', String(!edit.hidden)); if (!edit.hidden) box.querySelector('#identity-name').focus() } }, icon('pencil'))),          // the pencil opens the name field, and closes it (#605 B)
             h('div', { id: 'name-edit', hidden: '' }, nameField(account)), h('p', { class: 'progress', role: 'status', id: 'name-says' }),
             h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'))),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },

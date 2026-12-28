@@ -149,6 +149,8 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: the name is the titl
     await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.deepEqual(await titles(), [await page.innerText('#mine')], 'the name, and no other title')
     const tops = await page.locator('.login-do a').evaluateAll(l => l.map(a => Math.round(a.getBoundingClientRect().top))); assert.equal(new Set(tops).size, 1, `one row: ${tops}`); assert.equal(await page.locator('.login-do a svg[aria-hidden=true] .mark').count(), 5, 'one mark each')
     await page.locator('#rename').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'identity-name')
+    const seen = await page.locator('#save-name').evaluate(b => { const c = getComputedStyle(b); return [c.color, c.backgroundColor] }); assert.deepEqual(seen, ['rgb(10, 31, 51)', 'rgb(92, 214, 196)'], 'Save the name can be read on the band, by day and by night')
+    await page.locator('#rename').press('Enter'); assert.ok(!await page.locator('#name-edit').isVisible(), 'a second press closes it'); assert.equal(await page.getAttribute('#rename', 'aria-expanded'), 'false')
     await page.locator('#to-where').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'h-where')
     for (const width of [320, 390, 800]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: no sideways scroll`) }
     await page.click('#remove'); await page.waitForSelector('#keep', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'the page that ends it has a title again'); assert.notEqual((await titles())[0], '')
