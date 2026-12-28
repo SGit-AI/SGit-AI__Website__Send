@@ -1,5 +1,5 @@
 /* feedback.css: /feedback/ (Issues__Send #653), with the panel of use-cases.css. */
-#feedback { max-width: 46rem; width: 100%; }
+#feedback { grid-column: 1 / -1; max-width: 46rem; width: 100%; }
 #feedback h2 { color: var(--sg-text-heading); font-size: 1.35rem; margin: 0 0 12px; }
 #feedback.fb-over { outline: 3px solid var(--sg-accent); outline-offset: 4px; }
 #feedback label { color: var(--sg-text-heading); display: block; font-weight: 650; margin: 0 0 6px; }
