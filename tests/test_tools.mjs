@@ -397,6 +397,16 @@ describe('hand on: what a tool made goes on, and the tools still reach no server
     })
 })
 describe('look: the pages', { concurrency: 2, skip: skip('look') }, () => {
+    test('the menu of the tools, in English and Portuguese, at 320, 390 and 1280 px, normal and double text: no sideways scroll, room for the list, every link seen whole with the keyboard, and one row where it fits (#633)', async () => {
+        const v = await visitor(), { page } = v
+        for (const lang of ['', '/pt']) for (const name of ['photo-data', 'cards', 'uuid']) for (const width of [320, 390, 1280]) for (const size of ['', '200%']) {
+            const at = `${lang}/tools/${name}/ ${width} ${size || '100%'}`; await page.setViewportSize({ width, height: 800 }); await go(page, `${lang}/tools/${name}/`); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
+            const r = await page.evaluate(() => ({ wide: document.documentElement.scrollWidth > innerWidth, room: document.querySelector('.t-nav div').clientWidth, one: Math.abs(document.querySelector('.t-nav div').getBoundingClientRect().top - document.querySelector('.t-all').getBoundingClientRect().top) < 2 }))
+            assert.ok(!r.wide, `${at}: no sideways scroll`); assert.ok(r.room >= Math.min(200, width - 40), `${at}: room for the list, ${r.room} px`); if (width === 1280 && !size) assert.ok(r.one, `${at}: one row`)
+            await page.focus('.t-all'); for (let i = 0; i < 7; i++) { await page.keyboard.press('Tab'); const seen = await page.evaluate(() => { const a = document.activeElement, row = document.querySelector('.t-nav div'), b = a.getBoundingClientRect(), o = row.getBoundingClientRect(); return !row.contains(a) || b.left >= o.left - 1 && b.right <= o.right + 1 && b.width > 0 }); assert.ok(seen, `${at}: link ${i + 1} seen whole`) }
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
+    })
     const loaded = async (page, name) => { await go(page, `/tools/${name}`); if (name) await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }) }
     for (const colorScheme of ['light', 'dark']) test(`no page is wider than the screen, with normal and double text and wide letters, and the accessibility check finds nothing, ${colorScheme}`, async () => {
         const { page } = await visitor({ colorScheme }), pub = run('openssl', ['pkey', '-pubout'], run('openssl', ['genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:4096'])).toString(), bad = []

@@ -46,3 +46,9 @@ export function handOn(routes, place, made, name) {
     })
     return { changed: () => part?.set(made()), clear: () => part?.clear() }
 }
+
+const row = document.querySelector('.t-nav div')
+if (row) {
+    const bring = a => { const r = row.getBoundingClientRect(), b = a.getBoundingClientRect(); if (b.left < r.left) row.scrollLeft -= r.left - b.left; else if (b.right > r.right) row.scrollLeft += Math.min(b.right - r.right, b.left - r.left) }
+    row.addEventListener('focusin', e => bring(e.target)); const here = row.querySelector('[aria-current]'); if (here) bring(here)
+}

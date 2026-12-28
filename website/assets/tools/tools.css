@@ -76,13 +76,14 @@
 .t-how ul { display: grid; gap: 8px; list-style: disc; padding-left: 1.3em; }
 .t-how strong { color: var(--sg-text); }
 /* the menu of the tools: "All tools" stays in its place, and the rest slides under it on a phone */
-.t-nav { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; gap: 14px; margin: 0 auto; max-width: 72.5rem; padding: 6px 20px; }
-.t-nav div { display: flex; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }
+.t-nav { align-items: center; border-bottom: 1px solid var(--sg-border); display: flex; flex-wrap: wrap; gap: 6px 14px; margin: 0 auto; max-width: 72.5rem; padding: 6px 20px; }
+.t-nav div { display: flex; flex: 1 1 12rem; gap: 6px; min-width: 0; overflow-x: auto; scrollbar-width: thin; }          /* with less room than that, the list has a row of its own (#633) */
 .t-nav a { align-items: center; border-radius: 999px; color: var(--sg-text); display: inline-flex; flex: none; font-size: .95rem; font-weight: 600; min-height: 44px; padding: 0 12px; text-decoration: none; white-space: nowrap; }
 .t-nav .en-only { align-self: center; color: var(--sg-text-muted); flex: none; font-size: .85rem; margin-inline-start: -12px; white-space: nowrap; }          /* a tool that is not in this language yet (#617) */
 .t-nav a:hover { background: var(--sg-tint); }
 .t-nav a:focus-visible { outline-offset: -3px; }
-.t-nav .t-all { border: 1px solid var(--sg-control-border); }
+.t-nav .t-all { border: 1px solid var(--sg-control-border); flex: 0 1 auto; max-width: 100%; white-space: normal; }          /* "Todas as ferramentas" may break over two lines */
+.t-nav div a { max-width: 100%; white-space: normal; }          /* a name longer than the room breaks, and is still read whole */
 .t-nav .t-all::before { content: "\2190"; content: "\2190" / ""; margin-right: 6px; }
 .t-nav [aria-current] { background: var(--sg-tint); color: var(--sg-accent); }
 
