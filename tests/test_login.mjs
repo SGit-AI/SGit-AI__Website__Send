@@ -5,6 +5,7 @@
  *   SEND_API=<checkout> node --test tests/test_login.mjs         AXE=<axe-core> adds the accessibility check, SHOTS=<folder> keeps pictures */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import * as M from './browser.mjs'
 const { visitor, go, says, look, WAIT } = M
 before(M.start); after(M.end)
@@ -23,6 +24,12 @@ async function before_(page) {
 const contactsIn = (page, name) => page.evaluate(name => new Promise(ok => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(null); r.onsuccess = () => { if (!r.result.objectStoreNames.contains('contacts')) { r.result.close(); return ok([]) } const q = r.result.transaction('contacts').objectStore('contacts').getAll(); q.onsuccess = () => { r.result.close(); ok(q.result.map(c => c.name)) } } }), name)
 
 describe('Your Send: accounts of just this browser', () => {
+    for (const [at, lang] of [['/login/', 'en'], ['/pt/login/', 'pt']]) test(`the page of Google Drive sends people to a heading that is on the first page, by its words: ${lang}`, async () => {
+        const v = await visitor(), { page } = v; await go(page, at); await page.waitForFunction(pt => document.querySelector('#way-google')?.textContent && (!pt || !/Keep it/.test(document.querySelector('#way-google').textContent)), lang === 'pt'); const heading = await page.innerText('#way-google')
+        const code = await readFile(new URL('../website/assets/app/login-drive.js', import.meta.url), 'utf8'), { TO_DRIVE } = await page.evaluate(async () => ({ TO_DRIVE: (await import('/assets/app/identity-store.mjs')).TO_DRIVE }))
+        const said = /said: `(Kept in your Google Drive too\.[^`]*)`/.exec(code)[1].replace('${TO_DRIVE}', TO_DRIVE), there = lang === 'en' ? said : JSON.parse(await readFile(new URL('../website/lang/pt/login-drive.json', import.meta.url), 'utf8'))[said]
+        assert.equal(/"([^"]+)"/.exec(there)?.[1], heading); clean(v)
+    })
     test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Keep it in this browser/)
         assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); assert.equal(await page.locator('#google').isDisabled(), true)
