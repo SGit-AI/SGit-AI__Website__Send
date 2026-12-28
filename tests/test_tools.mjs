@@ -305,6 +305,43 @@ for (const at of ['/tools/uuid/', '/pt/tools/uuid/']) test(`uuid, ${at}: a form 
     }
     await page.check('input[name=version][value="4"]'); assert.ok((await lines()).every(u => /^[0-9a-f]{8}-[0-9a-f]{4}-4/.test(u)), 'another version makes that version'); assert.deepEqual(v.faults, []); await v.context.close()
 })
+// #531, #628. The browser has its own clipboard. Compare inside the page without printing its contents.
+for (const path of ['/tools/uuid/', '/pt/tools/uuid/']) test(path + ' copy the displayed UUIDs after changing the form', { skip: skip('uuid') }, async () => {
+    const v = await visitor({ clipboard: true, viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForFunction(() => document.querySelector('#made')?.textContent.length === 36)
+        const read = () => page.textContent('#made')
+        const toggle = id => page.locator(id).press('Space')
+        const copy = async () => {
+            await page.locator('#copy').press('Enter')
+            await page.waitForFunction(() => document.querySelector('#says').textContent.length > 0)
+        }
+        for (const version of [4, 7]) {
+            await page.check('input[name=version][value="' + version + '"]')
+            for (const count of [1, 2]) {
+                await page.fill('#count', String(count))
+                const first = await read()
+                assert.equal(first.split('\n').length, count)
+                for (const id of ['#dashes', '#capitals', '#braces']) await toggle(id)
+                const expected = first.split('\n').map(id => '{' + id.replaceAll('-', '').toUpperCase() + '}').join('\n')
+                assert.equal(await read(), expected)
+                await copy()
+                assert.ok(await page.evaluate(async () => await navigator.clipboard.readText() === document.querySelector('#made').textContent))
+                const file = await saved(page, () => page.click('#save'))
+                assert.equal(file.body.toString(), expected + '\n')
+                for (const id of ['#braces', '#capitals', '#dashes']) await toggle(id)
+                assert.equal(await read(), first)
+            }
+        }
+        // Simulate a refusal. The full two-line result should be selected for manual copying.
+        await page.evaluate(() => { navigator.clipboard.writeText = async () => { throw new Error('denied') } })
+        await toggle('#braces')
+        await copy()
+        assert.ok(await page.evaluate(() => getSelection().toString() === document.querySelector('#made').textContent))
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
     const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
