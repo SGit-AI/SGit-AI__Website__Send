@@ -91,8 +91,8 @@ def page_in(code, url, text, root=ROOT):
             if tag == "a" and english and english[-1] == len(at): english.pop(); out.append(f' <span class="en-only">{html.escape(settings["english_only"])}</span>')          # the reader knows before the press that the page is in English
             continue
         a = dict((k, v) for k, v in re.findall(r'([\w:-]+)(?:="([^"]*)")?', piece[len(m[0]):])); skip = bool(at and at[-1][1]) or theirs.leave(tag, a)
+        piece = re.sub(r'(\s(?:aria-label|placeholder|alt' + ('' if skip else '|title') + r')=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)          # the label of a box of code is ours, as in say.mjs
         if not skip:
-            piece = re.sub(r'(\s(?:aria-label|placeholder|title|alt)=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
             if tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
             if tag == 'a':
                 href = re.search(r'\shref="(/[^"?#]*)', piece)

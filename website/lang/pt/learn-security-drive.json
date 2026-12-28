@@ -22,6 +22,5 @@
  "says who may read. It goes in the link after": "diz quem pode ler. Vai no link, a seguir ao",
  "says who may upload. It goes in a request header to the server you chose and nowhere else: never a URL, never a log. It can travel as": "diz quem pode enviar. Vai num cabeçalho do pedido para o servidor que escolheste e para mais lado nenhum: nunca num endereço, nunca num registo. Pode viajar como",
  "stops the sharing first, and then puts the file in the bin.": "acaba primeiro com a partilha, e depois põe o ficheiro no lixo.",
- "the quick start": "Começo rápido",
  "what has been reviewed": "o que foi revisto"
 }

@@ -12,7 +12,7 @@ const pages = JSON.parse(readFileSync(path.join(import.meta.dirname, '../website
 
 test('the two links of the report say that their page is in English', () => {
     assert.match(page('pt/learn/security'), /href="\/storyboards\/the-envelope\/" hreflang="en">[^<]+<\/a> <span class="en-only">\(em inglês\)<\/span>/)
-    assert.match(page('pt/learn/from-sgraph'), /href="\/use\/pricing\/" hreflang="en">Preços<\/a> <span class="en-only">\(em inglês\)<\/span>/)
+    assert.match(page('pt/learn/from-sgraph'), /href="\/pt\/use\/pricing\/">Preços<\/a>(?! <span class="en-only">)/, 'the price page has Portuguese now (#642): the link goes there, and the hint went by itself')
 })
 test('in the main part of every Portuguese page: each link to an English-only page of ours has the hint, and no other link has it', () => {
     for (const url of pages.whole) {
