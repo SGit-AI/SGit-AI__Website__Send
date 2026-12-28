@@ -76,17 +76,21 @@ const beside = (made, ids, says, ...side) => h('div', { class: 'two hand-out swa
 /** What the two compare: one number for the two of them over the keys of both cards, once both are held (key-card.mjs pairCompare), with how,
  *  and one press when it is the same. It replaces the text of one card; before it, only that text, in the details. keep(): the contact, kept now if it is not yet.
  *  done(): the line that says who it is changes with it. */
-export async function compareBox({ read, me = null, keep, done = () => {}, label = 'It is the same' }) {          // also under an opened letter (letter-read.js)
+export async function compareBox({ read, me = null, keep, done = () => {}, label = 'It is the same', open = false }) {          // also under an opened letter (letter-read.js)
     const single = h('details', { class: 'swap-one-card' }, h('summary', {}, 'The text of their card alone'), h('p', { class: 'mono' }, read.compare))
     if (!me) return h('div', { class: 'swap-compare-box' }, single)
     const says = h('p', { class: 'progress', role: 'status' }), same = button(label, async () => {
         same.disabled = true
-        try { const c = await keep(); await markCard(await contacts.get(c.fingerprint), read); done(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
+        try { const c = await keep(); await markCard(await contacts.get(c.fingerprint), read); done(); quiet.remove(); same.replaceWith(h('p', { id: 'swap-compared' }, h('strong', {}, `${read.name}, compared.`), ' So it says in your contacts now.')) } catch (e) { status(says, e.message, 'error'); same.disabled = false }
     }, 'secondary', { id: 'swap-same' })
     const groups = await kc.pairCompare(me, read)          // from the keys that this page imported itself
-    return h('div', { class: 'swap-compare-box' }, h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.flatMap((g, i) => i ? [' ', h('span', {}, g)] : [h('span', {}, g)]))),
+    /** Folded, as under a contact: comparing is there for who wants it, and never a step (Dinis, issue 649). One quiet line says when it matters, and opens it. open: at once, when another card has the same name. */
+    const known = (await contacts.list().catch(() => [])).some(c => c.compared && c.comparedCard === hexOf(read.id))
+    const number = h('details', { class: 'swap-number', id: 'swap-number', ...(open ? { open: '' } : {}) }, h('summary', {}, 'The number to compare'), h('p', { class: 'swap-compare' }, h('span', {}, 'To compare: '), h('strong', { class: 'swap-pair', id: 'swap-pair' }, ...groups.flatMap((g, i) => i ? [' ', h('span', {}, g)] : [h('span', {}, g)]))),
         h('p', {}, 'Read it to each other on a call. You both see the same number. If not, do not send. Somebody may be in between, or one of you has made a new key: swap again.'), row(same), says,
         h('details', {}, h('summary', {}, 'What this means'), h('p', {}, 'When it is the same, these two cards are each other\'s, with nobody in between. Somebody in the middle of your chats would give each of you another number.')))
+    const quiet = known || open ? h('span') : h('button', { type: 'button', class: 'quiet-line', onclick: () => { number.open = true; number.querySelector('summary').focus() } }, "Sending something important? Check on a call that it's really their key.")
+    return h('div', { class: 'swap-compare-box' }, quiet, number)
 }
 
 /** Inside another app (issue 430) the key is in that app only, and the answer has to come back there. */
@@ -240,12 +244,12 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
             expect = { expect: b64(ask), mineCard: hexOf(me.id) }; const res = await keepAs(send, read, bytes, expect, !!other); kept = res.contact ?? null          // one press answers and keeps them, unless the warning above asks first
             const made = await makePicture({ which: 'drawAnswer', bytes: kc.toStrip(kc.ANSWER, ans), answer: true, filename: 'my-answer.png', image: true }), line = h('strong', { id: 'swap-who' }, title); status(says, '')
             screen(place, { step: 2, role: 'answerer', title: 'Your answer, with your key', intro: 'Send this picture back to them. It is encrypted for their key, and it carries yours.' },
-                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), kept ? letterOffer(send, kept.name, keep) : '', await compareBox({ read, me, keep, done: () => { line.textContent = `${read.name}, compared` } }), stays(), backupLine(send)))
+                beside(made, { share: 'share-answer', copy: 'copy-answer', save: 'save-answer' }, says, h('p', {}, line), warn || '', res.conflict ? replaceBox(res.conflict, bytes, expect, c => { kept = c }) : h('p', { id: 'swap-kept' }, 'Kept in your contacts.'), kept ? letterOffer(send, kept.name, keep) : '', await compareBox({ read, me, keep, open: !!warn, done: () => { line.textContent = `${read.name}, compared` } }), stays(), backupLine(send)))
         } catch (e) { status(says, e.message, 'error'); answer.disabled = false }
     }, offer ? 'secondary' : '', { id: 'swap-answer' })
     const again = have && [h('p', { class: 'sg-note', id: 'swap-have' }, h('strong', {}, 'You have them already.'), ` ${have.name} is in your contacts with this card. Answer once more only if they did not get your answer.`), button('Send them a file or a secret', () => writeTo(sendTo, have), 'secondary', { id: 'swap-write' })]          // the same card a second time (account B)
     const own = have && (await myKeys.list().catch(() => [])).find(k => k.card), me = own ? await kc.readCard(fromB64(own.card)).catch(() => null) : null          // they are in the contacts: the number to compare, at once
-    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : offer ? 'They sent you their key. What you write now, only they can open.' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, offer, again ? row(again[1]) : '', h('div', { id: 'swap-only-key' }, offer ? h('h3', {}, 'Or send back only your key') : '', who ? idLine() : nameBoxOf(myName), row(answer)), says, await compareBox({ read, me, keep }))
+    screen(place, { step: 1, role: 'answerer', title, intro: have ? '' : offer ? 'They sent you their key. What you write now, only they can open.' : 'They sent you their key. Answer with yours, and you can send each other anything, encrypted.' }, warn || '', again?.[0] || '', keptLine, offer, again ? row(again[1]) : '', h('div', { id: 'swap-only-key' }, offer ? h('h3', {}, 'Or send back only your key') : '', who ? idLine() : nameBoxOf(myName), row(answer)), says, await compareBox({ read, me, keep, open: !!warn }))
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
@@ -301,7 +305,7 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
         go.disabled = true
         try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; writeTo(sendTo, c) })); return } kept = r.contact; writeTo(sendTo, kept) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret is signed by you too.' }, warn || '', row(go), letterOffer(send, name, keep), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret is signed by you too.' }, warn || '', row(go), letterOffer(send, name, keep), says, await compareBox({ read: got.card, me, keep, open: !!warn, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }
 
 /** Step 3 (the conductor, 27 Dec): right after a card is given or an answer is kept, "Write a letter to Ana", where one is. keep(): the contact, kept now if it is not yet. */

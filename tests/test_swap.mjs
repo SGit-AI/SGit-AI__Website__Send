@@ -8,9 +8,9 @@
  * See browser.mjs for SEND_API and AXE. SHOTS=<folder> keeps pictures at 390 and 1280 px. When something it needs is missing it says SKIP and fails: stop.mjs. */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
-import { mkdirSync } from 'node:fs'
+import { mkdirSync } from 'node:fs'; import { readFile } from 'node:fs/promises'
 import path from 'node:path'
-import { start, end, visitor, saved as file, noFault, pin, origin, WAIT } from './browser.mjs'
+import { start, end, visitor, saved as file, noFault, pin, origin, ROOT, WAIT } from './browser.mjs'
 
 /** "Swap keys with somebody" asks for a name first, the first time (#574 A1): the made-up name, or this one. */
 const named = async (page, name) => { await page.waitForSelector('#swap-make, #swap-picture img, #swap-inside', { timeout: WAIT }); if (await page.isVisible('#swap-make')) { if (name) await page.fill('#swap-first-name', name); await page.click('#swap-make') } }
@@ -25,6 +25,11 @@ const give = (page, name, buffer) => page.setInputFiles('#file', { name, mimeTyp
 const saved = async (page, selector) => (await file(page, () => page.click(selector))).body
 const shot = async (page, name) => { if (!SHOTS) return; mkdirSync(SHOTS, { recursive: true }); const at = page.locator('#start, #open-box').first(); await (await at.count() ? at : page).screenshot({ path: path.join(SHOTS, `${name}.png`) }) }
 const checkAxe = (page, where) => noFault(page, where, ['wcag2a', 'wcag2aa'])
+
+test('the picture of a key has a name and no number to compare: it was another one than the number on the screen (#649)', async () => {
+    const { cardAlt } = await import('../website/assets/secret/key-card-paper.mjs'), says = cardAlt({ name: 'Ana Made-Up', compare: '161c c25b' }); assert.match(says, /It says: Ana Made-Up\. Here is my key\./); assert.doesNotMatch(says, /compare|161c/i)
+    assert.doesNotMatch(await readFile(path.join(ROOT, 'website/static/test-agents/letters.mjs'), 'utf8'), /note: `To compare/, 'and the picture that an agent makes has none either')
+})
 
 describe('two browsers side by side: three messages, two drags', () => {
     let ana, ben, card, answer, secret, benName, benPair, took
@@ -62,9 +67,10 @@ describe('two browsers side by side: three messages, two drags', () => {
         await page.click('#swap-call summary'); await page.fill('#swap-call-them', 'Ana Made-Up'); await page.click('#swap-call-save'); await page.waitForSelector('text=You call them Ana Made-Up', { timeout: WAIT })
         const offered = await page.inputValue('#swap-my-name'); await page.click('#swap-my-name'); await page.keyboard.type('B'); assert.equal(await page.inputValue('#swap-my-name'), 'B', 'what is typed takes the place of the made-up name (#649)'); await page.click('#swap-my-name'); await page.keyboard.type('en'); assert.equal((await page.inputValue('#swap-my-name')).length, 3, 'and a second press only puts the cursor'); await page.fill('#swap-my-name', offered)
         await shot(page, '1280-2-their-card'); await page.click('#swap-answer'); await page.waitForSelector('#save-answer', { timeout: WAIT })
-        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.innerText('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer'); assert.match(await page.innerText('.h-lead'), /^Answer with your key/)
+        assert.equal(await page.innerText('#swap-kept'), 'Kept in your contacts.', 'one press answers and keeps them'); benPair = await page.textContent('.swap-compare'); assert.equal(await page.innerText('.swap-steps .now'), '2 Your answer'); assert.match(await page.innerText('.h-lead'), /^Answer with your key/)
         assert.equal(await page.innerText('#swap-letter'), 'Write a letter to Ana Made-Up', 'and the way on to step 3 is on this screen too (#649)'); await page.click('#swap-next'); await page.waitForSelector('#letter-write', { timeout: WAIT }); assert.equal(await page.innerText('#swap-next'), '3 Write to them')
-        await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT })          // they read the text to each other on a call
+        assert.ok(!(await page.locator('#swap-same').isVisible()), 'comparing is folded, and never a step (#649)'); await page.click('.swap-compare-box .quiet-line'); assert.equal(await page.evaluate(() => document.activeElement.textContent), 'The number to compare')
+        await page.click('#swap-same'); await page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await page.locator('.swap-compare-box .quiet-line').count(), 0, 'compared: nothing more to say')          // they read the text to each other on a call
         assert.equal(await page.innerText('#swap-who'), 'Ana Made-Up, compared', 'the line above changes with it')
         assert.ok(await page.locator('#swap-save-backup').isVisible(), 'the backup comes after the first swap'); assert.match(await page.innerText('#swap-backup'), /only moment to save a backup: once this tab closes, this key can never be saved again/)
         await shot(page, '1280-3-answer'); await checkAxe(page, 'the answer')
@@ -76,7 +82,7 @@ describe('two browsers side by side: three messages, two drags', () => {
         await home(page); await give(page, 'my-answer.png', answer); await page.waitForSelector('#swap-keep', { timeout: WAIT })
         assert.equal(await page.innerText('#swap-title'), `Calls themselves ${benName}, not compared yet`)
         assert.equal(await page.innerText('#swap-letter'), `Write a letter to ${benName}`, 'step 3 beside the press that keeps him')
-        assert.equal(await page.innerText('.swap-compare'), benPair, 'both screens show the same text to compare')
+        assert.equal(await page.textContent('.swap-compare'), benPair, 'both screens show the same text to compare')
         await shot(page, '1280-4-their-answer'); await page.click('#swap-keep')
         await page.waitForFunction(() => document.querySelector('input[name=who][value=person]')?.checked, null, { timeout: WAIT })
         await page.fill('#start-text', SECRET); await page.waitForSelector('#send-form[data-stage="secret"]', { timeout: WAIT })

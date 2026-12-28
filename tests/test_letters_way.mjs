@@ -92,9 +92,9 @@ describe('letters, the whole way, as try.cjs went it', () => {
     })
     test('23. under a letter not compared yet: the number for both keys, the same as theirs, and We compared it', async () => {
         await open(heron.page, 'l8.png'); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from somebody who calls themselves Cleo Made-Up')
-        const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.innerText('#swap-pair')); assert.equal(here.length, 40)
+        const digits = t => t.replace(/\D/g, ''), here = digits(await heron.page.textContent('#swap-pair')); assert.equal(here.length, 40)
         await cleo.page.goto(M.origin + '/contacts/'); await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.about-key summary').click(); assert.equal(digits(await cleo.page.locator('.person', { hasText: 'Lucky Heron' }).locator('.compare').first().innerText()), here)
-        await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared'); assert.equal(await heron.page.getByText('Not compared yet').count(), 0, 'and nothing on the screen says the opposite (#577)')
+        await heron.page.click('.swap-compare-box .quiet-line'); await heron.page.click('#swap-same'); await heron.page.waitForSelector('#swap-compared', { timeout: WAIT }); assert.equal(await heron.page.textContent('#letter-title'), 'A letter from Cleo Made-Up, compared'); assert.equal(await heron.page.getByText('Not compared yet').count(), 0, 'and nothing on the screen says the opposite (#577)')
         await cleo.context.close()
     })
     test('24. the use case Write to each other: its box makes a card, with the name first (576 P1)', async () => {
