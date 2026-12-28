@@ -189,19 +189,19 @@ function* readFrame(colour, marks, late) {
     const place = projection(marks.map(p => [p.x, p.y])); if (!place) return { status: 'damaged' }
     const spot = (x, y, reach) => { const s = [0, 0, 0]; for (const a of [-1, 0, 1]) for (const b of [-1, 0, 1]) colour(...place(x + a * reach, y + b * reach)).forEach((v, i) => { s[i] += v / 9 }); return s }
     const key = KEY.x.map(x => spot(x, KEY.y, KEY.size * .2)); if (key.some((a, i) => key.some((b, j) => j < i && difference(a, b) < 25))) return { status: 'damaged' }
-    /** The mean colours of the first marks of a plan, each from five places near its middle. */
-    const look = ({ rows }, most) => {
-        const seen = []
-        for (const { n, at } of rows) for (let j = 0; j < n && seen.length < most; j++) {
+    /** The mean colours of the marks of a plan, or of one in so many, each from five places near its middle. */
+    const look = ({ rows }, most, step = 1) => {
+        const seen = []; let skip = 0
+        for (const { n, at } of rows) { let j = skip; for (; j < n && seen.length < most; j += step) {
             let red = 0, green = 0, blue = 0
             for (let k = 0; k < 5; k++) { const on = at(j + .5 + AROUND[k], .5 + ACROSS[k]), to = place(on[0], on[1]), c = colour(to[0], to[1]); red += c[0] / 5; green += c[1] / 5; blue += c[2] / 5 }
             seen.push([red, green, blue])
-        }
+        } skip = j - n }
         return seen
     }
-    // Marks of another drawing, or of another size, are between two colours. So the plan where the first marks look most like the four colours is tried first.
+    // Marks of another drawing, or of another size, are between two colours. So the plan where they look most like the four colours, and have each of them about as often, is tried first: 240 marks from all over the drawing. The first ones are in one corner, and a plain part of the picture is near to one colour (Issues__Send #534).
     const plans = function* (all, how) { const tries = []; for (const [d, sizes] of all) for (const size of sizes) { yield; if (late()) break; const p = how(d, size); if (p.room) tries.push({ d, p }) } return tries }          // the first card has to work these out
-    const off = p => { const seen = look(p, 240); return seen.reduce((sum, c) => sum + difference(c, key[nearest(c, key)]), 0) / seen.length }
+    const off = p => { const seen = look(p, 240, Math.max(1, Math.floor(4 * p.coded / 240))), often = [0, 0, 0, 0]; let sum = 0; for (const c of seen) { const i = nearest(c, key); sum += difference(c, key[i]); often[i]++ } return sum / seen.length * (1 + 40 * often.reduce((t, v) => t + (v / seen.length - .25) ** 2, 0)) }
     const attempt = ({ d, p: { coded, size, ...p } }) => {                       // a function of its own, because a browser is slower inside a generator
         const seen = look(p, 4 * coded); let means = key
         for (let turn = 0; turn < 3; turn++) {                                  // the key first, and then what the marks themselves look like: small ones lose some of their colour

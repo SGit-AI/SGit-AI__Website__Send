@@ -184,7 +184,7 @@
      ["Can I play it on a phone, or with the keyboard?", "Yes. Press a thing on your desk, and then press the person who gets it. You never have to drag."]
     ],
     "more": ["/learn/what-a-letter-proves/", "What a letter is, and what it proves", "What a signature says and does not say, and what the number to compare is for."],
-    "next": "send-a-password"
+    "next": "send-a-film"
    }
   },
   {
@@ -196,6 +196,294 @@
    "id": "login-for-a-client", "group": "secret", "entry": ["secret"], "free": true, "href": "/for/handing-over-logins/",
    "name": "Hand a login to a client",
    "text": "You built a site, and now they need to get in. The steps, with a made-up example."
+  },
+  {
+   "id": "send-a-film",
+   "group": "file",
+   "entry": [
+    "send-file"
+   ],
+   "free": true,
+   "name": "Send a film",
+   "text": "Up to 100 MB. It plays on our page, in their browser. Nobody on the way can watch it.",
+   "page": {
+    "title": "Send a film that only they can watch, up to 100 MB",
+    "description": "Send a film, encrypted in your browser: in a picture up to 20 MB, or in your own Google Drive up to 100 MB. The other person opens it on our page, and it plays there. Free.",
+    "h1": "Send a film",
+    "lead": "Your browser encrypts the film. The other person opens it on our page, and it plays there.",
+    "free": "Free. For the Google Drive way you sign in with Google.",
+    "product": "file",
+    "box": "Choose the film",
+    "sizes": [
+     [
+      "Up to 20 MB:",
+      "in a picture, with no account. In a chat, attach it as a document. Sent as a photo, the film in it is lost."
+     ],
+     [
+      "Up to 100 MB:",
+      "in your own Google Drive. You get a small picture that opens it, and that one may go as a photo."
+     ]
+    ],
+    "note": "We never get the film. With a picture, nothing leaves this browser until you send it. With Google Drive, Google keeps the encrypted film and cannot watch it.",
+    "steps_title": "What happens",
+    "steps": [
+     [
+      "You choose the film",
+      "MP4, MOV or WebM. You see it, and the size says which ways there are.",
+      "a film with a play button"
+     ],
+     [
+      "Your browser encrypts it",
+      "It goes in a picture, or in your own Google Drive. You get a picture to hand over.",
+      "a film, encrypted"
+     ],
+     [
+      "They open it, and it plays",
+      "On our page, in their browser. They can save it too.",
+      "a person in front of a screen with a film that plays"
+     ]
+    ],
+    "other_title": "What the other person does",
+    "other_lead": "They get your picture, and a line such as this one.",
+    "chat": {
+     "picture": "file",
+     "message": "I sent you a film. Save this picture, then open it here: https://send.sgit.ai/open/"
+    },
+    "does": [
+     [
+      "They give the picture to our page",
+      "They choose it, drop it or paste it. They need no account and no app."
+     ],
+     [
+      "It opens at once",
+      "Whoever has the picture can open it, so send it only to them. With their public key, only they can open it."
+     ],
+     [
+      "They watch it, or save it",
+      "The film stays in their browser. When they close the page, it is gone from there."
+     ]
+    ],
+    "questions": [
+     [
+      "My film is larger than 100 MB. What can I do?",
+      "Not with Send yet. Make it smaller first: many phones and programs can export a film as 720p, and a minute of that is often under 40 MB."
+     ],
+     [
+      "It does not play for them. Why?",
+      "Not every browser can play every film. An MP4 with H.264 works nearly everywhere. A film from an iPhone can be HEVC, and some computers cannot play that. Then the page says so, and they save the film and open it on their device."
+     ],
+     [
+      "Why does the picture have to go as a document?",
+      "This is for the way with no account, where the whole film is inside the picture. WhatsApp and other chats make photos smaller, and then the film is gone. With Google Drive the picture only holds the address and the key, and that survives."
+     ],
+     [
+      "Can I stop them from watching it later?",
+      "In your own Google Drive, yes: stop sharing the file there, or delete it. The page What you sent has a link to it. Whoever has saved the film keeps it. A film in a picture cannot be taken back."
+     ],
+     [
+      "Can I see an example first?",
+      "Yes. Under Examples there is a short film to open, with a made-up harbour."
+     ]
+    ],
+    "more": [
+     "/examples/#x-film",
+     "Open an example",
+     "A short film inside a picture, as your friend would get it."
+    ],
+    "next": "send-pictures"
+   }
+  },
+  {
+   "id": "send-pictures",
+   "group": "file",
+   "entry": [
+    "send-file"
+   ],
+   "free": true,
+   "name": "Send a set of pictures",
+   "text": "Choose many photos, or a folder. They open as a gallery, on the page.",
+   "page": {
+    "title": "Send many photos as a gallery that only they can open",
+    "description": "Choose many photos or a folder. Your browser encrypts them together, and the other person sees them as a gallery on our page. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
+    "h1": "Send a set of pictures",
+    "lead": "Choose many photos, or a folder. The other person opens them on our page, as a gallery.",
+    "free": "Free. For the Google Drive way you sign in with Google.",
+    "product": "file",
+    "box": "Choose the photos",
+    "sizes": [
+     [
+      "Up to 20 MB, all together:",
+      "in one picture, with no account. In a chat, attach it as a document. Sent as a photo, the photos in it are lost."
+     ],
+     [
+      "Up to 100 MB, all together:",
+      "in your own Google Drive. You get a small picture that opens them, and that one may go as a photo."
+     ]
+    ],
+    "note": "We never get the photos. With a picture, nothing leaves this browser until you send it. With Google Drive, Google keeps them encrypted and cannot see them.",
+    "steps_title": "What happens",
+    "steps": [
+     [
+      "You choose the photos",
+      "Many at once, or a whole folder. Your browser puts them in one zip.",
+      "many photos, one over the other"
+     ],
+     [
+      "Your browser encrypts them",
+      "They go together, in a picture or in your own Google Drive. You get one picture to hand over.",
+      "photos, encrypted"
+     ],
+     [
+      "They see a gallery",
+      "Small pictures first. They press one to see it large, go through them, and save one or all.",
+      "a screen with a gallery of photos"
+     ]
+    ],
+    "other_title": "What the other person does",
+    "other_lead": "They get your picture, and a line such as this one.",
+    "chat": {
+     "picture": "file",
+     "message": "I sent you photos. Save this picture, then open it here: https://send.sgit.ai/open/"
+    },
+    "does": [
+     [
+      "They give the picture to our page",
+      "They choose it, drop it or paste it. They need no account and no app."
+     ],
+     [
+      "It opens at once",
+      "Whoever has the picture can open it, so send it only to them. With their public key, only they can open it."
+     ],
+     [
+      "They save what they want",
+      "One photo, or all of them as a zip."
+     ]
+    ],
+    "questions": [
+     [
+      "Do the photos keep their quality?",
+      "The photos inside are not made smaller. What a photo says about its place and time is another matter: look at it with Photo, under Tools, before you send it."
+     ],
+     [
+      "Which kinds are shown?",
+      "JPEG, PNG, WebP and GIF. HEIC, from an iPhone, is shown where the browser can draw it. The others are in the list, with Save."
+     ],
+     [
+      "How many can I send?",
+      "Up to 2,000 files, and 100 MB all together. A photo from a phone is often 2 to 5 MB, so that is about 20 to 50 photos."
+     ],
+     [
+      "Why does the picture have to go as a document?",
+      "This is for the way with no account, where all the photos are inside the picture. WhatsApp and other chats make photos smaller, and then they are gone. With Google Drive the picture only holds the address and the key, and that survives."
+     ],
+     [
+      "Can I see an example first?",
+      "Yes. Under Examples there are eight made-up photos that open as a gallery."
+     ]
+    ],
+    "more": [
+     "/examples/#x-gallery",
+     "Open an example",
+     "Eight photos inside one picture, as your friend would get them."
+    ],
+    "next": "send-something-to-read"
+   }
+  },
+  {
+   "id": "send-something-to-read",
+   "group": "file",
+   "entry": [
+    "send-file"
+   ],
+   "free": true,
+   "name": "Send something to read",
+   "text": "Notes, a report or instructions. They read it as a page in their browser, with nothing to install.",
+   "page": {
+    "title": "Send notes or a report that only they can read, as a page",
+    "description": "Send a Markdown or text file, encrypted in your browser. The other person reads it as a page on send.sgit.ai, with no account and no app. Up to 20 MB in a picture, or 100 MB in your own Google Drive. Free.",
+    "h1": "Send something to read",
+    "lead": "Your browser encrypts it. The other person opens it on our page, and reads it there.",
+    "free": "Free. For the Google Drive way you sign in with Google.",
+    "product": "file",
+    "box": "Choose the file",
+    "sizes": [
+     [
+      "To read on our page:",
+      "Markdown (.md) and plain text (.txt). For Markdown with its pictures, choose the whole folder."
+     ],
+     [
+      "Only to save:",
+      "a PDF or a Word document. It arrives as safely, and they open it on their own device."
+     ]
+    ],
+    "note": "We never get the file. With a picture, nothing leaves this browser until you send it: in a chat, attach it as a document, not as a photo. With Google Drive, Google keeps the encrypted file and cannot read it.",
+    "steps_title": "What happens",
+    "steps": [
+     [
+      "You choose the file",
+      "Notes from a meeting, a report, the instructions for your house: anything in letters.",
+      "a page with a heading and lines of text"
+     ],
+     [
+      "Your browser encrypts it",
+      "It goes in a picture, or in your own Google Drive. You get a picture to hand over.",
+      "a page of text, encrypted"
+     ],
+     [
+      "They open it, and read",
+      "With headings, lists and tables. They can save the file too.",
+      "a person in front of a screen with a page of text"
+     ]
+    ],
+    "other_title": "What the other person does",
+    "other_lead": "They get your picture, and a line such as this one.",
+    "chat": {
+     "picture": "file",
+     "message": "I sent you something to read. Save this picture, then open it here: https://send.sgit.ai/open/"
+    },
+    "does": [
+     [
+      "They give the picture to our page",
+      "They choose it, drop it or paste it. They need no account and no app."
+     ],
+     [
+      "It opens at once",
+      "Whoever has the picture can open it, so send it only to them. With their public key, only they can open it."
+     ],
+     [
+      "They read it, or save it",
+      "The text stays in their browser. When they close the page, it is gone from there."
+     ]
+    ],
+    "questions": [
+     [
+      "Can they read a PDF on the page?",
+      "No. A PDF or a Word document can only be saved, and the page says so. A PDF from a stranger can be dangerous, so we show none. If you have the text, send that."
+     ],
+     [
+      "What is Markdown?",
+      "Plain text with a few signs: # before a heading, a hyphen before a line of a list. Many programs for notes can save it, and so can an AI that writes a report for you."
+     ],
+     [
+      "How long can it be?",
+      "Markdown is shown as a page up to 1 MB, and that is a thick book. Of a plain text that is longer than about ten pages the page shows the beginning, and they save the file to read all of it."
+     ],
+     [
+      "What about pictures and links in it?",
+      "A picture is shown when it is in the same folder that you sent. A picture from the web is never fetched, so nobody learns that the text was opened. Beside each link they see where it leads."
+     ],
+     [
+      "Can I take it back?",
+      "In your own Google Drive, yes: stop sharing the file there, or delete it. Whoever has saved it keeps it. A text inside a picture cannot be taken back."
+     ]
+    ],
+    "more": [
+     "/examples/",
+     "Open an example",
+     "Notes, a table and a folder, each inside a picture, as your friend would get them."
+    ],
+    "next": "send-a-password"
+   }
   },
   {
    "id": "file-for-one-person", "group": "file", "entry": ["who-person"], "free": true, "href": "/send/",

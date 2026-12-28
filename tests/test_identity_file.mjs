@@ -42,7 +42,7 @@ describe('the file of an identity (605 piece F)', () => {
         assert.deepEqual(f.contacts.map(c => c.name), ['Jo Made-Up']); assert.deepEqual(f.sent.map(e => e.label), ['made-up.txt']); assert.equal('id' in f.identity, false, 'no local id')
     })
     test('another browser takes it in as a new identity: the same key, the same card and the same number to compare', async () => {
-        two = await visitor(); const { page } = two; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { timeout: WAIT })
+        two = await visitor(); const { page } = two; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
         await bring(page, saved.file.body); await says(page, '#progress', new RegExp(`${saved.me.name} is here, from its file: 1 key, 1 contact, 1 file sent\. Delete the file now that the move is done\.`)); await page.reload(); await page.waitForSelector('#mine', { timeout: WAIT })
         const back = await page.evaluate(async () => { const { myKeys, contacts } = await import('/assets/app/keystore.js'); await (await import('/assets/app/api.js')).loadApi(); const [k] = await myKeys.list(); return { fingerprint: k.fingerprint, card: k.card, contacts: (await contacts.list()).map(c => c.name), out: await crypto.subtle.exportKey('pkcs8', k.privateKey).then(() => 'out', () => 'kept in') } })
         assert.deepEqual(back, { fingerprint: saved.me.fingerprint, card: saved.me.card, contacts: ['Jo Made-Up'], out: 'out' })
@@ -50,7 +50,7 @@ describe('the file of an identity (605 piece F)', () => {
         assert.deepEqual(ring, ['made-up.txt']); clean(two); await two.context.close()
     })
     test('a damaged or strange file is refused whole, each with its own sentence, and no identity is made', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { timeout: WAIT })
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
         const f = saved.json, other = await page.evaluate(async () => { const send = await (await import('/assets/app/api.js')).loadApi(), p = await send.keys.makeKeyPair(); return btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.exportKey('spki', p.publicKey)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') })
         const cases = [
             ['{ not JSON', /cannot be read as one/], ['a letter, not an identity', /not a file of an identity of Send/], [JSON.stringify({ ...f, format: 'something else' }), /not a file of an identity of Send/],
@@ -81,14 +81,14 @@ describe('the file of an identity (605 piece F)', () => {
         await page.reload(); await page.waitForSelector('#take-file', { timeout: WAIT }); await page.click('#take-file'); await says(page, '#take-file-status', /Not saved\. This file is too large to be the file of an identity\./); clean(v); await v.context.close()
     })
     test('an identity of one tab leaves as a file too, with its key, now that its key lasts as long as the tab (security rounds 235 and 239)', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
         const file = await M.saved(page, () => page.click('#take-file')), body = String(file.body), f = JSON.parse(body.slice(body.indexOf('\n{') + 1))
         assert.equal(f.keys.length, 1, 'its key is in it'); assert.equal(f.identity.ends, 'never', 'a file is never of one tab: it comes in as an identity that stays'); clean(v); await v.context.close()
     })
     test('a key that is in this browser already: asked first, and nothing is kept when the person says no', async () => {
-        const v = await visitor({ accept: false }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { timeout: WAIT })
+        const v = await visitor({ accept: false }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
         await bring(page, saved.file.body); await page.waitForSelector('#mine', { timeout: WAIT }); const [first] = await accounts(page)
-        assert.ok(first.id); await page.click('#sign-out'); await page.waitForSelector('#from-file-input', { timeout: WAIT })
+        assert.ok(first.id); await page.click('#sign-out'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
         await bring(page, saved.file.body); await says(page, '#from-file-says', /Nothing was kept/); assert.equal((await accounts(page)).length, 1)
         clean(v); await v.context.close(); clean(one); await one.context.close()
     })

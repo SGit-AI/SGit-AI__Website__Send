@@ -2,7 +2,7 @@
 
 > The code-verified list of what this site implements, generated from website/data/features.json on every build. If it is not listed here, it does not exist.
 
-*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/reality/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -174,6 +174,8 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Revoke a transfer sent from this device; it is marked as stopped in the list | shipped | v0.1.0 | `assets/app/keys.js`, the delete secret kept with the entry |
 | Keys encrypted at rest, opened with a passkey | proposed |  | secrets.sgit.ai's design; the page says the keyring is plaintext |
 | Sending a vault key to a registry over an append lane | proposed |  | sgit.ai/docs/send-a-vault-key; not built here |
+| The user area, since v0.2.41: it begins with your name and three things that you can do; the ways in are this browser, with one press, or your own Google Drive | trial | v0.2.41 | `website/assets/app/login.js`, `tests/test_login.mjs` (Issues__Send #605) |
+| Swap keys in one window, since v0.2.41: choose, paste or drop, with the name on each key | trial | v0.2.41 | `tests/test_swap.mjs` (Issues__Send #649) |
 
 ### Tools
 
@@ -273,6 +275,7 @@ Generated from `website/data/features.json` on every build. We checked this list
 | A review/ folder with the derived graph and navigator | proposed |  | `review/intent/` only |
 | A page that says how to tell us about a weakness, `/.well-known/security.txt` by RFC 9116, and a list of who found what, only of what is repaired. Thanks and a name on the list, and no money. The gate fails 30 days before security.txt ends | shipped | v0.1.23 | `/learn/security/bounty/`, `/learn/security/found/`, `website/data/findings.json`, `tools/bounty.py`, `tests/test_bounty.mjs`; no report from outside has gone the whole way yet |
 | One public list of what works, what is on trial, what is planned and what is missing, made from this file | shipped | v0.1.0 | `/about/reality/`, `tools/sitekit.py` |
+| Messages, since v0.2.41: a conversation with the team, on a page of its own and beside every page, for a device that is set up for it | trial | v0.2.41 | `website/assets/feedback/`, `tests/test_feedback_page.mjs` (Issues__Send #654) |
 
 ### Counting
 
@@ -284,4 +287,4 @@ Generated from `website/data/features.json` on every build. We checked this list
 | Every page counts its visits; the closed pages (secrets, Contacts, the tools, six use cases) through a sealed frame at /count/, with their own policy still shut | trial | v0.1.38 | `assets/obs/frame.js`, `assets/obs/count-config.js`, `tools/sitekit.py` closed(), `tools/check.py` obs_pin, `tests/test_obs.mjs` (Issues__Send #206) |
 | A random number in the browser joins the visits of one browser, for up to 30 days, and says nothing about who it is. Not on the closed pages. It goes when the counting is paused | trial | v0.1.45 | `assets/obs/config.js`, `/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #408) |
 
-**Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 85 trial.
+**Counted, not remembered:** 8 absent, 2 coming, 22 proposed, 52 shipped, 88 trial.

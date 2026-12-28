@@ -88,3 +88,7 @@
 .u-top.u-wide { overflow: visible; }
 .u-wide .u-words { position: static; }
 .u-wide .u-side { min-width: 0; }
+/* Which way for which size, before the choice (issue 303, films and pictures). */
+.u-panel .u-size { display: grid; gap: 6px; list-style: none; margin: 0 0 16px; padding: 0; }
+.u-panel .u-size li { border-left: 4px solid var(--sg-accent); padding-left: 10px; }
+[data-decided~=file] :is(#what-box, #or-type, #swap-line, #examples) { display: none; }          /* only a file here: no secret, no swap of keys, and an example of its own */

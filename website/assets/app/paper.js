@@ -17,7 +17,8 @@ export async function makePicture({ which, text, filename, image, ...what }) {
     papers[which](canvas, { ...what, bytes })
     const file = new File([await toPng(canvas)], filename, { type: 'image/png' }), back = await inPicture(file).catch(() => null)
     if (!back || back.bytes.length !== bytes.length || back.bytes.some((b, i) => b !== bytes[i])) throw Object.assign(new Error(CHANGES), { code: 'EPICTURE' })
-    return image ? { canvas: await asImage(file, papers.cardAlt(what)), file, bytes: new Uint8Array(await file.arrayBuffer()) } : { canvas, file }
+    const open = which === 'drawPublic' || which === 'drawKeyCard'          // for everybody: these can go along in a drag as they are, for a browser that gives no file to another window (issue 649)
+    return image ? { canvas: await asImage(file, papers.cardAlt(what)), file, open, bytes: new Uint8Array(await file.arrayBuffer()) } : { canvas, file, open, ...open && { bytes: new Uint8Array(await file.arrayBuffer()) } }
 }
 /** The file as an <img>, at its full size. */
 export async function asImage(file, alt) {
@@ -29,7 +30,7 @@ export async function asImage(file, alt) {
  *  picture can get another drawing. out(): it went out, in one of these ways. made.block: the encrypted text, which a drag takes along for another page of ours. */
 export function handOut(made, says, ids = {}, out = () => {}) {
     const touch = matchMedia('(pointer: coarse)').matches, share = touch && !!navigator.canShare?.({ files: [made.file] }), can = !!(navigator.clipboard?.write && window.ClipboardItem)
-    made.drag = () => dragOut(made.canvas, () => made.file, { more: () => made.bytes && made.block ? made : null, done: out }); made.drag()
+    made.drag = () => dragOut(made.canvas, () => made.file, { more: () => made.bytes && (made.block || made.open) ? made : null, done: out }); made.drag()
     return [row(
         share && button('Share the picture', async () => {
             try { await navigator.share({ files: [made.file] }); out(); status(says, 'Picture shared.', 'ok') } catch (e) { status(says, e.name === 'AbortError' ? 'Nothing was shared.' : 'Your browser did not let us share. Save the picture, and send it from your chat.', 'error') }

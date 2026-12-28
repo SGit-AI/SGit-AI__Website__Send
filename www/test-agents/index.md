@@ -1,4 +1,4 @@
-*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.40 · generated from the same data as the page, so the two cannot drift.*
+*Source: <https://send.sgit.ai/test-agents/> · send.sgit.ai v0.2.41 · generated from the same data as the page, so the two cannot drift.*
 
 # Test agents
 
@@ -139,6 +139,8 @@ A letter is a picture with a short message, encrypted for one key and signed by 
 `python3 letter.py letter.png me/key.json`
 
 The file key.json holds the private keys of letters.mjs. Never print it, send it or commit it.
+
+[Letters for agents, in four commands](/test-agents/letters/): make a key, write a letter, open one, and the number to compare.
 
 ## What a picture can take
 

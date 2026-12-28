@@ -5,6 +5,7 @@
  *   SEND_API=<checkout> node --test tests/test_login.mjs         AXE=<axe-core> adds the accessibility check, SHOTS=<folder> keeps pictures */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import { readFile } from 'node:fs/promises'
 import * as M from './browser.mjs'
 const { visitor, go, says, look, WAIT } = M
 before(M.start); after(M.end)
@@ -23,17 +24,23 @@ async function before_(page) {
 const contactsIn = (page, name) => page.evaluate(name => new Promise(ok => { const r = indexedDB.open(name); r.onupgradeneeded = () => r.transaction.abort(); r.onerror = () => ok(null); r.onsuccess = () => { if (!r.result.objectStoreNames.contains('contacts')) { r.result.close(); return ok([]) } const q = r.result.transaction('contacts').objectStore('contacts').getAll(); q.onsuccess = () => { r.result.close(); ok(q.result.map(c => c.name)) } } }), name)
 
 describe('Your Send: accounts of just this browser', () => {
+    for (const [at, lang] of [['/login/', 'en'], ['/pt/login/', 'pt']]) test(`the page of Google Drive sends people to a heading that is on the first page, by its words: ${lang}`, async () => {
+        const v = await visitor(), { page } = v; await go(page, at); await page.waitForFunction(pt => document.querySelector('#way-google')?.textContent && (!pt || !/Keep it/.test(document.querySelector('#way-google').textContent)), lang === 'pt'); const heading = await page.innerText('#way-google')
+        const code = await readFile(new URL('../website/assets/app/login-drive.js', import.meta.url), 'utf8'), { TO_DRIVE } = await page.evaluate(async () => ({ TO_DRIVE: (await import('/assets/app/identity-store.mjs')).TO_DRIVE }))
+        const said = /said: `(Kept in your Google Drive too\.[^`]*)`/.exec(code)[1].replace('${TO_DRIVE}', TO_DRIVE), there = lang === 'en' ? said : JSON.parse(await readFile(new URL('../website/lang/pt/login-drive.json', import.meta.url), 'utf8'))[said]
+        assert.equal(/"([^"]+)"/.exec(there)?.[1], heading); clean(v)
+    })
     test('an empty browser: two ways in; three ends to choose; one press makes the identity with a made-up name; kept under its own names; nothing is sent', async () => {
-        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Just this browser/)
-        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Just this browser', 'With your Google account']); assert.equal(await page.locator('#google').isDisabled(), true)
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await go(page, '/login/'); await says(page, '#login', /Keep it in this browser/)
+        assert.deepEqual(await page.locator('.login-ways h2').allInnerTexts(), ['Keep it in this browser', 'Keep it in my Google Drive']); assert.equal(await page.locator('#google').isDisabled(), true)
         assert.deepEqual(await page.locator('input[name=ends]').evaluateAll(l => l.map(i => [i.value, i.checked])), [['never', true], ['day', false], ['tab', false]])
-        assert.match(await page.innerText('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
+        assert.match(await page.textContent('#ends-says'), /only what was made in the identity goes\. What this browser kept before stays/); assert.doesNotMatch(await page.innerText('#login'), /somebody else/)
         assert.equal(await page.innerText('#leaves-says'), 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.')          // security's words, where an identity is made (605)
         assert.equal(await page.locator('#what-can-go-wrong[open]').count(), 0, 'the risks wait behind one summary'); await page.click('#what-can-go-wrong summary')
         const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
         await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your identity is ready/)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
-        assert.equal(await page.locator('#now a.btn').first().getAttribute('href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['What you can do now', 'Files', 'Secrets', 'People', 'Keys', 'On your other devices', 'End it'])
+        assert.equal(await page.getAttribute('#send-first', 'href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['People', 'Sent', 'Keys', 'Where this is kept'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
         assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
         assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
@@ -50,8 +57,8 @@ describe('Your Send: accounts of just this browser', () => {
     })
     test('a day: after it, also when the browser was closed over it, the first page shows nothing of it; what was there before is untouched', async () => {
         const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
-        await page.focus('input[name=ends][value=never]'); await page.keyboard.press('ArrowDown'); assert.equal(await page.isChecked('input[name=ends][value=day]'), true)
-        await page.keyboard.press('Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'start'); await page.keyboard.press('Enter')
+        await page.click('#how-long summary'); await page.focus('input[name=ends][value=never]'); await page.keyboard.press('ArrowDown'); assert.equal(await page.isChecked('input[name=ends][value=day]'), true)
+        await page.keyboard.press('Shift+Tab'); await page.keyboard.press('Shift+Tab'); assert.equal(await page.evaluate(() => document.activeElement.id), 'start', 'Start stands above how long it stays'); await page.keyboard.press('Enter')
         await says(page, '#line', /^In this browser, until \d+ \w+ 2026, \d\d:\d\d\./); assert.equal(await page.locator('#bring').count(), 0, 'a day account takes nothing in')
         const [a] = await accounts(page)
         await page.evaluate(([id, e]) => { localStorage.setItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, JSON.stringify({ version: 1, entries: [e] })); const l = JSON.parse(localStorage.getItem('send.sgit.ai.accts')); l[0].until = new Date(Date.now() - 1000).toISOString(); localStorage.setItem('send.sgit.ai.accts', JSON.stringify(l)) }, [a.id, entry('mine', 'made-in-the-day.txt')])
@@ -62,17 +69,17 @@ describe('Your Send: accounts of just this browser', () => {
         await look(next, 'login-ended-320'); clean(v); await v.context.close()
     })
     test('a tab: only in its tab, another tab does not see it, nothing of it in the storage of the browser; closing the tab ends it', async () => {
-        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await says(page, '#line', /until you close this tab/)
+        const v = await visitor(), { page } = v; await go(page, '/login/'); await page.click('#how-long summary'); await page.check('input[name=ends][value=tab]'); await page.click('#start'); await says(page, '#line', /until you close this tab/)
         const id = await page.evaluate(() => JSON.parse(sessionStorage.getItem('send.sgit.ai.acct.tab')).id)
         await page.evaluate(id => sessionStorage.setItem(`send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, '{"version":1,"entries":[]}'), id)
         assert.equal((await keysOf(page)).some(k => k.includes(id)), false, 'nothing of it in localStorage')
-        const other = await v.context.newPage(); await go(other, '/login/'); await says(other, '#login', /Just this browser/); await other.close()
-        await page.close(); const back = await v.context.newPage(); await go(back, '/login/'); await says(back, '#login', /Just this browser/); clean(v); await v.context.close()
+        const other = await v.context.newPage(); await go(other, '/login/'); await says(other, '#login', /Keep it in this browser/); await other.close()
+        await page.close(); const back = await v.context.newPage(); await go(back, '/login/'); await says(back, '#login', /Keep it in this browser/); clean(v); await v.context.close()
     })
     test('bring it in: asked once, for an account until removed; it moves, and the old place holds nothing of it; ending it takes only the account', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
         await page.click('#start'); await says(page, '#bring', /Bring in what this browser has\?/); assert.match(await page.innerText('#login'), /one file that you sent and one contact[\s\S]*Your key from before is not brought in/)
-        await page.click('#bring-in'); await says(page, '#progress', /Brought in/); await says(page, '#last', /from-before\.txt/); assert.match(await page.innerText('#h-people + p'), /One contact/)
+        await page.click('#bring-in'); await says(page, '#progress', /Brought in/); await says(page, '#last', /from-before\.txt/); assert.match(await page.innerText('#h-people ~ p:not(.login-count)'), /One contact/)
         const [a] = await accounts(page)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), null, 'moved, not copied'); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), [], 'the contact moved too')
         assert.deepEqual(await contactsIn(page, `send.sgit.ai.keys.${a.id}`), ['Jo Example'])
@@ -83,7 +90,7 @@ describe('Your Send: accounts of just this browser', () => {
     })
     test('leave them where they are: the account starts empty, and what was there before stays outside of it', async () => {
         const v = await visitor(), { page } = v; await go(page, '/login/'); await page.waitForSelector('#start'); await before_(page)
-        await page.click('#start'); await page.click('#leave'); await says(page, '#h-sent + p', /Nothing sent yet/)
+        await page.click('#start'); await page.click('#leave'); await says(page, '#h-sent ~ p:not(.login-count)', /Nothing sent yet/)
         assert.match(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), /from-before/); assert.deepEqual(await contactsIn(page, 'send.sgit.ai.keys'), ['Jo Example']); clean(v); await v.context.close()
     })
     test('a page whose account cannot load stops, and writes nothing into the storage of this browser', async () => {
@@ -100,7 +107,7 @@ test('the ways in fit a phone at double text, in English and Portuguese, and sta
     for (const lang of ['', '/pt']) for (const width of [320, 390, 1280]) for (const size of ['', '200%']) {
         const at = `${lang}/login/ ${width} ${size || '100%'}`; await page.setViewportSize({ width, height: 800 }); await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
         const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth); assert.ok(!await wide(), `${at}: no sideways scroll`)
-        await page.focus('input[name=ends]'); for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(!await wide(), `${at}: Tab ${i + 1}`) }
+        await page.click('#how-long summary'); await page.focus('input[name=ends]'); for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(!await wide(), `${at}: Tab ${i + 1}`) }
         await page.locator('#what-can-go-wrong summary').press('Enter'); assert.ok(!await wide(), `${at}: the help open`)
         if (width === 1280 && !size) { const tops = await page.$$eval('.login-ways > section', s => s.map(x => Math.round(x.getBoundingClientRect().top))); assert.ok(tops.length > 1 && new Set(tops).size === 1, `${at}: side by side`) }
     }
@@ -111,8 +118,8 @@ test('with the keyboard, in English and Portuguese: after the name is saved it i
     for (const lang of ['', '/pt']) {
         const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, on = () => page.evaluate(() => document.activeElement.id)
         await go(page, `${lang}/login/`); await page.locator('#start').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
-        await page.fill('#identity-name', 'Pebble 42'); await page.locator('#save-name').press('Enter'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Pebble 42', null, { timeout: WAIT }); assert.equal(await on(), 'mine', `${lang}: on the new name`)
-        for (const opener of ['remove-top', 'remove']) {
+        await page.locator('#rename').press('Enter'); await page.fill('#identity-name', 'Pebble 42'); await page.locator('#save-name').press('Enter'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Pebble 42', null, { timeout: WAIT }); assert.equal(await on(), 'mine', `${lang}: on the new name`)
+        for (const opener of ['remove']) {
             await page.locator('#' + opener).press('Enter'); await page.waitForSelector('#keep', { timeout: WAIT }); await page.locator('#keep').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
             assert.equal(await on(), opener, `${lang}: back on ${opener}`); assert.equal(await page.innerText('#mine'), 'Pebble 42', 'the identity is kept'); assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')), 'and the focus is seen')
         }
@@ -123,10 +130,39 @@ test('with the keyboard, in English and Portuguese: after the name is saved it i
 for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture of the public key says whose it is, in its words for people who cannot see it and in the name of its file; two identities, two names; a key with no name says "A public key" (#646)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
     const picture = async () => { await go(page, `${lang}/keys/`); await page.waitForSelector('#make-key, #public-picture', { timeout: WAIT }); if (await page.locator('#make-key:visible').count()) await page.click('#make-key'); const c = page.locator('#public-picture canvas'); await c.waitFor({ timeout: WAIT }); const alt = await c.getAttribute('aria-label'); const { name } = await M.saved(page, () => page.click('#save-public-picture')); return { alt, name } }
-    const named = async who => { await go(page, `${lang}/login/`); if (!await page.locator('#start').count()) await page.click('#new-identity'); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.fill('#identity-name', who); await page.click('#save-name'); await page.waitForFunction(w => document.querySelector('#mine').textContent === w, who, { timeout: WAIT }) }
+    const named = async who => { await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', who); await page.click('#save-name'); await page.waitForFunction(w => document.querySelector('#mine').textContent === w, who, { timeout: WAIT }) }
     const outside = await picture(); assert.match(outside.alt, /It says: A public key\./); assert.match(outside.name, /^my-public-key-[0-9a-f]{16}\.png$/)
-    await named('Maren Harbour'); const one = await picture(); assert.match(one.alt, /It says: Public key of Maren Harbour\./); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)
+    // in an identity it is the card, with the name signed into it (#649)
+    const card = async () => { await go(page, `${lang}/keys/`); const c = page.locator('#named-picture img'); await c.waitFor({ timeout: WAIT }); assert.equal(await page.locator('#public-picture').count(), 0, 'one picture to give away'); const alt = await c.getAttribute('alt'); const { name } = await M.saved(page, () => page.click('#save-card')); return { alt, name } }
+    await named('Maren Harbour'); const one = await card(); assert.match(one.alt, /(It says|em inglês): Maren Harbour\./); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)
     const long = 'Bartholomew Quillfeather Ashdown Pembury'; assert.equal(long.length, 40)
-    await go(page, `${lang}/login/`); await page.click('#sign-out'); await named(long); const two = await picture(); assert.ok(two.alt.includes(`Public key of ${long}.`), 'a name of 40 letters fits'); assert.match(two.name, /^public-key-of-bartholomew-quillfeather-ashdown-pembury-[0-9a-f]{16}\.png$/)
+    await go(page, `${lang}/login/`); await page.click('#sign-out'); await named(long); const two = await card(); assert.ok(two.alt.includes(`: ${long}.`), 'a name of 40 letters fits'); assert.match(two.name, /^public-key-of-bartholomew-quillfeather-ashdown-pembury-[0-9a-f]{16}\.png$/)
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first screen of an identity is its name, then the five things one can do, and nothing about storage or keys above them (#605 B)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+    const tiles = page.locator('.login-do a'); assert.equal(await tiles.count(), 5); assert.deepEqual(await tiles.evaluateAll(l => l.map(a => new URL(a.href).pathname)), [`${lang}/send/`, '/secret/', `${lang}/use-cases/write-to-each-other/`, `${lang}/tools/cards/`, '/open/'])
+    const [name, last] = await Promise.all([page.locator('#mine').boundingBox(), tiles.last().boundingBox()]); assert.ok(name.y < (await tiles.first().boundingBox()).y, 'the name first'); assert.ok(last.y + last.height <= 844, `the five in the first screen: ${Math.round(last.y + last.height)}`)
+    assert.ok(await page.evaluate(() => { const nav = document.querySelector('.login-do'); return [...document.querySelectorAll('#where, #h-keys, #who-actions, #line')].every(e => nav.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) }), 'storage and keys come after them')
+    assert.equal(await page.locator('[id^=remove]').count(), 1, 'one Delete, in Where this is kept'); assert.ok(await page.evaluate(() => document.querySelector('#where').contains(document.querySelector('#remove')) && document.querySelector('#who-actions').compareDocumentPosition(document.querySelector('#where')) & Node.DOCUMENT_POSITION_PRECEDING), 'Sign out after it, at the end'); assert.ok(!await page.locator('#identity-name').isVisible(), 'the name field waits behind the pencil')
+    assert.ok(await page.locator('#key-loss').isVisible(), 'the warning about clearing the browser stays in sight'); assert.equal(await page.locator('#key-more[open]').count(), 0, 'the rest of the key is folded')
+    const before = await page.innerText('#progress'); await page.click('#rename'); await page.fill('#identity-name', 'Pebble 42'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#name-says').textContent.length > 0, null, { timeout: WAIT }); assert.equal(await page.innerText('#progress'), before, 'the words beside what was pressed, not at the top')
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: the name is the title of the user area, with a pencil that goes to its field and a link to where it is kept; five tiles with a drawing stand in one row where there is room (#605 B)`, async () => {
+    const v = await visitor({ viewport: { width: 1280, height: 844 } }), { page } = v, titles = () => page.locator('h1:visible').allInnerTexts()
+    await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'before: the title of the page')
+    { const b = await page.locator('#start').boundingBox(); assert.ok(b.y + b.height <= 844 && b.height >= 56, 'one large Start, in the first screen') }
+    await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.deepEqual(await titles(), [await page.innerText('#mine')], 'the name, and no other title')
+    const tops = await page.locator('.login-do a').evaluateAll(l => l.map(a => Math.round(a.getBoundingClientRect().top))); assert.equal(new Set(tops).size, 1, `one row: ${tops}`); assert.equal(await page.locator('.login-do a svg[aria-hidden=true] .mark').count(), 5, 'one mark each')
+    await page.locator('#rename').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'identity-name')
+    const seen = await page.locator('#save-name').evaluate(b => { const c = getComputedStyle(b); return [c.color, c.backgroundColor] }); assert.deepEqual(seen, ['rgb(10, 31, 51)', 'rgb(92, 214, 196)'], 'Save the name can be read on the band, by day and by night')
+    await page.locator('#rename').press('Enter'); assert.ok(!await page.locator('#name-edit').isVisible(), 'a second press closes it'); assert.equal(await page.getAttribute('#rename', 'aria-expanded'), 'false')
+    await page.locator('#to-where').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'h-where')
+    for (const width of [320, 390, 800]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: no sideways scroll`) }
+    await page.click('#remove'); await page.waitForSelector('#keep', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'the page that ends it has a title again'); assert.notEqual((await titles())[0], '')
     clean(v); await v.context.close()
 })

@@ -244,12 +244,14 @@ export async function cardGiven({ send, bytes, place, sendTo }) {
 }
 
 /** /keys/: the card of the swap, with the name and the key that signs (#574 A1). Made now if there is none, with the backup line as after a swap. */
-export async function cardHere({ send, box }) {
+export async function cardHere({ send, box, plain = false }) {          // plain: for the picture of /keys/ in an identity, and its ways out alone (issue 649): gives the name of its file
     await styled()
     const says = h('p', { class: 'progress', role: 'status', id: 'swap-says' }); box.replaceChildren(says); status(says, 'Making your card, in this browser…')
     try {
         const k = await mine(send), read = await kc.readCard(fromB64(k.card))
-        const made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: 'my-key-card.png', image: true }); status(says, '')
+        const made = await makePicture({ which: 'drawKeyCard', bytes: kc.toStrip(kc.CARD, fromB64(k.card)), name: k.name, compare: read.compare, filename: plain ? plain(k) : 'my-key-card.png', image: true }); status(says, '')
+        if (plain) return box.replaceChildren(h('div', { class: 'as-picture', id: 'swap-picture' }, made.canvas), ...handOut(made, says, { share: 'share-card', copy: 'copy-card', save: 'save-card' }).filter(Boolean), says,
+            h('p', { class: 'muted', id: 'swap-card-name' }, `It says ${k.name}. You can change your name in the `, h('a', { href: '/login/' }, 'User area'), '.'))
         box.replaceChildren(beside(made, { share: 'share-card', copy: 'copy-card', save: 'save-card' }, says, h('p', { id: 'swap-card-name' }, `It says ${k.name}. To change the name, or to swap keys, press Swap keys with somebody on `, h('a', { href: '/send/' }, 'the page that sends'), '.'), backupLine(send)))
     } catch (e) { status(says, e.message, 'error') }
 }

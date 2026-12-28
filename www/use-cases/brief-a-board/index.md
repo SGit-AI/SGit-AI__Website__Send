@@ -2,7 +2,7 @@
 
 > You are the new head of security. Swap keys with four people on a board, give each one the briefing that fits, and let somebody carry it who cannot read it. Free, no account.
 
-*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.40 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/use-cases/brief-a-board/> · send.sgit.ai v0.2.41 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -51,7 +51,7 @@ Yes. Press a thing on your desk, and then press the person who gets it. You neve
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send a film**Up to 100 MB. It plays on our page, in their browser. Nobody on the way can watch it.](/use-cases/send-a-film/)
 
 - **More choices**
 What a signature says and does not say, and what the number to compare is for.

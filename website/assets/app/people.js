@@ -84,14 +84,15 @@ function free(list, name, fingerprint, both) {
     if (other) fail('ENAME', same(other.name, name) ? `You have another key for ${other.name} already.` : `This name looks like ${other.name}, who is in your contacts already.`, { other, same: same(other.name, name) })
 }
 
-/** Keeps a new contact. r: a recipient. instead: the fingerprint of the old key that the person said to replace. both: keep this one beside another with such a name. */
-export async function keepContact(send, r, { name, from, compared = null, created = new Date().toISOString(), instead = null, both = false }) {
+/** Keeps a new contact. r: a recipient. instead: the fingerprint of the old key that the person said to replace. both: keep this one beside another with such a name.
+ *  card: the key card that the key came with, as it is kept (issue 410): it has the name that they gave themselves, and a letter needs it. */
+export async function keepContact(send, r, { name, from, compared = null, created = new Date().toISOString(), instead = null, both = false, card = null }) {
     const list = await contacts.list(), publicText = await send.keys.publicKeyText(r.publicKey), here = list.find(c => c.fingerprint === r.fingerprint)
     if (here && here.publicText !== publicText) fail('EFINGERPRINT', `This key has the same fingerprint as the key of ${here.name}, and it is another key. Do not use it.`)
     if (here) fail('EKNOWN', `You have this key already. It is the key of ${here.name}.`, { other: here })
     name = tidyName(name)
     free(list.filter(c => c.fingerprint !== instead), name, r.fingerprint, both)
-    const entry = await contacts.put({ fingerprint: r.fingerprint, publicText, name, from, created, compared })
+    const entry = await contacts.put({ fingerprint: r.fingerprint, publicText, name, from, created, compared, ...card && { card } })
     if (instead) await contacts.remove(instead)                                 // after the new one is kept, so that nothing is lost on the way
     return entry
 }

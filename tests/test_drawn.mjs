@@ -13,7 +13,7 @@ import { DRAWINGS, ALL as READ, KEY_DRAWING, ACCESS_DRAWING } from '../website/a
 /** The drawings with colours. The two envelopes of a letter (#574) are in the reader's list only by their patches; their drawings load with a letter, and the letter tests try them. */
 const ALL = READ.filter(d => d.moods)
 import { holds, CORNERS, SIZES } from '../website/assets/secret/drawn/engine.mjs'
-import { rowsOf } from '../website/assets/secret/drawn/marks.mjs'
+import { rowsOf, howMany, BAND, BAND_SIZES } from '../website/assets/secret/drawn/marks.mjs'
 import { parts } from './stop.mjs'
 
 const { skip } = parts('chat', 'chat-more', 'old', 'strangers', 'pages'), { secret, keys } = send, lamp = agents.find(a => a.id === 'lamp'), UNTIL = 'Our page opens it until 29 December 2026'
@@ -126,6 +126,18 @@ describe('pictures from strangers', { concurrency: 1, skip: skip('strangers') },
         })
         const none = ['none', 0], damaged = ['damaged', 0], refused = ['refused', 0]; for (const [name, got] of Object.entries(out)) if (/^(noise|wall)/.test(name)) assert.ok(['none', 'refused'].includes(got[0]) && !got[1], `${name}: ${got}`)
         assert.deepEqual([out['wall 4096'], out.empty, out['1 x 1'], out['1 x 4000'], ...ALL.map(d => out[d.id + ' painted over'])], [refused, none, none, none, ...ALL.map(() => damaged)]); assert.deepEqual(v.faults, [])
+    })
+    test('two hard pictures: the reader comes to the right drawing with hardly a wrong guess, so a slow phone has the time for it too', async () => {
+        const v = await lab()          // it stops after 4 seconds. The balloon was guess 113, and with the processor five times slower that is too late (Issues__Send #534). It stops for the page before each guess, and those stops are counted, not the seconds
+        for (const name of ['balloon', 'alpine']) {
+            const [steps, status, bytes, high] = await v.page.evaluate(async b => {
+                const i = await createImageBitmap(new Blob([Uint8Array.from(atob(b), c => c.charCodeAt(0))])), [c, x] = lab.canvas(i.width, i.height); x.drawImage(i, 0, 0); const work = lab.E.reading(x.getImageData(0, 0, c.width, c.height), { milliseconds: 60000 }); let n = 0, r
+                while (!(r = work.next()).done) n++; return [n, r.value.status, r.value.found[0]?.length, c.height]
+            }, (await readFile(path.join(ROOT, 'tests/small-pictures', name + '.jpg'))).toString('base64'))
+            const plans = [...READ.map(d => [d, SIZES]), [BAND, BAND_SIZES]].flatMap(([d, sizes]) => sizes.map(size => howMany(rowsOf(d.patches, size)) >> 2)), fewest = high / 10 + plans.length + plans.filter(coded => coded >= 71).length
+            assert.equal(status, 'ok'); assert.ok(bytes > 1500); assert.ok(steps < fewest + 20, `${name}: ${steps} steps, and ${fewest} are enough`)          // the rows with the corners, each plan made, each with room looked at, and then the guesses
+        }
+        assert.deepEqual(v.faults, []); await v.context.close()
     })
     test('no time left stops it; two cards with two secrets are both seen, and neither opens; the same one twice does', async () => {
         const v = await lab(), out = await v.page.evaluate(async () => {
