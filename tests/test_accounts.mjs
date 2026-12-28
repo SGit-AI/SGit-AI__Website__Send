@@ -101,6 +101,7 @@ describe('accounts: which one, where its things are, and its end', () => {
     test('what a closed tab left is swept by age; an open tab keeps its own; ending a tab identity removes its database (security round 235)', () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb()
         const a = A.start('tab', { local, session: one, now: T0, idb: db }), b = A.start('tab', { local, session: two, now: T0, idb: db })
+        assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google', 'send.sgit.ai.google'], 'each start drops only a sign-in with Google from before an identity (#658)')
         assert.equal(A.current({ local, session: one, now: T0, idb: db }).keys, `send.sgit.ai.keys.${a.id}`); A.current({ local, session: two, now: T0, idb: db })
         A.current({ local, session: one, now: T0 + A.TAB_AGE + 1, idb: db }); assert.deepEqual(db.deleted, both(b.id).reverse(), 'the tab not seen for two days, not this one')
         assert.deepEqual(Object.keys(JSON.parse(local.getItem(A.TABS))), [a.id])
@@ -108,7 +109,7 @@ describe('accounts: which one, where its things are, and its end', () => {
     })
     test('a tab that is open holds its lock, so its keys are never swept, however old; what nobody holds goes after the age (conductor)', async () => {
         const local = new Store(), one = new Store(), two = new Store(), db = idb(), held = new Set(), locks = { request: async (name, opts, f) => f(held.has(name) ? null : { name }) }
-        const a = A.start('tab', { local, session: one, now: T0, idb: db }); held.add(`send.sgit.ai.tab.${a.id}`)
+        const a = A.start('tab', { local, session: one, now: T0, idb: db }); assert.deepEqual(db.deleted.splice(0), ['send.sgit.ai.google']); held.add(`send.sgit.ai.tab.${a.id}`)
         A.sweep({ local, session: two, now: T0 + 30 * 86400e3, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'asleep for 30 days, still open: kept')
         held.clear(); A.sweep({ local, session: two, now: T0 + A.TAB_AGE - 1000, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, [], 'not yet old enough')
         A.sweep({ local, session: two, now: T0 + A.TAB_AGE + 1, idb: db, locks }); await new Promise(r => setTimeout(r, 0)); assert.deepEqual(db.deleted, both(a.id).reverse()); assert.equal(local.getItem(A.TABS), '{}')

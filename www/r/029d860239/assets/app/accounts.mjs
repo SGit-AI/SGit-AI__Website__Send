@@ -20,6 +20,7 @@ function drop(id, local, idb, locks) {
 export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
 const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
+const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
 export const prefix = id => `send.sgit.ai.acct.${id}/`
 const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -81,18 +82,18 @@ export function current({ local = globalThis.localStorage, session = globalThis.
     return a ? { ...a, storage: under(local, a.id), keys: 'send.sgit.ai.keys.' + a.id } : null
 }
 
-export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
+export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
-    session.removeItem(OUT)
+    session.removeItem(OUT); before(local, idb)
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
     sweep({ local, now }); session.removeItem(TAB)
     local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
 }
 export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
-export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
-    session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
+    before(local, idb); session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
 }
 export function leave(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (read(session, TAB, null)?.id === id) return end(id, { local, session, idb })

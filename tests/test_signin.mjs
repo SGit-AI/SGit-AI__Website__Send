@@ -93,6 +93,13 @@ describe('signin: the sign-in with Google, kept in this browser (#658)', { concu
         await accounts(a, how, id); if (how === 'leave') await off(c); for (let i = 0; i < 40 && (await kept(b)).dbs.length > 1; i++) await b.waitForTimeout(100)
         const k = await kept(b); assert.equal(k.records.length, 1); assert.equal(k.dbs.length, 1); assert.ok(!JSON.stringify(k).includes(id)); await b.reload(); await on(b)
     })
+    for (const how of ['start', 'use']) test(`a sign-in from before an identity goes when somebody takes one: ${how}`, async () => {
+        const g = await google(), v = await visitor(g), { page } = v; await page.goto(origin + '/login/'); let id = null
+        if (how === 'use') { id = await identity(page, 'never', 'Made Up'); await accounts(page, 'leave', id) }
+        await toSend(page); await signIn(page); assert.deepEqual((await kept(page)).dbs, ['send.sgit.ai.google']); await page.goto(origin + '/login/')
+        if (how === 'use') await page.evaluate(n => localStorage.removeItem(n), SIGNED)          // a database that lost its record goes too
+        if (how === 'use') await accounts(page, 'use', id); else await identity(page, 'never', 'Made Up'); await nothing(page); await toSend(page); await off(page)
+    })
     test('Remove everything takes it, and what can leave this browser never has it', async () => {
         const g = await google(), v = await visitor(g), { page } = v; await page.goto(origin + '/login/'); await identity(page, 'never', 'Made Up'); await toSend(page); await signIn(page); const [[, text]] = (await kept(page)).records
         const out = await page.evaluate(async () => { const [{ loadApi, settings, accountNow }, F, { keysIn }] = await Promise.all(['api.js', 'identity-file.mjs', 'identity-store.mjs'].map(f => import('/assets/app/' + f))), send = await loadApi(), ring = settings(send).ring; return ring.exportJson() + await F.asText(await F.write({ send, account: accountNow(), keys: await keysIn(accountNow().keys).catch(() => []), contacts: [], ring: JSON.parse(ring.exportJson()) })) })

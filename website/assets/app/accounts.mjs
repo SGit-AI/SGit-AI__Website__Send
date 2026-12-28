@@ -41,6 +41,8 @@ export const CHOSEN = 'send.sgit.ai.acct.chosen', OUT = 'send.sgit.ai.acct.out'
 /** The sign-in with Google that an identity keeps (google-keep.mjs, #658): a record in its storage, and a database with the key of it. Both go when it ends, and when it signs out. */
 export const SIGNED = 'send.sgit.ai.google.signed', signedDb = id => 'send.sgit.ai.google' + (id ? '.' + id : '')
 const unsign = (id, idb) => { try { idb?.deleteDatabase(signedDb(id)) } catch { /* nothing kept there */ } }
+/** Who takes an identity leaves nothing of a sign-in from before it: no button inside the identity would reach that one (security, round 279). */
+const before = (local, idb) => { local.removeItem(SIGNED); unsign('', idb) }
 export const prefix = id => `send.sgit.ai.acct.${id}/`
 const read = (s, k, or) => { try { return JSON.parse(s.getItem(k)) ?? or } catch { return or } }
 const newId = () => btoa(String.fromCharCode(...crypto.getRandomValues(new Uint8Array(16)))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
@@ -111,10 +113,10 @@ export function current({ local = globalThis.localStorage, session = globalThis.
 }
 
 /** A new identity, for this tab, with a name (#605: many identities, one per tab; its id is random and never made from a name or a mail, security). */
-export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now() } = {}) {
+export function start(ends = 'never', { name = '', local = globalThis.localStorage, session = globalThis.sessionStorage, now = Date.now(), idb = globalThis.indexedDB } = {}) {
     if (!['tab', 'day', 'never'].includes(ends)) throw new TypeError("ends is 'tab', 'day' or 'never'")
     const a = { id: newId(), name: fits(name), ends, made: new Date(now).toISOString(), until: ends === 'day' ? new Date(now + DAY).toISOString() : null }
-    session.removeItem(OUT)
+    session.removeItem(OUT); before(local, idb)
     if (ends === 'tab') { session.setItem(TAB, JSON.stringify(a)); local.setItem(TABS, JSON.stringify({ ...read(local, TABS, {}), [a.id]: now })); return a }
     sweep({ local, now }); session.removeItem(TAB)
     local.setItem(ACCOUNTS, JSON.stringify([...read(local, ACCOUNTS, []), a])); local.setItem(HERE, a.id); session.setItem(CHOSEN, a.id); return a
@@ -122,9 +124,9 @@ export function start(ends = 'never', { name = '', local = globalThis.localStora
 /** The identities of this browser that stay (not those of a tab). */
 export const list = (local = globalThis.localStorage) => read(local, ACCOUNTS, []).filter(a => !a.ending)
 /** This tab takes this identity, and a new tab begins with it. */
-export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
+export function use(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
     if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
-    session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
+    before(local, idb); session.removeItem(TAB); session.removeItem(OUT); session.setItem(CHOSEN, id); local.setItem(HERE, id)
 }
 /** Sign out: this tab leaves its identity, which stays in this browser; another tab keeps the one it has. A tab identity has nowhere to stay, so it ends. */
 export function leave(id, { local = globalThis.localStorage, session = globalThis.sessionStorage, idb = globalThis.indexedDB } = {}) {
