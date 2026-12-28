@@ -19,11 +19,12 @@
         if (!l || typeof l !== 'object' || COLOURS.indexOf(l.colour) < 0) return null
         return { colour: l.colour, mode: MODES.indexOf(l.mode) >= 0 ? l.mode : '', letters: short(l.letters) }
     }
-    var root = document.documentElement, now = null
+    var root = document.documentElement, now = null, mine = false          // mine: the mode on the page is the persona's, not the browser's
+    function back() { mine = false; var t = window.SGTheme && window.SGTheme.browser(); if (MODES.indexOf(t) >= 0) root.setAttribute('data-theme', t) }
     function wear() {
         now = look()
-        if (!now) { root.removeAttribute('data-persona'); return }
-        root.setAttribute('data-persona', now.colour); if (now.mode) root.setAttribute('data-theme', now.mode)
+        if (!now) { root.removeAttribute('data-persona'); if (mine) back(); return }
+        root.setAttribute('data-persona', now.colour); if (now.mode) { root.setAttribute('data-theme', now.mode); mine = true } else if (mine) back()
     }
     function letters() { var spots = document.querySelectorAll('[data-persona-letters]'); for (var i = 0; i < spots.length; i++) spots[i].textContent = now ? now.letters : '' }
     wear()
