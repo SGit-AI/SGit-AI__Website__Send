@@ -53,6 +53,19 @@ test('/secret/ and /secret/share/: the colour and the mode are there before the 
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
+/* The rule changed on 28 December 2026 (cl-1.security.semgrep, on pull request 12): a closed page opens the menu of the personas too, at a press on the
+ * name in the bar. The rule kept the list off a screen that others see, and a press asks for it. Before the press nothing of it is loaded or read. */
+test('/secret/ and /secret/share/ open the menu at a press, and only then: before it nothing of the menu is loaded, after it the list is there, and closed it is gone from the page', async () => {
+    const v = await M.visitor()
+    for (const at of ['/secret/', '/secret/share/']) {
+        const p = await page(v, { colour: 'amber', mode: 'night', letters: 'MO', tab: '' }, { at }), files = () => p.evaluate(() => performance.getEntriesByType('resource').map(r => r.name.split('/').pop()).filter(n => /^persona/.test(n) && n !== 'persona-paint.js'))
+        await p.waitForSelector('nav.site .sign[data-identity]', { timeout: WAIT }); assert.deepEqual(await files(), [], at); assert.equal(await p.locator('.persona-one').count(), 0)
+        await p.click('nav.site .sign'); await p.waitForSelector('dialog .persona-one', { timeout: WAIT }); assert.ok((await files()).includes('persona-switch.mjs'), 'this would have seen it'); assert.equal(await p.innerText('dialog .persona-one b'), 'Made-Up Owl', at)
+        await p.keyboard.press('Escape'); await p.waitForSelector('dialog', { state: 'detached', timeout: WAIT }); assert.equal(await p.locator('.persona-one, .persona-box').count(), 0, `${at}: nothing of the list stays`); await p.close()
+    }
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
 test('what is not on the lists draws the plain page: a colour that is not ours, a mode that is not day or night, letters that are not one or two letters', async () => {
     const v = await M.visitor()
     for (const [look, colour, mode] of [[{ colour: 'url(https://example.invalid/x)', mode: 'night' }, null, null], [{ colour: 'red' }, null, null], [{ colour: 'rose', mode: 'url(x)' }, 'rose', 'browser'], ['not json', null, null]]) {
