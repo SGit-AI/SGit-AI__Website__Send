@@ -206,9 +206,10 @@ def drawn(im):
             for n, (parts, both) in enumerate(PLANS):
                 parts = [[[sum(e[i % 2:i + 1:2]) for i in range(len(e))] for e in p] for p in parts]; patches = [q for p in parts for q in zip(p, p[1:])]
                 if both: patches = patches + [[[v if i % 2 else 1600 - v for i, v in enumerate(e)] for e in p] for p in patches]
-                for size in SIZES:  # the likely ones first: there the marks have the colours of the key
-                    some = [at(p) for p in itertools.islice(marks(patches, size), 200)]; tries.append((sum(min(far(c, p) for p in key) ** .5 for c in some), n, -size, patches))
-            for _, _, size, patches in sorted(tries, key=lambda t: t[:3])[:30]:
+                for size in SIZES:  # likely ones first: marks in the colours of the key, each as often
+                    near, who = zip(*(min((far(at(p), k), i) for i, k in enumerate(key)) for p in itertools.islice(marks(patches, size), 200))); N = len(who)
+                    tries.append((sum(d ** .5 for d in near) / N * (40 * sum(map(who.count, who)) / N ** 2 - 9), n, -size, patches))
+            for _, _, size, patches in sorted(tries, key=lambda t: t[:3]):
                 if late(): return None
                 body = [at(p) for p in marks(patches, -size)]; got = decode(body[:len(body) // 4 * 4], key)
                 if got: return got

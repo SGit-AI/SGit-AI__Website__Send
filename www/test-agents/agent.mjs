@@ -167,9 +167,9 @@ function drawn(file) {
         for (const [parts, both] of PLANS) {
             const half = parts.flatMap(p => { const s = p.map(e => { const o = []; for (const [i, v] of e.entries()) o.push(v + (i > 1 ? o[i - 2] : 0)); return o }); return s.slice(1).map((e, i) => [s[i], e]) })
             const patches = both ? [...half, ...half.map(p => p.map(e => e.map((v, i) => i % 2 ? v : 1600 - v)))] : half
-            for (const size of SIZES) { let off = 0, n = 0; for (const p of marks(patches, size)) { const c = at(p); off += Math.sqrt(Math.min(...key.map(q => far(c, q)))); if (++n === 200) break } tries.push({ off, patches, size }) }      // the likely ones first: there the marks have the colours of the key
+            for (const size of SIZES) { let off = 0, n = 0; const often = [0, 0, 0, 0]; for (const p of marks(patches, size)) { const c = at(p), d = key.map(q => far(c, q)), least = Math.min(...d); off += Math.sqrt(least); often[d.indexOf(least)]++; if (++n === 200) break } tries.push({ off: off / n * (1 + 40 * often.reduce((t, v) => t + (v / n - .25) ** 2, 0)), patches, size }) }      // the likely ones first: there the marks have the colours of the key, and each about as often (a plain part of the picture has one)
         }
-        for (const { patches, size } of tries.sort((a, b) => a.off - b.off).slice(0, 30)) { if (late()) return null; const got = decode([...marks(patches, size)].map(at), key); if (got) return got }
+        for (const { patches, size } of tries.sort((a, b) => a.off - b.off)) { if (late()) return null; const got = decode([...marks(patches, size)].map(at), key); if (got) return got }
     }
     return null
 }
