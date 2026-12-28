@@ -94,3 +94,15 @@ describe('Your Send: accounts of just this browser', () => {
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.keyring.v1')), was, 'nothing written outside the account'); v.faults.length = 0; await v.context.close()
     })
 })
+
+test('the ways in fit a phone at double text, in English and Portuguese, and stand side by side on a computer (#638)', async () => {
+    const v = await visitor(), { page } = v
+    for (const lang of ['', '/pt']) for (const width of [320, 390, 1280]) for (const size of ['', '200%']) {
+        const at = `${lang}/login/ ${width} ${size || '100%'}`; await page.setViewportSize({ width, height: 800 }); await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); await page.evaluate(s => { document.documentElement.style.fontSize = s }, size)
+        const wide = () => page.evaluate(() => document.documentElement.scrollWidth > innerWidth); assert.ok(!await wide(), `${at}: no sideways scroll`)
+        await page.focus('input[name=ends]'); for (let i = 0; i < 6; i++) { await page.keyboard.press('Tab'); assert.ok(!await wide(), `${at}: Tab ${i + 1}`) }
+        await page.locator('#what-can-go-wrong summary').press('Enter'); assert.ok(!await wide(), `${at}: the help open`)
+        if (width === 1280 && !size) { const tops = await page.$$eval('.login-ways > section', s => s.map(x => Math.round(x.getBoundingClientRect().top))); assert.ok(tops.length > 1 && new Set(tops).size === 1, `${at}: side by side`) }
+    }
+    clean(v); await v.context.close()
+})
