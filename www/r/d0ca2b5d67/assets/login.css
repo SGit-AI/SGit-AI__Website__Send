@@ -1,0 +1,47 @@
+/* login.css, with its comments: website/assets/login.css of github.com/SGit-AI/SGit-AI__Website__Send */
+.login-page { padding-bottom: 64px; padding-top: 28px; }          /* the wide look (product.css) takes the space around words away: here it is given back */
+.login-page p, .login-page ul { margin: 0 0 var(--sg-sp-3); }
+.login-page > h1 { margin: 0 0 var(--sg-sp-3); }
+.login-page h2 { font-size: 1.45rem; margin: 0 0 var(--sg-sp-3); }
+.login-page h3 { margin: 0 0 var(--sg-sp-2); }
+.login-ways { display: grid; gap: var(--sg-sp-4); grid-template-columns: repeat(auto-fit, minmax(min(100%, 16rem), 1fr)); margin: var(--sg-sp-4) 0; }          /* side by side where there is room, and never wider than the page (#638) */
+.login-ways > section { padding: var(--sg-sp-4); border: 1px solid var(--sg-border); border-radius: var(--sg-radius); min-width: 0; overflow-wrap: anywhere; }
+.login-ways h2, .login-area h2 { margin-top: 0; }
+.login-ways fieldset { border: 0; padding: 0; margin: var(--sg-sp-3) 0; min-width: 0; }
+.login-ways input[type=file] { max-width: 100%; }
+.login-ways legend { font-weight: 600; margin-bottom: var(--sg-sp-1); }
+.login-ways label { display: flex; gap: var(--sg-sp-2); align-items: center; min-height: 44px; }
+.login-ways button, .login-area button { min-height: 44px; }
+.login-area section { margin: var(--sg-sp-4) 0; padding-top: var(--sg-sp-3); border-top: 1px solid var(--sg-border); }
+.login-area ul { padding-left: var(--sg-sp-4); }
+.login-area li { overflow-wrap: anywhere; }
+.login-page:has(.login-stage) > :is(h1, .sg-lead) { display: none; }          /* with an identity, its name is the title of the page */
+.login-page:has(.login-stage) > .progress { margin: 0 0 var(--sg-sp-3); }
+.login-page:has(.login-stage) > .progress:empty { display: none; }
+.login-stage { background: radial-gradient(120% 90% at 82% 118%, var(--sg-accent-hover), transparent 62%), var(--sg-stage); border-radius: 22px; color: var(--sg-on-stage-muted); padding: 22px 20px 74px; }
+.login-stage :focus-visible { outline: 3px solid var(--sg-on-stage); outline-offset: 3px; }
+.login-name { align-items: center; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.login-name h1 { color: var(--sg-on-stage); font-size: min(clamp(1.8rem, 7vw, 2.8rem), 13vw); line-height: 1.12; margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.login-area .login-name button { background: transparent; border: 1.5px solid var(--sg-stage-line); border-radius: 50%; color: var(--sg-on-stage); cursor: pointer; display: grid; flex: none; height: 44px; padding: 0; place-items: center; width: 44px; }
+.login-area .login-name button:hover { border-color: var(--sg-glow); }
+.login-stage .icon { height: 20px; width: 20px; }
+#to-where { align-items: center; color: var(--sg-on-stage-muted); display: inline-flex; gap: 8px; margin-top: 4px; min-height: 44px; }
+.icon { fill: none; flex: none; height: 28px; stroke: currentColor; stroke-linecap: round; stroke-linejoin: round; stroke-width: 1.75; width: 28px; }
+.icon .mark { fill: var(--sg-amber); stroke: none; }
+.login-do { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.6rem), 1fr)); margin: -56px 12px var(--sg-sp-5); position: relative; }
+.login-tile { background: var(--sg-bg); border: 1.5px solid var(--sg-border); border-radius: 20px; box-shadow: var(--sg-lift); color: var(--sg-text); display: flex; flex-direction: column; gap: 8px; min-width: 0; overflow-wrap: anywhere; padding: 14px; text-decoration: none; }
+.login-tile b { color: var(--sg-text-heading); display: block; font-size: 1.08rem; line-height: 1.2; }
+.login-tile small { color: var(--sg-text-muted); display: block; font-size: .95rem; line-height: 1.35; margin-top: 3px; }
+.login-tile:hover { border-color: var(--sg-accent); color: var(--sg-text); }
+.login-icon { background: var(--sg-accent-subtle); border-radius: 13px; color: var(--sg-accent); display: grid; flex: none; height: 44px; place-items: center; width: 44px; }
+.login-tile:first-child { align-items: center; background: var(--sg-accent); border-color: var(--sg-accent); flex-direction: row; gap: 14px; grid-column: 1 / -1; }          /* the first thing to do, across the row */
+.login-tile:first-child :is(b, small) { color: var(--sg-on-accent); }
+.login-tile:first-child .login-icon { background: var(--sg-stage); color: var(--sg-on-stage); }
+.login-tile:first-child:hover { background: var(--sg-accent-hover); }
+@media (min-width: 40rem) { .login-do { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+@media (min-width: 60rem) {          /* five in one row, the first one wider */
+    .login-stage { padding: 34px 32px 104px; }
+    .login-do { grid-template-columns: 1.4fr repeat(4, minmax(0, 1fr)); margin-inline: 32px; margin-top: -76px; }
+    .login-tile { padding: 18px; }
+    .login-tile:first-child { align-items: flex-start; flex-direction: column; gap: 8px; grid-column: auto; }
+}
