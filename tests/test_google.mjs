@@ -89,6 +89,75 @@ describe('google: a file through the sender\'s own Google Drive', { concurrency:
 
         await a.page.goto(origin + '/keys/'); await a.page.waitForSelector('#keys h3'); assert.match(await a.page.innerText('#keys'), /quarterly-tulips\.bin \(in your Google Drive\)/); assert.equal(await a.page.locator('[data-revoke]').count(), 0); assert.deepEqual([...a.faults, ...b.faults], [])
     })
+    test('the trial of 605: a file that one device sent to Drive is listed on another, after a sign-in on /admin/drive-check/', async () => {
+        const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
+        await ready(a, file); await signIn(a); await send(a); const [made] = g.files.values()
+        await b.page.goto(origin + '/admin/drive-check/'); const p = await popup(b, '#trial-sign-in'); await p.click('#yes')
+        await says(b.page, '#trial-says', /One file that Send made in this Drive\./); assert.match(await b.page.innerText('#trial-files'), new RegExp(made.name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')))
+        assert.deepEqual(elsewhere(b).filter(o => o !== new URL(g.base).origin), [], 'it reaches Google only'); await a.context.close(); await b.context.close()
+    })
+    test('piece E behind the stand-in: an identity kept in Drive; another device adds to it; a race is read and merged again; a stranger\'s change is refused and nothing is written', async () => {
+        const g = await pretendGoogle({}), b = await visitor(g), { page } = b
+        await page.goto(origin + '/admin/drive-check/'); const p = await popup(b, '#trial-sign-in'); await p.click('#yes'); await says(page, '#trial-says', /Send made in this Drive|No file that Send made/)
+        await page.evaluate(async () => {          // the modules of the page itself: the token of google.js is in its memory
+            const at = document.querySelector('script[src*="drive-check"]').src, mod = n => import(new URL(n, at).href)
+            const [google, F, D, { loadApi }] = await Promise.all([mod('google.js'), mod('identity-file.mjs'), mod('drive-identity.mjs'), mod('api.js')]), send = await loadApi()
+            const keyOf = async () => { const pair = await send.keys.makeKeyPair(), k = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: true }); return { fingerprint: k.fingerprint, privateKey: k.privateKey, publicText: await send.keys.publicKeyText(k.publicKey), created: new Date().toISOString() } }
+            const k = await keyOf(), entry = (id, more = {}) => ({ id, kind: 'send-transfer', label: id + '.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString(), ...more })
+            const mine = await F.write({ send, account: { name: 'Made Up', ends: 'never' }, keys: [k], contacts: [], ring: { entries: [entry('a1')] } })
+            window.T = { google, F, D, send, k, keyOf, entry, mine, ...await D.keepInDrive({ send, google, mine, name: 'send-identity-Made-Up.txt' }) }
+        })
+        g.o.noContent = true; assert.match(await page.evaluate(async () => { try { await T.D.keepInDrive({ send: T.send, google: T.google, mine: T.mine, name: 'send-identity-Made-Up-2.txt' }); return 'kept' } catch (e) { return e.message } }), /./)
+        assert.equal(g.files.size, 1, 'an upload that failed leaves no empty identity file behind (security round 250)')
+        assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.deepEqual(Object.keys(f.appProperties).sort(), ['id', 'kind', 'v']); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(String(f.data), /^This file is a Send identity with its private keys\./)
+        const run = code => page.evaluate(code)
+        // another device adds a file sent; this one syncs and has both, and so has Drive
+        await run(async () => { const { google, F, send, fileId, entry } = T, { text, revision } = await google.readIdentity(fileId), there = await F.parsed(text); there.sent.push(entry('b1')); await google.writeIdentity(fileId, await F.asText(there), revision) })
+        assert.deepEqual(await run(async () => { const r = await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId }); T.mine = r.file; return r.file.sent.map(e => e.id).sort() }), ['a1', 'b1'])
+        assert.match(String(f.data), /"b1"/); assert.match(String(f.data), /"a1"/)
+        // a race: another device writes between the read and the write; it is read and merged again, and nothing is lost
+        g.o.other = file => { file.rev++ }; const before = g.log.filter(r => r.method === 'PATCH').length
+        assert.deepEqual(await run(async () => (await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId })).file.sent.map(e => e.id).sort()), ['a1', 'b1']); assert.equal(g.log.filter(r => r.method === 'PATCH').length, before + 1, 'written once, after reading again')
+        // a stranger's change: refused whole, with its sentence, and Drive's copy is not written over
+        const refused = async change => { const kept = Buffer.from(f.data); await change(); const said = await run(async () => { try { await T.D.sync({ send: T.send, google: T.google, mine: T.mine, fileId: T.fileId }); return 'synced' } catch (e) { return e.message } }); const patches = g.log.filter(r => r.method === 'PATCH').length; f.data = kept; return [said, patches] }
+        const raw = code => run(`(async () => { const { google, F, fileId, mine } = T, { text, revision } = await google.readIdentity(fileId), x = await F.parsed(text); ${code}; await google.writeIdentity(fileId, JSON.stringify(x), revision) })()`)
+        for (const [change, said] of [
+            ["x.keys[0].encrypt.private = x.keys[0].encrypt.private.slice(0, 300) + (x.keys[0].encrypt.private[300] === 'A' ? 'B' : 'A') + x.keys[0].encrypt.private.slice(301)", /does not match its own public half|damaged/],
+            ["x.keys[0].encrypt.public = mine.keys[0].encrypt.public.slice(0, 40) + 'AAAA' + mine.keys[0].encrypt.public.slice(44)", /does not match its own public half|damaged/],
+            ["x.sent.push({ id: 'evil', kind: 'send-transfer', endpoint: 'https://made-up.example' })", /a server that Send does not use/]]) {
+            const was = g.log.filter(r => r.method === 'PATCH').length + 1, [got, patches] = await refused(() => raw(change)); assert.match(got, said); assert.equal(patches, was, 'only the stranger\'s write, none of ours')
+        }
+        // other keys in Drive: never merged, it stops and asks
+        const [other] = await refused(() => run(async () => { const { google, F, send, fileId, keyOf } = T, { revision } = await google.readIdentity(fileId), k2 = await keyOf(); await google.writeIdentity(fileId, await F.asText(await F.write({ send, account: { name: 'Made Up', ends: 'never' }, keys: [k2], contacts: [], ring: { entries: [] } })), revision) }))
+        assert.match(other, /other keys in your Google Drive than in this browser\. Nothing was changed/)
+        assert.ok(!JSON.stringify(await kept(b)).includes(g.token), 'no token in any storage'); await b.context.close()
+    })
+    test('piece E on a page of its own: off, nothing of it shows; on, kept in Drive, taken in on another device, in step both ways, deleted in both; /login/ reaches nothing outside', async () => {
+        const g = await pretendGoogle({}), on = { settings: { ...g.settings, identities: true } }
+        const off = await visitor(g); await off.page.goto(origin + '/login/'); await off.page.waitForSelector('#start'); assert.equal(await off.page.locator('#from-drive').count(), 0); assert.equal(await off.page.isDisabled('#google'), true)
+        await off.page.click('#start'); await off.page.waitForSelector('#mine'); assert.equal(await off.page.locator('#to-drive-page').count(), 0, 'the switch is off on the site')
+        await off.page.goto(origin + '/login/drive/'); await off.page.waitForSelector('#drive-off'); await off.context.close()
+        const a = await visitor(on, { accept: true }), b = await visitor(on, { accept: true })
+        await a.page.goto(origin + '/login/'); await a.page.click('#start'); await a.page.waitForSelector('#to-drive-page', { timeout: 10000 })
+        assert.equal(await a.page.evaluate(async () => { try { await fetch('https://www.googleapis.com/drive/v3/about'); return 'reached' } catch { return 'refused' } }), 'refused', '/login/ reaches nothing outside (security round 252)')
+        assert.doesNotMatch(await a.page.evaluate(() => document.querySelector('meta[http-equiv="Content-Security-Policy"]').content), /googleapis/)
+        await a.page.click('#to-drive-page'); await a.page.waitForSelector('#to-drive', { timeout: 10000 })
+        assert.match(await a.page.innerText('#drive-risk'), /Google can read it[\s\S]*copy it to its disk[\s\S]*shared by mistake/)
+        const pa = await popup(a, '#to-drive'); await pa.click('#yes'); await says(a.page, '#drive-says', /Kept in your Google Drive too/)
+        assert.equal(g.files.size, 1); const [f] = g.files.values(); assert.equal(f.appProperties.kind, 'send-identity'); assert.match(f.name, /^send-identity-[\p{L}\p{N}-]+-\d{4}-\d\d-\d\d\.txt$/u)
+        await b.page.goto(origin + '/login/'); await b.page.waitForSelector('#from-drive'); await b.page.click('#from-drive'); await b.page.waitForSelector('#from-drive', { timeout: 10000 })
+        const pb = await popup(b, '#from-drive'); await pb.click('#yes'); await b.page.waitForSelector('[data-drive-file]'); await b.page.click('[data-drive-file]'); await says(b.page, '#drive-says', /from your Google Drive/)
+        const print = async p => { await p.goto(origin + '/keys/'); await p.waitForSelector('#my-key [data-key]', { timeout: 10000 }); return p.getAttribute('#my-key [data-key]', 'data-key') }
+        assert.equal(await print(b.page), await print(a.page), 'the same identity, the same key, on both')
+        await b.page.evaluate(() => { const id = JSON.parse(localStorage.getItem('send.sgit.ai.accts'))[0].id, k = `send.sgit.ai.acct.${id}/send.sgit.ai.keyring.v1`, r = JSON.parse(localStorage.getItem(k) ?? '{"version":1,"entries":[]}'); r.entries.push({ id: 'from-b', kind: 'send-transfer', label: 'from-b.txt', endpoint: 'https://send.sgraph.ai', created: new Date().toISOString() }); localStorage.setItem(k, JSON.stringify(r)) })
+        for (const v of [b, a]) { await v.page.goto(origin + '/login/drive/'); const p = await popup(v, '#drive-sync'); await p.click('#yes'); await says(v.page, '#drive-says', /In step with your Google Drive/) }
+        assert.ok((await a.page.evaluate(() => Object.entries(localStorage).filter(([k]) => k.endsWith('/send.sgit.ai.keyring.v1')).map(([, v]) => v).join(''))).includes('from-b'), 'what the other device added is here')
+        await a.page.click('#delete-both'); await says(a.page, '#drive-says', /Deleted, here and in your Google Drive/)
+        assert.equal(g.files.size, 0, 'deleted from Drive for good, not into the bin'); assert.equal(await a.page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts') ?? '[]').length), 0)
+        await b.page.goto(origin + '/login/'); await b.page.click('#remove'); await b.page.waitForSelector('#end-drive'); assert.match(await b.page.innerText('#end-drive'), /Delete it here leaves it there/)
+        for (const v of [a, b]) assert.ok(!JSON.stringify(await kept(v)).includes(g.token), 'no token in any storage')
+        await a.context.close(); await b.context.close()
+    })
     test('take it back: the link stops, the file is in the bin, the keys page says so; and signing out ends the sign-in at Google', async () => {
         const file = fileOf(3000), g = await pretendGoogle({ size: lockedSize(file) }), a = await visitor(g), b = await visitor(g)
         await ready(a, file); await signIn(a); await send(a); const key = await a.page.innerText('#key-apart'), link = await a.page.textContent('#address-link'); assert.match(link, /#g\.[\w-]+$/); assert.match(key, /^[\w-]{43}$/)

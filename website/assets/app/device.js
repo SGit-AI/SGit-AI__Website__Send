@@ -129,16 +129,27 @@ function browserNotes(accountKeys, tabOnly) {
                     known.has(key) && h('details', {}, h('summary', {}, 'Storage name'), h('code', { class: 'mono' }, key))))
             }
             return entries.length ? h('ul', {}, entries) : h('p', {}, 'Nothing stored here.')
-        } catch { return h('p', {}, 'This browser did not allow a check here.') }
+        } catch { return null }
     }
     const content = h('div', {}), panel = h('details', { id: 'browser-notes', class: 'card' }, h('summary', {}, 'See what this browser keeps'), content)
     panel.addEventListener('toggle', () => {
         if (!panel.open) return content.replaceChildren()
+        const lists = h('div', {}), feedback = h('p', { role: 'status', class: 'muted' })
+        function refresh(announce) {
+            const browser = list(() => localStorage), tab = list(() => sessionStorage)
+            const blocked = () => h('p', {}, 'This browser did not allow a check here.')
+            lists.replaceChildren(h('h3', {}, 'In this browser'), browser ?? blocked(),
+                h('h3', {}, 'In this tab'), tab ?? blocked())
+            if (announce) feedback.textContent = browser && tab ? 'Checked both lists again.' : 'Some settings or notes could not be checked.'
+        }
+        refresh(false)
         content.replaceChildren(
             keyCounts(accountKeys, tabOnly),
-            h('h3', {}, 'In this browser'), list(() => localStorage),
-            h('h3', {}, 'In this tab'), list(() => sessionStorage),
-            h('p', { class: 'muted' }, 'Sizes apply to settings and notes only, in UTF-8 bytes. Values and unfamiliar names stay hidden. Close and reopen to check again.'))
+            h('details', {}, h('summary', {}, 'How Send reads settings and notes'),
+                h('p', {}, 'This page can read the stored text without asking you first. It measures the text in UTF-8 bytes. It does not open the files listed in it.'),
+                h('p', {}, 'The browser gives no date for when each setting or note was saved. Values and unfamiliar names stay hidden.')),
+            row(button('Refresh settings and notes', () => refresh(true), 'secondary', { id: 'refresh-notes' })),
+            feedback, lists)
     })
     return panel
 }

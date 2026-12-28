@@ -8,7 +8,6 @@
  "A folder that remembers": "Uma pasta que se lembra",
  "A read key that leaks means the vault's contents are as public as wherever it went; revocation is not retroactive, because anyone who fetched the objects keeps them. A vault key that leaks means rotating: make a new vault, copy the files, re-share the new read key, and stop using the old one.": "Se for uma chave de leitura, o que está no cofre fica tão público como o sítio onde ela foi parar; pará-la não volta atrás no tempo, porque quem já foi buscar os objetos fica com eles. Se for a chave do cofre, é preciso trocar: faz um cofre novo, copia os ficheiros, partilha a nova chave de leitura, e deixa de usar o antigo.",
  "A vault is a folder of files, encrypted in your browser, versioned like git: every change is a commit, the history is kept, two devices can work on it and merge, and a laptop can": "Um cofre é uma pasta de ficheiros, encriptada no teu navegador, com versões como no git: cada mudança é um commit, a história fica guardada, dois aparelhos podem trabalhar nele e juntar o que fizeram, e num portátil podes fazer um",
- "As storyboards:": "Em histórias em desenhos:",
  "Key": "Chave",
  "Keys, and in the links you hand out": "Chaves, e nos links que dás",
  "Keys, per server": "Chaves, por servidor",

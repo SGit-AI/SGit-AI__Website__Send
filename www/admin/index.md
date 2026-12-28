@@ -2,7 +2,7 @@
 
 > The links that we use to run send.sgit.ai, on one page. What waits for Dinis, the work, the designs, the site and the cell.
 
-*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.34 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/admin/> · send.sgit.ai v0.2.35 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -37,6 +37,8 @@ What to look at, and what waits for you.
 - [**Debriefs** Articles about how we work: what we did, what went wrong, what we learned.](/admin/debriefs/)
 
 - [**Bring in another account** The prompt for a new session on any AI account, to copy.](/admin/join/)
+
+- [**Drive on a second device** A check for issue 605: sign in with Google and see the files that Send made in your Drive.](/admin/drive-check/)
 
 - [**Requests for the Send team** What we need from the service behind Send, for the team that runs it. To copy.](/admin/requests/)
 

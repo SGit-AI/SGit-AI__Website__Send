@@ -1,0 +1,18 @@
+---
+title: Drive on a second device
+description: A check for Issues__Send 605: sign in with Google and see the files that Send made in your Drive, also those made on another device.
+look: product
+index: no
+policy: [server, drive]
+---
+<div class="h-wrap h-admin">
+<div class="h-admin__top"><h1>Drive on a second device</h1>
+<p class="h-lead">Sign in with Google, and this page lists the files that Send made in your Google Drive. Use it on a device where you did not send them: if they are listed, Send can find an identity kept in Drive there too.</p>
+<p>It asks for the same one permission as sending through Drive: only the files that Send makes. It changes nothing, and it keeps nothing.</p>
+<p class="h-btns"><button class="h-btn" id="trial-sign-in" type="button">Sign in with Google</button></p>
+<p id="trial-says" class="progress" role="status"></p>
+<ul id="trial-files"></ul>
+<p>When this page shows the files, <a href="/login/drive/">the page of an identity in Google Drive</a> can be switched on. Until then it says that it is not.</p>
+<p><a href="/admin/">Back to Admin</a></p></div>
+</div>
+<script type="module" src="/assets/app/drive-check.js"></script>

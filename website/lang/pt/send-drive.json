@@ -31,7 +31,6 @@
  "Stopped, but we could not remove the encrypted file. It is in your Drive, as \"{}\". Delete it there. Nobody has a link to it.": "Parado, mas não conseguimos tirar o ficheiro encriptado. Está no teu Drive, com o nome \"{!}\". Apaga-o lá. Ninguém tem um link para ele.",
  "Stopped. Nothing was saved in your Drive.": "Parado. Nada foi guardado no teu Drive.",
  "Stopped. The encrypted file is in the bin of your Drive, because Google did not let us delete it.": "Parado. O ficheiro encriptado está no lixo do teu Drive, porque o Google não nos deixou apagá-lo.",
- "Take it back": "Tirar",
  "Taken back": "Tirado",
  "Taking it back…": "A tirar…",
  "The Google window looks closed. If you closed it, sign in again. If it is still open, carry on there.": "A janela do Google parece fechada. Se a fechaste, entra outra vez. Se ainda está aberta, continua nela.",

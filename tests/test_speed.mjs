@@ -74,7 +74,9 @@ test('the budget (tools/budget.json) counts what a browser really asks for', asy
     for (const [p, most] of Object.entries(budget)) {
         v.asked.length = 0; await page.goto(SITE + p); if (p !== '/') await page.waitForLoadState('networkidle')      // the home page loads its box a second after the load, on purpose (#385)
         const asked = v.asked.filter(u => !LATER.test(u) && !u.startsWith(NOTES) && !/\/count\/|icon|webmanifest/.test(u) && !(p.startsWith('/secret/') && /\/obs\/(config|sg-obs)\.js$/.test(u)))          // not the counting frame of the closed pages
-        assert.ok(asked.length <= most.requests, `${p} asks for ${asked.length}`); assert.ok(asked.length > 8, p)
+        // The home page is counted at its load. The first of the example pictures, below the screen, are lazy: the browser asks for them a moment before the load or a moment after it. So they have a limit of their own, and not a place among the 17
+        const lazy = p === '/' ? new Set(await page.$$eval('img[loading=lazy]', all => all.map(i => i.src))) : new Set(), first = asked.filter(u => !lazy.has(u)), far = asked.filter(u => lazy.has(u))
+        assert.ok(first.length <= most.requests, `${p} asks for ${first.length}: ${first.join(' ')}`); assert.ok(first.length > 8, p); assert.ok(far.length <= 2, `${p} asks for ${far.length} pictures that are below the screen: ${far.join(' ')}`)
     }
     await v.context.close()
 })

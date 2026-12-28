@@ -50,6 +50,7 @@ export async function pretend(o = {}, { origin, cleanup }) {
         }
         if (u.pathname === '/upload/files' && q.method === 'PUT') return no(404, 'notFound')
         const [, id, sub] = /^\/drive\/files\/([^/]+)(\/permissions.*)?$/.exec(u.pathname) || [], f = g.files.get(id)
+        if (q.method === 'GET' && u.searchParams.get('alt') === 'media' && bearer) { if (!g.tokens.has(bearer)) return no(401, 'authError'); return f && f.appProperties ? answer(200, f.data, { 'content-type': 'text/plain' }) : no(404, 'notFound') }          // an identity file, read by the one who signed in (#605 piece E)
         if (q.method === 'GET' && u.searchParams.get('alt') === 'media') {                                                       // the public address: a key, and no sign-in
             assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer && !q.headers.cookie)
             if (o.public) return no(...o.public)
@@ -58,6 +59,14 @@ export async function pretend(o = {}, { origin, cleanup }) {
         }
         if (q.method === 'GET' && u.searchParams.get('fields') === 'size') { assert.equal(u.searchParams.get('key'), KEY); assert.ok(!bearer); return f && f.permissions.some(p => p.type === 'anyone') ? answer(200, { size: String(f.data.length) }) : no(404, 'notFound') }          // is it still there? (#418)
         if (!g.tokens.has(bearer)) return no(401, 'authError')
+        if (q.method === 'GET' && u.pathname === '/drive/files') {          // the files of this app: what drive.file shows (#605); an identity file by its appProperties
+            const ask = u.searchParams.get('q'), kind = /appProperties has \{ key='kind' and value='([\w-]+)' \} and trashed = false/.exec(ask)?.[1]; assert.ok(ask === 'trashed = false' || kind, ask)
+            return answer(200, { files: [...g.files.values()].filter(f => !f.trashed && (!kind || f.appProperties?.kind === kind)).map(f => ({ id: f.id, name: f.name, createdTime: '2026-12-27T18:00:00.000Z' })) })
+        }
+        if (q.method === 'POST' && u.pathname === '/drive/files') { const m = JSON.parse(body); assert.deepEqual(Object.keys(m.appProperties).sort(), ['id', 'kind', 'v']); const fid = '1' + randomBytes(24).toString('base64url'); g.files.set(fid, { id: fid, name: m.name, data: Buffer.alloc(0), appProperties: m.appProperties, rev: 0, permissions: [{ id: 'owner1', type: 'user' }], trashed: false }); return answer(200, { id: fid }) }
+        { const [, pid] = /^\/upload\/files\/([^/]+)$/.exec(u.pathname) || []; if (pid && q.method === 'PATCH') { const pf = g.files.get(pid); if (!pf) return no(404, 'notFound'); if (o.noContent) { o.noContent = false; return no(403, 'storageQuotaExceeded') } pf.data = body; pf.rev++; return answer(200, { headRevisionId: 'r' + pf.rev }) } }
+        if (q.method === 'GET' && f && u.searchParams.get('fields') === 'headRevisionId' && o.other) { const other = o.other; o.other = null; other(f) }          // o.other(file): another device writes between the read and this check
+        if (q.method === 'GET' && f && /^headRevisionId/.test(u.searchParams.get('fields') ?? '')) return answer(200, { headRevisionId: 'r' + (f.rev ?? 0), ...(f.appProperties ? { appProperties: f.appProperties } : {}) })          // the files of this app: what drive.file shows (#605, /admin/drive-check/)
         if (q.method === 'DELETE' && !sub) { if (o.noDelete) return no(403, 'insufficientFilePermissions'); if (!g.files.delete(id)) return no(404, 'notFound'); g.deleted++; r.writeHead(204, cors); return r.end() }          // Cancel: for good (#418)
         if (u.pathname === '/upload/files' && q.method === 'POST') {
             if (o.off) return no(403, 'domainPolicy')

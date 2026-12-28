@@ -67,6 +67,11 @@
           "note": "The prompt for a new session on any AI account, to copy."
         },
         {
+          "title": "Drive on a second device",
+          "href": "/admin/drive-check/",
+          "note": "A check for issue 605: sign in with Google and see the files that Send made in your Drive."
+        },
+        {
           "title": "Requests for the Send team",
           "href": "/admin/requests/",
           "note": "What we need from the service behind Send, for the team that runs it. To copy."

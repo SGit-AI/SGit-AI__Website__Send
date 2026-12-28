@@ -102,10 +102,12 @@ function one(r) {
 /** After an entry went, the keyboard goes to the one that took its place, or to the last one. */
 function onTo(at) { const all = [...el.box.querySelectorAll('[data-forget]')], to = all[Math.min(at, all.length - 1)] ?? el.box.querySelector('a.btn'); to?.focus({ preventScroll: true }) }
 
+/** In an identity kept in Drive, the removal travels (#605 piece E). A page that has not loaded the API yet is in no identity of Drive here. */
+function marked(e) { let a = null; try { a = accountNow() } catch { return } if (a?.drive) import('./accounts.mjs').then(A => A.removed(a.storage, e.kind === 'send-transfer' ? 'sent' : 'other', e.id)).catch(() => {}) }
 function forget(e, name, at, alive) {
     const here = [...el.box.querySelectorAll('[data-forget]')].findIndex(b => b.dataset.forget === e.id)
     if (!sure(`Forget "${name}", sent on ${at}, on this device?${alive ? ' It stops nothing: whoever has the picture can still open the file. After this you cannot share it again or stop it from here.' : ''}`)) return
-    ring.remove(e.id); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })
+    ring.remove(e.id); marked(e); draw(); onTo(here); status(el.prog, `Forgotten here: ${name}.${alive ? ' The file itself still works.' : ''}`, 'ok'); el.prog.scrollIntoView({ block: 'nearest' })          // marked: in an identity kept in Drive, the removal travels (#605 piece E)
 }
 
 async function stopIt(e, name, at, pressed) {

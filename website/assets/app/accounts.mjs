@@ -130,6 +130,16 @@ export function leave(id, { local = globalThis.localStorage, session = globalThi
 }
 /** A name as a card takes it: the one rule of secret/name-rule.mjs, which key-card.mjs uses too. */
 export { fits }
+/** The file in Google Drive that an identity is kept in (#605 piece E): { fileId, revision }, or null for none. A tab identity is never kept there. */
+export function setDrive(id, drive, { local = globalThis.localStorage } = {}) {
+    local.setItem(ACCOUNTS, JSON.stringify(read(local, ACCOUNTS, []).map(a => a.id === id ? { ...a, drive: drive ? { fileId: String(drive.fileId), revision: String(drive.revision ?? '') } : undefined } : a)))
+}
+/** What was removed in an identity kept in Drive, so that the removal travels (drive-merge.mjs): { list, id, at }. In the identity's own storage. */
+export const REMOVED = 'send.sgit.ai.removed'
+export function removed(storage, list, id, now = Date.now()) {
+    if (!storage) return; let all = []; try { all = JSON.parse(storage.getItem(REMOVED)) ?? [] } catch { /* none */ }
+    storage.setItem(REMOVED, JSON.stringify([...all.filter(r => !(r.list === list && r.id === id)), { list, id: String(id), at: new Date(now).toISOString() }]))
+}
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
