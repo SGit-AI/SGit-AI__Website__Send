@@ -2,7 +2,7 @@
  *
  * The private half is made so that it can be copied out, because giving it to the person is what this page is for. It is put on the page as
  * text only after a press. It is never in storage, in an address, in the title, in a request or in a log. */
-import { $, show, say, copy, saveAs, leaving } from './common.mjs'
+import { $, show, say, copy, saveAs, sure, leaving } from './common.mjs'
 import { prints } from './read.mjs'
 import { keys, randomWords } from './api.mjs'
 
@@ -69,7 +69,7 @@ async function backup() {
 }
 
 function again() {
-    if (made && !made.saved && !confirm('You did not save this private key. Make another one, and lose this one?')) return
+    if (made && !made.saved && !sure('You did not save this private key. Make another one, and lose this one?')) return
     clear(); $('make').focus()
 }
 

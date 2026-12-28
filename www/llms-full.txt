@@ -7629,7 +7629,7 @@ Characters
 
 **Signs** ! # $ % & * + - . = ? @ ^ _ ~
 
-**Leave out letters that look alike** No I l 1 O 0 o. Good when somebody has to type it.
+**Leave out letters that look alike** Without I l 1 O 0 o. Good when somebody has to type it.
 
 ## Send or save it
 
