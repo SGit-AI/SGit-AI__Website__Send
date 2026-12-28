@@ -106,3 +106,16 @@ test('the ways in fit a phone at double text, in English and Portuguese, and sta
     }
     clean(v); await v.context.close()
 })
+
+test('with the keyboard, in English and Portuguese: after the name is saved it is on the new name, and Keep this identity takes it back to the button that asked (#641)', async () => {
+    for (const lang of ['', '/pt']) {
+        const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, on = () => page.evaluate(() => document.activeElement.id)
+        await go(page, `${lang}/login/`); await page.locator('#start').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
+        await page.fill('#identity-name', 'Pebble 42'); await page.locator('#save-name').press('Enter'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Pebble 42', null, { timeout: WAIT }); assert.equal(await on(), 'mine', `${lang}: on the new name`)
+        for (const opener of ['remove-top', 'remove']) {
+            await page.locator('#' + opener).press('Enter'); await page.waitForSelector('#keep', { timeout: WAIT }); await page.locator('#keep').press('Enter'); await page.waitForSelector('#mine', { timeout: WAIT })
+            assert.equal(await on(), opener, `${lang}: back on ${opener}`); assert.equal(await page.innerText('#mine'), 'Pebble 42', 'the identity is kept'); assert.ok(await page.evaluate(() => document.activeElement.matches(':focus-visible')), 'and the focus is seen')
+        }
+        clean(v); await v.context.close()
+    }
+})

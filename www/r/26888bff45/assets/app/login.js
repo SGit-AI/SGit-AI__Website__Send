@@ -6,7 +6,7 @@ import { GOOGLE } from './google-config.js'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/a49c6ba7e0/assets/login.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/26888bff45/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/: the Google Drive page in the language of this one (#637)
 const place = browserPlace()
@@ -130,16 +130,17 @@ async function area({ fresh = false, said = '' } = {}) {
 
 function nameField(account) {
     const field = h('input', { type: 'text', id: 'identity-name', value: account.name || '', maxlength: '40', autocomplete: 'off', 'aria-label': 'The name of this identity' })
-    const save = button('Save the name', () => { try { rename(account.id, field.value); area({ said: 'The name is changed. New cards say the new name; contacts keep the name that they gave you.' }) } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })
+    const save = button('Save the name', async () => { try { rename(account.id, field.value); await area({ said: 'The name is changed. New cards say the new name; contacts keep the name that they gave you.' }); box.querySelector('#mine')?.focus() } catch (e) { status(prog, e.message, 'error') } }, 'secondary', { id: 'save-name' })          // the keyboard goes to the new name (#641)
     return h('span', { class: 'identity-name' }, field, save)
 }
 
-function ending() {
+function ending(ev) {
+    const from = ev?.currentTarget?.id          // the button that asked, so that Keep this identity takes the keyboard back to it (#641)
     box.replaceChildren(h('div', { class: 'login-area' }, h('h2', { id: 'end', tabindex: '-1' }, 'Delete this identity'),
         h('p', {}, 'What is in your identity goes: the list of what you sent in it and the keys to open those files, and its contacts.'),
         h('p', {}, 'None of it can be brought back, but for what is in the file that you take with you.'),
         h('p', {}, 'What it cannot do: the files themselves still open for whoever has their picture, until they end. To stop one for everybody, do it first in What you sent.'),
-        h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep this identity', () => area(), 'secondary', { id: 'keep' })),
+        h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take' }), button('End it now', endNow, 'danger', { id: 'end-now' }), button('Keep this identity', async () => { await area(); (from && box.querySelector(`#${CSS.escape(from)}`) || box.querySelector('#mine'))?.focus() }, 'secondary', { id: 'keep' })),
         h('p', { class: 'sg-warn', id: 'take-says' }, h('strong', {}, 'Take it with you saves one file that is not encrypted.'), ' Whoever has it is you: it holds your keys, your contacts, any access keys and what you sent, so it can read what was sent to you, sign as you, and stop what you sent. Keep it to yourself.'), current()?.drive ? h('p', { class: 'sg-warn', id: 'end-drive' }, 'This identity is kept in your Google Drive too, and Delete it here leaves it there. To delete it in both, use ', h('a', { href: `${HERE_LANG}/login/drive/` }, 'Delete it here and in Google Drive'), ' on its Google Drive page.') : ''))
     box.querySelector('#end').focus()
 }
