@@ -38,7 +38,20 @@ function draw() {
     const found = matching(all, { text, show }), n = found.length
     const title = text || show !== 'all' ? (n === 0 ? 'No file matches' : n === 1 ? 'One file matches' : `${n} files match, the newest first`) : all.length === 1 ? 'One file' : `${all.length} files, the newest first`
     el.box.replaceChildren(h('h2', { id: 'how-many', 'aria-live': 'polite' }, title), stopBar(), h('ul', { class: 'list sent-list' }, found.slice(0, shown).map(one)),
-        n > shown && button(`Show all ${n}`, () => { shown = Infinity; draw() }, 'secondary', { id: 'show-all' }) || '')
+        n > shown && button(`Show all ${n}`, showAll, 'secondary', { id: 'show-all' }) || '')
+}
+
+/** The button goes away. Continue at the first new file, including its checkbox if present. */
+function showAll() {
+    const firstNew = shown
+    shown = Infinity
+    draw()
+    const row = el.box.querySelectorAll('.sent-list > li')[firstNew]
+    // A file may have ended since the last count in "May still work".
+    if (!row) return el.find.querySelector('#find-text').focus()
+    const target = row.querySelector('[data-pick]') ?? row.querySelector('h3')
+    if (target.tagName === 'H3') target.tabIndex = -1
+    target.focus()
 }
 
 /** Find by name or person, and which ones: all, may still work (a file that nobody asked about is here too), ended, stopped. Made once, then only its counts change, so that the keyboard stays. */
@@ -50,6 +63,13 @@ function finder(all) {
         input.addEventListener('keydown', ev => { if (ev.key === 'Escape' && input.value) { ev.preventDefault(); input.value = ''; text = ''; draw() } })
         el.find.append(h('label', { for: 'find-text' }, 'Find a file'), input, h('p', { class: 'muted', id: 'find-says' }, 'By its name, or by who it was for. It looks only in this list, in this browser.'),
             h('div', { class: 'sent-groups', role: 'group', 'aria-label': 'Which files' }, GROUPS.map(([value, words]) => button(words, () => { show = value; shown = FIRST; draw() }, 'secondary', { 'data-show': value, 'aria-pressed': 'false' }))))
+    }
+    // When the controls disappear, their last filter must not hide the one file left.
+    if (el.find.hidden) {
+        text = ''
+        show = 'all'
+        shown = FIRST
+        el.find.querySelector('#find-text').value = ''
     }
     const n = counts(all)
     for (const b of el.find.querySelectorAll('[data-show]')) { b.setAttribute('aria-pressed', String(b.dataset.show === show)); b.textContent = `${GROUPS.find(g => g[0] === b.dataset.show)[1]} (${n[b.dataset.show]})` }
