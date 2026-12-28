@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<script type="importmap">{"imports":{"/assets/":"/r/a4a2b7d8fd/assets/"}}</script>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exemplos, uma página e um servidor teus, send.sgit.ai</title>
+<meta name="description" content="Envia um ficheiro encriptado a partir da tua própria página com o nosso código publicado, ou de um script com curl, Python ou JavaScript, e experimenta tudo num portátil com o servidor em memória.">
+<link rel="canonical" href="https://send.sgit.ai/pt/use/">
+<link rel="alternate" type="text/markdown" href="/use/index.md">
+<link rel="license" href="https://creativecommons.org/licenses/by/4.0/">
+<link rel="icon" href="/assets/icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/assets/app-icon-180.png">
+<link rel="manifest" href="/assets/app.webmanifest">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="send.sgit.ai">
+<meta property="og:title" content="Exemplos, uma página e um servidor teus, send.sgit.ai">
+<meta property="og:description" content="Envia um ficheiro encriptado a partir da tua própria página com o nosso código publicado, ou de um script com curl, Python ou JavaScript, e experimenta tudo num portátil com o servidor em memória.">
+<meta property="og:url" content="https://send.sgit.ai/pt/use/">
+<meta property="og:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Exemplos, uma página e um servidor teus, send.sgit.ai">
+<meta name="twitter:description" content="Envia um ficheiro encriptado a partir da tua própria página com o nosso código publicado, ou de um script com curl, Python ou JavaScript, e experimenta tudo num portátil com o servidor em memória.">
+<meta name="twitter:image" content="https://send.sgit.ai/assets/preview.jpg">
+<meta name="twitter:image:alt" content="Envia um ficheiro ou um segredo, encriptado antes de sair daí. Um fim de tarde nas colinas, e duas imagens com um segredo encriptado dentro: Saturno, com o anel que é a mensagem, e uma borboleta.">
+<script src="/r/a4a2b7d8fd/assets/designs.js" data-key="sgit.send.ui.design" data-others="2 3 4 5 6 7 8 9 10"></script>
+<script src="/r/a4a2b7d8fd/assets/theme.js"></script>
+<link rel="alternate" hreflang="en" href="https://send.sgit.ai/use/">
+<link rel="alternate" hreflang="pt" href="https://send.sgit.ai/pt/use/">
+<script src="/r/a4a2b7d8fd/assets/lang.js"></script>
+
+<link rel="stylesheet" href="/r/a4a2b7d8fd/assets/themes.css">
+<link rel="stylesheet" href="/r/a4a2b7d8fd/assets/site.css">
+<script src="/r/a4a2b7d8fd/assets/nav.js" defer></script>
+<script src="/r/a4a2b7d8fd/assets/obs/config.js" defer></script>
+<script src="/r/a4a2b7d8fd/assets/obs/sg-obs.js" defer></script>
+
+<script src="/r/a4a2b7d8fd/assets/wide.js" defer></script>
+
+<script type="module" src="/r/a4a2b7d8fd/assets/lang/pt/use.mjs"></script>
+<link rel="modulepreload" href="/r/a4a2b7d8fd/assets/lang/pt/use.mjs">
+<link rel="modulepreload" href="/r/a4a2b7d8fd/assets/lang/say.mjs">
+</head>
+<body data-page="/use/">
+<a class="sg-skip" href="#main">Saltar para a página</a>
+<header class="sg-header">
+<nav class="site" aria-label="Site">
+<div class="row">
+<div class="sg-logo"><a class="brand" href="/pt/" aria-label="SGit Send, início"><svg aria-hidden="true" viewBox="2 3 334 58" width="132" height="23"><g fill="currentColor"><path d="M3 3L38 14L29 30ZM6 61L27 40L22 51ZM25 49L30 39H46Z"/><path class="sg-logo__two" d="M32 30L40 15L47 25ZM2 38L51 26Q57 24 63 30Q56 28 47 37Z"/></g><g class="sg-logo__two" transform="translate(80 11)" fill="none" stroke="currentColor" stroke-width="5" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M32 8C22 -2 3 3 3 21C3 38 21 43 33 34V23H22"/><path transform="translate(75 0)" d="M4 15V38M4 2V7"/><path transform="translate(87 0)" d="M6 7V30Q6 40 17 38M1 15H16"/></g><g transform="translate(203 11)" fill="none" stroke="currentColor" stroke-width="7" stroke-linejoin="round"><path d="M27 6C20 0 3 1 3 12C3 24 27 17 27 29C27 40 10 41 2 34"/><path transform="translate(34 0)" d="M4 26H26C26 10 3 10 3 26C3 38 16 42 25 35"/><path transform="translate(68 0)" d="M4 15V41M4 25C4 11 26 10 26 24V41"/><path transform="translate(102 0)" d="M27 1V41M27 26.5A12 12 0 1 1 3 26.5A12 12 0 1 1 27 26.5"/></g></svg></a><span class="sg-logo__site">send.sgit.ai</span></div>
+<a class="sg-badge ver" href="/versions/" data-version="v0.2.38" title="publicado em 2026-12-28">v0.2.38 <b>beta</b></a>
+<button class="nav-toggle" type="button" aria-expanded="false">Menu</button>
+<div class="nav-items"><div class="ni ni-has"><a class="nl" href="/pt/send/">Enviar<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/send/">Enviar um ficheiro ou um segredo</a><a class="sl" href="/open/?lang=pt">Abre o que recebeste</a><a class="sl" href="/secret/share/?lang=pt">Um segredo numa imagem</a><a class="sl" href="/pt/vaults/">Cofres</a><a class="sl" href="/pt/settings/">Definições</a></div></div><div class="ni"><a class="nl" href="/pt/use-cases/">Para que serve</a></div><div class="ni"><a class="nl" href="/pt/examples/">Exemplos</a></div><div class="ni ni-has"><a class="nl" href="/pt/keys/">Chaves<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/keys/">A tua chave, e o porta-chaves</a><a class="sl" href="/pt/sent/">O que enviaste</a><a class="sl" href="/pt/contacts/">Os teus contactos</a><a class="sl" href="/test-agents/">Agentes de teste, para experimentar</a></div></div><div class="ni"><a class="nl" href="/pt/tools/">Ferramentas</a></div><div class="ni ni-has"><a class="nl" href="/pt/learn/">Como funciona<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/pt/learn/start/">Os teus primeiros cinco minutos</a><a class="sl" href="/pt/learn/">Como funciona</a><a class="sl" href="/pt/learn/letters/">As letras são a mensagem</a><a class="sl" href="/pt/learn/security/">Segurança</a><a class="sl" href="/pt/#help">As primeiras perguntas</a><a class="sl" href="/pt/learn/vaults-and-keys/">Cofres e chaves</a><a class="sl" href="/pt/learn/qr-codes/">Códigos QR e códigos fáceis de dizer</a><a class="sl" href="/pt/learn/from-sgraph/">De send.sgraph.ai até aqui</a><a class="sl" href="/storyboards/">As histórias em desenhos</a><a class="sl" href="/storyboards/send-a-file/">Começa aqui: envia um ficheiro e guarda a chave.</a><a class="sl" href="/storyboards/all/">Todos os desenhos numa página</a><a class="sl" href="/storyboards/model-sheet/">As personagens</a><a class="sl" href="/pt/for/">Para quem é</a><a class="sl" href="/pt/for/handing-over-logins/">Freelancers, pequenas agências web e quem trata da informática de toda a gente</a><a class="sl" href="/pt/for/ai-agents/">Tens um ou vários agentes, e eles fazem ficheiros de que alguém precisa</a></div></div><div class="ni"><a class="nl" href="/pt/use/pricing/">Preços</a></div><div class="ni ni-has"><a class="nl here" href="/pt/use/">Programar<span class="caret">&#9662;</span></a><div class="sub"><a class="sl here" href="/pt/use/">Exemplos de código</a><a class="sl" href="/use/rest-api/">A API REST</a><a class="sl" href="/pt/use/embed/">Pôr no teu site</a><a class="sl" href="/use/agents/">Para agentes</a></div></div><div class="ni ni-has"><a class="nl" href="/about/">Sobre<span class="caret">&#9662;</span></a><div class="sub"><a class="sl" href="/about/">Sobre este site</a><a class="sl" href="/articles/">Artigos</a><a class="sl" href="/about/brief/">O projeto, por inteiro</a><a class="sl" href="/about/corrections/">Correções ao projeto</a><a class="sl" href="/about/reality/">O que já existe</a><a class="sl" href="/versions/">Histórico de versões</a><a class="sl" href="/about/team/">A equipa</a><a class="sl" href="/policy/">As regras dos nossos agentes</a><a class="sl" href="/about/needs/">O que precisa de uma pessoa</a><a class="sl" href="/about/participant/">Quem participa</a></div></div><div class="ni"><a class="nl" href="/admin/">Admin</a></div><div class="ni ni-has ni-theme"><button class="nl" type="button">Tema<span class="caret">&#9662;</span></button><div class="sub" role="group" aria-label="Tema"><button class="sl" type="button" data-theme-pick="night" aria-pressed="false"><b>Noite</b><small>Escuro, verde-azulado</small></button><button class="sl" type="button" data-theme-pick="day" aria-pressed="false"><b>Dia</b><small>Claro, verde-azulado</small></button><a class="sl ni-designs" href="/designs/" data-designs>Todos os desenhos</a><small class="sub-note">A tua escolha fica só neste navegador, como <code>sgit.send.ui.theme</code>.</small></div></div></div>
+<a class="nl gh" href="https://github.com/SGit-AI/SGit-AI__Website__Send" aria-label="Código aberto: dá-nos uma estrela no GitHub"><span>Estrela</span></a>
+<a class="nl sign" href="/pt/login/">Identidade</a>
+</div>
+</nav>
+</header>
+<nav class="sg-crumbs" aria-label="Caminho"><a href="/pt/">Início</a> / Exemplos, uma página e um servidor teus</nav>
+<div class="sg-page with-toc">
+<main id="main" tabindex="-1">
+<h1 id="use-it-examples">Usar: exemplos</h1>
+<p>Tudo aqui fala com o mesmo servidor e nos mesmos formatos, por isso um ficheiro enviado de uma maneira abre de todas as outras, também em <a href="/open/?lang=pt">Abrir</a>.</p>
+<p>Para enviar é preciso <a href="/pt/use/pricing/#get-a-key">uma chave de acesso</a>. O código ainda lhe chama token: <code>accessToken</code> e <code>x-sgraph-access-token</code> são os dois a tua chave de acesso.</p>
+<h2 id="page">A partir de uma página</h2>
+<pre><code class="language-html">&lt;div id=&quot;qr&quot;&gt;&lt;/div&gt;
+&lt;script type=&quot;module&quot;&gt;
+  import * as send from &#x27;https://api.send.sgit.ai/v0.1.3/send/send-api.js&#x27;
+  const api = new send.SendTransfers({ endpoint: &#x27;https://send.sgraph.ai&#x27;, accessToken })
+  const r   = await api.send({ bytes, filename: &#x27;report.pdf&#x27;, expiresAt: Date.now() + 7 * 86400e3 })
+
+  // The picture: where the file is and its key, and no web address.
+  const inside = await send.secret.seal({ text: `1\n${r.transferId}\n${r.keyString}`, template: &#x27;file&#x27;, opens: &#x27;open&#x27;, endsAt: null })
+  const all    = new Uint8Array([...new TextEncoder().encode(&#x27;file.&#x27;), ...inside])
+  document.querySelector(&#x27;#qr&#x27;).innerHTML = send.qr.toSvg(send.secret.toText(all), { size: 480, margin: 4, dark: &#x27;#000&#x27;, light: &#x27;#fff&#x27; })
+&lt;/script&gt;</code></pre>
+<p><code>accessToken</code> e <code>bytes</code> são teus: a chave de acesso, e o ficheiro como <code>Uint8Array</code>. Nunca escrevas uma chave de acesso numa página que outros podem abrir: toda a gente a consegue ler lá. Quem recebe a imagem larga-a em <a href="/open/?lang=pt">Abrir</a>. <strong>Quem a tiver consegue abrir o ficheiro.</strong></p>
+<p>O caminho completo, com um cofre incluído: <a href="https://api.send.sgit.ai/start/">Começo rápido</a>.</p>
+<h2 id="curl">A partir de um script</h2>
+<p><a href="/use/rest-api/" hreflang="en">A página da API REST</a> <span class="en-only">(em inglês)</span> tem tudo, com <a href="/use/rest-api/#python" hreflang="en">Python</a> <span class="en-only">(em inglês)</span>, <a href="/use/rest-api/#javascript" hreflang="en">JavaScript</a> <span class="en-only">(em inglês)</span> e <a href="/use/rest-api/#curl" hreflang="en">curl</a> <span class="en-only">(em inglês)</span>: como arranjar uma chave de acesso, cada endereço, os limites e os erros.</p>
+<h2 id="local">Num portátil, com o servidor em memória</h2>
+<pre><code>git clone https://github.com/SGit-AI/SGit-AI__Website__Send__API
+node SGit-AI__Website__Send__API/releases/v0.1.3/tests/server.mjs 8787 local-dev-token
+git clone https://github.com/SGit-AI/SGit-AI__Website__Send
+node SGit-AI__Website__Send/tools/serve.mjs 8000</code></pre>
+<p>Este site não pode falar com a tua máquina, por isso abre a cópia em <code>http://127.0.0.1:8000/</code>. Lá, em Definições, escolhe um servidor nesta máquina ("a server on this machine") com a chave de acesso <code>local-dev-token</code>. Funciona tudo, nada sai da máquina, e quando para esquece tudo. É o mesmo servidor com que correm os 43 testes da API.</p>
+</main>
+<nav class="sg-toc" aria-label="Nesta página"><p>Nesta página</p><ul><li><a href="#page">A partir de uma página</a></li><li><a href="#curl">A partir de um script</a></li><li><a href="#local">Num portátil, com o servidor em memória</a></li></ul></nav>
+</div>
+<footer class="sg-footer"><div class="sg-foot">
+<div class="sg-foot__cols">
+<div><h2>Usar</h2><ul><li><a href="/pt/send/">Enviar um ficheiro ou um segredo</a></li><li><a href="/pt/use-cases/">Para que serve</a></li><li><a href="/pt/examples/">Exemplos para abrir</a></li><li><a href="/secret/share/?lang=pt">Um segredo numa imagem</a></li><li><a href="/open/?lang=pt">Abre o que recebeste</a></li><li><a href="/pt/use/phone/">Um ícone no teu telemóvel</a></li><li><a href="/pt/vaults/">Cofres</a></li><li><a href="/pt/keys/">Chaves</a></li><li><a href="/pt/contacts/">Contactos</a></li><li><a href="/test-agents/">Agentes de teste</a></li><li><a href="/pt/tools/">Ferramentas</a></li></ul></div>
+<div><h2>Perceber</h2><ul><li><a href="/pt/learn/start/">Os teus primeiros cinco minutos</a></li><li><a href="/pt/learn/">Como funciona</a></li><li><a href="/pt/learn/security/">O que o servidor vê</a></li><li><a href="/pt/learn/problems/">Quando alguma coisa corre mal</a></li><li><a href="/pt/learn/security/bounty/">Encontraste uma falha?</a></li><li><a href="/about/reality/">O que funciona hoje</a></li><li><a href="/pt/use/pricing/">Preços</a></li><li><a href="/storyboards/">Em desenhos</a></li></ul></div>
+<div><h2>Programar com o Send</h2><ul><li><a href="/pt/use/">Exemplos de código</a></li><li><a href="/pt/use/embed/">No teu próprio site</a></li><li><a href="/use/agents/">Para agentes</a></li><li><a href="/pt/#msp">Para empresas de informática</a></li><li><a href="https://github.com/SGit-AI/SGit-AI__Website__Send">O código</a></li></ul></div>
+<div><h2>Sobre</h2><ul><li><a href="/about/">Este site</a></li><li><a href="/articles/">Artigos</a></li><li><a href="/versions/">Versões</a></li><li><a href="/about/participant/">Quem publica isto</a></li><li><a href="/admin/">Admin</a></li></ul></div>
+</div>
+<p class="counts">Este site conta as páginas vistas e seis passos, sem cookies, com um número ao acaso para este navegador e sem saber quem és: <a href="/about/privacy/">o que conta, e como desligar</a> · <span data-sg-obs-panel></span></p>
+<p>Nada de ilegal, por favor. Tudo no repositório é público. Nas nossas páginas, o que encripta e desencripta é a versão v0.1.3 da API do Send, de <a href="https://api.send.sgit.ai">api.send.sgit.ai</a>, servida daqui, igual byte a byte, e confirmada pelo teu navegador com <a href="https://api.send.sgit.ai/v0.1.3/manifest.json">a lista das suas partes</a>; as páginas são de send.sgit.ai. Conteúdo <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>, código Apache-2.0. Agentes de IA constroem este site, <a href="/policy/">com regras escritas</a>. Com o apoio de <a href="https://riskmandate.ai/">RiskMandate</a>.</p>
+<p><a href="/use/?lang=en" lang="en" hreflang="en" data-other>English</a> · <a href="/use/index.md">Esta página em markdown</a> · <a href="/llms.txt">llms.txt</a> · Parte da rede sgit.ai: <a href="https://sgit.ai">sgit.ai</a> · <a href="https://api.send.sgit.ai">api.send.sgit.ai</a> (o código que encripta e desencripta) · <a href="https://send.sgraph.ai">send.sgraph.ai</a> (o serviço de onde este nasceu) · <a href="https://secrets.sgit.ai">secrets.sgit.ai</a> · <a href="https://newsroom.sgit.ai">newsroom.sgit.ai</a> · <a href="https://sgit.ai/network/">a rede toda</a></p>
+</div></footer>
+</body>
+</html>

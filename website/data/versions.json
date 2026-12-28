@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.37",
+      "version": "v0.2.38",
+      "date": "2026-12-28",
+      "kind": "fix",
+      "title": "Prices and more pages in Portuguese, and an identity that fits a phone",
+      "notes": "Seven more pages of Use and For are in Portuguese, the prices among them (issue 581). The identity page and its Google Drive page lead to each other in the language of the page (issue 637), and the ways into an identity fit a phone with text twice as large (issue 638). The keyboard goes to the new name after a save, and back to its button after Keep this identity (issue 641). Three more tests: IDs that change their form, a file that a phone sent and a computer stops, and the counts on Keys in Portuguese."
+    },
+    {
+      "version": "v0.2.37", "released": true,
       "date": "2026-12-28",
       "kind": "fix",
       "title": "An identity in Portuguese, and it is never called an account",

@@ -26,6 +26,81 @@ async function have(page, list) {
     await page.reload(); await page.waitForSelector('#sent li')
 }
 
+/* #487 and #605 F. Local simulation, two independent browser contexts.
+ * Use the recognised local address in the identity file. Route only that address
+ * to the in-memory API on its temporary port. No Drive and no external service. */
+async function prepareMove(v) {
+    const local = 'http://localhost:8787'
+    await v.context.route(local + '/**', route => {
+        const { pathname, search } = new URL(route.request().url())
+        return route.continue({ url: M.api.base + pathname + search })
+    })
+    await go(v.page, '/login/')
+    await v.page.evaluate(base => {
+        localStorage.setItem('send.sgit.ai.endpoint', base)
+        const key = 'send.sgit.ai.keyring.v1', ring = JSON.parse(localStorage.getItem(key))
+        if (ring) {
+            for (const entry of ring.entries) entry.endpoint = base
+            localStorage.setItem(key, JSON.stringify(ring))
+        }
+    }, local)
+    await v.page.reload()
+}
+
+test('a file sent on a phone can be stopped on a computer after moving the identity', async () => {
+    const phone = await visitor({ token: true, viewport: { width: 320, height: 640 }, hasTouch: true })
+    const desk = await visitor({ viewport: { width: 1280, height: 800 } })
+    const a = phone.page, b = desk.page
+    try {
+        await prepareMove(phone)
+        await prepareMove(desk)
+        await a.click('#start')
+        await a.click('#bring-in')
+        await a.waitForSelector('#mine', { timeout: WAIT })
+        await sendOne(a, 'harbour.txt', 'Two fictional boats')
+        await go(b, '/sent/')
+        await b.waitForSelector('#none', { timeout: WAIT })
+        await go(b, '/login/')
+
+        // Keep the simulated identity in memory only. Use the page's own save event.
+        await go(a, '/login/')
+        await a.evaluate(() => {
+            document.addEventListener('click', e => { if (e.target.matches('a[download]')) e.preventDefault() }, true)
+            document.addEventListener('saved', e => { window.sample = e.detail.blob }, { once: true })
+        })
+        await a.click('#take-file')
+        await a.waitForFunction(() => window.sample instanceof Blob, null, { timeout: WAIT })
+        const buffer = Buffer.from(await a.evaluate(() => window.sample.text()))
+        try { await b.setInputFiles('#from-file-input', { name: 'sample.txt', mimeType: 'text/plain', buffer }) }
+        finally { buffer.fill(0) }
+        await b.waitForSelector('#mine', { timeout: WAIT })
+        await go(a, '/sent/')
+        await go(b, '/sent/')
+        const file = p => p.locator('#sent li').filter({ hasText: 'harbour.txt' })
+        for (const p of [a, b]) await file(p).locator('[data-stop]').waitFor({ timeout: WAIT })
+
+        desk.accept = false
+        await file(b).locator('[data-stop]').press('Enter')
+        assert.ok(desk.asked.includes('harbour.txt'))
+        assert.equal(desk.sent.filter(r => r.startsWith('DELETE ')).length, 0)
+        await a.locator('#ask-all').press('Enter')
+        await a.waitForSelector('#sent li[data-state=works]', { timeout: WAIT })
+        desk.accept = true
+        await file(b).locator('[data-stop]').press('Enter')
+        await b.waitForSelector('#sent li[data-state=stopped]', { timeout: WAIT })
+        assert.equal(desk.sent.filter(r => r.startsWith('DELETE ')).length, 1)
+        assert.equal(phone.faults.length + desk.faults.length, 0)
+        const result = a.waitForResponse(r => new URL(r.url()).pathname.startsWith('/api/transfers/info/'), { timeout: WAIT })
+        await a.locator('#ask-all').press('Enter')
+        assert.equal((await result).status(), 404)
+        await a.waitForSelector('#sent li[data-state=gone]', { timeout: WAIT })
+        for (const p of [a, b]) assert.equal(await file(p).locator('[data-stop], [data-open], [data-again]').count(), 0)
+        // Chromium may report the expected missing transfer in the console.
+        assert.ok(phone.faults.every(f => /Failed to load resource.*404/.test(f)))
+        assert.equal(desk.faults.length, 0)
+    } finally { await phone.context.close(); await desk.context.close() }
+})
+
 describe('what this browser sent', () => {
     test('nothing sent: it says so, offers one thing, and asks nobody', async () => {
         const v = await visitor(), { page } = v; await go(page, '/sent/'); await says(page, '#sent', /sent no files yet/)
