@@ -5,13 +5,13 @@
  * Nothing leaves the browser on this page. An account keeps its things under its own names (accounts.mjs); what this browser kept before
  * accounts stays where it is until the person brings it in. Send keeps no list of accounts. */
 import { h, button, status, saveAs, sure } from './ui.js'
+import { icon } from './icons.mjs'
 import { OLD, STORES, ask, done, db, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 import { browserPlace } from './places.mjs'
 import { GOOGLE } from './google-config.js'
 import { current, start as startAccount, end, endedBefore, sweptBefore, bringIn, RING, list, use, leave, rename } from './accounts.mjs'
 import { rows } from './sent-list.mjs'
 
-document.head.append(h('link', { rel: 'stylesheet', href: '/assets/login.css' }))
 const box = document.getElementById('login'), prog = document.getElementById('progress')
 const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/: the Google Drive page in the language of this one (#637)
 const OWN = ['/send/', '/sent/', '/contacts/', '/keys/', '/tools/cards/', '/use-cases/write-to-each-other/'], at = p => OWN.includes(p) ? HERE_LANG + p : p          // the pages that have an address of their own in the language of this one
@@ -117,19 +117,23 @@ async function area({ fresh = false, said = '' } = {}) {
                 !lasting.persisted && button('Ask this browser to keep it', async ev => { ev.target.disabled = true; const yes = await place.persist(); await area({ said: yes ? 'This browser said yes: it keeps your identity until you clear it.' : 'This browser said no, or did not answer. It decides by itself, often by how much this site is used.' }); box.querySelector('#stays').open = true }, 'secondary', { id: 'persist' }) || '',
                 h('p', {}, 'When you clear this browser’s history and site data, your identity goes, and so does the list of what you sent.'),
                 h('p', { id: 'safari' }, 'In Safari: if you use Safari for seven days without pressing anything on this site, Safari removes what it keeps here. Added to the Home Screen, it counts its own days.')])
-    const tile = (href, title, small, id) => h('a', { class: 'login-tile', href, ...(id ? { id } : {}) }, h('b', {}, title), h('span', {}, small))          // the first screen: the name, then what one can do (#605 B)
+    const tile = (draw, href, title, small, id) => h('a', { class: 'login-tile', href, ...(id ? { id } : {}) }, h('span', { class: 'login-icon' }, icon(draw)), h('span', {}, h('b', {}, title), ' ', h('small', {}, small)))          // the first screen: the name, then what one can do (#605 B)
     box.replaceChildren(h('div', { class: 'login-area' },
-        h('h2', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your identity'),
+        h('div', { class: 'login-stage' },          // the name is the title of the page: login.css puts "User area" away while it is here
+            h('div', { class: 'login-name' }, h('h1', { id: 'mine', tabindex: '-1', ...(account.name ? { translate: 'no' } : {}) }, account.name || 'Your identity'),
+                h('button', { type: 'button', id: 'rename', 'aria-label': 'Change the name', onclick: () => box.querySelector('#identity-name').focus() }, icon('pencil'))),
+            h('a', { href: '#h-where', id: 'to-where' }, icon(account.drive ? 'drive' : 'browser'), h('span', {}, account.ends === 'tab' ? 'Only in this tab' : account.drive ? 'In this browser and in your Google Drive' : 'Only in this browser'))),
         h('nav', { class: 'login-do', 'aria-label': 'What you can do' },
-            tile(at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('/secret/', 'Send a secret', 'A password or a note'),
-            tile(at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile(at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('/open/', 'Open what I got', 'A picture, a link or a file')),
+            tile('file', at('/send/'), 'Send a file', 'To anybody, encrypted in this browser', 'send-first'), tile('secret', '/secret/', 'Send a secret', 'A password or a note'),
+            tile('letter', at('/use-cases/write-to-each-other/'), 'Write a letter', 'Only one person can open it'), tile('card', at('/tools/cards/'), 'Make a card', 'With a message inside'), tile('open', '/open/', 'Open what I got', 'A picture, a link or a file')),
+        h('h2', { id: 'h-have' }, 'What you have'),
         h('section', { 'aria-labelledby': 'h-people', class: contacts ? '' : 'login-empty' }, h('h3', { id: 'h-people' }, 'People'), h('p', {}, contacts === 0 ? 'No contacts yet.' : contacts === 1 ? 'One contact.' : `${contacts} contacts.`, ' ', h('a', { href: at('/contacts/') }, 'Contacts'))),
         h('section', { 'aria-labelledby': 'h-sent', class: files.length ? '' : 'login-empty' }, h('h3', { id: 'h-sent' }, 'Sent'),
             files.length ? [h('p', {}, files.length === 1 ? 'One file sent from this browser.' : `${files.length} files sent from this browser. The newest:`), h('ul', { id: 'last' }, last.map(r => h('li', {}, h('span', { translate: 'no' }, r.name), ': ', r.word))), h('p', {}, h('a', { href: at('/sent/') }, 'See them all, stop one, or send one again'))]
                 : h('p', {}, 'Nothing sent yet.')),
         h('section', { 'aria-labelledby': 'h-keys' }, h('h3', { id: 'h-keys' }, 'Keys'), h('p', { id: 'key-loss' }, 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.', ' ', h('a', { href: at('/keys/') }, 'Keys')),          // the warning stays in sight; the rest is folded (#605 B)
             h('details', { id: 'key-more' }, h('summary', {}, 'How your key is kept'), h('p', {}, LEAVES, ' ', CODE))),
-        h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where' }, 'Where this is kept'),
+        h('section', { 'aria-labelledby': 'h-where', id: 'where' }, h('h3', { id: 'h-where', tabindex: '-1' }, 'Where this is kept'),
             h('p', { id: 'line' }, `In this browser, ${until}. Made on ${day(account.made)}.`), more,
             [h('p', { class: 'row-actions' }, button('Take it with you', take, 'secondary', { id: 'take-file' })), h('p', { class: 'muted', id: 'take-file-says' }, 'This file is not encrypted. Whoever has it is you, with your contacts and any access keys kept here. Keep it like a house key, and delete it when the move is done.'), h('p', { class: 'progress', role: 'status', id: 'take-file-status' })],
             drive || [h('p', {}, 'Keep this identity in your Google Drive, on every device where you sign in. Not ready yet.'), button('Keep this identity in my Google Drive', () => {}, 'secondary', { id: 'to-google', disabled: true })]),

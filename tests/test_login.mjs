@@ -141,3 +141,15 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first sc
     const before = await page.innerText('#progress'); await page.fill('#identity-name', 'Pebble 42'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#name-says').textContent.length > 0, null, { timeout: WAIT }); assert.equal(await page.innerText('#progress'), before, 'the words beside what was pressed, not at the top')
     clean(v); await v.context.close()
 })
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}: the name is the title of the user area, with a pencil that goes to its field and a link to where it is kept; five tiles with a drawing stand in one row where there is room (#605 B)`, async () => {
+    const v = await visitor({ viewport: { width: 1280, height: 844 } }), { page } = v, titles = () => page.locator('h1:visible').allInnerTexts()
+    await go(page, `${lang}/login/`); await page.waitForSelector('#start', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'before: the title of the page')
+    await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); assert.deepEqual(await titles(), [await page.innerText('#mine')], 'the name, and no other title')
+    const tops = await page.locator('.login-do a').evaluateAll(l => l.map(a => Math.round(a.getBoundingClientRect().top))); assert.equal(new Set(tops).size, 1, `one row: ${tops}`); assert.equal(await page.locator('.login-do a svg[aria-hidden=true] .mark').count(), 5, 'one mark each')
+    await page.locator('#rename').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'identity-name')
+    await page.locator('#to-where').press('Enter'); assert.equal(await page.evaluate(() => document.activeElement.id), 'h-where')
+    for (const width of [320, 390, 800]) { await page.setViewportSize({ width, height: 844 }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${width}: no sideways scroll`) }
+    await page.click('#remove'); await page.waitForSelector('#keep', { timeout: WAIT }); assert.equal((await titles()).length, 1, 'the page that ends it has a title again'); assert.notEqual((await titles())[0], '')
+    clean(v); await v.context.close()
+})
