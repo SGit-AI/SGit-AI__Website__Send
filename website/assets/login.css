@@ -10,3 +10,10 @@
 .login-area section { margin: var(--sg-sp-4) 0; padding-top: var(--sg-sp-3); border-top: 1px solid var(--sg-border); }
 .login-area ul { padding-left: var(--sg-sp-4); }
 .login-area li { overflow-wrap: anywhere; }
+/* the first screen of an identity: its name, then what one can do (#605 B, the proposal of cl-2.send.conductor in Issues__Send #606) */
+.login-do { display: grid; gap: var(--sg-sp-2); grid-template-columns: repeat(auto-fit, minmax(min(100%, 9.5rem), 1fr)); margin: var(--sg-sp-3) 0 var(--sg-sp-4); }
+.login-tile { border: 1px solid var(--sg-border); border-radius: var(--sg-radius); color: var(--sg-text); display: grid; gap: 2px; min-height: 44px; min-width: 0; overflow-wrap: anywhere; padding: var(--sg-sp-3); text-decoration: none; }
+.login-tile b { color: var(--sg-text-heading); font-size: 1.08rem; }
+.login-tile span { color: var(--sg-text-muted); font-size: .95rem; }
+.login-tile:first-child { background: var(--sg-tint); border-color: var(--sg-accent); grid-column: 1 / -1; }          /* the first thing to do, across the row */
+.login-tile:hover { border-color: var(--sg-accent); }

@@ -33,7 +33,7 @@ describe('Your Send: accounts of just this browser', () => {
         const risks = await page.innerText('#what-can-go-wrong'); for (const r of [/bad browser extension/, /delete it if others use this browser/, /Google can read it/, /loses it, for good/, /nothing can switch it off/]) assert.match(risks, r)
         await look(page, 'login-ways-390'); await page.click('#start'); await says(page, '#progress', /Your identity is ready/)
         assert.equal(await page.evaluate(() => document.activeElement.id), 'mine'); assert.match(await page.innerText('#line'), /^In this browser, until you remove it\. Made on /)
-        assert.equal(await page.locator('#now a.btn').first().getAttribute('href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['What you can do now', 'Files', 'Secrets', 'People', 'Keys', 'On your other devices', 'End it'])
+        assert.equal(await page.getAttribute('#send-first', 'href'), '/send/'); assert.deepEqual(await page.locator('.login-area h3').allInnerTexts(), ['People', 'Sent', 'Keys', 'Where this is kept', 'End it'])
         const [a] = await accounts(page); assert.equal(a.ends, 'never'); assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.acct.here')), a.id)
         assert.match(a.name, /^\S+ \S+$/, 'a made-up name'); assert.equal(await page.innerText('#mine'), a.name); assert.equal(await page.inputValue('#identity-name'), a.name)          // #605
         assert.equal(await page.innerText('#sign-out-says'), 'Signing out keeps this identity in this browser: anyone who uses this browser can choose it again. To remove it, use Delete this identity.'); assert.doesNotMatch(await page.innerText('#login'), /eight words|recovery code|passkey/i)
@@ -128,5 +128,14 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
     await named('Maren Harbour'); const one = await picture(); assert.match(one.alt, /It says: Public key of Maren Harbour\./); assert.match(one.name, /^public-key-of-maren-harbour-[0-9a-f]{16}\.png$/)
     const long = 'Bartholomew Quillfeather Ashdown Pembury'; assert.equal(long.length, 40)
     await go(page, `${lang}/login/`); await page.click('#sign-out'); await named(long); const two = await picture(); assert.ok(two.alt.includes(`Public key of ${long}.`), 'a name of 40 letters fits'); assert.match(two.name, /^public-key-of-bartholomew-quillfeather-ashdown-pembury-[0-9a-f]{16}\.png$/)
+    clean(v); await v.context.close()
+})
+
+for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first screen of an identity is its name, then the five things one can do, and nothing about storage or keys above them (#605 B)`, async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
+    const tiles = page.locator('.login-do a'); assert.equal(await tiles.count(), 5); assert.deepEqual(await tiles.evaluateAll(l => l.map(a => new URL(a.href).pathname)), [`${lang}/send/`, '/secret/', `${lang}/use-cases/write-to-each-other/`, `${lang}/tools/cards/`, '/open/'])
+    const [name, last] = await Promise.all([page.locator('#mine').boundingBox(), tiles.last().boundingBox()]); assert.ok(name.y < (await tiles.first().boundingBox()).y, 'the name first'); assert.ok(last.y + last.height <= 844, `the five in the first screen: ${Math.round(last.y + last.height)}`)
+    assert.ok(await page.evaluate(() => { const nav = document.querySelector('.login-do'); return [...document.querySelectorAll('#where, #h-keys, #who-actions, #line')].every(e => nav.compareDocumentPosition(e) & Node.DOCUMENT_POSITION_FOLLOWING) }), 'storage and keys come after them')
     clean(v); await v.context.close()
 })
