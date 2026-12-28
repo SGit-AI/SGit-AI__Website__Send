@@ -2,7 +2,7 @@
  * paste(on): on.files(files) gets the pictures. Without one, on.sealed(text) gets our encrypted text and on.link(link) a link of ours. on.say(sentence) says what is wrong.
  * on.current() is false when something else was given in the meantime: then nothing happens. */
 import { onlyAddress, ADDRESS_SAYS } from '../secret/given.mjs'
-async function copied() {
+export async function copied() {
     const files = []; let text = '', html = '', address = ''
     for (const it of await navigator.clipboard.read()) {
         const type = it.types.find(x => x.startsWith('image/'))

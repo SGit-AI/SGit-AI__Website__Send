@@ -143,6 +143,7 @@ dialog.addEventListener('cancel', e => { if (bare) { e.preventDefault(); alone(f
 dialog.addEventListener('click', e => { if (e.target === dialog) dialog.close() })    // beside it
 dialog.addEventListener('close', () => {
     alone(false); overview(false)
-    if (!opener.getClientRects().length) [...document.querySelectorAll('.ni-theme .nl, .nav-toggle')].find(x => x.getClientRects().length)?.focus()      // it was in the menu Theme, or in the menu of a phone, and that is closed now
-    else opener.focus()
+    // From the menu Theme, or the menu of a phone, the focus goes back to the button of that menu, always. The entry itself can be seen or not at this moment: that depends on when the browser works out again what the mouse is over (Issues__Send #534).
+    const menu = (opener.closest('.ni-theme') || !opener.getClientRects().length) && [...document.querySelectorAll('.ni-theme .nl, .nav-toggle')].find(x => x.getClientRects().length)
+    ;(menu || opener).focus()
 })

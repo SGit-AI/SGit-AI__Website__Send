@@ -522,3 +522,50 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep the keyboard on t
         clean(v)
     } finally { await v.context.close() }
 })
+
+// #487. Simulate a lost connection to the in-memory server, then a partial retry.
+for (const path of ['/sent/', '/pt/sent/']) test(path + ' retry only the files that did not stop', async () => {
+    const v = await visitor({ token: true, lost: true, viewport: { width: 320, height: 640 } }), { page } = v
+    const pt = path.startsWith('/pt/'), names = ['fern.txt', 'reed.txt', 'pond.txt']
+    try {
+        for (const name of names) await sendOne(page, name, 'Fictional pond notes.')
+        await go(page, path)
+        for (const name of names.slice(0, 2)) await item(page, name).locator('[data-pick]').press('Space')
+        let calls = 0
+        await page.route(M.api.base + '/api/transfers/delete/**', route => {
+            if (route.request().method() !== 'DELETE') return route.continue()
+            calls++
+            return calls <= 2 || calls === 4 ? route.abort('internetdisconnected') : route.continue()
+        })
+        const retry = page.locator('#stop-chosen'), stopped = async () => (await kept(page)).filter(e => e.revoked).map(e => e.label)
+        await retry.press('Enter')
+        await says(page, '#progress', pt ? /Não foi possível confirmar/ : /We could not confirm/)
+        assert.equal(calls, 2)
+        assert.deepEqual(await stopped(), [])
+        assert.equal(await page.locator('[data-pick]:checked').count(), 2)
+        assert.equal(await page.locator('#stop-chosen:focus').count(), 1)
+        assert.doesNotMatch(await page.innerText('#progress'), /server deleted|servidor apagou/i)
+
+        await page.locator('#ask-all').press('Enter')
+        await says(page, '#progress', pt ? /^3 funcionam/ : /^3 work/)
+        assert.equal(await page.locator('[data-pick]:checked').count(), 2)
+        await retry.press('Enter')
+        await says(page, '#progress', pt ? /continua escolhido/ : /it is still chosen/)
+        assert.equal(calls, 4)
+        const done = await stopped()
+        assert.equal(done.length, 1)
+        assert.ok(names.slice(0, 2).includes(done[0]))
+        const remaining = names.slice(0, 2).find(n => n !== done[0])
+        assert.equal(await page.locator('[data-pick]:checked').count(), 1)
+        assert.ok(await item(page, remaining).locator('[data-pick]').isChecked())
+        assert.equal(await page.locator('#stop-chosen:focus').count(), 1)
+
+        await page.keyboard.press('Enter')
+        await retry.waitFor({ state: 'detached' })
+        assert.equal(calls, 5)
+        assert.deepEqual(names.filter(n => v.asked.includes(n)), [remaining])
+        assert.deepEqual((await stopped()).sort(), names.slice(0, 2))
+        assert.equal(await page.locator('#find-text:focus').count(), 1)
+        clean(v)
+    } finally { await v.context.close() }
+})

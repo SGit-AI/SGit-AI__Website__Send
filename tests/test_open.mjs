@@ -6,6 +6,7 @@ import test, { after, before } from 'node:test'
 import assert from 'node:assert/strict'
 import { readFile } from 'node:fs/promises'
 import { start, end, visitor, says, send, api, origin, go, toOpen, openText, openAndSave, saved, look, picture, WAIT, asSecret } from './browser.mjs'
+import { pt } from './lang.mjs'
 
 let first, second, vault
 const asked = (v, what) => v.sent.filter(r => r.startsWith('GET ') && r.includes(what) && !/\/api\/v\d+\.\d+\.\d+\//.test(r)).length          // the server's API, not the code of the pinned release that this site serves
@@ -227,3 +228,24 @@ for (const how of ['drop', 'paste']) test(`a picture that comes before the code 
     go1(); await page.waitForFunction(() => window.reads > 0, null, { timeout: WAIT }); await page.waitForTimeout(1500); assert.equal(await page.evaluate(() => window.reads), 1); assert.equal(page.url(), origin + '/open/'); await v.context.close()
 })
 
+
+for (const [lang, options] of [['English', {}], ['Portuguese', { locale: 'pt-PT' }]]) test(`${lang}: a file inside a picture, for one person, opens on /open/ with "Not signed", because such a file is not signed`, async () => {
+    const v = await visitor(options), { page } = v; await go(page, '/404.html')
+    const png = await page.evaluate(async () => {          // my key, kept as /keys/ keeps it, and a made-up file locked for it, inside a picture
+        const send = await (await import('/assets/app/api.js')).loadApi(), pair = await send.keys.makeKeyPair(), fingerprint = await send.keys.fingerprint(pair.publicKey)
+        const { myKeys } = await import('/assets/app/keystore.js'); await myKeys.put({ fingerprint, publicText: await send.keys.publicKeyText(pair.publicKey), created: new Date().toISOString(), backup: true, privateKey: await crypto.subtle.importKey('pkcs8', await crypto.subtle.exportKey('pkcs8', pair.privateKey), { name: 'RSA-OAEP', hash: 'SHA-256' }, false, ['decrypt']) })          // kept as it cannot be taken out, as /keys/ keeps it
+        const { lockFile } = await import('/assets/app/lock.js'), { makePicture } = await import('/assets/secret/file-picture.mjs')
+        const locked = await lockFile(send, new File(['A made-up note'], 'note.txt', { type: 'text/plain' }), { opens: 'person', to: { publicKey: pair.publicKey, fingerprint, label: 'me' } })
+        return Array.from(new Uint8Array(await new Blob([await makePicture({ keyPart: locked.keyPart, payload: locked.payload })]).arrayBuffer()))
+    })
+    await go(page, '/open/'); await page.setInputFiles('#open-picture', picture(Buffer.from(png), 'file.png'))
+    const line = page.locator('#signed-by[data-state=none]'); await line.waitFor({ timeout: WAIT })
+    assert.equal(await line.innerText(), lang === 'English' ? 'Not signed: anybody who has your key card could have made this.' : pt('Not signed: anybody who has your key card could have made this.'))
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('the swap page no longer says that a file inside a picture is signed, in either language', async () => {
+    const swap = await readFile(new URL('../website/assets/app/swap.js', import.meta.url), 'utf8'), words = JSON.parse(await readFile(new URL('../website/lang/pt/open-swap.json', import.meta.url), 'utf8'))
+    assert.ok(swap.includes('What you send them now is encrypted for them. A secret is signed by you too.')); assert.doesNotMatch(swap, /a file as one picture, are signed/)
+    assert.ok(Object.keys(words).every(k => !/a file as one picture/.test(k)) && Object.values(words).every(t => !/ficheiro numa só imagem, vão também assinados/.test(t)))
+})

@@ -31,7 +31,7 @@
 /* the picture that was given */
 .o-given { border-radius: 4.5% / 3.6%; box-shadow: var(--sg-lift); display: block; height: auto; margin: 6px auto 18px; max-width: min(100%, 230px); width: 100%; }
 @media (min-width: 700px) { .o-given { max-width: 320px; } }
-.o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop { display: none; }
+.o-has .o-drop, .o-has label[for=manual], .o-has .o-line, .o-text .o-drop, .o-has .o-none, .o-text .o-none { display: none; }          /* .o-none: the line for somebody with nothing to open (#606) */
 .o-top:has(.o-has) .o-pics { visibility: hidden; }
 .o-panel .opened { background: var(--sg-tint); border: 0; border-radius: 14px; color: var(--sg-text-heading); padding: 18px 20px; }
 .o-panel #secret-text { font-size: clamp(1.15rem, 1rem + .8vw, 1.5rem); font-weight: 700; }

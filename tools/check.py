@@ -447,6 +447,11 @@ class Gate:
         if setting('visitor') != 'true' or f'for up to {setting("visitor_days")} days' not in about: self.fail('the visitor number: assets/obs/config.js and /about/privacy/ do not say the same')
         if setting('identity') != 'off': self.fail('assets/obs/config.js counts an identity, and /about/privacy/ says that it does not')
         if (setting('country') == 'true') != ('which country, as two letters' in about): self.fail('the country: assets/obs/config.js and /about/privacy/ do not say the same')
+        keep, since = re.search(r'"retain": "([^"]*)"', conf), re.search(r'"retain_kept_from": "([^"]*)"', conf)          # how long the notes are kept, as the drain reads it (cl-1.observability, sites/send.sgit.ai/site.json)
+        if since and not re.fullmatch(r'\d{4}-\d{2}-\d{2}T\d{2}:\d{2}Z', since[1]): self.fail('assets/obs/config.js: retain_kept_from is not a UTC time as YYYY-MM-DDTHH:MMZ')
+        if keep and keep[1] == 'forever': forever_ok = 'we keep the notes and the daily totals for as long as this site runs' in about and 'we take each note out of our records after 400 days' not in about
+        else: forever_ok = 'after 400 days' in about and 'we keep the notes and the daily totals for as long as this site runs' not in about
+        if not forever_ok: self.fail('how long the notes are kept: assets/obs/config.js (retain) and /about/privacy/ do not say the same')
         endpoint, vault = re.search(r'"endpoint": "([^"]+)"', conf).group(1), re.search(r'"vault_id": "([^"]+)"', conf).group(1)
         if self.NOTE != f'{endpoint}/api/vault/append/write/{vault}': self.fail('tools/check.py NOTE is not the write address of assets/obs/config.js')
         if got != want: self.fail(f'assets/obs/sg-obs.js is not the pinned v1.6.1 ({got[:16]})')

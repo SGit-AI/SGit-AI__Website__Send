@@ -1,8 +1,8 @@
 # What this site counts
 
-> send.sgit.ai counts page views and six steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
+> send.sgit.ai counts page views and seven steps, without cookies and without knowing who you are. The random number that joins your visits, what each note holds, who can read it, and the switch to turn it off.
 
-*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.38 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
+*Source: <https://send.sgit.ai/about/privacy/> · send.sgit.ai v0.2.39 · this file is generated from the same content as the page, so the two cannot drift. Every page on this site has a `.md` twin; internal links below point at pages, swap `.html` for `.md` to read the twin.*
 
 ---
 
@@ -26,9 +26,9 @@ The first time that a page sends a note, it draws a random number and keeps it i
 
 - **It is deleted** when you pause the counting below, and with Do Not Track or Global Privacy Control. Then nothing is sent either.
 
-## Six steps
+## Seven steps
 
-The notes also say when one of these six steps happened, and nothing about what was in it:
+The notes also say when one of these seven steps happened, and nothing about what was in it:
 
 - **A file was sent**, with its size in one of five bands (under 1 MB, up to 10 MB, up to 100 MB, up to 1 GB, over 1 GB), through our server or into your own Google Drive, and not which of the two.
 
@@ -38,6 +38,8 @@ The notes also say when one of these six steps happened, and nothing about what 
 
 - **One of our pictures was read**, or **a picture could not be read**, when you give a picture to be opened on the home page, the send page or the open page. Only that: not what kind of picture it was, what was in it, or whether you then opened it. A photo that you only send as a file is not counted. The secret pages, which can send nothing, do not count it.
 
+- **The next step was pressed** on the open page: the button after a file opened, or the line for somebody with nothing to open. Only that it was pressed: not what was opened, how long it was, or who sent it. The same button on the secret page is not counted, because that page can send nothing.
+
 ## What is not in the notes
 
 No name, email, account or internet address. A second random number, new each time a page is opened, links the notes of that visit to the page. Your browser does not keep it, but it stays with the notes in our vault. No place, beyond the two letters of a country. No file names, links, keys, tokens or anything you typed.
@@ -46,7 +48,7 @@ No name, email, account or internet address. A second random number, new each ti
 
 Each note is sealed in your browser to our key before it leaves, and dropped into a write-only box in an encrypted vault at dev.send.sgraph.ai, the SG/Send service. Nobody but us can open it. The notes hold no internet address; the server that stores them sees it, as any site your browser talks to does. No analytics company is involved. What we do with it: a daily report of these counts, read by Dinis Cruz and the agents he names.
 
-**How long we keep it:** we take each note out of our records after 400 days, and keep the daily totals for as long as the site runs. The vault keeps a history, so older versions of it still hold those notes. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
+**How long we keep it:** we keep the notes and the daily totals for as long as this site runs. Notes sent before 29 December 2026 are taken out of our records after 400 days, as this page promised then; the vault keeps a history, so older versions of it still hold them. Only the few who look after the counts can open it. The notes hold no name, but notes with the same random number belong to the same browser.
 
 ## See it, or switch it off
 

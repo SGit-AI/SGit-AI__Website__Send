@@ -85,7 +85,12 @@ describe('the designs in a pop-up', { concurrency: 2 }, () => {
     test('by keyboard alone: it opens, the focus stays in it, and comes back to the button; on a phone to the menu', async () => {
         const { page } = await visitor(); await go(page, '/'); const key = k => page.keyboard.press(k); await page.focus('.ni-theme .nl'); await page.focus('.ni-designs'); assert.equal(await page.getAttribute('.ni-designs', 'role'), 'button'); await key('Space'); await dialog(page).waitFor(); assert.match(await focus(page), /^1\. Dusk/)
         for (let i = 0; i < designs.length + 4; i++) { await key('Tab'); assert.ok(await page.evaluate(() => [document.body, document.querySelector('#designs-popup')].includes(document.activeElement)), 'nothing below it has the focus') }
-        await key('Escape'); await comesTo(page, 'Theme\u25BE'); await page.locator('.ni-theme .nl').hover(); await page.focus('.ni-designs'); await key('Enter'); await dialog(page).waitFor(); await key('Tab'); await key('Enter'); assert.equal(await title(page), names[1]); await key('Escape'); await comesTo(page, 'All designs')
+        await key('Escape'); await comesTo(page, 'Theme\u25BE'); 
+        for (const late of [false, true]) {          // with the mouse over the menu too. late: a busy browser still says that the mouse is over it when the pop-up covers it, and that nothing came or went (it happened at an Escape within 20 ms)
+            await page.locator('.ni-theme .nl').hover(); await page.focus('.ni-designs')
+            if (late) await page.evaluate(() => { const m = document.querySelector('.ni-theme'), was = Element.prototype.matches; Element.prototype.matches = function (s) { return this === m && s.includes(':hover') || was.call(this, s) }; for (const t of ['mouseenter', 'mouseleave']) addEventListener(t, e => { if (e.target === m) e.stopImmediatePropagation() }, true) })
+            await key('Enter'); await dialog(page).waitFor(); await key('Tab'); await key('Enter'); assert.equal(await title(page), names[1]); await key('Escape'); await comesTo(page, 'Theme\u25BE'); if (late) assert.equal(await page.evaluate(() => document.querySelector('.ni-theme').classList.contains('shut')), true, 'and this was the late case')
+        }
         await page.setViewportSize({ width: 390, height: 844 }); await go(page, '/'); await page.click('.nav-toggle'); if (!await page.locator('.ni-designs').isVisible()) await page.click('.ni-theme .nl'); await page.click('.ni-designs'); await dialog(page).waitFor(); await key('Escape'); await comesTo(page, 'Menu')
     })
     test('/designs/: a press on a card shows that one large, a new tab still gets its page, and without JavaScript it is a page of links', async () => {
