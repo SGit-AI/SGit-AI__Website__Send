@@ -78,7 +78,7 @@ A zip inside a picture stays with whoever has it. In Drive you can stop sharing,
 
 ## What next?
 
-[*The next use case***Send a password to somebody**It goes as a picture, in any chat. You say the words that open it on a call.](/use-cases/send-a-password/)
+[*The next use case***Send the result of a security test**A report for your client, with six words or for one person. Our server never gets its name or its key.](/use-cases/security-report/)
 
 - **More choices**
 See how a folder opens before sending your own.

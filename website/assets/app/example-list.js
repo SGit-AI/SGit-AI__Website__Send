@@ -13,3 +13,5 @@ export const SUMS = {
 }
 /** With a message: whole in the site, as assets/examples/<id>.webp. */
 export const MESSAGES = ['saturn', 'monarch', 'blossom', 'helix', 'liftoff', 'alpine', 'balloon']
+/** Three that do not open, made by tools/examples/closed.mjs (#722). */
+export const CLOSED = ['for-one', 'ended', 'small']

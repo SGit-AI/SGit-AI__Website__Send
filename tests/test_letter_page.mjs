@@ -84,6 +84,8 @@ describe('a letter, opened where a key is', () => {
         const nobody = await M.visitor(); await M.go(nobody.page, '/open/'); await nobody.page.setInputFiles('#open-picture', M.picture(picture, 'a-letter.png'))
         await nobody.page.waitForSelector('#letter-wrong', { timeout: WAIT }); assert.match(await nobody.page.textContent('#letter-wrong'), /^You have no key in this browser/); assert.equal(await nobody.page.getAttribute('#letter-help', 'href'), '/learn/problems/letter/#browser'); assert.match(await nobody.page.innerText('#letter-no-backup'), /Without one, nobody can open this letter\.$/)
         const messages = [await nobody.page.innerText('#letter-wrong'), await mal.page.innerText('#letter-wrong'), L.SAY.damaged, L.SAY.changed, L.SAY.broken]
+        assert.match(messages[0], /This letter may be for somebody else\. If it is for you,/)
+        assert.equal(await nobody.page.locator('#letter-text').count(), 0)
         await M.go(nobody.page, '/learn/problems/letter/')
         const help = await nobody.page.innerText('main')
         for (const message of messages) assert.ok(help.includes(message), message)

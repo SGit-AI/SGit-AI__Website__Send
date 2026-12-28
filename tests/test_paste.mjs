@@ -40,7 +40,7 @@ describe('Paste picture', () => {
             const v = await M.visitor(P), { page } = v; await at(page, to)
             const photo = await page.evaluate(() => { const c = Object.assign(document.createElement('canvas'), { width: 640, height: 480 }), x = c.getContext('2d'); x.fillStyle = '#486'; x.fillRect(0, 0, 640, 480); return c.toDataURL().split(',')[1] }), sent = v.sent.length
             const told = async want => page.waitForFunction(([says, want]) => new RegExp(want).test(document.querySelector(says).textContent), [says, want], { timeout: M.WAIT })
-            await copy(page, { 'image/png': photo }); await page.click(button); await told('This is not one of our pictures'); assert.equal(new URL(page.url()).pathname, to)
+            await copy(page, { 'image/png': photo }); await page.click(button); await told('We found no secret in this picture'); assert.equal(new URL(page.url()).pathname, to)
             await page.evaluate(() => { delete URL.canParse }); await copy(page, { 'text/plain': b64('See you at eight') }); await page.click(button); await told('There is no picture in what you copied')
             await page.evaluate(() => { navigator.clipboard.read = async () => [] }); await page.click(button); await told('There is no picture in what you copied')
             await page.evaluate(() => { navigator.clipboard.read = async () => { throw new DOMException('no', 'NotAllowedError') } }); await page.click(button); await told('did not let the page read what you copied'); await M.look(page, 'refused')

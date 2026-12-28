@@ -10,7 +10,7 @@
 
 Send makes a picture, and what you send is encrypted inside it.
 
-Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it. Every name, place and password here is made up.
+Press a picture to open it. Or drag it to [the page that opens pictures](/open/), or download it and drop it there, as you would with one from a chat. The key is in each picture too, so whoever has it can open it, except the three at the end. Every name, place and password here is made up.
 
 ## A file, inside a picture
 
@@ -174,6 +174,34 @@ In a mountain lake.
 In the cloth of a balloon.
 
 [Open it here](/open/?example=balloon) [Download](/assets/examples/balloon.webp)
+
+## When it does not open
+
+These three stay closed. Try one, and see what the page says and what you can do.
+
+- [](/open/?example=for-one)
+
+### For somebody else
+
+Encrypted for one person. We threw their key away, so nobody can open it: not you, and not we.
+
+[Try to open it](/open/?example=for-one)
+
+- [](/open/?example=ended)
+
+### It has ended
+
+The sender chose a last day, and it is over. Ask them for a new one.
+
+[Try to open it](/open/?example=ended)
+
+- [](/open/?example=small)
+
+### Too small
+
+A chat may show only a small copy. Open it large there, and save that one.
+
+[Try to open it](/open/?example=small)
 
 ## Now one of yours
 
