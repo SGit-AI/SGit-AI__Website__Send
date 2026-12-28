@@ -54,3 +54,8 @@
 .login-out { border-top: 1px solid var(--sg-border); margin-top: var(--sg-sp-5); padding-top: var(--sg-sp-3); }
 .login-stage #name-says { color: var(--sg-on-stage); margin: 8px 0 0; }
 .login-stage #name-says:empty { display: none; }
+.login-ways h2 { align-items: center; display: flex; gap: 12px; }          /* the first visit: a drawing beside each way (#605 B, piece 2) */
+.login-ways #start { margin: var(--sg-sp-2) 0; width: 100%; }
+.login-ways details, .login-foot details { margin: var(--sg-sp-2) 0; }
+.login-foot { display: grid; gap: var(--sg-sp-1); margin: var(--sg-sp-3) 0; }
+.login-foot p { margin: 0; }
