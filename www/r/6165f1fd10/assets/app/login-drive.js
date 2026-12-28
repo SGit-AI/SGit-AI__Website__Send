@@ -32,6 +32,18 @@ async function drivePart(account) {
     const inStep = async () => { try {
         tell('Bringing it in step with your Google Drive…', 'ok'); const t = await driveTools(), r = await t.D.sync({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
         await keepFromDrive(t, account, r.file); setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: 'In step with your Google Drive.' })
+    } catch (e) { tell(e.message); if (e.code === 'EKEYS') says.after(choose()) } }
+    const choose = () => h('div', { id: 'keys-choice' }, h('p', {}, 'The identity in your Google Drive has other keys than this one. Choose which to keep:'),
+        h('p', { class: 'row-actions' }, button("Put this browser's identity in my Google Drive", mineWins, 'secondary', { id: 'keys-mine' }), button('Take the one in my Google Drive as another identity', theirsToo, 'secondary', { id: 'keys-theirs' })))
+    const mineWins = async () => { try {
+        if (!sure("Write this browser's identity over the one in your Google Drive? A device that uses the one in Drive keeps its own copy, but is no longer in step, and what was sent to its key does not open here.")) return
+        const t = await driveTools(), r = await t.D.overwrite({ send: t.send, google: t.google, mine: await mineNow(t, account), fileId: account.drive.fileId })
+        setDrive(account.id, { fileId: account.drive.fileId, revision: r.revision }); await draw({ said: "Your Google Drive has this browser's identity now." })
+    } catch (e) { tell(e.message) } }
+    const theirsToo = async () => { try {
+        const t = await driveTools(), { text, revision } = await t.google.readIdentity(account.drive.fileId), fileId = account.drive.fileId
+        setDrive(account.id, null)          // this one stays in this browser only; the one in Drive comes in beside it, as another identity
+        await bring(t, text, tell, { fileId, revision })
     } catch (e) { tell(e.message) } }
     const offDrive = async () => { try {
         if (!sure('Delete this identity from your Google Drive? It stays in this browser. Other devices that use it from Drive keep their own copy, and are no longer in step. Copies already synced to a disk, or shared, stay.')) return

@@ -16,3 +16,7 @@ export async function keepInDrive({ send, google, mine, name }) {
     const out = await asText(mine); await read({ send, text: out })
     return google.createIdentity(out, { name })
 }
+export async function overwrite({ send, google, mine, fileId }) {
+    const { revision } = await google.readIdentity(fileId), out = await asText(mine); await read({ send, text: out })
+    return { file: mine, revision: await google.writeIdentity(fileId, out, revision) }
+}
