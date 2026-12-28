@@ -33,13 +33,13 @@ export async function lost(file) {
 
 export async function show({ send, got, card }) {
     const { openFile } = await import('./open-file.js')
-    return openFile({ keep: () => {}, opened: () => {}, ...card, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
+    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
         get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
 }
 
 let styles = null
 const sheet = href => document.querySelector(`link[href^="${href}"]`) ? null : new Promise(ok => document.head.append(Object.assign(document.createElement('link'), { rel: 'stylesheet', href, onload: ok, onerror: ok })))
-const looks = () => styles ??= Promise.all(['/r/a4a2b7d8fd/assets/viewers.css', '/r/a4a2b7d8fd/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
+const looks = () => styles ??= Promise.all(['/r/9702169293/assets/viewers.css', '/r/9702169293/assets/open-box.css'].map(sheet))          // open-box.css: the box of the home page while a file is open in it (#465)
 export async function inBox({ send, file, current, box: under, place, open, hold = () => {}, back = () => {} }) {
     if (!await mayBe(file) || !current()) return false
     const { ask } = await import('./picture.js'), say = (text, actions) => ask(under, text, actions)

@@ -46,7 +46,7 @@ export async function lost(file) {
 /** card: what open-file.js needs, { send, el, head, current, keep, opened, pressed }. got: what read() gave. */
 export async function show({ send, got, card }) {
     const { openFile } = await import('./open-file.js')
-    return openFile({ keep: () => {}, opened: () => {}, ...card, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
+    return openFile({ keep: () => {}, opened: () => {}, ...card, unsigned: true, keyPart: got.keyPart, words: 'It is in this picture, encrypted. It opens in your browser.', fallback: 'file.bin', noKey: () => {}, gone: () => false,
         get: async key => ({ ...await send.openFile(got.payload, key), size: got.payload.length }) })
 }
 

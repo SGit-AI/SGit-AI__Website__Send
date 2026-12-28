@@ -255,7 +255,7 @@ export async function answerGiven({ send, bytes, place, sendTo }) {
         go.disabled = true
         try { const r = kept ? { contact: kept } : await keepAs(send, got.card, got.bytes, extra, !!other); if (r.conflict) { go.replaceWith(replaceBox(r.conflict, got.bytes, extra, c => { kept = c; writeTo(sendTo, c) })); return } kept = r.contact; writeTo(sendTo, kept) } catch (e) { status(says, e.message, 'error'); go.disabled = false }
     }, '', { id: 'swap-keep' })
-    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.' }, warn || '', row(go), letterOffer(send, name, keep), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
+    screen(place, { step: 2, role: 'asker', title, intro: 'Their answer, with their key. What you send them now is encrypted for them. A secret is signed by you too.' }, warn || '', row(go), letterOffer(send, name, keep), says, await compareBox({ read: got.card, me, keep, done: () => { place.querySelector('#swap-title').textContent = `${name}, compared` } }), backupLine(send))
 }
 
 function letterOffer(send, name, keep, mineName = () => '') {          // mineName: the name typed on that screen, for a first key
