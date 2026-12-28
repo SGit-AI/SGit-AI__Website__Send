@@ -4,7 +4,7 @@
 #feedback.fb-over { outline: 3px solid var(--sg-accent); outline-offset: 4px; }
 #feedback label { color: var(--sg-text-heading); display: block; font-weight: 650; margin: 0 0 6px; }
 #feedback textarea { box-sizing: border-box; font: inherit; min-height: 9rem; resize: vertical; width: 100%; }
-#fb-hint { margin: 6px 0 14px; }
+#feedback #fb-hint { font-size: .87rem; margin: 8px 0 0; }
 #feedback .row-actions { display: flex; flex-wrap: wrap; gap: 10px; }
 .fb-file { height: 1px; opacity: 0; position: absolute; width: 1px; }
 #feedback :is(.fb-pictures, .fb-sent, .fb-steps) { list-style: none; margin: 0; padding: 0; }
