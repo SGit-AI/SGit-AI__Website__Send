@@ -567,6 +567,10 @@ class Site:
                 ['frame-src ' + ' '.join(self.cfg['host'] + ('/index.html' if d['href'] == '/' else d['href']) for d in self.designs()[1])] if page['meta'].get('frames') == 'designs' else []) + [
                  "base-uri 'none'", "form-action 'none'", "require-trusted-types-for 'script'", 'trusted-types ' + ('send-vault' if 'vault-files' in (hosts or []) else "'none'")]     # the vault library loads its own files, see send-vault.js
         if closed: rules.insert(-4, 'frame-src ' + self.cfg['host'] + '/count/')     # the counting frame only; connect-src stays shut (Issues__Send #206)
+        elif not strict and page['url'] != '/feedback/':          # the drawer of messages (Issues__Send #654): a frame of /feedback/ and nothing else, in a page that is not closed
+            drawer, at = self.cfg['host'] + '/feedback/', next((i for i, r in enumerate(rules) if r.startswith('frame-src ')), None)
+            if at is None: rules.insert(-4, 'frame-src ' + drawer)
+            else: rules[at] += ' ' + drawer
         referrer = '<meta name="referrer" content="no-referrer">\n' if strict else ''        # an app page keeps the default: Google checks where a request with our key comes from
         return f'<meta http-equiv="Content-Security-Policy" content="{"; ".join(rules)}">\n{referrer}{extra}'
 

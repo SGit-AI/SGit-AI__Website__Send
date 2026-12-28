@@ -12,6 +12,12 @@ import { given, filesIn, mayHold } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 
+/** In the drawer beside a page of ours (button.mjs, issue 654), or by itself. In a frame of any other site it shows nothing and does nothing: a page of this site cannot say who
+ *  may frame it, because that rule counts only in a header, and we have none. */
+const framed = window.top !== window; let drawer = false
+if (framed) { try { drawer = window.parent === window.top && window.parent.location.origin === location.origin } catch { /* another site */ } if (!drawer) { document.body.replaceChildren(); throw new Error('Messages opens only on this site.') } document.documentElement.classList.add('fb-in-drawer') }
+const tell = what => window.parent.postMessage(what, location.origin)
+if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
 const on = /^\/(?!\/)[A-Za-z0-9/_.-]{0,200}$/.test(at) ? at : '/'
 const DB = 'feedback', FIRST = 'send.sgit.ai.feedback-sent'
@@ -167,7 +173,7 @@ async function write(account) {
         whole.set(m.id, pictures.map(p => p.image)); pictures = []; drawPictures(); text.value = ''; clearTimeout(soon); status(says, ''); await mem.save({ sent: [m, ...mem.has.sent], draft: '' }); text.focus(); post(m)
     }, '', { id: 'fb-send' })
     box.classList.add('fb-chat')
-    box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), log,
+    box.replaceChildren(h('header', { class: 'fb-who' }, h('span', { class: 'fb-face', 'aria-hidden': 'true' }, who[0].toUpperCase()), h('h2', {}, who), drawer ? '' : h('a', { class: 'btn secondary', href: on, id: 'fb-back' }, 'Back to the page')), log,
         h('div', { class: 'fb-write' }, thumbs, text, input, h('p', { class: 'row-actions' }, go, add, paste || '', h('span', { class: 'muted', id: 'fb-on' }, `About ${on}`)), h('p', { class: 'muted', id: 'fb-hint' }, 'The place, the time and the phone in a photo do not go along.'), says),
         h('details', { class: 'under', id: 'fb-about' }, h('summary', {}, 'What goes along, and who reads it'), h('p', {}, 'Your words and pictures, the page ', h('code', {}, on), ', the version of the site, and the size of your window.'),
             h('p', {}, 'It goes, encrypted, to ', h('strong', {}, who), '. The server keeps it and cannot read it. It is signed by this device: ', h('code', { id: 'fb-device' }, device), '.')))
@@ -176,4 +182,5 @@ async function write(account) {
 
 const note = takeNote(['feedback'])
 if (note) { try { offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
-else { const account = current(); if (account) write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
+else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
+if (drawer) tell('fb-ready')

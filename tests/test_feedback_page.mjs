@@ -6,6 +6,7 @@
  *   SEND_API=<checkout> node --test tests/test_feedback_page.mjs */
 import { describe, test, before, after } from 'node:test'
 import assert from 'node:assert/strict'
+import http from 'node:http'
 import path from 'node:path'
 import * as M from './browser.mjs'
 const { visitor, go, WAIT } = M
@@ -34,7 +35,7 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT }); const device = await page.textContent('#fb-device')
         assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts'))).length, 1, 'one account, started by the same press')
         await go(page, '/send/'); await page.waitForSelector('#fb-button', { timeout: WAIT }); assert.equal(await page.getAttribute('#fb-button', 'href'), '/feedback/?on=%2Fsend%2F')
-        await page.click('#fb-button'); await page.waitForSelector('#fb-text', { timeout: WAIT }); await page.fill('#fb-text', 'The made-up drop on /send/ was slow.'); await page.click('#fb-send')
+        await page.goto(M.origin + await page.getAttribute('#fb-button', 'href')); await page.waitForSelector('#fb-text', { timeout: WAIT }); await page.fill('#fb-text', 'The made-up drop on /send/ was slow.'); await page.click('#fb-send')
         await page.waitForSelector('[data-state=server]', { timeout: WAIT })
         assert.equal(posted.length, 1); assert.equal(posted[0].append_token, TOKEN); assert.ok(!JSON.stringify(posted).includes('made-up drop'), 'nothing readable on the way')
         const e = await E.open({ send: M.send, payload: posted[0].payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map() }).catch(x => x)
@@ -79,6 +80,21 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         const wants = payload => E.open({ send: M.send, payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map() }).catch(x => x), first = await wants(posted[0].payload), key = await crypto.subtle.importKey('spki', first.card, { name: 'ECDSA', namedCurve: 'P-256' }, true, ['verify'])
         for (const p of posted) { const { record } = await E.open({ send: M.send, payload: p.payload, privateKey: reader.privateKey, me: reader.publicKey, signers: new Map([[first.signer, key]]) }), sent = Buffer.from(record.image.data, 'base64'); assert.equal(sent.readUInt16BE(0), 0xffd8); assert.ok(!sent.includes('MADE-UP')) }
         for (const [at, is] of [['//elsewhere.example/x', '/'], ['https://elsewhere.example/', '/'], ['/keys/', '/keys/']]) { await go(page, '/feedback/?on=' + encodeURIComponent(at)); await page.waitForSelector('#fb-back', { timeout: WAIT }); assert.equal(await page.getAttribute('#fb-back', 'href'), is) }
+    })
+    test('the drawer: Messages beside the page, which stays; the page itself may reach nothing new, a closed page has the link alone, and no other site can frame it (issue 654)', async () => {
+        const v = await visitor({ viewport: { width: 1280, height: 800 } }), { page } = v, posted = []; await v.context.route(LANE, async r => { posted.push(JSON.parse(r.request().postData())); await r.fulfill({ contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: '{"ok":true}' }) })
+        await go(page, '/secret/'); await page.locator('input[type=file]').first().setInputFiles({ name: 'setup.png', mimeType: 'image/png', buffer: picture }); await page.waitForSelector('#fb-yes', { timeout: WAIT }); await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT })
+        const inside = page.frameLocator('#fb-pane iframe'), box = inside.locator('#fb-text'), wide = () => page.evaluate(() => document.querySelector('main').getBoundingClientRect().right)
+        await go(page, '/send/'); await page.waitForSelector('#fb-button', { timeout: WAIT }); assert.equal(await page.locator('iframe').count(), 0, 'nothing of it is loaded before the press'); const before = await wide()
+        await page.focus('#fb-button'); await page.keyboard.press('Enter'); await box.waitFor({ timeout: WAIT }); await page.waitForSelector('#fb-pane iframe:not(.fb-waits)', { timeout: WAIT }); assert.equal(new URL(page.url()).pathname, '/send/'); assert.ok(await wide() <= 1280 - 430 && before > 850, 'the page makes room'); assert.equal(await inside.locator('.sg-header').isVisible(), false); assert.equal(await inside.locator('#fb-back').count(), 0)
+        await page.waitForFunction(() => document.activeElement === document.querySelector('#fb-pane iframe')); await page.keyboard.type('From the drawer, made up'); await page.keyboard.press('Control+Enter'); await inside.locator('[data-state=server]').waitFor({ timeout: WAIT }); assert.equal(posted.length, 1); assert.match(await inside.locator('.fb-on').first().innerText(), /About \/send\//); await M.look(page, 'drawer-1280')
+        await box.fill('Not sent yet'); await page.keyboard.press('Escape'); await page.waitForSelector('#fb-pane', { state: 'hidden' }); assert.equal(await page.evaluate(() => document.activeElement.id), 'fb-button'); assert.equal(await wide(), before); await page.click('#fb-button'); assert.equal(await box.inputValue(), 'Not sent yet', 'it was only put away')
+        for (const width of [390, 320]) { await page.setViewportSize({ width, height: 700 }); const b = await page.locator('#fb-pane').boundingBox(); assert.deepEqual([b.x, b.width], [0, width]); assert.ok(await inside.locator('#fb-send').isVisible()); if (width === 320) await inside.locator('html').evaluate(e => { e.style.fontSize = '200%' }); assert.ok(await inside.locator('html').evaluate(e => e.scrollWidth <= innerWidth), `${width}`) }
+        await page.click('.fb-x'); await page.waitForSelector('#fb-pane', { state: 'hidden' })
+        for (const at of ['/secret/', '/contacts/']) { await go(page, at); await page.waitForSelector('#fb-button', { timeout: WAIT }); assert.equal(await page.getAttribute('#fb-button', 'aria-expanded'), null); assert.equal(await page.getAttribute('#fb-button', 'href'), '/feedback/?on=' + encodeURIComponent(at)) }
+        // another site puts it in a frame, in the browser where it is set up: a server of its own, at another address
+        const other = http.createServer((q, r) => { r.writeHead(200, { 'content-type': 'text/html' }); r.end(`<iframe src="${M.origin}/feedback/?in=drawer"></iframe>`) }).listen(0, '127.0.0.1'); await new Promise(ok => other.on('listening', ok))
+        try { const bad = await v.context.newPage(), stopped = new Promise(ok => bad.on('pageerror', e => ok(e.message))); await bad.goto(`http://127.0.0.1:${other.address().port}/`); assert.equal(await stopped, 'Messages opens only on this site.'); assert.equal(await bad.frames()[1].evaluate(() => document.body.childElementCount), 0, 'it shows nothing there') } finally { other.close() }
     })
     test('without the picture, /feedback/ says what it needs, and no page shows the button', async () => {
         const v = await visitor(), { page } = v; await go(page, '/feedback/'); await page.waitForFunction(() => /needs the picture/.test(document.querySelector('#feedback')?.textContent), null, { timeout: WAIT })

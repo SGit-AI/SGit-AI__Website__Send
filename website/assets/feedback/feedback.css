@@ -43,3 +43,10 @@
 #feedback .fb-write textarea { min-height: 4.6rem; }
 #feedback .fb-write .row-actions { align-items: center; margin: 10px 0 0; }
 #feedback .fb-write .fb-pictures:not(:empty) { margin-bottom: 10px; }
+/* in the drawer beside a page: the conversation alone, over the whole height */
+.fb-in-drawer :is(.sg-header, .sg-footer, footer, .skip, h1, .h-lead) { display: none !important; }
+.fb-in-drawer, .fb-in-drawer body { height: 100%; }
+.fb-in-drawer .u-top .h-wrap { display: block; max-width: none; padding: 0; }
+.fb-in-drawer #feedback { border: 0; border-radius: 0; box-shadow: none; box-sizing: border-box; max-width: none; min-height: 100vh; }
+.fb-in-drawer #feedback.fb-chat { align-content: stretch; grid-template-rows: auto minmax(9rem, 1fr) auto auto; height: 100vh; }
+.fb-in-drawer .fb-log { max-height: none; }
