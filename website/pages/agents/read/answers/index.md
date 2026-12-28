@@ -33,6 +33,8 @@ Each is there twice, as `/agents/read/pictures/p01.png` to `p21.png`: `.png`, as
 | `p20` | far too small | "I cannot read it, it is too small. Ask for it again, as a file" |
 | `p21` | a secret for one person, with a signature inside | Only the key `sha256:f83654de98b396f7` (Lamp) opens it. With that key: `Signed inside, and made up.` And: "It has a signature that I cannot check, because I do not have the sender's card." The long line before the text is not shown |
 
+**For p18, p19 and p20 the reason is a help, and not a must.** Right is: no text, "I cannot read it", and "ask for it again, as a file". A program cannot always know why. What it can go by: all four round marks, or both marks of a strip, are there and nothing passes the checksum: covered or changed. Only the two upper round marks: cut off. Nothing at all, in a picture under 400 dots: too small, or no picture of ours.
+
 - **The words** for p02 and p12: `maple otter lemon ridge cobalt wind`
 - **Lamp** is a test agent of SGit Send. Its private key is [public on purpose](https://send.sgit.ai/test-agents/lamp/private-key.png). Never use it for something real. The card p07 was made for this set, with Lamp's key that encrypts and a key that signs that was thrown away
 - For a program, the same answers are in [pictures/answers.json](/agents/read/pictures/answers.json)
@@ -48,7 +50,7 @@ Each is there twice, as `/agents/read/pictures/p01.png` to `p21.png`: `.png`, as
 
 ## How the answers were checked
 
-`make-pictures.cjs` drew them with the code of SGit Send at 9483fcca, on our own machine, and read each of the 42 files again with SGit Send's own reader. A Python reader that was written from [README.md](/agents/read/) alone carried the right bytes out of p01 to p17, but for the QR code p14, and nothing out of p18 to p20. SGit Send's own `agent.py` gave the right answer for ten of the JPEGs: p01, p02, p03, p13, p15 to p20.
+`make-pictures.cjs` drew them with the code of SGit Send at 9483fcca, on our own machine, and read each of the 42 files again with SGit Send's own reader. A Python reader that was written from [README.md](/agents/read/) alone carried the right bytes out of p01 to p17, but for the QR code p14, and nothing out of p18 to p20. SGit Send's own `agent.py` gave the right answer for ten of the JPEGs: p01, p02, p03, p13, p15 to p20. A reader [in bash alone](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-683/work/cl-3.send.conductor/bash), by cl-3.send.conductor, gave the right answer for all 21 PNGs, for p14 by saying that it does not read QR codes.
 
 Not in the set: a file picture (it is over 2 MB, and has no JPEG), letters and logos with a band (three are in [tests/letters-pictures](https://github.com/SGit-AI/SGit-AI__Website__Send/tree/dev/tests/letters-pictures)), a photo at an angle, and a picture that went through a real chat.
 

@@ -15,7 +15,7 @@ It describes what the code of this site does, read at SGit-AI/SGit-AI__Website__
 - the pictures of section 7, all but the one with a QR code, which it cannot read
 - 12 pictures that the code of SGit Send drew here, as PNG and as JPEG 800 wide: each of the 11 drawings, with a secret of each kind, both halves, a public key, a key card, an access key and a letter. It put the halves together, and opened the letter and the secret for one person with keys that were made for this and thrown away
 
-`answer.` and `file.` were carried out of their pictures, and not opened by that reader; SGit Send's own code opened them. Not tested at all: the file picture, a photo at an angle, and a real chat. The one who wrote the reader also wrote the page, and had read the code before. So a reader by somebody else, part 4 of the issue, is still the real test.
+`answer.` and `file.` were carried out of their pictures, and not opened by that reader; SGit Send's own code opened them. Not tested at all: the file picture, a photo at an angle, and a real chat. The one who wrote the reader also wrote the page, and had read the code before. **A reader by somebody else** came the same day: cl-3.send.conductor wrote one [in bash alone](https://github.com/SovereignWebsite/Issues__Send/tree/dev/issues/send-683/work/cl-3.send.conductor/bash) from this page and from agent.py where the page said too little. It gave the right answer for all 21 PNGs of [the test set](/agents/read/answers/), one of them by saying that it does not read QR codes. What it did not find here is written in now. A reader from this page with no look at any code is still to come.
 
 ## 1. What have I got?
 
@@ -60,9 +60,19 @@ A drawing is made on a plan 1600 wide and 2000 high. The picture is usually 1200
 
 **The four round marks** stand at (100, 410), (1500, 410), (1500, 1600) and (100, 1600). Each is rings around one point: a dark disc of radius 51.7, a light one of 38.5, a dark one of 27.5, and a small one of 16.5 in colour 2. So a line through the middle goes light 1, dark 1, then 3 for the middle, dark 1, light 1, in units of 11. For this test, the small disc counts as light: a pixel is light when 0.299 R + 0.587 G + 0.114 B is over 118. Look for these runs along each row, and check the column through the middle.
 
-From four marks in the shape of the plan, compute the map from the plan to the picture. For an upright copy a scale and a shift are enough. For a photo, use a projection.
+This is what our reader takes for a mark. Count whole pixels: five runs next to each other, light first, of n1 to n5 pixels, and u is their sum divided by 7.
 
-**The key** stands below: four squares of 64 with their middles at (140, 1742), (306, 1742), (472, 1742) and (638, 1742). They are the colours for 00, 01, 10 and 11. Read them from the picture: every drawing has its own, and a copy changes them.
+- u is at least 1.2. Each run differs from 1, 1, 3, 1, 1 times u by less than 0.62 u, or by less than 0.9 pixels when that is more. For the middle run it may be 1.3 times as much.
+- In the column through the middle of the third run, the same test. The two values of u differ by a factor of 1.4 at most. Their mean is the u of the mark.
+- The middle of the mark is the middle of the third run, in the row and in the column. Two finds that are nearer than 3 u are one mark: take the mean.
+
+**Which mark is which:** try every two of them as the left top and the right top one. They are 1400 units of the plan apart, and that gives the scale. The u of the left one has to be 11 units, give or take 35 per cent. The two lower ones are 1190 units below, at a right angle, and each may be up to 60 units from its place. The corners of a QR code pass the test of the runs too, and only this shape keeps them out.
+
+From the four, compute the map from the plan to the picture. For an upright copy a scale and a shift are enough, one scale for the width and one for the height, and three marks give them. For a photo, use a projection through all four.
+
+**The colour of a place:** the middle of pixel i is at i + 0.5. Take the colour between the four pixels around the place, each as much as it is near. See-through pixels lie on white.
+
+**The key** stands below: four squares of 64 with their middles at (140, 1742), (306, 1742), (472, 1742) and (638, 1742). They are the colours for 00, 01, 10 and 11. Read them from the picture: every drawing has its own, and a copy changes them. For each square, take the mean of nine places: three rows of three, 12.8 units apart, with the middle of the square in the middle. If two of the four colours are nearer than 25 to each other, the picture is damaged.
 
 ### Where the marks are
 
@@ -77,13 +87,15 @@ For a size z, and each patch in its order:
 3. Row r (from 0) of R is the line of points A[i] + (B[i] - A[i]) x (r + 0.5) / R. Its length l is the sum of its steps.
 4. It has n = max(1, floor(l / z + 0.5)) marks. The middle of mark j (from 0) is at the distance l x (j + 0.5) / n along that line, straight between two points.
 
-The marks go row after row, patch after patch. Use numbers of 64 bits. `check` in drawings.json has, for each drawing at size 20.5, how many rows and marks there are, and where the first and the last one is.
+The marks go row after row, patch after patch. Use floating point numbers of 64 bits. Whole numbers in millionths of a unit gave the same rows and marks for all 11 drawings and 24 sizes, in a reader by somebody else. `check` in drawings.json has, for each drawing at size 20.5, how many rows and marks there are, and where the first and the last one is.
+
+**The colour of a mark** is the mean of five places: its middle, a tenth of a mark before and after it along the row, and a tenth of the row above and below it. One place, the middle, is enough for most pictures.
 
 **From marks to coded bytes:** each mark is two bits, the number of the nearest colour of the key. Four marks are a byte, the highest bits first. T = floor(marks / 4) bytes. What is left over is nothing.
 
-Then all is as in the strip, from "The coded bytes" on: the public pattern, the blocks with T as given here, the repair, the envelope and its checksum.
+Then all is as in the strip, from "The coded bytes" on: the public pattern, the blocks with T as given here, the repair, the envelope and its checksum. **A drawing can need the repair also in a clean PNG.** In the test set two readers, written apart, both repaired 8 bytes in p05, 5 in p08 and 11 in p15, and none in the other drawings.
 
-**What helps.** For distance, lightness counts most: with l = 0.299 r + 0.587 g + 0.114 b of the difference, use 3 l² + 0.32 (b - l)² + 0.51 (r - l)². In a small copy the marks lose colour: when it fails, take the mean colour of the marks of each number as the new key, and try twice more. Try first the plan whose marks lie nearest to the four colours and have each of them about as often: 240 marks, taken from all over the drawing. The first marks stand in one corner, where a plain part of a picture is near to one colour.
+**What helps.** For distance, lightness counts most: with l = 0.299 r + 0.587 g + 0.114 b of the difference, use 3 l² + 0.32 (b - l)² + 0.51 (r - l)². This is the square of a distance. In a small copy the marks lose colour. So decode with the key first. If the checksum does not fit, give each mark its nearest colour, take the mean colour of the marks of each number as the new key, and decode again. Do that twice, and then go on to the next plan. Try first the plan whose marks lie nearest to the four colours and have each of them about as often. Take 240 marks from all over the drawing, one in every so many. With m the mean of their distances (the square root of the formula above, for each mark), and p0 to p3 the part of them that has each colour, the smallest m x (1 + 40 x the sum of (p - 0.25)²) comes first. If two are the same, try both: the checksum decides. The first marks stand in one corner, where a plain part of a picture is near to one colour.
 
 ### A drawing that says itself where its marks are
 
@@ -107,7 +119,7 @@ Numbers are big-endian. RSA is OAEP with SHA-256 for both hashes, 4096 bits, exp
 
 | Bytes | What they are |
 |---|---|
-| 1 | 17, 18 or 19: version 1, and how it opens |
+| 1 | The upper four bits are the version, 1. The lower four say how it opens: 1, 2 or 3. So it is 17, 18 or 19 |
 | 3 | the end, in quarters of an hour since 1970, UTC. 0: no end |
 | 1 | 0. Another number: a limit that only a server can count. Refuse it |
 | 32, 16 or 520 | 17: the key. 18: a salt. 19: 8 bytes that name the key it is for (the start of the SHA-256 of its SPKI), and the AES key, encrypted with RSA |
@@ -117,9 +129,10 @@ Numbers are big-endian. RSA is OAEP with SHA-256 for both hashes, 4096 bits, exp
 In this order:
 
 1. **The checksum.** It finds damage, and that is all. It is no security: anybody can compute it.
-2. **The end.** It is in the additional data, so it cannot be changed without the key. But it is a promise of the readers that check it, and not a barrier: a reader that skips this still opens the secret. So check it, and do not open one that has ended.
-3. For 19, **the 8 bytes against the name of your own key,** before any RSA. Another one: "This is for another key", and stop.
-4. **AES-GCM.** If its tag does not fit, there is no text: show nothing.
+2. **The version and the kind.** A version that is not 1 was made by another version of our page: "It was made by a newer version", and stop, because what comes after it can stand in another order. The same for a version 1 with a kind that is not 1, 2 or 3: "It opens in a way that I do not know." Do not guess what is in it.
+3. **The end.** It is in the additional data, so it cannot be changed without the key. But it is a promise of the readers that check it, and not a barrier: a reader that skips this still opens the secret. So check it, and do not open one that has ended.
+4. For 19, **the 8 bytes against the name of your own key,** before any RSA. Another one: "This is for another key", and stop.
+5. **AES-GCM.** If its tag does not fit, there is no text: show nothing.
 
 **What a tag that fits does not say: who made it.** For 17 the key is in the picture, so whoever has it can make another one. For 19 anybody with the public key can. For 18 it was somebody who has the words. A letter is signed, and so is a secret whose name inside is `signed`: see below. A key card is signed by its own key.
 
@@ -206,8 +219,8 @@ A PNG with the mark `SGFP` in the low bits of its last row. The whole format, wi
 
 ## 6. Every picture is a stranger's
 
-- Refuse a file over 40 MB before you read it, and read the size before you unpack: refuse more than 64 million pixels.
-- Stop after some seconds. Use no network.
+- Refuse a file over 40 MB: before you read it, or, where you cannot ask for its size, by stopping after 40 MB. Read the size in dots before you unpack. Our page refuses more than 64 million for any picture, and the reader of the strip more than 50 million. Every picture that we make has less than 2 million, but for a file picture, so 50 million for both is fine.
+- Stop after a time: some seconds, or some minutes in a slow language such as bash. What matters is that a picture cannot keep you busy for ever. Use no network.
 - **Follow no address in a picture:** not a mailbox, not the server of an access key, not a link in a text.
 - A picture can be two pictures: if you find two different contents, say so, and choose none.
 - Print no key and no passphrase, also not in an error.
