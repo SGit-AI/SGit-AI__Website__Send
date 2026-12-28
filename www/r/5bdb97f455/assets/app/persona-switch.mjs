@@ -16,10 +16,10 @@ export function openPersonas(anchor, { area = `${LANG}/login/` } = {}) {
     const here = current(), away = () => location.assign(`${area}?new`)
     return openMenu({ anchor, personas: personas(here), current: here?.id ?? null, half: half(), area, on: {
         change: id => { use(id); location.reload() },          // this tab, on the same page; the other tabs stay who they are
-        newTab: id => { startNext(id); open(location.href, '_blank', 'noopener') },          // no id in the address; the new tab begins with it
+        newTab: id => { startNext(id); open(location.origin + location.pathname, '_blank', 'noopener') },          // the same page and nothing after it: a key or a link in the address stays here (security); the new tab begins with it
         fresh: () => here?.ends === 'tab' ? open(`${area}?new`, '_blank', 'noopener') : away(),          // a persona of one tab is never ended by a press here
         file: () => here?.ends === 'tab' ? open(`${area}?new=file`, '_blank', 'noopener') : location.assign(`${area}?new=file`),
         look: () => { if (!here) return; openLook({ persona: { name: here.name, look: here.look }, change: look => { const tidy = tidyLook(look); setLook(here.id, tidy, letters(here.name)); wear(tidy) } }) },
-        signOut: () => { if (here.ends === 'tab' && !sure('Signing out ends this tab\'s identity and its key, for good.')) return; leave(here.id); location.reload() },          // a persona of one tab ends with it: asked first
+        signOut: () => { if (!here) return; if (here.ends === 'tab' && !sure('Signing out ends this tab\'s identity and its key, for good.')) return; leave(here.id); location.reload() },          // a persona of one tab ends with it: asked first
     } })
 }

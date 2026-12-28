@@ -11,7 +11,8 @@ before(M.start); after(M.end)
 /** A new persona in this tab, made on /login/. Gives its id. */
 async function persona(page) {
     await go(page, '/login/'); if (await page.locator('#sign-out').count()) { await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: WAIT }) }
-    await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }); return page.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen'))
+    await page.click('#start'); await page.waitForSelector('#mine, #bring-in', { timeout: WAIT }); if (await page.locator('#bring-in').count()) { await page.click('#bring-in'); await page.waitForSelector('#mine', { timeout: WAIT }) }          // with an access key from before: brought in, so that a file can go
+    return page.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen'))
 }
 /** The chip: a button in the page that opens the menu, as the bar will. */
 async function chip(page) {
@@ -33,9 +34,9 @@ test('the menu lists the personas of this browser at the press, this one first a
 })
 
 test('open in a new tab: the new tab begins with that persona, this one stays, and there is no id in the address', async () => {
-    const v = await M.visitor(), page = await v.context.newPage(), a = await persona(page), b = await persona(page); await go(page, '/'); await chip(page)
+    const v = await M.visitor(), page = await v.context.newPage(), a = await persona(page), b = await persona(page); await go(page, '/open/?made=up#made-up-key-not-real'); await chip(page)
     const [tab] = await Promise.all([v.context.waitForEvent('page'), page.click(`dialog li:has([data-persona-id="${a}"]) .persona-tab`)]); await tab.waitForLoadState('domcontentloaded')
-    assert.equal(new URL(tab.url()).search, ''); assert.equal(await tab.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen') ?? localStorage.getItem('send.sgit.ai.acct.here')), a)
+    assert.equal(new URL(tab.url()).pathname, '/open/'); assert.equal(new URL(tab.url()).search, ''); assert.equal(new URL(tab.url()).hash, '', 'no key from the address goes along (security)'); assert.equal(await tab.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen') ?? localStorage.getItem('send.sgit.ai.acct.here')), a)
     assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen')), b, 'this tab stays')
     assert.deepEqual(v.faults, []); await v.context.close()
 })
@@ -45,6 +46,14 @@ test('something half done: the menu asks first, and "Stay as I am" changes nothi
     await page.evaluate(() => { globalThis.sendHalf = () => 'A file is chosen, and not sent.' }); await chip(page)
     await page.click(`dialog [data-persona-id="${a}"]`); await page.waitForSelector('#persona-stay', { timeout: WAIT }); assert.match(await page.innerText('dialog'), /A file is chosen, and not sent\./)
     await page.click('#persona-stay'); assert.equal(await page.locator('dialog').count(), 0); assert.equal(await page.evaluate(() => sessionStorage.getItem('send.sgit.ai.acct.chosen')), b)
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('/send/ with a file chosen says so to the menu; after the file is sent, nothing is half done', async () => {
+    const v = await M.visitor({ token: true }), page = await v.context.newPage(); await persona(page)
+    await M.toSend(page); assert.equal(await page.evaluate(() => globalThis.sendHalf()), '')
+    await page.setInputFiles('#file', { name: 'made-up note.txt', mimeType: 'text/plain', buffer: Buffer.from('made up') }); assert.equal(await page.evaluate(() => globalThis.sendHalf()), 'A file is chosen, and not sent yet.')
+    await page.click('#go'); await page.waitForSelector('#sent-note', { timeout: WAIT }); assert.equal(await page.evaluate(() => globalThis.sendHalf()), '')
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 

@@ -16,6 +16,7 @@ export async function writeBox({ send, place, contact, name = '' }) {
     const shown = h('input', { type: 'checkbox', id: 'letter-names' }), go = button('Make the letter', make, '', { id: 'letter-make', disabled: '' })
     const count = () => { const n = L.LIMITS.text - enc(text.value.normalize('NFC')).length; left.textContent = n < 0 ? `${-n} too many.` : n < 200 ? `Room for ${n} more.` : ''; go.disabled = n < 0 || !text.value.trim() }
     text.addEventListener('input', count)
+    { const before = globalThis.sendHalf; globalThis.sendHalf = () => (text.isConnected && text.value.trim() && !document.querySelector('#letter-done') ? 'A letter is begun, and not made yet.' : '') || before?.() || '' }          // the menu of the personas asks before it changes this tab (#665)
     let first = (await myKeys.list().catch(() => [])).length ? null : firstKey(says, name || undefined, 'letter')          // no key in this browser yet: the name and how long, as Swap keys asks, before it is made (cl-1.send.crm, live)
     const stampNote = h('p', { class: 'muted', id: 'letter-names-note' }, 'Your name, their name and your stamp are shown on the picture. Anyone who sees two of your letters can tell they come from the same key.'); stampNote.hidden = true
     shown.addEventListener('change', () => { stampNote.hidden = !shown.checked })          // security's sentence, while the switch is on
