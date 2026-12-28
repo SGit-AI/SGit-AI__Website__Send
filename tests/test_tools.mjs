@@ -282,6 +282,22 @@ describe('uuid: /tools/uuid/ (#415)', { skip: skip('uuid') }, () => {
         await quiet(v, all[0], seven[0]); await v.context.close()
     })
 })
+for (const at of ['/tools/uuid/', '/pt/tools/uuid/']) test(`uuid, ${at}: a form only changes how the same UUIDs are written; Make others, a new version and more of them do what they say (#628)`, { skip: skip('uuid') }, async () => {
+    const v = await visitor(), { page } = v, lines = async () => (await text(page, 'made')).split('\n'), bare = u => u.replace(/[{}-]/g, '').toLowerCase()
+    await go(page, at); await page.waitForSelector('[data-tool]:not([hidden])', { timeout: WAIT }); await page.fill('#count', '2'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 2)
+    for (const version of ['4', '7']) {
+        await page.check(`input[name=version][value="${version}"]`); const first = await lines()
+        for (const box of ['#capitals', '#dashes', '#braces']) {
+            await page.focus(box); await page.keyboard.press('Space'); const now = await lines(); assert.notDeepEqual(now, first, box); assert.deepEqual(now.map(bare), first.map(bare), `${box}, version ${version}: the same UUIDs, in the same order`)
+            const file = await saved(page, () => page.click('#save')); assert.equal(file.body.toString(), now.join('\n') + '\n', 'what is saved is what is shown')
+            await page.focus(box); await page.keyboard.press('Space'); assert.deepEqual(await lines(), first, `${box} back: the very same text`)
+        }
+        await page.fill('#count', '3'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 3); const three = await lines(); assert.deepEqual(three.slice(0, 2), first, 'more of them: the ones there stay'); assert.equal(new Set(three).size, 3)
+        await page.fill('#count', '2'); await page.waitForFunction(() => document.querySelector('#made').textContent.split('\n').length === 2); assert.deepEqual(await lines(), first)
+        await page.click('#another'); const fresh = await lines(); assert.equal(fresh.length, 2); assert.ok(fresh.every(u => !first.includes(u)), 'Make others makes others')
+    }
+    await page.check('input[name=version][value="4"]'); assert.ok((await lines()).every(u => /^[0-9a-f]{8}-[0-9a-f]{4}-4/.test(u)), 'another version makes that version'); assert.deepEqual(v.faults, []); await v.context.close()
+})
 describe('hand on: what a tool made goes on, and the tools still reach no server (#415)', { skip: skip('hand') }, () => {
     const ours = r => /^GET (http:\/\/127\.0\.0\.1:\d+\/(?:(?:r\/[0-9a-f]{10}\/)?assets|api\/v\d+\.\d+\.\d+)\/[\w./-]+|https:\/\/api\.send\.sgit\.ai\/v\d+\.\d+\.\d+\/[\w./-]+|blob:\S+) /.test(r)          // only our own code comes, and nothing goes: no POST, no query, no other host
     async function opens(picture, words) {
