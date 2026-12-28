@@ -64,6 +64,14 @@ test('what is not on the lists draws the plain page: a colour that is not ours, 
     assert.deepEqual(v.faults, []); await v.context.close()
 })
 
+test('when the persona of a tab goes, the page takes the look of the browser again, also its light or dark', async () => {
+    const v = await M.visitor({ colorScheme: 'light' }), p = await page(v, { colour: 'blue', mode: 'night', letters: 'MO' }, { at: '/' })
+    assert.equal(await p.getAttribute('html', 'data-theme'), 'night', 'the persona\'s')
+    await p.evaluate(() => { sessionStorage.setItem('send.sgit.ai.acct.out', '1'); sessionStorage.removeItem('send.sgit.ai.acct.chosen'); dispatchEvent(new StorageEvent('storage')) })
+    assert.equal(await p.getAttribute('html', 'data-persona'), null); assert.equal(await p.getAttribute('html', 'data-theme'), 'day', 'the browser\'s again')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
 test('two tabs, two personas, two colours at once; a persona of one tab keeps its look in the tab', async () => {
     const v = await M.visitor(), a = await page(v, { colour: 'violet', mode: 'day', letters: 'MO' }, { at: '/' }), b = await page(v, { colour: 'green', mode: 'night', letters: 'MW' }, { tab: true, at: '/' })
     assert.equal(await b.getAttribute('html', 'data-persona'), 'green'); assert.equal(await a.getAttribute('html', 'data-persona'), 'violet', 'the other tab stays as it is')

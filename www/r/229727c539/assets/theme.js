@@ -13,6 +13,7 @@
         for (var i = 0; i < buttons.length; i++) buttons[i].setAttribute('aria-pressed', buttons[i].getAttribute('data-theme-pick') === t ? 'true' : 'false')
     }
     apply(current())
+    window.SGTheme = { browser: current }          // the look of the browser, for persona-paint.js when a tab has no persona any more (#665)
     window.addEventListener('storage', function (e) { if (e.key === KEY) apply(current()) })      // chosen in another tab, or in a design in the pop-up
     document.addEventListener('DOMContentLoaded', function () {
         apply(current())
