@@ -156,6 +156,11 @@ export function setLook(id, { colour, mode, band, tab }, letters, { local = glob
     const all = read(local, ACCOUNTS, []); if (!all.some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
     local.setItem(ACCOUNTS, JSON.stringify(all.map(a => a.id === id ? { ...a, look } : a))); local.setItem(prefix(id) + LOOK, paint); return look
 }
+/** #665: a new tab begins with this identity, and this tab stays who it is. Every later new tab begins with it too, as with the one used last: the menu says so. */
+export function startNext(id, { local = globalThis.localStorage } = {}) {
+    if (!list(local).some(a => a.id === id)) throw Object.assign(new Error('There is no such identity in this browser.'), { code: 'ENONE' })
+    local.setItem(HERE, id)
+}
 /** The name of an identity, changed in place. */
 export function rename(id, name, { local = globalThis.localStorage, session = globalThis.sessionStorage } = {}) {
     const n = fits(name); if (!n) throw Object.assign(new Error('Type a name.'), { code: 'ENAME' })
