@@ -265,3 +265,39 @@ for (const path of ['/keys/', '/pt/keys/']) test(path + ' every browser and tab 
         assert.equal(v.faults.length, 0)
     } finally { await v.context.close() }
 })
+
+// #509. Invented identity entries, added only after the page has loaded.
+for (const path of ['/keys/', '/pt/keys/']) test(path + ' describe identity records without listing their identifiers', async () => {
+    const tr = path.startsWith('/pt/') ? pt : s => s
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await go(page, path)
+        await page.waitForLoadState('networkidle')
+        await page.evaluate(() => {
+            const prefix = 'send.sgit.ai.acct.' + 'fictional-'.padEnd(22, 'a') + '/'
+            localStorage.setItem(prefix + 'send.sgit.ai.keyring.v1', 'sample-ring')
+            localStorage.setItem(prefix + 'send.sgit.ai.removed', 'sample-list')
+            sessionStorage.setItem(prefix + 'send.sgit.ai.keyring.v1', 'sample-tab')
+            sessionStorage.setItem(prefix + 'send.sgit.ai.removed.extra', 'sample-extra')
+            sessionStorage.setItem('send.sgit.ai.acct.short/send.sgit.ai.keyring.v1', 'sample-short')
+        })
+        v.sent.length = 0
+        const panel = page.locator('#browser-notes')
+        await panel.locator(':scope > summary').press('Enter')
+        await panel.locator('#refresh-notes').waitFor({ timeout: WAIT })
+        const lists = panel.locator('h3 + ul')
+        const rows = (list, label) => list.locator('li').filter({ hasText: tr(label) })
+        for (const list of [lists.first(), lists.last()]) {
+            const rings = rows(list, 'Keyring for one identity')
+            assert.equal(await rings.count(), 1)
+            assert.equal(await rings.locator('details').count(), 0)
+        }
+        assert.equal(await rows(lists.first(), 'Record of items removed from one identity').count(), 1)
+        assert.equal(await rows(lists.last(), 'Record of items removed from one identity').count(), 0)
+        assert.ok(await rows(lists.last(), 'Other entry').count() >= 2)
+        assert.ok(!/fictional-|sample-|acct\.short|removed\.extra/.test(await panel.innerHTML()))
+        assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+        assert.equal(v.sent.length, 0)
+        assert.equal(v.faults.length, 0)
+    } finally { await v.context.close() }
+})
