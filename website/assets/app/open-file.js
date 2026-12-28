@@ -24,7 +24,7 @@ export function saveRow({ bytes, file, type, say, label = 'Save the file', ids =
  *  mean the link opens nothing any more? keep: takes a function that puts the file away. pressed, focus: a press, or the keyboard, before our code was here.
  *  as: the test agent whose key opened it, for a demo. keyPicture: takes the picture with the key (issue 418). state: how the file is, after a press.
  *  opened: called when it was opened. more: something quiet below the button. */
-export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state, record = null }) {          // record: of a signed file (issue 410), checked before anything is shown
+export async function openFile({ send, el, head, current, words = WORDS, keyPart, bare, fallback, noKey, get: fetched, gone = () => false, keep, opened, more, pressed, focus, as: agentBefore, keyPicture, state, record = null, unsigned = false }) {          // record: of a signed file (issue 410), checked before anything is shown
     const sealed = keyPart && send.link.parseKeyPart(keyPart)?.sealedKey, needsKey = !keyPart && !bare
     let needsWho = false; if (sealed) try { needsWho = send.secret.inspect(send.secret.fromText(sealed)).opens === 'person' } catch { /* damaged: unlock.js says so */ }
     const field = h('input', { id: 'key', type: 'text', class: 'mono', autocomplete: 'off', autocapitalize: 'off', spellcheck: 'false', onkeydown: e => { if (e.key === 'Enter') openIt() } }), place = h('div', { id: 'unlock' })
@@ -52,7 +52,7 @@ export async function openFile({ send, el, head, current, words = WORDS, keyPart
                 const m = await import('./signed.js'), s = await m.checkFile(send, record, { stored: got.stored, name: got.filename }); if (!current()) return
                 if (s.state === 'bad') throw Object.assign(new Error(`This file is not shown. ${s.problem} Something was changed on its way: ask the sender for it again.`), { code: 'ESIGNED' })
                 signed = m.fromLine(h, s, 'Your key opened it, in this browser. ')
-            }
+            } else if (unsigned && needsWho) signed = h('div', { id: 'signed-by', 'data-state': 'none', class: 'sg-warn' }, h('p', {}, h('strong', {}, 'Not signed: anybody who has your key card could have made this.')))          // a file inside a picture, for one person: what the page says is what is signed
             const name = plainName(got.filename), look = await lookAt(got.bytes, name), demo = agent && await import('./as-agent.js')          // the two sides of a demo, only for a test agent
             if (!current()) return look.close()
             show(got, name, look, demo); if (signed) el.box.prepend(signed)

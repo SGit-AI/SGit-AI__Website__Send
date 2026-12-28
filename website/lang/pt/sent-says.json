@@ -21,6 +21,7 @@
  "Stopped for everybody: one file. The server deleted it. {} could not be stopped; they are still chosen. Try again later.": "Parado para toda a gente: um ficheiro. O servidor apagou-o. {} não se conseguiram parar; continuam escolhidos. Tenta mais tarde.",
  "Stopped for everybody: {} files. The server deleted them. One could not be stopped; it is still chosen. Try again later.": "Parados para toda a gente: {} ficheiros. O servidor apagou-os. Um não se conseguiu parar; continua escolhido. Tenta mais tarde.",
  "Stopped for everybody: {} files. The server deleted them. {} could not be stopped; they are still chosen. Try again later.": "Parados para toda a gente: {} ficheiros. O servidor apagou-os. {} não se conseguiram parar; continuam escolhidos. Tenta mais tarde.",
+ "We could not confirm that sharing stopped. Check if the files still work before trying again.": "Não foi possível confirmar se a partilha parou. Vê se os ficheiros ainda funcionam antes de tentares de novo.",
  "{} work.": "{} funcionam.",
  "{} work. 1 does not work any more.": "{} funcionam. 1 já não funciona.",
  "{} work. 1 does not work any more. For {} the server did not answer.": "{} funcionam. 1 já não funciona. Por {} o servidor não respondeu.",

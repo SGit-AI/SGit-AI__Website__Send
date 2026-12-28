@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.38",
+      "version": "v0.2.39",
+      "date": "2026-12-28",
+      "kind": "feature",
+      "title": "A next step after opening, a better Tell us, and a name on your key",
+      "notes": "The page says that a file inside a picture is not signed. After something opens there is one next step: make a card back, or send something back; and with nothing to open, one line leads to the card maker. A press of it on /open/ is counted, and nothing about what was opened (issue 606). The picture of a public key says whose key it is (issue 646). Tell us has one heading, and takes up to five pictures, pasted, dropped or chosen; a photo loses its place and time first (issues 228, 653). When no stop gets through, What you sent says so (issue 487). With large letters the link to the other language stays off the heading (issue 645). A promise changes: the notes of the counting are kept for as long as the site runs; notes sent before 29 December 2026 still go after 400 days."
+    },
+    {
+      "version": "v0.2.38", "released": true,
       "date": "2026-12-28",
       "kind": "fix",
       "title": "Prices and more pages in Portuguese, and an identity that fits a phone",

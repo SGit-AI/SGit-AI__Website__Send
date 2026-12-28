@@ -2,7 +2,7 @@
  * a template that names a service says so in its hint. What the recipient reads around the secret comes from here, never from inside it.
  *   name on the button, field the label of the box, hint for the sender, opened the label above the secret, steps for the recipient: parts, each a text or { href, text } */
 /** A card from /tools/cards/ (issue 525). It is a greeting, and not one of the choices for a secret. */
-export const CARD = { id: 'card', title: 'A message for you', opened: 'A message for you', steps: [[{ href: '/tools/cards/', text: 'Make a card, and send one back' }]], keep: '' }
+export const CARD = { id: 'card', title: 'A message for you', opened: 'A message for you', steps: [], keep: '' }          // its next step is the one button under it (#606)
 export const TEMPLATES = [
     { id: '', name: 'Plain', field: 'Your secret', hint: '', title: 'A secret for you', opened: 'Plain secret', steps: [] },
     {

@@ -33,7 +33,7 @@
  "The answer to your key": "A resposta à tua chave",
  "The name on this card has letters that a page cannot show safely.": "O nome neste cartão tem letras que uma página não pode mostrar em segurança.",
  "The text of their card alone": "Só o texto do cartão dessa pessoa",
- "Their answer, with their key. What you send them now is encrypted for them. A secret, and a file as one picture, are signed by you too.": "A resposta dessa pessoa, com a sua chave. O que lhe envias agora fica encriptado só para ela. Um segredo, e um ficheiro numa só imagem, vão também assinados por ti.",
+ "Their answer, with their key. What you send them now is encrypted for them. A secret is signed by you too.": "A resposta dessa pessoa, com a sua chave. O que lhe envias agora fica encriptado só para ela. Um segredo vai também assinado por ti.",
  "They call themselves {}. You call them {}.": "Diz chamar-se {!}. Tu chamas-lhe {!}.",
  "They sent you their key. Answer with yours, and you can send each other anything, encrypted.": "Esta pessoa enviou-te a sua chave. Responde com a tua, e podem enviar tudo um ao outro, encriptado.",
  "This answer is damaged, or it was changed. Nothing was opened.": "Esta resposta está estragada, ou foi alterada. Nada foi aberto.",

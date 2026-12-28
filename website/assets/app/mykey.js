@@ -24,11 +24,13 @@ const row = (...inside) => h('p', { class: 'row-actions' }, ...inside)
 export const LEAVES = 'Your key is kept in this browser in a form that can be copied out, so that your identity can move to another browser as a file. Whoever has such a file is you: they can read what was sent to you and sign as you.', CODE = 'Code that attacks this site, or a bad browser extension, could act as you, and copy your key.'
 export const LOSS = 'Clearing this browser, or closing a private window, loses this key and everything that was encrypted for it, for good. Nobody can bring it back, not us either.'
 /** A key made at once for an identity, with no words and no backup: it can be taken out as a file, so that the identity can move (#605). */
+/** "public-key-of-maren-harbour-3f2a….png", or as before for a key with no name: letters and digits of the name only, so that no file system minds it. */
+const keyFileName = (name, print) => { const said = name.normalize('NFKD').replace(/[\u0300-\u036f]/g, '').replace(/[^A-Za-z0-9]+/g, '-').replace(/^-+|-+$/g, '').toLowerCase().slice(0, 40); return said ? `public-key-of-${said}-${print.slice(7)}.png` : `my-public-key-${print.slice(7)}.png` }
 export async function firstKey(send) {
     const pair = await send.keys.makeKeyPair(), { privateKey, publicKey, fingerprint } = await send.keys.importPrivateKey(await send.keys.privateKeyPem(pair.privateKey), { extractable: leaves() })
     return myKeys.put({ fingerprint, privateKey, publicText: await send.keys.publicKeyText(publicKey), created: new Date().toISOString(), backup: false })
 }
-export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
+export async function myKey({ send, box, counted = () => {}, saved = () => {}, job = {}, given = null, identity = false, tabOnly = false, name = '' }) {          // identity: in an identity, no words and no backup step (#605)          // given: the backup of a key from /tools/key-pair/ (issue 415)
     const page = job.page ?? '/send/', address = location.origin + page
     let making = null                                                       // { pair, print, words }, only between making a key and its backup
     const progress = h('p', { id: 'key-says', class: 'progress', role: 'status' })
@@ -73,7 +75,7 @@ export async function myKey({ send, box, counted = () => {}, saved = () => {}, j
         return h('div', { class: 'card my-key', 'data-key': k.fingerprint },
             h('h3', {}, message ? '1. Send them your public key' : 'Your public key'),
             h('p', {}, message ? 'It is this picture. It can only encrypt, so it is not secret, and the same one works for everybody.' : 'Give this picture to people, or to an AI. With it they can send you something that only you can open. It can only encrypt, so it is not secret.'),
-            showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, filename: `my-public-key-${k.fingerprint.slice(7)}.png` }) }),
+            showPicture({ id: 'public-picture', make: () => ({ which: 'drawPublic', text: k.publicText, print: k.fingerprint, name, filename: keyFileName(name, k.fingerprint) }) }),          // whose key it is, in the picture, its text and its file (#646)
             message && [h('h3', {}, '2. Send this message with it'), message, row(copyAll)],
             !message && cardPlace(),
             h('details', { class: 'under', id: 'key-as-text' }, h('summary', {}, 'They cannot see a picture, or it is for an AI agent?'), h('p', {}, 'This is the same key as text. It can only encrypt too.'),

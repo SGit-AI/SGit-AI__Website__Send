@@ -1,0 +1,61 @@
+#!/usr/bin/env node
+/* test_next.mjs: one next step after something opened, and one line for somebody who came with nothing to open (Issues__Send #606,
+ * with the four conditions of cl-1.send.conductor). The button stands in the first screen of a phone, under what was opened and not
+ * over it, in English and in Portuguese, also when the picture opened with words. It is not there after wrong words or after the end
+ * date, and the old step of a card is gone, so that there is one next step and not two. Every secret here is made up.
+ *   node --test tests/test_next.mjs */
+import test, { after, before } from 'node:test'
+import assert from 'node:assert/strict'
+import { start, end, visitor, send, api, origin, go, countSteps, WAIT } from './browser.mjs'
+import { pt } from './lang.mjs'
+
+const { seal, toText } = send.secret, PHRASE = 'maple otter lemon ridge cobalt wind', DAY = 86400000
+before(start); after(end)
+
+/** An old link to /secret/, as the page made them once: the quickest way to give that page a secret, with words or without. */
+const link = async ({ template = '', words = true, now = Date.now() } = {}) => `${origin}/secret/#${toText(await seal({ text: 'A made-up note', template, opens: words ? 'passphrase' : 'open', passphrase: words ? PHRASE : undefined, endsAt: new Date(now + 7 * DAY), now }))}`          // made 10 days ago: it ended 3 days ago
+const on = (page, id) => page.waitForSelector(`#${id}:not([hidden])`, { timeout: WAIT })
+const PT = { locale: 'pt-PT' }, WORDS = { secret: 'Send them something back', card: 'Make one back' }
+
+for (const [lang, options] of [['English', {}], ['Portuguese', PT]]) for (const kind of ['secret', 'card']) test(`${lang}, 390 px: after a ${kind} opened${kind === 'secret' ? ' with words' : ''}, one button, under it and in the first screen; the old step of a card is gone`, async () => {
+    const v = await visitor({ ...options, viewport: { width: 390, height: 844 } }), { page } = v
+    await go(page, await link(kind === 'card' ? { template: 'card', words: false } : {}))
+    if (kind === 'secret') { await on(page, 'ask'); await page.fill('#phrase', PHRASE); await page.click('#ask-button') }
+    await on(page, 'read'); await on(page, 'read-next')
+    const next = page.locator('#read-next-link'), [b, text] = await Promise.all([next.boundingBox(), page.locator('#read-text').boundingBox()])
+    assert.equal(await next.innerText(), lang === 'English' ? WORDS[kind] : pt(WORDS[kind])); assert.equal(await next.getAttribute('href'), kind === 'card' ? '/tools/cards/' : '/secret/share/')
+    assert.ok(b.y + b.height <= 844, `in the first screen: ${Math.round(b.y + b.height)}`); assert.ok(b.y >= text.y + text.height, 'under what was opened, not over it')
+    assert.ok(await page.locator('#read-steps').isHidden(), 'no second next step'); assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('no button after wrong words, and none for a picture whose end date has passed', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await go(page, await link()); await on(page, 'ask'); await page.fill('#phrase', 'other made up words'); await page.click('#ask-button'); await on(page, 'ask-error'); assert.ok(await page.locator('#read-next').isHidden(), 'wrong words')
+    await go(page, await link({ now: Date.now() - 10 * DAY })); await on(page, 'ended'); assert.ok(await page.locator('#read-next').isHidden(), 'ended')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('/open/: with nothing to open, one line to make a card; after a file opened, one button to send something back, in the first screen', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await go(page, '/open/'); const line = page.locator('#no-picture'); await line.waitFor({ timeout: WAIT }); assert.equal(await line.getAttribute('href'), '/tools/cards/'); assert.ok(await page.locator('#next-back').isHidden(), 'nothing opened yet')
+    const r = await new send.SendTransfers({ endpoint: api.base, accessToken: api.token }).send({ bytes: new TextEncoder().encode('A made-up note'), filename: 'note.txt' })
+    await go(page, `/open/#${r.transferId}/${r.keyString}`); await page.click('#get', { timeout: WAIT }); await on(page, 'next-back')
+    const b = await page.locator('#next-back a').boundingBox(); assert.ok(b.y + b.height <= 844, `in the first screen: ${Math.round(b.y + b.height)}`)
+    assert.equal(await page.getAttribute('#next-back a', 'href'), '/send/'); assert.ok(await line.isHidden(), 'the line for nothing to open is gone once something is open')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('/open/: a press of the next step is counted as next.pressed and nothing more; on /secret/ it is not counted', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v; await countSteps(v.context)
+    await go(page, '/open/'); await page.evaluate(() => { document.querySelector('#no-picture').addEventListener('click', e => e.preventDefault()) }); await page.locator('#no-picture').click(); assert.deepEqual(await page.evaluate(() => window.__steps), [['next.pressed']], 'one step, with no band and no kind')
+    await go(page, await link({ template: 'card', words: false })); await on(page, 'read-next'); await page.evaluate(() => { document.querySelector('#read-next-link').addEventListener('click', e => e.preventDefault()) }); await page.locator('#read-next-link').click(); assert.equal(await page.evaluate(() => window.__steps ?? null), null, '/secret/ counts nothing')
+    assert.deepEqual(v.faults, []); await v.context.close()
+})
+
+test('read in Portuguese in an English browser (?lang=pt), the next step leads to the Portuguese page where there is one', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
+    await page.goto(`${(await link({ template: 'card', words: false })).replace('/secret/#', '/secret/?lang=pt#')}`); await on(page, 'read-next'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT })
+    await page.click('#read-next-link'); await page.waitForURL(u => new URL(u).pathname === '/pt/tools/cards/', { timeout: WAIT })
+    await go(page, '/open/?lang=pt'); await page.waitForFunction(() => /^pt/.test(document.documentElement.lang), null, { timeout: WAIT }); await page.click('#no-picture'); await page.waitForURL(u => new URL(u).pathname === '/pt/tools/cards/', { timeout: WAIT })
+    assert.deepEqual(v.faults, []); await v.context.close()
+})

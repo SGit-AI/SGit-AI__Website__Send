@@ -984,6 +984,18 @@
           "evidence": "`website/assets/app/accounts.mjs`, `website/assets/app/sealed-key.mjs`, `website/assets/app/login.js`, `tests/test_login.mjs`, `tests/test_accounts.mjs`, `tests/test_sealed_page.mjs` (Issues__Send #507, #486)"
         },
         {
+          "feature": "Tell us, since v0.2.39: a device that is set up for it sends words and up to five pictures, pasted, dropped or chosen, to the team, encrypted and signed; a photo loses its place and time first",
+          "status": "trial",
+          "since": "v0.2.39",
+          "evidence": "`website/assets/feedback/page.mjs`, `tests/test_feedback_page.mjs` (Issues__Send #228, #653)"
+        },
+        {
+          "feature": "One next step after something was opened, since v0.2.39: make a card back, or send something back",
+          "status": "shipped",
+          "since": "v0.2.39",
+          "evidence": "`website/assets/app/open.js`, `website/assets/secret/secret.mjs`, `tests/test_next.mjs` (Issues__Send #606)"
+        },
+        {
           "feature": "An identity as one file, since v0.2.34: Take it with you saves its keys, its contacts and what it sent; From a file takes it in as a new identity, in this browser or another one. The file is not encrypted: whoever has it is you",
           "status": "trial",
           "since": "v0.2.34",
@@ -1149,7 +1161,7 @@
       "title": "Counting",
       "features": [
         {
-          "feature": "It counts, since v0.1.34: page views and six steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; and since v0.2.29 one of our pictures read, or a picture that could not be read), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
+          "feature": "It counts, since v0.1.34: page views and seven steps (a file sent, with its size band; a file or vault opened; a secret made; a secret opened; since v0.2.29 one of our pictures read, or a picture that could not be read; and since v0.2.39 a press of the next step on /open/), sealed in the browser to the drain's key, with a pause switch and a panel showing every note; off with Do Not Track or Global Privacy Control",
           "status": "trial",
           "since": "v0.1.34",
           "evidence": "`assets/obs/`, `pages/about/privacy/`, `tests/test_obs.mjs` (Issues__Send #206)",
