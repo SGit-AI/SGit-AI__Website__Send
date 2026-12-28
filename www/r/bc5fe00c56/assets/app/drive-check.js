@@ -21,7 +21,7 @@ const apart = (id, title, words, names) => names.length ? h('details', { id }, h
 
 function draw(files, entries) {
     const { ours, others, identities, missing } = join(files, entries)
-    list.replaceChildren(ours.length ? h('ul', { class: 'list', id: 'trial-ours' }, ours.map(one)) : '',
+    list.replaceChildren(...ours.length ? [h('h2', {}, 'Files that Send made'), h('ul', { class: 'list', id: 'trial-ours' }, ours.map(one))] : [],
         identities ? h('p', { id: 'trial-identities' }, `${many(identities, 'One identity of Send is', 'identities of Send are')} kept in this Drive too.`) : '',
         apart('trial-missing', `Sent from here, and not in this Drive: ${missing.length}`, 'They were deleted, or they are in the Drive of another Google account. We cannot tell which.', missing.map(entry => realName({ entry }))),
         apart('trial-others', `Not made by Send: ${others.length}`, 'Other sites of ours share this sign-in, so Google shows their files here too. Send does not open, change or delete them.', others.map(f => f.name)))
