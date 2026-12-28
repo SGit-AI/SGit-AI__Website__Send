@@ -32,7 +32,7 @@ describe('feedback on a device: the picture, the page, the button and the lane',
         assert.match(await page.innerText('#feedback'), /Made-up Reader/); assert.doesNotMatch(await page.innerText('#feedback'), /sha256|compare/i, 'nobody is asked to compare (issue 653)'); await page.click('#feedback summary'); assert.equal(await page.innerText('#fb-key'), bundle.fingerprint); assert.match(await page.innerText('#feedback'), /starts an identity of this browser/)
         assert.equal(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts')), null, 'nothing kept before the press')
         await page.click('#fb-yes'); await page.waitForSelector('#fb-text', { timeout: WAIT }); const device = await page.textContent('#fb-device')
-        assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts'))).length, 1, 'one account, started by the same press')
+        assert.equal(JSON.parse(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts'))).length, 1, 'one account, started by the same press'); assert.match(JSON.parse(await page.evaluate(() => localStorage.getItem('send.sgit.ai.accts')))[0].name, /^[A-Z][a-z]+ [A-Z][a-z]+$/, 'with a made-up name, as every identity')
         await go(page, '/send/'); await page.waitForSelector('#fb-button', { timeout: WAIT }); assert.equal(await page.getAttribute('#fb-button', 'href'), '/feedback/?on=%2Fsend%2F')
         await page.click('#fb-button'); await page.waitForSelector('#fb-text', { timeout: WAIT }); await page.fill('#fb-text', 'The made-up drop on /send/ was slow.'); await page.click('#fb-send')
         await page.waitForSelector('[data-state=server]', { timeout: WAIT })
