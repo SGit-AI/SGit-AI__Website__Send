@@ -46,16 +46,16 @@ export function bits(count) {
 }
 
 const SPEED = 1e12                                       // guesses in one second: a million million
-const UNITS = [['second', 1], ['minute', 60], ['hour', 3600], ['day', 86400], ['year', 31557600]]
+const UNITS = [['about 1 second', 1], ['about 1 minute', 60], ['about 1 hour', 3600], ['about 1 day', 86400], ['about 1 year', 31557600]]          // each as a whole, for the page in another language
 /** How long such a program needs on average, which is for half of them. */
 export function howLong(count) {
     const seconds = 2 ** (bits(count) - 1) / SPEED, years = seconds / 31557600
     if (seconds < 1) return 'less than a second'
     if (years > 14e9) return 'longer than the universe is old'
-    const [unit, size] = UNITS.findLast(([, s]) => seconds >= s), about = seconds / size, n = about < 3 ? Number(about.toFixed(1)) : Number(about.toPrecision(about < 10 ? 1 : 2))
+    const [one, size] = UNITS.findLast(([, s]) => seconds >= s), about = seconds / size, n = about < 3 ? Number(about.toFixed(1)) : Number(about.toPrecision(about < 10 ? 1 : 2))
     if (n >= 1e9) return `about ${n / 1e9} thousand million years`
     if (n >= 1e6) return `about ${n / 1e6} million years`
-    return `about ${n.toLocaleString('en-GB')} ${unit}${n === 1 ? '' : 's'}`
+    return n === 1 ? one : `about ${n.toLocaleString('en-GB')} ${one.slice(8)}s`
 }
 
 /** { bits, why, use }: the number, the one sentence that explains it, and what it is good for. */

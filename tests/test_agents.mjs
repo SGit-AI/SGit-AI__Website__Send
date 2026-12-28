@@ -96,6 +96,13 @@ describe('test agents', { concurrency: 3 }, () => {
         assert.deepEqual((await Promise.all(f.map(x => python('who', x)))).map(t => t.replace(/ key(,| ).*/, '')), cases.map(c => ({ drawPublic: 'A public', drawPrivate: 'A private', drawMessage: 'A message for the' }[c.which])))
         const small = cases.findIndex(c => c.which === 'drawMessage' && c.longest === 600 && !c.quality); assert.equal(await opened(node, f[small], crumb.privateKey), 'w'.repeat(1500)); clean(v)
     })
+    test('a long message in every drawing, at 800 pixels and JPEG 0.5: the site and the program read it', async () => {
+        const v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const cases = []          // a chat makes such a picture. The program guessed the drawing and the size of its marks from 240, stopped after 30, and never came to the balloon and the rocket (Issues__Send #534)
+        for (const [drawing, d] of DRAWINGS.entries()) cases.push({ which: 'drawMessage', bytes: [...await secret.seal({ text: 'w'.repeat(1500), opens: 'person', to: await publicOf(crumb), endsAt: null })], longest: 800, quality: .5, drawing, mood: drawing % d.moods.length })
+        const got = await torture(page, cases), name = i => DRAWINGS[i].id
+        for (const [i, g] of got.entries()) { assert.ok(g.ok, `the site: ${name(i)}`); assert.match(await python('who', await file(Buffer.from(g.file, 'base64'), 'x.jpg')), /^A message for the key/, `the program: ${name(i)}`) }
+        clean(v)
+    })
     test('both programs read every drawing in every colour, as the page makes it, and a picture from before; and a card with a painted ring, or noise, says that nothing was read', async () => {
         const v = await visitor(), { page } = v; await page.goto(origin + '/404.html'); const text = 'Made up. é🙂', message = [...await secret.seal({ text, opens: 'person', to: await publicOf(lamp), endsAt: null })]
         const made = await page.evaluate(async bytes => {

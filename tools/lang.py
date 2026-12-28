@@ -71,7 +71,7 @@ TAGS = re.compile(r'(<!--.*?-->|<script\b.*?</script>|<style\b.*?</style>|<[^>]*
 def page_in(code, url, text, root=ROOT):
     """The HTML of a page in another language, from the English one that the build made: its texts, its links, and what a search engine reads. The code of the page is the same."""
     settings, have, host = read(folder(root) / code / 'settings.json'), files(code, root), read(root / 'website/site.json')['host']; turn = translator({en: to for f in of(pages(root)[url], have) for en, to in have[f].items()})
-    theirs = Texts(theirs_of(root)); at, out = [], []
+    theirs = Texts(theirs_of(root)); at, out, english = [], [], []          # english: an <a> in the main part that leads to a page with no version in this language (Issues__Send #617)
     def said_(s, quote=False):
         t = tidy(html.unescape(s)); to = turn(t) if t else None
         return s if to is None else re.match(r'\s*', s)[0] + html.escape(to, quote=quote) + re.search(r'\s*$', s)[0]
@@ -87,12 +87,18 @@ def page_in(code, url, text, root=ROOT):
         tag = m[2].lower()
         if m[1]:
             while at and at.pop()[0] != tag: pass
-            out.append(piece); continue
+            out.append(piece)
+            if tag == "a" and english and english[-1] == len(at): english.pop(); out.append(f' <span class="en-only">{html.escape(settings["english_only"])}</span>')          # the reader knows before the press that the page is in English
+            continue
         a = dict((k, v) for k, v in re.findall(r'([\w:-]+)(?:="([^"]*)")?', piece[len(m[0]):])); skip = bool(at and at[-1][1]) or theirs.leave(tag, a)
         if not skip:
             piece = re.sub(r'(\s(?:aria-label|placeholder|title|alt)=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
             if tag == 'meta' and re.search(r'(?:name|property)="(?:description|og:title|og:description|og:image:alt|twitter:title|twitter:description|twitter:image:alt)"', piece): piece = re.sub(r'(\scontent=)"([^"]*)"', lambda x: f'{x[1]}"{said_(x[2], True)}"', piece)
-            if tag == 'a': piece = re.sub(r'(\shref=)"(/[^"]*)"', link, piece)
+            if tag == 'a':
+                href = re.search(r'\shref="(/[^"?#]*)', piece)
+                if href and href[1].endswith('/') and href[1] not in whole(root) and href[1] not in pages(root) and any(t == 'main' for t, _ in at) and settings.get('english_only'):
+                    piece = piece[:-1] + ' hreflang="en">' if 'hreflang=' not in piece else piece; english.append(len(at))          # its words stay; after it, the hint (#617)
+                piece = re.sub(r'(\shref=)"(/[^"]*)"', link, piece)
         if tag == 'html': piece = re.sub(r'lang="[^"]*"', f'lang="{settings["code"]}"', piece)
         if tag == 'link' and 'rel="canonical"' in piece or 'property="og:url"' in piece: piece = piece.replace(host + url, f'{host}/{code}{url}')
         if tag not in Texts.VOID and not piece.endswith('/>'): at.append((tag, skip))

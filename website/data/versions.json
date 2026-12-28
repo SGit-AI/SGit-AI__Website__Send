@@ -7,7 +7,14 @@
   },
   "versions": [
     {
-      "version": "v0.2.35",
+      "version": "v0.2.36",
+      "date": "2026-12-28",
+      "kind": "fix",
+      "title": "Use cases, a game and tools in Portuguese, and small pictures for agents",
+      "notes": "All the use cases, with the board game, and the tools but two are in Portuguese; a link in Portuguese that leads to a page in English says so (issues 581, 617). The programs for AI agents read a picture that a chat made small and saved as JPEG: they often said that they could not, of a picture that was good (issue 534). What you sent keeps the keyboard in its place when a file goes, when all are shown, and when nothing matches any more (issue 487). Keys says which identity a tab uses (issue 509). On Between agents one can type at once, also on a small phone (issue 620); the cards of the use cases fit with large text (issue 621); the board game leads the keyboard to the decision, and its last link keeps the language (issues 624, 625). The words that open a picture of the tools are never given to the translation of a browser."
+    },
+    {
+      "version": "v0.2.35", "released": true,
       "date": "2026-12-27",
       "kind": "docs",
       "title": "Security in Portuguese, and what this browser keeps, again",

@@ -1,0 +1,31 @@
+/* test_lang_links.mjs: on a page in Portuguese, a link to a page of ours that has no Portuguese says so before the press: hreflang="en" and "(em inglês)"
+ * after its words (Issues__Send #617, reported by cg-1.send.design). tools/lang.py writes it from website/lang/pages.json, so nobody keeps a list by
+ * hand, and it goes away by itself when that page gets Portuguese. Reads the pages that the build wrote: build first.
+ *   node --test tests/test_lang_links.mjs */
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import path from 'node:path'
+
+const www = path.join(import.meta.dirname, '../www'), page = p => readFileSync(path.join(www, p, 'index.html'), 'utf8'), main = t => t.slice(t.indexOf('<main'), t.indexOf('</main>'))
+const pages = JSON.parse(readFileSync(path.join(import.meta.dirname, '../website/lang/pages.json'), 'utf8'))
+
+test('the two links of the report say that their page is in English', () => {
+    assert.match(page('pt/learn/security'), /href="\/storyboards\/the-envelope\/" hreflang="en">[^<]+<\/a> <span class="en-only">\(em inglês\)<\/span>/)
+    assert.match(page('pt/learn/from-sgraph'), /href="\/use\/pricing\/" hreflang="en">Preços<\/a> <span class="en-only">\(em inglês\)<\/span>/)
+})
+test('in the main part of every Portuguese page: each link to an English-only page of ours has the hint, and no other link has it', () => {
+    for (const url of pages.whole) {
+        const t = main(page('pt' + url))
+        for (const m of t.matchAll(/<a\s[^>]*href="(\/[^"?#]*)[^"]*"[^>]*>[\s\S]*?<\/a>( <span class="en-only">\(em inglês\)<\/span>)?/g)) {
+            const [, to, hint] = m, english = to.endsWith('/') && !pages.whole.includes(to) && !(to in pages.pages)
+            if (to.startsWith('/pt/') || !to.endsWith('/')) continue
+            assert.equal(!!hint, english, `${url}: ${m[0].slice(0, 120)}`)
+            if (english) assert.match(m[0], /hreflang="en"/)
+        }
+    }
+})
+test('the menu of the site is left as it is', () => {
+    const t = page('pt/learn/security'), head = t.slice(0, t.indexOf('<main'))
+    assert.doesNotMatch(head, /<\/a> <span class="en-only">\(em inglês\)<\/span>/)
+})

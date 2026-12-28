@@ -1,5 +1,4 @@
 {
- "A file": "Um ficheiro",
  "A file has to be under 4 MB, also in a vault.": "Um ficheiro tem de ter menos de 4 MB, também num cofre.",
  "A file has to be under 4 MB.": "Um ficheiro tem de ter menos de 4 MB.",
  "A file, several files or a folder: under {} MB.": "Um ficheiro, vários ficheiros ou uma pasta: menos de {} MB.",
@@ -17,7 +16,6 @@
  "Copy it in the chat, and paste it here": "Copia-a no chat, e cola-a aqui",
  "Did somebody send you this picture?": "Alguém te enviou esta imagem?",
  "Encrypt something for them": "Encriptar alguma coisa para essa pessoa",
- "For the owner of this key.": "Para quem é dono desta chave.",
  "For {}, a test agent.": "Para {!}, um agente de teste.",
  "Go on with your file": "Continuar com o teu ficheiro",
  "Go to the page that sends files": "Ir para a página que envia ficheiros",

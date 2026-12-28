@@ -23,3 +23,9 @@ export async function keepInDrive({ send, google, mine, name }) {
     const out = await asText(mine); await read({ send, text: out })
     return google.createIdentity(out, { name })
 }
+/** When the keys differ (EKEYS), what the person chose: this browser's identity written over Drive's, read back by its reader first, and only on the
+ *  revision that was read. The other choice, Drive's as another identity of this browser, is the way in of piece F (identity-store.mjs keepNew). */
+export async function overwrite({ send, google, mine, fileId }) {
+    const { revision } = await google.readIdentity(fileId), out = await asText(mine); await read({ send, text: out })
+    return { file: mine, revision: await google.writeIdentity(fileId, out, revision) }
+}
