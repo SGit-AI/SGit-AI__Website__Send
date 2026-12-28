@@ -5,6 +5,7 @@ import { current, end, setDrive, RING, REMOVED } from './accounts.mjs'
 import { db, done, keysIn, contactsIn, alreadyHere, keepNew, whatCame, tellParts } from './identity-store.mjs'
 
 const box = document.getElementById('drive-page')
+const HERE_LANG = /^\/[a-z]{2}(?=\/)/.exec(location.pathname)?.[0] ?? ''          // '/pt' on /pt/login/drive/: the way back stays in the language of this page (#637)
 const DRIVE_RISK = 'Kept in your Google Drive, Google can read it, and so can whoever gets into your Google account. The Drive app on a computer can copy it to its disk as a plain file, and a file in Drive can be shared by mistake.'
 const driveOn = async () => GOOGLE.identities === true && !!GOOGLE.clientId
 async function driveTools() {
@@ -80,13 +81,13 @@ async function bothGone(account, tell) {
 
 async function draw({ said = '' } = {}) {
     const on = await driveOn(), account = current(), says = h('p', { class: 'progress', role: 'status', id: 'drive-says' })
-    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping an identity in Google Drive is not switched on yet.'), h('p', {}, h('a', { href: '/login/' }, 'Back to your identity')))
+    if (!on) return box.replaceChildren(h('p', { id: 'drive-off' }, 'Keeping an identity in Google Drive is not switched on yet.'), h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your identity')))
     const part = account && account.ends !== 'tab' ? await drivePart(account) : null
     box.replaceChildren(
         part || h('section', { id: 'from-drive-part' }, h('h2', {}, 'Bring in your identity from Google Drive'), h('p', { class: 'muted', id: 'drive-risk' }, DRIVE_RISK),
             h('p', { class: 'row-actions' }, button('Look in my Google Drive', fromDrive, '', { id: 'from-drive' })), h('ul', { id: 'drive-files' })),
         part && account.drive ? h('p', { class: 'row-actions' }, button('Delete it here and in Google Drive', () => bothGone(account, t => status(box.querySelector('#drive-says'), t, 'error')), 'danger', { id: 'delete-both' })) : '',
-        part ? '' : says, h('p', {}, h('a', { href: '/login/' }, 'Back to your identity')))
+        part ? '' : says, h('p', {}, h('a', { href: `${HERE_LANG}/login/` }, 'Back to your identity')))
     const line = box.querySelector('#drive-says'); if (Array.isArray(said)) { status(line, '', 'ok'); tellParts(line, said) } else if (said) status(line, said, 'ok')
 }
 draw()
