@@ -2,6 +2,7 @@
  * picture that its reader gave (handed over by /secret/ or the home box in a note of this tab), and writing a message, signed by this
  * device and encrypted for the reader, into the lane. The policy of this page lets it write to that one address, and nowhere else.
  * The button on the other pages (button.mjs) only leads here, with the path of the page it was on. */
+import { drawer } from './framed.mjs'          // first: in a frame of another site nothing after it runs
 import { loadApi } from '../app/api.js'
 import { $, h, button, copy, status } from '../app/ui.js'
 import { current, start } from '../app/accounts.mjs'
@@ -12,10 +13,6 @@ import { given, filesIn, mayHold } from '../secret/given.mjs'
 import * as U from './setup.mjs'
 import * as E from './envelope.mjs'
 
-/** In the drawer beside a page of ours (button.mjs, issue 654), or by itself. In a frame of any other site it shows nothing and does nothing: a page of this site cannot say who
- *  may frame it, because that rule counts only in a header, and we have none. */
-const framed = window.top !== window; let drawer = false
-if (framed) { try { drawer = window.parent === window.top && window.parent.location.origin === location.origin } catch { /* another site */ } if (!drawer) { document.body.replaceChildren(); throw new Error('Messages opens only on this site.') } document.documentElement.classList.add('fb-in-drawer') }
 const tell = what => window.parent.postMessage(what, location.origin)
 if (drawer) addEventListener('keydown', e => { if (e.key === 'Escape') tell('fb-close') })
 const box = $('#feedback'), send = await loadApi(), at = new URLSearchParams(location.search).get('on') ?? '/'
@@ -44,7 +41,7 @@ async function offer(setup) {
             try {
                 let account = current()
                 if (account && !account.keys) return status(says, 'An identity of this tab cannot keep the key of this device. Start an identity that stays, in the User area, and give the picture again.', 'error')
-                const fresh = !account; if (fresh) { start('never'); account = current() }
+                const fresh = !account; if (fresh) { start('never', { name: (await import('../app/swap.js')).madeUpName() }); account = current() }          // with a made-up name, as in the user area
                 await signer(account, true); account.storage.setItem(U.KEY, U.kept(setup)); localStorage.setItem(U.ON, '1')
                 if (fresh) return location.reload()          // the modules of this page asked who one is before there was an identity: its keys are found from the next load on
                 write(account)
@@ -180,7 +177,7 @@ async function write(account) {
     drawPictures(); draw()
 }
 
-const note = takeNote(['feedback'])
+const note = drawer ? null : takeNote(['feedback'])          // the drawer shares the notes of this tab with the page beside it: one that is there is for that page
 if (note) { try { offer(await U.read(note.sealed)) } catch (e) { box.replaceChildren(h('p', { class: 'sg-warn', id: 'fb-wrong' }, e.message)) } }
 else { const account = current(); if (account) await write(account); else box.replaceChildren(h('p', {}, 'Feedback is not set up on this device. It needs the picture that sets it up.')) }
 if (drawer) tell('fb-ready')

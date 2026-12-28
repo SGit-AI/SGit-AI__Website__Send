@@ -2,7 +2,7 @@
 import { KEY, TABS } from './list.js'
 
 const { title, designs } = TABS[0], usual = designs.find(d => d.href === '/')      // a second tab: the styles of the pictures (issue 337)
-const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]'), live = !policy || /frame-src/.test(policy.content)
+const policy = document.querySelector('meta[http-equiv="Content-Security-Policy"]'), live = !policy || /frame-src[^;]*\/designs\//.test(policy.content)          // its own frames: another page can have one for messages (issue 654)
 const COMPUTER = 1280, HIGH = 800, PHONE = 390, TALL = 844
 
 function make(tag, attributes = {}, ...inside) {
@@ -41,7 +41,7 @@ const one = make('div', { class: 'one', hidden: true },
     said, stage)
 const dialog = make('dialog', { 'aria-labelledby': 'title' }, make('div', { class: 'top' }, heading, button('Close', () => dialog.close())), all, one)
 const root = make('div', { id: 'designs-popup' }).attachShadow({ mode: 'open' })
-const css = make('link', { rel: 'stylesheet', href: '/r/d953f2be59/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
+const css = make('link', { rel: 'stylesheet', href: '/r/bb6f8a2870/assets/designs/popup.css' }), dressed = new Promise((ok, no) => { css.onload = ok; css.onerror = no })
 root.append(css, dialog)
 
 export async function open(from, which) {
