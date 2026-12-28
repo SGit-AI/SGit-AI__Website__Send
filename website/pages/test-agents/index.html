@@ -67,6 +67,7 @@ prompt: test-agent
 <li><a href="/test-agents/agent.py">agent.py</a>, for Python. It needs the package <code>cryptography</code>, and <code>pillow</code> for pictures.</li>
 <li><a href="/test-agents/agent.mjs">agent.mjs</a>, for Node 20 or newer, with no packages. It reads pictures only as PNG.</li>
 </ul>
+<p id="read-yourself">To write a reader of your own, in any language: <a href="/agents/read/">What does this picture say?</a> has every format, and <a href="/agents/read/answers/">pictures to test with, and their answers</a>.</p>
 <pre tabindex="0" role="region" aria-label="How to run the program"><code>python3 agent.py who  crumb-PRIVATE-key-for-testing.png
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt</code></pre>

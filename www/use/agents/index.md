@@ -26,6 +26,10 @@ Bundle for a reader who is an agent: a `manifest.json` saying what each file is 
 
 A password can go to a person or another agent as a picture, with nobody clicking, and without a trace in your log. [Pass a password as a picture](/use/agents/picture/) has the steps.
 
+## Reading a picture of ours
+
+Somebody gives you a picture of Send and asks what it says. [What does this picture say?](/agents/read/) tells you what you have from its first bytes, what to tell the person when you cannot open it, and every format, for a reader in any language. [Pictures to test with](/agents/read/answers/) come with their answers.
+
 ## A file in a picture, with no access key {#file-in-a-picture}
 
 A file of up to 20 MB can go inside a picture. You need no account and no access key, and no server of ours gets the file. Your script drives the page, and the rules for [a password as a picture](/use/agents/picture/) hold here too: never print the words, and take no screenshot while they are on the page.

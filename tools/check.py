@@ -79,7 +79,29 @@ PICTURES = {'0c4679ce628cd27ce91b496f6870e08ad7d69b50d686ef75c0ac59fb906f36d3',
             '0089c71a115b4baefb42ae7f7f95bb89e2d056627db6b89bab873d9d9dcf0bb7',
             '11b847cc01b379033f5674988f0a43aedb2830dd4249ab52e54e6d67958b3279',
             '68e90d730f7f681ae93327cffb979d521b93c7f1b8c975b43a8dad61c4e17eb2',
-            'e233468015ad54d033e421c57a59ce071df7eee6074d5a62331795cd34b22946'}
+            'e233468015ad54d033e421c57a59ce071df7eee6074d5a62331795cd34b22946',
+            # the 21 test pictures of /agents/read/ (Issues__Send #683), read one by one with the reader of this site on 28 Dec 2026: no private key, and no file picture
+            '3b9c4cc179ba6f86b3aa0eb6e1e1d0822338d28b92abf86465030ad4b42cb899',
+            '84516dff2d819dc06b37079bb2a3bff6a11c7efc55276d0b1fa05eb8ff3d6ac1',
+            'dca66fd0caf57c9e4765224334980ed5e91c53fa5bbd832b1b6ed3bf9c031930',
+            'f04927b5e4dea2393fa8e0c39395843de1f61abfcf46cbccaed4eb6652df4ecf',
+            '42fab460c1efa3125df408707879f018a16f35098662f7a2c3de135f0346e9c9',
+            '270d3c797ff6b23cec10023c0d6f3eb4e47e0e817dfc64dfbe2e5263118dcf72',
+            'd601ad981b18cbc63061152869160cc2c5f43337c852c2b486059995bafa6471',
+            '16fadd079d3de725ccd93c88d3613e43a549b9c5ed6680b4a8ad759e1c0564f3',
+            '2b1b7cb49731b6abc1c8faccdeaa4e5204568ca76170fe3840443d4e4f89d723',
+            '3dc8bae2856bb79a318ad7399f7079b325bcd8701f11322be9ce1e628acfdd35',
+            '816d2389558a821cf5d98d1cf516b50fc4d9e3d3f8fb6e8165077a5f9d858bfa',
+            '4d86adf439c30da25e83f50af0a6fca2c844109c5dbeea742a0143be38f74d2a',
+            'ee6e3f66a943ef5aef5f248aa43500631ac6ed9a1e32f812f4f7790c1c7732c9',
+            '3d788c55ebac8aebba3b7221c1685c5f6c7c171b02cea1031731e6a239321814',
+            'e7fb7560e64105efa64a9deb84b94e403434a47e9839c7d0d0fea6f1b364b51b',
+            'bd4b5e484c85d7463026656359ec6232cd0bcedb1031c26842d37ec85d9254d4',
+            '0c18526821ea4dbde2d0bdf21b3468708a9862c186ed57a0522c39a6748fe3ef',
+            '04e757e75e99d7f7820c9db5b13ec90ae63e7952389ce20ea025761b3e720671',
+            '5d68e785476220a30394fcfc44f837f3d9abac7cfbddff5148cfe79dceebbdb1',
+            'd2026d67eeb9899d817a745c6b493eae53b8de7115451f8c56bba1785ed1790d',
+            '11c8c4f8b5e65089923d58b1bbc3269cd4b2b85cedea01aaaf7aef1daa00ecfb'}
 ABSOLUTES = [r'\bnobody has\b', r'\bthe first to\b', r'\bnever scaled\b', r'\bimpossible to\b', r'\bperfectly secure\b', r'\bunhackable\b', r'\bmilitary[- ]grade\b']
 SKIP_DIRS = {'.git', 'node_modules', '__pycache__', '_site'}
 QUOTED = '["\u201c\u2018\']\\s*'     # an absolute inside quotes is being named, not claimed

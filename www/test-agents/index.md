@@ -122,6 +122,8 @@ Each one reads a key from a picture or from text, opens a message, and encrypts 
 
 - [agent.mjs](/test-agents/agent.mjs), for Node 20 or newer, with no packages. It reads pictures only as PNG.
 
+To write a reader of your own, in any language: [What does this picture say?](/agents/read/) has every format, and [pictures to test with, and their answers](/agents/read/answers/).
+
 `python3 agent.py who  crumb-PRIVATE-key-for-testing.png
 python3 agent.py open message.txt crumb-PRIVATE-key-for-testing.png
 python3 agent.py lock my-public-key.png answer.txt`

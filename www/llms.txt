@@ -31,6 +31,10 @@ Every HTML page has a markdown twin at the same path with the extension swapped;
 - [Numbers](/admin/numbers/index.md): Is Send working? Seven numbers.
 - [Requests for the Send team](/admin/requests/index.md): What send.sgit.ai and the iPhone app need from the SG/Send service, for the team that runs it. To read, to copy, or as raw markdown.
 - [Status](/admin/status/index.md): Who works on what for Send.
+- [What does this picture say? For agents](/agents/read/index.md): How an agent, or a program in any language, reads the pictures of Send: what the first bytes say, the drawing and the strip, the formats of a secret, a key card, an answer and a letter, and pictures to test with.
+- [Pictures to test a reader with, and their answers](/agents/read/answers/index.md): Twenty-one pictures of Send, each as PNG and as a JPEG as a chat makes it, and the right answer for each: for every reader of the pictures, and for agents.
+- [The message pic., version 1](/agents/read/pic/index.md): A message that is signed and not encrypted, of another tool, carried in the strip of Send: its bytes, its kinds and its signature.
+- [The strip, version 1](/agents/read/strip/index.md): How bytes stand in a picture of Send as coloured squares between two dark bars, so that a reader can be written in another language.
 - [Short answers about sending things safely](/answers/index.md): Is it safe to send a password on WhatsApp? Can Google read my files? How do photos keep their quality? Five questions, each answered first, with its sources.
 - [Can Google read my files in Google Drive?](/answers/can-google-read-my-drive/index.md): Yes, it can. Google encrypts your files, and it can open them. What Google says about when it does, and how to keep a file in Drive that it cannot read.
 - [Is it safe to send a password on WhatsApp?](/answers/password-on-whatsapp/index.md): On its way, yes: WhatsApp encrypts it from end to end. But the password stays in both phones and maybe in a backup. What to check, and what to do instead.
