@@ -29,6 +29,15 @@ describe('accounts: which one, where its things are, and its end', () => {
         A.end(a.id, { local, session, idb: db }); assert.equal(A.current({ local, session, now: T0, idb: db }), null)
         assert.deepEqual(Object.fromEntries(local.m), { ...BEFORE, [A.ACCOUNTS]: '[]' }); assert.deepEqual(db.deleted, [...both(b.id), ...both(a.id)])
     })
+    test('the look of an identity: in its entry, and a copy for the first paint with no name in it; a tab keeps its own in the tab; ending removes both (#665)', () => {
+        const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('never', { name: 'Made-Up Owl', local, session, now: T0 }), look = { colour: 'amber', mode: 'night', band: 'stars', tab: '' }
+        assert.deepEqual(A.setLook(a.id, look, 'MO', { local, session }), look); assert.deepEqual(A.current({ local, session, now: T0, idb: db }).look, look)
+        assert.deepEqual(JSON.parse(local.getItem(A.prefix(a.id) + A.LOOK)), { colour: 'amber', mode: 'night', letters: 'MO', tab: '' }, 'colour, mode, letters and tab only: no name, no band')
+        const tab = new Store(), t = A.start('tab', { name: 'Made-Up Wren', local, session: tab, now: T0 }); A.setLook(t.id, { ...look, colour: 'rose' }, 'MW', { local, session: tab })
+        assert.equal(A.current({ local, session: tab, now: T0, idb: db }).look.colour, 'rose'); assert.equal(JSON.parse(tab.getItem(A.prefix(t.id) + A.LOOK)).colour, 'rose'); assert.equal(local.getItem(A.prefix(t.id) + A.LOOK), null, 'a tab\'s look stays in the tab')
+        assert.throws(() => A.setLook('nobody', look, 'N', { local, session }), { code: 'ENONE' })
+        A.end(a.id, { local, session, idb: db }); assert.equal(local.getItem(A.prefix(a.id) + A.LOOK), null, 'ending takes its look too')
+    })
     test('a day: there before its end; after it, current() ends it before it returns, says so once, and leaves the rest alone', () => {
         const local = new Store(BEFORE), session = new Store(), db = idb(), a = A.start('day', { local, session, now: T0 })
         A.current({ local, session, now: T0, idb: db }).storage.setItem('k', 'made in the account')
