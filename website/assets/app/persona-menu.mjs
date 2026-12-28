@@ -18,10 +18,8 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
     /** Something half done: the first way out loses nothing. */
     const guard = (to, act) => () => {
         if (!half) return act()
-        const named = text => { const [a, b] = text.split('{}'); return [a, h('span', { translate: 'no' }, to.name), b] }
-        const first = to && !to.alone && button('', () => go('newTab', to.id), '', { id: 'persona-new-tab' }), stay = button('Stay as I am', () => shut(box), first ? 'secondary' : '', { id: 'persona-stay' })
-        first && first.append(...named('Open {} in a new tab'))
-        const let1 = button('', () => { half = ''; act() }, 'secondary', { id: 'persona-let-go' }); let1.append(...to ? named('Be {} here, and let go of it') : ['Go on, and let go of it'])
+        const first = to && !to.alone && button(`Open ${to.name} in a new tab`, () => go('newTab', to.id), '', { id: 'persona-new-tab' }), stay = button('Stay as I am', () => shut(box), first ? 'secondary' : '', { id: 'persona-stay' })
+        const let1 = button(to ? `Be ${to.name} here, and let go of it` : 'Go on, and let go of it', () => { half = ''; act() }, 'secondary', { id: 'persona-let-go' })
         inside.replaceChildren(h('h2', { id: 'persona-title' }, 'You have something half done'), h('p', {}, half, ' ', 'A change here lets go of it.'), h('div', { class: 'persona-ways' }, first || '', let1, stay)); (first || stay).focus()
     }
     const one = p => h('li', { ...(p.id === current ? { class: 'here' } : {}) },
@@ -45,7 +43,7 @@ export function openMenu({ anchor, personas, current = null, half = '', area = '
         e.preventDefault(); all[e.key === 'Home' ? 0 : e.key === 'End' ? all.length - 1 : (at + (e.key === 'ArrowDown' ? 1 : -1) + all.length) % all.length].focus()
     })
     const place = () => { const r = anchor.getBoundingClientRect(); box.style.setProperty('--persona-top', `${Math.round(r.bottom + 8)}px`); box.style.setProperty('--persona-right', `${Math.max(12, Math.round(document.documentElement.clientWidth - r.right))}px`) }
-    place(); addEventListener('resize', place); box.addEventListener('close', () => { removeEventListener('resize', place); anchor.setAttribute('aria-expanded', 'false') })
-    anchor.focus(); anchor.setAttribute('aria-expanded', 'true'); show(box); (box.querySelector('[aria-current]') ?? box.querySelector('.persona-one, .persona-do')).focus()
+    place(); addEventListener('resize', place)
+    anchor.focus(); anchor.setAttribute('aria-expanded', 'true'); show(box, () => { removeEventListener('resize', place); anchor.setAttribute('aria-expanded', 'false') }); (box.querySelector('[aria-current]') ?? box.querySelector('.persona-one, .persona-do')).focus()
     return box
 }
