@@ -140,6 +140,20 @@ for (const lang of ['', '/pt']) test(`${lang || 'English'}: on Keys the picture 
     clean(v); await v.context.close()
 })
 
+test('#665: each new identity gets a colour that none of the others has; its letters follow a new name; its look goes out in its file and comes back, tidied', async () => {
+    const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v, looks = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.look?.colour))
+    const paint = id => page.evaluate(id => JSON.parse(localStorage.getItem(`send.sgit.ai.acct.${id}/look`)), id), ids = () => page.evaluate(() => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).map(a => a.id))
+    for (let i = 0; i < 3; i++) { await go(page, '/login/'); if (await page.locator('#sign-out').count()) { await page.click('#sign-out'); await page.waitForSelector('#start', { timeout: WAIT }) } await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT }) }
+    const three = await looks(); assert.equal(three.length, 3); assert.equal(new Set(three).size, 3, `three colours: ${three}`)
+    const [id] = (await ids()).slice(-1); await page.click('#rename'); await page.fill('#identity-name', 'Maren Harbour'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren Harbour', null, { timeout: WAIT })
+    assert.deepEqual(Object.keys(await paint(id)).sort(), ['colour', 'letters', 'mode', 'tab']); assert.equal((await paint(id)).letters, 'MH'); assert.equal((await paint(id)).colour, three[2], 'a new name keeps the colour')
+    const { body } = await M.saved(page, () => page.click('#take-file')), file = JSON.parse(body.toString('utf8').replace(/^[^{]*/, '')); assert.deepEqual(file.identity.look, { colour: three[2], mode: '', band: 'hills', tab: '' })
+    file.identity.look = { colour: 'url(https://example.invalid/x)', mode: 'night', band: 'stars', tab: 'ABCDEFG' }; await page.click('#sign-out'); await page.waitForSelector('#from-file-input', { state: 'attached', timeout: WAIT })
+    await page.evaluate(() => { window.confirm = () => true }); await page.setInputFiles('#from-file-input', { name: 'a.txt', mimeType: 'text/plain', buffer: Buffer.from(JSON.stringify(file)) }); await page.waitForSelector('#mine', { timeout: WAIT })
+    const [back] = (await ids()).slice(-1); assert.deepEqual((await page.evaluate(id => JSON.parse(localStorage.getItem('send.sgit.ai.accts')).find(a => a.id === id).look, back)), { colour: 'teal', mode: 'night', band: 'stars', tab: 'AB' }, 'what is not on the lists becomes the usual one')
+    clean(v); await v.context.close()
+})
+
 for (const lang of ['', '/pt']) test(`${lang || 'English'}, 390 px: the first screen of an identity is its name, then the five things one can do, and nothing about storage or keys above them (#605 B)`, async () => {
     const v = await visitor({ viewport: { width: 390, height: 844 } }), { page } = v
     await go(page, `${lang}/login/`); await page.click('#start'); await page.waitForSelector('#mine', { timeout: WAIT })
