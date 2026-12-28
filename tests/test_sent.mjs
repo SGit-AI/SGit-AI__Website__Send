@@ -412,3 +412,38 @@ for (const path of ['/sent/', '/pt/sent/']) test(path + ' names stay local when 
         clean(v)
     } finally { await v.context.close() }
 })
+
+// #487. Two local tabs, fictional files and no server actions.
+for (const path of ['/sent/', '/pt/sent/']) test(path + ' keep the keyboard on the same file when another tab forgets one', async () => {
+    const v = await visitor({ viewport: { width: 320, height: 640 } }), { page } = v
+    try {
+        await have(page, Array.from({ length: 5 }, (_, i) => ({
+            label: 'sample.txt', value: `id${i}/${A}`, transferId: `id${i}`
+        })))
+        await go(page, path)
+        const other = await v.context.newPage()
+        await go(other, path)
+        const remove = async (id, left) => {
+            await other.locator(`[data-forget="${id}"]`).press('Enter')
+            await page.waitForFunction(n => document.querySelectorAll('#sent li').length === n, left, { timeout: WAIT })
+        }
+        const search = page.locator('#find-text')
+        await search.fill('sample')
+        await remove('t4', 4)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'find-text')
+        assert.equal(await search.inputValue(), 'sample')
+        await page.locator('[data-again="t2"]').focus()
+        await remove('t0', 3)
+        assert.equal(await page.evaluate(() => document.activeElement.dataset.again), 't2')
+        await remove('t2', 2)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'how-many')
+        await search.focus()
+        await remove('t1', 1)
+        assert.equal(await page.evaluate(() => document.activeElement.id), 'how-many')
+        await page.locator('[data-forget]').focus()
+        await remove('t3', 0)
+        assert.ok(await page.locator('#sent a.btn').evaluate(a => a === document.activeElement))
+        assert.equal(toServer(v).length, 0)
+        clean(v)
+    } finally { await v.context.close() }
+})

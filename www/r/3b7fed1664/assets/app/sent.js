@@ -11,7 +11,7 @@ const el = { box: $('#sent'), prog: $('#progress'), askRow: $('#ask-row'), ask: 
 const told = new Map()                 // what the server said, by the id of the entry; only while this page is open
 const chosen = new Set()               // the files chosen to stop together, by id; only while this page is open
 let shown = FIRST, text = '', show = 'all', names = new Map()          // names: contacts by the fingerprint of their key, to find a file by the person
-document.head.append(h('link', { rel: 'stylesheet', href: '/r/b24516a578/assets/sent.css' }))
+document.head.append(h('link', { rel: 'stylesheet', href: '/r/3b7fed1664/assets/sent.css' }))
 
 const host = e => new URL(e.endpoint).host
 const files = () => ring.list({ kind: K.TRANSFER })
@@ -151,7 +151,7 @@ el.ask.addEventListener('click', async () => {
     const all = files().filter(e => reachable(e) && !e.revoked), n = { works: 0, over: 0, silent: 0 }
     el.ask.disabled = true; status(el.prog, 'Asking the server…')
     for (const e of all) { const s = await ask(e); told.set(e.id, s); n[s.works ? 'works' : s.silent ? 'silent' : 'over']++ }
-    draw(); el.ask.disabled = false
+    refreshList(); el.ask.disabled = false
     status(el.prog, [`${n.works} ${n.works === 1 ? 'works' : 'work'}.`, n.over && `${n.over} ${n.over === 1 ? 'does' : 'do'} not work any more.`, n.silent && `For ${n.silent} the server did not answer.`].filter(Boolean).join(' '), n.silent ? 'error' : 'ok')
 })
 const named = list => { const all = list.map(e => `- ${nameOf(e)}`); return all.length > 12 ? [...all.slice(0, 11), `- and ${all.length - 11} more`].join('\n') : all.join('\n') }
@@ -175,6 +175,21 @@ async function stopChosen() {
     else recoverFocus()
 }
 
-addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') draw() })          // sent, stopped or removed in another tab
+function refreshList() {
+    const active = document.activeElement
+    const inList = el.box.contains(active), finding = el.find.contains(active)
+    const attr = ['data-open', 'data-again', 'data-pick', 'data-forget', 'data-stop'].find(a => active.hasAttribute(a))
+    const control = attr ? `[${attr}="${CSS.escape(active.getAttribute(attr))}"]`
+        : ['show-all', 'choose-none', 'stop-chosen'].includes(active.id) ? `#${CSS.escape(active.id)}` : null
+    draw()
+    if (!inList && !(finding && el.find.hidden)) return
+    const same = control && el.box.querySelector(control)
+    const next = same || el.box.querySelector('#how-many, a.btn')
+    if (!next) return
+    if (next.tagName === 'H2') next.tabIndex = -1
+    next.focus()
+}
+
+addEventListener('storage', x => { if (!x.key || x.key === 'send.sgit.ai.keyring.v1') refreshList() })          // sent, stopped or removed in another tab
 draw()
-if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); draw() }, () => {})
+if (files().some(forKey)) import('./keystore.js').then(m => m.contacts.list()).then(list => { names = new Map(list.map(c => [c.fingerprint, c.name])); refreshList() }, () => {})
