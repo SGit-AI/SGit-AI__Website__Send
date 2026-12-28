@@ -189,7 +189,7 @@ send.sgit.ai/open/
 
 **Cat.jpg** · 17.0 KBSave the file
 
-At **send.sgit.ai/open/**, choose the PNG. When Cat.jpg appears, choose **Save the file**.
+At send.sgit.ai/open/, choose the PNG. When Cat.jpg appears, choose **Save the file**.
 
 **Who can open it?** Whoever has the picture can open it.
 

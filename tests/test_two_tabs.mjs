@@ -74,7 +74,7 @@ describe('two identities of one person, in two tabs of one browser', () => {
 })
 
 test('with a name in the bar the number of the version stays, and the name stands alone (Dinis, 28 December 2026)', async () => {
-    const { page, context } = await M.visitor({ viewport: { width: 1324, height: 800 } }); await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#sign-out', { timeout: WAIT }); await page.fill('#identity-name', 'Maren on Laptop 1'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren on Laptop 1', null, { timeout: WAIT })
+    const { page, context } = await M.visitor({ viewport: { width: 1324, height: 800 } }); await go(page, '/login/'); await page.click('#start'); await page.waitForSelector('#sign-out', { timeout: WAIT }); await page.click('#rename'); await page.fill('#identity-name', 'Maren on Laptop 1'); await page.click('#save-name'); await page.waitForFunction(() => document.querySelector('#mine').textContent === 'Maren on Laptop 1', null, { timeout: WAIT })
     for (const width of [1300, 1324, 1600]) {
         await page.setViewportSize({ width, height: 800 }); await go(page, '/keys/'); const badge = page.locator('.sg-badge'); assert.ok(await badge.evaluate(b => parseFloat(getComputedStyle(b).fontSize)) >= 10, `the number can be read at ${width}`); assert.match(await badge.innerText(), /^v\d+\.\d+\.\d+ beta$/)
         assert.equal(await page.innerText('nav.site .sign'), 'Maren on Laptop 1'); assert.ok(await page.locator('nav.site .sign span').evaluate(x => x.scrollWidth <= x.clientWidth), `the whole name at ${width}`); assert.ok((await page.locator('nav.site').boundingBox()).height < 80)

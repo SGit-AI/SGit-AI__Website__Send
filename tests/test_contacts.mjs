@@ -12,6 +12,7 @@ import path from 'node:path'
 import { start, end, visitor, says, picture, agentFile, saved, look, go, toSend, lockSecret, send, agents, origin, api, WAIT, ROOT, WWW, choice, another, asSecret } from './browser.mjs'
 import { oldLink } from './old-link.mjs'
 import { CODE } from './code.mjs'
+import { pt } from './lang.mjs'
 
 const NAME = 'Maren Tulipfield', [lamp, crumb] = agents, all = JSON.stringify
 let maren, second                                                       // two keys that are not of a test agent
@@ -90,7 +91,7 @@ describe('contacts', { concurrency: 3 }, () => {
     })
     test('a contact that was not compared has one quiet line: it asks nothing, a press opens the number, and it goes when they compared (issue 649)', async () => {
         for (const lang of ['', '/pt']) { const v = await visitor({ viewport: { width: 320, height: 700 } }), { page } = v, line = page.locator('.quiet-line'); await go(page, lang + '/contacts/'); await page.waitForSelector('#people > *', { timeout: WAIT }); await page.click('#by-text summary'); await page.fill('#key-text', maren.text); await page.fill('#new-name', NAME, { timeout: WAIT }); await page.click('#keep'); await line.waitFor({ timeout: WAIT })
-            assert.equal(await line.innerText(), lang ? 'Vais enviar algo importante? Confirma numa chamada que a chave é mesmo dessa pessoa.' : "Sending something important? Check on a call that it's really their key."); assert.equal(await page.locator(card(maren.print) + ' input').count(), 0); assert.ok(await page.isHidden(card(maren.print) + ' .compare'))
+            assert.equal(await line.innerText(), lang ? pt("Sending something important? Check on a call that it's really their key.") : "Sending something important? Check on a call that it's really their key."); assert.equal(await page.locator(card(maren.print) + ' input').count(), 0); assert.ok(await page.isHidden(card(maren.print) + ' .compare'))
             await page.evaluate(() => { document.documentElement.style.fontSize = '200%' }); assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'double text'); await page.evaluate(() => { document.documentElement.style.fontSize = '' })
             await line.focus(); await page.keyboard.press('Enter'); assert.ok(await page.isVisible(card(maren.print) + ' .compare')); assert.equal(await page.evaluate(() => document.activeElement.textContent), maren.compare)
             await page.locator(card(maren.print) + ' .about-key button').click(); await line.waitFor({ state: 'detached', timeout: WAIT }); await page.reload(); await page.waitForSelector(card(maren.print), { timeout: WAIT }); assert.equal(await line.count(), 0); clean(v) }
